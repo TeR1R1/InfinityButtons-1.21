@@ -252,5 +252,13 @@
   "config.jade.plugin_infinitybuttons.hide_lantern_buttons": "隐藏灯笼按钮",
   "infinitybuttons.configuration.forceHideSecretButtons": "强制隐藏隐蔽按钮（Jade）",
   "infinitybuttons.configuration.forceHideTorchButtons": "强制隐藏火把按钮（Jade）",
-  "infinitybuttons.configuration.forceHideLanternButtons": "强制隐藏灯笼按钮（Jade）"
+  "infinitybuttons.configuration.forceHideLanternButtons": "强制隐藏灯笼按钮（Jade）",
+  "infinitybuttons.info.copper_buttons": "铜质按钮会随时间氧化。使用蜜脾右键可进行涂蜡，使用斧头右键氧化变体可刮除氧化层。",
+  "infinitybuttons.info.waxed_copper_buttons": "涂蜡铜质按钮不会氧化。使用斧头右键可刮除蜂蜡，使用蜂蜜瓶右键（返还玻璃瓶）可将其转化为粘性铜质按钮。",
+  "infinitybuttons.info.sticky_copper_buttons": "粘性铜质按钮按下后会像拉杆一样保持激活，直到再次点击才会弹起。使用斧头右键可刮除蜂蜜并恢复为涂蜡铜质按钮。",
+  "infinitybuttons.info.safe_emergency_buttons": "安全警报按钮带有保护罩。潜行右键可打开或关闭保护罩，也可以戴在头上作为装饰。",
+  "infinitybuttons.info.secret_buttons": "隐蔽按钮可与对应方块融为一体。右键按下即可发出隐藏的红石信号。",
+  "infinitybuttons.info.letter_buttons": "字母按钮与拉杆可显示自定义字符。潜行右键可切换显示的字符。",
+  "infinitybuttons.info.lantern_buttons": "灯笼按钮与拉杆可悬挂在链条下方，并在灯笼正上方最顶端的链条处发出红石信号。",
+  "infinitybuttons.info.torch_buttons": "火把按钮与拉杆外观与普通火把相同。右键点击即可发出隐藏的红石信号。"
 }
