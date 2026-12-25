@@ -50,7 +50,7 @@ public class SafeEmergencyButtonGameTests {
     @GameTest(template = "empty")
     //?}
     public static void safeEmergencyButtonEquipSlotAndInventory(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = GameTestBlockSupport.makeSurvivalServerPlayer(helper);
         int safeButtonCount = 0;
 
         for (DeferredHolder<Item, ? extends Item> holder : InfinityButtonsItems.ITEMS.getEntries()) {
@@ -143,7 +143,7 @@ public class SafeEmergencyButtonGameTests {
     @GameTest(template = "empty")
     //?}
     public static void safeEmergencyButtonAdvancementUnlock(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = GameTestBlockSupport.makeSurvivalServerPlayer(helper);
         ResourceLocation advancementId = ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "safety_button");
         AdvancementHolder advancement = helper.getLevel().getServer().getAdvancements().get(advancementId);
         if (advancement == null) {

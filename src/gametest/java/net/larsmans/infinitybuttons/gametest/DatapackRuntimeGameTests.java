@@ -193,7 +193,7 @@ public class DatapackRuntimeGameTests {
         helper.setBlock(supportPos, Blocks.STONE);
         helper.setBlock(buttonPos, InfinityButtonsBlocks.RED_EMERGENCY_BUTTON.get().defaultBlockState());
 
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = GameTestBlockSupport.makeSurvivalServerPlayer(helper);
         ResourceLocation advancementId = ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "emergency");
         AdvancementHolder advancement = helper.getLevel().getServer().getAdvancements().get(advancementId);
         if (advancement == null) {
@@ -223,7 +223,7 @@ public class DatapackRuntimeGameTests {
         helper.setBlock(supportPos, Blocks.STONE);
         helper.setBlock(buttonPos, InfinityButtonsBlocks.WAXED_COPPER_BUTTON.get().defaultBlockState());
 
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = GameTestBlockSupport.makeSurvivalServerPlayer(helper);
         ResourceLocation waxOffId = ResourceLocation.withDefaultNamespace("husbandry/wax_off");
         AdvancementHolder vanillaWaxOff = helper.getLevel().getServer().getAdvancements().get(waxOffId);
         if (vanillaWaxOff == null) {
@@ -284,7 +284,7 @@ public class DatapackRuntimeGameTests {
         helper.setBlock(supportPos, Blocks.STONE);
         helper.setBlock(buttonPos, InfinityButtonsBlocks.COPPER_BUTTON.get().defaultBlockState());
 
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = GameTestBlockSupport.makeSurvivalServerPlayer(helper);
         ResourceLocation waxOnId = ResourceLocation.withDefaultNamespace("husbandry/wax_on");
         AdvancementHolder vanillaWaxOn = helper.getLevel().getServer().getAdvancements().get(waxOnId);
         if (vanillaWaxOn == null) {

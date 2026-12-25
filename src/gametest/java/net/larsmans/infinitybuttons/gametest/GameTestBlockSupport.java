@@ -1,5 +1,7 @@
 package net.larsmans.infinitybuttons.gametest;
 
+import com.mojang.authlib.GameProfile;
+import io.netty.channel.embedded.EmbeddedChannel;
 import net.larsmans.infinitybuttons.IBEvents;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
@@ -8,8 +10,14 @@ import net.minecraft.gametest.framework.GameTestHelper;
 //? if >=1.21.5 {
 /*import net.minecraft.network.chat.Component;
 *///?}
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ClientInformation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 //? if <1.21.4 {
@@ -29,6 +37,9 @@ import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.network.registration.NetworkRegistry;
+
+import java.util.UUID;
 
 public final class GameTestBlockSupport {
     private GameTestBlockSupport() {
@@ -60,7 +71,16 @@ public final class GameTestBlockSupport {
     }
 
     public static ServerPlayer makeSurvivalServerPlayer(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerLevel level = helper.getLevel();
+        MinecraftServer server = level.getServer();
+        GameProfile profile = new GameProfile(UUID.randomUUID(), "test-mock-player");
+        CommonListenerCookie cookie = CommonListenerCookie.createInitial(profile, false);
+        ServerPlayer player = new MockServerPlayer(server, level, cookie.gameProfile(), cookie.clientInformation());
+        Connection connection = new Connection(PacketFlow.SERVERBOUND);
+        new EmbeddedChannel(connection);
+        NetworkRegistry.configureMockConnection(connection);
+        server.getPlayerList().placeNewPlayer(connection, player, cookie);
+        player.setGameMode(GameType.SURVIVAL);
         GameType.SURVIVAL.updatePlayerAbilities(player.getAbilities());
         return player;
     }
@@ -191,5 +211,16 @@ public final class GameTestBlockSupport {
             return false;
         }
         return player.getAdvancements().getOrStartProgress(holder).isDone();
+    }
+
+    private static final class MockServerPlayer extends ServerPlayer {
+        private MockServerPlayer(
+                MinecraftServer server,
+                ServerLevel level,
+                GameProfile profile,
+                ClientInformation clientInformation
+        ) {
+            super(server, level, profile, clientInformation);
+        }
     }
 }

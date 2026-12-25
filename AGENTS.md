@@ -34,6 +34,13 @@ Run these commands from the repository root before opening or updating a pull re
   ./gradlew :1.21.4:runGameTestServer --no-daemon
   ./gradlew :1.21.5:runGameTestServer --no-daemon
   ```
+- **Opt-in multi-mod compatibility GameTests** (attaches optional third-party compat mod JARs strictly to `localRuntime` without affecting production JARs or published dependencies; omit `-PcompatRuntimeMods` to use all server-safe compat mods configured for the active MC version):
+  ```bash
+  ./gradlew :1.21.1:runGameTestServer -PcompatRuntime=true --no-daemon
+  ./gradlew :1.21.1:runGameTestServer -PcompatRuntime=true -PcompatRuntimeMods=jade,jei --no-daemon
+  ./gradlew :1.21.4:runGameTestServer -PcompatRuntime=true -PcompatRuntimeMods=jade,jei --no-daemon
+  ./gradlew :1.21.5:runGameTestServer -PcompatRuntime=true -PcompatRuntimeMods=jade,jei --no-daemon
+  ```
 
 ## Source Layout & Build Output
 

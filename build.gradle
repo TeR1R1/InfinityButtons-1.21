@@ -57,6 +57,7 @@ repositories {
         url = 'https://maven.blamejared.com/'
         content {
             includeGroup 'mezz.jei'
+            includeGroup 'net.mezzdev.config'
         }
     }
     maven {
@@ -172,7 +173,10 @@ dependencies {
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testImplementation "net.neoforged:testframework:${neo_version}"
-    compileOnly "maven.modrinth:jade:${jade_version}"
+    def jadeVersion = findProperty('jade_version')?.toString()?.trim()
+    if (jadeVersion) {
+        compileOnly "maven.modrinth:jade:${jadeVersion}"
+    }
     def sableCompanionVersion = findProperty('sable_companion_version')?.toString()?.trim()
     if (sableCompanionVersion) {
         compileOnly "dev.ryanhcode.sable-companion:sable-companion-common-${mcVersion}:${sableCompanionVersion}"
@@ -191,6 +195,45 @@ dependencies {
         compileOnly("com.simibubi.create:create-${mcVersion}:${createVersion}:slim") {
             transitive = false
         }
+    }
+
+    // Opt-in multi-mod runtime testing via -PcompatRuntime=true and optional -PcompatRuntimeMods=jade,jei,emi.
+    // Dependencies are attached strictly to localRuntime so production JARs and published POMs are unaffected.
+    def compatRuntimeEnabled = providers.gradleProperty('compatRuntime')
+            .map { it.trim().equalsIgnoreCase('true') }
+            .getOrElse(false)
+    if (compatRuntimeEnabled) {
+        def compatRuntimeCatalog = [
+                jade: jadeVersion ? "maven.modrinth:jade:${jadeVersion}" : null,
+                jei : jeiVersion ? "mezz.jei:jei-${mcVersion}-neoforge:${jeiVersion}" : null,
+                emi : emiVersion ? "dev.emi:emi-neoforge:${emiVersion}" : null,
+        ]
+        def compatRuntimeModsRaw = providers.gradleProperty('compatRuntimeMods').orNull
+        def requestedCompatMods = (compatRuntimeModsRaw != null && !compatRuntimeModsRaw.trim().isEmpty())
+                ? compatRuntimeModsRaw.split(',')
+                        .collect { it.trim().toLowerCase(Locale.ROOT) }
+                        .findAll { !it.isEmpty() }
+                        .unique()
+                : compatRuntimeCatalog.findAll { _, coord -> coord != null }.keySet() as List<String>
+
+        def attachedCompatMods = []
+        requestedCompatMods.each { modKey ->
+            if (!compatRuntimeCatalog.containsKey(modKey)) {
+                logger.warn("[compatRuntime] Skipping unsupported compat runtime mod '{}' for MC {} (supported: {}).",
+                        modKey, mcVersion, compatRuntimeCatalog.keySet().join(', '))
+                return
+            }
+            def coord = compatRuntimeCatalog[modKey]
+            if (!coord) {
+                logger.warn("[compatRuntime] Skipping '{}' for MC {}: no version property is configured for this Minecraft version.",
+                        modKey, mcVersion)
+                return
+            }
+            localRuntime coord
+            attachedCompatMods.add("${modKey} (${coord})")
+        }
+        logger.lifecycle("[compatRuntime] MC {}: attached localRuntime compat mods: {}",
+                mcVersion, attachedCompatMods.isEmpty() ? 'none' : attachedCompatMods.join(', '))
     }
 
     // Example mod dependency using a mod jar from ./libs with a flat dir repository
