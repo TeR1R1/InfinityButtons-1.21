@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "minecraft:calcite_button_from_calcite_stonecutting"
+        "recipe": "infinitybuttons:calcite_button_from_calcite_stonecutting"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -28,7 +28,7 @@
   ],
   "rewards": {
     "recipes": [
-      "minecraft:calcite_button_from_calcite_stonecutting"
+      "infinitybuttons:calcite_button_from_calcite_stonecutting"
     ]
   },
   "sends_telemetry_event": false
