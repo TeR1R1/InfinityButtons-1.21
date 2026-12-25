@@ -3,6 +3,9 @@ package net.larsmans.infinitybuttons;
 import net.larsmans.infinitybuttons.advancement.InfinityButtonsTriggers;
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
+//? if >=1.21.5 {
+/*import net.larsmans.infinitybuttons.gametest.InfinityButtonsGameTests;
+*///?}
 import net.larsmans.infinitybuttons.item.InfinityButtonsItemGroup;
 import net.larsmans.infinitybuttons.item.InfinityButtonsItems;
 //? if <1.21.4 {
@@ -46,6 +49,10 @@ public class InfinityButtons {
         //? if <1.21.4 {
         modBus.addListener(this::commonSetup);
         //?}
+        //? if >=1.21.5 {
+        /*InfinityButtonsGameTests.TEST_FUNCTIONS.register(modBus);
+        modBus.addListener(InfinityButtonsGameTests::registerGameTests);
+        *///?}
         NeoForge.EVENT_BUS.register(IBEvents.class);
         container.registerConfig(ModConfig.Type.CLIENT, InfinityButtonsConfig.CLIENT_SPEC);
         container.registerConfig(ModConfig.Type.SERVER, InfinityButtonsConfig.SERVER_SPEC);

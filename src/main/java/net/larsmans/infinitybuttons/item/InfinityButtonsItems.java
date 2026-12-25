@@ -2,9 +2,15 @@ package net.larsmans.infinitybuttons.item;
 
 import net.larsmans.infinitybuttons.InfinityButtons;
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
+//? if >=1.21.5 {
+/*import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
+*///?}
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
+//? if >=1.21.5 {
+/*import net.minecraft.network.chat.Component;
+*///?}
 //? if >=1.21.4 {
 /*import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -12,12 +18,24 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
+//? if >=1.21.5 {
+/*import net.minecraft.world.item.ItemStack;
+*///?}
 import net.minecraft.world.item.StandingAndWallBlockItem;
+//? if >=1.21.5 {
+/*import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
+*///?}
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+//? if >=1.21.5 {
+/*import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+*///?}
 
 public class InfinityButtonsItems {
 
@@ -44,6 +62,19 @@ public class InfinityButtonsItems {
                 if (block instanceof SafeEmergencyButton) {
                     return new SafeEmergencyButtonItem(block, props);
                 }
+                //? if >=1.21.5 {
+                /*if (block instanceof HoverTextBlock hoverTextBlock) {
+                    return new BlockItem(block, props) {
+                        @Override
+                        public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder, TooltipFlag flag) {
+                            super.appendHoverText(stack, context, tooltipDisplay, tooltipAdder, flag);
+                            List<Component> lines = new ArrayList<>();
+                            hoverTextBlock.appendHoverText(stack, context, lines, flag);
+                            lines.forEach(tooltipAdder);
+                        }
+                    };
+                }
+                *///?}
                 return new BlockItem(block, props);
             });
         }

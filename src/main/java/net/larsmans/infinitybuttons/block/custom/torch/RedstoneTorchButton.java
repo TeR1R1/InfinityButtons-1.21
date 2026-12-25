@@ -108,6 +108,17 @@ public class RedstoneTorchButton extends TorchBlock {
         }
     }
 
+    //? if >=1.21.5 {
+    /*@Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        if (movedByPiston) {
+            return;
+        }
+        for (Direction direction : Direction.values()) {
+            level.updateNeighborsAt(pos.relative(direction), this);
+        }
+    }
+    *///?} else {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (movedByPiston) {
@@ -117,6 +128,7 @@ public class RedstoneTorchButton extends TorchBlock {
             level.updateNeighborsAt(pos.relative(direction), this);
         }
     }
+    //?}
 
     @Override
     protected int getDirectSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {

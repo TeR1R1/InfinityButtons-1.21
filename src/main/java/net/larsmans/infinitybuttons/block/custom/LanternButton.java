@@ -47,7 +47,7 @@ import java.util.List;
 import static net.larsmans.infinitybuttons.InfinityButtonsUtil.checkChains;
 import static net.minecraft.world.level.block.LanternBlock.WATERLOGGED;
 
-public class LanternButton extends Block implements SimpleWaterloggedBlock {
+public class LanternButton extends Block implements SimpleWaterloggedBlock, HoverTextBlock {
     @Override
     public MapCodec<? extends Block> codec() {
         return simpleCodec(p -> new LanternButton(p, false));
@@ -153,6 +153,14 @@ public class LanternButton extends Block implements SimpleWaterloggedBlock {
         return SoundEvents.STONE_BUTTON_CLICK_OFF;
     }
 
+    //? if >=1.21.5 {
+    /*@Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        if (!movedByPiston && state.getValue(PRESSED)) {
+            this.updateNeighbors(level, pos);
+        }
+    }
+    *///?} else {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (movedByPiston || state.is(newState.getBlock())) {
@@ -163,6 +171,7 @@ public class LanternButton extends Block implements SimpleWaterloggedBlock {
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
+    //?}
 
     @Override
     protected int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {

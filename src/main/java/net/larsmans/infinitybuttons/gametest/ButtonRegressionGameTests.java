@@ -1,7 +1,9 @@
 package net.larsmans.infinitybuttons.gametest;
 
 import net.larsmans.infinitybuttons.IBEvents;
+//? if <1.21.5 {
 import net.larsmans.infinitybuttons.InfinityButtons;
+//?}
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
 import net.larsmans.infinitybuttons.block.custom.button.PrismarineButton;
@@ -12,8 +14,14 @@ import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+//? if <1.21.5 {
 import net.minecraft.gametest.framework.GameTest;
+//?}
 import net.minecraft.gametest.framework.GameTestHelper;
+//? if >=1.21.5 {
+/*import net.minecraft.network.chat.Component;
+import net.minecraft.util.TriState;
+*///?}
 import net.minecraft.world.InteractionHand;
 //? if >=1.21.4 {
 /*import net.minecraft.world.InteractionResult;
@@ -31,16 +39,24 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+//? if <1.21.5 {
 import net.neoforged.neoforge.common.util.TriState;
+//?}
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+//? if <1.21.5 {
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+//?}
 
+//? if <1.21.5 {
 @GameTestHolder(InfinityButtons.MOD_ID)
 @PrefixGameTestTemplate(false)
+//?}
 public class ButtonRegressionGameTests {
 
+    //? if <1.21.5 {
     @GameTest(template = "empty")
+    //?}
     public static void redstoneTorchLightLevelsDependOnLit(GameTestHelper helper) {
         Block[] blocks = new Block[]{
                 InfinityButtonsBlocks.REDSTONE_TORCH_BUTTON.get(),
@@ -53,11 +69,11 @@ public class ButtonRegressionGameTests {
             BlockState unlit = block.defaultBlockState();
             BlockState lit = unlit.setValue(RedstoneTorchButton.LIT, true);
             if (unlit.getLightEmission() != 0) {
-                helper.fail("Expected unlit light emission 0 for " + block + ", got " + unlit.getLightEmission());
+                fail(helper, "Expected unlit light emission 0 for " + block + ", got " + unlit.getLightEmission());
                 return;
             }
             if (lit.getLightEmission() != 7) {
-                helper.fail("Expected lit light emission 7 for " + block + ", got " + lit.getLightEmission());
+                fail(helper, "Expected lit light emission 7 for " + block + ", got " + lit.getLightEmission());
                 return;
             }
         }
@@ -65,20 +81,24 @@ public class ButtonRegressionGameTests {
         helper.succeed();
     }
 
+    //? if <1.21.5 {
     @GameTest(template = "empty")
+    //?}
     public static void letterButtonsDoNotOcclude(GameTestHelper helper) {
         if (InfinityButtonsBlocks.LETTER_BUTTON.get().defaultBlockState().canOcclude()) {
-            helper.fail("Expected LETTER_BUTTON to have noOcclusion()");
+            fail(helper, "Expected LETTER_BUTTON to have noOcclusion()");
             return;
         }
         if (InfinityButtonsBlocks.LETTER_LEVER.get().defaultBlockState().canOcclude()) {
-            helper.fail("Expected LETTER_LEVER to have noOcclusion()");
+            fail(helper, "Expected LETTER_LEVER to have noOcclusion()");
             return;
         }
         helper.succeed();
     }
 
+    //? if <1.21.5 {
     @GameTest(template = "empty")
+    //?}
     public static void waterloggedPrismarineButtonLeavesWaterWhenSupportBroken(GameTestHelper helper) {
         BlockPos supportPos = new BlockPos(1, 1, 1);
         BlockPos buttonPos = new BlockPos(1, 2, 1);
@@ -92,19 +112,21 @@ public class ButtonRegressionGameTests {
 
         BlockState remaining = helper.getBlockState(buttonPos);
         if (!remaining.is(Blocks.WATER)) {
-            helper.fail("Expected water source at " + buttonPos + " after support removal, got " + remaining);
+            fail(helper, "Expected water source at " + buttonPos + " after support removal, got " + remaining);
             return;
         }
         helper.succeed();
     }
 
+    //? if <1.21.5 {
     @GameTest(template = "empty")
+    //?}
     public static void torchLeversToggleWithoutAutoResetAndWallShapeMatchesVanilla(GameTestHelper helper) {
         for (Direction dir : Direction.Plane.HORIZONTAL) {
             BlockState wallState = InfinityButtonsBlocks.WALL_TORCH_BUTTON.get().defaultBlockState()
                     .setValue(AbstractHorizontalButton.FACING, dir);
             if (!wallState.getShape(helper.getLevel(), BlockPos.ZERO).equals(WallTorchBlock.getShape(wallState))) {
-                helper.fail("WallTorchButton shape mismatch for direction " + dir);
+                fail(helper, "WallTorchButton shape mismatch for direction " + dir);
                 return;
             }
         }
@@ -124,21 +146,21 @@ public class ButtonRegressionGameTests {
         helper.useBlock(redstoneLeverPos, player);
 
         if (!helper.getBlockState(torchLeverPos).getValue(TorchButton.PRESSED)) {
-            helper.fail("Expected TORCH_LEVER to toggle ON");
+            fail(helper, "Expected TORCH_LEVER to toggle ON");
             return;
         }
         if (!helper.getBlockState(redstoneLeverPos).getValue(RedstoneTorchButton.LIT)) {
-            helper.fail("Expected REDSTONE_TORCH_LEVER to toggle LIT");
+            fail(helper, "Expected REDSTONE_TORCH_LEVER to toggle LIT");
             return;
         }
 
         helper.runAfterDelay(65, () -> {
             if (!helper.getBlockState(torchLeverPos).getValue(TorchButton.PRESSED)) {
-                helper.fail("TORCH_LEVER unexpectedly auto-reset");
+                fail(helper, "TORCH_LEVER unexpectedly auto-reset");
                 return;
             }
             if (!helper.getBlockState(redstoneLeverPos).getValue(RedstoneTorchButton.LIT)) {
-                helper.fail("REDSTONE_TORCH_LEVER unexpectedly auto-reset");
+                fail(helper, "REDSTONE_TORCH_LEVER unexpectedly auto-reset");
                 return;
             }
 
@@ -146,18 +168,20 @@ public class ButtonRegressionGameTests {
             helper.useBlock(redstoneLeverPos, player);
 
             if (helper.getBlockState(torchLeverPos).getValue(TorchButton.PRESSED)) {
-                helper.fail("Expected TORCH_LEVER to toggle OFF");
+                fail(helper, "Expected TORCH_LEVER to toggle OFF");
                 return;
             }
             if (helper.getBlockState(redstoneLeverPos).getValue(RedstoneTorchButton.LIT)) {
-                helper.fail("Expected REDSTONE_TORCH_LEVER to toggle UNLIT");
+                fail(helper, "Expected REDSTONE_TORCH_LEVER to toggle UNLIT");
                 return;
             }
             helper.succeed();
         });
     }
 
+    //? if <1.21.5 {
     @GameTest(template = "empty")
+    //?}
     public static void copperButtonItemAbilitiesAndFallbacks(GameTestHelper helper) {
         BlockPos support1 = new BlockPos(1, 1, 1);
         BlockPos pos1 = new BlockPos(1, 2, 1);
@@ -182,11 +206,11 @@ public class ButtonRegressionGameTests {
         var scrapeRes = helper.getBlockState(pos1)
                 .useItemOn(axe, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit1);
         if (!scrapeRes.consumesAction() || !helper.getBlockState(pos1).is(InfinityButtonsBlocks.COPPER_BUTTON.get())) {
-            helper.fail("Expected axe to scrape EXPOSED_COPPER_BUTTON to COPPER_BUTTON");
+            fail(helper, "Expected axe to scrape EXPOSED_COPPER_BUTTON to COPPER_BUTTON");
             return;
         }
         if (axe.getDamageValue() != 1) {
-            helper.fail("Expected axe durability damage 1 after scraping, got " + axe.getDamageValue());
+            fail(helper, "Expected axe durability damage 1 after scraping, got " + axe.getDamageValue());
             return;
         }
 
@@ -194,12 +218,12 @@ public class ButtonRegressionGameTests {
                 .useItemOn(axe, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit1);
         //? if >=1.21.4 {
         /*if (fallbackRes != InteractionResult.TRY_WITH_EMPTY_HAND) {
-            helper.fail("Expected TRY_WITH_EMPTY_HAND on unaffected copper button, got " + fallbackRes);
+            fail(helper, "Expected TRY_WITH_EMPTY_HAND on unaffected copper button, got " + fallbackRes);
             return;
         }
         *///?} else {
         if (fallbackRes != ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) {
-            helper.fail("Expected PASS_TO_DEFAULT_BLOCK_INTERACTION on unaffected copper button, got " + fallbackRes);
+            fail(helper, "Expected PASS_TO_DEFAULT_BLOCK_INTERACTION on unaffected copper button, got " + fallbackRes);
             return;
         }
         //?}
@@ -209,11 +233,11 @@ public class ButtonRegressionGameTests {
         var dewaxRes = helper.getBlockState(pos2)
                 .useItemOn(axe, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit2);
         if (!dewaxRes.consumesAction() || !helper.getBlockState(pos2).is(InfinityButtonsBlocks.COPPER_BUTTON.get())) {
-            helper.fail("Expected axe to dewax WAXED_COPPER_BUTTON to COPPER_BUTTON");
+            fail(helper, "Expected axe to dewax WAXED_COPPER_BUTTON to COPPER_BUTTON");
             return;
         }
         if (axe.getDamageValue() != 2) {
-            helper.fail("Expected axe durability damage 2 after dewaxing, got " + axe.getDamageValue());
+            fail(helper, "Expected axe durability damage 2 after dewaxing, got " + axe.getDamageValue());
             return;
         }
 
@@ -222,18 +246,20 @@ public class ButtonRegressionGameTests {
         var unstickRes = helper.getBlockState(pos3)
                 .useItemOn(axe, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit3);
         if (!unstickRes.consumesAction() || !helper.getBlockState(pos3).is(InfinityButtonsBlocks.WAXED_COPPER_BUTTON.get())) {
-            helper.fail("Expected axe to unstick STICKY_COPPER_BUTTON to WAXED_COPPER_BUTTON");
+            fail(helper, "Expected axe to unstick STICKY_COPPER_BUTTON to WAXED_COPPER_BUTTON");
             return;
         }
         if (axe.getDamageValue() != 3) {
-            helper.fail("Expected axe durability damage 3 after unsticking, got " + axe.getDamageValue());
+            fail(helper, "Expected axe durability damage 3 after unsticking, got " + axe.getDamageValue());
             return;
         }
 
         helper.succeed();
     }
 
+    //? if <1.21.5 {
     @GameTest(template = "empty")
+    //?}
     public static void adventureModeSyncAndSneakEventGuard(GameTestHelper helper) {
         Player survivalPlayer = helper.makeMockPlayer(GameType.SURVIVAL);
         GameType.SURVIVAL.updatePlayerAbilities(survivalPlayer.getAbilities());
@@ -241,11 +267,11 @@ public class ButtonRegressionGameTests {
         GameType.ADVENTURE.updatePlayerAbilities(adventurePlayer.getAbilities());
 
         if (!LetterButton.canEdit(survivalPlayer)) {
-            helper.fail("Expected survival player to be able to edit LetterButton");
+            fail(helper, "Expected survival player to be able to edit LetterButton");
             return;
         }
         if (LetterButton.canEdit(adventurePlayer)) {
-            helper.fail("Expected adventure player not to be able to edit LetterButton");
+            fail(helper, "Expected adventure player not to be able to edit LetterButton");
             return;
         }
 
@@ -257,7 +283,7 @@ public class ButtonRegressionGameTests {
         adventurePlayer.setShiftKeyDown(true);
         helper.useBlock(sebPos, adventurePlayer);
         if (helper.getBlockState(sebPos).getValue(SafeEmergencyButton.STATE) != SEBStateEnum.CLOSED) {
-            helper.fail("Adventure player should not be able to open SafeEmergencyButton case");
+            fail(helper, "Adventure player should not be able to open SafeEmergencyButton case");
             return;
         }
 
@@ -269,7 +295,7 @@ public class ButtonRegressionGameTests {
                 new PlayerInteractEvent.RightClickBlock(survivalPlayer, InteractionHand.MAIN_HAND, absSeb, hit);
         IBEvents.onRightClickBlock(standingEvent);
         if (standingEvent.getUseBlock() != TriState.DEFAULT || standingEvent.getUseItem() != TriState.DEFAULT) {
-            helper.fail("Standing right-click should not override UseBlock/UseItem");
+            fail(helper, "Standing right-click should not override UseBlock/UseItem");
             return;
         }
 
@@ -278,16 +304,24 @@ public class ButtonRegressionGameTests {
                 new PlayerInteractEvent.RightClickBlock(survivalPlayer, InteractionHand.MAIN_HAND, absSeb, hit);
         IBEvents.onRightClickBlock(sneakingEvent);
         if (sneakingEvent.getUseBlock() != TriState.TRUE || sneakingEvent.getUseItem() != TriState.FALSE) {
-            helper.fail("Sneaking right-click should override UseBlock=TRUE and UseItem=FALSE");
+            fail(helper, "Sneaking right-click should override UseBlock=TRUE and UseItem=FALSE");
             return;
         }
 
         helper.useBlock(sebPos, survivalPlayer);
         if (helper.getBlockState(sebPos).getValue(SafeEmergencyButton.STATE) != SEBStateEnum.OPEN) {
-            helper.fail("Survival player should be able to open SafeEmergencyButton case while sneaking");
+            fail(helper, "Survival player should be able to open SafeEmergencyButton case while sneaking");
             return;
         }
 
         helper.succeed();
+    }
+
+    private static void fail(GameTestHelper helper, String message) {
+        //? if >=1.21.5 {
+        /*helper.fail(Component.literal(message));
+        *///?} else {
+        helper.fail(message);
+        //?}
     }
 }

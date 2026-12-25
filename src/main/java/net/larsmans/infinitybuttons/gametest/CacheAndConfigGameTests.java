@@ -1,19 +1,28 @@
 package net.larsmans.infinitybuttons.gametest;
 
 import com.google.common.collect.BiMap;
+//? if <1.21.5 {
 import net.larsmans.infinitybuttons.InfinityButtons;
+//?}
 import net.larsmans.infinitybuttons.InfinityButtonsUtil;
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
 import net.larsmans.infinitybuttons.block.custom.button.WeatheringButton;
 import net.larsmans.infinitybuttons.config.AlarmEnum;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.item.SafeEmergencyButtonItem;
+//? if <1.21.5 {
 import net.minecraft.gametest.framework.GameTest;
+//?}
 import net.minecraft.gametest.framework.GameTestHelper;
+//? if >=1.21.5 {
+/*import net.minecraft.network.chat.Component;
+*///?}
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+//? if <1.21.5 {
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+//?}
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,11 +32,15 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
+//? if <1.21.5 {
 @GameTestHolder(InfinityButtons.MOD_ID)
 @PrefixGameTestTemplate(false)
+//?}
 public class CacheAndConfigGameTests {
 
+    //? if <1.21.5 {
     @GameTest(template = "empty")
+    //?}
     public static void concurrentCacheLookupsAreThreadSafeAndImmutable(GameTestHelper helper) {
         int threadCount = 8;
         int iterations = 100;
@@ -87,7 +100,7 @@ public class CacheAndConfigGameTests {
             }
 
             if (!ready.await(10, TimeUnit.SECONDS)) {
-                helper.fail("Worker threads did not become ready in time");
+                fail(helper, "Worker threads did not become ready in time");
                 return;
             }
             start.countDown();
@@ -96,7 +109,7 @@ public class CacheAndConfigGameTests {
                 future.get(15, TimeUnit.SECONDS);
             }
         } catch (Exception e) {
-            helper.fail("Concurrent cache access failed: " + e.getMessage());
+            fail(helper, "Concurrent cache access failed: " + e.getMessage());
             return;
         } finally {
             executor.shutdownNow();
@@ -110,7 +123,7 @@ public class CacheAndConfigGameTests {
             immutableList = true;
         }
         if (!immutableList) {
-            helper.fail("Expected SAFETY_BUTTONS to be immutable");
+            fail(helper, "Expected SAFETY_BUTTONS to be immutable");
             return;
         }
 
@@ -121,52 +134,62 @@ public class CacheAndConfigGameTests {
             immutableMap = true;
         }
         if (!immutableMap) {
-            helper.fail("Expected NEXT_BY_BLOCK to be immutable");
+            fail(helper, "Expected NEXT_BY_BLOCK to be immutable");
             return;
         }
 
         helper.succeed();
     }
 
+    //? if <1.21.5 {
     @GameTest(template = "empty")
+    //?}
     public static void configSpecsAreSplitIntoClientAndServer(GameTestHelper helper) {
         if (!InfinityButtonsConfig.CLIENT_SPEC.getSpec().contains("muteAlarmSound")
                 || !InfinityButtonsConfig.CLIENT_SPEC.getSpec().contains("tooltips")
                 || !InfinityButtonsConfig.CLIENT_SPEC.getSpec().contains("diamondParticles")) {
-            helper.fail("CLIENT_SPEC is missing expected client keys");
+            fail(helper, "CLIENT_SPEC is missing expected client keys");
             return;
         }
         if (InfinityButtonsConfig.CLIENT_SPEC.getSpec().contains("alarmSoundType")
                 || InfinityButtonsConfig.CLIENT_SPEC.getSpec().contains("alarmSoundRange")
                 || InfinityButtonsConfig.CLIENT_SPEC.getSpec().contains("alarmVillagerPanic")) {
-            helper.fail("CLIENT_SPEC should not contain server keys");
+            fail(helper, "CLIENT_SPEC should not contain server keys");
             return;
         }
 
         if (!InfinityButtonsConfig.SERVER_SPEC.getSpec().contains("alarmSoundType")
                 || !InfinityButtonsConfig.SERVER_SPEC.getSpec().contains("alarmSoundRange")
                 || !InfinityButtonsConfig.SERVER_SPEC.getSpec().contains("alarmVillagerPanic")) {
-            helper.fail("SERVER_SPEC is missing expected server keys");
+            fail(helper, "SERVER_SPEC is missing expected server keys");
             return;
         }
         if (InfinityButtonsConfig.SERVER_SPEC.getSpec().contains("muteAlarmSound")
                 || InfinityButtonsConfig.SERVER_SPEC.getSpec().contains("tooltips")
                 || InfinityButtonsConfig.SERVER_SPEC.getSpec().contains("diamondParticles")) {
-            helper.fail("SERVER_SPEC should not contain client keys");
+            fail(helper, "SERVER_SPEC should not contain client keys");
             return;
         }
 
         if (!InfinityButtonsConfig.SERVER_SPEC.isLoaded()) {
-            helper.fail("Expected SERVER_SPEC to be loaded on server");
+            fail(helper, "Expected SERVER_SPEC to be loaded on server");
             return;
         }
         if (InfinityButtonsConfig.SERVER.alarmSoundType.get() != AlarmEnum.RANGE
                 || InfinityButtonsConfig.SERVER.alarmSoundRange.get() != 6
                 || !InfinityButtonsConfig.SERVER.alarmVillagerPanic.get()) {
-            helper.fail("Unexpected default SERVER config values");
+            fail(helper, "Unexpected default SERVER config values");
             return;
         }
 
         helper.succeed();
+    }
+
+    private static void fail(GameTestHelper helper, String message) {
+        //? if >=1.21.5 {
+        /*helper.fail(Component.literal(message));
+        *///?} else {
+        helper.fail(message);
+        //?}
     }
 }

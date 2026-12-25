@@ -95,6 +95,14 @@ public abstract class AbstractHorizontalButton extends HorizontalDirectionalBloc
 
     protected abstract SoundEvent getClickSound(boolean pressed);
 
+    //? if >=1.21.5 {
+    /*@Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        if (!movedByPiston && state.getValue(PRESSED)) {
+            this.updateNeighbors(state, level, pos);
+        }
+    }
+    *///?} else {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (movedByPiston || state.is(newState.getBlock())) {
@@ -105,6 +113,7 @@ public abstract class AbstractHorizontalButton extends HorizontalDirectionalBloc
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
+    //?}
 
     @Override
     protected int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {

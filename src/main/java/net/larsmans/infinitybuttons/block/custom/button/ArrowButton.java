@@ -3,6 +3,7 @@ package net.larsmans.infinitybuttons.block.custom.button;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 
+import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
 import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -21,7 +22,7 @@ import net.neoforged.fml.loading.FMLEnvironment;
 
 import java.util.List;
 
-public class ArrowButton extends AbstractSmallButton {
+public class ArrowButton extends AbstractSmallButton implements HoverTextBlock {
     @Override
     public MapCodec<? extends FaceAttachedHorizontalDirectionalBlock> codec() {
         return simpleCodec(p -> new ArrowButton(p, false));

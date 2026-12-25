@@ -8,6 +8,9 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+//? if >=1.21.5 {
+/*import net.minecraft.world.entity.InsideBlockEffectApplier;
+*///?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.level.BlockGetter;
@@ -68,6 +71,14 @@ public abstract class AbstractButton extends FaceAttachedHorizontalDirectionalBl
 
     protected abstract SoundEvent getClickSound(boolean pressed);
 
+    //? if >=1.21.5 {
+    /*@Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        if (!movedByPiston && state.getValue(PRESSED)) {
+            this.updateNeighbors(state, level, pos);
+        }
+    }
+    *///?} else {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (movedByPiston || state.is(newState.getBlock())) {
@@ -78,6 +89,7 @@ public abstract class AbstractButton extends FaceAttachedHorizontalDirectionalBl
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
+    //?}
 
     @Override
     protected int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
@@ -112,8 +124,13 @@ public abstract class AbstractButton extends FaceAttachedHorizontalDirectionalBl
         }
     }
 
+    //? if >=1.21.5 {
+    /*@Override
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier) {
+    *///?} else {
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+    //?}
         if (level.isClientSide || !this.projectile || state.getValue(PRESSED)) {
             return;
         }

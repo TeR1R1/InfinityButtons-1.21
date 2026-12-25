@@ -3,6 +3,9 @@ package net.larsmans.infinitybuttons.mixin;
 import net.larsmans.infinitybuttons.block.custom.LanternButton;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+//? if >=1.21.5 {
+/*import net.minecraft.server.level.ServerLevel;
+*///?}
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -86,6 +89,17 @@ public abstract class ChainBlockMixin extends RotatedPillarBlock {
     //?}
 
     // Update the redstone power positions if this is the top chain
+    //? if >=1.21.5 {
+    /*@Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        int distance = checkChains(level, pos);
+        if (distance == 0) {
+            level.updateNeighborsAtExceptFromFacing(pos.above(), this, Direction.DOWN, null);
+        }
+
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+    }
+    *///?} else {
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         int distance = checkChains(level, pos);
@@ -99,4 +113,5 @@ public abstract class ChainBlockMixin extends RotatedPillarBlock {
 
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
+    //?}
 }
