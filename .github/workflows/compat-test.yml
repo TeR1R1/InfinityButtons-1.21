@@ -1,0 +1,64 @@
+name: Multi-Mod Compat Tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      mc_version:
+        description: 'Target Minecraft version to test (or all)'
+        required: false
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - '1.21.1'
+          - '1.21.4'
+          - '1.21.5'
+      compat_mods:
+        description: 'Comma-separated compat runtime mod IDs (leave empty for per-version defaults)'
+        required: false
+        default: 'jade,jei'
+        type: string
+  schedule:
+    - cron: '0 4 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  compat-gametest:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.mc_version == 'all' || inputs.mc_version == matrix.mc_version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        mc_version: ['1.21.1', '1.21.4', '1.21.5']
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run multi-mod compat GameTests (${{ matrix.mc_version }})
+        timeout-minutes: 10
+        env:
+          COMPAT_MODS: ${{ github.event_name == 'workflow_dispatch' && inputs.compat_mods || 'jade,jei' }}
+        run: |
+          chmod +x gradlew
+          if [ -n "$COMPAT_MODS" ]; then
+            ./gradlew :${{ matrix.mc_version }}:runGameTestServer -PcompatRuntime=true -PcompatRuntimeMods="$COMPAT_MODS" --no-daemon
+          else
+            ./gradlew :${{ matrix.mc_version }}:runGameTestServer -PcompatRuntime=true --no-daemon
+          fi

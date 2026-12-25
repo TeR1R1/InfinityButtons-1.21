@@ -163,7 +163,7 @@ public class NetworkPayloadGameTests {
         helper.setBlock(stonePos, Blocks.STONE);
         BlockPos absPos = helper.absolutePos(stonePos);
 
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = createRealServerPlayer(helper.getLevel(), GameType.SURVIVAL);
         player.setPos(absPos.getX() + 0.5, absPos.getY(), absPos.getZ() + 0.5);
 
         LetterButtonSelectPayload.handle(
@@ -268,7 +268,7 @@ public class NetworkPayloadGameTests {
                         .setValue(EmergencyButton.FACE, AttachFace.FLOOR)
         );
 
-        ServerPlayer serverPlayer = helper.makeMockServerPlayerInLevel();
+        ServerPlayer serverPlayer = createRealServerPlayer(helper.getLevel(), GameType.SURVIVAL);
         for (ServerPlayer existing : helper.getLevel().players()) {
             NetworkRegistry.configureMockConnection(existing.connection.getConnection());
         }
