@@ -2,9 +2,9 @@ package net.larsmans.infinitybuttons.block.custom.letterbutton;
 
 import com.mojang.serialization.MapCodec;
 
-import net.larsmans.infinitybuttons.InfinityButtonsUtil;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractLeverableButton;
 import net.larsmans.infinitybuttons.block.custom.button.LargeButtonShape;
+import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
 import net.larsmans.infinitybuttons.network.OpenLetterScreenPayload;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,6 +30,8 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
@@ -51,14 +53,20 @@ public class LetterButton extends AbstractLeverableButton {
                 .setValue(CHARACTER, LetterButtonEnum.NONE));
     }
 
+    public static boolean canEdit(Player player) {
+        if (player.isSpectator()) {
+            return false;
+        }
+        return !(player instanceof ServerPlayer serverPlayer
+                && serverPlayer.gameMode.getGameModeForPlayer() == GameType.ADVENTURE);
+    }
+
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (player.isSpectator()) {
             return InteractionResult.FAIL;
         }
-        boolean adventure = player instanceof ServerPlayer serverPlayer
-                && serverPlayer.gameMode.getGameModeForPlayer() == GameType.ADVENTURE;
-        if (player.isShiftKeyDown() && !adventure) {
+        if (player.isShiftKeyDown() && canEdit(player)) {
             openScreen(pos, player);
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
@@ -109,6 +117,8 @@ public class LetterButton extends AbstractLeverableButton {
 
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        InfinityButtonsUtil.tooltip(tooltip, "letter_button");
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            ClientTooltipHelper.tooltip(tooltip, "letter_button");
+        }
     }
 }

@@ -6,10 +6,8 @@ import com.google.common.collect.ImmutableBiMap;
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
 import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButton;
-import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.item.SafeEmergencyButtonItem;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -38,27 +36,6 @@ public class InfinityButtonsUtil {
 
     public static boolean crouchClickOverrides(Block block) {
         return block instanceof SafeEmergencyButton || block instanceof LetterButton;
-    }
-
-    public static void tooltip(List<Component> tooltip, String name) {
-        if (InfinityButtonsConfig.TOOLTIPS.get()) {
-            if (Screen.hasShiftDown()) {
-                tooltip.add(Component.translatable("infinitybuttons.tooltip." + name).withStyle(ChatFormatting.GRAY));
-            } else {
-                tooltip.add(HOLD_SHIFT_TEXT);
-            }
-        }
-    }
-
-    public static void tooltip(List<Component> tooltip, String name1, String name2) {
-        if (InfinityButtonsConfig.TOOLTIPS.get()) {
-            if (Screen.hasShiftDown()) {
-                tooltip.add(Component.translatable("infinitybuttons.tooltip." + name1).withStyle(ChatFormatting.GRAY));
-                tooltip.add(Component.translatable("infinitybuttons.tooltip." + name2).withStyle(ChatFormatting.GRAY));
-            } else {
-                tooltip.add(HOLD_SHIFT_TEXT);
-            }
-        }
     }
 
     public static void buildNext() {
