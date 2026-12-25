@@ -13,7 +13,7 @@ public final class ClientTooltipHelper {
     }
 
     public static void tooltip(List<Component> tooltip, String name) {
-        if (InfinityButtonsConfig.TOOLTIPS.get()) {
+        if (InfinityButtonsConfig.CLIENT.tooltips.get()) {
             if (Screen.hasShiftDown()) {
                 tooltip.add(Component.translatable("infinitybuttons.tooltip." + name).withStyle(ChatFormatting.GRAY));
             } else {
@@ -23,7 +23,7 @@ public final class ClientTooltipHelper {
     }
 
     public static void tooltip(List<Component> tooltip, String name1, String name2) {
-        if (InfinityButtonsConfig.TOOLTIPS.get()) {
+        if (InfinityButtonsConfig.CLIENT.tooltips.get()) {
             if (Screen.hasShiftDown()) {
                 tooltip.add(Component.translatable("infinitybuttons.tooltip." + name1).withStyle(ChatFormatting.GRAY));
                 tooltip.add(Component.translatable("infinitybuttons.tooltip." + name2).withStyle(ChatFormatting.GRAY));

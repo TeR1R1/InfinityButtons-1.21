@@ -45,7 +45,7 @@ public class DiamondButton extends AbstractSmallButton {
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        if (InfinityButtonsConfig.DIAMOND_PARTICLES.get() && random.nextInt(3) == 0) {
+        if (InfinityButtonsConfig.CLIENT.diamondParticles.get() && random.nextInt(3) == 0) {
             if (large) {
                 switch (state.getValue(FACE)) {
                     case FLOOR -> addParticle(3, 10, 2, 1, 3, 10, level, pos, random);

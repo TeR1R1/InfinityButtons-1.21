@@ -40,7 +40,8 @@ public class InfinityButtons {
 
         modBus.addListener(this::commonSetup);
         NeoForge.EVENT_BUS.register(IBEvents.class);
-        container.registerConfig(ModConfig.Type.COMMON, InfinityButtonsConfig.SPEC);
+        container.registerConfig(ModConfig.Type.CLIENT, InfinityButtonsConfig.CLIENT_SPEC);
+        container.registerConfig(ModConfig.Type.SERVER, InfinityButtonsConfig.SERVER_SPEC);
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
