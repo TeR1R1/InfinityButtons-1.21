@@ -38,6 +38,24 @@ public final class InfinityButtonsGameTests {
     private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ADVANCEMENT_UNLOCK =
             TEST_FUNCTIONS.register("safe_emergency_button_advancement_unlock",
                     () -> SafeEmergencyButtonGameTests::safeEmergencyButtonAdvancementUnlock);
+    private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REDSTONE_TORCH_LIGHT =
+            TEST_FUNCTIONS.register("redstone_torch_light_levels_depend_on_lit",
+                    () -> ButtonRegressionGameTests::redstoneTorchLightLevelsDependOnLit);
+    private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LETTER_NO_OCCLUDE =
+            TEST_FUNCTIONS.register("letter_buttons_do_not_occlude",
+                    () -> ButtonRegressionGameTests::letterButtonsDoNotOcclude);
+    private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WATERLOGGED_PRISMARINE =
+            TEST_FUNCTIONS.register("waterlogged_prismarine_button_leaves_water_when_support_broken",
+                    () -> ButtonRegressionGameTests::waterloggedPrismarineButtonLeavesWaterWhenSupportBroken);
+    private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TORCH_LEVERS =
+            TEST_FUNCTIONS.register("torch_levers_toggle_without_auto_reset_and_wall_shape_matches_vanilla",
+                    () -> ButtonRegressionGameTests::torchLeversToggleWithoutAutoResetAndWallShapeMatchesVanilla);
+    private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COPPER_ABILITIES =
+            TEST_FUNCTIONS.register("copper_button_item_abilities_and_fallbacks",
+                    () -> ButtonRegressionGameTests::copperButtonItemAbilitiesAndFallbacks);
+    private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ADVENTURE_AND_SNEAK =
+            TEST_FUNCTIONS.register("adventure_mode_sync_and_sneak_event_guard",
+                    () -> ButtonRegressionGameTests::adventureModeSyncAndSneakEventGuard);
 
     private InfinityButtonsGameTests() {
     }
@@ -51,6 +69,12 @@ public final class InfinityButtonsGameTests {
         register(event, environment, EQUIP_SLOT.getKey());
         register(event, environment, DISPENSE_EQUIP.getKey());
         register(event, environment, ADVANCEMENT_UNLOCK.getKey());
+        register(event, environment, REDSTONE_TORCH_LIGHT.getKey());
+        register(event, environment, LETTER_NO_OCCLUDE.getKey());
+        register(event, environment, WATERLOGGED_PRISMARINE.getKey());
+        register(event, environment, TORCH_LEVERS.getKey());
+        register(event, environment, COPPER_ABILITIES.getKey());
+        register(event, environment, ADVENTURE_AND_SNEAK.getKey());
     }
 
     private static void register(
