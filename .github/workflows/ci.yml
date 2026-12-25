@@ -36,9 +36,9 @@ jobs:
       - name: Build with Gradle
         run: |
           chmod +x gradlew
-          ./gradlew build --no-daemon
+          ./gradlew chiseledBuild --no-daemon
 
-      - name: Upload mod JAR
+      - name: Upload mod JARs
         uses: actions/upload-artifact@v4
         with:
           name: infinitybuttons-mod-jar

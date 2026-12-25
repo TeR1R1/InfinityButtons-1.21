@@ -20,9 +20,9 @@ Please refrain from reporting any issues related to this port on the official [T
 
 ## Building from source
 ```
-./gradlew build
+./gradlew chiseledBuild
 ```
-The built jar will be in `build/libs/`.
+The built versioned JARs will be collected into `build/libs/` (e.g. `build/libs/infinitybuttons-<mod_version>-<mc_version>.jar`).
 
 ## More Info
 Feel free to use this mod in your modpacks with attribution!

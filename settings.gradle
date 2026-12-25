@@ -1,9 +1,26 @@
 pluginManagement {
     repositories {
+        maven {
+            name = 'Kikugie Releases'
+            url = 'https://maven.kikugie.dev/releases'
+        }
         gradlePluginPortal()
     }
 }
 
 plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+    id 'dev.kikugie.stonecutter' version '0.9.8'
+}
+
+rootProject.name = 'InfinityButtons-1.21'
+
+stonecutter {
+    kotlinController = false
+    centralScript = 'build.gradle'
+
+    create(rootProject) {
+        versions '1.21.1'
+        vcsVersion = '1.21.1'
+    }
 }
