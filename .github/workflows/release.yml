@@ -154,3 +154,21 @@ jobs:
             --title "${TAG_NAME}" \
             --generate-notes \
             --verify-tag
+
+          RELEASE_NOTES="$(gh release view "${TAG_NAME}" --json body --jq '.body // ""')"
+          if [[ -z "${RELEASE_NOTES//[$' \t\r\n']}" ]]; then
+            RELEASE_NOTES="Release ${TAG_NAME}"
+          fi
+          printf '%s\n' "${RELEASE_NOTES}" > release-notes.md
+
+      - name: Publish to CurseForge
+        uses: Kir-Antipov/mc-publish@v3
+        with:
+          curseforge-id: '1671727'
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          files: release-assets/${{ needs.build.outputs.jar_name }}
+          name: ${{ github.ref_name }}
+          version: ${{ needs.build.outputs.mod_version }}
+          changelog-file: release-notes.md
+          game-versions: '1.21.1'
+          loaders: neoforge

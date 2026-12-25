@@ -1,7 +1,9 @@
 name: Auto-merge Stitch PRs
 
 on:
-  pull_request_target:
+  pull_request:
+    branches:
+      - main
     types:
       - opened
       - reopened
@@ -17,7 +19,7 @@ concurrency:
 jobs:
   enable-auto-merge:
     name: Enable auto-merge
-    if: github.event.pull_request.user.login == 'google-labs-stitch[bot]' && !github.event.pull_request.draft
+    if: github.event.pull_request.user.login == 'google-labs-stitch[bot]' && !github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
