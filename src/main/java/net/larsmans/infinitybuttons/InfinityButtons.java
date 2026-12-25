@@ -11,6 +11,7 @@ import net.larsmans.infinitybuttons.item.InfinityButtonsItems;
 import net.larsmans.infinitybuttons.item.SafeEmergencyButtonItem;
 //?}
 import net.larsmans.infinitybuttons.particle.InfinityButtonsParticleTypes;
+import net.larsmans.infinitybuttons.platform.IBServices;
 import net.larsmans.infinitybuttons.sounds.InfinityButtonsSounds;
 //? if <1.21.4 {
 import net.minecraft.core.dispenser.BlockSource;
@@ -21,9 +22,7 @@ import net.minecraft.world.level.block.DispenserBlock;
 //?}
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.config.ModConfig;
 //? if <1.21.4 {
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 //?}
@@ -32,6 +31,8 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.registries.DeferredHolder;
 //?}
 
+import java.nio.file.Path;
+
 @Mod(InfinityButtons.MOD_ID)
 public class InfinityButtons {
     public static final String MOD_ID = "infinitybuttons";
@@ -39,10 +40,10 @@ public class InfinityButtons {
     public InfinityButtons(IEventBus modBus, ModContainer container) {
         InfinityButtonsBlocks.BLOCKS.register(modBus);
         InfinityButtonsItems.ITEMS.register(modBus);
-        if (ModList.get().isLoaded("create")) {
+        if (IBServices.PLATFORM.isModLoaded("create")) {
             CreateCompat.register(modBus);
         }
-        if (ModList.get().isLoaded("mynethersdelight")) {
+        if (IBServices.PLATFORM.isModLoaded("mynethersdelight")) {
             MyNethersDelightCompat.register(modBus);
         }
         InfinityButtonsSounds.SOUNDS.register(modBus);
@@ -56,8 +57,12 @@ public class InfinityButtons {
         modBus.addListener(this::commonSetup);
         //?}
         NeoForge.EVENT_BUS.register(IBEvents.class);
-        container.registerConfig(ModConfig.Type.CLIENT, InfinityButtonsConfig.CLIENT_SPEC);
-        container.registerConfig(ModConfig.Type.SERVER, InfinityButtonsConfig.SERVER_SPEC);
+
+        Path configDir = IBServices.PLATFORM.getConfigDir();
+        if (IBServices.PLATFORM.isClient()) {
+            InfinityButtonsConfig.loadClient(configDir);
+        }
+        InfinityButtonsConfig.loadServer(configDir);
     }
 
     //? if <1.21.4 {
@@ -74,7 +79,7 @@ public class InfinityButtons {
                     });
                 }
             }
-            if (ModList.get().isLoaded("create")) {
+            if (IBServices.PLATFORM.isModLoaded("create")) {
                 CreateCompat.commonSetup();
             }
         });

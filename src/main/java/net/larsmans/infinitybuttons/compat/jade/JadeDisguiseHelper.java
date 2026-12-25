@@ -5,6 +5,7 @@ import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButt
 import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
+import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,13 +27,17 @@ public final class JadeDisguiseHelper {
     }
 
     public static boolean isServerForceHidden(Category category) {
-        if (!InfinityButtonsConfig.SERVER_SPEC.isLoaded()) {
-            return false;
+        InfinityButtonsConfig.ServerConfig serverConfig = InfinityButtonsConfig.syncedServer();
+        if (serverConfig == null) {
+            if (IBServices.PLATFORM.isClient() || !InfinityButtonsConfig.isServerLoaded()) {
+                return false;
+            }
+            serverConfig = InfinityButtonsConfig.server();
         }
         return switch (category) {
-            case SECRET_BUTTON -> InfinityButtonsConfig.SERVER.forceHideSecretButtons.get();
-            case TORCH_BUTTON -> InfinityButtonsConfig.SERVER.forceHideTorchButtons.get();
-            case LANTERN_BUTTON -> InfinityButtonsConfig.SERVER.forceHideLanternButtons.get();
+            case SECRET_BUTTON -> serverConfig.forceHideSecretButtons();
+            case TORCH_BUTTON -> serverConfig.forceHideTorchButtons();
+            case LANTERN_BUTTON -> serverConfig.forceHideLanternButtons();
         };
     }
 

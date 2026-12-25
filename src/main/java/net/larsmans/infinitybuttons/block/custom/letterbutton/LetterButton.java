@@ -7,6 +7,7 @@ import net.larsmans.infinitybuttons.block.custom.button.AbstractLeverableButton;
 import net.larsmans.infinitybuttons.block.custom.button.LargeButtonShape;
 import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
 import net.larsmans.infinitybuttons.network.OpenLetterScreenPayload;
+import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -30,9 +31,6 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -81,7 +79,7 @@ public class LetterButton extends AbstractLeverableButton implements HoverTextBl
 
     public void openScreen(BlockPos pos, LivingEntity entity) {
         if (entity instanceof ServerPlayer player) {
-            PacketDistributor.sendToPlayer(player, new OpenLetterScreenPayload(pos));
+            IBServices.PLATFORM.sendToPlayer(player, new OpenLetterScreenPayload(pos));
         }
     }
 
@@ -117,7 +115,7 @@ public class LetterButton extends AbstractLeverableButton implements HoverTextBl
 
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        if (FMLEnvironment.dist == Dist.CLIENT) {
+        if (IBServices.PLATFORM.isClient()) {
             ClientTooltipHelper.tooltip(tooltip, "letter_button");
         }
     }

@@ -1,72 +1,312 @@
 package net.larsmans.infinitybuttons.config;
 
-import net.neoforged.neoforge.common.ModConfigSpec;
-import org.apache.commons.lang3.tuple.Pair;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
+import com.mojang.logging.LogUtils;
+import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Locale;
+import java.util.Set;
 
 public final class InfinityButtonsConfig {
-    public static final Client CLIENT;
-    public static final ModConfigSpec CLIENT_SPEC;
-    public static final Server SERVER;
-    public static final ModConfigSpec SERVER_SPEC;
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
-    static {
-        Pair<Client, ModConfigSpec> clientPair = new ModConfigSpec.Builder().configure(Client::new);
-        CLIENT = clientPair.getLeft();
-        CLIENT_SPEC = clientPair.getRight();
+    public static final String CLIENT_FILE_NAME = "infinitybuttons-client.json";
+    public static final String SERVER_FILE_NAME = "infinitybuttons-server.json";
 
-        Pair<Server, ModConfigSpec> serverPair = new ModConfigSpec.Builder().configure(Server::new);
-        SERVER = serverPair.getLeft();
-        SERVER_SPEC = serverPair.getRight();
-    }
+    public static final int MIN_ALARM_SOUND_RANGE = 1;
+    public static final int MAX_ALARM_SOUND_RANGE = 32;
+    public static final int DEFAULT_ALARM_SOUND_RANGE = 6;
+
+    public static final Set<String> CLIENT_KEYS = Set.of(
+            "muteAlarmSound",
+            "tooltips",
+            "diamondParticles"
+    );
+
+    public static final Set<String> SERVER_KEYS = Set.of(
+            "alarmSoundType",
+            "alarmSoundRange",
+            "alarmVillagerPanic",
+            "forceHideSecretButtons",
+            "forceHideTorchButtons",
+            "forceHideLanternButtons"
+    );
+
+    private static volatile ClientConfig clientConfig = ClientConfig.DEFAULT;
+    private static volatile ServerConfig serverConfig = ServerConfig.DEFAULT;
+    @Nullable
+    private static volatile ServerConfig syncedServerConfig;
+    private static volatile boolean clientLoaded;
+    private static volatile boolean serverLoaded;
 
     private InfinityButtonsConfig() {
     }
 
-    public static final class Client {
-        public final ModConfigSpec.BooleanValue muteAlarmSound;
-        public final ModConfigSpec.BooleanValue tooltips;
-        public final ModConfigSpec.BooleanValue diamondParticles;
+    public static ClientConfig client() {
+        return clientConfig;
+    }
 
-        private Client(ModConfigSpec.Builder builder) {
-            this.muteAlarmSound = builder
-                    .comment("Mute the emergency button alarm sound")
-                    .define("muteAlarmSound", false);
-            this.tooltips = builder
-                    .comment("Show extra item tooltips")
-                    .define("tooltips", true);
-            this.diamondParticles = builder
-                    .comment("Spawn sparkle particles on diamond buttons")
-                    .define("diamondParticles", true);
+    public static ServerConfig server() {
+        return serverConfig;
+    }
+
+    @Nullable
+    public static ServerConfig syncedServer() {
+        return syncedServerConfig;
+    }
+
+    public static ServerConfig effectiveServer() {
+        ServerConfig synced = syncedServerConfig;
+        return synced != null ? synced : serverConfig;
+    }
+
+    public static boolean isClientLoaded() {
+        return clientLoaded;
+    }
+
+    public static boolean isServerLoaded() {
+        return serverLoaded;
+    }
+
+    public static boolean isServerSynced() {
+        return syncedServerConfig != null;
+    }
+
+    public static void applySyncedServerConfig(ServerConfig config) {
+        syncedServerConfig = config != null ? config : ServerConfig.DEFAULT;
+    }
+
+    public static void clearSyncedServerConfig() {
+        syncedServerConfig = null;
+    }
+
+    public static int clampAlarmSoundRange(int value) {
+        return Math.max(MIN_ALARM_SOUND_RANGE, Math.min(MAX_ALARM_SOUND_RANGE, value));
+    }
+
+    public static ClientConfig loadClient(Path configDir) {
+        Path file = configDir.resolve(CLIENT_FILE_NAME);
+        ClientConfig loaded = loadClientFile(file);
+        clientConfig = loaded;
+        clientLoaded = true;
+        return loaded;
+    }
+
+    public static ServerConfig loadServer(Path configDir) {
+        Path file = configDir.resolve(SERVER_FILE_NAME);
+        ServerConfig loaded = loadServerFile(file);
+        serverConfig = loaded;
+        serverLoaded = true;
+        return loaded;
+    }
+
+    public static void saveClient(Path configDir, ClientConfig config) throws IOException {
+        writeJsonObject(configDir.resolve(CLIENT_FILE_NAME), toJson(config));
+    }
+
+    public static void saveServer(Path configDir, ServerConfig config) throws IOException {
+        writeJsonObject(configDir.resolve(SERVER_FILE_NAME), toJson(config));
+    }
+
+    public static void resetDefaults() {
+        clientConfig = ClientConfig.DEFAULT;
+        serverConfig = ServerConfig.DEFAULT;
+        syncedServerConfig = null;
+        clientLoaded = false;
+        serverLoaded = false;
+    }
+
+    private static ClientConfig loadClientFile(Path file) {
+        if (!Files.exists(file)) {
+            try {
+                writeJsonObject(file, toJson(ClientConfig.DEFAULT));
+            } catch (IOException e) {
+                LOGGER.warn("Failed to create default client config at {}", file, e);
+            }
+            return ClientConfig.DEFAULT;
+        }
+        try {
+            String raw = Files.readString(file, StandardCharsets.UTF_8);
+            JsonElement parsed = JsonParser.parseString(raw);
+            if (!parsed.isJsonObject()) {
+                LOGGER.warn("Client config at {} is not a JSON object; using defaults", file);
+                return ClientConfig.DEFAULT;
+            }
+            return fromClientJson(parsed.getAsJsonObject());
+        } catch (IOException | JsonParseException e) {
+            LOGGER.warn("Failed to read client config at {}; using defaults", file, e);
+            return ClientConfig.DEFAULT;
         }
     }
 
-    public static final class Server {
-        public final ModConfigSpec.EnumValue<AlarmEnum> alarmSoundType;
-        public final ModConfigSpec.IntValue alarmSoundRange;
-        public final ModConfigSpec.BooleanValue alarmVillagerPanic;
-        public final ModConfigSpec.BooleanValue forceHideSecretButtons;
-        public final ModConfigSpec.BooleanValue forceHideTorchButtons;
-        public final ModConfigSpec.BooleanValue forceHideLanternButtons;
+    private static ServerConfig loadServerFile(Path file) {
+        if (!Files.exists(file)) {
+            try {
+                writeJsonObject(file, toJson(ServerConfig.DEFAULT));
+            } catch (IOException e) {
+                LOGGER.warn("Failed to create default server config at {}", file, e);
+            }
+            return ServerConfig.DEFAULT;
+        }
+        try {
+            String raw = Files.readString(file, StandardCharsets.UTF_8);
+            JsonElement parsed = JsonParser.parseString(raw);
+            if (!parsed.isJsonObject()) {
+                LOGGER.warn("Server config at {} is not a JSON object; using defaults", file);
+                return ServerConfig.DEFAULT;
+            }
+            return fromServerJson(parsed.getAsJsonObject());
+        } catch (IOException | JsonParseException e) {
+            LOGGER.warn("Failed to read server config at {}; using defaults", file, e);
+            return ServerConfig.DEFAULT;
+        }
+    }
 
-        private Server(ModConfigSpec.Builder builder) {
-            this.alarmSoundType = builder
-                    .comment("How far the emergency alarm is heard")
-                    .defineEnum("alarmSoundType", AlarmEnum.RANGE);
-            this.alarmSoundRange = builder
-                    .comment("Chunk-like range used when alarmSoundType is RANGE")
-                    .defineInRange("alarmSoundRange", 6, 1, 32);
-            this.alarmVillagerPanic = builder
-                    .comment("Make villagers panic when an emergency button is pressed")
-                    .define("alarmVillagerPanic", true);
-            this.forceHideSecretButtons = builder
-                    .comment("Force Jade to disguise secret buttons for all players on this server")
-                    .define("forceHideSecretButtons", false);
-            this.forceHideTorchButtons = builder
-                    .comment("Force Jade to disguise torch buttons and levers for all players on this server")
-                    .define("forceHideTorchButtons", false);
-            this.forceHideLanternButtons = builder
-                    .comment("Force Jade to disguise lantern buttons and levers for all players on this server")
-                    .define("forceHideLanternButtons", false);
+    private static ClientConfig fromClientJson(JsonObject json) {
+        boolean muteAlarmSound = readBoolean(json, "muteAlarmSound", ClientConfig.DEFAULT.muteAlarmSound());
+        boolean tooltips = readBoolean(json, "tooltips", ClientConfig.DEFAULT.tooltips());
+        boolean diamondParticles = readBoolean(json, "diamondParticles", ClientConfig.DEFAULT.diamondParticles());
+        return new ClientConfig(muteAlarmSound, tooltips, diamondParticles);
+    }
+
+    private static ServerConfig fromServerJson(JsonObject json) {
+        AlarmEnum alarmSoundType = readAlarmEnum(json, "alarmSoundType", ServerConfig.DEFAULT.alarmSoundType());
+        int alarmSoundRange = clampAlarmSoundRange(readInt(json, "alarmSoundRange", ServerConfig.DEFAULT.alarmSoundRange()));
+        boolean alarmVillagerPanic = readBoolean(json, "alarmVillagerPanic", ServerConfig.DEFAULT.alarmVillagerPanic());
+        boolean forceHideSecretButtons = readBoolean(json, "forceHideSecretButtons", ServerConfig.DEFAULT.forceHideSecretButtons());
+        boolean forceHideTorchButtons = readBoolean(json, "forceHideTorchButtons", ServerConfig.DEFAULT.forceHideTorchButtons());
+        boolean forceHideLanternButtons = readBoolean(json, "forceHideLanternButtons", ServerConfig.DEFAULT.forceHideLanternButtons());
+        return new ServerConfig(
+                alarmSoundType,
+                alarmSoundRange,
+                alarmVillagerPanic,
+                forceHideSecretButtons,
+                forceHideTorchButtons,
+                forceHideLanternButtons
+        );
+    }
+
+    private static JsonObject toJson(ClientConfig config) {
+        JsonObject json = new JsonObject();
+        json.addProperty("muteAlarmSound", config.muteAlarmSound());
+        json.addProperty("tooltips", config.tooltips());
+        json.addProperty("diamondParticles", config.diamondParticles());
+        return json;
+    }
+
+    private static JsonObject toJson(ServerConfig config) {
+        JsonObject json = new JsonObject();
+        json.addProperty("alarmSoundType", config.alarmSoundType().name());
+        json.addProperty("alarmSoundRange", config.alarmSoundRange());
+        json.addProperty("alarmVillagerPanic", config.alarmVillagerPanic());
+        json.addProperty("forceHideSecretButtons", config.forceHideSecretButtons());
+        json.addProperty("forceHideTorchButtons", config.forceHideTorchButtons());
+        json.addProperty("forceHideLanternButtons", config.forceHideLanternButtons());
+        return json;
+    }
+
+    private static boolean readBoolean(JsonObject json, String key, boolean defaultValue) {
+        JsonElement element = json.get(key);
+        if (element == null || element.isJsonNull()) {
+            return defaultValue;
+        }
+        if (element.isJsonPrimitive()) {
+            JsonPrimitive primitive = element.getAsJsonPrimitive();
+            if (primitive.isBoolean()) {
+                return primitive.getAsBoolean();
+            }
+        }
+        LOGGER.warn("Invalid boolean value for config key '{}'; using default {}", key, defaultValue);
+        return defaultValue;
+    }
+
+    private static int readInt(JsonObject json, String key, int defaultValue) {
+        JsonElement element = json.get(key);
+        if (element == null || element.isJsonNull()) {
+            return defaultValue;
+        }
+        if (element.isJsonPrimitive()) {
+            JsonPrimitive primitive = element.getAsJsonPrimitive();
+            if (primitive.isNumber()) {
+                try {
+                    return primitive.getAsInt();
+                } catch (NumberFormatException ignored) {
+                    // Fall through to warning and default.
+                }
+            }
+        }
+        LOGGER.warn("Invalid integer value for config key '{}'; using default {}", key, defaultValue);
+        return defaultValue;
+    }
+
+    private static AlarmEnum readAlarmEnum(JsonObject json, String key, AlarmEnum defaultValue) {
+        JsonElement element = json.get(key);
+        if (element == null || element.isJsonNull()) {
+            return defaultValue;
+        }
+        if (element.isJsonPrimitive()) {
+            JsonPrimitive primitive = element.getAsJsonPrimitive();
+            if (primitive.isString()) {
+                String raw = primitive.getAsString().trim();
+                try {
+                    return AlarmEnum.valueOf(raw.toUpperCase(Locale.ROOT));
+                } catch (IllegalArgumentException ignored) {
+                    // Fall through to warning and default.
+                }
+            }
+        }
+        LOGGER.warn("Invalid AlarmEnum value for config key '{}'; using default {}", key, defaultValue);
+        return defaultValue;
+    }
+
+    private static void writeJsonObject(Path file, JsonObject json) throws IOException {
+        Path parent = file.getParent();
+        if (parent != null) {
+            Files.createDirectories(parent);
+        }
+        Files.writeString(file, GSON.toJson(json) + "\n", StandardCharsets.UTF_8);
+    }
+
+    public record ClientConfig(
+            boolean muteAlarmSound,
+            boolean tooltips,
+            boolean diamondParticles
+    ) {
+        public static final ClientConfig DEFAULT = new ClientConfig(false, true, true);
+    }
+
+    public record ServerConfig(
+            AlarmEnum alarmSoundType,
+            int alarmSoundRange,
+            boolean alarmVillagerPanic,
+            boolean forceHideSecretButtons,
+            boolean forceHideTorchButtons,
+            boolean forceHideLanternButtons
+    ) {
+        public static final ServerConfig DEFAULT = new ServerConfig(
+                AlarmEnum.RANGE,
+                DEFAULT_ALARM_SOUND_RANGE,
+                true,
+                false,
+                false,
+                false
+        );
+
+        public ServerConfig {
+            alarmSoundType = alarmSoundType != null ? alarmSoundType : AlarmEnum.RANGE;
+            alarmSoundRange = clampAlarmSoundRange(alarmSoundRange);
         }
     }
 }

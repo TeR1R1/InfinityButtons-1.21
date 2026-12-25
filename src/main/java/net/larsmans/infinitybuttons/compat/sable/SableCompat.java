@@ -1,9 +1,9 @@
 package net.larsmans.infinitybuttons.compat.sable;
 
+import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.fml.ModList;
 
 public final class SableCompat {
     private static final String SABLE_MOD_ID = "sable";
@@ -12,8 +12,7 @@ public final class SableCompat {
     }
 
     private static boolean isSableLoaded() {
-        ModList modList = ModList.get();
-        return modList != null && modList.isLoaded(SABLE_MOD_ID);
+        return IBServices.PLATFORM.isModLoaded(SABLE_MOD_ID);
     }
 
     public static Vec3 projectOutOfSubLevel(Level level, Vec3 pos) {

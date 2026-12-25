@@ -6,6 +6,8 @@ import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButt
 import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.larsmans.infinitybuttons.compat.jade.JadeDisguiseHelper;
+import net.larsmans.infinitybuttons.config.AlarmEnum;
+import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
@@ -129,5 +131,31 @@ class JadeDisguiseHelperTest {
         assertNull(JadeDisguiseHelper.resolveDisguiseState(Blocks.STONE.defaultBlockState()));
         assertNull(JadeDisguiseHelper.resolveDisguiseState(null));
         assertNull(JadeDisguiseHelper.getDisguisedState(Blocks.STONE.defaultBlockState(), true, true));
+    }
+
+    @Test
+    void testServerForceHideReadsSyncedConfigAndResetsOnClear() {
+        InfinityButtonsConfig.resetDefaults();
+        try {
+            assertFalse(JadeDisguiseHelper.isServerForceHidden(JadeDisguiseHelper.Category.SECRET_BUTTON));
+            assertFalse(JadeDisguiseHelper.isServerForceHidden(JadeDisguiseHelper.Category.TORCH_BUTTON));
+            assertFalse(JadeDisguiseHelper.isServerForceHidden(JadeDisguiseHelper.Category.LANTERN_BUTTON));
+
+            InfinityButtonsConfig.applySyncedServerConfig(new InfinityButtonsConfig.ServerConfig(
+                    AlarmEnum.RANGE, 12, true, true, false, true
+            ));
+
+            assertTrue(JadeDisguiseHelper.isServerForceHidden(JadeDisguiseHelper.Category.SECRET_BUTTON));
+            assertFalse(JadeDisguiseHelper.isServerForceHidden(JadeDisguiseHelper.Category.TORCH_BUTTON));
+            assertTrue(JadeDisguiseHelper.isServerForceHidden(JadeDisguiseHelper.Category.LANTERN_BUTTON));
+
+            InfinityButtonsConfig.clearSyncedServerConfig();
+
+            assertFalse(JadeDisguiseHelper.isServerForceHidden(JadeDisguiseHelper.Category.SECRET_BUTTON));
+            assertFalse(JadeDisguiseHelper.isServerForceHidden(JadeDisguiseHelper.Category.TORCH_BUTTON));
+            assertFalse(JadeDisguiseHelper.isServerForceHidden(JadeDisguiseHelper.Category.LANTERN_BUTTON));
+        } finally {
+            InfinityButtonsConfig.resetDefaults();
+        }
     }
 }

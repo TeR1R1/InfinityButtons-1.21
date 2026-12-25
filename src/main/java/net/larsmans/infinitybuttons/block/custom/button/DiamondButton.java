@@ -7,6 +7,7 @@ import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
 import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.particle.InfinityButtonsParticleTypes;
+import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
@@ -17,8 +18,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.fml.loading.FMLEnvironment;
 
 import java.util.List;
 
@@ -43,7 +42,7 @@ public class DiamondButton extends AbstractSmallButton implements HoverTextBlock
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        if (InfinityButtonsConfig.CLIENT.diamondParticles.get() && random.nextInt(3) == 0) {
+        if (InfinityButtonsConfig.client().diamondParticles() && random.nextInt(3) == 0) {
             if (this.isLarge()) {
                 switch (state.getValue(FACE)) {
                     case FLOOR -> addParticle(3, 10, 2, 1, 3, 10, level, pos, random);
@@ -94,7 +93,7 @@ public class DiamondButton extends AbstractSmallButton implements HoverTextBlock
 
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        if (FMLEnvironment.dist == Dist.CLIENT) {
+        if (IBServices.PLATFORM.isClient()) {
             ClientTooltipHelper.tooltip(tooltip, "diamond_button");
         }
     }

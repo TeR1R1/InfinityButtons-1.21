@@ -1,6 +1,7 @@
 package net.larsmans.infinitybuttons.block.custom.button;
 
 import com.mojang.serialization.MapCodec;
+import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 
 import net.minecraft.core.BlockPos;
@@ -19,7 +20,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.common.ItemAbilities;
 
 public class CopperButton extends WaxedCopperButton implements WeatheringButton {
     @Override
@@ -48,7 +48,7 @@ public class CopperButton extends WaxedCopperButton implements WeatheringButton 
             var result = wax(state, level, pos, player, stack);
             return result.consumesAction() ? InteractionResult.SUCCESS : InteractionResult.TRY_WITH_EMPTY_HAND;
         }
-        if (stack.canPerformAction(ItemAbilities.AXE_SCRAPE) && getAge() != WeatheringCopper.WeatherState.UNAFFECTED) {
+        if (IBServices.PLATFORM.canAxeScrape(stack) && getAge() != WeatheringCopper.WeatherState.UNAFFECTED) {
             var result = scrape(state, level, pos, player, hand, stack);
             return result.consumesAction() ? InteractionResult.SUCCESS : InteractionResult.TRY_WITH_EMPTY_HAND;
         }
@@ -63,7 +63,7 @@ public class CopperButton extends WaxedCopperButton implements WeatheringButton 
             var result = wax(state, level, pos, player, stack);
             return result.consumesAction() ? ItemInteractionResult.sidedSuccess(level.isClientSide) : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        if (stack.canPerformAction(ItemAbilities.AXE_SCRAPE) && getAge() != WeatheringCopper.WeatherState.UNAFFECTED) {
+        if (IBServices.PLATFORM.canAxeScrape(stack) && getAge() != WeatheringCopper.WeatherState.UNAFFECTED) {
             var result = scrape(state, level, pos, player, hand, stack);
             return result.consumesAction() ? ItemInteractionResult.sidedSuccess(level.isClientSide) : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }

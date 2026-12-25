@@ -3,12 +3,13 @@ package net.larsmans.infinitybuttons.network;
 import io.netty.buffer.ByteBuf;
 import io.netty.handler.codec.DecoderException;
 import net.larsmans.infinitybuttons.InfinityButtons;
+import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
+import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.neoforged.api.distmarker.Dist;
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
@@ -20,22 +21,33 @@ public class IBNetwork {
         registrar.playToServer(
                 LetterButtonSelectPayload.TYPE,
                 LetterButtonSelectPayload.STREAM_CODEC,
-                LetterButtonSelectPayload::handle
+                (payload, context) -> context.enqueueWork(() -> LetterButtonSelectPayload.handle(payload, context.player()))
         );
         registrar.playToClient(
                 OpenLetterScreenPayload.TYPE,
                 OpenLetterScreenPayload.STREAM_CODEC,
-                FMLEnvironment.dist == Dist.CLIENT
-                        ? (payload, context) -> ClientPayloadHandler.handleOpenLetterScreen(payload, context)
+                IBServices.PLATFORM.isClient()
+                        ? (payload, context) -> context.enqueueWork(() -> ClientPayloadHandler.handleOpenLetterScreen(payload))
                         : (payload, context) -> {}
         );
         registrar.playToClient(
                 AlarmPayload.TYPE,
                 AlarmPayload.STREAM_CODEC,
-                FMLEnvironment.dist == Dist.CLIENT
-                        ? (payload, context) -> ClientPayloadHandler.handleAlarm(payload, context)
+                IBServices.PLATFORM.isClient()
+                        ? (payload, context) -> context.enqueueWork(() -> ClientPayloadHandler.handleAlarm(payload))
                         : (payload, context) -> {}
         );
+        registrar.playToClient(
+                ConfigSyncPayload.TYPE,
+                ConfigSyncPayload.STREAM_CODEC,
+                IBServices.PLATFORM.isClient()
+                        ? (payload, context) -> context.enqueueWork(() -> ClientPayloadHandler.handleConfigSync(payload))
+                        : (payload, context) -> {}
+        );
+    }
+
+    public static void sendConfigSync(ServerPlayer player) {
+        IBServices.PLATFORM.sendToPlayer(player, ConfigSyncPayload.fromServerConfig(InfinityButtonsConfig.server()));
     }
 
     public static <E extends Enum<E>> StreamCodec<ByteBuf, E> enumCodec(Class<E> enumClass) {
