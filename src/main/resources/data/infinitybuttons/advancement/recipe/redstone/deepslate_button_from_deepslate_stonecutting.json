@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "minecraft:deepslate_button_from_deepslate_stonecutting"
+        "recipe": "infinitybuttons:deepslate_button_from_deepslate_stonecutting"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -28,7 +28,7 @@
   ],
   "rewards": {
     "recipes": [
-      "minecraft:deepslate_button_from_deepslate_stonecutting"
+      "infinitybuttons:deepslate_button_from_deepslate_stonecutting"
     ]
   },
   "sends_telemetry_event": false

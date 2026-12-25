@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "minecraft:tuff_button_from_tuff_stonecutting"
+        "recipe": "infinitybuttons:tuff_button_from_tuff_stonecutting"
       },
       "trigger": "minecraft:recipe_unlocked"
     },
@@ -28,7 +28,7 @@
   ],
   "rewards": {
     "recipes": [
-      "minecraft:tuff_button_from_tuff_stonecutting"
+      "infinitybuttons:tuff_button_from_tuff_stonecutting"
     ]
   },
   "sends_telemetry_event": false

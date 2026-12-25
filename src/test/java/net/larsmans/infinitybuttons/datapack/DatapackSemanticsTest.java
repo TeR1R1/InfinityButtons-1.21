@@ -1,0 +1,753 @@
+package net.larsmans.infinitybuttons.datapack;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import net.larsmans.infinitybuttons.InfinityButtons;
+import net.larsmans.infinitybuttons.advancement.InfinityButtonsTriggers;
+import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
+import net.larsmans.infinitybuttons.item.InfinityButtonsItems;
+import net.minecraft.advancements.CriterionTrigger;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class DatapackSemanticsTest {
+
+    private static final String MOD_NAMESPACE = InfinityButtons.MOD_ID + ":";
+    private static final String MOD_TAG_PREFIX = "#" + MOD_NAMESPACE;
+    private static final Pattern DELEGATED_LOOT_BLOCK_PATTERN = Pattern.compile(
+            "registerBlock\\(\\s*\"([a-z0-9_]+)\"\\s*,[^;]*(?:wallTorchSettings|lootFrom|overrideLootTable|dropsLike)"
+    );
+    private static final Set<String> EXPECTED_VANILLA_BUTTON_OVERRIDES = Set.of(
+            "oak_button",
+            "spruce_button",
+            "birch_button",
+            "jungle_button",
+            "acacia_button",
+            "dark_oak_button",
+            "mangrove_button",
+            "cherry_button",
+            "bamboo_button",
+            "crimson_button",
+            "warped_button",
+            "stone_button",
+            "polished_blackstone_button"
+    );
+
+    @Test
+    void testBlockLootTablesAreCompleteAndReferenceValidItems() throws IOException {
+        Path repoRoot = findRepositoryRoot();
+        Set<String> registeredBlocks = registeredBlockPaths();
+        Set<String> registeredItems = registeredItemPaths();
+        Set<String> delegatedLootBlocks = findDelegatedLootBlocks(repoRoot);
+
+        assertFalse(registeredBlocks.isEmpty(), "Expected registered blocks in InfinityButtonsBlocks");
+        assertFalse(delegatedLootBlocks.isEmpty(), "Expected wall torch blocks with delegated loot tables");
+
+        List<Path> lootTableFiles = collectJsonFiles(
+                dataDirectories(repoRoot),
+                "infinitybuttons/loot_table/blocks"
+        );
+        assertFalse(lootTableFiles.isEmpty(), "Expected block loot table JSON files");
+
+        Set<String> lootTableIds = new TreeSet<>();
+        List<String> failures = new ArrayList<>();
+
+        for (Path file : lootTableFiles) {
+            String blockId = stripJsonExtension(file.getFileName().toString());
+            lootTableIds.add(blockId);
+
+            if (!registeredBlocks.contains(blockId)) {
+                failures.add("Orphaned block loot table (block not registered): " + relativePath(repoRoot, file));
+            }
+
+            JsonObject root = parseJsonObject(file);
+            if (!root.has("pools") || !root.get("pools").isJsonArray() || root.getAsJsonArray("pools").isEmpty()) {
+                failures.add("Block loot table has no pools: " + relativePath(repoRoot, file));
+                continue;
+            }
+
+            List<String> itemNames = new ArrayList<>();
+            collectLootEntryItems(root.getAsJsonArray("pools"), itemNames);
+            if (itemNames.isEmpty()) {
+                failures.add("Block loot table has no item entries: " + relativePath(repoRoot, file));
+            }
+            for (String itemName : itemNames) {
+                if (itemName.startsWith(MOD_NAMESPACE)) {
+                    String itemPath = itemName.substring(MOD_NAMESPACE.length());
+                    if (!registeredItems.contains(itemPath)) {
+                        failures.add("Unknown mod item '" + itemName + "' in loot table " + relativePath(repoRoot, file));
+                    }
+                }
+            }
+        }
+
+        for (String blockId : registeredBlocks) {
+            if (!lootTableIds.contains(blockId) && !delegatedLootBlocks.contains(blockId)) {
+                failures.add("Missing block loot table for registered block: " + MOD_NAMESPACE + blockId);
+            }
+        }
+
+        assertTrue(failures.isEmpty(), () -> "Block loot table validation failures:\n - " + String.join("\n - ", failures));
+    }
+
+    @Test
+    void testRecipesUseModernResultIdSchemaAndValidReferences() throws IOException {
+        Path repoRoot = findRepositoryRoot();
+        List<Path> dataDirs = dataDirectories(repoRoot);
+        Set<String> registeredItems = registeredItemPaths();
+        Set<String> definedItemTags = collectTagIds(dataDirs, "item");
+
+        List<Path> recipeFiles = new ArrayList<>();
+        recipeFiles.addAll(collectJsonFiles(dataDirs, "infinitybuttons/recipe"));
+        recipeFiles.addAll(collectJsonFiles(dataDirs, "minecraft/recipe"));
+        assertFalse(recipeFiles.isEmpty(), "Expected recipe JSON files");
+
+        List<String> failures = new ArrayList<>();
+        for (Path file : recipeFiles) {
+            String rel = relativePath(repoRoot, file);
+            JsonObject root = parseJsonObject(file);
+
+            if (!root.has("result") || !root.get("result").isJsonObject()) {
+                failures.add("Recipe missing object 'result': " + rel);
+            } else {
+                JsonObject result = root.getAsJsonObject("result");
+                if (result.has("item")) {
+                    failures.add("Recipe uses legacy 'result.item' instead of 'result.id': " + rel);
+                }
+                if (!result.has("id") || !result.get("id").isJsonPrimitive()) {
+                    failures.add("Recipe missing string 'result.id': " + rel);
+                } else {
+                    String resultId = result.get("id").getAsString();
+                    validateModItemRef(resultId, registeredItems, "result.id", rel, failures);
+                }
+                if (result.has("count") && result.get("count").getAsInt() <= 0) {
+                    failures.add("Recipe has non-positive result.count: " + rel);
+                }
+            }
+
+            if (root.has("ingredient")) {
+                validateIngredientNode(root.get("ingredient"), registeredItems, definedItemTags, rel, failures);
+            }
+            if (root.has("ingredients") && root.get("ingredients").isJsonArray()) {
+                for (JsonElement element : root.getAsJsonArray("ingredients")) {
+                    validateIngredientNode(element, registeredItems, definedItemTags, rel, failures);
+                }
+            }
+            if (root.has("key") && root.get("key").isJsonObject()) {
+                for (Map.Entry<String, JsonElement> entry : root.getAsJsonObject("key").entrySet()) {
+                    validateIngredientNode(entry.getValue(), registeredItems, definedItemTags, rel, failures);
+                }
+            }
+        }
+
+        assertTrue(failures.isEmpty(), () -> "Recipe validation failures:\n - " + String.join("\n - ", failures));
+    }
+
+    @Test
+    void testVanillaButtonOverrideRecipesCoverAllWoodAndStoneButtons() throws IOException {
+        Path repoRoot = findRepositoryRoot();
+        List<Path> vanillaRecipes = collectJsonFiles(dataDirectories(repoRoot), "minecraft/recipe");
+
+        Set<String> foundOverrides = new TreeSet<>();
+        List<String> failures = new ArrayList<>();
+
+        for (Path file : vanillaRecipes) {
+            String id = stripJsonExtension(file.getFileName().toString());
+            foundOverrides.add(id);
+
+            JsonObject root = parseJsonObject(file);
+            JsonObject result = root.getAsJsonObject("result");
+            String expectedResultId = "minecraft:" + id;
+            if (result == null || !result.has("id") || !expectedResultId.equals(result.get("id").getAsString())) {
+                failures.add("Vanilla override recipe " + id + " does not produce " + expectedResultId);
+            }
+            if (result == null || !result.has("count") || result.get("count").getAsInt() != 4) {
+                failures.add("Vanilla override recipe " + id + " does not produce count 4");
+            }
+        }
+
+        for (String expected : EXPECTED_VANILLA_BUTTON_OVERRIDES) {
+            if (!foundOverrides.contains(expected)) {
+                failures.add("Missing vanilla button override recipe: data/minecraft/recipe/" + expected + ".json");
+            }
+        }
+
+        assertTrue(failures.isEmpty(), () -> "Vanilla button override failures:\n - " + String.join("\n - ", failures));
+    }
+
+    @Test
+    void testRecipeAdvancementsReferenceExistingRecipes() throws IOException {
+        Path repoRoot = findRepositoryRoot();
+        List<Path> dataDirs = dataDirectories(repoRoot);
+        Set<String> allRecipes = collectAllRecipeIds(dataDirs);
+        Set<String> registeredItems = registeredItemPaths();
+        Set<String> definedItemTags = collectTagIds(dataDirs, "item");
+
+        List<Path> recipeAdvancements = collectJsonFiles(dataDirs, "infinitybuttons/advancement/recipe");
+        assertFalse(recipeAdvancements.isEmpty(), "Expected recipe advancement JSON files");
+
+        List<String> failures = new ArrayList<>();
+        for (Path file : recipeAdvancements) {
+            String rel = relativePath(repoRoot, file);
+            JsonObject root = parseJsonObject(file);
+
+            if (!root.has("rewards") || !root.getAsJsonObject("rewards").has("recipes")) {
+                failures.add("Recipe advancement missing rewards.recipes: " + rel);
+            } else {
+                JsonArray rewardRecipes = root.getAsJsonObject("rewards").getAsJsonArray("recipes");
+                if (rewardRecipes.isEmpty()) {
+                    failures.add("Recipe advancement has empty rewards.recipes: " + rel);
+                }
+                for (JsonElement element : rewardRecipes) {
+                    String recipeId = element.getAsString();
+                    if (!allRecipes.contains(recipeId)) {
+                        failures.add("Unknown recipe '" + recipeId + "' in rewards.recipes of " + rel);
+                    }
+                }
+            }
+
+            if (root.has("criteria") && root.get("criteria").isJsonObject()) {
+                JsonObject criteria = root.getAsJsonObject("criteria");
+                if (criteria.has("has_the_recipe") && criteria.get("has_the_recipe").isJsonObject()) {
+                    JsonObject hasTheRecipe = criteria.getAsJsonObject("has_the_recipe");
+                    JsonObject conditions = hasTheRecipe.getAsJsonObject("conditions");
+                    if (conditions == null || !conditions.has("recipe")) {
+                        failures.add("Recipe advancement missing criteria.has_the_recipe.conditions.recipe: " + rel);
+                    } else {
+                        String recipeId = conditions.get("recipe").getAsString();
+                        if (!allRecipes.contains(recipeId)) {
+                            failures.add("Unknown recipe '" + recipeId
+                                    + "' in criteria.has_the_recipe.conditions.recipe of " + rel);
+                        }
+                    }
+                }
+                validateAdvancementItemPredicates(criteria, registeredItems, definedItemTags, rel, failures);
+            }
+        }
+
+        assertTrue(failures.isEmpty(), () -> "Recipe advancement validation failures:\n - " + String.join("\n - ", failures));
+    }
+
+    @Test
+    void testGameplayAdvancementsAndCustomTriggersAreValid() throws IOException {
+        Path repoRoot = findRepositoryRoot();
+        List<Path> dataDirs = dataDirectories(repoRoot);
+        Set<String> registeredBlocks = registeredBlockPaths();
+        Set<String> registeredItems = registeredItemPaths();
+        Set<String> registeredTriggers = registeredTriggerPaths();
+        Set<String> definedBlockTags = collectTagIds(dataDirs, "block");
+        Set<String> definedItemTags = collectTagIds(dataDirs, "item");
+
+        assertEquals(
+                Set.of("safety_button_head", "emergency_button_press", "wax_off"),
+                registeredTriggers,
+                "Unexpected set of registered custom triggers in InfinityButtonsTriggers"
+        );
+
+        List<Path> gameplayAdvancements = collectDirectJsonFiles(dataDirs, "infinitybuttons/advancement");
+        assertFalse(gameplayAdvancements.isEmpty(), "Expected gameplay advancement JSON files");
+
+        Set<String> gameplayAdvancementIds = new TreeSet<>();
+        for (Path file : gameplayAdvancements) {
+            gameplayAdvancementIds.add(MOD_NAMESPACE + stripJsonExtension(file.getFileName().toString()));
+        }
+
+        Set<String> referencedModTriggers = new TreeSet<>();
+        List<String> failures = new ArrayList<>();
+
+        for (Path file : gameplayAdvancements) {
+            String rel = relativePath(repoRoot, file);
+            JsonObject root = parseJsonObject(file);
+
+            if (root.has("parent") && root.get("parent").isJsonPrimitive()) {
+                String parent = root.get("parent").getAsString();
+                if (parent.startsWith(MOD_NAMESPACE) && !gameplayAdvancementIds.contains(parent)) {
+                    failures.add("Unknown parent advancement '" + parent + "' in " + rel);
+                }
+            }
+
+            if (root.has("display") && root.get("display").isJsonObject()) {
+                JsonObject display = root.getAsJsonObject("display");
+                if (display.has("icon") && display.get("icon").isJsonObject()) {
+                    JsonObject icon = display.getAsJsonObject("icon");
+                    if (icon.has("id") && icon.get("id").isJsonPrimitive()) {
+                        validateModItemRef(icon.get("id").getAsString(), registeredItems, "display.icon.id", rel, failures);
+                    }
+                }
+            }
+
+            if (root.has("criteria") && root.get("criteria").isJsonObject()) {
+                JsonObject criteria = root.getAsJsonObject("criteria");
+                for (Map.Entry<String, JsonElement> entry : criteria.entrySet()) {
+                    if (!entry.getValue().isJsonObject()) {
+                        continue;
+                    }
+                    JsonObject criterion = entry.getValue().getAsJsonObject();
+                    if (criterion.has("trigger") && criterion.get("trigger").isJsonPrimitive()) {
+                        String trigger = criterion.get("trigger").getAsString();
+                        if (trigger.startsWith(MOD_NAMESPACE)) {
+                            String triggerPath = trigger.substring(MOD_NAMESPACE.length());
+                            referencedModTriggers.add(triggerPath);
+                            if (!registeredTriggers.contains(triggerPath)) {
+                                failures.add("Unknown custom trigger '" + trigger + "' in " + rel);
+                            }
+                        }
+                    }
+                    if (criterion.has("conditions") && criterion.get("conditions").isJsonObject()) {
+                        validateAdvancementConditions(
+                                criterion.getAsJsonObject("conditions"),
+                                registeredBlocks,
+                                registeredItems,
+                                definedBlockTags,
+                                definedItemTags,
+                                rel,
+                                failures
+                        );
+                    }
+                }
+            }
+        }
+
+        assertTrue(failures.isEmpty(), () -> "Gameplay advancement validation failures:\n - " + String.join("\n - ", failures));
+        assertTrue(referencedModTriggers.contains("safety_button_head"),
+                "Expected safety_button_head trigger to be referenced by a gameplay advancement");
+        assertTrue(referencedModTriggers.contains("emergency_button_press"),
+                "Expected emergency_button_press trigger to be referenced by a gameplay advancement");
+
+        // WaxedCopperButton triggers WAX_OFF_TRIGGER and directly awards vanilla minecraft:husbandry/wax_off.
+        // Assert the currently unreferenced trigger set explicitly so any change is deliberate.
+        Set<String> unreferencedTriggers = new TreeSet<>(registeredTriggers);
+        unreferencedTriggers.removeAll(referencedModTriggers);
+        assertEquals(Set.of("wax_off"), unreferencedTriggers,
+                "Unexpected unreferenced custom triggers in InfinityButtonsTriggers");
+    }
+
+    @Test
+    void testTagReferencesPointToDefinedResources() throws IOException {
+        Path repoRoot = findRepositoryRoot();
+        List<Path> dataDirs = dataDirectories(repoRoot);
+        Set<String> registeredBlocks = registeredBlockPaths();
+        Set<String> registeredItems = registeredItemPaths();
+        Set<String> definedBlockTags = collectTagIds(dataDirs, "block");
+        Set<String> definedItemTags = collectTagIds(dataDirs, "item");
+
+        List<String> failures = new ArrayList<>();
+        validateTagDirectory(repoRoot, dataDirs, "infinitybuttons/tags/block", registeredBlocks, definedBlockTags, "block", failures);
+        validateTagDirectory(repoRoot, dataDirs, "minecraft/tags/block", registeredBlocks, definedBlockTags, "block", failures);
+        validateTagDirectory(repoRoot, dataDirs, "infinitybuttons/tags/item", registeredItems, definedItemTags, "item", failures);
+        validateTagDirectory(repoRoot, dataDirs, "minecraft/tags/item", registeredItems, definedItemTags, "item", failures);
+
+        assertTrue(failures.isEmpty(), () -> "Tag reference validation failures:\n - " + String.join("\n - ", failures));
+    }
+
+    private static void validateTagDirectory(
+            Path repoRoot,
+            List<Path> dataDirs,
+            String subDir,
+            Set<String> registeredResources,
+            Set<String> definedTags,
+            String kind,
+            List<String> failures
+    ) throws IOException {
+        List<Path> tagFiles = collectJsonFiles(dataDirs, subDir);
+        for (Path file : tagFiles) {
+            String rel = relativePath(repoRoot, file);
+            JsonObject root = parseJsonObject(file);
+            if (!root.has("values") || !root.get("values").isJsonArray()) {
+                failures.add("Tag file missing 'values' array: " + rel);
+                continue;
+            }
+            for (JsonElement element : root.getAsJsonArray("values")) {
+                String value;
+                if (element.isJsonPrimitive()) {
+                    value = element.getAsString();
+                } else if (element.isJsonObject() && element.getAsJsonObject().has("id")) {
+                    value = element.getAsJsonObject().get("id").getAsString();
+                } else {
+                    failures.add("Invalid tag entry '" + element + "' in " + rel);
+                    continue;
+                }
+
+                if (value.startsWith(MOD_TAG_PREFIX)) {
+                    String tagId = value.substring(1);
+                    if (!definedTags.contains(tagId)) {
+                        failures.add("Unknown nested " + kind + " tag '" + value + "' in " + rel);
+                    }
+                } else if (value.startsWith(MOD_NAMESPACE)) {
+                    String path = value.substring(MOD_NAMESPACE.length());
+                    if (!registeredResources.contains(path)) {
+                        failures.add("Unknown mod " + kind + " '" + value + "' in tag " + rel);
+                    }
+                }
+            }
+        }
+    }
+
+    private static void validateIngredientNode(
+            JsonElement node,
+            Set<String> registeredItems,
+            Set<String> definedItemTags,
+            String rel,
+            List<String> failures
+    ) {
+        if (node.isJsonPrimitive() && node.getAsJsonPrimitive().isString()) {
+            String ref = node.getAsString();
+            if (ref.startsWith(MOD_TAG_PREFIX)) {
+                validateModTagRef(ref.substring(1), definedItemTags, "item", rel, failures);
+            } else {
+                validateModItemRef(ref, registeredItems, "ingredient", rel, failures);
+            }
+        } else if (node.isJsonArray()) {
+            for (JsonElement child : node.getAsJsonArray()) {
+                validateIngredientNode(child, registeredItems, definedItemTags, rel, failures);
+            }
+        } else if (node.isJsonObject()) {
+            JsonObject obj = node.getAsJsonObject();
+            if (obj.has("item") && obj.get("item").isJsonPrimitive()) {
+                validateModItemRef(obj.get("item").getAsString(), registeredItems, "ingredient.item", rel, failures);
+            }
+            if (obj.has("tag") && obj.get("tag").isJsonPrimitive()) {
+                String tag = obj.get("tag").getAsString();
+                String normalized = tag.startsWith("#") ? tag.substring(1) : tag;
+                if (normalized.startsWith(MOD_NAMESPACE)) {
+                    validateModTagRef(normalized, definedItemTags, "item", rel, failures);
+                }
+            }
+        }
+    }
+
+    private static void validateAdvancementItemPredicates(
+            JsonObject criteria,
+            Set<String> registeredItems,
+            Set<String> definedItemTags,
+            String rel,
+            List<String> failures
+    ) {
+        for (Map.Entry<String, JsonElement> entry : criteria.entrySet()) {
+            if (!entry.getValue().isJsonObject()) {
+                continue;
+            }
+            JsonObject criterion = entry.getValue().getAsJsonObject();
+            if (criterion.has("conditions") && criterion.get("conditions").isJsonObject()) {
+                JsonObject conditions = criterion.getAsJsonObject("conditions");
+                if (conditions.has("items") && conditions.get("items").isJsonArray()) {
+                    for (JsonElement itemPred : conditions.getAsJsonArray("items")) {
+                        if (itemPred.isJsonObject() && itemPred.getAsJsonObject().has("items")) {
+                            validateItemOrTagField(
+                                    itemPred.getAsJsonObject().get("items"),
+                                    registeredItems,
+                                    definedItemTags,
+                                    rel,
+                                    failures
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static void validateAdvancementConditions(
+            JsonObject conditions,
+            Set<String> registeredBlocks,
+            Set<String> registeredItems,
+            Set<String> definedBlockTags,
+            Set<String> definedItemTags,
+            String rel,
+            List<String> failures
+    ) {
+        if (conditions.has("items") && conditions.get("items").isJsonArray()) {
+            for (JsonElement itemPred : conditions.getAsJsonArray("items")) {
+                if (itemPred.isJsonObject() && itemPred.getAsJsonObject().has("items")) {
+                    validateItemOrTagField(
+                            itemPred.getAsJsonObject().get("items"),
+                            registeredItems,
+                            definedItemTags,
+                            rel,
+                            failures
+                    );
+                }
+            }
+        }
+        if (conditions.has("location") && conditions.get("location").isJsonArray()) {
+            for (JsonElement loc : conditions.getAsJsonArray("location")) {
+                if (!loc.isJsonObject()) {
+                    continue;
+                }
+                JsonObject locObj = loc.getAsJsonObject();
+                if (!locObj.has("predicate") || !locObj.get("predicate").isJsonObject()) {
+                    continue;
+                }
+                JsonObject predicate = locObj.getAsJsonObject("predicate");
+                if (predicate.has("block") && predicate.get("block").isJsonObject()) {
+                    JsonObject blockPred = predicate.getAsJsonObject("block");
+                    if (blockPred.has("blocks")) {
+                        validateBlockOrTagField(blockPred.get("blocks"), registeredBlocks, definedBlockTags, rel, failures);
+                    }
+                }
+                if (predicate.has("items")) {
+                    validateItemOrTagField(predicate.get("items"), registeredItems, definedItemTags, rel, failures);
+                }
+            }
+        }
+    }
+
+    private static void validateItemOrTagField(
+            JsonElement field,
+            Set<String> registeredItems,
+            Set<String> definedItemTags,
+            String rel,
+            List<String> failures
+    ) {
+        if (field.isJsonPrimitive() && field.getAsJsonPrimitive().isString()) {
+            String value = field.getAsString();
+            if (value.startsWith(MOD_TAG_PREFIX)) {
+                validateModTagRef(value.substring(1), definedItemTags, "item", rel, failures);
+            } else {
+                validateModItemRef(value, registeredItems, "conditions.items", rel, failures);
+            }
+        } else if (field.isJsonArray()) {
+            for (JsonElement element : field.getAsJsonArray()) {
+                validateItemOrTagField(element, registeredItems, definedItemTags, rel, failures);
+            }
+        }
+    }
+
+    private static void validateBlockOrTagField(
+            JsonElement field,
+            Set<String> registeredBlocks,
+            Set<String> definedBlockTags,
+            String rel,
+            List<String> failures
+    ) {
+        if (field.isJsonPrimitive() && field.getAsJsonPrimitive().isString()) {
+            String value = field.getAsString();
+            if (value.startsWith(MOD_TAG_PREFIX)) {
+                validateModTagRef(value.substring(1), definedBlockTags, "block", rel, failures);
+            } else if (value.startsWith(MOD_NAMESPACE)) {
+                String blockPath = value.substring(MOD_NAMESPACE.length());
+                if (!registeredBlocks.contains(blockPath)) {
+                    failures.add("Unknown mod block '" + value + "' in " + rel);
+                }
+            }
+        } else if (field.isJsonArray()) {
+            for (JsonElement element : field.getAsJsonArray()) {
+                validateBlockOrTagField(element, registeredBlocks, definedBlockTags, rel, failures);
+            }
+        }
+    }
+
+    private static void validateModItemRef(
+            String ref,
+            Set<String> registeredItems,
+            String context,
+            String rel,
+            List<String> failures
+    ) {
+        if (ref.startsWith(MOD_NAMESPACE)) {
+            String itemPath = ref.substring(MOD_NAMESPACE.length());
+            if (!registeredItems.contains(itemPath)) {
+                failures.add("Unknown mod item '" + ref + "' in " + context + " of " + rel);
+            }
+        }
+    }
+
+    private static void validateModTagRef(
+            String tagId,
+            Set<String> definedTags,
+            String kind,
+            String rel,
+            List<String> failures
+    ) {
+        if (!definedTags.contains(tagId)) {
+            failures.add("Unknown mod " + kind + " tag '#" + tagId + "' in " + rel);
+        }
+    }
+
+    private static void collectLootEntryItems(JsonArray array, List<String> out) {
+        for (JsonElement element : array) {
+            if (!element.isJsonObject()) {
+                continue;
+            }
+            JsonObject obj = element.getAsJsonObject();
+            if (obj.has("entries") && obj.get("entries").isJsonArray()) {
+                collectLootEntryItems(obj.getAsJsonArray("entries"), out);
+            }
+            if (obj.has("children") && obj.get("children").isJsonArray()) {
+                collectLootEntryItems(obj.getAsJsonArray("children"), out);
+            }
+            if (obj.has("type")
+                    && "minecraft:item".equals(obj.get("type").getAsString())
+                    && obj.has("name")
+                    && obj.get("name").isJsonPrimitive()) {
+                out.add(obj.get("name").getAsString());
+            }
+        }
+    }
+
+    private static Set<String> registeredBlockPaths() {
+        Set<String> paths = new TreeSet<>();
+        for (DeferredHolder<Block, ? extends Block> holder : InfinityButtonsBlocks.BLOCKS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        return paths;
+    }
+
+    private static Set<String> registeredItemPaths() {
+        Set<String> paths = new TreeSet<>();
+        for (DeferredHolder<Item, ? extends Item> holder : InfinityButtonsItems.ITEMS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        return paths;
+    }
+
+    private static Set<String> registeredTriggerPaths() {
+        Set<String> paths = new TreeSet<>();
+        for (DeferredHolder<CriterionTrigger<?>, ? extends CriterionTrigger<?>> holder : InfinityButtonsTriggers.TRIGGERS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        return paths;
+    }
+
+    private static Set<String> findDelegatedLootBlocks(Path repoRoot) throws IOException {
+        Path blocksSource = repoRoot.resolve(
+                "src/main/java/net/larsmans/infinitybuttons/block/InfinityButtonsBlocks.java"
+        );
+        String source = Files.readString(blocksSource, StandardCharsets.UTF_8);
+        Set<String> delegated = new TreeSet<>();
+        Matcher matcher = DELEGATED_LOOT_BLOCK_PATTERN.matcher(source);
+        while (matcher.find()) {
+            delegated.add(matcher.group(1));
+        }
+        return delegated;
+    }
+
+    private static Set<String> collectAllRecipeIds(List<Path> dataDirs) throws IOException {
+        Set<String> recipeIds = new TreeSet<>();
+        for (String namespace : List.of("infinitybuttons", "minecraft")) {
+            for (Path file : collectJsonFiles(dataDirs, namespace + "/recipe")) {
+                Path recipeRoot = findSubdirectoryRoot(dataDirs, file, namespace + "/recipe");
+                String rel = recipeRoot.relativize(file).toString().replace('\\', '/');
+                recipeIds.add(namespace + ":" + stripJsonExtension(rel));
+            }
+        }
+        return recipeIds;
+    }
+
+    private static Set<String> collectTagIds(List<Path> dataDirs, String kind) throws IOException {
+        Set<String> tagIds = new TreeSet<>();
+        for (String namespace : List.of("infinitybuttons", "minecraft")) {
+            String subDir = namespace + "/tags/" + kind;
+            for (Path file : collectJsonFiles(dataDirs, subDir)) {
+                Path tagRoot = findSubdirectoryRoot(dataDirs, file, subDir);
+                String rel = tagRoot.relativize(file).toString().replace('\\', '/');
+                tagIds.add(namespace + ":" + stripJsonExtension(rel));
+            }
+        }
+        return tagIds;
+    }
+
+    private static Path findSubdirectoryRoot(List<Path> dataDirs, Path file, String subDir) {
+        for (Path dataDir : dataDirs) {
+            Path candidate = dataDir.resolve(subDir);
+            if (file.startsWith(candidate)) {
+                return candidate;
+            }
+        }
+        throw new IllegalStateException("File " + file + " is not under any data directory for " + subDir);
+    }
+
+    private static List<Path> collectJsonFiles(List<Path> dataDirs, String subDir) throws IOException {
+        Set<Path> result = new LinkedHashSet<>();
+        for (Path dataDir : dataDirs) {
+            Path dir = dataDir.resolve(subDir);
+            if (!Files.isDirectory(dir)) {
+                continue;
+            }
+            try (Stream<Path> walk = Files.walk(dir)) {
+                walk.filter(Files::isRegularFile)
+                        .filter(path -> path.getFileName().toString().endsWith(".json"))
+                        .sorted()
+                        .forEach(result::add);
+            }
+        }
+        return new ArrayList<>(result);
+    }
+
+    private static List<Path> collectDirectJsonFiles(List<Path> dataDirs, String subDir) throws IOException {
+        Set<Path> result = new LinkedHashSet<>();
+        for (Path dataDir : dataDirs) {
+            Path dir = dataDir.resolve(subDir);
+            if (!Files.isDirectory(dir)) {
+                continue;
+            }
+            try (Stream<Path> list = Files.list(dir)) {
+                list.filter(Files::isRegularFile)
+                        .filter(path -> path.getFileName().toString().endsWith(".json"))
+                        .sorted()
+                        .forEach(result::add);
+            }
+        }
+        return new ArrayList<>(result);
+    }
+
+    private static List<Path> dataDirectories(Path repoRoot) {
+        List<Path> dirs = new ArrayList<>();
+        Path mainData = repoRoot.resolve("src/main/resources/data");
+        if (Files.isDirectory(mainData)) {
+            dirs.add(mainData);
+        }
+        Path generatedData = repoRoot.resolve("src/generated/resources/data");
+        if (Files.isDirectory(generatedData)) {
+            dirs.add(generatedData);
+        }
+        assertFalse(dirs.isEmpty(), "Could not find datapack directories under " + repoRoot);
+        return dirs;
+    }
+
+    private static Path findRepositoryRoot() {
+        Path current = Path.of("").toAbsolutePath().normalize();
+        while (current != null) {
+            if (Files.isDirectory(current.resolve("src/main/resources/data/infinitybuttons"))) {
+                return current;
+            }
+            current = current.getParent();
+        }
+        throw new IllegalStateException("Could not locate repository root containing src/main/resources/data/infinitybuttons");
+    }
+
+    private static JsonObject parseJsonObject(Path file) throws IOException {
+        String content = Files.readString(file, StandardCharsets.UTF_8);
+        return JsonParser.parseString(content).getAsJsonObject();
+    }
+
+    private static String stripJsonExtension(String name) {
+        return name.endsWith(".json") ? name.substring(0, name.length() - 5) : name;
+    }
+
+    private static String relativePath(Path repoRoot, Path file) {
+        return repoRoot.relativize(file).toString().replace('\\', '/');
+    }
+}

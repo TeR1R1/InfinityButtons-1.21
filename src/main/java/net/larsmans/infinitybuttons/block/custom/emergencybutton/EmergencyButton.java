@@ -146,7 +146,9 @@ public class EmergencyButton extends AbstractButton {
     public static void emergencySound(Level level, BlockPos pos) {
         if (!level.isClientSide && level instanceof ServerLevel serverLevel) {
             for (ServerPlayer player : serverLevel.players()) {
-                PacketDistributor.sendToPlayer(player, new AlarmPayload(pos, InfinityButtonsConfig.SERVER.alarmSoundType.get()));
+                if (player.connection != null && player.connection.hasChannel(AlarmPayload.TYPE)) {
+                    PacketDistributor.sendToPlayer(player, new AlarmPayload(pos, InfinityButtonsConfig.SERVER.alarmSoundType.get()));
+                }
             }
         }
     }
