@@ -1,7 +1,6 @@
 package net.larsmans.infinitybuttons.block.custom.torch;
 
 import com.mojang.serialization.MapCodec;
-import net.minecraft.world.level.block.Blocks;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -29,16 +28,14 @@ import org.jetbrains.annotations.Nullable;
 public class RedstoneTorchButton extends TorchBlock {
     @Override
     public MapCodec<? extends TorchBlock> codec() {
-        return simpleCodec(p -> new RedstoneTorchButton(p, Blocks.REDSTONE_TORCH, false));
+        return simpleCodec(p -> new RedstoneTorchButton(p, false));
     }
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
-    public final Block jadeBlock;
     public final boolean lever;
 
-    public RedstoneTorchButton(Properties properties, Block jadeBlock, boolean lever) {
+    public RedstoneTorchButton(Properties properties, boolean lever) {
         super(ParticleTypes.FLAME, properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(LIT, false));
-        this.jadeBlock = jadeBlock;
         this.lever = lever;
     }
 

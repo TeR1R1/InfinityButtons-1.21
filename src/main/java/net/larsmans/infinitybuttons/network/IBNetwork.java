@@ -12,7 +12,7 @@ import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
-@EventBusSubscriber(modid = InfinityButtons.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = InfinityButtons.MOD_ID)
 public class IBNetwork {
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
