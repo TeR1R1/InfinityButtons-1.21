@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 
 import net.larsmans.infinitybuttons.advancement.InfinityButtonsTriggers;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractButton;
+import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.larsmans.infinitybuttons.config.AlarmEnum;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.network.AlarmPayload;
@@ -29,6 +30,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -108,8 +110,10 @@ public class EmergencyButton extends AbstractButton {
             return;
         }
         List<LivingEntity> villagers = new ArrayList<>();
+        Vec3 projectedCenter = SableCompat.projectBlockPos(level, pos);
+        AABB originBox = AABB.ofSize(projectedCenter, 1.0, 1.0, 1.0);
         if (InfinityButtonsConfig.SERVER.alarmSoundType.get() == AlarmEnum.GLOBAL) {
-            List<LivingEntity> dup = level.getEntitiesOfClass(LivingEntity.class, new AABB(pos).inflate(512), e -> e.getType() == EntityType.VILLAGER);
+            List<LivingEntity> dup = level.getEntitiesOfClass(LivingEntity.class, originBox.inflate(512), e -> e.getType() == EntityType.VILLAGER);
             for (Player p : level.players()) {
                 dup.addAll(level.getEntitiesOfClass(LivingEntity.class, new AABB(p.blockPosition()).inflate(512), e -> e.getType() == EntityType.VILLAGER));
             }
@@ -119,7 +123,7 @@ public class EmergencyButton extends AbstractButton {
                 }
             }
         } else {
-            villagers = level.getEntitiesOfClass(LivingEntity.class, new AABB(pos).inflate(InfinityButtonsConfig.SERVER.alarmSoundRange.get()), e -> e.getType() == EntityType.VILLAGER);
+            villagers = level.getEntitiesOfClass(LivingEntity.class, originBox.inflate(InfinityButtonsConfig.SERVER.alarmSoundRange.get()), e -> e.getType() == EntityType.VILLAGER);
         }
         for (LivingEntity villager : villagers) {
             if (villager instanceof Villager villagerEntity) {

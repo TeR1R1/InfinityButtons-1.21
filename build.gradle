@@ -38,6 +38,13 @@ repositories {
             includeGroup 'maven.modrinth'
         }
     }
+    maven {
+        name = 'Ryanhcode'
+        url = 'https://maven.ryanhcode.dev/releases'
+        content {
+            includeGroup 'dev.ryanhcode.sable-companion'
+        }
+    }
 }
 
 base {
@@ -145,6 +152,10 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testImplementation "net.neoforged:testframework:${neo_version}"
     compileOnly "maven.modrinth:jade:${jade_version}"
+    def sableCompanionVersion = findProperty('sable_companion_version')?.toString()?.trim()
+    if (sableCompanionVersion) {
+        compileOnly "dev.ryanhcode.sable-companion:sable-companion-common-${mcVersion}:${sableCompanionVersion}"
+    }
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"
