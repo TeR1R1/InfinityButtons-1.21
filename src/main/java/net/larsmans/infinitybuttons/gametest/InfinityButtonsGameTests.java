@@ -1,0 +1,71 @@
+package net.larsmans.infinitybuttons.gametest;
+
+//? if >=1.21.5 {
+/*import net.larsmans.infinitybuttons.InfinityButtons;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.FunctionGameTestInstance;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.TestData;
+import net.minecraft.gametest.framework.TestEnvironmentDefinition;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.function.Consumer;
+
+public final class InfinityButtonsGameTests {
+    private static final ResourceLocation EMPTY_STRUCTURE =
+            ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "empty");
+
+    public static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS =
+            DeferredRegister.create(Registries.TEST_FUNCTION, InfinityButtons.MOD_ID);
+
+    private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONCURRENT_CACHE =
+            TEST_FUNCTIONS.register("concurrent_cache_lookups_are_thread_safe_and_immutable",
+                    () -> CacheAndConfigGameTests::concurrentCacheLookupsAreThreadSafeAndImmutable);
+    private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONFIG_SPECS =
+            TEST_FUNCTIONS.register("config_specs_are_split_into_client_and_server",
+                    () -> CacheAndConfigGameTests::configSpecsAreSplitIntoClientAndServer);
+    private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EQUIP_SLOT =
+            TEST_FUNCTIONS.register("safe_emergency_button_equip_slot_and_inventory",
+                    () -> SafeEmergencyButtonGameTests::safeEmergencyButtonEquipSlotAndInventory);
+    private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DISPENSE_EQUIP =
+            TEST_FUNCTIONS.register("safe_emergency_button_dispense_equip",
+                    () -> SafeEmergencyButtonGameTests::safeEmergencyButtonDispenseEquip);
+    private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ADVANCEMENT_UNLOCK =
+            TEST_FUNCTIONS.register("safe_emergency_button_advancement_unlock",
+                    () -> SafeEmergencyButtonGameTests::safeEmergencyButtonAdvancementUnlock);
+
+    private InfinityButtonsGameTests() {
+    }
+
+    public static void registerGameTests(RegisterGameTestsEvent event) {
+        Holder<TestEnvironmentDefinition> environment = event.registerEnvironment(
+                ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "default")
+        );
+        register(event, environment, CONCURRENT_CACHE.getKey());
+        register(event, environment, CONFIG_SPECS.getKey());
+        register(event, environment, EQUIP_SLOT.getKey());
+        register(event, environment, DISPENSE_EQUIP.getKey());
+        register(event, environment, ADVANCEMENT_UNLOCK.getKey());
+    }
+
+    private static void register(
+            RegisterGameTestsEvent event,
+            Holder<TestEnvironmentDefinition> environment,
+            ResourceKey<Consumer<GameTestHelper>> functionKey
+    ) {
+        TestData<Holder<TestEnvironmentDefinition>> testData =
+                new TestData<>(environment, EMPTY_STRUCTURE, 100, 0, true);
+        event.registerTest(functionKey.location(), new FunctionGameTestInstance(functionKey, testData));
+    }
+}
+*///?} else {
+public final class InfinityButtonsGameTests {
+    private InfinityButtonsGameTests() {
+    }
+}
+//?}

@@ -2,6 +2,7 @@ package net.larsmans.infinitybuttons.block.custom.button;
 
 import com.mojang.serialization.MapCodec;
 
+import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
 import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -33,7 +34,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public class StickyCopperButton extends AbstractSmallButton {
+public class StickyCopperButton extends AbstractSmallButton implements HoverTextBlock {
     @Override
     public MapCodec<? extends FaceAttachedHorizontalDirectionalBlock> codec() {
         return simpleCodec(p -> new StickyCopperButton(p, false));

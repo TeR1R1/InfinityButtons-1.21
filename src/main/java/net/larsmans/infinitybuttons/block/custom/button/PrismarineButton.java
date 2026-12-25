@@ -2,6 +2,7 @@ package net.larsmans.infinitybuttons.block.custom.button;
 
 import com.mojang.serialization.MapCodec;
 
+import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
 import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -38,7 +39,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public class PrismarineButton extends AbstractSmallButton implements SimpleWaterloggedBlock {
+public class PrismarineButton extends AbstractSmallButton implements SimpleWaterloggedBlock, HoverTextBlock {
     @Override
     public MapCodec<? extends FaceAttachedHorizontalDirectionalBlock> codec() {
         return simpleCodec(p -> new PrismarineButton(p, false));

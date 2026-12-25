@@ -3,6 +3,7 @@ package net.larsmans.infinitybuttons.block.custom.button;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 
+import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
 import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.particle.InfinityButtonsParticleTypes;
@@ -21,7 +22,7 @@ import net.neoforged.fml.loading.FMLEnvironment;
 
 import java.util.List;
 
-public class DiamondButton extends AbstractSmallButton {
+public class DiamondButton extends AbstractSmallButton implements HoverTextBlock {
     @Override
     public MapCodec<? extends FaceAttachedHorizontalDirectionalBlock> codec() {
         return simpleCodec(p -> new DiamondButton(p, false));

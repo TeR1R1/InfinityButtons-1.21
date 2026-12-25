@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 
 import net.larsmans.infinitybuttons.InfinityButtonsUtil;
 import net.larsmans.infinitybuttons.advancement.InfinityButtonsTriggers;
+import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
 import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -39,7 +40,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public class SafeEmergencyButton extends FaceAttachedHorizontalDirectionalBlock {
+public class SafeEmergencyButton extends FaceAttachedHorizontalDirectionalBlock implements HoverTextBlock {
     @Override
     public MapCodec<? extends FaceAttachedHorizontalDirectionalBlock> codec() {
         return simpleCodec(SafeEmergencyButton::new);
@@ -191,6 +192,14 @@ public class SafeEmergencyButton extends FaceAttachedHorizontalDirectionalBlock 
         level.playSound(pressed ? player : null, pos, pressed ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 1f, 1);
     }
 
+    //? if >=1.21.5 {
+    /*@Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        if (!movedByPiston && state.getValue(STATE) == SEBStateEnum.PRESSED) {
+            this.updateNeighbors(state, level, pos);
+        }
+    }
+    *///?} else {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (movedByPiston || state.is(newState.getBlock())) {
@@ -201,6 +210,7 @@ public class SafeEmergencyButton extends FaceAttachedHorizontalDirectionalBlock 
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
+    //?}
 
     @Override
     protected int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {

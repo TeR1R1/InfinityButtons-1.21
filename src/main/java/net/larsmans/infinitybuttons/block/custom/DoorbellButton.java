@@ -34,7 +34,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public class DoorbellButton extends AbstractWallButton {
+public class DoorbellButton extends AbstractWallButton implements HoverTextBlock {
     @Override
     public MapCodec<? extends HorizontalDirectionalBlock> codec() {
         return simpleCodec(DoorbellButton::new);

@@ -2,7 +2,11 @@ package net.larsmans.infinitybuttons;
 
 import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.SubscribeEvent;
+//? if >=1.21.5 {
+/*import net.minecraft.util.TriState;
+*///?} else {
 import net.neoforged.neoforge.common.util.TriState;
+//?}
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 public class IBEvents {

@@ -2,6 +2,7 @@ package net.larsmans.infinitybuttons.block.custom.letterbutton;
 
 import com.mojang.serialization.MapCodec;
 
+import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractLeverableButton;
 import net.larsmans.infinitybuttons.block.custom.button.LargeButtonShape;
 import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
@@ -37,7 +38,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public class LetterButton extends AbstractLeverableButton {
+public class LetterButton extends AbstractLeverableButton implements HoverTextBlock {
     @Override
     public MapCodec<? extends FaceAttachedHorizontalDirectionalBlock> codec() {
         return simpleCodec(p -> new LetterButton(p, false));
