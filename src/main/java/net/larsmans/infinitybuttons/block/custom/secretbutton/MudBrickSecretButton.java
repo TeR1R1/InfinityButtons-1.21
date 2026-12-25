@@ -17,7 +17,7 @@ public class MudBrickSecretButton extends AbstractSecretButton {
         return simpleCodec(p -> new MudBrickSecretButton(p, Blocks.MUD_BRICKS));
     }
     public MudBrickSecretButton(BlockBehaviour.Properties properties, Block jadeBlock) {
-        super (
+        super(
                 properties,
                 Shapes.or(BASE,
                         Block.box(12, 0, 0, 16, 9, 16),

@@ -16,7 +16,7 @@ public class FullBlockBrickSecretButton extends AbstractSecretButton {
         return simpleCodec(p -> new FullBlockBrickSecretButton(p, Blocks.STONE_BRICKS));
     }
     public FullBlockBrickSecretButton(BlockBehaviour.Properties properties, Block jadeBlock) {
-        super (
+        super(
                 properties,
                 FULL,
                 FULL,

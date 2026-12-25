@@ -3,6 +3,7 @@ plugins {
     id 'maven-publish'
     id 'net.neoforged.moddev' version '2.0.144'
     id 'idea'
+    id 'checkstyle'
 }
 
 tasks.named('wrapper', Wrapper).configure {
@@ -181,6 +182,302 @@ publishing {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
+}
+
+checkstyle {
+    toolVersion = '10.21.4'
+    configFile = file('config/checkstyle/checkstyle.xml')
+    maxWarnings = 0
+    ignoreFailures = false
+}
+
+@CacheableTask
+abstract class ValidateResourceJsonTask extends DefaultTask {
+    @InputFiles
+    @PathSensitive(PathSensitivity.RELATIVE)
+    abstract ConfigurableFileCollection getJsonFiles()
+
+    @Internal
+    abstract DirectoryProperty getProjectRoot()
+
+    @OutputFile
+    abstract RegularFileProperty getReportFile()
+
+    @TaskAction
+    void validate() {
+        def rootPath = projectRoot.get().asFile.toPath()
+        def files = jsonFiles.files.sort { it.path }
+        def failures = []
+
+        for (File file : files) {
+            def relativePath = rootPath.relativize(file.toPath()).toString().replace('\\', '/')
+            try {
+                new StrictJsonValidator(file.getText('UTF-8')).validate()
+            } catch (Exception e) {
+                failures.add("${relativePath}: ${e.message}")
+            }
+        }
+
+        if (!failures.isEmpty()) {
+            def message = new StringBuilder("Invalid JSON detected in ${failures.size()} file(s):\n")
+            failures.each { message.append("  - ").append(it).append('\n') }
+            throw new GradleException(message.toString())
+        }
+
+        def outFile = reportFile.get().asFile
+        outFile.parentFile.mkdirs()
+        outFile.setText("Validated ${files.size()} JSON file(s) with 0 errors.\n", 'UTF-8')
+    }
+
+    private static final class StrictJsonValidator {
+        private final String input
+        private final int length
+        private int pos = 0
+        private int line = 1
+        private int col = 1
+
+        StrictJsonValidator(String input) {
+            this.input = input
+            this.length = input.length()
+        }
+
+        void validate() {
+            skipWhitespace()
+            if (pos >= length) {
+                fail('Empty JSON document')
+            }
+            parseValue()
+            skipWhitespace()
+            if (pos < length) {
+                fail("Unexpected trailing character '${input.charAt(pos)}'")
+            }
+        }
+
+        private void parseValue() {
+            skipWhitespace()
+            if (pos >= length) {
+                fail('Unexpected end of input while expecting a JSON value')
+            }
+            char c = input.charAt(pos)
+            switch (c) {
+                case '{':
+                    parseObject()
+                    break
+                case '[':
+                    parseArray()
+                    break
+                case '"':
+                    parseString()
+                    break
+                case 't':
+                    expectLiteral('true')
+                    break
+                case 'f':
+                    expectLiteral('false')
+                    break
+                case 'n':
+                    expectLiteral('null')
+                    break
+                default:
+                    if (c == '-' || (c >= '0' && c <= '9')) {
+                        parseNumber()
+                    } else {
+                        fail("Unexpected character '${c}'")
+                    }
+            }
+        }
+
+        private void parseObject() {
+            advance() // '{'
+            skipWhitespace()
+            if (pos < length && input.charAt(pos) == '}') {
+                advance()
+                return
+            }
+            while (true) {
+                skipWhitespace()
+                if (pos >= length || input.charAt(pos) != '"') {
+                    fail('Expected string key in object')
+                }
+                parseString()
+                skipWhitespace()
+                if (pos >= length || input.charAt(pos) != ':') {
+                    fail("Expected ':' after object key")
+                }
+                advance()
+                parseValue()
+                skipWhitespace()
+                if (pos >= length) {
+                    fail("Unterminated object, expected ',' or '}'")
+                }
+                char c = input.charAt(pos)
+                if (c == '}') {
+                    advance()
+                    return
+                }
+                if (c != ',') {
+                    fail("Expected ',' or '}' in object, found '${c}'")
+                }
+                advance()
+            }
+        }
+
+        private void parseArray() {
+            advance() // '['
+            skipWhitespace()
+            if (pos < length && input.charAt(pos) == ']') {
+                advance()
+                return
+            }
+            while (true) {
+                parseValue()
+                skipWhitespace()
+                if (pos >= length) {
+                    fail("Unterminated array, expected ',' or ']'")
+                }
+                char c = input.charAt(pos)
+                if (c == ']') {
+                    advance()
+                    return
+                }
+                if (c != ',') {
+                    fail("Expected ',' or ']' in array, found '${c}'")
+                }
+                advance()
+            }
+        }
+
+        private void parseString() {
+            advance() // '"'
+            while (pos < length) {
+                char c = input.charAt(pos)
+                if (c == '"') {
+                    advance()
+                    return
+                }
+                if (c == '\\') {
+                    advance()
+                    if (pos >= length) {
+                        fail('Unterminated escape sequence in string')
+                    }
+                    char esc = input.charAt(pos)
+                    if (esc == '"' || esc == '\\' || esc == '/' || esc == 'b' || esc == 'f' || esc == 'n' || esc == 'r' || esc == 't') {
+                        advance()
+                    } else if (esc == 'u') {
+                        advance()
+                        for (int i = 0; i < 4; i++) {
+                            if (pos >= length || !isHexDigit(input.charAt(pos))) {
+                                fail('Invalid unicode escape sequence in string')
+                            }
+                            advance()
+                        }
+                    } else {
+                        fail("Invalid escape sequence '\\${esc}'")
+                    }
+                } else if (c < 0x20) {
+                    fail('Unescaped control character in string')
+                } else {
+                    advance()
+                }
+            }
+            fail('Unterminated string literal')
+        }
+
+        private void parseNumber() {
+            if (input.charAt(pos) == '-') {
+                advance()
+                if (pos >= length) {
+                    fail("Expected digit after '-'")
+                }
+            }
+            char c = input.charAt(pos)
+            if (c == '0') {
+                advance()
+            } else if (c >= '1' && c <= '9') {
+                while (pos < length && isDigit(input.charAt(pos))) {
+                    advance()
+                }
+            } else {
+                fail("Invalid number starting with '${c}'")
+            }
+            if (pos < length && input.charAt(pos) == '.') {
+                advance()
+                if (pos >= length || !isDigit(input.charAt(pos))) {
+                    fail("Expected digit after decimal point")
+                }
+                while (pos < length && isDigit(input.charAt(pos))) {
+                    advance()
+                }
+            }
+            if (pos < length && (input.charAt(pos) == 'e' || input.charAt(pos) == 'E')) {
+                advance()
+                if (pos < length && (input.charAt(pos) == '+' || input.charAt(pos) == '-')) {
+                    advance()
+                }
+                if (pos >= length || !isDigit(input.charAt(pos))) {
+                    fail('Expected digit in exponent')
+                }
+                while (pos < length && isDigit(input.charAt(pos))) {
+                    advance()
+                }
+            }
+        }
+
+        private void expectLiteral(String literal) {
+            for (int i = 0; i < literal.length(); i++) {
+                if (pos >= length || input.charAt(pos) != literal.charAt(i)) {
+                    fail("Invalid literal, expected '${literal}'")
+                }
+                advance()
+            }
+        }
+
+        private void skipWhitespace() {
+            while (pos < length) {
+                char c = input.charAt(pos)
+                if (c == ' ' || c == '\t' || c == '\r' || c == '\n') {
+                    advance()
+                } else {
+                    break
+                }
+            }
+        }
+
+        private void advance() {
+            if (input.charAt(pos) == '\n') {
+                line++
+                col = 1
+            } else {
+                col++
+            }
+            pos++
+        }
+
+        private static boolean isDigit(char c) {
+            return c >= '0' && c <= '9'
+        }
+
+        private static boolean isHexDigit(char c) {
+            return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')
+        }
+
+        private void fail(String message) {
+            throw new IllegalArgumentException("${message} at line ${line}, column ${col}")
+        }
+    }
+}
+
+def validateResourceJson = tasks.register('validateResourceJson', ValidateResourceJsonTask) {
+    group = 'verification'
+    description = 'Validates JSON syntax for all resource files under src/main/resources and src/generated/resources.'
+    jsonFiles.from(fileTree(dir: 'src/main/resources', include: '**/*.json'))
+    jsonFiles.from(fileTree(dir: 'src/generated/resources', include: '**/*.json', exclude: '**/.cache/**'))
+    projectRoot.set(layout.projectDirectory)
+    reportFile.set(layout.buildDirectory.file('reports/validateResourceJson/summary.txt'))
+}
+
+tasks.named('check').configure {
+    dependsOn(validateResourceJson)
 }
 
 // IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.
