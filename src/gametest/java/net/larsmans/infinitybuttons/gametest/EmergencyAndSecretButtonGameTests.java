@@ -1,0 +1,238 @@
+package net.larsmans.infinitybuttons.gametest;
+
+import net.larsmans.infinitybuttons.InfinityButtons;
+import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
+import net.larsmans.infinitybuttons.block.custom.button.AbstractButton;
+import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
+import net.larsmans.infinitybuttons.block.custom.emergencybutton.SEBStateEnum;
+import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+//? if <1.21.5 {
+import net.minecraft.gametest.framework.GameTest;
+//?}
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+//? if >=1.21.5 {
+/*import net.minecraft.util.TriState;
+*///?}
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+//? if <1.21.5 {
+import net.neoforged.neoforge.common.util.TriState;
+//?}
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+//? if <1.21.5 {
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+//?}
+
+import java.util.Optional;
+
+//? if <1.21.5 {
+@GameTestHolder(InfinityButtons.MOD_ID)
+@PrefixGameTestTemplate(false)
+//?}
+public class EmergencyAndSecretButtonGameTests {
+
+    //? if <1.21.5 {
+    @GameTest(template = "empty", timeoutTicks = 200)
+    //?}
+    public static void emergencyButtonSignalTriggerAndVillagerPanic(GameTestHelper helper) {
+        BlockPos supportPos = new BlockPos(1, 1, 1);
+        BlockPos buttonPos = new BlockPos(1, 2, 1);
+        BlockPos villagerFloor = new BlockPos(3, 1, 2);
+        BlockPos villagerPos = new BlockPos(3, 2, 2);
+
+        GameTestBlockSupport.placeFloorButton(helper, supportPos, buttonPos, InfinityButtonsBlocks.RED_EMERGENCY_BUTTON.get());
+        helper.setBlock(villagerFloor, Blocks.STONE);
+        Villager villager = helper.spawn(EntityType.VILLAGER, villagerPos);
+
+        if (villager.getBrain().getMemory(MemoryModuleType.HEARD_BELL_TIME).isPresent()) {
+            GameTestBlockSupport.fail(helper, "Villager should not have HEARD_BELL_TIME before emergency press");
+            return;
+        }
+
+        ServerPlayer player = GameTestBlockSupport.makeSurvivalServerPlayer(helper);
+        ResourceLocation emergencyAdvId = ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "emergency");
+
+        long gameTimeBefore = helper.getLevel().getGameTime();
+        GameTestBlockSupport.useWithoutItemOnFace(helper, buttonPos, player, Direction.UP);
+
+        if (!GameTestBlockSupport.checkProperty(helper, buttonPos, AbstractButton.PRESSED, true, "EmergencyButton pressed")
+                || !GameTestBlockSupport.checkSignal(helper, buttonPos, Direction.UP, 15, 15, "EmergencyButton signal")) {
+            return;
+        }
+        if (!GameTestBlockSupport.hasAdvancement(helper, player, emergencyAdvId)) {
+            GameTestBlockSupport.fail(helper, "Expected EMERGENCY_TRIGGER to grant infinitybuttons:emergency");
+            return;
+        }
+        Optional<Long> bellMemory = villager.getBrain().getMemory(MemoryModuleType.HEARD_BELL_TIME);
+        if (bellMemory.isEmpty() || bellMemory.get() != gameTimeBefore) {
+            GameTestBlockSupport.fail(helper, "Expected villager HEARD_BELL_TIME=" + gameTimeBefore + ", got " + bellMemory);
+            return;
+        }
+
+        helper.runAfterDelay(9, () -> {
+            if (!GameTestBlockSupport.checkProperty(helper, buttonPos, AbstractButton.PRESSED, true, "EmergencyButton at 9t")) {
+                return;
+            }
+            helper.runAfterDelay(2, () -> {
+                if (!GameTestBlockSupport.checkProperty(helper, buttonPos, AbstractButton.PRESSED, false, "EmergencyButton released at 10t")
+                        || !GameTestBlockSupport.checkSignal(helper, buttonPos, Direction.UP, 0, 0, "EmergencyButton signal cleared")) {
+                    return;
+                }
+                helper.succeed();
+            });
+        });
+    }
+
+    //? if <1.21.5 {
+    @GameTest(template = "empty", timeoutTicks = 200)
+    //?}
+    public static void safeEmergencyButtonStateMachineAndVillagerPanic(GameTestHelper helper) {
+        BlockPos supportPos = new BlockPos(1, 1, 1);
+        BlockPos sebPos = new BlockPos(1, 2, 1);
+        BlockPos villagerFloor = new BlockPos(3, 1, 2);
+        BlockPos villagerPos = new BlockPos(3, 2, 2);
+
+        GameTestBlockSupport.placeFloorButton(helper, supportPos, sebPos, InfinityButtonsBlocks.RED_SAFE_EMERGENCY_BUTTON.get());
+        helper.setBlock(villagerFloor, Blocks.STONE);
+        Villager villager = helper.spawn(EntityType.VILLAGER, villagerPos);
+
+        ServerPlayer survival = GameTestBlockSupport.makeSurvivalServerPlayer(helper);
+        Player adventure = GameTestBlockSupport.makePlayer(helper, GameType.ADVENTURE);
+
+        if (!GameTestBlockSupport.checkProperty(helper, sebPos, SafeEmergencyButton.STATE, SEBStateEnum.CLOSED, "Initial CLOSED state")) {
+            return;
+        }
+
+        // Direct click on CLOSED is ignored
+        GameTestBlockSupport.useWithoutItemOnFace(helper, sebPos, survival, Direction.UP);
+        if (!GameTestBlockSupport.checkProperty(helper, sebPos, SafeEmergencyButton.STATE, SEBStateEnum.CLOSED, "Direct click on CLOSED ignored")
+                || !GameTestBlockSupport.checkSignal(helper, sebPos, Direction.UP, 0, 0, "CLOSED emits no signal")) {
+            return;
+        }
+
+        // Adventure player cannot open cover
+        GameTestBlockSupport.sneakUseWithoutItem(helper, sebPos, adventure);
+        if (!GameTestBlockSupport.checkProperty(helper, sebPos, SafeEmergencyButton.STATE, SEBStateEnum.CLOSED, "Adventure cannot open cover")) {
+            return;
+        }
+
+        // IBEvents sneak override
+        PlayerInteractEvent.RightClickBlock sneakEvent =
+                GameTestBlockSupport.fireRightClickBlockEvent(helper, sebPos, survival, true);
+        if (sneakEvent.getUseBlock() != TriState.TRUE || sneakEvent.getUseItem() != TriState.FALSE) {
+            GameTestBlockSupport.fail(helper, "Expected IBEvents crouch override on SafeEmergencyButton");
+            return;
+        }
+
+        // Survival sneak-click opens cover to OPEN
+        GameTestBlockSupport.sneakUseWithoutItem(helper, sebPos, survival);
+        if (!GameTestBlockSupport.checkProperty(helper, sebPos, SafeEmergencyButton.STATE, SEBStateEnum.OPEN, "Opened to OPEN")
+                || !GameTestBlockSupport.checkSignal(helper, sebPos, Direction.UP, 0, 0, "OPEN emits no signal")) {
+            return;
+        }
+
+        // Click on OPEN presses button, triggers signal + advancement + villager panic
+        ResourceLocation emergencyAdvId = ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "emergency");
+        long pressTime = helper.getLevel().getGameTime();
+        GameTestBlockSupport.useWithoutItemOnFace(helper, sebPos, survival, Direction.UP);
+
+        if (!GameTestBlockSupport.checkProperty(helper, sebPos, SafeEmergencyButton.STATE, SEBStateEnum.PRESSED, "Pressed from OPEN")
+                || !GameTestBlockSupport.checkSignal(helper, sebPos, Direction.UP, 15, 15, "PRESSED signal")) {
+            return;
+        }
+        if (!GameTestBlockSupport.hasAdvancement(helper, survival, emergencyAdvId)) {
+            GameTestBlockSupport.fail(helper, "Expected SafeEmergencyButton press to grant infinitybuttons:emergency");
+            return;
+        }
+        Optional<Long> bellMemory = villager.getBrain().getMemory(MemoryModuleType.HEARD_BELL_TIME);
+        if (bellMemory.isEmpty() || bellMemory.get() != pressTime) {
+            GameTestBlockSupport.fail(helper, "Expected villager HEARD_BELL_TIME=" + pressTime + ", got " + bellMemory);
+            return;
+        }
+
+        helper.runAfterDelay(11, () -> {
+            if (!GameTestBlockSupport.checkProperty(helper, sebPos, SafeEmergencyButton.STATE, SEBStateEnum.OPEN, "Returns to OPEN after 10t")
+                    || !GameTestBlockSupport.checkSignal(helper, sebPos, Direction.UP, 0, 0, "OPEN signal cleared")) {
+                return;
+            }
+            // Survival sneak-click closes cover back to CLOSED
+            GameTestBlockSupport.sneakUseWithoutItem(helper, sebPos, survival);
+            if (!GameTestBlockSupport.checkProperty(helper, sebPos, SafeEmergencyButton.STATE, SEBStateEnum.CLOSED, "Closed back to CLOSED")) {
+                return;
+            }
+            helper.succeed();
+        });
+    }
+
+    //? if <1.21.5 {
+    @GameTest(template = "empty", timeoutTicks = 200)
+    //?}
+    public static void secretButtonFacingGuardAndBookshelfEnchantPower(GameTestHelper helper) {
+        BlockPos bookshelfPos = new BlockPos(1, 2, 2);
+        BlockPos brickPos = new BlockPos(3, 2, 2);
+
+        BlockState bookshelfState = InfinityButtonsBlocks.BOOKSHELF_SECRET_BUTTON.get().defaultBlockState()
+                .setValue(AbstractHorizontalButton.FACING, Direction.NORTH);
+        BlockState brickState = InfinityButtonsBlocks.BRICK_SECRET_BUTTON.get().defaultBlockState()
+                .setValue(AbstractHorizontalButton.FACING, Direction.NORTH);
+
+        helper.setBlock(bookshelfPos, bookshelfState);
+        helper.setBlock(brickPos, brickState);
+
+        float bookshelfBonus = helper.getBlockState(bookshelfPos)
+                .getEnchantPowerBonus(helper.getLevel(), helper.absolutePos(bookshelfPos));
+        float brickBonus = helper.getBlockState(brickPos)
+                .getEnchantPowerBonus(helper.getLevel(), helper.absolutePos(brickPos));
+        if (bookshelfBonus != 1.0f) {
+            GameTestBlockSupport.fail(helper, "Expected BookshelfSecretButton enchant power 1.0f, got " + bookshelfBonus);
+            return;
+        }
+        if (brickBonus != 0.0f) {
+            GameTestBlockSupport.fail(helper, "Expected BrickSecretButton enchant power 0.0f, got " + brickBonus);
+            return;
+        }
+
+        Player player = GameTestBlockSupport.makePlayer(helper, GameType.SURVIVAL);
+        for (Direction face : Direction.values()) {
+            if (face == Direction.NORTH) {
+                continue;
+            }
+            InteractionResult res = GameTestBlockSupport.useWithoutItemOnFace(helper, bookshelfPos, player, face);
+            if (res != InteractionResult.FAIL
+                    || !GameTestBlockSupport.checkProperty(helper, bookshelfPos, AbstractHorizontalButton.PRESSED, false, "Non-facing click ignored " + face)) {
+                return;
+            }
+        }
+
+        InteractionResult frontRes = GameTestBlockSupport.useWithoutItemOnFace(helper, bookshelfPos, player, Direction.NORTH);
+        if (!frontRes.consumesAction()
+                || !GameTestBlockSupport.checkProperty(helper, bookshelfPos, AbstractHorizontalButton.PRESSED, true, "Front face activates secret button")
+                || !GameTestBlockSupport.checkSignal(helper, bookshelfPos, Direction.NORTH, 15, 15, "Secret button active signal")) {
+            return;
+        }
+
+        helper.runAfterDelay(49, () -> {
+            if (!GameTestBlockSupport.checkProperty(helper, bookshelfPos, AbstractHorizontalButton.PRESSED, true, "SecretButton at 49t")) {
+                return;
+            }
+            helper.runAfterDelay(2, () -> {
+                if (!GameTestBlockSupport.checkProperty(helper, bookshelfPos, AbstractHorizontalButton.PRESSED, false, "SecretButton released at 50t")
+                        || !GameTestBlockSupport.checkSignal(helper, bookshelfPos, Direction.NORTH, 0, 0, "SecretButton signal cleared")) {
+                    return;
+                }
+                helper.succeed();
+            });
+        });
+    }
+}
