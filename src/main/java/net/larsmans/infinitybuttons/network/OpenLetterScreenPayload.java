@@ -1,11 +1,15 @@
 package net.larsmans.infinitybuttons.network;
 
 import net.larsmans.infinitybuttons.InfinityButtons;
+import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButton;
+import net.larsmans.infinitybuttons.block.custom.letterbutton.gui.LetterButtonGui;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record OpenLetterScreenPayload(BlockPos pos) implements CustomPacketPayload {
@@ -23,6 +27,15 @@ public record OpenLetterScreenPayload(BlockPos pos) implements CustomPacketPaylo
     }
 
     public static void handle(OpenLetterScreenPayload payload, IPayloadContext context) {
-        context.enqueueWork(() -> IBClientPayloadHandler.handleOpenLetterScreen(payload));
+        context.enqueueWork(() -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.level == null) {
+                return;
+            }
+            BlockState state = mc.level.getBlockState(payload.pos());
+            if (state.getBlock() instanceof LetterButton letterButton) {
+                mc.setScreen(new LetterButtonGui(letterButton, state, mc.level, payload.pos()));
+            }
+        });
     }
 }
