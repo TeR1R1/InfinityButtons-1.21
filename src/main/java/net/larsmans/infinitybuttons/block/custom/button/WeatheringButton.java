@@ -1,8 +1,11 @@
 package net.larsmans.infinitybuttons.block.custom.button;
 
 import net.larsmans.infinitybuttons.InfinityButtonsUtil;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -61,10 +64,25 @@ public interface WeatheringButton extends WeatheringCopper {
         return getPrevious(state.getBlock()).map(block -> block.withPropertiesOf(state));
     }
 
+    static void awardVanillaAdvancement(ServerPlayer serverPlayer, String path) {
+        AdvancementHolder advancement = serverPlayer.server.getAdvancements()
+                .get(ResourceLocation.withDefaultNamespace(path));
+        if (advancement == null) {
+            return;
+        }
+        AdvancementProgress progress = serverPlayer.getAdvancements().getOrStartProgress(advancement);
+        if (!progress.isDone()) {
+            for (String criterion : progress.getRemainingCriteria()) {
+                serverPlayer.getAdvancements().award(advancement, criterion);
+            }
+        }
+    }
+
     default InteractionResult wax(BlockState state, Level level, BlockPos pos, Player player, ItemStack stack) {
         return getWaxed(state).map(waxed -> {
             if (player instanceof ServerPlayer serverPlayer) {
                 CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, stack);
+                awardVanillaAdvancement(serverPlayer, "husbandry/wax_on");
             }
             if (!player.getAbilities().instabuild) {
                 stack.shrink(1);
