@@ -17,7 +17,7 @@ public class ChiseledNetherBrickSecretButton extends AbstractSecretButton {
         return simpleCodec(p -> new ChiseledNetherBrickSecretButton(p, Blocks.CHISELED_NETHER_BRICKS));
     }
     public ChiseledNetherBrickSecretButton(BlockBehaviour.Properties properties, Block jadeBlock) {
-        super (
+        super(
                 properties,
                 Shapes.or(BOTTOM, TOP,
                         Block.box(13, 3, 0, 16, 13, 16),

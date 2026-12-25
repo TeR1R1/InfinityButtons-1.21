@@ -17,7 +17,7 @@ public class BigBrickSecretButton extends AbstractSecretButton {
         return simpleCodec(p -> new BigBrickSecretButton(p, Blocks.STONE_BRICKS));
     }
     public BigBrickSecretButton(BlockBehaviour.Properties properties, Block jadeBlock) {
-        super (
+        super(
                 properties,
                 Shapes.or(BASE,
                         Block.box(0, 8, 3, 16, 16, 19)

@@ -16,7 +16,7 @@ public class BookshelfSecretButton extends AbstractSecretButton {
         return simpleCodec(p -> new BookshelfSecretButton(p, Blocks.BOOKSHELF));
     }
     public BookshelfSecretButton(BlockBehaviour.Properties properties, Block jadeBlock) {
-        super (
+        super(
                 properties,
                 FULL,
                 FULL,

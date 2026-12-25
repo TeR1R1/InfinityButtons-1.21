@@ -27,26 +27,26 @@ import org.jetbrains.annotations.Nullable;
 public abstract class AbstractHorizontalButton extends HorizontalDirectionalBlock {
     public static final BooleanProperty PRESSED = BooleanProperty.create("pressed");
 
-    public final VoxelShape NORTH_SHAPE;
-    public final VoxelShape EAST_SHAPE;
-    public final VoxelShape SOUTH_SHAPE;
-    public final VoxelShape WEST_SHAPE;
-    public final VoxelShape NORTH_PRESSED_SHAPE;
-    public final VoxelShape EAST_PRESSED_SHAPE;
-    public final VoxelShape SOUTH_PRESSED_SHAPE;
-    public final VoxelShape WEST_PRESSED_SHAPE;
+    public final VoxelShape northShape;
+    public final VoxelShape eastShape;
+    public final VoxelShape southShape;
+    public final VoxelShape westShape;
+    public final VoxelShape northPressedShape;
+    public final VoxelShape eastPressedShape;
+    public final VoxelShape southPressedShape;
+    public final VoxelShape westPressedShape;
 
     protected AbstractHorizontalButton(Properties properties, VoxelShape north, VoxelShape east, VoxelShape south, VoxelShape west,
                                        VoxelShape northPressed, VoxelShape eastPressed, VoxelShape southPressed, VoxelShape westPressed) {
         super(properties);
-        NORTH_SHAPE = north;
-        EAST_SHAPE = east;
-        SOUTH_SHAPE = south;
-        WEST_SHAPE = west;
-        NORTH_PRESSED_SHAPE = northPressed;
-        EAST_PRESSED_SHAPE = eastPressed;
-        SOUTH_PRESSED_SHAPE = southPressed;
-        WEST_PRESSED_SHAPE = westPressed;
+        northShape = north;
+        eastShape = east;
+        southShape = south;
+        westShape = west;
+        northPressedShape = northPressed;
+        eastPressedShape = eastPressed;
+        southPressedShape = southPressed;
+        westPressedShape = westPressed;
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(PRESSED, false));
     }
 
@@ -54,10 +54,10 @@ public abstract class AbstractHorizontalButton extends HorizontalDirectionalBloc
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         boolean pressed = state.getValue(PRESSED);
         return switch (state.getValue(FACING)) {
-            case NORTH -> pressed ? NORTH_PRESSED_SHAPE : NORTH_SHAPE;
-            case EAST -> pressed ? EAST_PRESSED_SHAPE : EAST_SHAPE;
-            case SOUTH -> pressed ? SOUTH_PRESSED_SHAPE : SOUTH_SHAPE;
-            default -> pressed ? WEST_PRESSED_SHAPE : WEST_SHAPE;
+            case NORTH -> pressed ? northPressedShape : northShape;
+            case EAST -> pressed ? eastPressedShape : eastShape;
+            case SOUTH -> pressed ? southPressedShape : southShape;
+            default -> pressed ? westPressedShape : westShape;
         };
     }
 

@@ -17,7 +17,7 @@ public class DeepslateTileSecretButton extends AbstractSecretButton {
         return simpleCodec(p -> new DeepslateTileSecretButton(p, Blocks.DEEPSLATE_TILES));
     }
     public DeepslateTileSecretButton(BlockBehaviour.Properties properties, Block jadeBlock) {
-        super (
+        super(
                 properties,
                 Shapes.or(BASE,
                         Block.box(13, 10, 0, 16, 16, 16),

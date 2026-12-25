@@ -7,7 +7,6 @@ import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.util.Mth;
 
 public class DiamondSparkleParticle extends TextureSheetParticle {
     protected DiamondSparkleParticle(ClientLevel level, double x, double y, double z, SpriteSet sprites) {

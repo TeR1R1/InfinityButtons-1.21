@@ -11,7 +11,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.phys.shapes.Shapes;
 
-public class TileSecretButton extends AbstractSecretButton{
+public class TileSecretButton extends AbstractSecretButton {
     @Override
     public MapCodec<? extends HorizontalDirectionalBlock> codec() {
         return simpleCodec(p -> new TileSecretButton(p, Blocks.STONE_BRICKS));

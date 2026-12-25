@@ -17,7 +17,7 @@ public class PlankSecretButton extends AbstractSecretButton {
         return simpleCodec(p -> new PlankSecretButton(p, Blocks.OAK_PLANKS));
     }
     public PlankSecretButton(BlockBehaviour.Properties properties, Block jadeBlock) {
-        super (
+        super(
                 properties,
                 Shapes.or(BOTTOM, TOP,
                         Block.box(0, 4, 3, 16, 9, 16)),
