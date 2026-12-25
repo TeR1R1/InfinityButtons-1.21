@@ -25,8 +25,8 @@ import org.jetbrains.annotations.Nullable;
 public class RedstoneWallTorchButton extends RedstoneTorchButton {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 
-    public RedstoneWallTorchButton(Properties properties, Block jadeBlock) {
-        super(properties, jadeBlock);
+    public RedstoneWallTorchButton(Properties properties, Block jadeBlock, boolean lever) {
+        super(properties, jadeBlock, lever);
         this.registerDefaultState(this.stateDefinition.any().setValue(LIT, false).setValue(FACING, Direction.NORTH));
     }
 

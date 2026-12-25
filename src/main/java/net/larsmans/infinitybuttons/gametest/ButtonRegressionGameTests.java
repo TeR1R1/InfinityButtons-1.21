@@ -1,0 +1,282 @@
+package net.larsmans.infinitybuttons.gametest;
+
+import net.larsmans.infinitybuttons.IBEvents;
+import net.larsmans.infinitybuttons.InfinityButtons;
+import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
+import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
+import net.larsmans.infinitybuttons.block.custom.button.PrismarineButton;
+import net.larsmans.infinitybuttons.block.custom.emergencybutton.SEBStateEnum;
+import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
+import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButton;
+import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
+import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.WallTorchBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.util.TriState;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+@GameTestHolder(InfinityButtons.MOD_ID)
+@PrefixGameTestTemplate(false)
+public class ButtonRegressionGameTests {
+
+    @GameTest(template = "empty")
+    public static void redstoneTorchLightLevelsDependOnLit(GameTestHelper helper) {
+        Block[] blocks = new Block[]{
+                InfinityButtonsBlocks.REDSTONE_TORCH_BUTTON.get(),
+                InfinityButtonsBlocks.REDSTONE_WALL_TORCH_BUTTON.get(),
+                InfinityButtonsBlocks.REDSTONE_TORCH_LEVER.get(),
+                InfinityButtonsBlocks.REDSTONE_WALL_TORCH_LEVER.get()
+        };
+
+        for (Block block : blocks) {
+            BlockState unlit = block.defaultBlockState();
+            BlockState lit = unlit.setValue(RedstoneTorchButton.LIT, true);
+            if (unlit.getLightEmission() != 0) {
+                helper.fail("Expected unlit light emission 0 for " + block + ", got " + unlit.getLightEmission());
+                return;
+            }
+            if (lit.getLightEmission() != 7) {
+                helper.fail("Expected lit light emission 7 for " + block + ", got " + lit.getLightEmission());
+                return;
+            }
+        }
+
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void letterButtonsDoNotOcclude(GameTestHelper helper) {
+        if (InfinityButtonsBlocks.LETTER_BUTTON.get().defaultBlockState().canOcclude()) {
+            helper.fail("Expected LETTER_BUTTON to have noOcclusion()");
+            return;
+        }
+        if (InfinityButtonsBlocks.LETTER_LEVER.get().defaultBlockState().canOcclude()) {
+            helper.fail("Expected LETTER_LEVER to have noOcclusion()");
+            return;
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void waterloggedPrismarineButtonLeavesWaterWhenSupportBroken(GameTestHelper helper) {
+        BlockPos supportPos = new BlockPos(1, 1, 1);
+        BlockPos buttonPos = new BlockPos(1, 2, 1);
+
+        helper.setBlock(supportPos, Blocks.STONE);
+        helper.setBlock(buttonPos, InfinityButtonsBlocks.PRISMARINE_BUTTON.get().defaultBlockState()
+                .setValue(PrismarineButton.FACE, AttachFace.FLOOR)
+                .setValue(PrismarineButton.WATERLOGGED, true));
+
+        helper.setBlock(supportPos, Blocks.AIR);
+
+        BlockState remaining = helper.getBlockState(buttonPos);
+        if (!remaining.is(Blocks.WATER)) {
+            helper.fail("Expected water source at " + buttonPos + " after support removal, got " + remaining);
+            return;
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void torchLeversToggleWithoutAutoResetAndWallShapeMatchesVanilla(GameTestHelper helper) {
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            BlockState wallState = InfinityButtonsBlocks.WALL_TORCH_BUTTON.get().defaultBlockState()
+                    .setValue(AbstractHorizontalButton.FACING, dir);
+            if (!wallState.getShape(helper.getLevel(), BlockPos.ZERO).equals(WallTorchBlock.getShape(wallState))) {
+                helper.fail("WallTorchButton shape mismatch for direction " + dir);
+                return;
+            }
+        }
+
+        BlockPos torchSupport = new BlockPos(1, 1, 1);
+        BlockPos torchLeverPos = new BlockPos(1, 2, 1);
+        BlockPos redstoneSupport = new BlockPos(3, 1, 1);
+        BlockPos redstoneLeverPos = new BlockPos(3, 2, 1);
+
+        helper.setBlock(torchSupport, Blocks.STONE);
+        helper.setBlock(torchLeverPos, InfinityButtonsBlocks.TORCH_LEVER.get().defaultBlockState());
+        helper.setBlock(redstoneSupport, Blocks.STONE);
+        helper.setBlock(redstoneLeverPos, InfinityButtonsBlocks.REDSTONE_TORCH_LEVER.get().defaultBlockState());
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        helper.useBlock(torchLeverPos, player);
+        helper.useBlock(redstoneLeverPos, player);
+
+        if (!helper.getBlockState(torchLeverPos).getValue(TorchButton.PRESSED)) {
+            helper.fail("Expected TORCH_LEVER to toggle ON");
+            return;
+        }
+        if (!helper.getBlockState(redstoneLeverPos).getValue(RedstoneTorchButton.LIT)) {
+            helper.fail("Expected REDSTONE_TORCH_LEVER to toggle LIT");
+            return;
+        }
+
+        helper.runAfterDelay(65, () -> {
+            if (!helper.getBlockState(torchLeverPos).getValue(TorchButton.PRESSED)) {
+                helper.fail("TORCH_LEVER unexpectedly auto-reset");
+                return;
+            }
+            if (!helper.getBlockState(redstoneLeverPos).getValue(RedstoneTorchButton.LIT)) {
+                helper.fail("REDSTONE_TORCH_LEVER unexpectedly auto-reset");
+                return;
+            }
+
+            helper.useBlock(torchLeverPos, player);
+            helper.useBlock(redstoneLeverPos, player);
+
+            if (helper.getBlockState(torchLeverPos).getValue(TorchButton.PRESSED)) {
+                helper.fail("Expected TORCH_LEVER to toggle OFF");
+                return;
+            }
+            if (helper.getBlockState(redstoneLeverPos).getValue(RedstoneTorchButton.LIT)) {
+                helper.fail("Expected REDSTONE_TORCH_LEVER to toggle UNLIT");
+                return;
+            }
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void copperButtonItemAbilitiesAndFallbacks(GameTestHelper helper) {
+        BlockPos support1 = new BlockPos(1, 1, 1);
+        BlockPos pos1 = new BlockPos(1, 2, 1);
+        BlockPos support2 = new BlockPos(2, 1, 1);
+        BlockPos pos2 = new BlockPos(2, 2, 1);
+        BlockPos support3 = new BlockPos(3, 1, 1);
+        BlockPos pos3 = new BlockPos(3, 2, 1);
+
+        helper.setBlock(support1, Blocks.STONE);
+        helper.setBlock(pos1, InfinityButtonsBlocks.EXPOSED_COPPER_BUTTON.get().defaultBlockState());
+        helper.setBlock(support2, Blocks.STONE);
+        helper.setBlock(pos2, InfinityButtonsBlocks.WAXED_COPPER_BUTTON.get().defaultBlockState());
+        helper.setBlock(support3, Blocks.STONE);
+        helper.setBlock(pos3, InfinityButtonsBlocks.STICKY_COPPER_BUTTON.get().defaultBlockState());
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack axe = new ItemStack(Items.IRON_AXE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, axe);
+
+        BlockPos abs1 = helper.absolutePos(pos1);
+        BlockHitResult hit1 = new BlockHitResult(Vec3.atCenterOf(abs1), Direction.UP, abs1, false);
+        ItemInteractionResult scrapeRes = helper.getBlockState(pos1)
+                .useItemOn(axe, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit1);
+        if (!scrapeRes.consumesAction() || !helper.getBlockState(pos1).is(InfinityButtonsBlocks.COPPER_BUTTON.get())) {
+            helper.fail("Expected axe to scrape EXPOSED_COPPER_BUTTON to COPPER_BUTTON");
+            return;
+        }
+        if (axe.getDamageValue() != 1) {
+            helper.fail("Expected axe durability damage 1 after scraping, got " + axe.getDamageValue());
+            return;
+        }
+
+        ItemInteractionResult fallbackRes = helper.getBlockState(pos1)
+                .useItemOn(axe, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit1);
+        if (fallbackRes != ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) {
+            helper.fail("Expected PASS_TO_DEFAULT_BLOCK_INTERACTION on unaffected copper button, got " + fallbackRes);
+            return;
+        }
+
+        BlockPos abs2 = helper.absolutePos(pos2);
+        BlockHitResult hit2 = new BlockHitResult(Vec3.atCenterOf(abs2), Direction.UP, abs2, false);
+        ItemInteractionResult dewaxRes = helper.getBlockState(pos2)
+                .useItemOn(axe, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit2);
+        if (!dewaxRes.consumesAction() || !helper.getBlockState(pos2).is(InfinityButtonsBlocks.COPPER_BUTTON.get())) {
+            helper.fail("Expected axe to dewax WAXED_COPPER_BUTTON to COPPER_BUTTON");
+            return;
+        }
+        if (axe.getDamageValue() != 2) {
+            helper.fail("Expected axe durability damage 2 after dewaxing, got " + axe.getDamageValue());
+            return;
+        }
+
+        BlockPos abs3 = helper.absolutePos(pos3);
+        BlockHitResult hit3 = new BlockHitResult(Vec3.atCenterOf(abs3), Direction.UP, abs3, false);
+        ItemInteractionResult unstickRes = helper.getBlockState(pos3)
+                .useItemOn(axe, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit3);
+        if (!unstickRes.consumesAction() || !helper.getBlockState(pos3).is(InfinityButtonsBlocks.WAXED_COPPER_BUTTON.get())) {
+            helper.fail("Expected axe to unstick STICKY_COPPER_BUTTON to WAXED_COPPER_BUTTON");
+            return;
+        }
+        if (axe.getDamageValue() != 3) {
+            helper.fail("Expected axe durability damage 3 after unsticking, got " + axe.getDamageValue());
+            return;
+        }
+
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void adventureModeSyncAndSneakEventGuard(GameTestHelper helper) {
+        Player survivalPlayer = helper.makeMockPlayer(GameType.SURVIVAL);
+        GameType.SURVIVAL.updatePlayerAbilities(survivalPlayer.getAbilities());
+        Player adventurePlayer = helper.makeMockPlayer(GameType.ADVENTURE);
+        GameType.ADVENTURE.updatePlayerAbilities(adventurePlayer.getAbilities());
+
+        if (!LetterButton.canEdit(survivalPlayer)) {
+            helper.fail("Expected survival player to be able to edit LetterButton");
+            return;
+        }
+        if (LetterButton.canEdit(adventurePlayer)) {
+            helper.fail("Expected adventure player not to be able to edit LetterButton");
+            return;
+        }
+
+        BlockPos supportPos = new BlockPos(1, 1, 1);
+        BlockPos sebPos = new BlockPos(1, 2, 1);
+        helper.setBlock(supportPos, Blocks.STONE);
+        helper.setBlock(sebPos, InfinityButtonsBlocks.RED_SAFE_EMERGENCY_BUTTON.get().defaultBlockState());
+
+        adventurePlayer.setShiftKeyDown(true);
+        helper.useBlock(sebPos, adventurePlayer);
+        if (helper.getBlockState(sebPos).getValue(SafeEmergencyButton.STATE) != SEBStateEnum.CLOSED) {
+            helper.fail("Adventure player should not be able to open SafeEmergencyButton case");
+            return;
+        }
+
+        BlockPos absSeb = helper.absolutePos(sebPos);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(absSeb), Direction.UP, absSeb, false);
+
+        survivalPlayer.setShiftKeyDown(false);
+        PlayerInteractEvent.RightClickBlock standingEvent =
+                new PlayerInteractEvent.RightClickBlock(survivalPlayer, InteractionHand.MAIN_HAND, absSeb, hit);
+        IBEvents.onRightClickBlock(standingEvent);
+        if (standingEvent.getUseBlock() != TriState.DEFAULT || standingEvent.getUseItem() != TriState.DEFAULT) {
+            helper.fail("Standing right-click should not override UseBlock/UseItem");
+            return;
+        }
+
+        survivalPlayer.setShiftKeyDown(true);
+        PlayerInteractEvent.RightClickBlock sneakingEvent =
+                new PlayerInteractEvent.RightClickBlock(survivalPlayer, InteractionHand.MAIN_HAND, absSeb, hit);
+        IBEvents.onRightClickBlock(sneakingEvent);
+        if (sneakingEvent.getUseBlock() != TriState.TRUE || sneakingEvent.getUseItem() != TriState.FALSE) {
+            helper.fail("Sneaking right-click should override UseBlock=TRUE and UseItem=FALSE");
+            return;
+        }
+
+        helper.useBlock(sebPos, survivalPlayer);
+        if (helper.getBlockState(sebPos).getValue(SafeEmergencyButton.STATE) != SEBStateEnum.OPEN) {
+            helper.fail("Survival player should be able to open SafeEmergencyButton case while sneaking");
+            return;
+        }
+
+        helper.succeed();
+    }
+}

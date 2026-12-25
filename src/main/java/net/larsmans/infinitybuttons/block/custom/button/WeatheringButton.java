@@ -9,7 +9,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -85,21 +87,21 @@ public interface WeatheringButton extends WeatheringCopper {
             level.levelEvent(player, 3003, pos, 0);
             level.playSound(player, pos, SoundEvents.HONEYCOMB_WAX_ON, SoundSource.BLOCKS, 1.0f, 1.0f);
             return InteractionResult.sidedSuccess(level.isClientSide);
-        }).orElse(InteractionResult.sidedSuccess(level.isClientSide));
+        }).orElse(InteractionResult.PASS);
     }
 
-    default InteractionResult scrape(BlockState state, Level level, BlockPos pos, Player player, ItemStack stack) {
+    default InteractionResult scrape(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, ItemStack stack) {
         return getPrevious(state).map(previous -> {
             if (player instanceof ServerPlayer serverPlayer) {
                 CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, stack);
             }
-            if (!player.getAbilities().instabuild && player instanceof ServerPlayer serverPlayer) {
-                stack.hurtAndBreak(1, serverPlayer.serverLevel(), serverPlayer, item -> {});
+            if (!player.getAbilities().instabuild) {
+                stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
             }
             level.setBlock(pos, previous, Block.UPDATE_ALL_IMMEDIATE);
             level.levelEvent(player, 3005, pos, 0);
             level.playSound(player, pos, SoundEvents.AXE_SCRAPE, SoundSource.BLOCKS, 1.0f, 1.0f);
             return InteractionResult.sidedSuccess(level.isClientSide);
-        }).orElse(InteractionResult.sidedSuccess(level.isClientSide));
+        }).orElse(InteractionResult.PASS);
     }
 }

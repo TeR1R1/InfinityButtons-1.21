@@ -31,13 +31,9 @@ import net.larsmans.infinitybuttons.block.custom.secretbutton.MudBrickSecretButt
 import net.larsmans.infinitybuttons.block.custom.secretbutton.PlankSecretButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.TileSecretButton;
 import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
-import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchLever;
 import net.larsmans.infinitybuttons.block.custom.torch.RedstoneWallTorchButton;
-import net.larsmans.infinitybuttons.block.custom.torch.RedstoneWallTorchLever;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
-import net.larsmans.infinitybuttons.block.custom.torch.TorchLever;
 import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
-import net.larsmans.infinitybuttons.block.custom.torch.WallTorchLever;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -380,7 +376,7 @@ public class InfinityButtonsBlocks {
     public static final DeferredBlock<Block> DOORBELL_BUTTON = registerBlock("doorbell_button", () -> new DoorbellButton(doorbellSettings()));
     public static final DeferredBlock<Block> LAMP_BUTTON = registerBlock("lamp_button", () -> new LampButton(lampSettings(), false));
     public static final DeferredBlock<Block> LAMP_LEVER = registerBlock("lamp_lever", () -> new LampButton(lampSettings(), true));
-    public static final DeferredBlock<Block> LETTER_BUTTON = registerBlock("letter_button", () -> new LetterButton(BlockBehaviour.Properties.of().strength(0.5f).noCollission().sound(SoundType.WOOD), false));
+    public static final DeferredBlock<Block> LETTER_BUTTON = registerBlock("letter_button", () -> new LetterButton(BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.WOOD), false));
     public static final DeferredBlock<Block> LETTER_LEVER = registerBlock("letter_lever", () -> new LetterButton(BlockBehaviour.Properties.ofFullCopy(LETTER_BUTTON.get()), true));
     public static final DeferredBlock<Block> LANTERN_BUTTON = registerBlock("lantern_button", () -> new LanternButton(lanternSettings().lightLevel(state -> 15), false, byName("lantern")));
     public static final DeferredBlock<Block> LANTERN_LEVER = registerBlock("lantern_lever", () -> new LanternButton(lanternSettings().lightLevel(state -> 15), true, byName("lantern")));
@@ -420,21 +416,25 @@ public class InfinityButtonsBlocks {
      * Torches
      */
 
-    public static final DeferredBlock<Block> TORCH_BUTTON = registerBlock("torch_button", () -> new TorchButton(torchSettings(14), ParticleTypes.FLAME, byName("torch")));
-    public static final DeferredBlock<Block> WALL_TORCH_BUTTON = registerBlock("wall_torch_button", () -> new WallTorchButton(torchSettings(14).dropsLike(TORCH_BUTTON.get()), ParticleTypes.FLAME, byName("torch")));
-    public static final DeferredBlock<Block> TORCH_LEVER = registerBlock("torch_lever", () -> new TorchLever(torchSettings(14), ParticleTypes.FLAME, byName("torch")));
-    public static final DeferredBlock<Block> WALL_TORCH_LEVER = registerBlock("wall_torch_lever", () -> new WallTorchLever(torchSettings(14).dropsLike(TORCH_LEVER.get()), ParticleTypes.FLAME, byName("torch")));
-    public static final DeferredBlock<Block> SOUL_TORCH_BUTTON = registerBlock("soul_torch_button", () -> new TorchButton(torchSettings(10), ParticleTypes.SOUL_FIRE_FLAME, byName("soul_torch")));
-    public static final DeferredBlock<Block> SOUL_WALL_TORCH_BUTTON = registerBlock("soul_wall_torch_button", () -> new WallTorchButton(torchSettings(10).dropsLike(SOUL_TORCH_BUTTON.get()), ParticleTypes.SOUL_FIRE_FLAME, byName("soul_torch")));
-    public static final DeferredBlock<Block> SOUL_TORCH_LEVER = registerBlock("soul_torch_lever", () -> new TorchLever(torchSettings(10), ParticleTypes.SOUL_FIRE_FLAME, byName("soul_torch")));
-    public static final DeferredBlock<Block> SOUL_WALL_TORCH_LEVER = registerBlock("soul_wall_torch_lever", () -> new WallTorchLever(torchSettings(10).dropsLike(SOUL_TORCH_LEVER.get()), ParticleTypes.SOUL_FIRE_FLAME, byName("soul_torch")));
-    public static final DeferredBlock<Block> REDSTONE_TORCH_BUTTON = registerBlock("redstone_torch_button", () -> new RedstoneTorchButton(torchSettings(7), byName("redstone_torch")));
-    public static final DeferredBlock<Block> REDSTONE_WALL_TORCH_BUTTON = registerBlock("redstone_wall_torch_button", () -> new RedstoneWallTorchButton(torchSettings(7).dropsLike(REDSTONE_TORCH_BUTTON.get()), byName("redstone_torch")));
-    public static final DeferredBlock<Block> REDSTONE_TORCH_LEVER = registerBlock("redstone_torch_lever", () -> new RedstoneTorchLever(torchSettings(7), byName("redstone_torch")));
-    public static final DeferredBlock<Block> REDSTONE_WALL_TORCH_LEVER = registerBlock("redstone_wall_torch_lever", () -> new RedstoneWallTorchLever(torchSettings(7).dropsLike(REDSTONE_TORCH_LEVER.get()), byName("redstone_torch")));
+    public static final DeferredBlock<Block> TORCH_BUTTON = registerBlock("torch_button", () -> new TorchButton(torchSettings(14), ParticleTypes.FLAME, byName("torch"), false));
+    public static final DeferredBlock<Block> WALL_TORCH_BUTTON = registerBlock("wall_torch_button", () -> new WallTorchButton(torchSettings(14).dropsLike(TORCH_BUTTON.get()), ParticleTypes.FLAME, byName("torch"), false));
+    public static final DeferredBlock<Block> TORCH_LEVER = registerBlock("torch_lever", () -> new TorchButton(torchSettings(14), ParticleTypes.FLAME, byName("torch"), true));
+    public static final DeferredBlock<Block> WALL_TORCH_LEVER = registerBlock("wall_torch_lever", () -> new WallTorchButton(torchSettings(14).dropsLike(TORCH_LEVER.get()), ParticleTypes.FLAME, byName("torch"), true));
+    public static final DeferredBlock<Block> SOUL_TORCH_BUTTON = registerBlock("soul_torch_button", () -> new TorchButton(torchSettings(10), ParticleTypes.SOUL_FIRE_FLAME, byName("soul_torch"), false));
+    public static final DeferredBlock<Block> SOUL_WALL_TORCH_BUTTON = registerBlock("soul_wall_torch_button", () -> new WallTorchButton(torchSettings(10).dropsLike(SOUL_TORCH_BUTTON.get()), ParticleTypes.SOUL_FIRE_FLAME, byName("soul_torch"), false));
+    public static final DeferredBlock<Block> SOUL_TORCH_LEVER = registerBlock("soul_torch_lever", () -> new TorchButton(torchSettings(10), ParticleTypes.SOUL_FIRE_FLAME, byName("soul_torch"), true));
+    public static final DeferredBlock<Block> SOUL_WALL_TORCH_LEVER = registerBlock("soul_wall_torch_lever", () -> new WallTorchButton(torchSettings(10).dropsLike(SOUL_TORCH_LEVER.get()), ParticleTypes.SOUL_FIRE_FLAME, byName("soul_torch"), true));
+    public static final DeferredBlock<Block> REDSTONE_TORCH_BUTTON = registerBlock("redstone_torch_button", () -> new RedstoneTorchButton(torchSettings(state -> state.getValue(RedstoneTorchButton.LIT) ? 7 : 0), byName("redstone_torch"), false));
+    public static final DeferredBlock<Block> REDSTONE_WALL_TORCH_BUTTON = registerBlock("redstone_wall_torch_button", () -> new RedstoneWallTorchButton(torchSettings(state -> state.getValue(RedstoneTorchButton.LIT) ? 7 : 0).dropsLike(REDSTONE_TORCH_BUTTON.get()), byName("redstone_torch"), false));
+    public static final DeferredBlock<Block> REDSTONE_TORCH_LEVER = registerBlock("redstone_torch_lever", () -> new RedstoneTorchButton(torchSettings(state -> state.getValue(RedstoneTorchButton.LIT) ? 7 : 0), byName("redstone_torch"), true));
+    public static final DeferredBlock<Block> REDSTONE_WALL_TORCH_LEVER = registerBlock("redstone_wall_torch_lever", () -> new RedstoneWallTorchButton(torchSettings(state -> state.getValue(RedstoneTorchButton.LIT) ? 7 : 0).dropsLike(REDSTONE_TORCH_LEVER.get()), byName("redstone_torch"), true));
 
     public static BlockBehaviour.Properties torchSettings(int light) {
-        return BlockBehaviour.Properties.of().noCollission().noOcclusion().instabreak().lightLevel(state -> light).sound(SoundType.WOOD);
+        return torchSettings(state -> light);
+    }
+
+    public static BlockBehaviour.Properties torchSettings(ToIntFunction<BlockState> light) {
+        return BlockBehaviour.Properties.of().noCollission().noOcclusion().instabreak().lightLevel(light).sound(SoundType.WOOD);
     }
 
     /**

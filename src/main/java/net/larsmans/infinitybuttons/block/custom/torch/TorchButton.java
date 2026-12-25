@@ -10,6 +10,8 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -18,22 +20,57 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class TorchButton extends AbstractHorizontalButton {
     @Override
     public MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return simpleCodec(p -> new TorchButton(p, ParticleTypes.FLAME, Blocks.TORCH));
+        return simpleCodec(p -> new TorchButton(p, ParticleTypes.FLAME, Blocks.TORCH, false));
     }
     protected static final VoxelShape BOUNDING_SHAPE = Block.box(6.0, 0.0, 6.0, 10.0, 10.0, 10.0);
     protected final ParticleOptions particle;
     public final Block jadeBlock;
+    public final boolean lever;
 
-    public TorchButton(Properties properties, ParticleOptions particle, Block jadeBlock) {
+    public TorchButton(Properties properties, ParticleOptions particle, Block jadeBlock, boolean lever) {
         super(properties, BOUNDING_SHAPE, BOUNDING_SHAPE, BOUNDING_SHAPE, BOUNDING_SHAPE, BOUNDING_SHAPE, BOUNDING_SHAPE, BOUNDING_SHAPE, BOUNDING_SHAPE);
         this.particle = particle;
         this.jadeBlock = jadeBlock;
+        this.lever = lever;
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+        if (this.lever) {
+            if (state.getValue(PRESSED)) {
+                this.powerOff(state, level, pos);
+                this.playClickSound(player, level, pos, false);
+                level.gameEvent(player, GameEvent.BLOCK_DEACTIVATE, pos);
+            } else {
+                this.powerOn(state, level, pos);
+                this.playClickSound(player, level, pos, true);
+                level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        return super.useWithoutItem(state, level, pos, player, hitResult);
+    }
+
+    @Override
+    public void powerOn(BlockState state, Level level, BlockPos pos) {
+        level.setBlock(pos, state.setValue(PRESSED, true), Block.UPDATE_ALL);
+        this.updateNeighbors(state, level, pos);
+        if (!this.lever) {
+            level.scheduleTick(pos, this, this.getPressTicks());
+        }
+    }
+
+    public void powerOff(BlockState state, Level level, BlockPos pos) {
+        level.setBlock(pos, state.setValue(PRESSED, false), Block.UPDATE_ALL);
+        this.updateNeighbors(state, level, pos);
     }
 
     @Override

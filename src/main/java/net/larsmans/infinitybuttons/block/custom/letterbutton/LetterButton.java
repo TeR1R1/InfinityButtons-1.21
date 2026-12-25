@@ -19,7 +19,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
@@ -54,11 +53,7 @@ public class LetterButton extends AbstractLeverableButton {
     }
 
     public static boolean canEdit(Player player) {
-        if (player.isSpectator()) {
-            return false;
-        }
-        return !(player instanceof ServerPlayer serverPlayer
-                && serverPlayer.gameMode.getGameModeForPlayer() == GameType.ADVENTURE);
+        return !player.isSpectator() && player.getAbilities().mayBuild;
     }
 
     @Override
