@@ -100,11 +100,11 @@ public class EmergencyButton extends AbstractButton {
     }
 
     public static void panicVillagers(Level level, BlockPos pos) {
-        if (level.isClientSide || !InfinityButtonsConfig.ALARM_VILLAGER_PANIC.get()) {
+        if (level.isClientSide || !InfinityButtonsConfig.SERVER.alarmVillagerPanic.get()) {
             return;
         }
         List<LivingEntity> villagers = new ArrayList<>();
-        if (InfinityButtonsConfig.ALARM_SOUND_TYPE.get() == AlarmEnum.GLOBAL) {
+        if (InfinityButtonsConfig.SERVER.alarmSoundType.get() == AlarmEnum.GLOBAL) {
             List<LivingEntity> dup = level.getEntitiesOfClass(LivingEntity.class, new AABB(pos).inflate(512), e -> e.getType() == EntityType.VILLAGER);
             for (Player p : level.players()) {
                 dup.addAll(level.getEntitiesOfClass(LivingEntity.class, new AABB(p.blockPosition()).inflate(512), e -> e.getType() == EntityType.VILLAGER));
@@ -115,7 +115,7 @@ public class EmergencyButton extends AbstractButton {
                 }
             }
         } else {
-            villagers = level.getEntitiesOfClass(LivingEntity.class, new AABB(pos).inflate(InfinityButtonsConfig.ALARM_SOUND_RANGE.get()), e -> e.getType() == EntityType.VILLAGER);
+            villagers = level.getEntitiesOfClass(LivingEntity.class, new AABB(pos).inflate(InfinityButtonsConfig.SERVER.alarmSoundRange.get()), e -> e.getType() == EntityType.VILLAGER);
         }
         for (LivingEntity villager : villagers) {
             if (villager instanceof Villager villagerEntity) {
@@ -142,7 +142,7 @@ public class EmergencyButton extends AbstractButton {
     public static void emergencySound(Level level, BlockPos pos) {
         if (!level.isClientSide && level instanceof ServerLevel serverLevel) {
             for (ServerPlayer player : serverLevel.players()) {
-                PacketDistributor.sendToPlayer(player, new AlarmPayload(pos, InfinityButtonsConfig.ALARM_SOUND_TYPE.get()));
+                PacketDistributor.sendToPlayer(player, new AlarmPayload(pos, InfinityButtonsConfig.SERVER.alarmSoundType.get()));
             }
         }
     }

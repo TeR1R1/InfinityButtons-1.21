@@ -31,11 +31,11 @@ public final class ClientPayloadHandler {
 
     public static void handleAlarm(AlarmPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (InfinityButtonsConfig.MUTE_ALARM_SOUND.get()) {
+            if (InfinityButtonsConfig.CLIENT.muteAlarmSound.get()) {
                 return;
             }
             Minecraft mc = Minecraft.getInstance();
-            if (mc.level == null) {
+            if (mc.level == null || mc.player == null) {
                 return;
             }
             if (payload.alarm() == AlarmEnum.GLOBAL) {
@@ -48,7 +48,7 @@ public final class ClientPayloadHandler {
                 }
             } else {
                 mc.level.playSound(mc.player, payload.pos(), InfinityButtonsSounds.ALARM.get(), SoundSource.BLOCKS,
-                        InfinityButtonsConfig.ALARM_SOUND_RANGE.get().floatValue(), 1);
+                        InfinityButtonsConfig.SERVER.alarmSoundRange.get().floatValue(), 1);
             }
         });
     }

@@ -22,25 +22,21 @@ import java.util.Optional;
 
 public interface WeatheringButton extends WeatheringCopper {
     static Optional<BlockState> getWaxed(BlockState state) {
-        InfinityButtonsUtil.buildWax();
         return Optional.ofNullable(InfinityButtonsUtil.WAX_ON_BY_BLOCK.get().get(state.getBlock()))
                 .map(block -> block.withPropertiesOf(state));
     }
 
     static Optional<BlockState> getUnwaxed(BlockState state) {
-        InfinityButtonsUtil.buildWax();
         return Optional.ofNullable(InfinityButtonsUtil.WAX_OFF_BY_BLOCK.get().get(state.getBlock()))
                 .map(block -> block.withPropertiesOf(state));
     }
 
     static Optional<BlockState> getSticky(BlockState state) {
-        InfinityButtonsUtil.buildSticky();
         return Optional.ofNullable(InfinityButtonsUtil.STICKY_ON_BY_BLOCK.get().get(state.getBlock()))
                 .map(block -> block.withPropertiesOf(state));
     }
 
     static Optional<BlockState> getUnsticky(BlockState state) {
-        InfinityButtonsUtil.buildSticky();
         return Optional.ofNullable(InfinityButtonsUtil.STICKY_OFF_BY_BLOCK.get().get(state.getBlock()))
                 .map(block -> block.withPropertiesOf(state));
     }
@@ -51,12 +47,10 @@ public interface WeatheringButton extends WeatheringCopper {
     }
 
     static Optional<Block> getNext(Block block) {
-        InfinityButtonsUtil.buildNext();
         return Optional.ofNullable(InfinityButtonsUtil.NEXT_BY_BLOCK.get().get(block));
     }
 
     static Optional<Block> getPrevious(Block block) {
-        InfinityButtonsUtil.buildNext();
         return Optional.ofNullable(InfinityButtonsUtil.PREVIOUS_BY_BLOCK.get().get(block));
     }
 

@@ -1,33 +1,60 @@
 package net.larsmans.infinitybuttons.config;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
+import org.apache.commons.lang3.tuple.Pair;
 
-public class InfinityButtonsConfig {
-    private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
+public final class InfinityButtonsConfig {
+    public static final Client CLIENT;
+    public static final ModConfigSpec CLIENT_SPEC;
+    public static final Server SERVER;
+    public static final ModConfigSpec SERVER_SPEC;
 
-    public static final ModConfigSpec.BooleanValue MUTE_ALARM_SOUND = BUILDER
-            .comment("Mute the emergency button alarm sound")
-            .define("muteAlarmSound", false);
+    static {
+        Pair<Client, ModConfigSpec> clientPair = new ModConfigSpec.Builder().configure(Client::new);
+        CLIENT = clientPair.getLeft();
+        CLIENT_SPEC = clientPair.getRight();
 
-    public static final ModConfigSpec.EnumValue<AlarmEnum> ALARM_SOUND_TYPE = BUILDER
-            .comment("How far the emergency alarm is heard")
-            .defineEnum("alarmSoundType", AlarmEnum.RANGE);
+        Pair<Server, ModConfigSpec> serverPair = new ModConfigSpec.Builder().configure(Server::new);
+        SERVER = serverPair.getLeft();
+        SERVER_SPEC = serverPair.getRight();
+    }
 
-    public static final ModConfigSpec.IntValue ALARM_SOUND_RANGE = BUILDER
-            .comment("Chunk-like range used when alarmSoundType is RANGE")
-            .defineInRange("alarmSoundRange", 6, 1, 32);
+    private InfinityButtonsConfig() {
+    }
 
-    public static final ModConfigSpec.BooleanValue ALARM_VILLAGER_PANIC = BUILDER
-            .comment("Make villagers panic when an emergency button is pressed")
-            .define("alarmVillagerPanic", true);
+    public static final class Client {
+        public final ModConfigSpec.BooleanValue muteAlarmSound;
+        public final ModConfigSpec.BooleanValue tooltips;
+        public final ModConfigSpec.BooleanValue diamondParticles;
 
-    public static final ModConfigSpec.BooleanValue TOOLTIPS = BUILDER
-            .comment("Show extra item tooltips")
-            .define("tooltips", true);
+        private Client(ModConfigSpec.Builder builder) {
+            this.muteAlarmSound = builder
+                    .comment("Mute the emergency button alarm sound")
+                    .define("muteAlarmSound", false);
+            this.tooltips = builder
+                    .comment("Show extra item tooltips")
+                    .define("tooltips", true);
+            this.diamondParticles = builder
+                    .comment("Spawn sparkle particles on diamond buttons")
+                    .define("diamondParticles", true);
+        }
+    }
 
-    public static final ModConfigSpec.BooleanValue DIAMOND_PARTICLES = BUILDER
-            .comment("Spawn sparkle particles on diamond buttons")
-            .define("diamondParticles", true);
+    public static final class Server {
+        public final ModConfigSpec.EnumValue<AlarmEnum> alarmSoundType;
+        public final ModConfigSpec.IntValue alarmSoundRange;
+        public final ModConfigSpec.BooleanValue alarmVillagerPanic;
 
-    public static final ModConfigSpec SPEC = BUILDER.build();
+        private Server(ModConfigSpec.Builder builder) {
+            this.alarmSoundType = builder
+                    .comment("How far the emergency alarm is heard")
+                    .defineEnum("alarmSoundType", AlarmEnum.RANGE);
+            this.alarmSoundRange = builder
+                    .comment("Chunk-like range used when alarmSoundType is RANGE")
+                    .defineInRange("alarmSoundRange", 6, 1, 32);
+            this.alarmVillagerPanic = builder
+                    .comment("Make villagers panic when an emergency button is pressed")
+                    .define("alarmVillagerPanic", true);
+        }
+    }
 }
