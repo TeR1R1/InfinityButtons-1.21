@@ -36,8 +36,18 @@ for cand in (JAR / "assets" / "infinitybuttons" / "icon.png", ROOT / "_upstream"
         break
 
 
+VANILLA_WAX_ADVANCEMENTS = (
+    "data/minecraft/advancements/husbandry/wax_on.json",
+    "data/minecraft/advancements/husbandry/wax_off.json",
+    "data/minecraft/advancement/husbandry/wax_on.json",
+    "data/minecraft/advancement/husbandry/wax_off.json",
+)
+
+
 def skip_path(p: Path) -> bool:
     s = str(p).replace("\\", "/").lower()
+    if any(s.endswith(suffix) for suffix in VANILLA_WAX_ADVANCEMENTS):
+        return True
     return any(part in s for part in ("create", "nethersdelight", "nether's", "propelplant"))
 
 
@@ -50,12 +60,54 @@ def convert_recipe(obj):
     return obj
 
 
+def _prefix_tag(tag_value: str) -> str:
+    return tag_value if tag_value.startswith("#") else f"#{tag_value}"
+
+
+def _convert_item_predicate(pred):
+    if isinstance(pred, dict) and isinstance(pred.get("tag"), str) and "items" not in pred:
+        pred["items"] = _prefix_tag(pred.pop("tag"))
+
+
+def _convert_block_predicate(pred):
+    if isinstance(pred, dict) and isinstance(pred.get("tag"), str) and "blocks" not in pred:
+        pred["blocks"] = _prefix_tag(pred.pop("tag"))
+
+
+def _convert_advancement_node(node):
+    if isinstance(node, list):
+        for elem in node:
+            _convert_advancement_node(elem)
+        return
+    if not isinstance(node, dict):
+        return
+
+    if node.get("condition") == "minecraft:match_tool":
+        _convert_item_predicate(node.get("predicate"))
+
+    for key, value in list(node.items()):
+        if key == "block" and isinstance(value, dict):
+            _convert_block_predicate(value)
+        elif key == "items" and isinstance(value, list):
+            for elem in value:
+                _convert_item_predicate(elem)
+        elif key == "item" and isinstance(value, dict):
+            _convert_item_predicate(value)
+        elif key == "equipment" and isinstance(value, dict):
+            for slot_pred in value.values():
+                _convert_item_predicate(slot_pred)
+        _convert_advancement_node(value)
+
+
 def convert_advancement(obj):
     display = obj.get("display")
     if isinstance(display, dict):
         icon = display.get("icon")
-        if isinstance(icon, dict) and "item" in icon and "id" not in icon:
-            icon["id"] = icon.pop("item")
+        if isinstance(icon, dict):
+            if "item" in icon and "id" not in icon:
+                icon["id"] = icon.pop("item")
+            icon.pop("nbt", None)
+    _convert_advancement_node(obj)
     return obj
 
 
