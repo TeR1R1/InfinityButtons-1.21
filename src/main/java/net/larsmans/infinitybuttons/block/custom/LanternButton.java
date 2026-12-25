@@ -148,7 +148,7 @@ public class LanternButton extends Block implements SimpleWaterloggedBlock {
     }
 
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
-        level.playSound(pressed ? player : null, pos, this.getClickSound(), SoundSource.BLOCKS, 0.3f, pressed ? 0.6f : 0.5f);
+        level.playSound(player, pos, this.getClickSound(), SoundSource.BLOCKS, 0.3f, pressed ? 0.6f : 0.5f);
     }
 
     protected SoundEvent getClickSound() {

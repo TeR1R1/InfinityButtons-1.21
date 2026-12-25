@@ -13,13 +13,13 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 //?}
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.HoneycombItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.neoforged.neoforge.common.ItemAbilities;
 
 public class CopperButton extends WaxedCopperButton implements WeatheringButton {
     @Override
@@ -48,8 +48,8 @@ public class CopperButton extends WaxedCopperButton implements WeatheringButton 
             var result = wax(state, level, pos, player, stack);
             return result.consumesAction() ? InteractionResult.SUCCESS : InteractionResult.TRY_WITH_EMPTY_HAND;
         }
-        if (stack.getItem() instanceof AxeItem && getAge() != WeatheringCopper.WeatherState.UNAFFECTED) {
-            var result = scrape(state, level, pos, player, stack);
+        if (stack.canPerformAction(ItemAbilities.AXE_SCRAPE) && getAge() != WeatheringCopper.WeatherState.UNAFFECTED) {
+            var result = scrape(state, level, pos, player, hand, stack);
             return result.consumesAction() ? InteractionResult.SUCCESS : InteractionResult.TRY_WITH_EMPTY_HAND;
         }
         return InteractionResult.TRY_WITH_EMPTY_HAND;
@@ -63,8 +63,8 @@ public class CopperButton extends WaxedCopperButton implements WeatheringButton 
             var result = wax(state, level, pos, player, stack);
             return result.consumesAction() ? ItemInteractionResult.sidedSuccess(level.isClientSide) : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        if (stack.getItem() instanceof AxeItem && getAge() != WeatheringCopper.WeatherState.UNAFFECTED) {
-            var result = scrape(state, level, pos, player, stack);
+        if (stack.canPerformAction(ItemAbilities.AXE_SCRAPE) && getAge() != WeatheringCopper.WeatherState.UNAFFECTED) {
+            var result = scrape(state, level, pos, player, hand, stack);
             return result.consumesAction() ? ItemInteractionResult.sidedSuccess(level.isClientSide) : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;

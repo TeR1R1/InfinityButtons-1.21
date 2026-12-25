@@ -10,13 +10,12 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-//? if >=1.21.4 {
-/*import net.minecraft.world.InteractionResult;
-*///?} else {
+import net.minecraft.world.InteractionResult;
+//? if <1.21.4 {
 import net.minecraft.world.ItemInteractionResult;
 //?}
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
@@ -26,6 +25,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.neoforged.neoforge.common.ItemAbilities;
 import org.jetbrains.annotations.Nullable;
 
 public class WaxedCopperButton extends AbstractSmallButton {
@@ -39,18 +39,18 @@ public class WaxedCopperButton extends AbstractSmallButton {
 
     @Override
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
-        level.playSound(pressed ? player : null, pos, this.getClickSound(pressed), SoundSource.BLOCKS, 1F, pressed ? 0.6F : 0.5F);
+        level.playSound(player, pos, this.getClickSound(pressed), SoundSource.BLOCKS, 1F, pressed ? 0.6F : 0.5F);
     }
 
     @Override
     //? if >=1.21.4 {
     /*protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-        if (stack.getItem() instanceof AxeItem && !(this instanceof CopperButton)) {
+        if (stack.canPerformAction(ItemAbilities.AXE_WAX_OFF) && !(this instanceof CopperButton)) {
             if (state.getValue(PRESSED)) {
                 return InteractionResult.CONSUME;
             }
-            scrapeWax(state, level, pos, player, stack);
-            return InteractionResult.SUCCESS;
+            InteractionResult result = scrapeWax(state, level, pos, player, hand, stack);
+            return result.consumesAction() ? InteractionResult.SUCCESS : InteractionResult.TRY_WITH_EMPTY_HAND;
         }
         if (stack.is(Items.HONEY_BOTTLE) && !(this instanceof CopperButton)) {
             return sticky(state, level, pos, player, hand, stack);
@@ -58,21 +58,21 @@ public class WaxedCopperButton extends AbstractSmallButton {
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
-    public InteractionResult scrapeWax(BlockState state, Level level, BlockPos pos, Player player, ItemStack stack) {
+    public InteractionResult scrapeWax(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, ItemStack stack) {
         return WeatheringButton.getUnwaxed(state).map(unwaxed -> {
             if (player instanceof ServerPlayer serverPlayer) {
                 CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, stack);
                 InfinityButtonsTriggers.WAX_OFF_TRIGGER.get().trigger(serverPlayer);
                 WeatheringButton.awardVanillaAdvancement(serverPlayer, "husbandry/wax_off");
-                if (!player.getAbilities().instabuild) {
-                    stack.hurtAndBreak(1, serverPlayer.serverLevel(), serverPlayer, item -> {});
-                }
+            }
+            if (!player.getAbilities().instabuild) {
+                stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
             }
             level.setBlock(pos, unwaxed, Block.UPDATE_ALL_IMMEDIATE);
             level.levelEvent(player, 3004, pos, 0);
             level.playSound(player, pos, SoundEvents.AXE_WAX_OFF, SoundSource.BLOCKS, 1.0f, 1.0f);
             return (InteractionResult) InteractionResult.SUCCESS;
-        }).orElse(InteractionResult.SUCCESS);
+        }).orElse(InteractionResult.PASS);
     }
 
     public InteractionResult sticky(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, ItemStack stack) {
@@ -87,18 +87,16 @@ public class WaxedCopperButton extends AbstractSmallButton {
             level.levelEvent(player, 3003, pos, 0);
             level.playSound(player, pos, SoundEvents.HONEYCOMB_WAX_ON, SoundSource.BLOCKS, 1.0f, 1.0f);
             return (InteractionResult) InteractionResult.SUCCESS;
-        }).orElse(InteractionResult.SUCCESS);
+        }).orElse(InteractionResult.TRY_WITH_EMPTY_HAND);
     }
     *///?} else {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-        if (stack.getItem() instanceof AxeItem && !(this instanceof CopperButton)) {
+        if (stack.canPerformAction(ItemAbilities.AXE_WAX_OFF) && !(this instanceof CopperButton)) {
             if (state.getValue(PRESSED)) {
                 return ItemInteractionResult.CONSUME;
             }
-            return scrapeWax(state, level, pos, player, stack) == net.minecraft.world.InteractionResult.SUCCESS
-                    || !level.isClientSide
-                    ? ItemInteractionResult.sidedSuccess(level.isClientSide)
-                    : ItemInteractionResult.SUCCESS;
+            InteractionResult result = scrapeWax(state, level, pos, player, hand, stack);
+            return result.consumesAction() ? ItemInteractionResult.sidedSuccess(level.isClientSide) : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (stack.is(Items.HONEY_BOTTLE) && !(this instanceof CopperButton)) {
             return sticky(state, level, pos, player, hand, stack);
@@ -106,21 +104,21 @@ public class WaxedCopperButton extends AbstractSmallButton {
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
-    public net.minecraft.world.InteractionResult scrapeWax(BlockState state, Level level, BlockPos pos, Player player, ItemStack stack) {
+    public InteractionResult scrapeWax(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, ItemStack stack) {
         return WeatheringButton.getUnwaxed(state).map(unwaxed -> {
             if (player instanceof ServerPlayer serverPlayer) {
                 CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, stack);
                 InfinityButtonsTriggers.WAX_OFF_TRIGGER.get().trigger(serverPlayer);
                 WeatheringButton.awardVanillaAdvancement(serverPlayer, "husbandry/wax_off");
-                if (!player.getAbilities().instabuild) {
-                    stack.hurtAndBreak(1, serverPlayer.serverLevel(), serverPlayer, item -> {});
-                }
+            }
+            if (!player.getAbilities().instabuild) {
+                stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
             }
             level.setBlock(pos, unwaxed, Block.UPDATE_ALL_IMMEDIATE);
             level.levelEvent(player, 3004, pos, 0);
             level.playSound(player, pos, SoundEvents.AXE_WAX_OFF, SoundSource.BLOCKS, 1.0f, 1.0f);
-            return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
-        }).orElse(net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide));
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }).orElse(InteractionResult.PASS);
     }
 
     public ItemInteractionResult sticky(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, ItemStack stack) {
@@ -135,7 +133,7 @@ public class WaxedCopperButton extends AbstractSmallButton {
             level.levelEvent(player, 3003, pos, 0);
             level.playSound(player, pos, SoundEvents.HONEYCOMB_WAX_ON, SoundSource.BLOCKS, 1.0f, 1.0f);
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
-        }).orElse(ItemInteractionResult.sidedSuccess(level.isClientSide));
+        }).orElse(ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION);
     }
     //?}
 

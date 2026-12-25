@@ -31,13 +31,9 @@ import net.larsmans.infinitybuttons.block.custom.secretbutton.MudBrickSecretButt
 import net.larsmans.infinitybuttons.block.custom.secretbutton.PlankSecretButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.TileSecretButton;
 import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
-import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchLever;
 import net.larsmans.infinitybuttons.block.custom.torch.RedstoneWallTorchButton;
-import net.larsmans.infinitybuttons.block.custom.torch.RedstoneWallTorchLever;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
-import net.larsmans.infinitybuttons.block.custom.torch.TorchLever;
 import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
-import net.larsmans.infinitybuttons.block.custom.torch.WallTorchLever;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 //? if >=1.21.4 {
@@ -397,7 +393,7 @@ public class InfinityButtonsBlocks {
     }
 
     public static BlockBehaviour.Properties letterButtonSettings() {
-        return BlockBehaviour.Properties.of().strength(0.5f).noCollission().sound(SoundType.WOOD);
+        return BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.WOOD);
     }
 
     public static BlockBehaviour.Properties lampSettings() {
@@ -429,24 +425,32 @@ public class InfinityButtonsBlocks {
      * Torches
      */
 
-    public static final DeferredBlock<Block> TORCH_BUTTON = registerBlock("torch_button", () -> torchSettings(14), props -> new TorchButton(props, ParticleTypes.FLAME, byName("torch")));
-    public static final DeferredBlock<Block> WALL_TORCH_BUTTON = registerBlock("wall_torch_button", () -> wallTorchSettings(14, TORCH_BUTTON.get()), props -> new WallTorchButton(props, ParticleTypes.FLAME, byName("torch")));
-    public static final DeferredBlock<Block> TORCH_LEVER = registerBlock("torch_lever", () -> torchSettings(14), props -> new TorchLever(props, ParticleTypes.FLAME, byName("torch")));
-    public static final DeferredBlock<Block> WALL_TORCH_LEVER = registerBlock("wall_torch_lever", () -> wallTorchSettings(14, TORCH_LEVER.get()), props -> new WallTorchLever(props, ParticleTypes.FLAME, byName("torch")));
-    public static final DeferredBlock<Block> SOUL_TORCH_BUTTON = registerBlock("soul_torch_button", () -> torchSettings(10), props -> new TorchButton(props, ParticleTypes.SOUL_FIRE_FLAME, byName("soul_torch")));
-    public static final DeferredBlock<Block> SOUL_WALL_TORCH_BUTTON = registerBlock("soul_wall_torch_button", () -> wallTorchSettings(10, SOUL_TORCH_BUTTON.get()), props -> new WallTorchButton(props, ParticleTypes.SOUL_FIRE_FLAME, byName("soul_torch")));
-    public static final DeferredBlock<Block> SOUL_TORCH_LEVER = registerBlock("soul_torch_lever", () -> torchSettings(10), props -> new TorchLever(props, ParticleTypes.SOUL_FIRE_FLAME, byName("soul_torch")));
-    public static final DeferredBlock<Block> SOUL_WALL_TORCH_LEVER = registerBlock("soul_wall_torch_lever", () -> wallTorchSettings(10, SOUL_TORCH_LEVER.get()), props -> new WallTorchLever(props, ParticleTypes.SOUL_FIRE_FLAME, byName("soul_torch")));
-    public static final DeferredBlock<Block> REDSTONE_TORCH_BUTTON = registerBlock("redstone_torch_button", () -> torchSettings(7), props -> new RedstoneTorchButton(props, byName("redstone_torch")));
-    public static final DeferredBlock<Block> REDSTONE_WALL_TORCH_BUTTON = registerBlock("redstone_wall_torch_button", () -> wallTorchSettings(7, REDSTONE_TORCH_BUTTON.get()), props -> new RedstoneWallTorchButton(props, byName("redstone_torch")));
-    public static final DeferredBlock<Block> REDSTONE_TORCH_LEVER = registerBlock("redstone_torch_lever", () -> torchSettings(7), props -> new RedstoneTorchLever(props, byName("redstone_torch")));
-    public static final DeferredBlock<Block> REDSTONE_WALL_TORCH_LEVER = registerBlock("redstone_wall_torch_lever", () -> wallTorchSettings(7, REDSTONE_TORCH_LEVER.get()), props -> new RedstoneWallTorchLever(props, byName("redstone_torch")));
+    public static final DeferredBlock<Block> TORCH_BUTTON = registerBlock("torch_button", () -> torchSettings(14), props -> new TorchButton(props, ParticleTypes.FLAME, byName("torch"), false));
+    public static final DeferredBlock<Block> WALL_TORCH_BUTTON = registerBlock("wall_torch_button", () -> wallTorchSettings(14, TORCH_BUTTON.get()), props -> new WallTorchButton(props, ParticleTypes.FLAME, byName("torch"), false));
+    public static final DeferredBlock<Block> TORCH_LEVER = registerBlock("torch_lever", () -> torchSettings(14), props -> new TorchButton(props, ParticleTypes.FLAME, byName("torch"), true));
+    public static final DeferredBlock<Block> WALL_TORCH_LEVER = registerBlock("wall_torch_lever", () -> wallTorchSettings(14, TORCH_LEVER.get()), props -> new WallTorchButton(props, ParticleTypes.FLAME, byName("torch"), true));
+    public static final DeferredBlock<Block> SOUL_TORCH_BUTTON = registerBlock("soul_torch_button", () -> torchSettings(10), props -> new TorchButton(props, ParticleTypes.SOUL_FIRE_FLAME, byName("soul_torch"), false));
+    public static final DeferredBlock<Block> SOUL_WALL_TORCH_BUTTON = registerBlock("soul_wall_torch_button", () -> wallTorchSettings(10, SOUL_TORCH_BUTTON.get()), props -> new WallTorchButton(props, ParticleTypes.SOUL_FIRE_FLAME, byName("soul_torch"), false));
+    public static final DeferredBlock<Block> SOUL_TORCH_LEVER = registerBlock("soul_torch_lever", () -> torchSettings(10), props -> new TorchButton(props, ParticleTypes.SOUL_FIRE_FLAME, byName("soul_torch"), true));
+    public static final DeferredBlock<Block> SOUL_WALL_TORCH_LEVER = registerBlock("soul_wall_torch_lever", () -> wallTorchSettings(10, SOUL_TORCH_LEVER.get()), props -> new WallTorchButton(props, ParticleTypes.SOUL_FIRE_FLAME, byName("soul_torch"), true));
+    public static final DeferredBlock<Block> REDSTONE_TORCH_BUTTON = registerBlock("redstone_torch_button", () -> torchSettings(state -> state.getValue(RedstoneTorchButton.LIT) ? 7 : 0), props -> new RedstoneTorchButton(props, byName("redstone_torch"), false));
+    public static final DeferredBlock<Block> REDSTONE_WALL_TORCH_BUTTON = registerBlock("redstone_wall_torch_button", () -> wallTorchSettings(state -> state.getValue(RedstoneTorchButton.LIT) ? 7 : 0, REDSTONE_TORCH_BUTTON.get()), props -> new RedstoneWallTorchButton(props, byName("redstone_torch"), false));
+    public static final DeferredBlock<Block> REDSTONE_TORCH_LEVER = registerBlock("redstone_torch_lever", () -> torchSettings(state -> state.getValue(RedstoneTorchButton.LIT) ? 7 : 0), props -> new RedstoneTorchButton(props, byName("redstone_torch"), true));
+    public static final DeferredBlock<Block> REDSTONE_WALL_TORCH_LEVER = registerBlock("redstone_wall_torch_lever", () -> wallTorchSettings(state -> state.getValue(RedstoneTorchButton.LIT) ? 7 : 0, REDSTONE_TORCH_LEVER.get()), props -> new RedstoneWallTorchButton(props, byName("redstone_torch"), true));
 
     public static BlockBehaviour.Properties torchSettings(int light) {
-        return BlockBehaviour.Properties.of().noCollission().noOcclusion().instabreak().lightLevel(state -> light).sound(SoundType.WOOD);
+        return torchSettings(state -> light);
+    }
+
+    public static BlockBehaviour.Properties torchSettings(ToIntFunction<BlockState> light) {
+        return BlockBehaviour.Properties.of().noCollission().noOcclusion().instabreak().lightLevel(light).sound(SoundType.WOOD);
     }
 
     private static BlockBehaviour.Properties wallTorchSettings(int light, Block standingTorch) {
+        return wallTorchSettings(state -> light, standingTorch);
+    }
+
+    private static BlockBehaviour.Properties wallTorchSettings(ToIntFunction<BlockState> light, Block standingTorch) {
         //? if >=1.21.4 {
         /*return torchSettings(light).overrideLootTable(standingTorch.getLootTable()).overrideDescription(standingTorch.getDescriptionId());
         *///?} else {

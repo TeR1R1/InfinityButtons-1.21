@@ -90,7 +90,7 @@ public abstract class AbstractHorizontalButton extends HorizontalDirectionalBloc
     public abstract int getPressTicks();
 
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
-        level.playSound(pressed ? player : null, pos, this.getClickSound(pressed), SoundSource.BLOCKS, 0.3f, pressed ? 0.6f : 0.5f);
+        level.playSound(player, pos, this.getClickSound(pressed), SoundSource.BLOCKS, 0.3f, pressed ? 0.6f : 0.5f);
     }
 
     protected abstract SoundEvent getClickSound(boolean pressed);
