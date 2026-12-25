@@ -20,7 +20,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
@@ -128,12 +127,11 @@ public class SafeEmergencyButton extends FaceAttachedHorizontalDirectionalBlock 
         if (player.isSpectator()) {
             return InteractionResult.FAIL;
         }
-        boolean adventure = player instanceof ServerPlayer serverPlayer
-                && serverPlayer.gameMode.getGameModeForPlayer() == GameType.ADVENTURE;
+        boolean canModify = player.getAbilities().mayBuild;
         return switch (state.getValue(STATE)) {
             case PRESSED -> InteractionResult.CONSUME;
             case OPEN -> {
-                if (player.isShiftKeyDown() && !adventure) {
+                if (player.isShiftKeyDown() && canModify) {
                     this.closeCase(state, level, pos);
                     this.playToggleSound(player, level, pos, false);
                 } else {
@@ -153,7 +151,7 @@ public class SafeEmergencyButton extends FaceAttachedHorizontalDirectionalBlock 
                 //?}
             }
             case CLOSED -> {
-                if (player.isShiftKeyDown() && !adventure) {
+                if (player.isShiftKeyDown() && canModify) {
                     this.openCase(state, level, pos);
                     this.playToggleSound(player, level, pos, true);
                     //? if >=1.21.4 {
@@ -185,11 +183,11 @@ public class SafeEmergencyButton extends FaceAttachedHorizontalDirectionalBlock 
     }
 
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
-        level.playSound(pressed ? player : null, pos, SoundEvents.BONE_BLOCK_BREAK, SoundSource.BLOCKS, 1, pressed ? 0.6f : 0.5f);
+        level.playSound(player, pos, SoundEvents.BONE_BLOCK_BREAK, SoundSource.BLOCKS, 1, pressed ? 0.6f : 0.5f);
     }
 
     protected void playToggleSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
-        level.playSound(pressed ? player : null, pos, pressed ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 1f, 1);
+        level.playSound(player, pos, pressed ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 1f, 1);
     }
 
     //? if >=1.21.5 {

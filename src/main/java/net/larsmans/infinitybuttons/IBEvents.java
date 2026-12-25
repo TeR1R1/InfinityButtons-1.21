@@ -12,6 +12,9 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 public class IBEvents {
     @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (!event.getEntity().isShiftKeyDown()) {
+            return;
+        }
         Block block = event.getLevel().getBlockState(event.getPos()).getBlock();
         if (InfinityButtonsUtil.crouchClickOverrides(block)) {
             event.setUseBlock(TriState.TRUE);

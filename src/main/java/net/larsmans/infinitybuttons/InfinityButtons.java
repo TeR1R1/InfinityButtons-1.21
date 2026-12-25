@@ -31,13 +31,10 @@ import net.neoforged.neoforge.common.NeoForge;
 //? if <1.21.4 {
 import net.neoforged.neoforge.registries.DeferredHolder;
 //?}
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 @Mod(InfinityButtons.MOD_ID)
 public class InfinityButtons {
     public static final String MOD_ID = "infinitybuttons";
-    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     public InfinityButtons(IEventBus modBus, ModContainer container) {
         InfinityButtonsBlocks.BLOCKS.register(modBus);

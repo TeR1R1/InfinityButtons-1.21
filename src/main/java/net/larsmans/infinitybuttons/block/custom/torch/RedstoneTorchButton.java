@@ -1,7 +1,6 @@
 package net.larsmans.infinitybuttons.block.custom.torch;
 
 import com.mojang.serialization.MapCodec;
-import net.minecraft.world.level.block.Blocks;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -29,19 +28,35 @@ import org.jetbrains.annotations.Nullable;
 public class RedstoneTorchButton extends TorchBlock {
     @Override
     public MapCodec<? extends TorchBlock> codec() {
-        return simpleCodec(p -> new RedstoneTorchButton(p, Blocks.REDSTONE_TORCH));
+        return simpleCodec(p -> new RedstoneTorchButton(p, false));
     }
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
-    public final Block jadeBlock;
+    public final boolean lever;
 
-    public RedstoneTorchButton(Properties properties, Block jadeBlock) {
+    public RedstoneTorchButton(Properties properties, boolean lever) {
         super(ParticleTypes.FLAME, properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(LIT, false));
-        this.jadeBlock = jadeBlock;
+        this.lever = lever;
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (this.lever) {
+            if (state.getValue(LIT)) {
+                this.powerOff(state, level, pos);
+                this.playClickSound(player, level, pos, false);
+                level.gameEvent(player, GameEvent.BLOCK_DEACTIVATE, pos);
+            } else {
+                this.powerOn(state, level, pos);
+                this.playClickSound(player, level, pos, true);
+                level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
+            }
+            //? if >=1.21.4 {
+            /*return InteractionResult.SUCCESS;
+            *///?} else {
+            return InteractionResult.sidedSuccess(level.isClientSide);
+            //?}
+        }
         if (state.getValue(LIT)) {
             return InteractionResult.CONSUME;
         }
@@ -68,11 +83,18 @@ public class RedstoneTorchButton extends TorchBlock {
     public void powerOn(BlockState state, Level level, BlockPos pos) {
         level.setBlock(pos, state.setValue(LIT, true), Block.UPDATE_ALL);
         this.updateNeighbors(state, level, pos);
-        level.scheduleTick(pos, this, 60);
+        if (!this.lever) {
+            level.scheduleTick(pos, this, 60);
+        }
+    }
+
+    public void powerOff(BlockState state, Level level, BlockPos pos) {
+        level.setBlock(pos, state.setValue(LIT, false), Block.UPDATE_ALL);
+        this.updateNeighbors(state, level, pos);
     }
 
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean powered) {
-        level.playSound(powered ? player : null, pos, powered ? SoundEvents.WOODEN_BUTTON_CLICK_OFF : SoundEvents.WOODEN_BUTTON_CLICK_ON, SoundSource.BLOCKS, 0.3f, powered ? 0.6f : 0.5f);
+        level.playSound(player, pos, powered ? SoundEvents.WOODEN_BUTTON_CLICK_OFF : SoundEvents.WOODEN_BUTTON_CLICK_ON, SoundSource.BLOCKS, 0.3f, powered ? 0.6f : 0.5f);
     }
 
     public void updateNeighbors(BlockState state, Level level, BlockPos pos) {

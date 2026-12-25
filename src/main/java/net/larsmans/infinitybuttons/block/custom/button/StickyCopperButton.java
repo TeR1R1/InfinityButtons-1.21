@@ -16,8 +16,8 @@ import net.minecraft.world.InteractionResult;
 //? if <1.21.4 {
 import net.minecraft.world.ItemInteractionResult;
 //?}
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -30,6 +30,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.common.ItemAbilities;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -51,13 +52,13 @@ public class StickyCopperButton extends AbstractSmallButton implements HoverText
     @Override
     //? if >=1.21.4 {
     /*protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-        if (stack.getItem() instanceof AxeItem) {
+        if (stack.canPerformAction(ItemAbilities.AXE_WAX_OFF)) {
             return WeatheringButton.getUnsticky(state).map(unsticky -> {
                 if (player instanceof ServerPlayer serverPlayer) {
                     CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, stack);
-                    if (!player.getAbilities().instabuild) {
-                        stack.hurtAndBreak(1, serverPlayer.serverLevel(), serverPlayer, item -> {});
-                    }
+                }
+                if (!player.getAbilities().instabuild) {
+                    stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
                 }
                 level.setBlock(pos, unsticky.setValue(PRESSED, false), Block.UPDATE_ALL_IMMEDIATE);
                 level.levelEvent(player, 3004, pos, 0);
@@ -69,13 +70,13 @@ public class StickyCopperButton extends AbstractSmallButton implements HoverText
     }
     *///?} else {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-        if (stack.getItem() instanceof AxeItem) {
+        if (stack.canPerformAction(ItemAbilities.AXE_WAX_OFF)) {
             return WeatheringButton.getUnsticky(state).map(unsticky -> {
                 if (player instanceof ServerPlayer serverPlayer) {
                     CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, stack);
-                    if (!player.getAbilities().instabuild) {
-                        stack.hurtAndBreak(1, serverPlayer.serverLevel(), serverPlayer, item -> {});
-                    }
+                }
+                if (!player.getAbilities().instabuild) {
+                    stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
                 }
                 level.setBlock(pos, unsticky.setValue(PRESSED, false), Block.UPDATE_ALL_IMMEDIATE);
                 level.levelEvent(player, 3004, pos, 0);
@@ -118,7 +119,7 @@ public class StickyCopperButton extends AbstractSmallButton implements HoverText
 
     @Override
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean powered) {
-        level.playSound(powered ? player : null, pos, this.getClickSound(powered), SoundSource.BLOCKS, 1f, powered ? 0.6f : 0.5f);
+        level.playSound(player, pos, this.getClickSound(powered), SoundSource.BLOCKS, 1f, powered ? 0.6f : 0.5f);
     }
 
     @Override

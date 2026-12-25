@@ -50,18 +50,16 @@ import static net.minecraft.world.level.block.LanternBlock.WATERLOGGED;
 public class LanternButton extends Block implements SimpleWaterloggedBlock, HoverTextBlock {
     @Override
     public MapCodec<? extends Block> codec() {
-        return simpleCodec(p -> new LanternButton(p, false, Blocks.LANTERN));
+        return simpleCodec(p -> new LanternButton(p, false));
     }
     public static final BooleanProperty PRESSED = BooleanProperty.create("pressed");
     private static final VoxelShape HANGING_SHAPE = Shapes.or(Block.box(5.0, 1.0, 5.0, 11.0, 8.0, 11.0), Block.box(6.0, 8.0, 6.0, 10.0, 10.0, 10.0));
     public static final VoxelShape SHAPE_PRESSED = HANGING_SHAPE.move(0, -1.0 / 16.0, 0);
     private final boolean isLever;
-    public final Block jadeBlock;
 
-    public LanternButton(Properties properties, boolean isLever, Block jadeBlock) {
+    public LanternButton(Properties properties, boolean isLever) {
         super(properties);
         this.isLever = isLever;
-        this.jadeBlock = jadeBlock;
         this.registerDefaultState(this.stateDefinition.any().setValue(WATERLOGGED, false).setValue(PRESSED, false));
     }
 
@@ -148,7 +146,7 @@ public class LanternButton extends Block implements SimpleWaterloggedBlock, Hove
     }
 
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
-        level.playSound(pressed ? player : null, pos, this.getClickSound(), SoundSource.BLOCKS, 0.3f, pressed ? 0.6f : 0.5f);
+        level.playSound(player, pos, this.getClickSound(), SoundSource.BLOCKS, 0.3f, pressed ? 0.6f : 0.5f);
     }
 
     protected SoundEvent getClickSound() {
