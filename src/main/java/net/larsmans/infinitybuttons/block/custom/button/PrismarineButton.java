@@ -8,11 +8,19 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+//? if >=1.21.4 {
+/*import net.minecraft.util.RandomSource;
+*///?}
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
+//? if >=1.21.4 {
+/*import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
+*///?} else {
 import net.minecraft.world.level.LevelAccessor;
+//?}
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
@@ -80,6 +88,17 @@ public class PrismarineButton extends AbstractSmallButton implements SimpleWater
     }
 
     @Override
+    //? if >=1.21.4 {
+    /*protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess scheduledTickAccess, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
+        if (FaceAttachedHorizontalDirectionalBlock.getConnectedDirection(state).getOpposite() == direction && !state.canSurvive(level, pos) && !state.getValue(WATERLOGGED)) {
+            return Blocks.AIR.defaultBlockState();
+        }
+        if (state.getValue(WATERLOGGED)) {
+            scheduledTickAccess.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        }
+        return super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random);
+    }
+    *///?} else {
     protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
         if (FaceAttachedHorizontalDirectionalBlock.getConnectedDirection(state).getOpposite() == direction && !state.canSurvive(level, pos) && !state.getValue(WATERLOGGED)) {
             return Blocks.AIR.defaultBlockState();
@@ -89,6 +108,7 @@ public class PrismarineButton extends AbstractSmallButton implements SimpleWater
         }
         return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
     }
+    //?}
 
     @Override
     protected FluidState getFluidState(BlockState state) {

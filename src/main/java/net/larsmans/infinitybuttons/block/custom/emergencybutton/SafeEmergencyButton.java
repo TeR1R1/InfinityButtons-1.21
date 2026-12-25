@@ -145,13 +145,21 @@ public class SafeEmergencyButton extends FaceAttachedHorizontalDirectionalBlock 
                     EmergencyButton.panicVillagers(level, pos);
                     level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
                 }
+                //? if >=1.21.4 {
+                /*yield InteractionResult.SUCCESS;
+                *///?} else {
                 yield InteractionResult.sidedSuccess(level.isClientSide);
+                //?}
             }
             case CLOSED -> {
                 if (player.isShiftKeyDown() && !adventure) {
                     this.openCase(state, level, pos);
                     this.playToggleSound(player, level, pos, true);
+                    //? if >=1.21.4 {
+                    /*yield InteractionResult.SUCCESS;
+                    *///?} else {
                     yield InteractionResult.sidedSuccess(level.isClientSide);
+                    //?}
                 }
                 player.displayClientMessage(InfinityButtonsUtil.SAFE_EMERGENCY_BUTTON_ACTIONBAR_TEXT, true);
                 yield InteractionResult.CONSUME;

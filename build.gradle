@@ -163,6 +163,147 @@ sourceSets.main.resources.srcDir generateModMetadata
 // To avoid having to run "generateModMetadata" manually, make it run on every project reload
 neoForge.ideSyncTask generateModMetadata
 
+@CacheableTask
+abstract class GenerateClientItemDefinitionsTask extends DefaultTask {
+    @InputFiles
+    @PathSensitive(PathSensitivity.RELATIVE)
+    abstract ConfigurableFileCollection getItemModelFiles()
+
+    @Input
+    abstract Property<String> getModId()
+
+    @OutputDirectory
+    abstract DirectoryProperty getOutputDir()
+
+    @TaskAction
+    void generate() {
+        def namespace = modId.get()
+        def itemsDir = outputDir.get().asFile.toPath().resolve("assets/${namespace}/items").toFile()
+        if (itemsDir.exists()) {
+            itemsDir.deleteDir()
+        }
+        itemsDir.mkdirs()
+
+        for (File modelFile : itemModelFiles.files.sort { it.name }) {
+            if (!modelFile.name.endsWith('.json')) {
+                continue
+            }
+            def itemId = modelFile.name.substring(0, modelFile.name.length() - 5)
+            def outFile = new File(itemsDir, "${itemId}.json")
+            outFile.setText("""{
+  "model": {
+    "type": "minecraft:model",
+    "model": "${namespace}:item/${itemId}"
+  }
+}
+""", 'UTF-8')
+        }
+    }
+}
+
+@CacheableTask
+abstract class ConvertRecipesFor1214Task extends DefaultTask {
+    @InputFiles
+    @PathSensitive(PathSensitivity.RELATIVE)
+    abstract ConfigurableFileCollection getRecipeFiles()
+
+    @Internal
+    abstract DirectoryProperty getResourcesRoot()
+
+    @OutputDirectory
+    abstract DirectoryProperty getOutputDir()
+
+    @TaskAction
+    void convert() {
+        def outRoot = outputDir.get().asFile
+        if (outRoot.exists()) {
+            outRoot.deleteDir()
+        }
+        outRoot.mkdirs()
+
+        def resourcesRootPath = resourcesRoot.get().asFile.toPath()
+        def slurper = new groovy.json.JsonSlurper()
+
+        for (File recipeFile : recipeFiles.files.sort { it.path }) {
+            def relativePath = resourcesRootPath.relativize(recipeFile.toPath()).toString().replace('\\', '/')
+            def parsed = slurper.parse(recipeFile, 'UTF-8')
+            def converted = ConvertRecipesFor1214Task.convertRecipe(parsed)
+            def outFile = new File(outRoot, relativePath)
+            outFile.parentFile.mkdirs()
+            outFile.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(converted)) + '\n', 'UTF-8')
+        }
+    }
+
+    static Object convertIngredient(Object node) {
+        if (node instanceof Map) {
+            if (node.containsKey('item') && node.size() == 1) {
+                return node.get('item')
+            }
+            if (node.containsKey('tag') && node.size() == 1) {
+                def tag = node.get('tag').toString()
+                return tag.startsWith('#') ? tag : "#${tag}"
+            }
+            return node
+        }
+        if (node instanceof List) {
+            return node.collect { ConvertRecipesFor1214Task.convertIngredient(it) }
+        }
+        return node
+    }
+
+    static Object convertRecipe(Object node) {
+        if (!(node instanceof Map)) {
+            return node
+        }
+        def map = new LinkedHashMap(node)
+        if (map.containsKey('ingredient')) {
+            map.put('ingredient', ConvertRecipesFor1214Task.convertIngredient(map.get('ingredient')))
+        }
+        if (map.containsKey('ingredients') && map.get('ingredients') instanceof List) {
+            map.put('ingredients', map.get('ingredients').collect { ConvertRecipesFor1214Task.convertIngredient(it) })
+        }
+        if (map.containsKey('key') && map.get('key') instanceof Map) {
+            def newKey = new LinkedHashMap()
+            map.get('key').each { k, v ->
+                newKey.put(k, ConvertRecipesFor1214Task.convertIngredient(v))
+            }
+            map.put('key', newKey)
+        }
+        return map
+    }
+}
+
+def isMc1214OrNewer = stonecutter.eval(mcVersion, '>=1.21.4')
+def convertRecipesFor1214 = null
+
+if (isMc1214OrNewer) {
+    def generateClientItemDefinitions = tasks.register('generateClientItemDefinitions', GenerateClientItemDefinitionsTask) {
+        group = 'build'
+        description = 'Generates 1.21.4+ client item model definitions (assets/<mod_id>/items/*.json) from item models.'
+        itemModelFiles.from(fileTree(rootProject.file("src/main/resources/assets/${mod_id}/models/item")) {
+            include '*.json'
+        })
+        modId.set(mod_id)
+        outputDir.set(layout.buildDirectory.dir('generated/sources/clientItemDefinitions'))
+    }
+    sourceSets.main.resources.srcDir(generateClientItemDefinitions)
+    neoForge.ideSyncTask(generateClientItemDefinitions)
+
+    sourceSets.main.resources.exclude('data/*/recipe/*.json')
+    convertRecipesFor1214 = tasks.register('convertRecipesFor1214', ConvertRecipesFor1214Task) {
+        group = 'build'
+        description = 'Converts 1.21.1 recipe ingredient objects into 1.21.4+ string/array ingredient format.'
+        recipeFiles.from(fileTree(rootProject.file('src/main/resources')) {
+            include 'data/*/recipe/*.json'
+        })
+        resourcesRoot.set(rootProject.layout.projectDirectory.dir('src/main/resources'))
+        outputDir.set(layout.buildDirectory.dir('generated/sources/recipes1214'))
+    }
+    tasks.named('processResources', ProcessResources).configure {
+        from(convertRecipesFor1214)
+    }
+}
+
 // Example configuration to allow publishing using the maven-publish plugin
 publishing {
     publications {
@@ -472,6 +613,13 @@ def validateResourceJson = tasks.register('validateResourceJson', ValidateResour
         include '**/*.json'
         exclude '**/.cache/**'
     })
+    if (convertRecipesFor1214 != null) {
+        jsonFiles.from(convertRecipesFor1214.map { task ->
+            fileTree(task.outputDir) {
+                include '**/*.json'
+            }
+        })
+    }
     projectRoot.set(rootProject.layout.projectDirectory)
     reportFile.set(layout.buildDirectory.file('reports/validateResourceJson/summary.txt'))
 }

@@ -8,6 +8,9 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
+//? if >=1.21.4 {
+/*import net.minecraft.client.renderer.RenderType;
+*///?}
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -118,7 +121,11 @@ public class LetterButtonGui extends Screen {
 
         @Override
         protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+            //? if >=1.21.4 {
+            /*graphics.blit(RenderType::guiTextured, LETTER_TEXTURE, getX(), getY(), texX, texY, getWidth(), getHeight(), 256, 256);
+            *///?} else {
             graphics.blit(LETTER_TEXTURE, getX(), getY(), texX, texY, getWidth(), getHeight());
+            //?}
             if (isHovered || LetterButtonGui.getSelectedButton() == buttonId) {
                 int color = isHovered ? 0xFF808080 : 0xFFC0C0C0;
                 int t = 2;

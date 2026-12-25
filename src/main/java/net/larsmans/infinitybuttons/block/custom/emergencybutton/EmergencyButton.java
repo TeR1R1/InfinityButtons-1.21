@@ -96,7 +96,11 @@ public class EmergencyButton extends AbstractButton {
         }
         panicVillagers(level, pos);
         level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
+        //? if >=1.21.4 {
+        /*return InteractionResult.SUCCESS;
+        *///?} else {
         return InteractionResult.sidedSuccess(level.isClientSide);
+        //?}
     }
 
     public static void panicVillagers(Level level, BlockPos pos) {
