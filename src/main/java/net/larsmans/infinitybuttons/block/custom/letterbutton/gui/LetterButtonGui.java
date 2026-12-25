@@ -60,12 +60,6 @@ public class LetterButtonGui extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(graphics, mouseX, mouseY, partialTick);
-        super.render(graphics, mouseX, mouseY, partialTick);
-    }
-
-    @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode == GLFW.GLFW_KEY_E) {
             this.onClose();
@@ -81,11 +75,14 @@ public class LetterButtonGui extends Screen {
 
     @Override
     public void onClose() {
-        for (LetterButtonEnum buttonEnum : LetterButtonEnum.values()) {
-            if (selectedButton == buttonEnum.ordinal() && level.getBlockState(pos).getBlock() instanceof LetterButton) {
-                letterButton.setState(state, level, pos, buttonEnum);
-                PacketDistributor.sendToServer(new LetterButtonSelectPayload(pos, buttonEnum));
-            }
+        BlockState currentState = level.getBlockState(pos);
+        LetterButtonEnum[] values = LetterButtonEnum.values();
+        if (currentState.getBlock() instanceof LetterButton currentLetterButton
+                && selectedButton >= 0
+                && selectedButton < values.length) {
+            LetterButtonEnum buttonEnum = values[selectedButton];
+            currentLetterButton.setState(currentState, level, pos, buttonEnum);
+            PacketDistributor.sendToServer(new LetterButtonSelectPayload(pos, buttonEnum));
         }
         super.onClose();
     }

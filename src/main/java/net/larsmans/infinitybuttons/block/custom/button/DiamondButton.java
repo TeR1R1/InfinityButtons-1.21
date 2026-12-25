@@ -3,7 +3,7 @@ package net.larsmans.infinitybuttons.block.custom.button;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 
-import net.larsmans.infinitybuttons.InfinityButtonsUtil;
+import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.particle.InfinityButtonsParticleTypes;
 import net.minecraft.core.BlockPos;
@@ -16,6 +16,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.loading.FMLEnvironment;
 
 import java.util.List;
 
@@ -94,6 +96,8 @@ public class DiamondButton extends AbstractSmallButton {
 
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        InfinityButtonsUtil.tooltip(tooltip, "diamond_button");
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            ClientTooltipHelper.tooltip(tooltip, "diamond_button");
+        }
     }
 }
