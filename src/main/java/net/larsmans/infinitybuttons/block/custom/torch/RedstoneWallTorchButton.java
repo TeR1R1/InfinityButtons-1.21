@@ -7,8 +7,13 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+//? if <1.21.4 {
 import net.minecraft.world.level.LevelAccessor;
+//?}
 import net.minecraft.world.level.LevelReader;
+//? if >=1.21.4 {
+/*import net.minecraft.world.level.ScheduledTickAccess;
+*///?}
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -17,13 +22,21 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+//? if >=1.21.4 {
+/*import net.minecraft.world.level.block.state.properties.EnumProperty;
+*///?} else {
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+//?}
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 public class RedstoneWallTorchButton extends RedstoneTorchButton {
+    //? if >=1.21.4 {
+    /*public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
+    *///?} else {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+    //?}
 
     public RedstoneWallTorchButton(Properties properties, Block jadeBlock) {
         super(properties, jadeBlock);
@@ -42,12 +55,21 @@ public class RedstoneWallTorchButton extends RedstoneTorchButton {
     }
 
     @Override
+    //? if >=1.21.4 {
+    /*protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess scheduledTickAccess, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
+        if (this.canSurvive(state, level, pos)) {
+            return state;
+        }
+        return Blocks.AIR.defaultBlockState();
+    }
+    *///?} else {
     protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
         if (this.canSurvive(state, level, pos)) {
             return state;
         }
         return Blocks.AIR.defaultBlockState();
     }
+    //?}
 
     @Override
     @Nullable

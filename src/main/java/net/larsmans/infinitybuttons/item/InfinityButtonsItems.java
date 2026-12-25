@@ -5,6 +5,10 @@ import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
+//? if >=1.21.4 {
+/*import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+*///?}
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
@@ -36,10 +40,11 @@ public class InfinityButtonsItems {
             }
             ITEMS.register(name, () -> {
                 Block block = holder.get();
+                Item.Properties props = blockItemProperties(name);
                 if (block instanceof SafeEmergencyButton) {
-                    return new SafeEmergencyButtonItem(block, new Item.Properties());
+                    return new SafeEmergencyButtonItem(block, props);
                 }
-                return new BlockItem(block, new Item.Properties());
+                return new BlockItem(block, props);
             });
         }
     }
@@ -55,7 +60,20 @@ public class InfinityButtonsItems {
     public static final DeferredItem<Item> REDSTONE_TORCH_BUTTON = registerTorch("redstone_torch_button", InfinityButtonsBlocks.REDSTONE_TORCH_BUTTON, InfinityButtonsBlocks.REDSTONE_WALL_TORCH_BUTTON);
     public static final DeferredItem<Item> REDSTONE_TORCH_LEVER = registerTorch("redstone_torch_lever", InfinityButtonsBlocks.REDSTONE_TORCH_LEVER, InfinityButtonsBlocks.REDSTONE_WALL_TORCH_LEVER);
 
+    private static Item.Properties blockItemProperties(String name) {
+        Item.Properties props = new Item.Properties();
+        //? if >=1.21.4 {
+        /*props.setId(ResourceKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, name)));
+        props.useBlockDescriptionPrefix();
+        *///?}
+        return props;
+    }
+
     private static DeferredItem<Item> registerTorch(String name, DeferredBlock<Block> standing, DeferredBlock<Block> wall) {
-        return ITEMS.register(name, () -> new StandingAndWallBlockItem(standing.get(), wall.get(), new Item.Properties(), Direction.DOWN));
+        //? if >=1.21.4 {
+        /*return ITEMS.register(name, () -> new StandingAndWallBlockItem(standing.get(), wall.get(), Direction.DOWN, blockItemProperties(name)));
+        *///?} else {
+        return ITEMS.register(name, () -> new StandingAndWallBlockItem(standing.get(), wall.get(), blockItemProperties(name), Direction.DOWN));
+        //?}
     }
 }

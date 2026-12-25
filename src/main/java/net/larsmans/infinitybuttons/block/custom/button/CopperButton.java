@@ -7,7 +7,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+//? if >=1.21.4 {
+/*import net.minecraft.world.InteractionResult;
+*///?} else {
 import net.minecraft.world.ItemInteractionResult;
+//?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.HoneycombItem;
@@ -35,6 +39,22 @@ public class CopperButton extends WaxedCopperButton implements WeatheringButton 
     }
 
     @Override
+    //? if >=1.21.4 {
+    /*protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+        if (state.getValue(PRESSED)) {
+            return InteractionResult.CONSUME;
+        }
+        if (stack.getItem() instanceof HoneycombItem) {
+            var result = wax(state, level, pos, player, stack);
+            return result.consumesAction() ? InteractionResult.SUCCESS : InteractionResult.TRY_WITH_EMPTY_HAND;
+        }
+        if (stack.getItem() instanceof AxeItem && getAge() != WeatheringCopper.WeatherState.UNAFFECTED) {
+            var result = scrape(state, level, pos, player, stack);
+            return result.consumesAction() ? InteractionResult.SUCCESS : InteractionResult.TRY_WITH_EMPTY_HAND;
+        }
+        return InteractionResult.TRY_WITH_EMPTY_HAND;
+    }
+    *///?} else {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (state.getValue(PRESSED)) {
             return ItemInteractionResult.CONSUME;
@@ -49,6 +69,7 @@ public class CopperButton extends WaxedCopperButton implements WeatheringButton 
         }
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
+    //?}
 
     @Override
     protected boolean isRandomlyTicking(BlockState state) {

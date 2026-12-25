@@ -12,7 +12,9 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+//? if <1.21.4 {
 import net.minecraft.world.ItemInteractionResult;
+//?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.Item;
@@ -46,6 +48,25 @@ public class StickyCopperButton extends AbstractSmallButton {
     }
 
     @Override
+    //? if >=1.21.4 {
+    /*protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+        if (stack.getItem() instanceof AxeItem) {
+            return WeatheringButton.getUnsticky(state).map(unsticky -> {
+                if (player instanceof ServerPlayer serverPlayer) {
+                    CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, stack);
+                    if (!player.getAbilities().instabuild) {
+                        stack.hurtAndBreak(1, serverPlayer.serverLevel(), serverPlayer, item -> {});
+                    }
+                }
+                level.setBlock(pos, unsticky.setValue(PRESSED, false), Block.UPDATE_ALL_IMMEDIATE);
+                level.levelEvent(player, 3004, pos, 0);
+                level.playSound(player, pos, SoundEvents.AXE_WAX_OFF, SoundSource.BLOCKS, 1.0f, 1.0f);
+                return (InteractionResult) InteractionResult.SUCCESS;
+            }).orElse(InteractionResult.TRY_WITH_EMPTY_HAND);
+        }
+        return InteractionResult.TRY_WITH_EMPTY_HAND;
+    }
+    *///?} else {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (stack.getItem() instanceof AxeItem) {
             return WeatheringButton.getUnsticky(state).map(unsticky -> {
@@ -63,6 +84,7 @@ public class StickyCopperButton extends AbstractSmallButton {
         }
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
+    //?}
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
@@ -75,7 +97,11 @@ public class StickyCopperButton extends AbstractSmallButton {
             this.playClickSound(player, level, pos, true);
             level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
         }
+        //? if >=1.21.4 {
+        /*return InteractionResult.SUCCESS;
+        *///?} else {
         return InteractionResult.sidedSuccess(level.isClientSide);
+        //?}
     }
 
     @Override

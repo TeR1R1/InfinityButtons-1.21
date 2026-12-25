@@ -7,6 +7,9 @@ import net.larsmans.infinitybuttons.item.SafeEmergencyButtonItem;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+//? if >=1.21.4 {
+/*import net.minecraft.core.component.DataComponents;
+*///?}
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
@@ -16,7 +19,11 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
+//? if >=1.21.4 {
+/*import net.minecraft.world.item.equipment.Equippable;
+*///?} else {
 import net.minecraft.world.item.Equipable;
+//?}
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
@@ -39,11 +46,19 @@ public class SafeEmergencyButtonGameTests {
             if (holder.get() instanceof SafeEmergencyButtonItem item) {
                 safeButtonCount++;
                 ItemStack stack = new ItemStack(item, 4);
+                //? if >=1.21.4 {
+                /*Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
+                if (equippable == null || equippable.slot() != EquipmentSlot.HEAD) {
+                    helper.fail("Expected Equippable HEAD slot for " + holder.getId());
+                    return;
+                }
+                *///?} else {
                 Equipable equipable = Equipable.get(stack);
                 if (equipable == null || equipable.getEquipmentSlot() != EquipmentSlot.HEAD) {
                     helper.fail("Expected Equipable HEAD slot for " + holder.getId());
                     return;
                 }
+                //?}
                 if (player.getEquipmentSlotForItem(stack) != EquipmentSlot.HEAD) {
                     helper.fail("Expected LivingEntity.getEquipmentSlotForItem == HEAD for " + holder.getId());
                     return;
