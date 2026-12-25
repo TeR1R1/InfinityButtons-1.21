@@ -7,11 +7,11 @@ import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyBu
 import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.item.InfinityButtonsItems;
+import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.ArrayList;
@@ -50,8 +50,7 @@ public final class RecipeViewerInfoHelper {
     }
 
     public static boolean shouldRegisterEmiInfoRecipes() {
-        ModList modList = ModList.get();
-        return shouldRegisterEmiInfoRecipes(modList != null && modList.isLoaded(JEI_MOD_ID));
+        return shouldRegisterEmiInfoRecipes(IBServices.PLATFORM.isModLoaded(JEI_MOD_ID));
     }
 
     public static boolean shouldRegisterEmiInfoRecipes(boolean jeiLoaded) {

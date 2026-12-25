@@ -8,6 +8,7 @@ import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.larsmans.infinitybuttons.config.AlarmEnum;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.network.AlarmPayload;
+import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -34,7 +35,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -106,13 +106,14 @@ public class EmergencyButton extends AbstractButton {
     }
 
     public static void panicVillagers(Level level, BlockPos pos) {
-        if (level.isClientSide || !InfinityButtonsConfig.SERVER.alarmVillagerPanic.get()) {
+        InfinityButtonsConfig.ServerConfig serverConfig = InfinityButtonsConfig.server();
+        if (level.isClientSide || !serverConfig.alarmVillagerPanic()) {
             return;
         }
         List<LivingEntity> villagers = new ArrayList<>();
         Vec3 projectedCenter = SableCompat.projectBlockPos(level, pos);
         AABB originBox = AABB.ofSize(projectedCenter, 1.0, 1.0, 1.0);
-        if (InfinityButtonsConfig.SERVER.alarmSoundType.get() == AlarmEnum.GLOBAL) {
+        if (serverConfig.alarmSoundType() == AlarmEnum.GLOBAL) {
             List<LivingEntity> dup = level.getEntitiesOfClass(LivingEntity.class, originBox.inflate(512), e -> e.getType() == EntityType.VILLAGER);
             for (Player p : level.players()) {
                 dup.addAll(level.getEntitiesOfClass(LivingEntity.class, new AABB(p.blockPosition()).inflate(512), e -> e.getType() == EntityType.VILLAGER));
@@ -123,7 +124,7 @@ public class EmergencyButton extends AbstractButton {
                 }
             }
         } else {
-            villagers = level.getEntitiesOfClass(LivingEntity.class, originBox.inflate(InfinityButtonsConfig.SERVER.alarmSoundRange.get()), e -> e.getType() == EntityType.VILLAGER);
+            villagers = level.getEntitiesOfClass(LivingEntity.class, originBox.inflate(serverConfig.alarmSoundRange()), e -> e.getType() == EntityType.VILLAGER);
         }
         for (LivingEntity villager : villagers) {
             if (villager instanceof Villager villagerEntity) {
@@ -149,10 +150,9 @@ public class EmergencyButton extends AbstractButton {
 
     public static void emergencySound(Level level, BlockPos pos) {
         if (!level.isClientSide && level instanceof ServerLevel serverLevel) {
+            AlarmPayload payload = new AlarmPayload(pos, InfinityButtonsConfig.server().alarmSoundType());
             for (ServerPlayer player : serverLevel.players()) {
-                if (player.connection != null && player.connection.hasChannel(AlarmPayload.TYPE)) {
-                    PacketDistributor.sendToPlayer(player, new AlarmPayload(pos, InfinityButtonsConfig.SERVER.alarmSoundType.get()));
-                }
+                IBServices.PLATFORM.sendToPlayer(player, payload);
             }
         }
     }

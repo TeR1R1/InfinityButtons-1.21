@@ -9,9 +9,9 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record LetterButtonSelectPayload(BlockPos pos, LetterButtonEnum character) implements CustomPacketPayload {
     public static final Type<LetterButtonSelectPayload> TYPE =
@@ -28,23 +28,21 @@ public record LetterButtonSelectPayload(BlockPos pos, LetterButtonEnum character
         return TYPE;
     }
 
-    public static void handle(LetterButtonSelectPayload payload, IPayloadContext context) {
-        context.enqueueWork(() -> {
-            if (!(context.player() instanceof ServerPlayer player)) {
-                return;
-            }
-            BlockPos pos = payload.pos();
-            Level level = player.level();
-            if (!level.isLoaded(pos)
-                    || !LetterButton.canEdit(player)
-                    || !player.canInteractWithBlock(pos, 1.0)
-                    || !level.mayInteract(player, pos)) {
-                return;
-            }
-            BlockState state = level.getBlockState(pos);
-            if (state.getBlock() instanceof LetterButton letterButton) {
-                letterButton.setState(state, level, pos, payload.character());
-            }
-        });
+    public static void handle(LetterButtonSelectPayload payload, Player sender) {
+        if (!(sender instanceof ServerPlayer player)) {
+            return;
+        }
+        BlockPos pos = payload.pos();
+        Level level = player.level();
+        if (!level.isLoaded(pos)
+                || !LetterButton.canEdit(player)
+                || !player.canInteractWithBlock(pos, 1.0)
+                || !level.mayInteract(player, pos)) {
+            return;
+        }
+        BlockState state = level.getBlockState(pos);
+        if (state.getBlock() instanceof LetterButton letterButton) {
+            letterButton.setState(state, level, pos, payload.character());
+        }
     }
 }

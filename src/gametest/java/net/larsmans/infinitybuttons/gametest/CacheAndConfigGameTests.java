@@ -145,39 +145,43 @@ public class CacheAndConfigGameTests {
     @GameTest(template = "empty")
     //?}
     public static void configSpecsAreSplitIntoClientAndServer(GameTestHelper helper) {
-        if (!InfinityButtonsConfig.CLIENT_SPEC.getSpec().contains("muteAlarmSound")
-                || !InfinityButtonsConfig.CLIENT_SPEC.getSpec().contains("tooltips")
-                || !InfinityButtonsConfig.CLIENT_SPEC.getSpec().contains("diamondParticles")) {
-            fail(helper, "CLIENT_SPEC is missing expected client keys");
+        if (!InfinityButtonsConfig.CLIENT_KEYS.contains("muteAlarmSound")
+                || !InfinityButtonsConfig.CLIENT_KEYS.contains("tooltips")
+                || !InfinityButtonsConfig.CLIENT_KEYS.contains("diamondParticles")) {
+            fail(helper, "CLIENT_KEYS is missing expected client keys");
             return;
         }
-        if (InfinityButtonsConfig.CLIENT_SPEC.getSpec().contains("alarmSoundType")
-                || InfinityButtonsConfig.CLIENT_SPEC.getSpec().contains("alarmSoundRange")
-                || InfinityButtonsConfig.CLIENT_SPEC.getSpec().contains("alarmVillagerPanic")) {
-            fail(helper, "CLIENT_SPEC should not contain server keys");
-            return;
-        }
-
-        if (!InfinityButtonsConfig.SERVER_SPEC.getSpec().contains("alarmSoundType")
-                || !InfinityButtonsConfig.SERVER_SPEC.getSpec().contains("alarmSoundRange")
-                || !InfinityButtonsConfig.SERVER_SPEC.getSpec().contains("alarmVillagerPanic")) {
-            fail(helper, "SERVER_SPEC is missing expected server keys");
-            return;
-        }
-        if (InfinityButtonsConfig.SERVER_SPEC.getSpec().contains("muteAlarmSound")
-                || InfinityButtonsConfig.SERVER_SPEC.getSpec().contains("tooltips")
-                || InfinityButtonsConfig.SERVER_SPEC.getSpec().contains("diamondParticles")) {
-            fail(helper, "SERVER_SPEC should not contain client keys");
+        if (InfinityButtonsConfig.CLIENT_KEYS.contains("alarmSoundType")
+                || InfinityButtonsConfig.CLIENT_KEYS.contains("alarmSoundRange")
+                || InfinityButtonsConfig.CLIENT_KEYS.contains("alarmVillagerPanic")) {
+            fail(helper, "CLIENT_KEYS should not contain server keys");
             return;
         }
 
-        if (!InfinityButtonsConfig.SERVER_SPEC.isLoaded()) {
-            fail(helper, "Expected SERVER_SPEC to be loaded on server");
+        if (!InfinityButtonsConfig.SERVER_KEYS.contains("alarmSoundType")
+                || !InfinityButtonsConfig.SERVER_KEYS.contains("alarmSoundRange")
+                || !InfinityButtonsConfig.SERVER_KEYS.contains("alarmVillagerPanic")
+                || !InfinityButtonsConfig.SERVER_KEYS.contains("forceHideSecretButtons")
+                || !InfinityButtonsConfig.SERVER_KEYS.contains("forceHideTorchButtons")
+                || !InfinityButtonsConfig.SERVER_KEYS.contains("forceHideLanternButtons")) {
+            fail(helper, "SERVER_KEYS is missing expected server keys");
             return;
         }
-        if (InfinityButtonsConfig.SERVER.alarmSoundType.get() != AlarmEnum.RANGE
-                || InfinityButtonsConfig.SERVER.alarmSoundRange.get() != 6
-                || !InfinityButtonsConfig.SERVER.alarmVillagerPanic.get()) {
+        if (InfinityButtonsConfig.SERVER_KEYS.contains("muteAlarmSound")
+                || InfinityButtonsConfig.SERVER_KEYS.contains("tooltips")
+                || InfinityButtonsConfig.SERVER_KEYS.contains("diamondParticles")) {
+            fail(helper, "SERVER_KEYS should not contain client keys");
+            return;
+        }
+
+        if (!InfinityButtonsConfig.isServerLoaded()) {
+            fail(helper, "Expected JSON server config to be loaded on server");
+            return;
+        }
+        InfinityButtonsConfig.ServerConfig serverConfig = InfinityButtonsConfig.server();
+        if (serverConfig.alarmSoundType() != AlarmEnum.RANGE
+                || serverConfig.alarmSoundRange() != 6
+                || !serverConfig.alarmVillagerPanic()) {
             fail(helper, "Unexpected default SERVER config values");
             return;
         }

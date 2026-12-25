@@ -5,14 +5,13 @@ import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 
 import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
 import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
+import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.fml.loading.FMLEnvironment;
 
 import java.util.List;
 
@@ -37,7 +36,7 @@ public class EmeraldButton extends AbstractSmallButton implements HoverTextBlock
 
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        if (FMLEnvironment.dist == Dist.CLIENT) {
+        if (IBServices.PLATFORM.isClient()) {
             ClientTooltipHelper.tooltip(tooltip, "emerald_button1", "emerald_button2");
         }
     }

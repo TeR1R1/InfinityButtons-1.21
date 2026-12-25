@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 
 import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
 import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
+import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -16,8 +17,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.fml.loading.FMLEnvironment;
 
 import java.util.List;
 
@@ -55,7 +54,7 @@ public class FallingButton extends AbstractSmallButton implements HoverTextBlock
 
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        if (FMLEnvironment.dist == Dist.CLIENT) {
+        if (IBServices.PLATFORM.isClient()) {
             ClientTooltipHelper.tooltip(tooltip, "falling_button");
         }
     }

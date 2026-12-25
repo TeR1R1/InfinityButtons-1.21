@@ -3,6 +3,7 @@ package net.larsmans.infinitybuttons.block.custom.letterbutton.gui;
 import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButton;
 import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButtonEnum;
 import net.larsmans.infinitybuttons.network.LetterButtonSelectPayload;
+import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
@@ -16,7 +17,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
 public class LetterButtonGui extends Screen {
@@ -85,7 +85,7 @@ public class LetterButtonGui extends Screen {
                 && selectedButton < values.length) {
             LetterButtonEnum buttonEnum = values[selectedButton];
             currentLetterButton.setState(currentState, level, pos, buttonEnum);
-            PacketDistributor.sendToServer(new LetterButtonSelectPayload(pos, buttonEnum));
+            IBServices.PLATFORM.sendToServer(new LetterButtonSelectPayload(pos, buttonEnum));
         }
         super.onClose();
     }

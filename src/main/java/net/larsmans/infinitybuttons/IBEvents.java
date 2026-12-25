@@ -1,16 +1,21 @@
 package net.larsmans.infinitybuttons;
 
+import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
+import net.larsmans.infinitybuttons.network.IBNetwork;
+import net.larsmans.infinitybuttons.platform.IBServices;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.common.Tags;
 //? if >=1.21.5 {
 /*import net.minecraft.util.TriState;
 *///?} else {
 import net.neoforged.neoforge.common.util.TriState;
 //?}
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 
 public class IBEvents {
     @SubscribeEvent
@@ -28,7 +33,19 @@ public class IBEvents {
         }
     }
 
+    @SubscribeEvent
+    public static void onServerAboutToStart(ServerAboutToStartEvent event) {
+        InfinityButtonsConfig.loadServer(IBServices.PLATFORM.getConfigDir());
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            IBNetwork.sendConfigSync(player);
+        }
+    }
+
     public static boolean shouldBypassCrouchClickOverride(ItemStack stack) {
-        return stack.is(Tags.Items.TOOLS_WRENCH) || stack.is(Items.DEBUG_STICK);
+        return IBServices.PLATFORM.isWrench(stack) || stack.is(Items.DEBUG_STICK);
     }
 }

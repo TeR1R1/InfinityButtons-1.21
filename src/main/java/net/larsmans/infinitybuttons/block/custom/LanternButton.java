@@ -3,6 +3,7 @@ package net.larsmans.infinitybuttons.block.custom;
 import com.mojang.serialization.MapCodec;
 
 import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
+import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -38,8 +39,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.fml.loading.FMLEnvironment;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -214,7 +213,7 @@ public class LanternButton extends Block implements SimpleWaterloggedBlock, Hove
 
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        if (FMLEnvironment.dist == Dist.CLIENT) {
+        if (IBServices.PLATFORM.isClient()) {
             ClientTooltipHelper.tooltip(tooltip, "lantern_button");
         }
     }

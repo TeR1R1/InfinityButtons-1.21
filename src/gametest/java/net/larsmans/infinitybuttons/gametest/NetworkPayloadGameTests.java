@@ -9,6 +9,7 @@ import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.EmergencyButton;
 import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButton;
 import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButtonEnum;
+import net.larsmans.infinitybuttons.network.IBNetwork;
 import net.larsmans.infinitybuttons.network.LetterButtonSelectPayload;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,13 +22,11 @@ import net.minecraft.network.Connection;
 /*import net.minecraft.network.chat.Component;
 *///?}
 import net.minecraft.network.protocol.PacketFlow;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
-import net.minecraft.server.network.ConfigurationTask;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
@@ -36,17 +35,13 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ObserverBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
-import net.neoforged.neoforge.common.extensions.ICommonPacketListener;
 //? if <1.21.5 {
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 //?}
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
 
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
-import java.util.function.Supplier;
 
 //? if <1.21.5 {
 @GameTestHolder(InfinityButtons.MOD_ID)
@@ -68,7 +63,7 @@ public class NetworkPayloadGameTests {
         }
 
         LetterButtonSelectPayload payload = new LetterButtonSelectPayload(unloadedPos, LetterButtonEnum.A);
-        LetterButtonSelectPayload.handle(payload, new SyncPayloadContext(player));
+        LetterButtonSelectPayload.handle(payload, player);
 
         if (level.isLoaded(unloadedPos)) {
             fail(helper, "LetterButtonSelectPayload.handle unexpectedly loaded chunk at " + unloadedPos);
@@ -98,7 +93,7 @@ public class NetworkPayloadGameTests {
         }
 
         LetterButtonSelectPayload payload = new LetterButtonSelectPayload(absPos, LetterButtonEnum.Z);
-        LetterButtonSelectPayload.handle(payload, new SyncPayloadContext(player));
+        LetterButtonSelectPayload.handle(payload, player);
 
         LetterButtonEnum actual = helper.getBlockState(buttonPos).getValue(LetterButton.CHARACTER);
         if (actual != LetterButtonEnum.NONE) {
@@ -130,7 +125,7 @@ public class NetworkPayloadGameTests {
 
         LetterButtonSelectPayload.handle(
                 new LetterButtonSelectPayload(absPos, LetterButtonEnum.S),
-                new SyncPayloadContext(player)
+                player
         );
         if (helper.getBlockState(buttonPos).getValue(LetterButton.CHARACTER) != LetterButtonEnum.NONE) {
             fail(helper, "Spectator player unexpectedly modified LetterButton");
@@ -145,7 +140,7 @@ public class NetworkPayloadGameTests {
 
         LetterButtonSelectPayload.handle(
                 new LetterButtonSelectPayload(absPos, LetterButtonEnum.A),
-                new SyncPayloadContext(player)
+                player
         );
         if (helper.getBlockState(buttonPos).getValue(LetterButton.CHARACTER) != LetterButtonEnum.NONE) {
             fail(helper, "Adventure player unexpectedly modified LetterButton");
@@ -168,7 +163,7 @@ public class NetworkPayloadGameTests {
 
         LetterButtonSelectPayload.handle(
                 new LetterButtonSelectPayload(absPos, LetterButtonEnum.B),
-                new SyncPayloadContext(player)
+                player
         );
 
         BlockState stateAfter = helper.getBlockState(stonePos);
@@ -198,7 +193,7 @@ public class NetworkPayloadGameTests {
 
         LetterButtonSelectPayload.handle(
                 new LetterButtonSelectPayload(absPos, LetterButtonEnum.C),
-                new SyncPayloadContext(nonServerPlayer)
+                nonServerPlayer
         );
 
         LetterButtonEnum actual = helper.getBlockState(buttonPos).getValue(LetterButton.CHARACTER);
@@ -227,7 +222,7 @@ public class NetworkPayloadGameTests {
 
         LetterButtonSelectPayload.handle(
                 new LetterButtonSelectPayload(absPos, LetterButtonEnum.M),
-                new SyncPayloadContext(player)
+                player
         );
         if (helper.getBlockState(buttonPos).getValue(LetterButton.CHARACTER) != LetterButtonEnum.M) {
             fail(helper, "Expected survival player to update LetterButton CHARACTER to M");
@@ -243,7 +238,7 @@ public class NetworkPayloadGameTests {
             player.setGameMode(GameType.CREATIVE);
             LetterButtonSelectPayload.handle(
                     new LetterButtonSelectPayload(absPos, LetterButtonEnum.Q_MARK),
-                    new SyncPayloadContext(player)
+                    player
             );
             if (helper.getBlockState(buttonPos).getValue(LetterButton.CHARACTER) != LetterButtonEnum.Q_MARK) {
                 fail(helper, "Expected creative player to update LetterButton CHARACTER to Q_MARK");
@@ -283,6 +278,7 @@ public class NetworkPayloadGameTests {
         letterButton.openScreen(absLetterPos, null);
 
         EmergencyButton.emergencySound(helper.getLevel(), absEmergencyPos);
+        IBNetwork.sendConfigSync(serverPlayer);
 
         helper.succeed();
     }
@@ -316,50 +312,6 @@ public class NetworkPayloadGameTests {
         *///?} else {
         helper.fail(message);
         //?}
-    }
-
-    private static final class SyncPayloadContext implements IPayloadContext {
-        private final Player player;
-
-        private SyncPayloadContext(Player player) {
-            this.player = player;
-        }
-
-        @Override
-        public ICommonPacketListener listener() {
-            throw new UnsupportedOperationException("listener() is not used in SyncPayloadContext");
-        }
-
-        @Override
-        public Player player() {
-            return this.player;
-        }
-
-        @Override
-        public CompletableFuture<Void> enqueueWork(Runnable task) {
-            task.run();
-            return CompletableFuture.completedFuture(null);
-        }
-
-        @Override
-        public <T> CompletableFuture<T> enqueueWork(Supplier<T> task) {
-            return CompletableFuture.completedFuture(task.get());
-        }
-
-        @Override
-        public PacketFlow flow() {
-            return PacketFlow.SERVERBOUND;
-        }
-
-        @Override
-        public void handle(CustomPacketPayload payload) {
-            throw new UnsupportedOperationException("handle(CustomPacketPayload) is not used in SyncPayloadContext");
-        }
-
-        @Override
-        public void finishCurrentTask(ConfigurationTask.Type type) {
-            throw new UnsupportedOperationException("finishCurrentTask is not used in SyncPayloadContext");
-        }
     }
 
     private static final class TestServerPlayer extends ServerPlayer {

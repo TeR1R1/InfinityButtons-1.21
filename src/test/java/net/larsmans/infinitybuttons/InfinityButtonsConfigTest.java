@@ -1,70 +1,182 @@
 package net.larsmans.infinitybuttons;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import net.larsmans.infinitybuttons.config.AlarmEnum;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
-import net.neoforged.neoforge.common.ModConfigSpec;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
-import java.util.List;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class InfinityButtonsConfigTest {
 
+    @AfterEach
+    void tearDown() {
+        InfinityButtonsConfig.resetDefaults();
+    }
+
     @Test
-    void testClientAndServerSpecsAreCleanlySplit() {
-        assertTrue(InfinityButtonsConfig.CLIENT_SPEC.getSpec().contains("muteAlarmSound"));
-        assertTrue(InfinityButtonsConfig.CLIENT_SPEC.getSpec().contains("tooltips"));
-        assertTrue(InfinityButtonsConfig.CLIENT_SPEC.getSpec().contains("diamondParticles"));
+    void testClientAndServerKeysAreCleanlySplit() {
+        assertTrue(InfinityButtonsConfig.CLIENT_KEYS.contains("muteAlarmSound"));
+        assertTrue(InfinityButtonsConfig.CLIENT_KEYS.contains("tooltips"));
+        assertTrue(InfinityButtonsConfig.CLIENT_KEYS.contains("diamondParticles"));
 
-        assertFalse(InfinityButtonsConfig.CLIENT_SPEC.getSpec().contains("alarmSoundType"));
-        assertFalse(InfinityButtonsConfig.CLIENT_SPEC.getSpec().contains("alarmSoundRange"));
-        assertFalse(InfinityButtonsConfig.CLIENT_SPEC.getSpec().contains("alarmVillagerPanic"));
-        assertFalse(InfinityButtonsConfig.CLIENT_SPEC.getSpec().contains("forceHideSecretButtons"));
-        assertFalse(InfinityButtonsConfig.CLIENT_SPEC.getSpec().contains("forceHideTorchButtons"));
-        assertFalse(InfinityButtonsConfig.CLIENT_SPEC.getSpec().contains("forceHideLanternButtons"));
+        assertFalse(InfinityButtonsConfig.CLIENT_KEYS.contains("alarmSoundType"));
+        assertFalse(InfinityButtonsConfig.CLIENT_KEYS.contains("alarmSoundRange"));
+        assertFalse(InfinityButtonsConfig.CLIENT_KEYS.contains("alarmVillagerPanic"));
+        assertFalse(InfinityButtonsConfig.CLIENT_KEYS.contains("forceHideSecretButtons"));
+        assertFalse(InfinityButtonsConfig.CLIENT_KEYS.contains("forceHideTorchButtons"));
+        assertFalse(InfinityButtonsConfig.CLIENT_KEYS.contains("forceHideLanternButtons"));
 
-        assertTrue(InfinityButtonsConfig.SERVER_SPEC.getSpec().contains("alarmSoundType"));
-        assertTrue(InfinityButtonsConfig.SERVER_SPEC.getSpec().contains("alarmSoundRange"));
-        assertTrue(InfinityButtonsConfig.SERVER_SPEC.getSpec().contains("alarmVillagerPanic"));
-        assertTrue(InfinityButtonsConfig.SERVER_SPEC.getSpec().contains("forceHideSecretButtons"));
-        assertTrue(InfinityButtonsConfig.SERVER_SPEC.getSpec().contains("forceHideTorchButtons"));
-        assertTrue(InfinityButtonsConfig.SERVER_SPEC.getSpec().contains("forceHideLanternButtons"));
+        assertTrue(InfinityButtonsConfig.SERVER_KEYS.contains("alarmSoundType"));
+        assertTrue(InfinityButtonsConfig.SERVER_KEYS.contains("alarmSoundRange"));
+        assertTrue(InfinityButtonsConfig.SERVER_KEYS.contains("alarmVillagerPanic"));
+        assertTrue(InfinityButtonsConfig.SERVER_KEYS.contains("forceHideSecretButtons"));
+        assertTrue(InfinityButtonsConfig.SERVER_KEYS.contains("forceHideTorchButtons"));
+        assertTrue(InfinityButtonsConfig.SERVER_KEYS.contains("forceHideLanternButtons"));
 
-        assertFalse(InfinityButtonsConfig.SERVER_SPEC.getSpec().contains("muteAlarmSound"));
-        assertFalse(InfinityButtonsConfig.SERVER_SPEC.getSpec().contains("tooltips"));
-        assertFalse(InfinityButtonsConfig.SERVER_SPEC.getSpec().contains("diamondParticles"));
+        assertFalse(InfinityButtonsConfig.SERVER_KEYS.contains("muteAlarmSound"));
+        assertFalse(InfinityButtonsConfig.SERVER_KEYS.contains("tooltips"));
+        assertFalse(InfinityButtonsConfig.SERVER_KEYS.contains("diamondParticles"));
     }
 
     @Test
     void testClientConfigDefaults() {
-        assertFalse(InfinityButtonsConfig.CLIENT.muteAlarmSound.getDefault());
-        assertTrue(InfinityButtonsConfig.CLIENT.tooltips.getDefault());
-        assertTrue(InfinityButtonsConfig.CLIENT.diamondParticles.getDefault());
+        InfinityButtonsConfig.ClientConfig defaults = InfinityButtonsConfig.ClientConfig.DEFAULT;
+        assertFalse(defaults.muteAlarmSound());
+        assertTrue(defaults.tooltips());
+        assertTrue(defaults.diamondParticles());
     }
 
     @Test
     void testServerConfigDefaultsAndAlarmSoundRangeBounds() {
-        assertEquals(AlarmEnum.RANGE, InfinityButtonsConfig.SERVER.alarmSoundType.getDefault());
-        assertEquals(6, InfinityButtonsConfig.SERVER.alarmSoundRange.getDefault());
-        assertTrue(InfinityButtonsConfig.SERVER.alarmVillagerPanic.getDefault());
-        assertFalse(InfinityButtonsConfig.SERVER.forceHideSecretButtons.getDefault());
-        assertFalse(InfinityButtonsConfig.SERVER.forceHideTorchButtons.getDefault());
-        assertFalse(InfinityButtonsConfig.SERVER.forceHideLanternButtons.getDefault());
+        InfinityButtonsConfig.ServerConfig defaults = InfinityButtonsConfig.ServerConfig.DEFAULT;
+        assertEquals(AlarmEnum.RANGE, defaults.alarmSoundType());
+        assertEquals(6, defaults.alarmSoundRange());
+        assertTrue(defaults.alarmVillagerPanic());
+        assertFalse(defaults.forceHideSecretButtons());
+        assertFalse(defaults.forceHideTorchButtons());
+        assertFalse(defaults.forceHideLanternButtons());
 
-        ModConfigSpec.ValueSpec rangeSpec = assertInstanceOf(
-                ModConfigSpec.ValueSpec.class,
-                InfinityButtonsConfig.SERVER_SPEC.getSpec().get(List.of("alarmSoundRange"))
+        assertEquals(1, InfinityButtonsConfig.clampAlarmSoundRange(1));
+        assertEquals(6, InfinityButtonsConfig.clampAlarmSoundRange(6));
+        assertEquals(32, InfinityButtonsConfig.clampAlarmSoundRange(32));
+        assertEquals(1, InfinityButtonsConfig.clampAlarmSoundRange(0));
+        assertEquals(1, InfinityButtonsConfig.clampAlarmSoundRange(-10));
+        assertEquals(32, InfinityButtonsConfig.clampAlarmSoundRange(33));
+        assertEquals(32, InfinityButtonsConfig.clampAlarmSoundRange(999));
+    }
+
+    @Test
+    void testAutoCreatesDefaultJsonFilesAndLoadsRoundTrip(@TempDir Path tempDir) throws IOException {
+        InfinityButtonsConfig.ClientConfig initialClient = InfinityButtonsConfig.loadClient(tempDir);
+        InfinityButtonsConfig.ServerConfig initialServer = InfinityButtonsConfig.loadServer(tempDir);
+
+        Path clientFile = tempDir.resolve(InfinityButtonsConfig.CLIENT_FILE_NAME);
+        Path serverFile = tempDir.resolve(InfinityButtonsConfig.SERVER_FILE_NAME);
+        assertTrue(Files.isRegularFile(clientFile));
+        assertTrue(Files.isRegularFile(serverFile));
+        assertTrue(InfinityButtonsConfig.isClientLoaded());
+        assertTrue(InfinityButtonsConfig.isServerLoaded());
+        assertEquals(InfinityButtonsConfig.ClientConfig.DEFAULT, initialClient);
+        assertEquals(InfinityButtonsConfig.ServerConfig.DEFAULT, initialServer);
+
+        JsonObject clientJson = JsonParser.parseString(Files.readString(clientFile, StandardCharsets.UTF_8)).getAsJsonObject();
+        assertEquals(InfinityButtonsConfig.CLIENT_KEYS, clientJson.keySet());
+        JsonObject serverJson = JsonParser.parseString(Files.readString(serverFile, StandardCharsets.UTF_8)).getAsJsonObject();
+        assertEquals(InfinityButtonsConfig.SERVER_KEYS, serverJson.keySet());
+
+        InfinityButtonsConfig.ClientConfig customClient = new InfinityButtonsConfig.ClientConfig(true, false, false);
+        InfinityButtonsConfig.ServerConfig customServer = new InfinityButtonsConfig.ServerConfig(
+                AlarmEnum.GLOBAL, 18, false, true, true, true
+        );
+        InfinityButtonsConfig.saveClient(tempDir, customClient);
+        InfinityButtonsConfig.saveServer(tempDir, customServer);
+
+        assertEquals(customClient, InfinityButtonsConfig.loadClient(tempDir));
+        assertEquals(customServer, InfinityButtonsConfig.loadServer(tempDir));
+        assertEquals(customClient, InfinityButtonsConfig.client());
+        assertEquals(customServer, InfinityButtonsConfig.server());
+    }
+
+    @Test
+    void testMalformedAndOutOfRangeJsonFallsBackSafely(@TempDir Path tempDir) throws IOException {
+        Path clientFile = tempDir.resolve(InfinityButtonsConfig.CLIENT_FILE_NAME);
+        Path serverFile = tempDir.resolve(InfinityButtonsConfig.SERVER_FILE_NAME);
+
+        Files.writeString(clientFile, "{ not valid json", StandardCharsets.UTF_8);
+        Files.writeString(serverFile, "[]", StandardCharsets.UTF_8);
+
+        assertEquals(InfinityButtonsConfig.ClientConfig.DEFAULT, InfinityButtonsConfig.loadClient(tempDir));
+        assertEquals(InfinityButtonsConfig.ServerConfig.DEFAULT, InfinityButtonsConfig.loadServer(tempDir));
+
+        Files.writeString(
+                serverFile,
+                """
+                {
+                  "alarmSoundType": "global",
+                  "alarmSoundRange": 999,
+                  "alarmVillagerPanic": false,
+                  "forceHideSecretButtons": "wrong_type",
+                  "forceHideTorchButtons": true
+                }
+                """,
+                StandardCharsets.UTF_8
         );
 
-        assertTrue(rangeSpec.test(1));
-        assertTrue(rangeSpec.test(6));
-        assertTrue(rangeSpec.test(32));
-        assertFalse(rangeSpec.test(0));
-        assertFalse(rangeSpec.test(-1));
-        assertFalse(rangeSpec.test(33));
+        InfinityButtonsConfig.ServerConfig loaded = InfinityButtonsConfig.loadServer(tempDir);
+        assertEquals(AlarmEnum.GLOBAL, loaded.alarmSoundType());
+        assertEquals(32, loaded.alarmSoundRange());
+        assertFalse(loaded.alarmVillagerPanic());
+        assertFalse(loaded.forceHideSecretButtons());
+        assertTrue(loaded.forceHideTorchButtons());
+        assertFalse(loaded.forceHideLanternButtons());
+
+        Files.writeString(
+                serverFile,
+                """
+                {
+                  "alarmSoundType": "INVALID_MODE",
+                  "alarmSoundRange": -5
+                }
+                """,
+                StandardCharsets.UTF_8
+        );
+
+        InfinityButtonsConfig.ServerConfig clamped = InfinityButtonsConfig.loadServer(tempDir);
+        assertEquals(AlarmEnum.RANGE, clamped.alarmSoundType());
+        assertEquals(1, clamped.alarmSoundRange());
+    }
+
+    @Test
+    void testSyncedServerConfigOverridesEffectiveServerAndClearsOnDisconnect() {
+        assertFalse(InfinityButtonsConfig.isServerSynced());
+        assertNull(InfinityButtonsConfig.syncedServer());
+        assertEquals(InfinityButtonsConfig.ServerConfig.DEFAULT, InfinityButtonsConfig.effectiveServer());
+
+        InfinityButtonsConfig.ServerConfig synced = new InfinityButtonsConfig.ServerConfig(
+                AlarmEnum.GLOBAL, 24, false, true, false, true
+        );
+        InfinityButtonsConfig.applySyncedServerConfig(synced);
+
+        assertTrue(InfinityButtonsConfig.isServerSynced());
+        assertEquals(synced, InfinityButtonsConfig.syncedServer());
+        assertEquals(synced, InfinityButtonsConfig.effectiveServer());
+
+        InfinityButtonsConfig.clearSyncedServerConfig();
+
+        assertFalse(InfinityButtonsConfig.isServerSynced());
+        assertNull(InfinityButtonsConfig.syncedServer());
+        assertEquals(InfinityButtonsConfig.ServerConfig.DEFAULT, InfinityButtonsConfig.effectiveServer());
     }
 }

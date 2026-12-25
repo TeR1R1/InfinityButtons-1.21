@@ -3,6 +3,7 @@ package net.larsmans.infinitybuttons.block.custom.button;
 import com.mojang.serialization.MapCodec;
 
 import net.larsmans.infinitybuttons.advancement.InfinityButtonsTriggers;
+import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,7 +26,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.common.ItemAbilities;
 import org.jetbrains.annotations.Nullable;
 
 public class WaxedCopperButton extends AbstractSmallButton {
@@ -45,7 +45,7 @@ public class WaxedCopperButton extends AbstractSmallButton {
     @Override
     //? if >=1.21.4 {
     /*protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-        if (stack.canPerformAction(ItemAbilities.AXE_WAX_OFF) && !(this instanceof CopperButton)) {
+        if (IBServices.PLATFORM.canAxeWaxOff(stack) && !(this instanceof CopperButton)) {
             if (state.getValue(PRESSED)) {
                 return InteractionResult.CONSUME;
             }
@@ -91,7 +91,7 @@ public class WaxedCopperButton extends AbstractSmallButton {
     }
     *///?} else {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-        if (stack.canPerformAction(ItemAbilities.AXE_WAX_OFF) && !(this instanceof CopperButton)) {
+        if (IBServices.PLATFORM.canAxeWaxOff(stack) && !(this instanceof CopperButton)) {
             if (state.getValue(PRESSED)) {
                 return ItemInteractionResult.CONSUME;
             }

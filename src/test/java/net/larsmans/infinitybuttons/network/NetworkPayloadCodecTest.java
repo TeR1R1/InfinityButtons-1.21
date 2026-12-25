@@ -187,10 +187,49 @@ class NetworkPayloadCodecTest {
     }
 
     @Test
+    void testConfigSyncPayloadCodecRoundTripsAndClampsRange() {
+        ConfigSyncPayload expected = new ConfigSyncPayload(AlarmEnum.GLOBAL, 20, false, true, false, true);
+        RegistryFriendlyByteBuf buf = createFriendlyBuf();
+        try {
+            ConfigSyncPayload.STREAM_CODEC.encode(buf, expected);
+            ConfigSyncPayload decoded = ConfigSyncPayload.STREAM_CODEC.decode(buf);
+            assertEquals(expected, decoded);
+            assertEquals(0, buf.readableBytes());
+        } finally {
+            buf.release();
+        }
+
+        ConfigSyncPayload clampedLow = new ConfigSyncPayload(AlarmEnum.RANGE, -5, true, false, false, false);
+        assertEquals(1, clampedLow.alarmSoundRange());
+        ConfigSyncPayload clampedHigh = new ConfigSyncPayload(AlarmEnum.RANGE, 100, true, false, false, false);
+        assertEquals(32, clampedHigh.alarmSoundRange());
+    }
+
+    @Test
+    void testConfigSyncPayloadCodecRejectsInvalidEnumOrdinals() {
+        int[] invalidOrdinals = new int[]{-1, 2, Integer.MAX_VALUE};
+        for (int ordinal : invalidOrdinals) {
+            RegistryFriendlyByteBuf buf = createFriendlyBuf();
+            try {
+                ByteBufCodecs.VAR_INT.encode(buf, ordinal);
+                ByteBufCodecs.VAR_INT.encode(buf, 6);
+                ByteBufCodecs.BOOL.encode(buf, true);
+                ByteBufCodecs.BOOL.encode(buf, false);
+                ByteBufCodecs.BOOL.encode(buf, false);
+                ByteBufCodecs.BOOL.encode(buf, false);
+                assertThrows(DecoderException.class, () -> ConfigSyncPayload.STREAM_CODEC.decode(buf));
+            } finally {
+                buf.release();
+            }
+        }
+    }
+
+    @Test
     void testPayloadTypesMatchExpectedResourceLocations() {
         LetterButtonSelectPayload selectPayload = new LetterButtonSelectPayload(BlockPos.ZERO, LetterButtonEnum.NONE);
         AlarmPayload alarmPayload = new AlarmPayload(BlockPos.ZERO, AlarmEnum.RANGE);
         OpenLetterScreenPayload openScreenPayload = new OpenLetterScreenPayload(BlockPos.ZERO);
+        ConfigSyncPayload configSyncPayload = new ConfigSyncPayload(AlarmEnum.RANGE, 6, true, false, false, false);
 
         assertEquals(LetterButtonSelectPayload.TYPE, selectPayload.type());
         assertEquals(
@@ -208,6 +247,12 @@ class NetworkPayloadCodecTest {
         assertEquals(
                 ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "letter_button_screen"),
                 openScreenPayload.type().id()
+        );
+
+        assertEquals(ConfigSyncPayload.TYPE, configSyncPayload.type());
+        assertEquals(
+                ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "config_sync"),
+                configSyncPayload.type().id()
         );
     }
 
