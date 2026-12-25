@@ -36,7 +36,7 @@ jobs:
       - name: Build with Gradle
         run: |
           chmod +x gradlew
-          ./gradlew chiseledBuild --no-daemon
+          ./gradlew chiseledBuild --no-daemon --stacktrace
 
       - name: Upload mod JARs
         uses: actions/upload-artifact@v4
