@@ -9,6 +9,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ChainBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
+//? if >=1.21.4 {
+/*import net.minecraft.world.level.redstone.Orientation;
+import org.jetbrains.annotations.Nullable;
+*///?}
 import org.spongepowered.asm.mixin.Mixin;
 
 import static net.larsmans.infinitybuttons.InfinityButtonsUtil.checkChains;
@@ -55,6 +59,19 @@ public abstract class ChainBlockMixin extends RotatedPillarBlock {
 
     // Update the top chain too if this chain is updated. If this is the top chain, update the redstone power positions
     @Override
+    //? if >=1.21.4 {
+    /*public void neighborChanged(BlockState state, Level level, BlockPos pos, Block sourceBlock, @Nullable Orientation orientation, boolean movedByPiston) {
+        int distance = checkChains(level, pos);
+        if (distance > 0) {
+            level.neighborChanged(pos.above(distance), this, orientation);
+        } else {
+            level.neighborChanged(pos.above(), this, orientation);
+            level.updateNeighborsAtExceptFromFacing(pos.above(), this, Direction.DOWN, orientation);
+        }
+
+        super.neighborChanged(state, level, pos, sourceBlock, orientation, movedByPiston);
+    }
+    *///?} else {
     public void neighborChanged(BlockState state, Level level, BlockPos pos, Block sourceBlock, BlockPos sourcePos, boolean movedByPiston) {
         int distance = checkChains(level, pos);
         if (distance > 0) {
@@ -66,13 +83,18 @@ public abstract class ChainBlockMixin extends RotatedPillarBlock {
 
         super.neighborChanged(state, level, pos, sourceBlock, sourcePos, movedByPiston);
     }
+    //?}
 
     // Update the redstone power positions if this is the top chain
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         int distance = checkChains(level, pos);
         if (distance == 0) {
+            //? if >=1.21.4 {
+            /*level.updateNeighborsAtExceptFromFacing(pos.above(), this, Direction.DOWN, null);
+            *///?} else {
             level.updateNeighborsAtExceptFromFacing(pos.above(), this, Direction.DOWN);
+            //?}
         }
 
         super.onRemove(state, level, pos, newState, movedByPiston);

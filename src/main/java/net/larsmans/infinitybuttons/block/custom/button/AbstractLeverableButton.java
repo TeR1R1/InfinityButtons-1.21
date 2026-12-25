@@ -37,7 +37,11 @@ public abstract class AbstractLeverableButton extends AbstractButton {
             this.playClickSound(player, level, pos, true);
             level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
         }
+        //? if >=1.21.4 {
+        /*return InteractionResult.SUCCESS;
+        *///?} else {
         return InteractionResult.sidedSuccess(level.isClientSide);
+        //?}
     }
 
     @Override

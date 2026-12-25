@@ -36,6 +36,10 @@ import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
+//? if >=1.21.4 {
+/*import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+*///?}
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.WeatheringCopper;
@@ -46,6 +50,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
 
@@ -83,9 +88,9 @@ public class InfinityButtonsBlocks {
     public static final DeferredBlock<Block> IRON_BUTTON = registerArrowButton("iron");
     public static final DeferredBlock<Block> GOLD_BUTTON = registerArrowButton("gold");
 
-    public static final DeferredBlock<Block> EMERALD_BUTTON = registerBlock("emerald_button", () -> new EmeraldButton(BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), false));
+    public static final DeferredBlock<Block> EMERALD_BUTTON = registerBlock("emerald_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new EmeraldButton(props, false));
 
-    public static final DeferredBlock<Block> DIAMOND_BUTTON = registerBlock("diamond_button", () -> new DiamondButton(BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), false));
+    public static final DeferredBlock<Block> DIAMOND_BUTTON = registerBlock("diamond_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new DiamondButton(props, false));
 
     public static final DeferredBlock<Block> PRISMARINE_BUTTON = registerPrismarineButton("prismarine");
     public static final DeferredBlock<Block> PRISMARINE_BRICK_BUTTON = registerPrismarineButton("prismarine_brick");
@@ -113,27 +118,27 @@ public class InfinityButtonsBlocks {
     public static final DeferredBlock<Block> PINK_CONCRETE_POWDER_BUTTON = registerConcretePowderButton("pink");
 
     public static DeferredBlock<Block> registerStoneButton(String name) {
-        return registerBlock(name + "_button", () -> new StoneButton(BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.STONE), false));
+        return registerBlock(name + "_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.STONE), props -> new StoneButton(props, false));
     }
 
     public static DeferredBlock<Block> registerCopperButton(String name, WeatheringCopper.WeatherState level) {
-        return registerBlock(name + "_button", () -> new CopperButton(BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), false, level));
+        return registerBlock(name + "_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new CopperButton(props, false, level));
     }
 
     public static DeferredBlock<Block> registerWaxedCopperButton(String name) {
-        return registerBlock("waxed_" + name + "_button", () -> new WaxedCopperButton(BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), false));
+        return registerBlock("waxed_" + name + "_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new WaxedCopperButton(props, false));
     }
 
     public static DeferredBlock<Block> registerStickyCopperButton(String name) {
-        return registerBlock("sticky_" + name + "_button", () -> new StickyCopperButton(BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), false));
+        return registerBlock("sticky_" + name + "_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new StickyCopperButton(props, false));
     }
 
     public static DeferredBlock<Block> registerArrowButton(String name) {
-        return registerBlock(name + "_button", () -> new ArrowButton(BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), false));
+        return registerBlock(name + "_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new ArrowButton(props, false));
     }
 
     public static DeferredBlock<Block> registerPrismarineButton(String name) {
-        return registerBlock(name + "_button", () -> new PrismarineButton(BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.STONE), false));
+        return registerBlock(name + "_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.STONE), props -> new PrismarineButton(props, false));
     }
 
     public static DeferredBlock<Block> registerConcretePowderButton(String name) {
@@ -141,7 +146,7 @@ public class InfinityButtonsBlocks {
     }
 
     public static DeferredBlock<Block> registerSandButton(String name, boolean gravel) {
-        return registerBlock(name + "_button", () -> new FallingButton(gravel, BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(gravel ? SoundType.GRAVEL : SoundType.SAND), false));
+        return registerBlock(name + "_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(gravel ? SoundType.GRAVEL : SoundType.SAND), props -> new FallingButton(gravel, props, false));
     }
 
     /**
@@ -188,9 +193,9 @@ public class InfinityButtonsBlocks {
     public static final DeferredBlock<Block> IRON_LARGE_BUTTON = registerArrowLargeButton("iron");
     public static final DeferredBlock<Block> GOLD_LARGE_BUTTON = registerArrowLargeButton("gold");
 
-    public static final DeferredBlock<Block> EMERALD_LARGE_BUTTON = registerBlock("emerald_large_button", () -> new EmeraldButton(BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), true));
+    public static final DeferredBlock<Block> EMERALD_LARGE_BUTTON = registerBlock("emerald_large_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new EmeraldButton(props, true));
 
-    public static final DeferredBlock<Block> DIAMOND_LARGE_BUTTON = registerBlock("diamond_large_button", () -> new DiamondButton(BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), true));
+    public static final DeferredBlock<Block> DIAMOND_LARGE_BUTTON = registerBlock("diamond_large_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new DiamondButton(props, true));
 
     public static final DeferredBlock<Block> PRISMARINE_LARGE_BUTTON = registerPrismarineLargeButton("prismarine");
     public static final DeferredBlock<Block> PRISMARINE_BRICK_LARGE_BUTTON = registerPrismarineLargeButton("prismarine_brick");
@@ -218,31 +223,31 @@ public class InfinityButtonsBlocks {
     public static final DeferredBlock<Block> PINK_CONCRETE_POWDER_LARGE_BUTTON = registerConcretePowderLargeButton("pink");
 
     public static DeferredBlock<Block> registerWoodenLargeButton(String name) {
-        return registerBlock(name + "_large_button", () -> new WoodenButton(BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.WOOD), true));
+        return registerBlock(name + "_large_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.WOOD), props -> new WoodenButton(props, true));
     }
 
     public static DeferredBlock<Block> registerStoneLargeButton(String name) {
-        return registerBlock(name + "_large_button", () -> new StoneButton(BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.STONE), true));
+        return registerBlock(name + "_large_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.STONE), props -> new StoneButton(props, true));
     }
 
     public static DeferredBlock<Block> registerCopperLargeButton(String name, WeatheringCopper.WeatherState level) {
-        return registerBlock(name + "_large_button", () -> new CopperButton(BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), true, level));
+        return registerBlock(name + "_large_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new CopperButton(props, true, level));
     }
 
     public static DeferredBlock<Block> registerWaxedCopperLargeButton(String name) {
-        return registerBlock("waxed_" + name + "_large_button", () -> new WaxedCopperButton(BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), true));
+        return registerBlock("waxed_" + name + "_large_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new WaxedCopperButton(props, true));
     }
 
     public static DeferredBlock<Block> registerStickyCopperLargeButton(String name) {
-        return registerBlock("sticky_" + name + "_large_button", () -> new StickyCopperButton(BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), true));
+        return registerBlock("sticky_" + name + "_large_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new StickyCopperButton(props, true));
     }
 
     public static DeferredBlock<Block> registerArrowLargeButton(String name) {
-        return registerBlock(name + "_large_button", () -> new ArrowButton(BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), true));
+        return registerBlock(name + "_large_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new ArrowButton(props, true));
     }
 
     public static DeferredBlock<Block> registerPrismarineLargeButton(String name) {
-        return registerBlock(name + "_large_button", () -> new PrismarineButton(BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.STONE), true));
+        return registerBlock(name + "_large_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.STONE), props -> new PrismarineButton(props, true));
     }
 
     public static DeferredBlock<Block> registerConcretePowderLargeButton(String name) {
@@ -250,7 +255,7 @@ public class InfinityButtonsBlocks {
     }
 
     public static DeferredBlock<Block> registerSandLargeButton(String name, boolean gravel) {
-        return registerBlock(name + "_large_button", () -> new FallingButton(gravel, BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(gravel ? SoundType.GRAVEL : SoundType.SAND), true));
+        return registerBlock(name + "_large_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(gravel ? SoundType.GRAVEL : SoundType.SAND), props -> new FallingButton(gravel, props, true));
     }
 
     /**
@@ -294,36 +299,36 @@ public class InfinityButtonsBlocks {
     public static final DeferredBlock<Block> FANCY_SAFE_EMERGENCY_BUTTON = registerSafeEmergencyButton("fancy");
 
     public static DeferredBlock<Block> registerEmergencyButton(String name) {
-        return registerBlock(name + "_emergency_button", () -> new EmergencyButton(BlockBehaviour.Properties.of().strength(0.5f).noOcclusion().sound(SoundType.METAL)));
+        return registerBlock(name + "_emergency_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noOcclusion().sound(SoundType.METAL), EmergencyButton::new);
     }
 
     public static DeferredBlock<Block> registerSafeEmergencyButton(String name) {
-        return registerBlock(name + "_safe_emergency_button", () -> new SafeEmergencyButton(BlockBehaviour.Properties.of().strength(0.5f).noOcclusion().sound(SoundType.METAL)));
+        return registerBlock(name + "_safe_emergency_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noOcclusion().sound(SoundType.METAL), SafeEmergencyButton::new);
     }
 
     /**
      * Secret Buttons
      */
 
-    public static final DeferredBlock<Block> BOOKSHELF_SECRET_BUTTON = registerBlock("bookshelf_secret_button", () -> new BookshelfSecretButton(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).noOcclusion().sound(SoundType.WOOD).strength(1.5f), byName("bookshelf")));
+    public static final DeferredBlock<Block> BOOKSHELF_SECRET_BUTTON = registerBlock("bookshelf_secret_button", () -> BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).noOcclusion().sound(SoundType.WOOD).strength(1.5f), props -> new BookshelfSecretButton(props, byName("bookshelf")));
 
-    public static final DeferredBlock<Block> BRICK_SECRET_BUTTON = registerBlock("brick_secret_button", () -> new FullBlockBrickSecretButton(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).noOcclusion().sound(SoundType.STONE).requiresCorrectToolForDrops().strength(2.0f, 6.0f), byName("bricks")));
+    public static final DeferredBlock<Block> BRICK_SECRET_BUTTON = registerBlock("brick_secret_button", () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).noOcclusion().sound(SoundType.STONE).requiresCorrectToolForDrops().strength(2.0f, 6.0f), props -> new FullBlockBrickSecretButton(props, byName("bricks")));
 
-    public static final DeferredBlock<Block> STONE_BRICK_SECRET_BUTTON = registerBlock("stone_brick_secret_button", () -> new BigBrickSecretButton(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).noOcclusion().sound(SoundType.STONE).requiresCorrectToolForDrops().strength(1.5f, 6.0f), byName("stone_bricks")));
+    public static final DeferredBlock<Block> STONE_BRICK_SECRET_BUTTON = registerBlock("stone_brick_secret_button", () -> BlockBehaviour.Properties.of().mapColor(MapColor.STONE).noOcclusion().sound(SoundType.STONE).requiresCorrectToolForDrops().strength(1.5f, 6.0f), props -> new BigBrickSecretButton(props, byName("stone_bricks")));
 
-    public static final DeferredBlock<Block> MOSSY_STONE_BRICK_SECRET_BUTTON = registerBlock("mossy_stone_brick_secret_button", () -> new BigBrickSecretButton(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).noOcclusion().sound(SoundType.STONE).requiresCorrectToolForDrops().strength(1.5f, 6.0f), byName("mossy_stone_bricks")));
+    public static final DeferredBlock<Block> MOSSY_STONE_BRICK_SECRET_BUTTON = registerBlock("mossy_stone_brick_secret_button", () -> BlockBehaviour.Properties.of().mapColor(MapColor.STONE).noOcclusion().sound(SoundType.STONE).requiresCorrectToolForDrops().strength(1.5f, 6.0f), props -> new BigBrickSecretButton(props, byName("mossy_stone_bricks")));
 
-    public static final DeferredBlock<Block> CRACKED_STONE_BRICK_SECRET_BUTTON = registerBlock("cracked_stone_brick_secret_button", () -> new BigBrickSecretButton(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).noOcclusion().sound(SoundType.STONE).requiresCorrectToolForDrops().strength(1.5f, 6.0f), byName("cracked_stone_bricks")));
+    public static final DeferredBlock<Block> CRACKED_STONE_BRICK_SECRET_BUTTON = registerBlock("cracked_stone_brick_secret_button", () -> BlockBehaviour.Properties.of().mapColor(MapColor.STONE).noOcclusion().sound(SoundType.STONE).requiresCorrectToolForDrops().strength(1.5f, 6.0f), props -> new BigBrickSecretButton(props, byName("cracked_stone_bricks")));
 
-    public static final DeferredBlock<Block> CHISELED_STONE_BRICK_SECRET_BUTTON = registerBlock("chiseled_stone_brick_secret_button", () -> new ChiseledStoneBrickSecretButton(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).noOcclusion().sound(SoundType.STONE).requiresCorrectToolForDrops().strength(1.5f, 6.0f), byName("chiseled_stone_bricks")));
+    public static final DeferredBlock<Block> CHISELED_STONE_BRICK_SECRET_BUTTON = registerBlock("chiseled_stone_brick_secret_button", () -> BlockBehaviour.Properties.of().mapColor(MapColor.STONE).noOcclusion().sound(SoundType.STONE).requiresCorrectToolForDrops().strength(1.5f, 6.0f), props -> new ChiseledStoneBrickSecretButton(props, byName("chiseled_stone_bricks")));
 
-    public static final DeferredBlock<Block> DEEPSLATE_BRICK_SECRET_BUTTON = registerBlock("deepslate_brick_secret_button", () -> new BigBrickSecretButton(BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).noOcclusion().sound(SoundType.DEEPSLATE_BRICKS).requiresCorrectToolForDrops().strength(3.5f, 6.0f), byName("deepslate_bricks")));
+    public static final DeferredBlock<Block> DEEPSLATE_BRICK_SECRET_BUTTON = registerBlock("deepslate_brick_secret_button", () -> BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).noOcclusion().sound(SoundType.DEEPSLATE_BRICKS).requiresCorrectToolForDrops().strength(3.5f, 6.0f), props -> new BigBrickSecretButton(props, byName("deepslate_bricks")));
 
-    public static final DeferredBlock<Block> CRACKED_DEEPSLATE_BRICK_SECRET_BUTTON = registerBlock("cracked_deepslate_brick_secret_button", () -> new BigBrickSecretButton(BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).noOcclusion().sound(SoundType.DEEPSLATE_BRICKS).requiresCorrectToolForDrops().strength(3.5f, 6.0f), byName("cracked_deepslate_bricks")));
+    public static final DeferredBlock<Block> CRACKED_DEEPSLATE_BRICK_SECRET_BUTTON = registerBlock("cracked_deepslate_brick_secret_button", () -> BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).noOcclusion().sound(SoundType.DEEPSLATE_BRICKS).requiresCorrectToolForDrops().strength(3.5f, 6.0f), props -> new BigBrickSecretButton(props, byName("cracked_deepslate_bricks")));
 
-    public static final DeferredBlock<Block> DEEPSLATE_TILE_SECRET_BUTTON = registerBlock("deepslate_tile_secret_button", () -> new DeepslateTileSecretButton(BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).noOcclusion().sound(SoundType.DEEPSLATE_TILES).requiresCorrectToolForDrops().strength(3.5f, 6.0f), byName("deepslate_tiles")));
+    public static final DeferredBlock<Block> DEEPSLATE_TILE_SECRET_BUTTON = registerBlock("deepslate_tile_secret_button", () -> BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).noOcclusion().sound(SoundType.DEEPSLATE_TILES).requiresCorrectToolForDrops().strength(3.5f, 6.0f), props -> new DeepslateTileSecretButton(props, byName("deepslate_tiles")));
 
-    public static final DeferredBlock<Block> CRACKED_DEEPSLATE_TILE_SECRET_BUTTON = registerBlock("cracked_deepslate_tile_secret_button", () -> new DeepslateTileSecretButton(BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).noOcclusion().sound(SoundType.DEEPSLATE_TILES).requiresCorrectToolForDrops().strength(3.5f, 6.0f), byName("cracked_deepslate_tiles")));
+    public static final DeferredBlock<Block> CRACKED_DEEPSLATE_TILE_SECRET_BUTTON = registerBlock("cracked_deepslate_tile_secret_button", () -> BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).noOcclusion().sound(SoundType.DEEPSLATE_TILES).requiresCorrectToolForDrops().strength(3.5f, 6.0f), props -> new DeepslateTileSecretButton(props, byName("cracked_deepslate_tiles")));
 
     public static final DeferredBlock<Block> OAK_PLANK_SECRET_BUTTON = registerPlankSecretButton("oak", MapColor.WOOD);
     public static final DeferredBlock<Block> SPRUCE_PLANK_SECRET_BUTTON = registerPlankSecretButton("spruce", MapColor.WOOD);
@@ -336,55 +341,59 @@ public class InfinityButtonsBlocks {
     public static final DeferredBlock<Block> CRIMSON_PLANK_SECRET_BUTTON = registerNetherPlankSecretButton("crimson", MapColor.CRIMSON_STEM);
     public static final DeferredBlock<Block> WARPED_PLANK_SECRET_BUTTON = registerNetherPlankSecretButton("warped", MapColor.WARPED_STEM);
 
-    public static final DeferredBlock<Block> MUD_BRICK_SECRET_BUTTON = registerBlock("mud_brick_secret_button", () -> new MudBrickSecretButton(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_LIGHT_GRAY).noOcclusion().sound(SoundType.MUD_BRICKS).requiresCorrectToolForDrops().strength(1.5f, 3.0f), byName("mud_bricks")));
+    public static final DeferredBlock<Block> MUD_BRICK_SECRET_BUTTON = registerBlock("mud_brick_secret_button", () -> BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_LIGHT_GRAY).noOcclusion().sound(SoundType.MUD_BRICKS).requiresCorrectToolForDrops().strength(1.5f, 3.0f), props -> new MudBrickSecretButton(props, byName("mud_bricks")));
 
-    public static final DeferredBlock<Block> END_STONE_BRICK_SECRET_BUTTON = registerBlock("end_stone_brick_secret_button", () -> new BigBrickSecretButton(BlockBehaviour.Properties.of().mapColor(MapColor.SAND).noOcclusion().sound(SoundType.STONE).requiresCorrectToolForDrops().strength(3.0f, 9.0f), byName("end_stone_bricks")));
+    public static final DeferredBlock<Block> END_STONE_BRICK_SECRET_BUTTON = registerBlock("end_stone_brick_secret_button", () -> BlockBehaviour.Properties.of().mapColor(MapColor.SAND).noOcclusion().sound(SoundType.STONE).requiresCorrectToolForDrops().strength(3.0f, 9.0f), props -> new BigBrickSecretButton(props, byName("end_stone_bricks")));
 
-    public static final DeferredBlock<Block> PURPUR_BLOCK_SECRET_BUTTON = registerBlock("purpur_block_secret_button", () -> new TileSecretButton(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_MAGENTA).strength(1.5f, 6.0f).noOcclusion().sound(SoundType.STONE).requiresCorrectToolForDrops(), byName("purpur_block")));
+    public static final DeferredBlock<Block> PURPUR_BLOCK_SECRET_BUTTON = registerBlock("purpur_block_secret_button", () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_MAGENTA).strength(1.5f, 6.0f).noOcclusion().sound(SoundType.STONE).requiresCorrectToolForDrops(), props -> new TileSecretButton(props, byName("purpur_block")));
 
-    public static final DeferredBlock<Block> QUARTZ_BRICK_SECRET_BUTTON = registerBlock("quartz_brick_secret_button", () -> new BigBrickSecretButton(BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).noOcclusion().sound(SoundType.STONE).requiresCorrectToolForDrops().strength(0.8f), byName("quartz_bricks")));
+    public static final DeferredBlock<Block> QUARTZ_BRICK_SECRET_BUTTON = registerBlock("quartz_brick_secret_button", () -> BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).noOcclusion().sound(SoundType.STONE).requiresCorrectToolForDrops().strength(0.8f), props -> new BigBrickSecretButton(props, byName("quartz_bricks")));
 
-    public static final DeferredBlock<Block> DARK_PRISMARINE_SECRET_BUTTON = registerBlock("dark_prismarine_secret_button", () -> new FullBlockBrickSecretButton(BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).noOcclusion().sound(SoundType.STONE).requiresCorrectToolForDrops().strength(1.5f, 6.0f), byName("dark_prismarine")));
+    public static final DeferredBlock<Block> DARK_PRISMARINE_SECRET_BUTTON = registerBlock("dark_prismarine_secret_button", () -> BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).noOcclusion().sound(SoundType.STONE).requiresCorrectToolForDrops().strength(1.5f, 6.0f), props -> new FullBlockBrickSecretButton(props, byName("dark_prismarine")));
 
-    public static final DeferredBlock<Block> POLISHED_BLACKSTONE_BRICK_SECRET_BUTTON = registerBlock("polished_blackstone_brick_secret_button", () -> new BigBrickSecretButton(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).noOcclusion().sound(SoundType.STONE).requiresCorrectToolForDrops().strength(2.0f, 6.0f), byName("polished_blackstone_bricks")));
+    public static final DeferredBlock<Block> POLISHED_BLACKSTONE_BRICK_SECRET_BUTTON = registerBlock("polished_blackstone_brick_secret_button", () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).noOcclusion().sound(SoundType.STONE).requiresCorrectToolForDrops().strength(2.0f, 6.0f), props -> new BigBrickSecretButton(props, byName("polished_blackstone_bricks")));
 
-    public static final DeferredBlock<Block> CRACKED_POLISHED_BLACKSTONE_BRICK_SECRET_BUTTON = registerBlock("cracked_polished_blackstone_brick_secret_button", () -> new BigBrickSecretButton(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).noOcclusion().sound(SoundType.STONE).requiresCorrectToolForDrops().strength(2.0f, 6.0f), byName("cracked_polished_blackstone_bricks")));
+    public static final DeferredBlock<Block> CRACKED_POLISHED_BLACKSTONE_BRICK_SECRET_BUTTON = registerBlock("cracked_polished_blackstone_brick_secret_button", () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).noOcclusion().sound(SoundType.STONE).requiresCorrectToolForDrops().strength(2.0f, 6.0f), props -> new BigBrickSecretButton(props, byName("cracked_polished_blackstone_bricks")));
 
-    public static final DeferredBlock<Block> CHISELED_POLISHED_BLACKSTONE_SECRET_BUTTON = registerBlock("chiseled_polished_blackstone_secret_button", () -> new ChiseledStoneBrickSecretButton(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).noOcclusion().sound(SoundType.STONE).requiresCorrectToolForDrops().strength(2.0f, 6.0f), byName("chiseled_polished_blackstone")));
+    public static final DeferredBlock<Block> CHISELED_POLISHED_BLACKSTONE_SECRET_BUTTON = registerBlock("chiseled_polished_blackstone_secret_button", () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).noOcclusion().sound(SoundType.STONE).requiresCorrectToolForDrops().strength(2.0f, 6.0f), props -> new ChiseledStoneBrickSecretButton(props, byName("chiseled_polished_blackstone")));
 
-    public static final DeferredBlock<Block> NETHER_BRICK_SECRET_BUTTON = registerBlock("nether_brick_secret_button", () -> new FullBlockBrickSecretButton(BlockBehaviour.Properties.of().mapColor(MapColor.NETHER).noOcclusion().sound(SoundType.NETHER_BRICKS).requiresCorrectToolForDrops().strength(2.0f, 6.0f), byName("nether_bricks")));
+    public static final DeferredBlock<Block> NETHER_BRICK_SECRET_BUTTON = registerBlock("nether_brick_secret_button", () -> BlockBehaviour.Properties.of().mapColor(MapColor.NETHER).noOcclusion().sound(SoundType.NETHER_BRICKS).requiresCorrectToolForDrops().strength(2.0f, 6.0f), props -> new FullBlockBrickSecretButton(props, byName("nether_bricks")));
 
-    public static final DeferredBlock<Block> CRACKED_NETHER_BRICK_SECRET_BUTTON = registerBlock("cracked_nether_brick_secret_button", () -> new FullBlockBrickSecretButton(BlockBehaviour.Properties.of().mapColor(MapColor.NETHER).noOcclusion().sound(SoundType.NETHER_BRICKS).requiresCorrectToolForDrops().strength(2.0f, 6.0f), byName("cracked_nether_bricks")));
+    public static final DeferredBlock<Block> CRACKED_NETHER_BRICK_SECRET_BUTTON = registerBlock("cracked_nether_brick_secret_button", () -> BlockBehaviour.Properties.of().mapColor(MapColor.NETHER).noOcclusion().sound(SoundType.NETHER_BRICKS).requiresCorrectToolForDrops().strength(2.0f, 6.0f), props -> new FullBlockBrickSecretButton(props, byName("cracked_nether_bricks")));
 
-    public static final DeferredBlock<Block> CHISELED_NETHER_BRICK_SECRET_BUTTON = registerBlock("chiseled_nether_brick_secret_button", () -> new ChiseledNetherBrickSecretButton(BlockBehaviour.Properties.of().mapColor(MapColor.NETHER).noOcclusion().sound(SoundType.NETHER_BRICKS).requiresCorrectToolForDrops().strength(2.0f, 6.0f), byName("chiseled_nether_bricks")));
+    public static final DeferredBlock<Block> CHISELED_NETHER_BRICK_SECRET_BUTTON = registerBlock("chiseled_nether_brick_secret_button", () -> BlockBehaviour.Properties.of().mapColor(MapColor.NETHER).noOcclusion().sound(SoundType.NETHER_BRICKS).requiresCorrectToolForDrops().strength(2.0f, 6.0f), props -> new ChiseledNetherBrickSecretButton(props, byName("chiseled_nether_bricks")));
 
-    public static final DeferredBlock<Block> RED_NETHER_BRICK_SECRET_BUTTON = registerBlock("red_nether_brick_secret_button", () -> new FullBlockBrickSecretButton(BlockBehaviour.Properties.of().mapColor(MapColor.NETHER).noOcclusion().sound(SoundType.NETHER_BRICKS).requiresCorrectToolForDrops().strength(2.0f, 6.0f), byName("red_nether_bricks")));
+    public static final DeferredBlock<Block> RED_NETHER_BRICK_SECRET_BUTTON = registerBlock("red_nether_brick_secret_button", () -> BlockBehaviour.Properties.of().mapColor(MapColor.NETHER).noOcclusion().sound(SoundType.NETHER_BRICKS).requiresCorrectToolForDrops().strength(2.0f, 6.0f), props -> new FullBlockBrickSecretButton(props, byName("red_nether_bricks")));
 
     public static DeferredBlock<Block> registerPlankSecretButton(String name, MapColor color) {
-        return registerBlock(name + "_plank_secret_button", () -> new PlankSecretButton(BlockBehaviour.Properties.of().mapColor(color).noOcclusion().sound(SoundType.WOOD).strength(2.0f, 3.0f), byName(name + "_planks")));
+        return registerBlock(name + "_plank_secret_button", () -> BlockBehaviour.Properties.of().mapColor(color).noOcclusion().sound(SoundType.WOOD).strength(2.0f, 3.0f), props -> new PlankSecretButton(props, byName(name + "_planks")));
     }
 
     public static DeferredBlock<Block> registerNetherPlankSecretButton(String name, MapColor color) {
-        return registerBlock(name + "_plank_secret_button", () -> new PlankSecretButton(BlockBehaviour.Properties.of().mapColor(color).noOcclusion().sound(SoundType.WOOD).strength(2.0f, 3.0f), byName(name + "_planks")));
+        return registerBlock(name + "_plank_secret_button", () -> BlockBehaviour.Properties.of().mapColor(color).noOcclusion().sound(SoundType.WOOD).strength(2.0f, 3.0f), props -> new PlankSecretButton(props, byName(name + "_planks")));
     }
 
     /**
      * Misc
      */
 
-    public static final DeferredBlock<Block> DOORBELL = registerBlock("doorbell", () -> new Doorbell(doorbellSettings()));
-    public static final DeferredBlock<Block> DOORBELL_BUTTON = registerBlock("doorbell_button", () -> new DoorbellButton(doorbellSettings()));
-    public static final DeferredBlock<Block> LAMP_BUTTON = registerBlock("lamp_button", () -> new LampButton(lampSettings(), false));
-    public static final DeferredBlock<Block> LAMP_LEVER = registerBlock("lamp_lever", () -> new LampButton(lampSettings(), true));
-    public static final DeferredBlock<Block> LETTER_BUTTON = registerBlock("letter_button", () -> new LetterButton(BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.WOOD), false));
-    public static final DeferredBlock<Block> LETTER_LEVER = registerBlock("letter_lever", () -> new LetterButton(BlockBehaviour.Properties.ofFullCopy(LETTER_BUTTON.get()), true));
-    public static final DeferredBlock<Block> LANTERN_BUTTON = registerBlock("lantern_button", () -> new LanternButton(lanternSettings().lightLevel(state -> 15), false, byName("lantern")));
-    public static final DeferredBlock<Block> LANTERN_LEVER = registerBlock("lantern_lever", () -> new LanternButton(lanternSettings().lightLevel(state -> 15), true, byName("lantern")));
-    public static final DeferredBlock<Block> SOUL_LANTERN_BUTTON = registerBlock("soul_lantern_button", () -> new LanternButton(lanternSettings().lightLevel(state -> 10), false, byName("soul_lantern")));
-    public static final DeferredBlock<Block> SOUL_LANTERN_LEVER = registerBlock("soul_lantern_lever", () -> new LanternButton(lanternSettings().lightLevel(state -> 10), true, byName("soul_lantern")));
+    public static final DeferredBlock<Block> DOORBELL = registerBlock("doorbell", InfinityButtonsBlocks::doorbellSettings, Doorbell::new);
+    public static final DeferredBlock<Block> DOORBELL_BUTTON = registerBlock("doorbell_button", InfinityButtonsBlocks::doorbellSettings, DoorbellButton::new);
+    public static final DeferredBlock<Block> LAMP_BUTTON = registerBlock("lamp_button", InfinityButtonsBlocks::lampSettings, props -> new LampButton(props, false));
+    public static final DeferredBlock<Block> LAMP_LEVER = registerBlock("lamp_lever", InfinityButtonsBlocks::lampSettings, props -> new LampButton(props, true));
+    public static final DeferredBlock<Block> LETTER_BUTTON = registerBlock("letter_button", InfinityButtonsBlocks::letterButtonSettings, props -> new LetterButton(props, false));
+    public static final DeferredBlock<Block> LETTER_LEVER = registerBlock("letter_lever", InfinityButtonsBlocks::letterButtonSettings, props -> new LetterButton(props, true));
+    public static final DeferredBlock<Block> LANTERN_BUTTON = registerBlock("lantern_button", () -> lanternSettings().lightLevel(state -> 15), props -> new LanternButton(props, false, byName("lantern")));
+    public static final DeferredBlock<Block> LANTERN_LEVER = registerBlock("lantern_lever", () -> lanternSettings().lightLevel(state -> 15), props -> new LanternButton(props, true, byName("lantern")));
+    public static final DeferredBlock<Block> SOUL_LANTERN_BUTTON = registerBlock("soul_lantern_button", () -> lanternSettings().lightLevel(state -> 10), props -> new LanternButton(props, false, byName("soul_lantern")));
+    public static final DeferredBlock<Block> SOUL_LANTERN_LEVER = registerBlock("soul_lantern_lever", () -> lanternSettings().lightLevel(state -> 10), props -> new LanternButton(props, true, byName("soul_lantern")));
 
     public static BlockBehaviour.Properties doorbellSettings() {
         return BlockBehaviour.Properties.of().noOcclusion().noCollission().strength(0.5f).sound(SoundType.WOOD);
+    }
+
+    public static BlockBehaviour.Properties letterButtonSettings() {
+        return BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.WOOD);
     }
 
     public static BlockBehaviour.Properties lampSettings() {
@@ -399,14 +408,14 @@ public class InfinityButtonsBlocks {
      * Console Buttons
      */
 
-    public static final DeferredBlock<Block> SMALL_CONSOLE_BUTTON = registerBlock("small_console_button", () -> new SmallConsoleButton(consoleButtonSettings(), false));
-    public static final DeferredBlock<Block> SMALL_CONSOLE_LEVER = registerBlock("small_console_lever", () -> new SmallConsoleButton(consoleButtonSettings(), true));
-    public static final DeferredBlock<Block> CONSOLE_BUTTON = registerBlock("console_button", () -> new ConsoleButton(consoleButtonSettings(), false));
-    public static final DeferredBlock<Block> CONSOLE_LEVER = registerBlock("console_lever", () -> new ConsoleButton(consoleButtonSettings(), true));
-    public static final DeferredBlock<Block> LARGE_CONSOLE_BUTTON = registerBlock("large_console_button", () -> new LargeConsoleButton(consoleButtonSettings(), false));
-    public static final DeferredBlock<Block> LARGE_CONSOLE_LEVER = registerBlock("large_console_lever", () -> new LargeConsoleButton(consoleButtonSettings(), true));
-    public static final DeferredBlock<Block> BIG_CONSOLE_BUTTON = registerBlock("big_console_button", () -> new LargeConsoleButton(consoleButtonSettings(), false));
-    public static final DeferredBlock<Block> BIG_CONSOLE_LEVER = registerBlock("big_console_lever", () -> new LargeConsoleButton(consoleButtonSettings(), true));
+    public static final DeferredBlock<Block> SMALL_CONSOLE_BUTTON = registerBlock("small_console_button", InfinityButtonsBlocks::consoleButtonSettings, props -> new SmallConsoleButton(props, false));
+    public static final DeferredBlock<Block> SMALL_CONSOLE_LEVER = registerBlock("small_console_lever", InfinityButtonsBlocks::consoleButtonSettings, props -> new SmallConsoleButton(props, true));
+    public static final DeferredBlock<Block> CONSOLE_BUTTON = registerBlock("console_button", InfinityButtonsBlocks::consoleButtonSettings, props -> new ConsoleButton(props, false));
+    public static final DeferredBlock<Block> CONSOLE_LEVER = registerBlock("console_lever", InfinityButtonsBlocks::consoleButtonSettings, props -> new ConsoleButton(props, true));
+    public static final DeferredBlock<Block> LARGE_CONSOLE_BUTTON = registerBlock("large_console_button", InfinityButtonsBlocks::consoleButtonSettings, props -> new LargeConsoleButton(props, false));
+    public static final DeferredBlock<Block> LARGE_CONSOLE_LEVER = registerBlock("large_console_lever", InfinityButtonsBlocks::consoleButtonSettings, props -> new LargeConsoleButton(props, true));
+    public static final DeferredBlock<Block> BIG_CONSOLE_BUTTON = registerBlock("big_console_button", InfinityButtonsBlocks::consoleButtonSettings, props -> new LargeConsoleButton(props, false));
+    public static final DeferredBlock<Block> BIG_CONSOLE_LEVER = registerBlock("big_console_lever", InfinityButtonsBlocks::consoleButtonSettings, props -> new LargeConsoleButton(props, true));
 
     public static BlockBehaviour.Properties consoleButtonSettings() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).noOcclusion().strength(0.5f).sound(SoundType.METAL);
@@ -416,18 +425,18 @@ public class InfinityButtonsBlocks {
      * Torches
      */
 
-    public static final DeferredBlock<Block> TORCH_BUTTON = registerBlock("torch_button", () -> new TorchButton(torchSettings(14), ParticleTypes.FLAME, byName("torch"), false));
-    public static final DeferredBlock<Block> WALL_TORCH_BUTTON = registerBlock("wall_torch_button", () -> new WallTorchButton(torchSettings(14).dropsLike(TORCH_BUTTON.get()), ParticleTypes.FLAME, byName("torch"), false));
-    public static final DeferredBlock<Block> TORCH_LEVER = registerBlock("torch_lever", () -> new TorchButton(torchSettings(14), ParticleTypes.FLAME, byName("torch"), true));
-    public static final DeferredBlock<Block> WALL_TORCH_LEVER = registerBlock("wall_torch_lever", () -> new WallTorchButton(torchSettings(14).dropsLike(TORCH_LEVER.get()), ParticleTypes.FLAME, byName("torch"), true));
-    public static final DeferredBlock<Block> SOUL_TORCH_BUTTON = registerBlock("soul_torch_button", () -> new TorchButton(torchSettings(10), ParticleTypes.SOUL_FIRE_FLAME, byName("soul_torch"), false));
-    public static final DeferredBlock<Block> SOUL_WALL_TORCH_BUTTON = registerBlock("soul_wall_torch_button", () -> new WallTorchButton(torchSettings(10).dropsLike(SOUL_TORCH_BUTTON.get()), ParticleTypes.SOUL_FIRE_FLAME, byName("soul_torch"), false));
-    public static final DeferredBlock<Block> SOUL_TORCH_LEVER = registerBlock("soul_torch_lever", () -> new TorchButton(torchSettings(10), ParticleTypes.SOUL_FIRE_FLAME, byName("soul_torch"), true));
-    public static final DeferredBlock<Block> SOUL_WALL_TORCH_LEVER = registerBlock("soul_wall_torch_lever", () -> new WallTorchButton(torchSettings(10).dropsLike(SOUL_TORCH_LEVER.get()), ParticleTypes.SOUL_FIRE_FLAME, byName("soul_torch"), true));
-    public static final DeferredBlock<Block> REDSTONE_TORCH_BUTTON = registerBlock("redstone_torch_button", () -> new RedstoneTorchButton(torchSettings(state -> state.getValue(RedstoneTorchButton.LIT) ? 7 : 0), byName("redstone_torch"), false));
-    public static final DeferredBlock<Block> REDSTONE_WALL_TORCH_BUTTON = registerBlock("redstone_wall_torch_button", () -> new RedstoneWallTorchButton(torchSettings(state -> state.getValue(RedstoneTorchButton.LIT) ? 7 : 0).dropsLike(REDSTONE_TORCH_BUTTON.get()), byName("redstone_torch"), false));
-    public static final DeferredBlock<Block> REDSTONE_TORCH_LEVER = registerBlock("redstone_torch_lever", () -> new RedstoneTorchButton(torchSettings(state -> state.getValue(RedstoneTorchButton.LIT) ? 7 : 0), byName("redstone_torch"), true));
-    public static final DeferredBlock<Block> REDSTONE_WALL_TORCH_LEVER = registerBlock("redstone_wall_torch_lever", () -> new RedstoneWallTorchButton(torchSettings(state -> state.getValue(RedstoneTorchButton.LIT) ? 7 : 0).dropsLike(REDSTONE_TORCH_LEVER.get()), byName("redstone_torch"), true));
+    public static final DeferredBlock<Block> TORCH_BUTTON = registerBlock("torch_button", () -> torchSettings(14), props -> new TorchButton(props, ParticleTypes.FLAME, byName("torch"), false));
+    public static final DeferredBlock<Block> WALL_TORCH_BUTTON = registerBlock("wall_torch_button", () -> wallTorchSettings(14, TORCH_BUTTON.get()), props -> new WallTorchButton(props, ParticleTypes.FLAME, byName("torch"), false));
+    public static final DeferredBlock<Block> TORCH_LEVER = registerBlock("torch_lever", () -> torchSettings(14), props -> new TorchButton(props, ParticleTypes.FLAME, byName("torch"), true));
+    public static final DeferredBlock<Block> WALL_TORCH_LEVER = registerBlock("wall_torch_lever", () -> wallTorchSettings(14, TORCH_LEVER.get()), props -> new WallTorchButton(props, ParticleTypes.FLAME, byName("torch"), true));
+    public static final DeferredBlock<Block> SOUL_TORCH_BUTTON = registerBlock("soul_torch_button", () -> torchSettings(10), props -> new TorchButton(props, ParticleTypes.SOUL_FIRE_FLAME, byName("soul_torch"), false));
+    public static final DeferredBlock<Block> SOUL_WALL_TORCH_BUTTON = registerBlock("soul_wall_torch_button", () -> wallTorchSettings(10, SOUL_TORCH_BUTTON.get()), props -> new WallTorchButton(props, ParticleTypes.SOUL_FIRE_FLAME, byName("soul_torch"), false));
+    public static final DeferredBlock<Block> SOUL_TORCH_LEVER = registerBlock("soul_torch_lever", () -> torchSettings(10), props -> new TorchButton(props, ParticleTypes.SOUL_FIRE_FLAME, byName("soul_torch"), true));
+    public static final DeferredBlock<Block> SOUL_WALL_TORCH_LEVER = registerBlock("soul_wall_torch_lever", () -> wallTorchSettings(10, SOUL_TORCH_LEVER.get()), props -> new WallTorchButton(props, ParticleTypes.SOUL_FIRE_FLAME, byName("soul_torch"), true));
+    public static final DeferredBlock<Block> REDSTONE_TORCH_BUTTON = registerBlock("redstone_torch_button", () -> torchSettings(state -> state.getValue(RedstoneTorchButton.LIT) ? 7 : 0), props -> new RedstoneTorchButton(props, byName("redstone_torch"), false));
+    public static final DeferredBlock<Block> REDSTONE_WALL_TORCH_BUTTON = registerBlock("redstone_wall_torch_button", () -> wallTorchSettings(state -> state.getValue(RedstoneTorchButton.LIT) ? 7 : 0, REDSTONE_TORCH_BUTTON.get()), props -> new RedstoneWallTorchButton(props, byName("redstone_torch"), false));
+    public static final DeferredBlock<Block> REDSTONE_TORCH_LEVER = registerBlock("redstone_torch_lever", () -> torchSettings(state -> state.getValue(RedstoneTorchButton.LIT) ? 7 : 0), props -> new RedstoneTorchButton(props, byName("redstone_torch"), true));
+    public static final DeferredBlock<Block> REDSTONE_WALL_TORCH_LEVER = registerBlock("redstone_wall_torch_lever", () -> wallTorchSettings(state -> state.getValue(RedstoneTorchButton.LIT) ? 7 : 0, REDSTONE_TORCH_LEVER.get()), props -> new RedstoneWallTorchButton(props, byName("redstone_torch"), true));
 
     public static BlockBehaviour.Properties torchSettings(int light) {
         return torchSettings(state -> light);
@@ -437,16 +446,38 @@ public class InfinityButtonsBlocks {
         return BlockBehaviour.Properties.of().noCollission().noOcclusion().instabreak().lightLevel(light).sound(SoundType.WOOD);
     }
 
+    private static BlockBehaviour.Properties wallTorchSettings(int light, Block standingTorch) {
+        return wallTorchSettings(state -> light, standingTorch);
+    }
+
+    private static BlockBehaviour.Properties wallTorchSettings(ToIntFunction<BlockState> light, Block standingTorch) {
+        //? if >=1.21.4 {
+        /*return torchSettings(light).overrideLootTable(standingTorch.getLootTable()).overrideDescription(standingTorch.getDescriptionId());
+        *///?} else {
+        return torchSettings(light).dropsLike(standingTorch);
+        //?}
+    }
+
     /**
      * Methods
      */
 
     private static Block byName(String block) {
+        //? if >=1.21.4 {
+        /*return BuiltInRegistries.BLOCK.getValue(ResourceLocation.withDefaultNamespace(block));
+        *///?} else {
         return BuiltInRegistries.BLOCK.get(ResourceLocation.withDefaultNamespace(block));
+        //?}
     }
 
-    private static DeferredBlock<Block> registerBlock(String name, Supplier<Block> block) {
-        return BLOCKS.register(name, block);
+    private static DeferredBlock<Block> registerBlock(String name, Supplier<BlockBehaviour.Properties> properties, Function<BlockBehaviour.Properties, Block> factory) {
+        return BLOCKS.register(name, () -> {
+            BlockBehaviour.Properties props = properties.get();
+            //? if >=1.21.4 {
+            /*props.setId(ResourceKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, name)));
+            *///?}
+            return factory.apply(props);
+        });
     }
 
     private static ToIntFunction<BlockState> getLampButtonLight() {

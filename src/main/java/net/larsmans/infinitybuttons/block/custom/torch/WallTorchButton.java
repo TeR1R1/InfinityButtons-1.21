@@ -8,8 +8,13 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+//? if <1.21.4 {
 import net.minecraft.world.level.LevelAccessor;
+//?}
 import net.minecraft.world.level.LevelReader;
+//? if >=1.21.4 {
+/*import net.minecraft.world.level.ScheduledTickAccess;
+*///?}
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.WallTorchBlock;
@@ -23,10 +28,12 @@ public class WallTorchButton extends TorchButton {
         super(properties, particle, jadeBlock, lever);
     }
 
+    //? if <1.21.4 {
     @Override
     public String getDescriptionId() {
         return this.asItem().getDescriptionId();
     }
+    //?}
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
@@ -57,12 +64,21 @@ public class WallTorchButton extends TorchButton {
     }
 
     @Override
+    //? if >=1.21.4 {
+    /*protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess scheduledTickAccess, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
+        if (direction.getOpposite() == state.getValue(FACING) && !state.canSurvive(level, pos)) {
+            return Blocks.AIR.defaultBlockState();
+        }
+        return state;
+    }
+    *///?} else {
     protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
         if (direction.getOpposite() == state.getValue(FACING) && !state.canSurvive(level, pos)) {
             return Blocks.AIR.defaultBlockState();
         }
         return state;
     }
+    //?}
 
     @Override
     public void updateNeighbors(BlockState state, Level level, BlockPos pos) {

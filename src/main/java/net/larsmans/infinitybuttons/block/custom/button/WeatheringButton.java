@@ -86,8 +86,13 @@ public interface WeatheringButton extends WeatheringCopper {
             level.setBlock(pos, waxed, Block.UPDATE_ALL_IMMEDIATE);
             level.levelEvent(player, 3003, pos, 0);
             level.playSound(player, pos, SoundEvents.HONEYCOMB_WAX_ON, SoundSource.BLOCKS, 1.0f, 1.0f);
+            //? if >=1.21.4 {
+            /*return (InteractionResult) InteractionResult.SUCCESS;
+        }).orElse(InteractionResult.PASS);
+            *///?} else {
             return InteractionResult.sidedSuccess(level.isClientSide);
         }).orElse(InteractionResult.PASS);
+            //?}
     }
 
     default InteractionResult scrape(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, ItemStack stack) {
@@ -101,7 +106,12 @@ public interface WeatheringButton extends WeatheringCopper {
             level.setBlock(pos, previous, Block.UPDATE_ALL_IMMEDIATE);
             level.levelEvent(player, 3005, pos, 0);
             level.playSound(player, pos, SoundEvents.AXE_SCRAPE, SoundSource.BLOCKS, 1.0f, 1.0f);
+            //? if >=1.21.4 {
+            /*return (InteractionResult) InteractionResult.SUCCESS;
+        }).orElse(InteractionResult.PASS);
+            *///?} else {
             return InteractionResult.sidedSuccess(level.isClientSide);
         }).orElse(InteractionResult.PASS);
+            //?}
     }
 }

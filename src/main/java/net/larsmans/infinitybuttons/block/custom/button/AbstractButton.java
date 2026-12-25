@@ -49,7 +49,11 @@ public abstract class AbstractButton extends FaceAttachedHorizontalDirectionalBl
         this.powerOn(state, level, pos);
         this.playClickSound(player, level, pos, true);
         level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
+        //? if >=1.21.4 {
+        /*return InteractionResult.SUCCESS;
+        *///?} else {
         return InteractionResult.sidedSuccess(level.isClientSide);
+        //?}
     }
 
     public void powerOn(BlockState state, Level level, BlockPos pos) {

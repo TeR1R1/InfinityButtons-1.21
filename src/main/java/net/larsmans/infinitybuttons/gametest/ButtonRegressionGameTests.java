@@ -15,7 +15,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
+//? if >=1.21.4 {
+/*import net.minecraft.world.InteractionResult;
+*///?} else {
 import net.minecraft.world.ItemInteractionResult;
+//?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -175,7 +179,7 @@ public class ButtonRegressionGameTests {
 
         BlockPos abs1 = helper.absolutePos(pos1);
         BlockHitResult hit1 = new BlockHitResult(Vec3.atCenterOf(abs1), Direction.UP, abs1, false);
-        ItemInteractionResult scrapeRes = helper.getBlockState(pos1)
+        var scrapeRes = helper.getBlockState(pos1)
                 .useItemOn(axe, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit1);
         if (!scrapeRes.consumesAction() || !helper.getBlockState(pos1).is(InfinityButtonsBlocks.COPPER_BUTTON.get())) {
             helper.fail("Expected axe to scrape EXPOSED_COPPER_BUTTON to COPPER_BUTTON");
@@ -186,16 +190,23 @@ public class ButtonRegressionGameTests {
             return;
         }
 
-        ItemInteractionResult fallbackRes = helper.getBlockState(pos1)
+        var fallbackRes = helper.getBlockState(pos1)
                 .useItemOn(axe, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit1);
+        //? if >=1.21.4 {
+        /*if (fallbackRes != InteractionResult.TRY_WITH_EMPTY_HAND) {
+            helper.fail("Expected TRY_WITH_EMPTY_HAND on unaffected copper button, got " + fallbackRes);
+            return;
+        }
+        *///?} else {
         if (fallbackRes != ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) {
             helper.fail("Expected PASS_TO_DEFAULT_BLOCK_INTERACTION on unaffected copper button, got " + fallbackRes);
             return;
         }
+        //?}
 
         BlockPos abs2 = helper.absolutePos(pos2);
         BlockHitResult hit2 = new BlockHitResult(Vec3.atCenterOf(abs2), Direction.UP, abs2, false);
-        ItemInteractionResult dewaxRes = helper.getBlockState(pos2)
+        var dewaxRes = helper.getBlockState(pos2)
                 .useItemOn(axe, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit2);
         if (!dewaxRes.consumesAction() || !helper.getBlockState(pos2).is(InfinityButtonsBlocks.COPPER_BUTTON.get())) {
             helper.fail("Expected axe to dewax WAXED_COPPER_BUTTON to COPPER_BUTTON");
@@ -208,7 +219,7 @@ public class ButtonRegressionGameTests {
 
         BlockPos abs3 = helper.absolutePos(pos3);
         BlockHitResult hit3 = new BlockHitResult(Vec3.atCenterOf(abs3), Direction.UP, abs3, false);
-        ItemInteractionResult unstickRes = helper.getBlockState(pos3)
+        var unstickRes = helper.getBlockState(pos3)
                 .useItemOn(axe, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit3);
         if (!unstickRes.consumesAction() || !helper.getBlockState(pos3).is(InfinityButtonsBlocks.WAXED_COPPER_BUTTON.get())) {
             helper.fail("Expected axe to unstick STICKY_COPPER_BUTTON to WAXED_COPPER_BUTTON");

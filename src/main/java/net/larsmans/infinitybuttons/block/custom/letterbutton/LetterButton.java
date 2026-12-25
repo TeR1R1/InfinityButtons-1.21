@@ -63,7 +63,11 @@ public class LetterButton extends AbstractLeverableButton {
         }
         if (player.isShiftKeyDown() && canEdit(player)) {
             openScreen(pos, player);
+            //? if >=1.21.4 {
+            /*return InteractionResult.SUCCESS;
+            *///?} else {
             return InteractionResult.sidedSuccess(level.isClientSide);
+            //?}
         }
         return super.useWithoutItem(state, level, pos, player, hitResult);
     }
