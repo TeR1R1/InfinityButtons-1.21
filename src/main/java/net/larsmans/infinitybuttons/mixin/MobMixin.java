@@ -27,7 +27,7 @@ public abstract class MobMixin extends LivingEntity {
         InfinityButtonsUtil.buildSafety();
         if (random.nextDouble() < 0.001) {
             this.setItemSlot(EquipmentSlot.HEAD, new ItemStack(SAFETY_BUTTONS.get(random.nextInt(SAFETY_BUTTONS.size()))));
-            ((Mob)(Object)this).setDropChance(EquipmentSlot.HEAD, 1f);
+            ((Mob) (Object) this).setDropChance(EquipmentSlot.HEAD, 1f);
             ci.cancel();
         }
     }

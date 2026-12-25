@@ -15,20 +15,20 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 public abstract class AbstractSecretButton extends AbstractHorizontalButton {
-    public final VoxelShape NORTH_SHAPE;
-    public final VoxelShape EAST_SHAPE;
-    public final VoxelShape SOUTH_SHAPE;
-    public final VoxelShape WEST_SHAPE;
-    public final VoxelShape OFF_SHAPE;
+    public final VoxelShape northShape;
+    public final VoxelShape eastShape;
+    public final VoxelShape southShape;
+    public final VoxelShape westShape;
+    public final VoxelShape offShape;
     public final Block jadeBlock;
 
     protected AbstractSecretButton(Properties properties, VoxelShape north, VoxelShape east, VoxelShape south, VoxelShape west, VoxelShape off, Block jadeBlock) {
         super(properties, off, off, off, off, north, east, south, west);
-        NORTH_SHAPE = north;
-        EAST_SHAPE = east;
-        SOUTH_SHAPE = south;
-        WEST_SHAPE = west;
-        OFF_SHAPE = off;
+        northShape = north;
+        eastShape = east;
+        southShape = south;
+        westShape = west;
+        offShape = off;
         this.jadeBlock = jadeBlock;
     }
 

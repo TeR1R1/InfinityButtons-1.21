@@ -1,7 +1,6 @@
 package net.larsmans.infinitybuttons.block.custom.button;
 
 import com.mojang.serialization.MapCodec;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 
 import net.larsmans.infinitybuttons.InfinityButtonsUtil;
