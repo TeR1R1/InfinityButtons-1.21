@@ -2,6 +2,7 @@ package net.larsmans.infinitybuttons.network;
 
 import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButton;
 import net.larsmans.infinitybuttons.block.custom.letterbutton.gui.LetterButtonGui;
+import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.larsmans.infinitybuttons.config.AlarmEnum;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.sounds.InfinityButtonsSounds;
@@ -40,9 +41,10 @@ public final class ClientPayloadHandler {
             }
             if (payload.alarm() == AlarmEnum.GLOBAL) {
                 Camera cam = mc.gameRenderer.getMainCamera();
-                Vec3 center = Vec3.atCenterOf(payload.pos());
+                Vec3 rawCenter = Vec3.atCenterOf(payload.pos());
+                Vec3 center = SableCompat.projectOutOfSubLevel(mc.level, rawCenter);
                 if (cam.isInitialized()) {
-                    float chunkDistance = (float) cam.getPosition().distanceTo(center) / 16.0f;
+                    float chunkDistance = (float) SableCompat.distanceWithSubLevels(mc.level, cam.getPosition(), rawCenter) / 16.0f;
                     mc.level.playLocalSound(center.x, center.y, center.z, InfinityButtonsSounds.ALARM.get(),
                             SoundSource.BLOCKS, chunkDistance * 1.3f + 20f, 1.0f, false);
                 }
