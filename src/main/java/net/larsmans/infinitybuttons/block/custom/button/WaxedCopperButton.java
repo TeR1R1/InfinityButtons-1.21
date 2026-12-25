@@ -61,6 +61,7 @@ public class WaxedCopperButton extends AbstractSmallButton {
             if (player instanceof ServerPlayer serverPlayer) {
                 CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, stack);
                 InfinityButtonsTriggers.WAX_OFF_TRIGGER.get().trigger(serverPlayer);
+                WeatheringButton.awardVanillaAdvancement(serverPlayer, "husbandry/wax_off");
                 if (!player.getAbilities().instabuild) {
                     stack.hurtAndBreak(1, serverPlayer.serverLevel(), serverPlayer, item -> {});
                 }
