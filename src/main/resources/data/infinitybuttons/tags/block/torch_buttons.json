@@ -12,6 +12,22 @@
     "infinitybuttons:soul_wall_torch_button",
     "infinitybuttons:soul_wall_torch_lever",
     "infinitybuttons:redstone_wall_torch_button",
-    "infinitybuttons:redstone_wall_torch_lever"
+    "infinitybuttons:redstone_wall_torch_lever",
+    {
+      "id": "infinitybuttons:powdery_torch_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:powdery_torch_lever",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:powdery_wall_torch_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:powdery_wall_torch_lever",
+      "required": false
+    }
   ]
 }

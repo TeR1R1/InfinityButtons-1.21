@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "pressed=false,facing=north": {
+      "model": "mynethersdelight:block/powdery_torch",
+      "y": 270
+    },
+    "pressed=false,facing=east": {
+      "model": "mynethersdelight:block/powdery_torch"
+    },
+    "pressed=false,facing=west": {
+      "model": "mynethersdelight:block/powdery_torch",
+      "y": 180
+    },
+    "pressed=false,facing=south": {
+      "model": "mynethersdelight:block/powdery_torch",
+      "y": 90
+    },
+    "pressed=true,facing=north": {
+      "model": "infinitybuttons:block/torches/powdery_torch",
+      "y": 270
+    },
+    "pressed=true,facing=east": {
+      "model": "infinitybuttons:block/torches/powdery_torch"
+    },
+    "pressed=true,facing=west": {
+      "model": "infinitybuttons:block/torches/powdery_torch",
+      "y": 180
+    },
+    "pressed=true,facing=south": {
+      "model": "infinitybuttons:block/torches/powdery_torch",
+      "y": 90
+    }
+  }
+}

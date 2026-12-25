@@ -2,6 +2,8 @@ package net.larsmans.infinitybuttons;
 
 import net.larsmans.infinitybuttons.advancement.InfinityButtonsTriggers;
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
+import net.larsmans.infinitybuttons.compat.create.CreateCompat;
+import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightCompat;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.item.InfinityButtonsItemGroup;
 import net.larsmans.infinitybuttons.item.InfinityButtonsItems;
@@ -19,6 +21,7 @@ import net.minecraft.world.level.block.DispenserBlock;
 //?}
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 //? if <1.21.4 {
@@ -36,6 +39,12 @@ public class InfinityButtons {
     public InfinityButtons(IEventBus modBus, ModContainer container) {
         InfinityButtonsBlocks.BLOCKS.register(modBus);
         InfinityButtonsItems.ITEMS.register(modBus);
+        if (ModList.get().isLoaded("create")) {
+            CreateCompat.register(modBus);
+        }
+        if (ModList.get().isLoaded("mynethersdelight")) {
+            MyNethersDelightCompat.register(modBus);
+        }
         InfinityButtonsSounds.SOUNDS.register(modBus);
         InfinityButtonsParticleTypes.PARTICLES.register(modBus);
         InfinityButtonsTriggers.TRIGGERS.register(modBus);
@@ -64,6 +73,9 @@ public class InfinityButtons {
                         }
                     });
                 }
+            }
+            if (ModList.get().isLoaded("create")) {
+                CreateCompat.commonSetup();
             }
         });
     }

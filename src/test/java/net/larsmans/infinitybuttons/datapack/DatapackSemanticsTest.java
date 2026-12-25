@@ -7,6 +7,10 @@ import com.google.gson.JsonParser;
 import net.larsmans.infinitybuttons.InfinityButtons;
 import net.larsmans.infinitybuttons.advancement.InfinityButtonsTriggers;
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
+import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
+import net.larsmans.infinitybuttons.compat.create.CreateItems;
+import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
+import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightItems;
 import net.larsmans.infinitybuttons.item.InfinityButtonsItems;
 import net.minecraft.advancements.CriterionTrigger;
 import net.minecraft.world.item.Item;
@@ -612,12 +616,24 @@ class DatapackSemanticsTest {
         for (DeferredHolder<Block, ? extends Block> holder : InfinityButtonsBlocks.BLOCKS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
+        for (DeferredHolder<Block, ? extends Block> holder : CreateBlocks.BLOCKS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        for (DeferredHolder<Block, ? extends Block> holder : MyNethersDelightBlocks.BLOCKS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
         return paths;
     }
 
     private static Set<String> registeredItemPaths() {
         Set<String> paths = new TreeSet<>();
         for (DeferredHolder<Item, ? extends Item> holder : InfinityButtonsItems.ITEMS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        for (DeferredHolder<Item, ? extends Item> holder : CreateItems.ITEMS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        for (DeferredHolder<Item, ? extends Item> holder : MyNethersDelightItems.ITEMS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
         return paths;
@@ -632,14 +648,21 @@ class DatapackSemanticsTest {
     }
 
     private static Set<String> findDelegatedLootBlocks(Path repoRoot) throws IOException {
-        Path blocksSource = repoRoot.resolve(
-                "src/main/java/net/larsmans/infinitybuttons/block/InfinityButtonsBlocks.java"
-        );
-        String source = Files.readString(blocksSource, StandardCharsets.UTF_8);
         Set<String> delegated = new TreeSet<>();
-        Matcher matcher = DELEGATED_LOOT_BLOCK_PATTERN.matcher(source);
-        while (matcher.find()) {
-            delegated.add(matcher.group(1));
+        List<String> blockSources = List.of(
+                "src/main/java/net/larsmans/infinitybuttons/block/InfinityButtonsBlocks.java",
+                "src/main/java/net/larsmans/infinitybuttons/compat/mynethersdelight/MyNethersDelightBlocks.java"
+        );
+        for (String relSource : blockSources) {
+            Path blocksSource = repoRoot.resolve(relSource);
+            if (!Files.isRegularFile(blocksSource)) {
+                continue;
+            }
+            String source = Files.readString(blocksSource, StandardCharsets.UTF_8);
+            Matcher matcher = DELEGATED_LOOT_BLOCK_PATTERN.matcher(source);
+            while (matcher.find()) {
+                delegated.add(matcher.group(1));
+            }
         }
         return delegated;
     }

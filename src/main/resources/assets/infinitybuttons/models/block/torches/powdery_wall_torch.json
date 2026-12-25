@@ -1,0 +1,7 @@
+{
+  "parent": "infinitybuttons:block/wall_torch_pressed",
+  "textures": {
+    "torch": "mynethersdelight:block/powdery_torch"
+  },
+  "render_type": "cutout"
+}

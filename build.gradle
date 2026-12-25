@@ -59,6 +59,13 @@ repositories {
             includeGroup 'mezz.jei'
         }
     }
+    maven {
+        name = 'CreateMod'
+        url = 'https://maven.createmod.net'
+        content {
+            includeGroup 'com.simibubi.create'
+        }
+    }
 }
 
 base {
@@ -178,6 +185,12 @@ dependencies {
     if (jeiVersion) {
         compileOnly "mezz.jei:jei-${mcVersion}-common-api:${jeiVersion}"
         compileOnly "mezz.jei:jei-${mcVersion}-neoforge-api:${jeiVersion}"
+    }
+    def createVersion = findProperty('create_version')?.toString()?.trim()
+    if (createVersion) {
+        compileOnly("com.simibubi.create:create-${mcVersion}:${createVersion}:slim") {
+            transitive = false
+        }
     }
 
     // Example mod dependency using a mod jar from ./libs with a flat dir repository

@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "pressed=false,facing=north": {
+      "model": "mynethersdelight:block/hoglin_trophy"
+    },
+    "pressed=false,facing=east": {
+      "model": "mynethersdelight:block/hoglin_trophy",
+      "y": 90
+    },
+    "pressed=false,facing=south": {
+      "model": "mynethersdelight:block/hoglin_trophy",
+      "y": 180
+    },
+    "pressed=false,facing=west": {
+      "model": "mynethersdelight:block/hoglin_trophy",
+      "y": 270
+    },
+    "pressed=true,facing=north": {
+      "model": "mynethersdelight:block/hoglin_trophy_tackle"
+    },
+    "pressed=true,facing=east": {
+      "model": "mynethersdelight:block/hoglin_trophy_tackle",
+      "y": 90
+    },
+    "pressed=true,facing=south": {
+      "model": "mynethersdelight:block/hoglin_trophy_tackle",
+      "y": 180
+    },
+    "pressed=true,facing=west": {
+      "model": "mynethersdelight:block/hoglin_trophy_tackle",
+      "y": 270
+    }
+  }
+}
