@@ -16,6 +16,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.TorchBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -32,11 +33,17 @@ public class RedstoneTorchButton extends TorchBlock {
     }
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
     public final boolean lever;
+    public final Block jadeBlock;
 
     public RedstoneTorchButton(Properties properties, boolean lever) {
+        this(properties, lever, Blocks.REDSTONE_TORCH);
+    }
+
+    public RedstoneTorchButton(Properties properties, boolean lever, Block jadeBlock) {
         super(ParticleTypes.FLAME, properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(LIT, false));
         this.lever = lever;
+        this.jadeBlock = jadeBlock;
     }
 
     @Override

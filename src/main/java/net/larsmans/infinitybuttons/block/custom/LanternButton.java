@@ -56,10 +56,16 @@ public class LanternButton extends Block implements SimpleWaterloggedBlock, Hove
     private static final VoxelShape HANGING_SHAPE = Shapes.or(Block.box(5.0, 1.0, 5.0, 11.0, 8.0, 11.0), Block.box(6.0, 8.0, 6.0, 10.0, 10.0, 10.0));
     public static final VoxelShape SHAPE_PRESSED = HANGING_SHAPE.move(0, -1.0 / 16.0, 0);
     private final boolean isLever;
+    public final Block jadeBlock;
 
     public LanternButton(Properties properties, boolean isLever) {
+        this(properties, isLever, Blocks.LANTERN);
+    }
+
+    public LanternButton(Properties properties, boolean isLever, Block jadeBlock) {
         super(properties);
         this.isLever = isLever;
+        this.jadeBlock = jadeBlock;
         this.registerDefaultState(this.stateDefinition.any().setValue(WATERLOGGED, false).setValue(PRESSED, false));
     }
 

@@ -38,11 +38,17 @@ public class TorchButton extends AbstractHorizontalButton {
     protected static final VoxelShape BOUNDING_SHAPE = Block.box(6.0, 0.0, 6.0, 10.0, 10.0, 10.0);
     protected final ParticleOptions particle;
     public final boolean lever;
+    public final Block jadeBlock;
 
     public TorchButton(Properties properties, ParticleOptions particle, boolean lever) {
+        this(properties, particle, lever, particle == ParticleTypes.SOUL_FIRE_FLAME ? Blocks.SOUL_TORCH : Blocks.TORCH);
+    }
+
+    public TorchButton(Properties properties, ParticleOptions particle, boolean lever, Block jadeBlock) {
         super(properties, BOUNDING_SHAPE, BOUNDING_SHAPE, BOUNDING_SHAPE, BOUNDING_SHAPE, BOUNDING_SHAPE, BOUNDING_SHAPE, BOUNDING_SHAPE, BOUNDING_SHAPE);
         this.particle = particle;
         this.lever = lever;
+        this.jadeBlock = jadeBlock;
     }
 
     @Override
