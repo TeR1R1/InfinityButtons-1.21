@@ -252,5 +252,13 @@
   "config.jade.plugin_infinitybuttons.hide_lantern_buttons": "Hide Lantern Buttons",
   "infinitybuttons.configuration.forceHideSecretButtons": "Force Hide Secret Buttons (Jade)",
   "infinitybuttons.configuration.forceHideTorchButtons": "Force Hide Torch Buttons (Jade)",
-  "infinitybuttons.configuration.forceHideLanternButtons": "Force Hide Lantern Buttons (Jade)"
+  "infinitybuttons.configuration.forceHideLanternButtons": "Force Hide Lantern Buttons (Jade)",
+  "infinitybuttons.info.copper_buttons": "Copper Buttons oxidize over time. Right-click with Honeycomb to wax them, or right-click oxidized variants with an Axe to scrape off oxidation.",
+  "infinitybuttons.info.waxed_copper_buttons": "Waxed Copper Buttons do not oxidize. Right-click with an Axe to scrape off wax, or right-click with a Honey Bottle (returning a Glass Bottle) to turn them into Sticky Copper Buttons.",
+  "infinitybuttons.info.sticky_copper_buttons": "Sticky Copper Buttons stay pressed like a lever until clicked again. Right-click with an Axe to scrape off the honey and revert to a Waxed Copper Button.",
+  "infinitybuttons.info.safe_emergency_buttons": "Safe Emergency Buttons have a protective cover. Sneak and right-click to open or close the cover before pressing. Can also be worn on your head.",
+  "infinitybuttons.info.secret_buttons": "Secret Buttons blend seamlessly into matching blocks. Right-click to press them and emit a hidden redstone signal.",
+  "infinitybuttons.info.letter_buttons": "Letter Buttons and Levers display a customizable character. Sneak and right-click to cycle through available characters.",
+  "infinitybuttons.info.lantern_buttons": "Lantern Buttons and Levers hang from chains and emit a redstone signal at the topmost chain block directly above the lantern.",
+  "infinitybuttons.info.torch_buttons": "Torch Buttons and Levers look like ordinary torches. Right-click them to emit a hidden redstone signal."
 }

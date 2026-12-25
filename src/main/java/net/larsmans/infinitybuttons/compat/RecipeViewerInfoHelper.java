@@ -1,0 +1,131 @@
+package net.larsmans.infinitybuttons.compat;
+
+import net.larsmans.infinitybuttons.InfinityButtonsUtil;
+import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
+import net.larsmans.infinitybuttons.block.custom.LanternButton;
+import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
+import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButton;
+import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
+import net.larsmans.infinitybuttons.item.InfinityButtonsItems;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.registries.DeferredHolder;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.function.Predicate;
+
+public final class RecipeViewerInfoHelper {
+    public static final String EMI_MOD_ID = "emi";
+    public static final String JEI_MOD_ID = "jei";
+
+    public static final String INFO_COPPER_BUTTONS = "infinitybuttons.info.copper_buttons";
+    public static final String INFO_WAXED_COPPER_BUTTONS = "infinitybuttons.info.waxed_copper_buttons";
+    public static final String INFO_STICKY_COPPER_BUTTONS = "infinitybuttons.info.sticky_copper_buttons";
+    public static final String INFO_SAFE_EMERGENCY_BUTTONS = "infinitybuttons.info.safe_emergency_buttons";
+    public static final String INFO_SECRET_BUTTONS = "infinitybuttons.info.secret_buttons";
+    public static final String INFO_LETTER_BUTTONS = "infinitybuttons.info.letter_buttons";
+    public static final String INFO_LANTERN_BUTTONS = "infinitybuttons.info.lantern_buttons";
+    public static final String INFO_TORCH_BUTTONS = "infinitybuttons.info.torch_buttons";
+
+    private static final List<String> ALL_TRANSLATION_KEYS = List.of(
+            INFO_COPPER_BUTTONS,
+            INFO_WAXED_COPPER_BUTTONS,
+            INFO_STICKY_COPPER_BUTTONS,
+            INFO_SAFE_EMERGENCY_BUTTONS,
+            INFO_SECRET_BUTTONS,
+            INFO_LETTER_BUTTONS,
+            INFO_LANTERN_BUTTONS,
+            INFO_TORCH_BUTTONS
+    );
+
+    private RecipeViewerInfoHelper() {
+    }
+
+    public record InfoEntry(String id, List<ItemStack> stacks, String translationKey) {
+    }
+
+    public static boolean shouldRegisterEmiInfoRecipes() {
+        ModList modList = ModList.get();
+        return shouldRegisterEmiInfoRecipes(modList != null && modList.isLoaded(JEI_MOD_ID));
+    }
+
+    public static boolean shouldRegisterEmiInfoRecipes(boolean jeiLoaded) {
+        return !jeiLoaded;
+    }
+
+    public static List<String> getAllTranslationKeys() {
+        return ALL_TRANSLATION_KEYS;
+    }
+
+    public static List<InfoEntry> getInfoEntries() {
+        List<InfoEntry> entries = new ArrayList<>();
+        addIfNonEmpty(entries, "copper_buttons",
+                toItemStacks(InfinityButtonsUtil.WAX_ON_BY_BLOCK.get().keySet()),
+                INFO_COPPER_BUTTONS);
+        addIfNonEmpty(entries, "waxed_copper_buttons",
+                toItemStacks(InfinityButtonsUtil.WAX_ON_BY_BLOCK.get().values()),
+                INFO_WAXED_COPPER_BUTTONS);
+        addIfNonEmpty(entries, "sticky_copper_buttons",
+                toItemStacks(InfinityButtonsUtil.STICKY_ON_BY_BLOCK.get().values()),
+                INFO_STICKY_COPPER_BUTTONS);
+        addIfNonEmpty(entries, "safe_emergency_buttons",
+                collectBlocksMatching(block -> block instanceof SafeEmergencyButton),
+                INFO_SAFE_EMERGENCY_BUTTONS);
+        addIfNonEmpty(entries, "secret_buttons",
+                collectBlocksMatching(block -> block instanceof AbstractSecretButton),
+                INFO_SECRET_BUTTONS);
+        addIfNonEmpty(entries, "letter_buttons",
+                collectBlocksMatching(block -> block instanceof LetterButton),
+                INFO_LETTER_BUTTONS);
+        addIfNonEmpty(entries, "lantern_buttons",
+                collectBlocksMatching(block -> block instanceof LanternButton),
+                INFO_LANTERN_BUTTONS);
+        addIfNonEmpty(entries, "torch_buttons",
+                List.of(
+                        new ItemStack(InfinityButtonsItems.TORCH_BUTTON.get()),
+                        new ItemStack(InfinityButtonsItems.TORCH_LEVER.get()),
+                        new ItemStack(InfinityButtonsItems.SOUL_TORCH_BUTTON.get()),
+                        new ItemStack(InfinityButtonsItems.SOUL_TORCH_LEVER.get()),
+                        new ItemStack(InfinityButtonsItems.REDSTONE_TORCH_BUTTON.get()),
+                        new ItemStack(InfinityButtonsItems.REDSTONE_TORCH_LEVER.get())
+                ),
+                INFO_TORCH_BUTTONS);
+        return List.copyOf(entries);
+    }
+
+    private static void addIfNonEmpty(List<InfoEntry> entries, String id, List<ItemStack> stacks, String translationKey) {
+        if (!stacks.isEmpty()) {
+            entries.add(new InfoEntry(id, stacks, translationKey));
+        }
+    }
+
+    private static List<ItemStack> toItemStacks(Collection<Block> blocks) {
+        List<ItemStack> stacks = new ArrayList<>();
+        for (Block block : blocks) {
+            Item item = block.asItem();
+            if (item != Items.AIR) {
+                stacks.add(new ItemStack(item));
+            }
+        }
+        return List.copyOf(stacks);
+    }
+
+    private static List<ItemStack> collectBlocksMatching(Predicate<Block> predicate) {
+        List<ItemStack> stacks = new ArrayList<>();
+        for (DeferredHolder<Block, ? extends Block> holder : InfinityButtonsBlocks.BLOCKS.getEntries()) {
+            Block block = holder.get();
+            if (predicate.test(block)) {
+                Item item = block.asItem();
+                if (item != Items.AIR) {
+                    stacks.add(new ItemStack(item));
+                }
+            }
+        }
+        return List.copyOf(stacks);
+    }
+}

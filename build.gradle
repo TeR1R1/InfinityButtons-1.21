@@ -45,6 +45,20 @@ repositories {
             includeGroup 'dev.ryanhcode.sable-companion'
         }
     }
+    maven {
+        name = 'TerraformersMC'
+        url = 'https://maven.terraformersmc.com/'
+        content {
+            includeGroup 'dev.emi'
+        }
+    }
+    maven {
+        name = 'BlameJared'
+        url = 'https://maven.blamejared.com/'
+        content {
+            includeGroup 'mezz.jei'
+        }
+    }
 }
 
 base {
@@ -156,12 +170,15 @@ dependencies {
     if (sableCompanionVersion) {
         compileOnly "dev.ryanhcode.sable-companion:sable-companion-common-${mcVersion}:${sableCompanionVersion}"
     }
-    // Example optional mod dependency with JEI
-    // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
-    // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"
-    // compileOnly "mezz.jei:jei-${mc_version}-neoforge-api:${jei_version}"
-    // We add the full version to localRuntime, not runtimeOnly, so that we do not publish a dependency on it
-    // localRuntime "mezz.jei:jei-${mc_version}-neoforge:${jei_version}"
+    def emiVersion = findProperty('emi_version')?.toString()?.trim()
+    if (emiVersion) {
+        compileOnly "dev.emi:emi-neoforge:${emiVersion}:api"
+    }
+    def jeiVersion = findProperty('jei_version')?.toString()?.trim()
+    if (jeiVersion) {
+        compileOnly "mezz.jei:jei-${mcVersion}-common-api:${jeiVersion}"
+        compileOnly "mezz.jei:jei-${mcVersion}-neoforge-api:${jeiVersion}"
+    }
 
     // Example mod dependency using a mod jar from ./libs with a flat dir repository
     // This maps to ./libs/coolmod-${mc_version}-${coolmod_version}.jar
