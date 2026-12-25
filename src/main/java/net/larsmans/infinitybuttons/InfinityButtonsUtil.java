@@ -5,18 +5,24 @@ import com.google.common.collect.BiMap;
 import com.google.common.collect.ImmutableBiMap;
 import com.google.common.collect.ImmutableList;
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
+import net.larsmans.infinitybuttons.block.custom.LanternButton;
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
 import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButton;
 import net.larsmans.infinitybuttons.item.SafeEmergencyButtonItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ChainBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.function.Supplier;
@@ -82,5 +88,40 @@ public class InfinityButtonsUtil {
             i++;
         }
         return i;
+    }
+
+    @Nullable
+    public static BlockState findHangingLanternButton(BlockGetter level, BlockPos pos) {
+        int i = 1;
+        while (level.getBlockState(pos.below(i)).getBlock() instanceof ChainBlock) {
+            if (level.getBlockState(pos.below(i)).getValue(RotatedPillarBlock.AXIS) != Direction.Axis.Y) {
+                return null;
+            }
+            i++;
+        }
+        BlockState belowState = level.getBlockState(pos.below(i));
+        if (belowState.getBlock() instanceof LanternButton) {
+            return belowState;
+        }
+        return null;
+    }
+
+    public static boolean isTopLanternButtonChain(BlockState state, BlockGetter level, BlockPos pos) {
+        if (!(state.getBlock() instanceof ChainBlock)
+                || state.getValue(RotatedPillarBlock.AXIS) != Direction.Axis.Y
+                || level.getBlockState(pos.above()).getBlock() instanceof ChainBlock) {
+            return false;
+        }
+        return findHangingLanternButton(level, pos) != null;
+    }
+
+    public static boolean isPoweredTopLanternButtonChain(BlockState state, BlockGetter level, BlockPos pos) {
+        if (!(state.getBlock() instanceof ChainBlock)
+                || state.getValue(RotatedPillarBlock.AXIS) != Direction.Axis.Y
+                || level.getBlockState(pos.above()).getBlock() instanceof ChainBlock) {
+            return false;
+        }
+        BlockState lanternState = findHangingLanternButton(level, pos);
+        return lanternState != null && lanternState.getValue(LanternButton.PRESSED);
     }
 }

@@ -23,14 +23,13 @@ public abstract class MobMixin extends LivingEntity {
         super(entityType, level);
     }
 
-    @Inject(method = "populateDefaultEquipmentSlots", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "populateDefaultEquipmentSlots", at = @At("TAIL"))
     private void infinitybuttons$populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty, CallbackInfo ci) {
         if (random.nextDouble() < 0.001) {
             List<SafeEmergencyButtonItem> safetyButtons = InfinityButtonsUtil.SAFETY_BUTTONS.get();
             if (!safetyButtons.isEmpty()) {
                 this.setItemSlot(EquipmentSlot.HEAD, new ItemStack(safetyButtons.get(random.nextInt(safetyButtons.size()))));
                 ((Mob) (Object) this).setDropChance(EquipmentSlot.HEAD, 1f);
-                ci.cancel();
             }
         }
     }

@@ -56,6 +56,18 @@ public final class InfinityButtonsGameTests {
     private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ADVENTURE_AND_SNEAK =
             TEST_FUNCTIONS.register("adventure_mode_sync_and_sneak_event_guard",
                     () -> ButtonRegressionGameTests::adventureModeSyncAndSneakEventGuard);
+    private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DECORATIVE_CHAIN =
+            TEST_FUNCTIONS.register("decorative_chain_does_not_connect_or_emit_redstone",
+                    () -> MixinAndEventCompatibilityGameTests::decorativeChainDoesNotConnectOrEmitRedstone);
+    private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LANTERN_BUTTON_CHAIN =
+            TEST_FUNCTIONS.register("lantern_button_chain_conditionally_connects_and_transmits_redstone",
+                    () -> MixinAndEventCompatibilityGameTests::lanternButtonChainConditionallyConnectsAndTransmitsRedstone);
+    private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOB_MIXIN_EQUIPMENT =
+            TEST_FUNCTIONS.register("mob_mixin_preserves_default_equipment_on_easter_egg",
+                    () -> MixinAndEventCompatibilityGameTests::mobMixinPreservesDefaultEquipmentOnEasterEgg);
+    private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CROUCH_TOOL_BYPASS =
+            TEST_FUNCTIONS.register("crouch_click_override_bypasses_mod_tools_and_debug_stick",
+                    () -> MixinAndEventCompatibilityGameTests::crouchClickOverrideBypassesModToolsAndDebugStick);
 
     private InfinityButtonsGameTests() {
     }
@@ -75,6 +87,10 @@ public final class InfinityButtonsGameTests {
         register(event, environment, TORCH_LEVERS.getKey());
         register(event, environment, COPPER_ABILITIES.getKey());
         register(event, environment, ADVENTURE_AND_SNEAK.getKey());
+        register(event, environment, DECORATIVE_CHAIN.getKey());
+        register(event, environment, LANTERN_BUTTON_CHAIN.getKey());
+        register(event, environment, MOB_MIXIN_EQUIPMENT.getKey());
+        register(event, environment, CROUCH_TOOL_BYPASS.getKey());
     }
 
     private static void register(
