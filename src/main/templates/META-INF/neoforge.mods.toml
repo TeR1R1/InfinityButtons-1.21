@@ -1,7 +1,7 @@
 modLoader="javafml"
 loaderVersion="${loader_version_range}"
 license="${mod_license}"
-issueTrackerURL="https://github.com/TeamDiopside/InfinityButtons-1.19/issues"
+issueTrackerURL="https://github.com/TeR1R1/InfinityButtons-1.21/issues"
 
 [[mods]]
 modId="${mod_id}"
@@ -9,7 +9,7 @@ version="${mod_version}"
 displayName="${mod_name}"
 displayURL="https://teamdiopside.nl/projects/infinitybuttons"
 logoFile="icon.png"
-authors="LarsMans"
+authors="${mod_authors}"
 credits="curryducker, haoooo_, NeoForge 1.21.1 port"
 description='''${mod_description}'''
 
