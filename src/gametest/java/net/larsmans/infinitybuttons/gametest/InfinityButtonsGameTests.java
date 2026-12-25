@@ -44,6 +44,14 @@ public final class InfinityButtonsGameTests {
             key("copper_button_item_abilities_and_fallbacks");
     private static final ResourceKey<Consumer<GameTestHelper>> ADVENTURE_AND_SNEAK =
             key("adventure_mode_sync_and_sneak_event_guard");
+    private static final ResourceKey<Consumer<GameTestHelper>> DECORATIVE_CHAIN =
+            key("decorative_chain_does_not_connect_or_emit_redstone");
+    private static final ResourceKey<Consumer<GameTestHelper>> LANTERN_BUTTON_CHAIN =
+            key("lantern_button_chain_conditionally_connects_and_transmits_redstone");
+    private static final ResourceKey<Consumer<GameTestHelper>> MOB_MIXIN_EQUIPMENT =
+            key("mob_mixin_preserves_default_equipment_on_easter_egg");
+    private static final ResourceKey<Consumer<GameTestHelper>> CROUCH_TOOL_BYPASS =
+            key("crouch_click_override_bypasses_mod_tools_and_debug_stick");
 
     private InfinityButtonsGameTests() {
     }
@@ -64,6 +72,14 @@ public final class InfinityButtonsGameTests {
                     ButtonRegressionGameTests::torchLeversToggleWithoutAutoResetAndWallShapeMatchesVanilla);
             helper.register(COPPER_ABILITIES, ButtonRegressionGameTests::copperButtonItemAbilitiesAndFallbacks);
             helper.register(ADVENTURE_AND_SNEAK, ButtonRegressionGameTests::adventureModeSyncAndSneakEventGuard);
+            helper.register(DECORATIVE_CHAIN,
+                    MixinAndEventCompatibilityGameTests::decorativeChainDoesNotConnectOrEmitRedstone);
+            helper.register(LANTERN_BUTTON_CHAIN,
+                    MixinAndEventCompatibilityGameTests::lanternButtonChainConditionallyConnectsAndTransmitsRedstone);
+            helper.register(MOB_MIXIN_EQUIPMENT,
+                    MixinAndEventCompatibilityGameTests::mobMixinPreservesDefaultEquipmentOnEasterEgg);
+            helper.register(CROUCH_TOOL_BYPASS,
+                    MixinAndEventCompatibilityGameTests::crouchClickOverrideBypassesModToolsAndDebugStick);
         });
     }
 
@@ -83,6 +99,10 @@ public final class InfinityButtonsGameTests {
         register(event, environment, TORCH_LEVERS);
         register(event, environment, COPPER_ABILITIES);
         register(event, environment, ADVENTURE_AND_SNEAK);
+        register(event, environment, DECORATIVE_CHAIN);
+        register(event, environment, LANTERN_BUTTON_CHAIN);
+        register(event, environment, MOB_MIXIN_EQUIPMENT);
+        register(event, environment, CROUCH_TOOL_BYPASS);
     }
 
     private static ResourceKey<Consumer<GameTestHelper>> key(String path) {
