@@ -26,11 +26,8 @@ public class DiamondButton extends AbstractSmallButton {
     public MapCodec<? extends FaceAttachedHorizontalDirectionalBlock> codec() {
         return simpleCodec(p -> new DiamondButton(p, false));
     }
-    private final boolean large;
-
     public DiamondButton(Properties properties, boolean large) {
         super(false, large, properties);
-        this.large = large;
     }
 
     @Override
@@ -46,7 +43,7 @@ public class DiamondButton extends AbstractSmallButton {
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (InfinityButtonsConfig.CLIENT.diamondParticles.get() && random.nextInt(3) == 0) {
-            if (large) {
+            if (this.isLarge()) {
                 switch (state.getValue(FACE)) {
                     case FLOOR -> addParticle(3, 10, 2, 1, 3, 10, level, pos, random);
                     case WALL -> {

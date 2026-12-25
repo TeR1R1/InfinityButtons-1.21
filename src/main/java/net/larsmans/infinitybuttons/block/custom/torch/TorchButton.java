@@ -33,17 +33,15 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class TorchButton extends AbstractHorizontalButton {
     @Override
     public MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return simpleCodec(p -> new TorchButton(p, ParticleTypes.FLAME, Blocks.TORCH, false));
+        return simpleCodec(p -> new TorchButton(p, ParticleTypes.FLAME, false));
     }
     protected static final VoxelShape BOUNDING_SHAPE = Block.box(6.0, 0.0, 6.0, 10.0, 10.0, 10.0);
     protected final ParticleOptions particle;
-    public final Block jadeBlock;
     public final boolean lever;
 
-    public TorchButton(Properties properties, ParticleOptions particle, Block jadeBlock, boolean lever) {
+    public TorchButton(Properties properties, ParticleOptions particle, boolean lever) {
         super(properties, BOUNDING_SHAPE, BOUNDING_SHAPE, BOUNDING_SHAPE, BOUNDING_SHAPE, BOUNDING_SHAPE, BOUNDING_SHAPE, BOUNDING_SHAPE, BOUNDING_SHAPE);
         this.particle = particle;
-        this.jadeBlock = jadeBlock;
         this.lever = lever;
     }
 

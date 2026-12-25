@@ -38,8 +38,8 @@ public class RedstoneWallTorchButton extends RedstoneTorchButton {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     //?}
 
-    public RedstoneWallTorchButton(Properties properties, Block jadeBlock, boolean lever) {
-        super(properties, jadeBlock, lever);
+    public RedstoneWallTorchButton(Properties properties, boolean lever) {
+        super(properties, lever);
         this.registerDefaultState(this.stateDefinition.any().setValue(LIT, false).setValue(FACING, Direction.NORTH));
     }
 
