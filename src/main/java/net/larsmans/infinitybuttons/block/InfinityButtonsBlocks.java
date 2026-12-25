@@ -42,6 +42,7 @@ import net.minecraft.resources.ResourceKey;
 *///?}
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -383,10 +384,10 @@ public class InfinityButtonsBlocks {
     public static final DeferredBlock<Block> LAMP_LEVER = registerBlock("lamp_lever", InfinityButtonsBlocks::lampSettings, props -> new LampButton(props, true));
     public static final DeferredBlock<Block> LETTER_BUTTON = registerBlock("letter_button", InfinityButtonsBlocks::letterButtonSettings, props -> new LetterButton(props, false));
     public static final DeferredBlock<Block> LETTER_LEVER = registerBlock("letter_lever", InfinityButtonsBlocks::letterButtonSettings, props -> new LetterButton(props, true));
-    public static final DeferredBlock<Block> LANTERN_BUTTON = registerBlock("lantern_button", () -> lanternSettings().lightLevel(state -> 15), props -> new LanternButton(props, false));
-    public static final DeferredBlock<Block> LANTERN_LEVER = registerBlock("lantern_lever", () -> lanternSettings().lightLevel(state -> 15), props -> new LanternButton(props, true));
-    public static final DeferredBlock<Block> SOUL_LANTERN_BUTTON = registerBlock("soul_lantern_button", () -> lanternSettings().lightLevel(state -> 10), props -> new LanternButton(props, false));
-    public static final DeferredBlock<Block> SOUL_LANTERN_LEVER = registerBlock("soul_lantern_lever", () -> lanternSettings().lightLevel(state -> 10), props -> new LanternButton(props, true));
+    public static final DeferredBlock<Block> LANTERN_BUTTON = registerBlock("lantern_button", () -> lanternSettings().lightLevel(state -> 15), props -> new LanternButton(props, false, Blocks.LANTERN));
+    public static final DeferredBlock<Block> LANTERN_LEVER = registerBlock("lantern_lever", () -> lanternSettings().lightLevel(state -> 15), props -> new LanternButton(props, true, Blocks.LANTERN));
+    public static final DeferredBlock<Block> SOUL_LANTERN_BUTTON = registerBlock("soul_lantern_button", () -> lanternSettings().lightLevel(state -> 10), props -> new LanternButton(props, false, Blocks.SOUL_LANTERN));
+    public static final DeferredBlock<Block> SOUL_LANTERN_LEVER = registerBlock("soul_lantern_lever", () -> lanternSettings().lightLevel(state -> 10), props -> new LanternButton(props, true, Blocks.SOUL_LANTERN));
 
     public static BlockBehaviour.Properties doorbellSettings() {
         return BlockBehaviour.Properties.of().noOcclusion().noCollission().strength(0.5f).sound(SoundType.WOOD);

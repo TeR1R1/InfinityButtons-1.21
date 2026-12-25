@@ -15,6 +15,7 @@ import net.minecraft.world.level.LevelReader;
 //? if >=1.21.4 {
 /*import net.minecraft.world.level.ScheduledTickAccess;
 *///?}
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -24,7 +25,11 @@ import org.jetbrains.annotations.Nullable;
 
 public class WallTorchButton extends TorchButton {
     public WallTorchButton(Properties properties, ParticleOptions particle, boolean lever) {
-        super(properties, particle, lever);
+        this(properties, particle, lever, particle == ParticleTypes.SOUL_FIRE_FLAME ? Blocks.SOUL_WALL_TORCH : Blocks.WALL_TORCH);
+    }
+
+    public WallTorchButton(Properties properties, ParticleOptions particle, boolean lever, Block jadeBlock) {
+        super(properties, particle, lever, jadeBlock);
     }
 
     //? if <1.21.4 {

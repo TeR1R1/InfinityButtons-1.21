@@ -44,6 +44,9 @@ public final class InfinityButtonsConfig {
         public final ModConfigSpec.EnumValue<AlarmEnum> alarmSoundType;
         public final ModConfigSpec.IntValue alarmSoundRange;
         public final ModConfigSpec.BooleanValue alarmVillagerPanic;
+        public final ModConfigSpec.BooleanValue forceHideSecretButtons;
+        public final ModConfigSpec.BooleanValue forceHideTorchButtons;
+        public final ModConfigSpec.BooleanValue forceHideLanternButtons;
 
         private Server(ModConfigSpec.Builder builder) {
             this.alarmSoundType = builder
@@ -55,6 +58,15 @@ public final class InfinityButtonsConfig {
             this.alarmVillagerPanic = builder
                     .comment("Make villagers panic when an emergency button is pressed")
                     .define("alarmVillagerPanic", true);
+            this.forceHideSecretButtons = builder
+                    .comment("Force Jade to disguise secret buttons for all players on this server")
+                    .define("forceHideSecretButtons", false);
+            this.forceHideTorchButtons = builder
+                    .comment("Force Jade to disguise torch buttons and levers for all players on this server")
+                    .define("forceHideTorchButtons", false);
+            this.forceHideLanternButtons = builder
+                    .comment("Force Jade to disguise lantern buttons and levers for all players on this server")
+                    .define("forceHideLanternButtons", false);
         }
     }
 }

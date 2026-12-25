@@ -39,7 +39,11 @@ public class RedstoneWallTorchButton extends RedstoneTorchButton {
     //?}
 
     public RedstoneWallTorchButton(Properties properties, boolean lever) {
-        super(properties, lever);
+        this(properties, lever, Blocks.REDSTONE_WALL_TORCH);
+    }
+
+    public RedstoneWallTorchButton(Properties properties, boolean lever, Block jadeBlock) {
+        super(properties, lever, jadeBlock);
         this.registerDefaultState(this.stateDefinition.any().setValue(LIT, false).setValue(FACING, Direction.NORTH));
     }
 

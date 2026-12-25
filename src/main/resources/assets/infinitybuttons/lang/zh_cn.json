@@ -246,5 +246,11 @@
   "block.infinitybuttons.soul_wall_torch_lever": "灵魂墙上火把拉杆",
   "block.infinitybuttons.redstone_wall_torch_button": "红石墙上火把按钮",
   "block.infinitybuttons.redstone_wall_torch_lever": "红石墙上火把拉杆",
-  "tag.item.infinitybuttons.stone_large_buttons": "石质大按钮"
+  "tag.item.infinitybuttons.stone_large_buttons": "石质大按钮",
+  "config.jade.plugin_infinitybuttons.hide_secret_buttons": "隐藏隐蔽按钮",
+  "config.jade.plugin_infinitybuttons.hide_torch_buttons": "隐藏火把按钮",
+  "config.jade.plugin_infinitybuttons.hide_lantern_buttons": "隐藏灯笼按钮",
+  "infinitybuttons.configuration.forceHideSecretButtons": "强制隐藏隐蔽按钮（Jade）",
+  "infinitybuttons.configuration.forceHideTorchButtons": "强制隐藏火把按钮（Jade）",
+  "infinitybuttons.configuration.forceHideLanternButtons": "强制隐藏灯笼按钮（Jade）"
 }

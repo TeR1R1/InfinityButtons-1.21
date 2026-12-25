@@ -23,10 +23,16 @@ class InfinityButtonsConfigTest {
         assertFalse(InfinityButtonsConfig.CLIENT_SPEC.getSpec().contains("alarmSoundType"));
         assertFalse(InfinityButtonsConfig.CLIENT_SPEC.getSpec().contains("alarmSoundRange"));
         assertFalse(InfinityButtonsConfig.CLIENT_SPEC.getSpec().contains("alarmVillagerPanic"));
+        assertFalse(InfinityButtonsConfig.CLIENT_SPEC.getSpec().contains("forceHideSecretButtons"));
+        assertFalse(InfinityButtonsConfig.CLIENT_SPEC.getSpec().contains("forceHideTorchButtons"));
+        assertFalse(InfinityButtonsConfig.CLIENT_SPEC.getSpec().contains("forceHideLanternButtons"));
 
         assertTrue(InfinityButtonsConfig.SERVER_SPEC.getSpec().contains("alarmSoundType"));
         assertTrue(InfinityButtonsConfig.SERVER_SPEC.getSpec().contains("alarmSoundRange"));
         assertTrue(InfinityButtonsConfig.SERVER_SPEC.getSpec().contains("alarmVillagerPanic"));
+        assertTrue(InfinityButtonsConfig.SERVER_SPEC.getSpec().contains("forceHideSecretButtons"));
+        assertTrue(InfinityButtonsConfig.SERVER_SPEC.getSpec().contains("forceHideTorchButtons"));
+        assertTrue(InfinityButtonsConfig.SERVER_SPEC.getSpec().contains("forceHideLanternButtons"));
 
         assertFalse(InfinityButtonsConfig.SERVER_SPEC.getSpec().contains("muteAlarmSound"));
         assertFalse(InfinityButtonsConfig.SERVER_SPEC.getSpec().contains("tooltips"));
@@ -45,6 +51,9 @@ class InfinityButtonsConfigTest {
         assertEquals(AlarmEnum.RANGE, InfinityButtonsConfig.SERVER.alarmSoundType.getDefault());
         assertEquals(6, InfinityButtonsConfig.SERVER.alarmSoundRange.getDefault());
         assertTrue(InfinityButtonsConfig.SERVER.alarmVillagerPanic.getDefault());
+        assertFalse(InfinityButtonsConfig.SERVER.forceHideSecretButtons.getDefault());
+        assertFalse(InfinityButtonsConfig.SERVER.forceHideTorchButtons.getDefault());
+        assertFalse(InfinityButtonsConfig.SERVER.forceHideLanternButtons.getDefault());
 
         ModConfigSpec.ValueSpec rangeSpec = assertInstanceOf(
                 ModConfigSpec.ValueSpec.class,
