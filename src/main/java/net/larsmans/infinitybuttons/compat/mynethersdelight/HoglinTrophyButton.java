@@ -12,7 +12,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import org.jetbrains.annotations.Nullable;
 
 public class HoglinTrophyButton extends TrophyButton {
     public HoglinTrophyButton(Properties properties) {
@@ -27,22 +26,6 @@ public class HoglinTrophyButton extends TrophyButton {
     @Override
     protected SoundEvent getClickSound(boolean pressed) {
         return pressed ? SoundEvents.NETHER_WOOD_BUTTON_CLICK_ON : SoundEvents.NETHER_WOOD_BUTTON_CLICK_OFF;
-    }
-
-    @Override
-    @Nullable
-    protected SoundEvent getAccentSound(boolean pressed) {
-        return pressed ? SoundEvents.HOGLIN_AMBIENT : SoundEvents.WOOD_STEP;
-    }
-
-    @Override
-    protected float getAccentSoundVolume(boolean pressed) {
-        return pressed ? 0.22f : 0.18f;
-    }
-
-    @Override
-    protected float getAccentSoundPitch(boolean pressed) {
-        return pressed ? 1.12f : 0.85f;
     }
 
     @Override

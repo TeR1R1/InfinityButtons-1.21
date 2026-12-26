@@ -10,12 +10,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
@@ -81,53 +78,6 @@ public class HandcraftedTrophyButton extends TrophyButton {
     @Override
     public MapCodec<? extends HorizontalDirectionalBlock> codec() {
         return CODEC;
-    }
-
-    @Override
-    @Nullable
-    protected SoundEvent getAccentSound(boolean pressed) {
-        if (!pressed) {
-            return switch (this.style) {
-                case BLAZE -> SoundEvents.FIRE_EXTINGUISH;
-                case WITHER_SKELETON -> SoundEvents.BONE_BLOCK_STEP;
-                case BEAR, FOX, GOAT, WOLF -> SoundEvents.WOOD_STEP;
-            };
-        }
-        return switch (this.style) {
-            case BEAR -> SoundEvents.POLAR_BEAR_AMBIENT;
-            case BLAZE -> SoundEvents.BLAZE_BURN;
-            case FOX -> SoundEvents.FOX_AMBIENT;
-            case GOAT -> SoundEvents.GOAT_AMBIENT;
-            //? if >=1.21.5 {
-            /*case WOLF -> SoundEvents.WOLF_SHAKE;
-            *///?} else {
-            case WOLF -> SoundEvents.WOLF_AMBIENT;
-            //?}
-            case WITHER_SKELETON -> SoundEvents.WITHER_SKELETON_AMBIENT;
-        };
-    }
-
-    @Override
-    protected float getAccentSoundVolume(boolean pressed) {
-        if (!pressed) {
-            return 0.18f;
-        }
-        return this.style == Style.BLAZE ? 0.25f : 0.2f;
-    }
-
-    @Override
-    protected float getAccentSoundPitch(boolean pressed) {
-        if (!pressed) {
-            return this.style == Style.BLAZE ? 1.4f : 0.9f;
-        }
-        return switch (this.style) {
-            case BEAR -> 0.9f;
-            case BLAZE -> 1.25f;
-            case FOX -> 1.2f;
-            case GOAT -> 1.1f;
-            case WOLF -> 1.15f;
-            case WITHER_SKELETON -> 0.85f;
-        };
     }
 
     @Override
