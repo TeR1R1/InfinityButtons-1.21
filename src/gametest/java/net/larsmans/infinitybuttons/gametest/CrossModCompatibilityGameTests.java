@@ -5,6 +5,9 @@ import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
 import net.larsmans.infinitybuttons.block.custom.LanternButton;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractButton;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
+import net.larsmans.infinitybuttons.block.custom.button.TrophyButton;
+import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
+import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
 import net.larsmans.infinitybuttons.compat.RecipeViewerInfoHelper;
 import net.larsmans.infinitybuttons.compat.bop.BopBlockEntities;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
@@ -19,11 +22,20 @@ import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenAnimation;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenBlockEntity;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
+import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedCompat;
+import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedOvenSecretButton;
+import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedPropButton;
+import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedTrophyButton;
 import net.larsmans.infinitybuttons.compat.jade.JadeDisguiseHelper;
+import net.larsmans.infinitybuttons.compat.mynethersdelight.HoglinTrophyButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightCompat;
+import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherPropButton;
+import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherStoveSecretButton;
+import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherTrophyButton;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
 import net.larsmans.infinitybuttons.platform.IBServices;
+import net.larsmans.infinitybuttons.registry.IBRegistrationHelpers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -42,11 +54,13 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 //? if neoforge && >=1.21.5 {
 /*import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -81,6 +95,10 @@ public final class CrossModCompatibilityGameTests {
             GameTestRegistrarSupport.test(
                     "core_buttons_work_alongside_optional_compat_mods",
                     CrossModCompatibilityGameTests::coreButtonsWorkAlongsideOptionalCompatMods
+            ),
+            GameTestRegistrarSupport.test(
+                    "immersive_compat_buttons_shapes_signals_and_reset",
+                    CrossModCompatibilityGameTests::immersiveCompatButtonsShapesSignalsAndReset
             ),
             GameTestRegistrarSupport.test(
                     "bop_fantasy_biome_buttons_behavior_and_lighting",
@@ -203,6 +221,35 @@ public final class CrossModCompatibilityGameTests {
                 recipeManager,
                 MyNethersDelightCompat.MY_NETHERS_DELIGHT_MOD_ID,
                 ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "hoglin_trophy_button")
+        ) || !verifyConditionalCompatEntry(
+                helper,
+                recipeManager,
+                MyNethersDelightCompat.MY_NETHERS_DELIGHT_MOD_ID,
+                ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "blazier_button")
+        ) || !verifyConditionalCompatEntry(
+                helper,
+                recipeManager,
+                MyNethersDelightCompat.MY_NETHERS_DELIGHT_MOD_ID,
+                ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "nether_stove_secret_button")
+        )) {
+            return;
+        }
+
+        if (!verifyConditionalCompatEntry(
+                helper,
+                recipeManager,
+                HandcraftedCompat.HANDCRAFTED_MOD_ID,
+                ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "bear_trophy_button")
+        ) || !verifyConditionalCompatEntry(
+                helper,
+                recipeManager,
+                HandcraftedCompat.HANDCRAFTED_MOD_ID,
+                ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "berry_jam_jar_button")
+        ) || !verifyConditionalCompatEntry(
+                helper,
+                recipeManager,
+                HandcraftedCompat.HANDCRAFTED_MOD_ID,
+                ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "oven_secret_button")
         )) {
             return;
         }
@@ -290,6 +337,110 @@ public final class CrossModCompatibilityGameTests {
                         "LanternButton pressed alongside optional compat mods")
                 || !GameTestBlockSupport.checkSignal(helper, chainPos, Direction.DOWN, 15, 15,
                         "LanternButton chain signal alongside optional compat mods")) {
+            return;
+        }
+
+        helper.succeed();
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty")
+    //?}
+    public static void immersiveCompatButtonsShapesSignalsAndReset(GameTestHelper helper) {
+        // 1. Verify refined TrophyButton recessed pressed VoxelShapes across all 4 horizontal directions
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            VoxelShape idleShape = TrophyButton.getDefaultIdleShape(facing);
+            VoxelShape pressedShape = TrophyButton.getDefaultPressedShape(facing);
+            if (idleShape.isEmpty() || pressedShape.isEmpty() || idleShape.equals(pressedShape)) {
+                GameTestBlockSupport.fail(helper, "Expected distinct recessed pressed VoxelShape for TrophyButton facing " + facing);
+                return;
+            }
+        }
+        if (!TrophyButton.class.isAssignableFrom(HoglinTrophyButton.class)
+                || !TrophyButton.class.isAssignableFrom(NetherTrophyButton.class)
+                || !TrophyButton.class.isAssignableFrom(HandcraftedTrophyButton.class)
+                || NetherTrophyButton.Variant.values().length != 3
+                || HandcraftedTrophyButton.Style.values().length != 6) {
+            GameTestBlockSupport.fail(helper, "Unexpected trophy button hierarchy or variant/style counts");
+            return;
+        }
+
+        // 2. Verify MND and Handcrafted DecorativePropButton style shapes, press ticks, and render layers
+        for (NetherPropButton.Style style : NetherPropButton.Style.values()) {
+            if (style.getIdleShape().isEmpty()
+                    || style.getPressedShape().isEmpty()
+                    || style.getIdleShape().equals(style.getPressedShape())
+                    || style.getPressTicks() <= 0) {
+                GameTestBlockSupport.fail(helper, "Unexpected shape or pressTicks for NetherPropButton style " + style);
+                return;
+            }
+        }
+        if (BlockRenderLayerHelper.classifyPropRenderLayer(NetherPropButton.Style.BLAZIER.getRenderLayer())
+                != BlockRenderLayerHelper.RenderLayer.CUTOUT
+                || BlockRenderLayerHelper.classifyPropRenderLayer(NetherPropButton.Style.POTTED_BULLET_PEPPER.getRenderLayer())
+                != BlockRenderLayerHelper.RenderLayer.CUTOUT) {
+            GameTestBlockSupport.fail(helper, "Expected CUTOUT render layer for MND decorative prop styles");
+            return;
+        }
+
+        for (HandcraftedPropButton.Style style : HandcraftedPropButton.Style.values()) {
+            if (style.getIdleShape().isEmpty()
+                    || style.getPressedShape().isEmpty()
+                    || style.getIdleShape().equals(style.getPressedShape())
+                    || style.getPressTicks() <= 0) {
+                GameTestBlockSupport.fail(helper, "Unexpected shape or pressTicks for HandcraftedPropButton style " + style);
+                return;
+            }
+        }
+        if (BlockRenderLayerHelper.classifyPropRenderLayer(HandcraftedPropButton.Style.BERRY_JAM_JAR.getRenderLayer())
+                != BlockRenderLayerHelper.RenderLayer.TRANSLUCENT
+                || BlockRenderLayerHelper.classifyPropRenderLayer(HandcraftedPropButton.Style.GOLDEN_MEDIUM_POT.getRenderLayer())
+                != null) {
+            GameTestBlockSupport.fail(helper, "Unexpected render layer for Handcrafted decorative prop styles");
+            return;
+        }
+
+        // 3. Verify NetherStoveSecretButton and HandcraftedOvenSecretButton extend AbstractSecretButton
+        if (!AbstractSecretButton.class.isAssignableFrom(NetherStoveSecretButton.class)
+                || !AbstractSecretButton.class.isAssignableFrom(HandcraftedOvenSecretButton.class)) {
+            GameTestBlockSupport.fail(helper, "Expected stove and oven secret buttons to extend AbstractSecretButton");
+            return;
+        }
+
+        // 4. If optional compat mod is loaded, verify full in-world placement, press, signal, and scheduled reset
+        BlockPos supportPos = new BlockPos(1, 1, 1);
+        BlockPos propPos = new BlockPos(1, 2, 1);
+        helper.setBlock(supportPos, Blocks.STONE);
+        ResourceLocation blazierId = ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "blazier_button");
+        ResourceLocation jamJarId = ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "berry_jam_jar_button");
+        Block targetBlock = null;
+        if (IBServices.PLATFORM.isModLoaded(MyNethersDelightCompat.MY_NETHERS_DELIGHT_MOD_ID)
+                && BuiltInRegistries.BLOCK.containsKey(blazierId)) {
+            targetBlock = IBRegistrationHelpers.blockById(blazierId);
+        } else if (IBServices.PLATFORM.isModLoaded(HandcraftedCompat.HANDCRAFTED_MOD_ID)
+                && BuiltInRegistries.BLOCK.containsKey(jamJarId)) {
+            targetBlock = IBRegistrationHelpers.blockById(jamJarId);
+        }
+
+        if (targetBlock instanceof AbstractHorizontalButton compatButton) {
+            helper.setBlock(propPos, compatButton.defaultBlockState().setValue(AbstractHorizontalButton.FACING, Direction.NORTH));
+            Player player = GameTestBlockSupport.makePlayer(helper, GameType.SURVIVAL);
+            InteractionResult res = GameTestBlockSupport.useWithoutItemOnFace(helper, propPos, player, Direction.UP);
+            if (!res.consumesAction()
+                    || !GameTestBlockSupport.checkProperty(helper, propPos, AbstractHorizontalButton.PRESSED, true,
+                            "Compat decorative button pressed")
+                    || !GameTestBlockSupport.checkSignal(helper, propPos, Direction.UP, 15, 15,
+                            "Compat decorative button signal")) {
+                return;
+            }
+            helper.runAfterDelay(compatButton.getPressTicks() + 1, () -> {
+                if (GameTestBlockSupport.checkProperty(helper, propPos, AbstractHorizontalButton.PRESSED, false,
+                        "Compat decorative button reset")
+                        && GameTestBlockSupport.checkSignal(helper, propPos, Direction.UP, 0, 0,
+                                "Compat decorative button signal reset")) {
+                    helper.succeed();
+                }
+            });
             return;
         }
 

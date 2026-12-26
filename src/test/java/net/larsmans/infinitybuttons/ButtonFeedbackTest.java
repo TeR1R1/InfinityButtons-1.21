@@ -512,7 +512,7 @@ class ButtonFeedbackTest {
 
         Path repoRoot = findRepositoryRoot();
         Path blockstatesDir = repoRoot.resolve("src/main/resources/assets/infinitybuttons/blockstates");
-        Path modelsDir = repoRoot.resolve("src/main/resources/assets/infinitybuttons/models/block/handcrafted");
+        Path modelsDir = repoRoot.resolve("src/main/resources/assets/infinitybuttons/models/block/handcrafted/trophies");
         for (String mob : List.of("bear", "blaze", "fox", "goat", "wither_skeleton", "wolf")) {
             Path bsFile = blockstatesDir.resolve(mob + "_trophy_button.json");
             JsonObject variants = JsonParser.parseString(Files.readString(bsFile, StandardCharsets.UTF_8))
@@ -521,8 +521,8 @@ class ButtonFeedbackTest {
             String unpressedModel = variants.getAsJsonObject("pressed=false,facing=north").get("model").getAsString();
             String pressedModel = variants.getAsJsonObject("pressed=true,facing=north").get("model").getAsString();
             assertNotEquals(unpressedModel, pressedModel, () -> mob + "_trophy_button must use a distinct pressed model");
-            assertEquals("infinitybuttons:block/handcrafted/" + mob + "_trophy_button_pressed", pressedModel);
-            assertTrue(Files.isRegularFile(modelsDir.resolve(mob + "_trophy_button_pressed.json")),
+            assertEquals("infinitybuttons:block/handcrafted/trophies/" + mob + "_trophy_pressed", pressedModel);
+            assertTrue(Files.isRegularFile(modelsDir.resolve(mob + "_trophy_pressed.json")),
                     () -> "Missing pressed model JSON for " + mob + "_trophy_button");
         }
     }

@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "pressed=false,facing=north": {
+      "model": "handcrafted:block/jar/single"
+    },
+    "pressed=false,facing=east": {
+      "model": "handcrafted:block/jar/single",
+      "y": 90
+    },
+    "pressed=false,facing=south": {
+      "model": "handcrafted:block/jar/single",
+      "y": 180
+    },
+    "pressed=false,facing=west": {
+      "model": "handcrafted:block/jar/single",
+      "y": 270
+    },
+    "pressed=true,facing=north": {
+      "model": "infinitybuttons:block/handcrafted/props/berry_jam_jar_pressed"
+    },
+    "pressed=true,facing=east": {
+      "model": "infinitybuttons:block/handcrafted/props/berry_jam_jar_pressed",
+      "y": 90
+    },
+    "pressed=true,facing=south": {
+      "model": "infinitybuttons:block/handcrafted/props/berry_jam_jar_pressed",
+      "y": 180
+    },
+    "pressed=true,facing=west": {
+      "model": "infinitybuttons:block/handcrafted/props/berry_jam_jar_pressed",
+      "y": 270
+    }
+  }
+}

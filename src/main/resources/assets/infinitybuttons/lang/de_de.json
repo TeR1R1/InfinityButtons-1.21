@@ -383,5 +383,19 @@
   "infinitybuttons.tooltip.hourglass_button": "Drehe die Sanduhr, um einen längeren Redstone-Impuls nach unten abzugeben.",
   "block.infinitybuttons.cutting_board_button": "Schneidebrett-Knopf",
   "block.infinitybuttons.skillet_button": "Bratpfannen-Knopf",
-  "block.infinitybuttons.cooking_pot_button": "Kochtopf-Knopf"
+  "block.infinitybuttons.cooking_pot_button": "Kochtopf-Knopf",
+  "block.infinitybuttons.zoglin_trophy_button": "Zoglin-Trophäenknopf",
+  "block.infinitybuttons.skoglin_trophy_button": "Skoglin-Trophäenknopf",
+  "block.infinitybuttons.golden_trophy_button": "Goldener Trophäenknopf",
+  "block.infinitybuttons.blazier_button": "Lohenfeuerschalenknopf",
+  "block.infinitybuttons.potted_bullet_pepper_button": "Eingetopfter Kugelpaprikaknopf",
+  "block.infinitybuttons.nether_stove_secret_button": "Geheimer Netherofenknopf",
+  "block.infinitybuttons.bullet_pepper_crate_secret_button": "Geheimer Kugelpaprikakistenknopf",
+  "block.infinitybuttons.berry_jam_jar_button": "Beerenmarmeladenglasknopf",
+  "block.infinitybuttons.golden_medium_pot_button": "Goldener mittlerer Topfknopf",
+  "block.infinitybuttons.terracotta_medium_pot_button": "Terrakotta mittlerer Topfknopf",
+  "block.infinitybuttons.blue_glazed_medium_pot_button": "Blau glasierter mittlerer Topfknopf",
+  "block.infinitybuttons.terracotta_cup_button": "Terrakottatassenknopf",
+  "block.infinitybuttons.white_plate_button": "Weißer Tellerknopf",
+  "block.infinitybuttons.oven_secret_button": "Geheimer Backofenknopf"
 }

@@ -383,5 +383,19 @@
   "infinitybuttons.tooltip.hourglass_button": "모래시계를 뒤집으면 아래 블록으로 긴 레드스톤 신호를 출력합니다.",
   "block.infinitybuttons.cutting_board_button": "도마 버튼",
   "block.infinitybuttons.skillet_button": "프라이팬 버튼",
-  "block.infinitybuttons.cooking_pot_button": "요리 냄비 버튼"
+  "block.infinitybuttons.cooking_pot_button": "요리 냄비 버튼",
+  "block.infinitybuttons.zoglin_trophy_button": "조글린 트로피 버튼",
+  "block.infinitybuttons.skoglin_trophy_button": "스코글린 트로피 버튼",
+  "block.infinitybuttons.golden_trophy_button": "황금 트로피 버튼",
+  "block.infinitybuttons.blazier_button": "블레이즈 화로 버튼",
+  "block.infinitybuttons.potted_bullet_pepper_button": "화분에 심은 총알 고추 버튼",
+  "block.infinitybuttons.nether_stove_secret_button": "네더 화덕 비밀 버튼",
+  "block.infinitybuttons.bullet_pepper_crate_secret_button": "총알 고추 상자 비밀 버튼",
+  "block.infinitybuttons.berry_jam_jar_button": "베리 잼 병 버튼",
+  "block.infinitybuttons.golden_medium_pot_button": "황금 중형 항아리 버튼",
+  "block.infinitybuttons.terracotta_medium_pot_button": "테라코타 중형 항아리 버튼",
+  "block.infinitybuttons.blue_glazed_medium_pot_button": "파란색 유약 중형 항아리 버튼",
+  "block.infinitybuttons.terracotta_cup_button": "테라코타 컵 버튼",
+  "block.infinitybuttons.white_plate_button": "하얀 접시 버튼",
+  "block.infinitybuttons.oven_secret_button": "오븐 비밀 버튼"
 }
