@@ -7,6 +7,9 @@ import com.google.gson.JsonParser;
 import net.larsmans.infinitybuttons.InfinityButtons;
 import net.larsmans.infinitybuttons.MinecraftTestBootstrapExtension;
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfile;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfiles;
+import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackProvider;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopItems;
 import net.larsmans.infinitybuttons.compat.core.CompatBlockFactory;
@@ -31,17 +34,29 @@ import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestItems;
 import net.larsmans.infinitybuttons.item.InfinityButtonsItems;
 import net.larsmans.infinitybuttons.platform.IBPlatform;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
+import net.minecraft.core.MappedRegistry;
+import net.minecraft.core.registries.BuiltInRegistries;
+//? if >=1.21.4 {
+/*import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+*///?}
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.io.IOException;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -53,10 +68,14 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -301,6 +320,111 @@ class CommonTagsAndCompatBaseTest {
         assertEquals(0, calls.get());
         assertTrue(factory.runIfModLoaded(loadedPlatform, calls::incrementAndGet));
         assertEquals(1, calls.get());
+    }
+
+    @Test
+    void testCompatBlockFactoryFeedbackProfileHooksAndMetalFamilyFix() throws Exception {
+        for (CompatSecretButtonStyle style : CompatSecretButtonStyle.values()) {
+            assertNotNull(style.defaultFeedbackProfile(), () -> "Missing defaultFeedbackProfile for " + style);
+            Block defaultBlock = constructTestBlock(() -> style.create(
+                    testSecretProperties("test_default_" + style.name().toLowerCase(), MapColor.STONE, SoundType.STONE),
+                    Blocks.STONE
+            ));
+            assertSame(style.defaultFeedbackProfile(), ((MaterialFeedbackProvider) defaultBlock).getFeedbackProfile());
+
+            Block overriddenBlock = constructTestBlock(() -> style.create(
+                    testSecretProperties("test_override_" + style.name().toLowerCase(), MapColor.COLOR_YELLOW, SoundType.GRASS),
+                    Blocks.HAY_BLOCK,
+                    ButtonFeedbackProfiles.SECRET_HAY
+            ));
+            assertSame(ButtonFeedbackProfiles.SECRET_HAY, ((MaterialFeedbackProvider) overriddenBlock).getFeedbackProfile());
+        }
+
+        // Verify metal family uses COMPAT_METAL (crisp metal click, NOT stone click)
+        CompatBlockFactory factory = CompatBlockFactory.create("testmod");
+        CompatMaterialSet metal = factory.registerMetalFamily("brass", MapColor.GOLD, true, true);
+        Block metalButton = constructTestBlock(metal.button().orElseThrow()::createUnregisteredInstance);
+        Block metalLargeButton = constructTestBlock(metal.largeButton().orElseThrow()::createUnregisteredInstance);
+        assertSame(ButtonFeedbackProfiles.COMPAT_METAL, ((MaterialFeedbackProvider) metalButton).getFeedbackProfile());
+        assertSame(ButtonFeedbackProfiles.COMPAT_METAL, ((MaterialFeedbackProvider) metalLargeButton).getFeedbackProfile());
+
+        Method getClickSound = metalButton.getClass().getDeclaredMethod("getClickSound", boolean.class);
+        getClickSound.setAccessible(true);
+        assertNotEquals(SoundEvents.STONE_BUTTON_CLICK_ON, getClickSound.invoke(metalButton, true),
+                "Compat metal button must not use stone button click ON sound");
+        assertNotEquals(SoundEvents.STONE_BUTTON_CLICK_OFF, getClickSound.invoke(metalButton, false),
+                "Compat metal button must not use stone button click OFF sound");
+
+        // Verify explicit feedback profile overrides on wood/stone/metal family helpers
+        CompatMaterialSet customWood = factory.registerWoodFamily(
+                "bamboo_mat",
+                MapColor.SAND,
+                SoundType.WOOL,
+                "bamboo_mat_planks",
+                true,
+                false,
+                true,
+                ButtonFeedbackProfiles.SECRET_WOOL,
+                ButtonFeedbackProfiles.SECRET_WOOL
+        );
+        ButtonFeedbackProfile woodBtnProfile = ((MaterialFeedbackProvider) constructTestBlock(customWood.button().orElseThrow()::createUnregisteredInstance)).getFeedbackProfile();
+        ButtonFeedbackProfile woodSecretProfile = ((MaterialFeedbackProvider) constructTestBlock(customWood.secretButton().orElseThrow()::createUnregisteredInstance)).getFeedbackProfile();
+        assertSame(ButtonFeedbackProfiles.SECRET_WOOL, woodBtnProfile);
+        assertSame(ButtonFeedbackProfiles.SECRET_WOOL, woodSecretProfile);
+
+        CompatMaterialSet customStone = factory.registerStoneFamily(
+                "rose_quartz",
+                MapColor.COLOR_PINK,
+                SoundType.AMETHYST,
+                1.5f,
+                6.0f,
+                "rose_quartz_tiles",
+                CompatSecretButtonStyle.TILE,
+                true,
+                false,
+                true,
+                ButtonFeedbackProfiles.EMERALD,
+                ButtonFeedbackProfiles.SECRET_CRYSTAL
+        );
+        assertSame(ButtonFeedbackProfiles.EMERALD, ((MaterialFeedbackProvider) constructTestBlock(customStone.button().orElseThrow()::createUnregisteredInstance)).getFeedbackProfile());
+        assertSame(ButtonFeedbackProfiles.SECRET_CRYSTAL, ((MaterialFeedbackProvider) constructTestBlock(customStone.secretButton().orElseThrow()::createUnregisteredInstance)).getFeedbackProfile());
+    }
+
+    private static BlockBehaviour.Properties testSecretProperties(String name, MapColor mapColor, SoundType soundType) {
+        BlockBehaviour.Properties props = CompatBlockFactory.secretProperties(mapColor, soundType, false, 1.0f, 1.0f);
+        //? if >=1.21.4 {
+        /*props.setId(ResourceKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, name)));
+        *///?}
+        return props;
+    }
+
+    private static <T extends Block> T constructTestBlock(Supplier<T> factory) {
+        if (!(BuiltInRegistries.BLOCK instanceof MappedRegistry<?> mappedRegistry)) {
+            return factory.get();
+        }
+        try {
+            Field frozenField = MappedRegistry.class.getDeclaredField("frozen");
+            frozenField.setAccessible(true);
+            boolean wasFrozen = frozenField.getBoolean(mappedRegistry);
+            if (!wasFrozen) {
+                return factory.get();
+            }
+            Field intrusiveField = MappedRegistry.class.getDeclaredField("unregisteredIntrusiveHolders");
+            intrusiveField.setAccessible(true);
+            frozenField.setBoolean(mappedRegistry, false);
+            try {
+                T block = factory.get();
+                Object holders = intrusiveField.get(mappedRegistry);
+                if (holders instanceof Map<?, ?> holderMap) {
+                    holderMap.remove(block);
+                }
+                return block;
+            } finally {
+                frozenField.setBoolean(mappedRegistry, true);
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Failed to construct test block on frozen registry", e);
+        }
     }
 
     private static void validateConventionTagFile(

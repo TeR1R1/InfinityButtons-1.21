@@ -2,6 +2,8 @@ package net.larsmans.infinitybuttons.compat.mynethersdelight;
 
 import com.mojang.serialization.MapCodec;
 import net.larsmans.infinitybuttons.block.custom.button.TrophyButton;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfiles;
+import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -14,7 +16,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class HoglinTrophyButton extends TrophyButton {
     public HoglinTrophyButton(Properties properties) {
-        super(properties);
+        super(properties, MaterialFeedbackType.WOOD, ButtonFeedbackProfiles.TROPHY_HOGLIN);
     }
 
     @Override

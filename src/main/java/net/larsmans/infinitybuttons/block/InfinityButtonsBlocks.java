@@ -72,15 +72,15 @@ public class InfinityButtonsBlocks {
     public static final RegistryEntry<Block> WEATHERED_COPPER_BUTTON = registerCopperButton("weathered_copper", WeatheringCopper.WeatherState.WEATHERED);
     public static final RegistryEntry<Block> OXIDIZED_COPPER_BUTTON = registerCopperButton("oxidized_copper", WeatheringCopper.WeatherState.OXIDIZED);
 
-    public static final RegistryEntry<Block> WAXED_COPPER_BUTTON = registerWaxedCopperButton("copper");
-    public static final RegistryEntry<Block> WAXED_EXPOSED_COPPER_BUTTON = registerWaxedCopperButton("exposed_copper");
-    public static final RegistryEntry<Block> WAXED_WEATHERED_COPPER_BUTTON = registerWaxedCopperButton("weathered_copper");
-    public static final RegistryEntry<Block> WAXED_OXIDIZED_COPPER_BUTTON = registerWaxedCopperButton("oxidized_copper");
+    public static final RegistryEntry<Block> WAXED_COPPER_BUTTON = registerWaxedCopperButton("copper", WeatheringCopper.WeatherState.UNAFFECTED);
+    public static final RegistryEntry<Block> WAXED_EXPOSED_COPPER_BUTTON = registerWaxedCopperButton("exposed_copper", WeatheringCopper.WeatherState.EXPOSED);
+    public static final RegistryEntry<Block> WAXED_WEATHERED_COPPER_BUTTON = registerWaxedCopperButton("weathered_copper", WeatheringCopper.WeatherState.WEATHERED);
+    public static final RegistryEntry<Block> WAXED_OXIDIZED_COPPER_BUTTON = registerWaxedCopperButton("oxidized_copper", WeatheringCopper.WeatherState.OXIDIZED);
 
-    public static final RegistryEntry<Block> STICKY_COPPER_BUTTON = registerStickyCopperButton("copper");
-    public static final RegistryEntry<Block> STICKY_EXPOSED_COPPER_BUTTON = registerStickyCopperButton("exposed_copper");
-    public static final RegistryEntry<Block> STICKY_WEATHERED_COPPER_BUTTON = registerStickyCopperButton("weathered_copper");
-    public static final RegistryEntry<Block> STICKY_OXIDIZED_COPPER_BUTTON = registerStickyCopperButton("oxidized_copper");
+    public static final RegistryEntry<Block> STICKY_COPPER_BUTTON = registerStickyCopperButton("copper", WeatheringCopper.WeatherState.UNAFFECTED);
+    public static final RegistryEntry<Block> STICKY_EXPOSED_COPPER_BUTTON = registerStickyCopperButton("exposed_copper", WeatheringCopper.WeatherState.EXPOSED);
+    public static final RegistryEntry<Block> STICKY_WEATHERED_COPPER_BUTTON = registerStickyCopperButton("weathered_copper", WeatheringCopper.WeatherState.WEATHERED);
+    public static final RegistryEntry<Block> STICKY_OXIDIZED_COPPER_BUTTON = registerStickyCopperButton("oxidized_copper", WeatheringCopper.WeatherState.OXIDIZED);
 
     public static final RegistryEntry<Block> IRON_BUTTON = registerArrowButton("iron");
     public static final RegistryEntry<Block> GOLD_BUTTON = registerArrowButton("gold");
@@ -122,12 +122,12 @@ public class InfinityButtonsBlocks {
         return registerBlock(name + "_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new CopperButton(props, false, level));
     }
 
-    public static RegistryEntry<Block> registerWaxedCopperButton(String name) {
-        return registerBlock("waxed_" + name + "_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new WaxedCopperButton(props, false));
+    public static RegistryEntry<Block> registerWaxedCopperButton(String name, WeatheringCopper.WeatherState level) {
+        return registerBlock("waxed_" + name + "_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new WaxedCopperButton(props, false, level));
     }
 
-    public static RegistryEntry<Block> registerStickyCopperButton(String name) {
-        return registerBlock("sticky_" + name + "_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new StickyCopperButton(props, false));
+    public static RegistryEntry<Block> registerStickyCopperButton(String name, WeatheringCopper.WeatherState level) {
+        return registerBlock("sticky_" + name + "_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new StickyCopperButton(props, false, level));
     }
 
     public static RegistryEntry<Block> registerArrowButton(String name) {
@@ -177,15 +177,15 @@ public class InfinityButtonsBlocks {
     public static final RegistryEntry<Block> WEATHERED_COPPER_LARGE_BUTTON = registerCopperLargeButton("weathered_copper", WeatheringCopper.WeatherState.WEATHERED);
     public static final RegistryEntry<Block> OXIDIZED_COPPER_LARGE_BUTTON = registerCopperLargeButton("oxidized_copper", WeatheringCopper.WeatherState.OXIDIZED);
 
-    public static final RegistryEntry<Block> WAXED_COPPER_LARGE_BUTTON = registerWaxedCopperLargeButton("copper");
-    public static final RegistryEntry<Block> WAXED_EXPOSED_COPPER_LARGE_BUTTON = registerWaxedCopperLargeButton("exposed_copper");
-    public static final RegistryEntry<Block> WAXED_WEATHERED_COPPER_LARGE_BUTTON = registerWaxedCopperLargeButton("weathered_copper");
-    public static final RegistryEntry<Block> WAXED_OXIDIZED_COPPER_LARGE_BUTTON = registerWaxedCopperLargeButton("oxidized_copper");
+    public static final RegistryEntry<Block> WAXED_COPPER_LARGE_BUTTON = registerWaxedCopperLargeButton("copper", WeatheringCopper.WeatherState.UNAFFECTED);
+    public static final RegistryEntry<Block> WAXED_EXPOSED_COPPER_LARGE_BUTTON = registerWaxedCopperLargeButton("exposed_copper", WeatheringCopper.WeatherState.EXPOSED);
+    public static final RegistryEntry<Block> WAXED_WEATHERED_COPPER_LARGE_BUTTON = registerWaxedCopperLargeButton("weathered_copper", WeatheringCopper.WeatherState.WEATHERED);
+    public static final RegistryEntry<Block> WAXED_OXIDIZED_COPPER_LARGE_BUTTON = registerWaxedCopperLargeButton("oxidized_copper", WeatheringCopper.WeatherState.OXIDIZED);
 
-    public static final RegistryEntry<Block> STICKY_COPPER_LARGE_BUTTON = registerStickyCopperLargeButton("copper");
-    public static final RegistryEntry<Block> STICKY_EXPOSED_COPPER_LARGE_BUTTON = registerStickyCopperLargeButton("exposed_copper");
-    public static final RegistryEntry<Block> STICKY_WEATHERED_COPPER_LARGE_BUTTON = registerStickyCopperLargeButton("weathered_copper");
-    public static final RegistryEntry<Block> STICKY_OXIDIZED_COPPER_LARGE_BUTTON = registerStickyCopperLargeButton("oxidized_copper");
+    public static final RegistryEntry<Block> STICKY_COPPER_LARGE_BUTTON = registerStickyCopperLargeButton("copper", WeatheringCopper.WeatherState.UNAFFECTED);
+    public static final RegistryEntry<Block> STICKY_EXPOSED_COPPER_LARGE_BUTTON = registerStickyCopperLargeButton("exposed_copper", WeatheringCopper.WeatherState.EXPOSED);
+    public static final RegistryEntry<Block> STICKY_WEATHERED_COPPER_LARGE_BUTTON = registerStickyCopperLargeButton("weathered_copper", WeatheringCopper.WeatherState.WEATHERED);
+    public static final RegistryEntry<Block> STICKY_OXIDIZED_COPPER_LARGE_BUTTON = registerStickyCopperLargeButton("oxidized_copper", WeatheringCopper.WeatherState.OXIDIZED);
 
     public static final RegistryEntry<Block> IRON_LARGE_BUTTON = registerArrowLargeButton("iron");
     public static final RegistryEntry<Block> GOLD_LARGE_BUTTON = registerArrowLargeButton("gold");
@@ -231,12 +231,12 @@ public class InfinityButtonsBlocks {
         return registerBlock(name + "_large_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new CopperButton(props, true, level));
     }
 
-    public static RegistryEntry<Block> registerWaxedCopperLargeButton(String name) {
-        return registerBlock("waxed_" + name + "_large_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new WaxedCopperButton(props, true));
+    public static RegistryEntry<Block> registerWaxedCopperLargeButton(String name, WeatheringCopper.WeatherState level) {
+        return registerBlock("waxed_" + name + "_large_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new WaxedCopperButton(props, true, level));
     }
 
-    public static RegistryEntry<Block> registerStickyCopperLargeButton(String name) {
-        return registerBlock("sticky_" + name + "_large_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new StickyCopperButton(props, true));
+    public static RegistryEntry<Block> registerStickyCopperLargeButton(String name, WeatheringCopper.WeatherState level) {
+        return registerBlock("sticky_" + name + "_large_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new StickyCopperButton(props, true, level));
     }
 
     public static RegistryEntry<Block> registerArrowLargeButton(String name) {
