@@ -29,14 +29,41 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      mc_versions: ${{ steps.resolve.outputs.mc_versions }}
+    steps:
+      - name: Resolve target Minecraft versions
+        id: resolve
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_MC_VERSION: ${{ inputs.mc_version }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ -n "$INPUT_MC_VERSION" ] && [ "$INPUT_MC_VERSION" != "all" ]; then
+            case "$INPUT_MC_VERSION" in
+              1.21.1|1.21.4|1.21.5)
+                MC_VERSIONS="[\"$INPUT_MC_VERSION\"]"
+                ;;
+              *)
+                echo "::error::Unsupported mc_version: $INPUT_MC_VERSION"
+                exit 1
+                ;;
+            esac
+          else
+            MC_VERSIONS='["1.21.1","1.21.4","1.21.5"]'
+          fi
+          echo "mc_versions=$MC_VERSIONS" >> "$GITHUB_OUTPUT"
+
   compat-gametest:
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.mc_version == 'all' || inputs.mc_version == matrix.mc_version }}
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        mc_version: ['1.21.1', '1.21.4', '1.21.5']
+        mc_version: ${{ fromJson(needs.plan.outputs.mc_versions) }}
 
     steps:
       - name: Checkout repository
@@ -54,8 +81,15 @@ jobs:
       - name: Run multi-mod compat GameTests (${{ matrix.mc_version }}-neoforge)
         timeout-minutes: 10
         env:
-          COMPAT_MODS: ${{ github.event_name == 'workflow_dispatch' && inputs.compat_mods || 'jade,jei' }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_COMPAT_MODS: ${{ inputs.compat_mods }}
         run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            COMPAT_MODS="${INPUT_COMPAT_MODS#"${INPUT_COMPAT_MODS%%[![:space:]]*}"}"
+            COMPAT_MODS="${COMPAT_MODS%"${COMPAT_MODS##*[![:space:]]}"}"
+          else
+            COMPAT_MODS="jade,jei"
+          fi
           chmod +x gradlew
           if [ -n "$COMPAT_MODS" ]; then
             ./gradlew :${{ matrix.mc_version }}-neoforge:runGameTestServer -PcompatRuntime=true -PcompatRuntimeMods="$COMPAT_MODS" --no-daemon
