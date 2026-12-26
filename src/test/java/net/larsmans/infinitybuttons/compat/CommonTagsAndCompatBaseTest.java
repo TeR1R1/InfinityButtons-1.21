@@ -160,7 +160,18 @@ class CommonTagsAndCompatBaseTest {
                     "infinitybuttons:wither_skeleton_trophy_button",
                     "infinitybuttons:cutting_board_button",
                     "infinitybuttons:skillet_button",
-                    "infinitybuttons:cooking_pot_button"
+                    "infinitybuttons:cooking_pot_button",
+                    "infinitybuttons:zoglin_trophy_button",
+                    "infinitybuttons:skoglin_trophy_button",
+                    "infinitybuttons:golden_trophy_button",
+                    "infinitybuttons:blazier_button",
+                    "infinitybuttons:potted_bullet_pepper_button",
+                    "infinitybuttons:berry_jam_jar_button",
+                    "infinitybuttons:terracotta_medium_pot_button",
+                    "infinitybuttons:golden_medium_pot_button",
+                    "infinitybuttons:blue_glazed_medium_pot_button",
+                    "infinitybuttons:terracotta_cup_button",
+                    "infinitybuttons:white_plate_button"
             )) {
                 assertTrue(cButtons.contains(expected), "c:buttons (" + kind + ") missing " + expected);
             }
