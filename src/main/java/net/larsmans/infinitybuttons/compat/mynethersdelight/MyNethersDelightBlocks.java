@@ -53,8 +53,8 @@ public final class MyNethersDelightBlocks {
         return IBRegistrationHelpers.wallTorchProperties(light, standingTorch);
     }
 
-    private static Block byModBlock(String blockPath) {
-        return IBRegistrationHelpers.blockById(MyNethersDelightCompat.MY_NETHERS_DELIGHT_MOD_ID, blockPath);
+    private static Supplier<Block> byModBlock(String blockPath) {
+        return IBRegistrationHelpers.lazyBlockById(MyNethersDelightCompat.MY_NETHERS_DELIGHT_MOD_ID, blockPath);
     }
 
     private static RegistryEntry<Block> registerBlock(String name, Supplier<BlockBehaviour.Properties> properties, Function<BlockBehaviour.Properties, Block> factory) {

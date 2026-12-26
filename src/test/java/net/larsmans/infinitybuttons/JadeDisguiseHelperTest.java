@@ -3,22 +3,49 @@ package net.larsmans.infinitybuttons;
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
 import net.larsmans.infinitybuttons.block.custom.LanternButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
+import net.larsmans.infinitybuttons.block.custom.secretbutton.BigBrickSecretButton;
+import net.larsmans.infinitybuttons.block.custom.secretbutton.BookshelfSecretButton;
+import net.larsmans.infinitybuttons.block.custom.secretbutton.FullBlockBrickSecretButton;
+import net.larsmans.infinitybuttons.block.custom.secretbutton.TileSecretButton;
 import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
+import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
+import net.larsmans.infinitybuttons.compat.DisguiseHelper;
 import net.larsmans.infinitybuttons.compat.jade.JadeDisguiseHelper;
 import net.larsmans.infinitybuttons.config.AlarmEnum;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
+import net.larsmans.infinitybuttons.registry.IBRegistrationHelpers;
+//? if neoforge {
+import net.minecraft.core.BlockPos;
+//?}
+import net.minecraft.core.MappedRegistry;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+//? if >=1.21.4 {
+/*import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+*///?}
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+
+import java.lang.reflect.Field;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Function;
+import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MinecraftTestBootstrapExtension.class)
@@ -159,5 +186,214 @@ class JadeDisguiseHelperTest {
         } finally {
             InfinityButtonsConfig.resetDefaults();
         }
+    }
+
+    @Test
+    void testLazySecretButtonsResolveAfterConstructionWithoutCachingAir() {
+        assertLazySecretButtonResolution(
+                supplier -> new BigBrickSecretButton(testBlockProperties("lazy_big_brick_secret_button"), supplier),
+                Blocks.STONE_BRICKS
+        );
+        assertLazySecretButtonResolution(
+                supplier -> new FullBlockBrickSecretButton(testBlockProperties("lazy_full_brick_secret_button"), supplier),
+                Blocks.POLISHED_GRANITE
+        );
+        assertLazySecretButtonResolution(
+                supplier -> new TileSecretButton(testBlockProperties("lazy_tile_secret_button"), supplier),
+                Blocks.DEEPSLATE_TILES
+        );
+        assertLazySecretButtonResolution(
+                supplier -> new BookshelfSecretButton(testBlockProperties("lazy_bookshelf_secret_button"), supplier),
+                Blocks.BOOKSHELF
+        );
+    }
+
+    @Test
+    void testLazyTorchAndWallTorchButtonsResolveAfterConstructionWithoutCachingAir() {
+        assertLazyTorchButtonResolution(
+                supplier -> new TorchButton(testBlockProperties("lazy_torch_button"), ParticleTypes.FLAME, false, supplier),
+                Blocks.TORCH
+        );
+        assertLazyTorchButtonResolution(
+                supplier -> new WallTorchButton(testBlockProperties("lazy_wall_torch_button"), ParticleTypes.FLAME, true, supplier),
+                Blocks.WALL_TORCH
+        );
+    }
+
+    @Test
+    void testNullAndAirDisguiseTargetsReturnNullForAllDisguisedBlockTypes() {
+        BigBrickSecretButton nullSecret = constructTestBlock(() -> new BigBrickSecretButton(testBlockProperties("null_secret_button"), (Block) null));
+        BigBrickSecretButton airSecret = constructTestBlock(() -> new BigBrickSecretButton(testBlockProperties("air_secret_button"), Blocks.AIR));
+        BigBrickSecretButton nullSupplierSecret = constructTestBlock(() -> new BigBrickSecretButton(testBlockProperties("null_supplier_secret_button"), (Supplier<Block>) null));
+
+        TorchButton nullTorch = constructTestBlock(() -> new TorchButton(testBlockProperties("null_torch_button"), ParticleTypes.FLAME, false, (Block) null));
+        TorchButton airTorch = constructTestBlock(() -> new TorchButton(testBlockProperties("air_torch_button"), ParticleTypes.FLAME, false, Blocks.AIR));
+        TorchButton nullSupplierTorch = constructTestBlock(() -> new TorchButton(testBlockProperties("null_supplier_torch_button"), ParticleTypes.FLAME, false, (Supplier<Block>) null));
+
+        WallTorchButton airWallTorch = constructTestBlock(() -> new WallTorchButton(testBlockProperties("air_wall_torch_button"), ParticleTypes.FLAME, true, Blocks.AIR));
+
+        RedstoneTorchButton nullRedstoneTorch = constructTestBlock(() -> new RedstoneTorchButton(testBlockProperties("null_redstone_torch_button"), false, null));
+        RedstoneTorchButton airRedstoneTorch = constructTestBlock(() -> new RedstoneTorchButton(testBlockProperties("air_redstone_torch_button"), false, Blocks.AIR));
+
+        LanternButton nullLantern = constructTestBlock(() -> new LanternButton(testBlockProperties("null_lantern_button"), false, null));
+        LanternButton airLantern = constructTestBlock(() -> new LanternButton(testBlockProperties("air_lantern_button"), false, Blocks.AIR));
+
+        assertNull(nullSecret.getJadeBlock());
+        assertNull(airSecret.getJadeBlock());
+        assertNull(nullSupplierSecret.getJadeBlock());
+        assertNull(nullTorch.getJadeBlock());
+        assertNull(airTorch.getJadeBlock());
+        assertNull(nullSupplierTorch.getJadeBlock());
+        assertNull(airWallTorch.getJadeBlock());
+
+        Block[] invalidBlocks = new Block[]{
+            nullSecret, airSecret, nullSupplierSecret,
+            nullTorch, airTorch, nullSupplierTorch, airWallTorch,
+            nullRedstoneTorch, airRedstoneTorch,
+            nullLantern, airLantern
+        };
+        for (Block block : invalidBlocks) {
+            assertNull(DisguiseHelper.resolveDisguiseState(block.defaultBlockState()),
+                    "DisguiseHelper must return null for null/air target on " + block.getClass().getSimpleName());
+            assertNull(JadeDisguiseHelper.resolveDisguiseState(block.defaultBlockState()),
+                    "JadeDisguiseHelper must return null for null/air target on " + block.getClass().getSimpleName());
+        }
+    }
+
+    @Test
+    void testLazyBlockByIdResolvesRegisteredAndFiltersUnregisteredBlocks() {
+        BigBrickSecretButton registeredButton = constructTestBlock(() -> new BigBrickSecretButton(
+                testBlockProperties("lazy_registered_block_button"),
+                IBRegistrationHelpers.lazyBlockById("minecraft", "granite")
+        ));
+        assertSame(Blocks.GRANITE, registeredButton.getJadeBlock());
+        assertEquals(Blocks.GRANITE.defaultBlockState(), DisguiseHelper.resolveDisguiseState(registeredButton.defaultBlockState()));
+
+        BigBrickSecretButton missingCompatButton = constructTestBlock(() -> new BigBrickSecretButton(
+                testBlockProperties("lazy_missing_compat_block_button"),
+                IBRegistrationHelpers.lazyBlockById("create", "nonexistent_compat_block")
+        ));
+        assertNull(missingCompatButton.getJadeBlock());
+        assertNull(DisguiseHelper.resolveDisguiseState(missingCompatButton.defaultBlockState()));
+        assertNull(JadeDisguiseHelper.resolveDisguiseState(missingCompatButton.defaultBlockState()));
+    }
+
+    //? if neoforge {
+    @Test
+    void testEnchantPowerBonusUsesLazyJadeBlock() {
+        AbstractSecretButton bookshelfButton = (AbstractSecretButton) InfinityButtonsBlocks.BOOKSHELF_SECRET_BUTTON.get();
+        AbstractSecretButton plankButton = (AbstractSecretButton) InfinityButtonsBlocks.OAK_PLANK_SECRET_BUTTON.get();
+        assertEquals(1.0f, bookshelfButton.getEnchantPowerBonus(bookshelfButton.defaultBlockState(), null, BlockPos.ZERO));
+        assertEquals(0.0f, plankButton.getEnchantPowerBonus(plankButton.defaultBlockState(), null, BlockPos.ZERO));
+
+        AtomicReference<Block> target = new AtomicReference<>(Blocks.AIR);
+        BookshelfSecretButton lazyBookshelf = constructTestBlock(() -> new BookshelfSecretButton(
+                testBlockProperties("lazy_enchant_bookshelf_secret_button"),
+                target::get
+        ));
+        assertEquals(0.0f, lazyBookshelf.getEnchantPowerBonus(lazyBookshelf.defaultBlockState(), null, BlockPos.ZERO));
+
+        target.set(Blocks.BOOKSHELF);
+        assertEquals(1.0f, lazyBookshelf.getEnchantPowerBonus(lazyBookshelf.defaultBlockState(), null, BlockPos.ZERO));
+    }
+    //?}
+
+    private static void assertLazySecretButtonResolution(
+            Function<Supplier<Block>, AbstractSecretButton> factory,
+            Block expectedBlock
+    ) {
+        AtomicReference<Block> target = new AtomicReference<>(Blocks.AIR);
+        AtomicInteger calls = new AtomicInteger();
+        Supplier<Block> supplier = () -> {
+            calls.incrementAndGet();
+            return target.get();
+        };
+
+        AbstractSecretButton button = constructTestBlock(() -> factory.apply(supplier));
+        assertEquals(0, calls.get(), "Disguise supplier must not be queried during block construction");
+
+        assertNull(button.getJadeBlock());
+        assertNull(DisguiseHelper.resolveDisguiseState(button.defaultBlockState()));
+        assertNull(JadeDisguiseHelper.resolveDisguiseState(button.defaultBlockState()));
+        assertEquals(3, calls.get(), "Blocks.AIR must not be cached across early lookups");
+
+        target.set(null);
+        assertNull(button.getJadeBlock());
+        assertNull(DisguiseHelper.resolveDisguiseState(button.defaultBlockState()));
+        assertEquals(5, calls.get(), "null must not be cached across early lookups");
+
+        target.set(expectedBlock);
+        assertSame(expectedBlock, button.getJadeBlock());
+        assertEquals(expectedBlock.defaultBlockState(), DisguiseHelper.resolveDisguiseState(button.defaultBlockState()));
+        assertEquals(expectedBlock.defaultBlockState(), JadeDisguiseHelper.resolveDisguiseState(button.defaultBlockState()));
+        assertEquals(6, calls.get(), "Resolved non-air block should be cached after first successful lookup");
+    }
+
+    private static void assertLazyTorchButtonResolution(
+            Function<Supplier<Block>, TorchButton> factory,
+            Block expectedBlock
+    ) {
+        AtomicReference<Block> target = new AtomicReference<>(Blocks.AIR);
+        AtomicInteger calls = new AtomicInteger();
+        Supplier<Block> supplier = () -> {
+            calls.incrementAndGet();
+            return target.get();
+        };
+
+        TorchButton button = constructTestBlock(() -> factory.apply(supplier));
+        assertEquals(0, calls.get(), "Disguise supplier must not be queried during block construction");
+
+        assertNull(button.getJadeBlock());
+        assertNull(DisguiseHelper.resolveDisguiseState(button.defaultBlockState()));
+        assertNull(JadeDisguiseHelper.resolveDisguiseState(button.defaultBlockState()));
+        assertEquals(3, calls.get(), "Blocks.AIR must not be cached across early lookups");
+
+        target.set(null);
+        assertNull(button.getJadeBlock());
+        assertNull(DisguiseHelper.resolveDisguiseState(button.defaultBlockState()));
+        assertEquals(5, calls.get(), "null must not be cached across early lookups");
+
+        target.set(expectedBlock);
+        assertSame(expectedBlock, button.getJadeBlock());
+        assertEquals(expectedBlock.defaultBlockState(), DisguiseHelper.resolveDisguiseState(button.defaultBlockState()));
+        assertEquals(expectedBlock.defaultBlockState(), JadeDisguiseHelper.resolveDisguiseState(button.defaultBlockState()));
+        assertEquals(6, calls.get(), "Resolved non-air block should be cached after first successful lookup");
+    }
+
+    private static <T extends Block> T constructTestBlock(Supplier<T> factory) {
+        if (!(BuiltInRegistries.BLOCK instanceof MappedRegistry<?> mappedRegistry)) {
+            return factory.get();
+        }
+        try {
+            Field frozenField = MappedRegistry.class.getDeclaredField("frozen");
+            frozenField.setAccessible(true);
+            boolean wasFrozen = frozenField.getBoolean(mappedRegistry);
+            if (!wasFrozen) {
+                return factory.get();
+            }
+            Field intrusiveField = MappedRegistry.class.getDeclaredField("unregisteredIntrusiveHolders");
+            intrusiveField.setAccessible(true);
+            frozenField.setBoolean(mappedRegistry, false);
+            try {
+                T block = factory.get();
+                Object holders = intrusiveField.get(mappedRegistry);
+                if (holders instanceof Map<?, ?> holderMap) {
+                    holderMap.remove(block);
+                }
+                return block;
+            } finally {
+                frozenField.setBoolean(mappedRegistry, true);
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Failed to construct test block on frozen registry", e);
+        }
+    }
+
+    private static BlockBehaviour.Properties testBlockProperties(String name) {
+        BlockBehaviour.Properties props = BlockBehaviour.Properties.of();
+        //? if >=1.21.4 {
+        /*props.setId(ResourceKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, name)));
+        *///?}
+        return props;
     }
 }

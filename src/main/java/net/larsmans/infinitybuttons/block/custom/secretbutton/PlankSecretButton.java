@@ -11,12 +11,19 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.phys.shapes.Shapes;
 
+import java.util.function.Supplier;
+
 public class PlankSecretButton extends AbstractSecretButton {
     @Override
     public MapCodec<? extends HorizontalDirectionalBlock> codec() {
         return simpleCodec(p -> new PlankSecretButton(p, Blocks.OAK_PLANKS));
     }
+
     public PlankSecretButton(BlockBehaviour.Properties properties, Block jadeBlock) {
+        this(properties, () -> jadeBlock);
+    }
+
+    public PlankSecretButton(BlockBehaviour.Properties properties, Supplier<Block> jadeBlockSupplier) {
         super(
                 properties,
                 Shapes.or(BOTTOM, TOP,
@@ -29,7 +36,7 @@ public class PlankSecretButton extends AbstractSecretButton {
                         Block.box(3, 4, 0, 16, 9, 16)),
 
                 Block.box(0, 0, 0, 16, 16, 16),
-                jadeBlock
+                jadeBlockSupplier
         );
     }
 

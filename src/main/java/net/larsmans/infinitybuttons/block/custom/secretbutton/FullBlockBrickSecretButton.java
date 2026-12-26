@@ -10,12 +10,19 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.function.Supplier;
+
 public class FullBlockBrickSecretButton extends AbstractSecretButton {
     @Override
     public MapCodec<? extends HorizontalDirectionalBlock> codec() {
         return simpleCodec(p -> new FullBlockBrickSecretButton(p, Blocks.STONE_BRICKS));
     }
+
     public FullBlockBrickSecretButton(BlockBehaviour.Properties properties, Block jadeBlock) {
+        this(properties, () -> jadeBlock);
+    }
+
+    public FullBlockBrickSecretButton(BlockBehaviour.Properties properties, Supplier<Block> jadeBlockSupplier) {
         super(
                 properties,
                 FULL,
@@ -23,7 +30,7 @@ public class FullBlockBrickSecretButton extends AbstractSecretButton {
                 FULL,
                 FULL,
                 FULL,
-                jadeBlock
+                jadeBlockSupplier
         );
     }
 

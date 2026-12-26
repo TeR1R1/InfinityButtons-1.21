@@ -29,6 +29,9 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.function.Supplier;
 
 public class TorchButton extends AbstractHorizontalButton {
     @Override
@@ -38,17 +41,41 @@ public class TorchButton extends AbstractHorizontalButton {
     protected static final VoxelShape BOUNDING_SHAPE = Block.box(6.0, 0.0, 6.0, 10.0, 10.0, 10.0);
     protected final ParticleOptions particle;
     public final boolean lever;
-    public final Block jadeBlock;
+    @Nullable
+    private final Supplier<Block> jadeBlockSupplier;
+    @Nullable
+    private volatile Block resolvedJadeBlock;
 
     public TorchButton(Properties properties, ParticleOptions particle, boolean lever) {
         this(properties, particle, lever, particle == ParticleTypes.SOUL_FIRE_FLAME ? Blocks.SOUL_TORCH : Blocks.TORCH);
     }
 
-    public TorchButton(Properties properties, ParticleOptions particle, boolean lever, Block jadeBlock) {
+    public TorchButton(Properties properties, ParticleOptions particle, boolean lever, @Nullable Block jadeBlock) {
+        this(properties, particle, lever, () -> jadeBlock);
+    }
+
+    public TorchButton(Properties properties, ParticleOptions particle, boolean lever, @Nullable Supplier<Block> jadeBlockSupplier) {
         super(properties, BOUNDING_SHAPE, BOUNDING_SHAPE, BOUNDING_SHAPE, BOUNDING_SHAPE, BOUNDING_SHAPE, BOUNDING_SHAPE, BOUNDING_SHAPE, BOUNDING_SHAPE);
         this.particle = particle;
         this.lever = lever;
-        this.jadeBlock = jadeBlock;
+        this.jadeBlockSupplier = jadeBlockSupplier;
+    }
+
+    @Nullable
+    public Block getJadeBlock() {
+        Block cached = this.resolvedJadeBlock;
+        if (cached != null) {
+            return cached;
+        }
+        if (this.jadeBlockSupplier == null) {
+            return null;
+        }
+        Block resolved = this.jadeBlockSupplier.get();
+        if (resolved != null && resolved != Blocks.AIR) {
+            this.resolvedJadeBlock = resolved;
+            return resolved;
+        }
+        return null;
     }
 
     @Override

@@ -88,8 +88,8 @@ public final class CreateBlocks {
                 .strength(destroyTime, explosionResistance);
     }
 
-    private static Block byCreateBlock(String blockPath) {
-        return IBRegistrationHelpers.blockById(CreateCompat.CREATE_MOD_ID, blockPath);
+    private static Supplier<Block> byCreateBlock(String blockPath) {
+        return IBRegistrationHelpers.lazyBlockById(CreateCompat.CREATE_MOD_ID, blockPath);
     }
 
     private static RegistryEntry<Block> registerBlock(String name, Supplier<BlockBehaviour.Properties> properties, Function<BlockBehaviour.Properties, Block> factory) {
