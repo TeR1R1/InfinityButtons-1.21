@@ -114,9 +114,10 @@ public class EmergencyButton extends AbstractButton {
         Vec3 projectedCenter = SableCompat.projectBlockPos(level, pos);
         AABB originBox = AABB.ofSize(projectedCenter, 1.0, 1.0, 1.0);
         if (serverConfig.alarmSoundType() == AlarmEnum.GLOBAL) {
-            List<LivingEntity> dup = level.getEntitiesOfClass(LivingEntity.class, originBox.inflate(512), e -> e.getType() == EntityType.VILLAGER);
+            int globalRangeBlocks = InfinityButtonsConfig.MAX_ALARM_RANGE_BLOCKS;
+            List<LivingEntity> dup = level.getEntitiesOfClass(LivingEntity.class, originBox.inflate(globalRangeBlocks), e -> e.getType() == EntityType.VILLAGER);
             for (Player p : level.players()) {
-                dup.addAll(level.getEntitiesOfClass(LivingEntity.class, new AABB(p.blockPosition()).inflate(512), e -> e.getType() == EntityType.VILLAGER));
+                dup.addAll(level.getEntitiesOfClass(LivingEntity.class, new AABB(p.blockPosition()).inflate(globalRangeBlocks), e -> e.getType() == EntityType.VILLAGER));
             }
             for (LivingEntity villager : dup) {
                 if (!villagers.contains(villager)) {
@@ -124,7 +125,8 @@ public class EmergencyButton extends AbstractButton {
                 }
             }
         } else {
-            villagers = level.getEntitiesOfClass(LivingEntity.class, originBox.inflate(serverConfig.alarmSoundRange()), e -> e.getType() == EntityType.VILLAGER);
+            double rangeBlocks = InfinityButtonsConfig.alarmSoundRangeBlocks(serverConfig.alarmSoundRange());
+            villagers = level.getEntitiesOfClass(LivingEntity.class, originBox.inflate(rangeBlocks), e -> e.getType() == EntityType.VILLAGER);
         }
         for (LivingEntity villager : villagers) {
             if (villager instanceof Villager villagerEntity) {

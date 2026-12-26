@@ -6,6 +6,8 @@ import net.larsmans.infinitybuttons.block.custom.button.AbstractButton;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.SEBStateEnum;
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
+import net.larsmans.infinitybuttons.config.AlarmEnum;
+import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 //? if neoforge && <1.21.5 {
@@ -39,6 +41,9 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 //?}
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Optional;
 
 //? if neoforge && <1.21.5 {
@@ -258,5 +263,87 @@ public class EmergencyAndSecretButtonGameTests {
                 helper.succeed();
             });
         });
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty", timeoutTicks = 200)
+    //?}
+    public static void emergencyButtonRangeModeVillagerPanicUsesBlockMultiplier(GameTestHelper helper) {
+        BlockPos supportPos = new BlockPos(1, 1, 1);
+        BlockPos buttonPos = new BlockPos(1, 2, 1);
+        BlockPos inRangePos = buttonPos.above(10);
+        BlockPos outOfRangePos = buttonPos.above(20);
+
+        GameTestBlockSupport.placeFloorButton(helper, supportPos, buttonPos, InfinityButtonsBlocks.RED_EMERGENCY_BUTTON.get());
+
+        InfinityButtonsConfig.ServerConfig originalConfig = InfinityButtonsConfig.server();
+        Path tempConfigDir = null;
+        Villager inRangeVillager = null;
+        Villager outOfRangeVillager = null;
+        try {
+            tempConfigDir = Files.createTempDirectory("ib-alarm-range-gametest");
+            InfinityButtonsConfig.ServerConfig rangeOneConfig = new InfinityButtonsConfig.ServerConfig(
+                    AlarmEnum.RANGE,
+                    InfinityButtonsConfig.MIN_ALARM_SOUND_RANGE,
+                    true,
+                    originalConfig.forceHideSecretButtons(),
+                    originalConfig.forceHideTorchButtons(),
+                    originalConfig.forceHideLanternButtons()
+            );
+            InfinityButtonsConfig.saveServer(tempConfigDir, rangeOneConfig);
+            InfinityButtonsConfig.loadServer(tempConfigDir);
+
+            inRangeVillager = helper.spawn(EntityType.VILLAGER, inRangePos);
+            inRangeVillager.setNoGravity(true);
+            outOfRangeVillager = helper.spawn(EntityType.VILLAGER, outOfRangePos);
+            outOfRangeVillager.setNoGravity(true);
+
+            ServerPlayer player = GameTestBlockSupport.makeSurvivalServerPlayer(helper);
+            long gameTimeBefore = helper.getLevel().getGameTime();
+            GameTestBlockSupport.useWithoutItemOnFace(helper, buttonPos, player, Direction.UP);
+
+            Optional<Long> inRangeBell = inRangeVillager.getBrain().getMemory(MemoryModuleType.HEARD_BELL_TIME);
+            if (inRangeBell.isEmpty() || inRangeBell.get() != gameTimeBefore) {
+                GameTestBlockSupport.fail(
+                        helper,
+                        "Expected villager at 10 blocks (within 1*16=16 blocks) to panic with HEARD_BELL_TIME="
+                                + gameTimeBefore + ", got " + inRangeBell
+                );
+                return;
+            }
+            Optional<Long> outOfRangeBell = outOfRangeVillager.getBrain().getMemory(MemoryModuleType.HEARD_BELL_TIME);
+            if (outOfRangeBell.isPresent()) {
+                GameTestBlockSupport.fail(
+                        helper,
+                        "Expected villager at 20 blocks (beyond 1*16=16 blocks) not to panic, got " + outOfRangeBell
+                );
+                return;
+            }
+
+            helper.succeed();
+        } catch (IOException e) {
+            GameTestBlockSupport.fail(helper, "Failed to set temporary server config for alarm range test: " + e.getMessage());
+        } finally {
+            if (inRangeVillager != null) {
+                inRangeVillager.discard();
+            }
+            if (outOfRangeVillager != null) {
+                outOfRangeVillager.discard();
+            }
+            if (tempConfigDir != null) {
+                try {
+                    InfinityButtonsConfig.saveServer(tempConfigDir, originalConfig);
+                    InfinityButtonsConfig.loadServer(tempConfigDir);
+                } catch (IOException ignored) {
+                    // Best-effort restore.
+                }
+                try {
+                    Files.deleteIfExists(tempConfigDir.resolve(InfinityButtonsConfig.SERVER_FILE_NAME));
+                    Files.deleteIfExists(tempConfigDir);
+                } catch (IOException ignored) {
+                    // Best-effort cleanup.
+                }
+            }
+        }
     }
 }

@@ -83,6 +83,10 @@ public final class BlockRedstoneGameTestsRegistrar {
                     EmergencyAndSecretButtonGameTests::secretButtonFacingGuardAndBookshelfEnchantPower
             ),
             GameTestRegistrarSupport.test(
+                    "emergency_button_range_mode_villager_panic_uses_block_multiplier",
+                    EmergencyAndSecretButtonGameTests::emergencyButtonRangeModeVillagerPanicUsesBlockMultiplier
+            ),
+            GameTestRegistrarSupport.test(
                     "torch_button_and_wall_torch_button_signals_and_timing",
                     TorchAndLanternChainGameTests::torchButtonAndWallTorchButtonSignalsAndTiming
             ),
@@ -101,6 +105,14 @@ public final class BlockRedstoneGameTestsRegistrar {
             GameTestRegistrarSupport.test(
                     "lantern_chain_vertical_conduction_and_removal",
                     TorchAndLanternChainGameTests::lanternChainVerticalConductionAndRemoval
+            ),
+            GameTestRegistrarSupport.test(
+                    "lantern_chain_with_horizontal_chain_above_conducts_and_clears",
+                    TorchAndLanternChainGameTests::lanternChainWithHorizontalChainAboveConductsAndClears
+            ),
+            GameTestRegistrarSupport.test(
+                    "redstone_torch_button_and_lever_strong_power_above",
+                    TorchAndLanternChainGameTests::redstoneTorchButtonAndLeverStrongPowerAbove
             )
     );
 

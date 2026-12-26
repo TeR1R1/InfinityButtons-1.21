@@ -309,6 +309,15 @@ public final class FabricInfinityButtonsGameTests {
         EmergencyAndSecretButtonGameTests.secretButtonFacingGuardAndBookshelfEnchantPower(helper);
     }
 
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 200)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200)
+    //?}
+    public void emergencyButtonRangeModeVillagerPanicUsesBlockMultiplier(GameTestHelper helper) {
+        EmergencyAndSecretButtonGameTests.emergencyButtonRangeModeVillagerPanicUsesBlockMultiplier(helper);
+    }
+
     // Torch & Lantern Chain
     //? if >=1.21.5 {
     /^@GameTest(maxTicks = 200)
@@ -353,6 +362,24 @@ public final class FabricInfinityButtonsGameTests {
     //?}
     public void lanternChainVerticalConductionAndRemoval(GameTestHelper helper) {
         TorchAndLanternChainGameTests.lanternChainVerticalConductionAndRemoval(helper);
+    }
+
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 200)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200)
+    //?}
+    public void lanternChainWithHorizontalChainAboveConductsAndClears(GameTestHelper helper) {
+        TorchAndLanternChainGameTests.lanternChainWithHorizontalChainAboveConductsAndClears(helper);
+    }
+
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 200)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200)
+    //?}
+    public void redstoneTorchButtonAndLeverStrongPowerAbove(GameTestHelper helper) {
+        TorchAndLanternChainGameTests.redstoneTorchButtonAndLeverStrongPowerAbove(helper);
     }
 
     // Datapack Runtime

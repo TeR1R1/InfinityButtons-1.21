@@ -82,9 +82,14 @@ public class InfinityButtonsUtil {
         return block instanceof SafeEmergencyButton || block instanceof LetterButton;
     }
 
+    public static boolean isVerticalChain(BlockState state) {
+        return state.getBlock() instanceof ChainBlock
+                && state.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.Y;
+    }
+
     public static int checkChains(Level level, BlockPos pos) {
         int i = 0;
-        while (level.getBlockState(pos.above(i + 1)).getBlock() instanceof ChainBlock) {
+        while (isVerticalChain(level.getBlockState(pos.above(i + 1)))) {
             i++;
         }
         return i;
@@ -107,18 +112,14 @@ public class InfinityButtonsUtil {
     }
 
     public static boolean isTopLanternButtonChain(BlockState state, BlockGetter level, BlockPos pos) {
-        if (!(state.getBlock() instanceof ChainBlock)
-                || state.getValue(RotatedPillarBlock.AXIS) != Direction.Axis.Y
-                || level.getBlockState(pos.above()).getBlock() instanceof ChainBlock) {
+        if (!isVerticalChain(state) || isVerticalChain(level.getBlockState(pos.above()))) {
             return false;
         }
         return findHangingLanternButton(level, pos) != null;
     }
 
     public static boolean isPoweredTopLanternButtonChain(BlockState state, BlockGetter level, BlockPos pos) {
-        if (!(state.getBlock() instanceof ChainBlock)
-                || state.getValue(RotatedPillarBlock.AXIS) != Direction.Axis.Y
-                || level.getBlockState(pos.above()).getBlock() instanceof ChainBlock) {
+        if (!isVerticalChain(state) || isVerticalChain(level.getBlockState(pos.above()))) {
             return false;
         }
         BlockState lanternState = findHangingLanternButton(level, pos);

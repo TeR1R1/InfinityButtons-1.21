@@ -28,6 +28,8 @@ public final class InfinityButtonsConfig {
     public static final int MIN_ALARM_SOUND_RANGE = 1;
     public static final int MAX_ALARM_SOUND_RANGE = 32;
     public static final int DEFAULT_ALARM_SOUND_RANGE = 6;
+    public static final int ALARM_RANGE_BLOCK_MULTIPLIER = 16;
+    public static final int MAX_ALARM_RANGE_BLOCKS = MAX_ALARM_SOUND_RANGE * ALARM_RANGE_BLOCK_MULTIPLIER;
 
     public static final Set<String> CLIENT_KEYS = Set.of(
             "muteAlarmSound",
@@ -94,6 +96,10 @@ public final class InfinityButtonsConfig {
 
     public static int clampAlarmSoundRange(int value) {
         return Math.max(MIN_ALARM_SOUND_RANGE, Math.min(MAX_ALARM_SOUND_RANGE, value));
+    }
+
+    public static int alarmSoundRangeBlocks(int alarmSoundRange) {
+        return clampAlarmSoundRange(alarmSoundRange) * ALARM_RANGE_BLOCK_MULTIPLIER;
     }
 
     public static ClientConfig loadClient(Path configDir) {
