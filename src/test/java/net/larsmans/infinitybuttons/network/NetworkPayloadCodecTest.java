@@ -12,7 +12,9 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
+//? if neoforge {
 import net.neoforged.neoforge.network.connection.ConnectionType;
+//?}
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -257,6 +259,10 @@ class NetworkPayloadCodecTest {
     }
 
     private static RegistryFriendlyByteBuf createFriendlyBuf() {
+        //? if neoforge {
         return new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.NEOFORGE);
+        //?} else {
+        /*return new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
+        *///?}
     }
 }

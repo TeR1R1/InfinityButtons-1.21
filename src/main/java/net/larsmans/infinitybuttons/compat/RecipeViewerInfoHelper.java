@@ -8,11 +8,11 @@ import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.item.InfinityButtonsItems;
 import net.larsmans.infinitybuttons.platform.IBServices;
+import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -116,7 +116,7 @@ public final class RecipeViewerInfoHelper {
 
     private static List<ItemStack> collectBlocksMatching(Predicate<Block> predicate) {
         List<ItemStack> stacks = new ArrayList<>();
-        for (DeferredHolder<Block, ? extends Block> holder : InfinityButtonsBlocks.BLOCKS.getEntries()) {
+        for (RegistryEntry<? extends Block> holder : InfinityButtonsBlocks.BLOCKS.getEntries()) {
             Block block = holder.get();
             if (predicate.test(block)) {
                 Item item = block.asItem();

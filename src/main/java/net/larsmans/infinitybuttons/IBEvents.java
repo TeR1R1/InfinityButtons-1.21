@@ -1,23 +1,33 @@
 package net.larsmans.infinitybuttons;
 
+//? if neoforge {
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.network.IBNetwork;
+//?}
 import net.larsmans.infinitybuttons.platform.IBServices;
+//? if neoforge {
 import net.minecraft.server.level.ServerPlayer;
+//?}
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+//? if neoforge {
 import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.SubscribeEvent;
-//? if >=1.21.5 {
+//?}
+//? if neoforge && >=1.21.5 {
 /*import net.minecraft.util.TriState;
-*///?} else {
+*///?}
+//? if neoforge && <1.21.5 {
 import net.neoforged.neoforge.common.util.TriState;
 //?}
+//? if neoforge {
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+//?}
 
 public class IBEvents {
+    //? if neoforge {
     @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         if (!event.getEntity().isShiftKeyDown()) {
@@ -44,6 +54,7 @@ public class IBEvents {
             IBNetwork.sendConfigSync(player);
         }
     }
+    //?}
 
     public static boolean shouldBypassCrouchClickOverride(ItemStack stack) {
         return IBServices.PLATFORM.isWrench(stack) || stack.is(Items.DEBUG_STICK);

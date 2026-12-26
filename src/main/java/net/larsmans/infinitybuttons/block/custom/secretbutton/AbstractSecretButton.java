@@ -47,8 +47,10 @@ public abstract class AbstractSecretButton extends AbstractHorizontalButton {
         return 50;
     }
 
+    //? if neoforge {
     @Override
     public float getEnchantPowerBonus(BlockState state, net.minecraft.world.level.LevelReader level, BlockPos pos) {
         return this.jadeBlock == net.minecraft.world.level.block.Blocks.BOOKSHELF ? 1.0f : 0.0f;
     }
+    //?}
 }

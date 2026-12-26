@@ -1,5 +1,6 @@
 package net.larsmans.infinitybuttons.mixin;
 
+//? if neoforge {
 import net.larsmans.infinitybuttons.InfinityButtonsUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -32,3 +33,4 @@ public interface IBlockExtensionMixin {
         }
     }
 }
+//?}

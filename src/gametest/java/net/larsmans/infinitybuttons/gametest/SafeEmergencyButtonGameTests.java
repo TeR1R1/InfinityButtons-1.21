@@ -4,6 +4,7 @@ import net.larsmans.infinitybuttons.InfinityButtons;
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
 import net.larsmans.infinitybuttons.item.InfinityButtonsItems;
 import net.larsmans.infinitybuttons.item.SafeEmergencyButtonItem;
+import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -38,7 +39,6 @@ import net.minecraft.world.level.block.entity.DispenserBlockEntity;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 //?}
-import net.neoforged.neoforge.registries.DeferredHolder;
 
 //? if <1.21.5 {
 @GameTestHolder(InfinityButtons.MOD_ID)
@@ -53,7 +53,7 @@ public class SafeEmergencyButtonGameTests {
         ServerPlayer player = GameTestBlockSupport.makeSurvivalServerPlayer(helper);
         int safeButtonCount = 0;
 
-        for (DeferredHolder<Item, ? extends Item> holder : InfinityButtonsItems.ITEMS.getEntries()) {
+        for (RegistryEntry<? extends Item> holder : InfinityButtonsItems.ITEMS.getEntries()) {
             if (holder.get() instanceof SafeEmergencyButtonItem item) {
                 safeButtonCount++;
                 ItemStack stack = new ItemStack(item, 4);

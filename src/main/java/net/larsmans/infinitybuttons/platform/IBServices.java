@@ -7,6 +7,10 @@ public final class IBServices {
     }
 
     private static IBPlatform createPlatform() {
+        //? if fabric {
+        /*return new FabricPlatform();
+        *///?} else {
         return new NeoForgePlatform();
+        //?}
     }
 }

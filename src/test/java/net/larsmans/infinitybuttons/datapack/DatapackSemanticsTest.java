@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.larsmans.infinitybuttons.InfinityButtons;
+import net.larsmans.infinitybuttons.MinecraftTestBootstrapExtension;
 import net.larsmans.infinitybuttons.advancement.InfinityButtonsTriggers;
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
@@ -12,11 +13,12 @@ import net.larsmans.infinitybuttons.compat.create.CreateItems;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightItems;
 import net.larsmans.infinitybuttons.item.InfinityButtonsItems;
+import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.advancements.CriterionTrigger;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.registries.DeferredHolder;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -36,6 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@ExtendWith(MinecraftTestBootstrapExtension.class)
 class DatapackSemanticsTest {
 
     private static final String MOD_NAMESPACE = InfinityButtons.MOD_ID + ":";
@@ -613,13 +616,13 @@ class DatapackSemanticsTest {
 
     private static Set<String> registeredBlockPaths() {
         Set<String> paths = new TreeSet<>();
-        for (DeferredHolder<Block, ? extends Block> holder : InfinityButtonsBlocks.BLOCKS.getEntries()) {
+        for (RegistryEntry<? extends Block> holder : InfinityButtonsBlocks.BLOCKS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
-        for (DeferredHolder<Block, ? extends Block> holder : CreateBlocks.BLOCKS.getEntries()) {
+        for (RegistryEntry<? extends Block> holder : CreateBlocks.BLOCKS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
-        for (DeferredHolder<Block, ? extends Block> holder : MyNethersDelightBlocks.BLOCKS.getEntries()) {
+        for (RegistryEntry<? extends Block> holder : MyNethersDelightBlocks.BLOCKS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
         return paths;
@@ -627,13 +630,13 @@ class DatapackSemanticsTest {
 
     private static Set<String> registeredItemPaths() {
         Set<String> paths = new TreeSet<>();
-        for (DeferredHolder<Item, ? extends Item> holder : InfinityButtonsItems.ITEMS.getEntries()) {
+        for (RegistryEntry<? extends Item> holder : InfinityButtonsItems.ITEMS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
-        for (DeferredHolder<Item, ? extends Item> holder : CreateItems.ITEMS.getEntries()) {
+        for (RegistryEntry<? extends Item> holder : CreateItems.ITEMS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
-        for (DeferredHolder<Item, ? extends Item> holder : MyNethersDelightItems.ITEMS.getEntries()) {
+        for (RegistryEntry<? extends Item> holder : MyNethersDelightItems.ITEMS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
         return paths;
@@ -641,7 +644,7 @@ class DatapackSemanticsTest {
 
     private static Set<String> registeredTriggerPaths() {
         Set<String> paths = new TreeSet<>();
-        for (DeferredHolder<CriterionTrigger<?>, ? extends CriterionTrigger<?>> holder : InfinityButtonsTriggers.TRIGGERS.getEntries()) {
+        for (RegistryEntry<? extends CriterionTrigger<?>> holder : InfinityButtonsTriggers.TRIGGERS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
         return paths;

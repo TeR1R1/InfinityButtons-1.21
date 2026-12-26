@@ -14,7 +14,9 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+//? if neoforge {
 import net.neoforged.neoforge.network.connection.ConnectionType;
+//?}
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -72,9 +74,7 @@ class NetworkCodecTest {
     void testAlarmPayloadCodecRoundTripsAndRejectsOutOfRangeOrdinal() {
         BlockPos pos = new BlockPos(12, -34, 56);
         for (AlarmEnum alarm : AlarmEnum.values()) {
-            RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(
-                    Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.NEOFORGE
-            );
+            RegistryFriendlyByteBuf buf = createFriendlyBuf();
             try {
                 AlarmPayload expected = new AlarmPayload(pos, alarm);
                 AlarmPayload.STREAM_CODEC.encode(buf, expected);
@@ -85,9 +85,7 @@ class NetworkCodecTest {
             }
         }
 
-        RegistryFriendlyByteBuf invalidBuf = new RegistryFriendlyByteBuf(
-                Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.NEOFORGE
-        );
+        RegistryFriendlyByteBuf invalidBuf = createFriendlyBuf();
         try {
             BlockPos.STREAM_CODEC.encode(invalidBuf, pos);
             ByteBufCodecs.VAR_INT.encode(invalidBuf, AlarmEnum.values().length + 5);
@@ -102,9 +100,7 @@ class NetworkCodecTest {
         BlockPos pos = new BlockPos(-100, 64, 200);
         LetterButtonSelectPayload expected = new LetterButtonSelectPayload(pos, LetterButtonEnum.SLASH);
 
-        RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(
-                Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.NEOFORGE
-        );
+        RegistryFriendlyByteBuf buf = createFriendlyBuf();
         try {
             LetterButtonSelectPayload.STREAM_CODEC.encode(buf, expected);
             assertEquals(expected, LetterButtonSelectPayload.STREAM_CODEC.decode(buf));
@@ -113,9 +109,7 @@ class NetworkCodecTest {
             buf.release();
         }
 
-        RegistryFriendlyByteBuf invalidBuf = new RegistryFriendlyByteBuf(
-                Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.NEOFORGE
-        );
+        RegistryFriendlyByteBuf invalidBuf = createFriendlyBuf();
         try {
             BlockPos.STREAM_CODEC.encode(invalidBuf, pos);
             ByteBufCodecs.VAR_INT.encode(invalidBuf, -1);
@@ -130,9 +124,7 @@ class NetworkCodecTest {
         BlockPos pos = new BlockPos(5, 70, -9);
         OpenLetterScreenPayload expected = new OpenLetterScreenPayload(pos);
 
-        RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(
-                Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.NEOFORGE
-        );
+        RegistryFriendlyByteBuf buf = createFriendlyBuf();
         try {
             OpenLetterScreenPayload.STREAM_CODEC.encode(buf, expected);
             assertEquals(expected, OpenLetterScreenPayload.STREAM_CODEC.decode(buf));
@@ -140,5 +132,13 @@ class NetworkCodecTest {
         } finally {
             buf.release();
         }
+    }
+
+    private static RegistryFriendlyByteBuf createFriendlyBuf() {
+        //? if neoforge {
+        return new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.NEOFORGE);
+        //?} else {
+        /*return new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
+        *///?}
     }
 }

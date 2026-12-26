@@ -1,6 +1,6 @@
 package net.larsmans.infinitybuttons.compat.create;
 
-//? if <1.21.4 {
+//? if neoforge && <1.21.4 {
 import com.simibubi.create.api.contraption.BlockMovementChecks;
 import net.larsmans.infinitybuttons.block.custom.LanternButton;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractWallButton;
@@ -23,7 +23,7 @@ public final class CreateContraptionCompat {
     private CreateContraptionCompat() {
     }
 
-    //? if <1.21.4 {
+    //? if neoforge && <1.21.4 {
     public static void registerMovementChecks() {
         BlockMovementChecks.registerBrittleCheck(state -> {
             Block block = state.getBlock();
