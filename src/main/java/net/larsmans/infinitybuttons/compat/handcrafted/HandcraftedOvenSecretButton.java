@@ -76,6 +76,9 @@ public class HandcraftedOvenSecretButton extends AbstractSecretButton {
     @Override
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
         super.playClickSound(player, level, pos, pressed);
+        if (!ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
+            return;
+        }
         if (pressed) {
             float cracklePitch = ButtonFeedbackHelper.computeRandomizedPitch(1.0f, 0.08f, level.getRandom());
             level.playSound(player, pos, SoundEvents.FURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, 0.55f, cracklePitch);

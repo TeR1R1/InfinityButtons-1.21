@@ -179,7 +179,18 @@ class CommonTagsAndCompatBaseTest {
                     "infinitybuttons:wither_skeleton_trophy_button",
                     "infinitybuttons:cutting_board_button",
                     "infinitybuttons:skillet_button",
-                    "infinitybuttons:cooking_pot_button"
+                    "infinitybuttons:cooking_pot_button",
+                    "infinitybuttons:zoglin_trophy_button",
+                    "infinitybuttons:skoglin_trophy_button",
+                    "infinitybuttons:golden_trophy_button",
+                    "infinitybuttons:blazier_button",
+                    "infinitybuttons:potted_bullet_pepper_button",
+                    "infinitybuttons:berry_jam_jar_button",
+                    "infinitybuttons:terracotta_medium_pot_button",
+                    "infinitybuttons:golden_medium_pot_button",
+                    "infinitybuttons:blue_glazed_medium_pot_button",
+                    "infinitybuttons:terracotta_cup_button",
+                    "infinitybuttons:white_plate_button"
             )) {
                 assertTrue(cButtons.contains(expected), "c:buttons (" + kind + ") missing " + expected);
             }
@@ -583,7 +594,19 @@ class CommonTagsAndCompatBaseTest {
             "sorting_plank_secret_button",
             "mazestone_brick_secret_button",
             "underbrick_secret_button",
-            "castle_brick_secret_button"
+            "castle_brick_secret_button",
+            "naga_trophy_button",
+            "lich_trophy_button",
+            "minoshroom_trophy_button",
+            "hydra_trophy_button",
+            "knight_phantom_trophy_button",
+            "ur_ghast_trophy_button",
+            "alpha_yeti_trophy_button",
+            "snow_queen_trophy_button",
+            "quest_ram_trophy_button",
+            "carminite_reactor_button",
+            "firefly_jar_button",
+            "cicada_jar_button"
     );
     *///?}
 

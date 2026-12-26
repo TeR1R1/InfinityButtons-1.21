@@ -76,6 +76,54 @@
       "required": false
     },
     {
+      "id": "infinitybuttons:naga_trophy_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:lich_trophy_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:minoshroom_trophy_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:hydra_trophy_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:knight_phantom_trophy_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:ur_ghast_trophy_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:alpha_yeti_trophy_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:snow_queen_trophy_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:quest_ram_trophy_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:carminite_reactor_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:firefly_jar_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:cicada_jar_button",
+      "required": false
+    },
+    {
       "id": "infinitybuttons:cutting_board_button",
       "required": false
     },
@@ -85,6 +133,50 @@
     },
     {
       "id": "infinitybuttons:cooking_pot_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:zoglin_trophy_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:skoglin_trophy_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:golden_trophy_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:blazier_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:potted_bullet_pepper_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:berry_jam_jar_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:terracotta_medium_pot_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:golden_medium_pot_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:blue_glazed_medium_pot_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:terracotta_cup_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:white_plate_button",
       "required": false
     }
   ]
