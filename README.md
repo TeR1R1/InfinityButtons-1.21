@@ -1,17 +1,23 @@
-# InfinityButtons 1.21.1
+# InfinityButtons 1.21
 
 ## Description
-InfinityButtons 1.21.1 brings all the amazing features of the [InfinityButtons](https://github.com/TeamDiopside/InfinityButtons-1.19) mod to the newer Minecraft version 1.21.1 on NeoForge!
+InfinityButtons 1.21 brings all the amazing features of the [InfinityButtons](https://github.com/TeamDiopside/InfinityButtons-1.19) mod to Minecraft **1.21.1**, **1.21.4**, and **1.21.5** on both **NeoForge** and **Fabric**!
 
-This project is an unofficial fork of the [TeamDiopside/InfinityButtons-1.19](https://github.com/TeamDiopside/InfinityButtons-1.19) repository, ported to NeoForge 1.21.1. It adds a huge variety of new buttons, levers and switches to the game — from plain stone and wooden buttons to large buttons, copper buttons, emergency buttons, safe emergency buttons, letter buttons, hidden "secret" buttons, torch and lantern buttons, console buttons and doorbells.
-
-All optional dependencies and legacy version integrations have been stripped out; this port only contains the core mod content.
+This project is an unofficial fork of the [TeamDiopside/InfinityButtons-1.19](https://github.com/TeamDiopside/InfinityButtons-1.19) repository, ported to NeoForge and Fabric for Minecraft 1.21.x. It adds a huge variety of new buttons, levers and switches to the game — from plain stone and wooden buttons to large buttons, copper buttons, emergency buttons, safe emergency buttons, letter buttons, hidden "secret" buttons, torch and lantern buttons, console buttons and doorbells.
 
 ## Important!
-This is an unofficial port and may contain bugs or slight differences from the original mod. **Back up your world** before using it. You need [NeoForge 1.21.1](https://neoforged.net/) to run this mod.
+This is an unofficial port and may contain bugs or slight differences from the original mod. **Back up your world** before using it. You need [NeoForge](https://neoforged.net/) or [Fabric Loader](https://fabricmc.net/) with [Fabric API](https://modrinth.com/mod/fabric-api) for Minecraft `1.21.1`, `1.21.4`, or `1.21.5` to run this mod.
 
 ## Compatibility
-This mod supports **Minecraft 1.21.1** with **NeoForge** and has **no required dependencies** besides NeoForge itself. It does not include integrations with other mods.
+This mod supports **Minecraft 1.21.1, 1.21.4, and 1.21.5** on **NeoForge** and **Fabric** (Fabric requires **Fabric Loader** and **Fabric API**), and has **no required third-party mod dependencies** beyond the loader setup.
+
+Optional soft-dependency integrations are included for:
+- **Jade**
+- **JEI**
+- **EMI**
+- **Sable Companion**
+- **Create**
+- **My Nether's Delight**
 
 ## Development
 To help us improve this mod, you can report any problems you encounter to our [issue tracker](https://github.com/TeR1R1/InfinityButtons-1.21/issues) in this repository.
@@ -22,7 +28,7 @@ Please refrain from reporting any issues related to this port on the official [T
 ```
 ./gradlew chiseledBuild
 ```
-The built versioned JARs will be collected into `build/libs/` (e.g. `build/libs/infinitybuttons-<mod_version>-<mc_version>.jar`).
+The built versioned JARs will be collected into `build/libs/` (e.g. `build/libs/infinitybuttons-<mod_version>-<mc_version>-<loader>.jar`).
 
 ## More Info
 Feel free to use this mod in your modpacks with attribution!
