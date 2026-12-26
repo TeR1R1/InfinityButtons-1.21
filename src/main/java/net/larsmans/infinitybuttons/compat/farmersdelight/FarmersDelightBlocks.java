@@ -1,5 +1,7 @@
 package net.larsmans.infinitybuttons.compat.farmersdelight;
 
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfile;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfiles;
 import net.larsmans.infinitybuttons.compat.core.CompatBlockFactory;
 import net.larsmans.infinitybuttons.compat.core.CompatSecretButtonStyle;
 import net.larsmans.infinitybuttons.registry.IBRegistry;
@@ -7,6 +9,7 @@ import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.material.MapColor;
+import org.jetbrains.annotations.Nullable;
 
 public final class FarmersDelightBlocks {
 
@@ -20,7 +23,8 @@ public final class FarmersDelightBlocks {
             MapColor.SAND,
             SoundType.WOOL,
             0.5f,
-            0.5f
+            0.5f,
+            ButtonFeedbackProfiles.SECRET_WOOL
     );
     public static final RegistryEntry<Block> STRAW_BALE_SECRET_BUTTON = registerSecret(
             "straw_bale_secret_button",
@@ -29,7 +33,8 @@ public final class FarmersDelightBlocks {
             MapColor.COLOR_YELLOW,
             SoundType.GRASS,
             0.5f,
-            0.5f
+            0.5f,
+            ButtonFeedbackProfiles.SECRET_HAY
     );
     public static final RegistryEntry<Block> RICE_BALE_SECRET_BUTTON = registerSecret(
             "rice_bale_secret_button",
@@ -38,7 +43,8 @@ public final class FarmersDelightBlocks {
             MapColor.COLOR_YELLOW,
             SoundType.GRASS,
             0.5f,
-            0.5f
+            0.5f,
+            ButtonFeedbackProfiles.SECRET_HAY
     );
     public static final RegistryEntry<Block> CARROT_CRATE_SECRET_BUTTON = registerCrate("carrot_crate");
     public static final RegistryEntry<Block> POTATO_CRATE_SECRET_BUTTON = registerCrate("potato_crate");
@@ -103,10 +109,12 @@ public final class FarmersDelightBlocks {
                 MapColor.WOOD,
                 SoundType.WOOD,
                 2.0f,
-                3.0f
+                3.0f,
+                ButtonFeedbackProfiles.SECRET_WOOD
         );
     }
 
+    @SuppressWarnings("checkstyle:ParameterNumber")
     private static RegistryEntry<Block> registerSecret(
             String blockId,
             String upstreamBlockPath,
@@ -114,12 +122,13 @@ public final class FarmersDelightBlocks {
             MapColor mapColor,
             SoundType soundType,
             float destroyTime,
-            float explosionResistance
+            float explosionResistance,
+            @Nullable ButtonFeedbackProfile feedbackProfile
     ) {
         RegistryEntry<Block> block = FACTORY.registerBlock(
                 blockId,
                 () -> CompatBlockFactory.secretProperties(mapColor, soundType, false, destroyTime, explosionResistance),
-                props -> style.create(props, FACTORY.resolveModBlock(upstreamBlockPath))
+                props -> style.create(props, FACTORY.resolveModBlock(upstreamBlockPath), feedbackProfile)
         );
         FACTORY.registerBlockItem(blockId, block);
         return block;

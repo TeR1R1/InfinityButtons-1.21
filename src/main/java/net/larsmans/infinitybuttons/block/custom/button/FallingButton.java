@@ -4,6 +4,8 @@ import com.mojang.serialization.MapCodec;
 
 import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfile;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfiles;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
 import net.larsmans.infinitybuttons.platform.IBServices;
@@ -16,9 +18,11 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -50,12 +54,42 @@ public class FallingButton extends AbstractSmallButton implements HoverTextBlock
     }
 
     @Override
+    public ButtonFeedbackProfile getFeedbackProfile(@Nullable BlockState state) {
+        return this.gravel ? ButtonFeedbackProfiles.FALLING_GRAVEL : ButtonFeedbackProfiles.FALLING_SAND;
+    }
+
+    @Override
+    protected void spawnAdditionalInteractionParticles(Level level, BlockPos pos, BlockState state, boolean pressed) {
+        ButtonFeedbackHelper.spawnFallingDebrisParticles(
+                level,
+                pos,
+                state,
+                this.getFeedbackProfile(state).resolveParticle(pressed),
+                pressed ? 6 : 8
+        );
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        super.animateTick(state, level, pos, random);
+        if (state.getValue(PRESSED) && ButtonFeedbackHelper.areInteractionParticlesEnabled()) {
+            ButtonFeedbackHelper.spawnFallingDebrisParticles(
+                    level,
+                    pos,
+                    state,
+                    this.getFeedbackProfile(state).resolveParticle(true),
+                    2
+            );
+        }
+    }
+
+    @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (state.getValue(PRESSED)) {
             level.setBlock(pos, state.setValue(PRESSED, false), Block.UPDATE_ALL);
             this.updateNeighbors(state, level, pos);
             this.playClickSound(null, level, pos, false);
-            ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), false, false);
+            ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getFeedbackProfile(state), false, false);
             level.destroyBlock(pos, false);
         }
     }

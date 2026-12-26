@@ -3,6 +3,8 @@ package net.larsmans.infinitybuttons.block.custom.button;
 import com.mojang.serialization.MapCodec;
 
 import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfile;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfiles;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
 import net.larsmans.infinitybuttons.platform.IBServices;
@@ -62,8 +64,27 @@ public class PrismarineButton extends AbstractSmallButton implements SimpleWater
     }
 
     @Override
+    protected float getClickBasePitch(BlockState state, boolean pressed) {
+        if (isWaterlogged(state)) {
+            return pressed ? 0.42f : 0.34f;
+        }
+        return pressed ? 0.68f : 0.56f;
+    }
+
+    @Override
     public MaterialFeedbackType getMaterialFeedbackType() {
         return MaterialFeedbackType.WATER;
+    }
+
+    @Override
+    public ButtonFeedbackProfile getFeedbackProfile(@Nullable BlockState state) {
+        return isWaterlogged(state)
+                ? ButtonFeedbackProfiles.PRISMARINE_WATERLOGGED
+                : ButtonFeedbackProfiles.PRISMARINE_DRY;
+    }
+
+    private static boolean isWaterlogged(@Nullable BlockState state) {
+        return state != null && state.hasProperty(WATERLOGGED) && state.getValue(WATERLOGGED);
     }
 
     @Override

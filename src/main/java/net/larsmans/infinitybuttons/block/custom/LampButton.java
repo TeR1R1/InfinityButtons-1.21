@@ -3,6 +3,8 @@ package net.larsmans.infinitybuttons.block.custom;
 import com.mojang.serialization.MapCodec;
 
 import net.larsmans.infinitybuttons.block.custom.button.AbstractLeverableButton;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfile;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfiles;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -15,6 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
 
 public class LampButton extends AbstractLeverableButton {
     @Override
@@ -39,12 +42,22 @@ public class LampButton extends AbstractLeverableButton {
 
     @Override
     protected SoundEvent getClickSound(boolean pressed) {
-        return pressed ? SoundEvents.STONE_BUTTON_CLICK_ON : SoundEvents.STONE_BUTTON_CLICK_OFF;
+        return pressed ? SoundEvents.COPPER_BULB_TURN_ON : SoundEvents.COPPER_BULB_TURN_OFF;
+    }
+
+    @Override
+    protected float getClickBasePitch(BlockState state, boolean pressed) {
+        return pressed ? 1.05f : 0.85f;
     }
 
     @Override
     public MaterialFeedbackType getMaterialFeedbackType() {
         return MaterialFeedbackType.REDSTONE;
+    }
+
+    @Override
+    public ButtonFeedbackProfile getFeedbackProfile(@Nullable BlockState state) {
+        return ButtonFeedbackProfiles.LAMP;
     }
 
     @Override

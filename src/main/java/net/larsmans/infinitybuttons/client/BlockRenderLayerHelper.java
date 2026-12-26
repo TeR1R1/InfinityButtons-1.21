@@ -26,6 +26,12 @@ import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightComp
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesMechanismButton;
+//? if neoforge {
+import net.larsmans.infinitybuttons.compat.twilightforest.CarminiteReactorButton;
+import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
+import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestCompat;
+import net.larsmans.infinitybuttons.compat.twilightforest.TwilightJarButton;
+//?}
 import net.larsmans.infinitybuttons.platform.IBServices;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.world.level.block.Block;
@@ -98,7 +104,12 @@ public final class BlockRenderLayerHelper {
                 || DoorbellButton.class.isAssignableFrom(blockClass)
                 || BopFantasyButton.class.isAssignableFrom(blockClass)
                 || SupplementariesMechanismButton.class.isAssignableFrom(blockClass)
-                || FarmersDelightKitchenButton.class.isAssignableFrom(blockClass));
+                || FarmersDelightKitchenButton.class.isAssignableFrom(blockClass)
+                //? if neoforge {
+                || CarminiteReactorButton.class.isAssignableFrom(blockClass)
+                || TwilightJarButton.class.isAssignableFrom(blockClass)
+                //?}
+                );
     }
 
     public static void forEachRenderLayerBlock(BiConsumer<Block, RenderLayer> registrar) {
@@ -121,6 +132,11 @@ public final class BlockRenderLayerHelper {
         if (IBServices.PLATFORM.isModLoaded(FarmersDelightCompat.FARMERS_DELIGHT_MOD_ID)) {
             registerEntries(FarmersDelightBlocks.BLOCKS.getEntries(), registrar);
         }
+        //? if neoforge {
+        if (IBServices.PLATFORM.isModLoaded(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID)) {
+            registerEntries(TwilightForestBlocks.BLOCKS.getEntries(), registrar);
+        }
+        //?}
     }
 
     private static void registerEntries(Iterable<RegistryEntry<? extends Block>> entries, BiConsumer<Block, RenderLayer> registrar) {

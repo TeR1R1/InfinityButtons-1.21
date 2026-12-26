@@ -1,0 +1,10 @@
+{
+  "parent": "infinitybuttons:block/twilightforest/boss_trophy_button",
+  "textures": {
+    "particle": "twilightforest:block/underbrick",
+    "plaque": "twilightforest:block/underbrick",
+    "trim": "twilightforest:block/knightmetal_block",
+    "head": "twilightforest:block/knightmetal_block",
+    "accent": "twilightforest:block/ironwood_block"
+  }
+}

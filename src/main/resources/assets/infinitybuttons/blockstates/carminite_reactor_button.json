@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "pressed=false,facing=north": {
+      "model": "twilightforest:block/carminite_reactor"
+    },
+    "pressed=false,facing=east": {
+      "model": "twilightforest:block/carminite_reactor"
+    },
+    "pressed=false,facing=south": {
+      "model": "twilightforest:block/carminite_reactor"
+    },
+    "pressed=false,facing=west": {
+      "model": "twilightforest:block/carminite_reactor"
+    },
+    "pressed=true,facing=north": {
+      "model": "infinitybuttons:block/twilightforest/carminite_reactor_button_pressed"
+    },
+    "pressed=true,facing=east": {
+      "model": "infinitybuttons:block/twilightforest/carminite_reactor_button_pressed",
+      "y": 90
+    },
+    "pressed=true,facing=south": {
+      "model": "infinitybuttons:block/twilightforest/carminite_reactor_button_pressed",
+      "y": 180
+    },
+    "pressed=true,facing=west": {
+      "model": "infinitybuttons:block/twilightforest/carminite_reactor_button_pressed",
+      "y": 270
+    }
+  }
+}

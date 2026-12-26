@@ -40,6 +40,42 @@
       "required": false
     },
     {
+      "id": "infinitybuttons:naga_trophy_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:lich_trophy_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:minoshroom_trophy_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:hydra_trophy_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:knight_phantom_trophy_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:ur_ghast_trophy_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:alpha_yeti_trophy_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:snow_queen_trophy_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:quest_ram_trophy_button",
+      "required": false
+    },
+    {
       "id": "infinitybuttons:cutting_board_button",
       "required": false
     },
