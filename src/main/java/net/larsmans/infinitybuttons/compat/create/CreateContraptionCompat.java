@@ -49,7 +49,7 @@ public final class CreateContraptionCompat {
             if (block instanceof AbstractSecretButton) {
                 return BlockMovementChecks.CheckResult.FAIL;
             }
-            if (block instanceof SafeEmergencyButton || block instanceof EmergencyButton) {
+            if (block instanceof SafeEmergencyButton || block instanceof EmergencyButton || block instanceof CreateMechanicalButton) {
                 return BlockMovementChecks.CheckResult.of(isFaceAttachedTowards(state, direction));
             }
             if (block instanceof LanternButton) {
@@ -77,6 +77,7 @@ public final class CreateContraptionCompat {
     private static boolean isAttachedInfinityButton(Block block) {
         return block instanceof SafeEmergencyButton
                 || block instanceof EmergencyButton
+                || block instanceof CreateMechanicalButton
                 || block instanceof LanternButton
                 || block instanceof TorchButton
                 || block instanceof RedstoneTorchButton

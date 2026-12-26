@@ -366,5 +366,11 @@
   "block.infinitybuttons.sorting_plank_secret_button": "分拣木板隐蔽按钮",
   "block.infinitybuttons.mazestone_brick_secret_button": "迷宫石砖隐蔽按钮",
   "block.infinitybuttons.underbrick_secret_button": "地牢砖隐蔽按钮",
-  "block.infinitybuttons.castle_brick_secret_button": "城堡砖隐蔽按钮"
+  "block.infinitybuttons.castle_brick_secret_button": "城堡砖隐蔽按钮",
+  "block.infinitybuttons.brass_valve_button": "黄铜阀门手轮按钮",
+  "block.infinitybuttons.copper_pressure_valve_button": "铜制蒸汽压力阀按钮",
+  "block.infinitybuttons.andesite_mechanical_button": "安山合金机械按钮",
+  "infinitybuttons.tooltip.brass_valve_button": "旋转黄铜手轮，输出持续 3 秒的机械红石脉冲",
+  "infinitybuttons.tooltip.copper_pressure_valve_button": "按下时增压并喷射蒸汽，输出持续 2 秒的红石脉冲",
+  "infinitybuttons.tooltip.andesite_mechanical_button": "齿轮驱动的工业机械按钮，亦可由箭矢触发"
 }

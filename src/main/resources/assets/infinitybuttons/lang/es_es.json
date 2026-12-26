@@ -366,5 +366,11 @@
   "block.infinitybuttons.sorting_plank_secret_button": "Botón secreto de tablones de clasificación",
   "block.infinitybuttons.mazestone_brick_secret_button": "Botón secreto de ladrillos de piedra laberíntica",
   "block.infinitybuttons.underbrick_secret_button": "Botón secreto de infraladrillos",
-  "block.infinitybuttons.castle_brick_secret_button": "Botón secreto de ladrillos de castillo"
+  "block.infinitybuttons.castle_brick_secret_button": "Botón secreto de ladrillos de castillo",
+  "block.infinitybuttons.brass_valve_button": "Botón de válvula de latón",
+  "block.infinitybuttons.copper_pressure_valve_button": "Botón de válvula de presión de cobre",
+  "block.infinitybuttons.andesite_mechanical_button": "Botón mecánico de andesita",
+  "infinitybuttons.tooltip.brass_valve_button": "Gira un volante de latón para emitir un pulso mecánico de 3 segundos",
+  "infinitybuttons.tooltip.copper_pressure_valve_button": "Libera vapor a presión mientras mantiene un pulso de redstone de 2 segundos",
+  "infinitybuttons.tooltip.andesite_mechanical_button": "Botón industrial con engranaje que también puede activarse con flechas"
 }

@@ -1,0 +1,247 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "casing": "create:block/copper_casing",
+    "plate": "create:block/copper_redstone_plate_powered",
+    "engine": "create:block/engine",
+    "whistle": "create:block/whistle",
+    "gauge": "create:block/boiler_gauge",
+    "brass": "create:block/brass_block",
+    "particle": "create:block/copper_casing"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        0,
+        3
+      ],
+      "to": [
+        13,
+        1.5,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#casing"
+        },
+        "east": {
+          "texture": "#casing"
+        },
+        "south": {
+          "texture": "#casing"
+        },
+        "west": {
+          "texture": "#casing"
+        },
+        "up": {
+          "texture": "#casing"
+        },
+        "down": {
+          "texture": "#casing"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        1.5,
+        4
+      ],
+      "to": [
+        12,
+        2.5,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#plate"
+        },
+        "east": {
+          "texture": "#plate"
+        },
+        "south": {
+          "texture": "#plate"
+        },
+        "west": {
+          "texture": "#plate"
+        },
+        "up": {
+          "texture": "#plate"
+        },
+        "down": {
+          "texture": "#plate"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        2.5,
+        5
+      ],
+      "to": [
+        11,
+        4.4,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#engine"
+        },
+        "east": {
+          "texture": "#engine"
+        },
+        "south": {
+          "texture": "#engine"
+        },
+        "west": {
+          "texture": "#engine"
+        },
+        "up": {
+          "texture": "#engine"
+        },
+        "down": {
+          "texture": "#engine"
+        }
+      }
+    },
+    {
+      "from": [
+        5.5,
+        3.3,
+        5.5
+      ],
+      "to": [
+        10.5,
+        4.8,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#whistle"
+        },
+        "east": {
+          "texture": "#whistle"
+        },
+        "south": {
+          "texture": "#whistle"
+        },
+        "west": {
+          "texture": "#whistle"
+        },
+        "up": {
+          "texture": "#whistle"
+        },
+        "down": {
+          "texture": "#whistle"
+        }
+      }
+    },
+    {
+      "from": [
+        10.5,
+        2.7,
+        6.8
+      ],
+      "to": [
+        12.6,
+        4.1,
+        9.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass"
+        },
+        "east": {
+          "texture": "#brass"
+        },
+        "south": {
+          "texture": "#brass"
+        },
+        "west": {
+          "texture": "#brass"
+        },
+        "up": {
+          "texture": "#brass"
+        },
+        "down": {
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "from": [
+        6.0,
+        2.2,
+        3.5
+      ],
+      "to": [
+        10.0,
+        5.2,
+        4.7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gauge"
+        },
+        "south": {
+          "texture": "#brass"
+        },
+        "east": {
+          "texture": "#brass"
+        },
+        "west": {
+          "texture": "#brass"
+        },
+        "up": {
+          "texture": "#brass"
+        },
+        "down": {
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "from": [
+        7.65,
+        3.3,
+        3.25
+      ],
+      "to": [
+        8.35,
+        4.7,
+        3.55
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass"
+        },
+        "east": {
+          "texture": "#brass"
+        },
+        "south": {
+          "texture": "#brass"
+        },
+        "west": {
+          "texture": "#brass"
+        },
+        "up": {
+          "texture": "#brass"
+        },
+        "down": {
+          "texture": "#brass"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "z",
+        "origin": [
+          8,
+          3.5,
+          3.4
+        ]
+      }
+    }
+  ]
+}

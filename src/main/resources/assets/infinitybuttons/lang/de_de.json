@@ -366,5 +366,11 @@
   "block.infinitybuttons.sorting_plank_secret_button": "Sortierholzbretter-Geheimknopf",
   "block.infinitybuttons.mazestone_brick_secret_button": "Labyrinthsteinziegel-Geheimknopf",
   "block.infinitybuttons.underbrick_secret_button": "Unterziegel-Geheimknopf",
-  "block.infinitybuttons.castle_brick_secret_button": "Burgziegel-Geheimknopf"
+  "block.infinitybuttons.castle_brick_secret_button": "Burgziegel-Geheimknopf",
+  "block.infinitybuttons.brass_valve_button": "Messing-Ventilhandrad-Knopf",
+  "block.infinitybuttons.copper_pressure_valve_button": "Kupfer-Druckventil-Knopf",
+  "block.infinitybuttons.andesite_mechanical_button": "Andesit-Mechanikknopf",
+  "infinitybuttons.tooltip.brass_valve_button": "Dreht ein Messing-Handrad für einen langen 3-Sekunden-Impuls",
+  "infinitybuttons.tooltip.copper_pressure_valve_button": "Lässt unter Druck Dampf ab und hält ein 2-Sekunden-Redstone-Signal",
+  "infinitybuttons.tooltip.andesite_mechanical_button": "Zahnradgetriebener Industrieknopf, auch durch Pfeile auslösbar"
 }

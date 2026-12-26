@@ -249,6 +249,18 @@
     {
       "id": "infinitybuttons:castle_brick_secret_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:brass_valve_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:copper_pressure_valve_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:andesite_mechanical_button",
+      "required": false
     }
   ]
 }

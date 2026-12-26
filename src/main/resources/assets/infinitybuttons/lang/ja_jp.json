@@ -366,5 +366,11 @@
   "block.infinitybuttons.sorting_plank_secret_button": "仕分けの木の板材の隠しボタン",
   "block.infinitybuttons.mazestone_brick_secret_button": "迷宮石レンガの隠しボタン",
   "block.infinitybuttons.underbrick_secret_button": "アンダーブリックの隠しボタン",
-  "block.infinitybuttons.castle_brick_secret_button": "城レンガの隠しボタン"
+  "block.infinitybuttons.castle_brick_secret_button": "城レンガの隠しボタン",
+  "block.infinitybuttons.brass_valve_button": "真鍮のバルブハンドルボタン",
+  "block.infinitybuttons.copper_pressure_valve_button": "銅の圧力弁ボタン",
+  "block.infinitybuttons.andesite_mechanical_button": "安山岩の機械ボタン",
+  "infinitybuttons.tooltip.brass_valve_button": "真鍮ハンドルを回し、3秒間の長い機械レッドストーンパルスを出力します",
+  "infinitybuttons.tooltip.copper_pressure_valve_button": "蒸気を噴出しながら2秒間のレッドストーンパルスを保持します",
+  "infinitybuttons.tooltip.andesite_mechanical_button": "歯車駆動の工業ボタン。矢でも作動します"
 }

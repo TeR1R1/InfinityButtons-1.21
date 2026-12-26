@@ -60,7 +60,48 @@ public final class CreateBlocks {
             props -> new FullBlockBrickSecretButton(props, byCreateBlock("small_rose_quartz_tiles"))
     );
 
+    public static final RegistryEntry<Block> BRASS_VALVE_BUTTON = registerMechanicalButton(
+            "brass_valve_button",
+            MapColor.GOLD,
+            SoundType.METAL,
+            CreateMechanicalButton.MechanismStyle.BRASS_VALVE
+    );
+    public static final RegistryEntry<Block> COPPER_PRESSURE_VALVE_BUTTON = registerMechanicalButton(
+            "copper_pressure_valve_button",
+            MapColor.COLOR_ORANGE,
+            SoundType.COPPER,
+            CreateMechanicalButton.MechanismStyle.COPPER_PRESSURE_VALVE
+    );
+    public static final RegistryEntry<Block> ANDESITE_MECHANICAL_BUTTON = registerMechanicalButton(
+            "andesite_mechanical_button",
+            MapColor.STONE,
+            SoundType.NETHERITE_BLOCK,
+            CreateMechanicalButton.MechanismStyle.ANDESITE_MECHANICAL
+    );
+
     private CreateBlocks() {
+    }
+
+    private static RegistryEntry<Block> registerMechanicalButton(
+            String name,
+            MapColor color,
+            SoundType sound,
+            CreateMechanicalButton.MechanismStyle style
+    ) {
+        return registerBlock(
+                name,
+                () -> mechanicalButtonProperties(color, sound),
+                props -> new CreateMechanicalButton(props, style)
+        );
+    }
+
+    private static BlockBehaviour.Properties mechanicalButtonProperties(MapColor color, SoundType sound) {
+        return BlockBehaviour.Properties.of()
+                .mapColor(color)
+                .noCollission()
+                .noOcclusion()
+                .sound(sound)
+                .strength(1.0f, 3.0f);
     }
 
     private static RegistryEntry<Block> registerCutBrick(String stone, MapColor color, SoundType sound, float destroyTime, float explosionResistance) {

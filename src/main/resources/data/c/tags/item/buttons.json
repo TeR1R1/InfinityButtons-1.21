@@ -74,6 +74,10 @@
     {
       "id": "infinitybuttons:wither_skeleton_trophy_button",
       "required": false
+    },
+    {
+      "id": "#infinitybuttons:create_mechanical_buttons",
+      "required": false
     }
   ]
 }

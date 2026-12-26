@@ -17,6 +17,7 @@ import net.larsmans.infinitybuttons.block.custom.torch.RedstoneWallTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
+import net.larsmans.infinitybuttons.compat.create.CreateMechanicalButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.HoglinTrophyButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
@@ -156,6 +157,8 @@ class BlockRenderLayerTest {
         assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT, BlockRenderLayerHelper.classifyType(RedstoneWallTorchButton.class));
         assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT, BlockRenderLayerHelper.classifyType(LanternButton.class));
         assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT, BlockRenderLayerHelper.classifyType(Doorbell.class));
+        assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT, BlockRenderLayerHelper.classifyType(CreateMechanicalButton.class));
+        assertTrue(BlockRenderLayerHelper.isCutoutBlockType(CreateMechanicalButton.class));
         assertEquals(BlockRenderLayerHelper.RenderLayer.TRANSLUCENT, BlockRenderLayerHelper.classifyType(SafeEmergencyButton.class));
         assertNull(BlockRenderLayerHelper.classifyType(HoglinTrophyButton.class));
         assertFalse(BlockRenderLayerHelper.isCutoutBlockType(HoglinTrophyButton.class));

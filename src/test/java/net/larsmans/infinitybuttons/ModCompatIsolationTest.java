@@ -11,6 +11,7 @@ import net.larsmans.infinitybuttons.compat.bop.BopItems;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
 import net.larsmans.infinitybuttons.compat.create.CreateItems;
+import net.larsmans.infinitybuttons.compat.create.CreateMechanicalButton;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightItems;
@@ -33,8 +34,12 @@ import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestItems;
 import net.larsmans.infinitybuttons.BytecodeConstantPoolScanner.CompiledClass;
 import net.larsmans.infinitybuttons.BytecodeConstantPoolScanner.ConstantPoolSnapshot;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -77,8 +82,8 @@ class ModCompatIsolationTest {
 
     @Test
     void testCompatRegistryCounts() {
-        assertEquals(30, CreateBlocks.BLOCKS.getEntries().size(), "Expected 30 Create compat blocks");
-        assertEquals(30, CreateItems.ITEMS.getEntries().size(), "Expected 30 Create compat items");
+        assertEquals(33, CreateBlocks.BLOCKS.getEntries().size(), "Expected 33 Create compat blocks");
+        assertEquals(33, CreateItems.ITEMS.getEntries().size(), "Expected 33 Create compat items");
         assertEquals(5, MyNethersDelightBlocks.BLOCKS.getEntries().size(), "Expected 5 My Nether's Delight compat blocks");
         assertEquals(3, MyNethersDelightItems.ITEMS.getEntries().size(), "Expected 3 My Nether's Delight compat items");
         assertEquals(34, BopBlocks.BLOCKS.getEntries().size(), "Expected 34 Biomes O' Plenty compat blocks");
@@ -163,7 +168,7 @@ class ModCompatIsolationTest {
         //?} else {
         /*allCompatBlocks.addAll(NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(103, allCompatBlocks.size(), "Expected 103 total compat blocks");
+        assertEquals(106, allCompatBlocks.size(), "Expected 106 total compat blocks");
 
         Set<String> allCompatItems = new TreeSet<>();
         allCompatItems.addAll(itemPaths(CreateItems.ITEMS.getEntries()));
@@ -177,7 +182,7 @@ class ModCompatIsolationTest {
         //?} else {
         /*allCompatItems.addAll(NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(101, allCompatItems.size(), "Expected 101 total compat items");
+        assertEquals(104, allCompatItems.size(), "Expected 104 total compat items");
 
         List<String> failures = new ArrayList<>();
 
@@ -246,6 +251,7 @@ class ModCompatIsolationTest {
             "net/larsmans/infinitybuttons/compat/create/CreateCompat",
             "net/larsmans/infinitybuttons/compat/create/CreateBlocks",
             "net/larsmans/infinitybuttons/compat/create/CreateItems",
+            "net/larsmans/infinitybuttons/compat/create/CreateMechanicalButton",
             "net/larsmans/infinitybuttons/compat/sable/SableCompat",
             "net/larsmans/infinitybuttons/compat/top/TopCompat",
             "net/larsmans/infinitybuttons/compat/jade/JadeDisguiseHelper"
@@ -356,6 +362,53 @@ class ModCompatIsolationTest {
                 "Expected missing neoforge:conditions to be reported as a failure");
         assertTrue(missingNeoForgeFailures.stream().anyMatch(msg -> msg.contains("neoforge:conditions")),
                 "Expected failure message to mention neoforge:conditions, got: " + missingNeoForgeFailures);
+    }
+
+    @Test
+    void testCreateMechanicalButtonsBehaviorAndSoundFallbacks() {
+        Set<String> createPaths = blockPaths(CreateBlocks.BLOCKS.getEntries());
+        assertTrue(createPaths.contains("brass_valve_button"), "Expected brass_valve_button in CreateBlocks");
+        assertTrue(createPaths.contains("copper_pressure_valve_button"), "Expected copper_pressure_valve_button in CreateBlocks");
+        assertTrue(createPaths.contains("andesite_mechanical_button"), "Expected andesite_mechanical_button in CreateBlocks");
+        assertTrue(createPaths.contains("cut_andesite_brick_secret_button"), "Expected existing Create secret buttons preserved");
+
+        assertEquals(60, CreateMechanicalButton.MechanismStyle.BRASS_VALVE.getPressTicks());
+        assertEquals(40, CreateMechanicalButton.MechanismStyle.COPPER_PRESSURE_VALVE.getPressTicks());
+        assertEquals(20, CreateMechanicalButton.MechanismStyle.ANDESITE_MECHANICAL.getPressTicks());
+        assertFalse(CreateMechanicalButton.MechanismStyle.BRASS_VALVE.isProjectileActivatable());
+        assertFalse(CreateMechanicalButton.MechanismStyle.COPPER_PRESSURE_VALVE.isProjectileActivatable());
+        assertTrue(CreateMechanicalButton.MechanismStyle.ANDESITE_MECHANICAL.isProjectileActivatable());
+
+        for (CreateMechanicalButton.MechanismStyle style : CreateMechanicalButton.MechanismStyle.values()) {
+            // Without Create installed, resolveCreateSound must cleanly return the tuned vanilla fallback
+            assertEquals(
+                    style.getFallbackSound(true),
+                    CreateMechanicalButton.resolveCreateSound(style.getCreateSoundPath(true), style.getFallbackSound(true))
+            );
+            assertEquals(
+                    style.getFallbackSound(false),
+                    CreateMechanicalButton.resolveCreateSound(style.getCreateSoundPath(false), style.getFallbackSound(false))
+            );
+
+            // Verify unpressed vs pressed shapes across all attach faces and horizontal directions
+            for (AttachFace face : AttachFace.values()) {
+                for (Direction facing : Direction.Plane.HORIZONTAL) {
+                    VoxelShape unpressedShape = CreateMechanicalButton.shapeFor(face, facing, false);
+                    VoxelShape pressedShape = CreateMechanicalButton.shapeFor(face, facing, true);
+                    assertFalse(unpressedShape.isEmpty(), "Expected non-empty unpressed shape for " + style + " " + face + " " + facing);
+                    assertFalse(pressedShape.isEmpty(), "Expected non-empty pressed shape for " + style + " " + face + " " + facing);
+                    assertFalse(
+                            unpressedShape.bounds().equals(pressedShape.bounds()),
+                            "Expected pressed shape to visually depress for " + style + " " + face + " " + facing
+                    );
+                }
+            }
+            assertFalse(
+                    CreateMechanicalButton.particleOrigin(BlockPos.ZERO, Direction.UP)
+                            .equals(CreateMechanicalButton.particleOrigin(BlockPos.ZERO, Direction.DOWN)),
+                    "Expected particle origin to track attach face normal"
+            );
+        }
     }
 
     private static List<String> findOptionalModViolations(List<CompiledClass> compiledClasses) {

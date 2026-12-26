@@ -12,6 +12,7 @@ import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
+import net.larsmans.infinitybuttons.compat.create.CreateMechanicalButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightCompat;
 import net.larsmans.infinitybuttons.platform.IBServices;
@@ -62,7 +63,8 @@ public final class BlockRenderLayerHelper {
                 || LanternButton.class.isAssignableFrom(blockClass)
                 || TorchButton.class.isAssignableFrom(blockClass)
                 || RedstoneTorchButton.class.isAssignableFrom(blockClass)
-                || DoorbellButton.class.isAssignableFrom(blockClass));
+                || DoorbellButton.class.isAssignableFrom(blockClass)
+                || CreateMechanicalButton.class.isAssignableFrom(blockClass));
     }
 
     public static void forEachRenderLayerBlock(BiConsumer<Block, RenderLayer> registrar) {

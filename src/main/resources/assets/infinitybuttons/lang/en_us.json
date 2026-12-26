@@ -366,5 +366,11 @@
   "block.infinitybuttons.sorting_plank_secret_button": "Sorting Plank Secret Button",
   "block.infinitybuttons.mazestone_brick_secret_button": "Mazestone Brick Secret Button",
   "block.infinitybuttons.underbrick_secret_button": "Underbrick Secret Button",
-  "block.infinitybuttons.castle_brick_secret_button": "Castle Brick Secret Button"
+  "block.infinitybuttons.castle_brick_secret_button": "Castle Brick Secret Button",
+  "block.infinitybuttons.brass_valve_button": "Brass Valve Button",
+  "block.infinitybuttons.copper_pressure_valve_button": "Copper Pressure Valve Button",
+  "block.infinitybuttons.andesite_mechanical_button": "Andesite Mechanical Button",
+  "infinitybuttons.tooltip.brass_valve_button": "Turns a brass handwheel for a long 3-second mechanical pulse",
+  "infinitybuttons.tooltip.copper_pressure_valve_button": "Vents pressurized steam while holding a 2-second redstone pulse",
+  "infinitybuttons.tooltip.andesite_mechanical_button": "Gear-driven industrial button that can also be triggered by arrows"
 }

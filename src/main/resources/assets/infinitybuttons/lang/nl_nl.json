@@ -366,5 +366,11 @@
   "block.infinitybuttons.sorting_plank_secret_button": "Sorteerhout planken geheime knop",
   "block.infinitybuttons.mazestone_brick_secret_button": "Doolhofsteenbakstenen geheime knop",
   "block.infinitybuttons.underbrick_secret_button": "Onderbakstenen geheime knop",
-  "block.infinitybuttons.castle_brick_secret_button": "Kasteelbakstenen geheime knop"
+  "block.infinitybuttons.castle_brick_secret_button": "Kasteelbakstenen geheime knop",
+  "block.infinitybuttons.brass_valve_button": "Messing Ventielknop",
+  "block.infinitybuttons.copper_pressure_valve_button": "Koperen Drukventielknop",
+  "block.infinitybuttons.andesite_mechanical_button": "Andesiet Mechanische Knop",
+  "infinitybuttons.tooltip.brass_valve_button": "Draait een messing handwiel voor een lange mechanische puls van 3 seconden",
+  "infinitybuttons.tooltip.copper_pressure_valve_button": "Laat stoom onder druk ontsnappen tijdens een redstone-puls van 2 seconden",
+  "infinitybuttons.tooltip.andesite_mechanical_button": "Tandwielaangedreven industriële knop die ook met pijlen werkt"
 }
