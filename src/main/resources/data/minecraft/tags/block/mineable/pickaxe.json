@@ -239,6 +239,18 @@
       "required": false
     },
     {
+      "id": "infinitybuttons:faucet_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:crank_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:hourglass_button",
+      "required": false
+    },
+    {
       "id": "infinitybuttons:mazestone_brick_secret_button",
       "required": false
     },
@@ -248,6 +260,22 @@
     },
     {
       "id": "infinitybuttons:castle_brick_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:rose_quartz_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:brimstone_fumarole_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:skillet_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:cooking_pot_button",
       "required": false
     },
     {

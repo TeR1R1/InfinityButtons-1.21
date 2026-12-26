@@ -1,0 +1,193 @@
+package net.larsmans.infinitybuttons.client.animation;
+
+import net.larsmans.infinitybuttons.block.custom.LanternButton;
+import net.larsmans.infinitybuttons.block.custom.button.AbstractButton;
+import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
+import net.larsmans.infinitybuttons.block.custom.emergencybutton.SEBStateEnum;
+import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
+import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Pure client-side observer that translates {@link ClientLevel} block state changes into transient
+ * {@link ClientButtonAnimationManager} entries without attaching any {@code BlockEntity}.
+ */
+public final class ClientButtonAnimationObserver {
+
+    public static final int SIMPLE_PRESS_DURATION_TICKS = 4;
+    public static final int SIMPLE_RELEASE_DURATION_TICKS = 6;
+    public static final int COVER_HINGE_DURATION_TICKS = 8;
+    public static final int SAFE_PRESS_DURATION_TICKS = 4;
+    public static final int SAFE_RELEASE_DURATION_TICKS = 5;
+    public static final int LANTERN_SWING_DURATION_TICKS = 14;
+
+    private ClientButtonAnimationObserver() {
+    }
+
+    public static void onBlockStateChanged(
+            ClientLevel level,
+            BlockPos pos,
+            BlockState oldState,
+            BlockState newState
+    ) {
+        if (level == null || pos == null || oldState == null || newState == null || oldState == newState) {
+            return;
+        }
+        if (!InfinityButtonsConfig.client().buttonAnimations()) {
+            if (ClientButtonAnimationManager.INSTANCE.activeCount() > 0) {
+                ClientButtonAnimationManager.INSTANCE.clearAll();
+            }
+            return;
+        }
+
+        Block oldBlock = oldState.getBlock();
+        Block newBlock = newState.getBlock();
+        if (oldBlock != newBlock) {
+            if (isTrackedAnimatedBlock(oldBlock)) {
+                ClientButtonAnimationManager.INSTANCE.onBlockRemoved(level.dimension(), pos);
+            }
+            return;
+        }
+        if (!isTrackedAnimatedBlock(newBlock)) {
+            return;
+        }
+
+        long currentTick = level.getGameTime();
+        if (newBlock instanceof SafeEmergencyButton) {
+            handleSafeEmergencyButtonTransition(level, pos, oldState, newState, currentTick);
+        } else if (newBlock instanceof LanternButton) {
+            handleLanternButtonTransition(level, pos, oldState, newState, currentTick);
+        } else if (newBlock instanceof AbstractButton) {
+            handleSimpleButtonTransition(
+                    level,
+                    pos,
+                    oldState.getValue(AbstractButton.PRESSED),
+                    newState.getValue(AbstractButton.PRESSED),
+                    currentTick
+            );
+        } else if (newBlock instanceof AbstractHorizontalButton) {
+            handleSimpleButtonTransition(
+                    level,
+                    pos,
+                    oldState.getValue(AbstractHorizontalButton.PRESSED),
+                    newState.getValue(AbstractHorizontalButton.PRESSED),
+                    currentTick
+            );
+        }
+    }
+
+    public static boolean isTrackedAnimatedBlock(@Nullable Block block) {
+        return block != null
+                && !(block instanceof EntityBlock)
+                && isTrackedAnimatedBlockType(block.getClass());
+    }
+
+    public static boolean isTrackedAnimatedBlockType(@Nullable Class<?> blockClass) {
+        if (blockClass == null || EntityBlock.class.isAssignableFrom(blockClass)) {
+            return false;
+        }
+        return AbstractButton.class.isAssignableFrom(blockClass)
+                || AbstractHorizontalButton.class.isAssignableFrom(blockClass)
+                || SafeEmergencyButton.class.isAssignableFrom(blockClass)
+                || LanternButton.class.isAssignableFrom(blockClass);
+    }
+
+    private static void handleSimpleButtonTransition(
+            ClientLevel level,
+            BlockPos pos,
+            boolean wasPressed,
+            boolean isPressed,
+            long currentTick
+    ) {
+        if (wasPressed == isPressed) {
+            return;
+        }
+        ClientButtonAnimationManager.INSTANCE.startOrUpdate(
+                level.dimension(),
+                pos,
+                ClientButtonAnimationManager.AnimationKind.PRESS,
+                wasPressed ? "PRESSED" : "UNPRESSED",
+                isPressed ? "PRESSED" : "UNPRESSED",
+                wasPressed ? 1.0f : 0.0f,
+                isPressed ? 1.0f : 0.0f,
+                currentTick,
+                isPressed ? SIMPLE_PRESS_DURATION_TICKS : SIMPLE_RELEASE_DURATION_TICKS,
+                isPressed ? EasingCurves.EasingType.EASE_OUT_CUBIC : EasingCurves.EasingType.EASE_OUT_BACK
+        );
+    }
+
+    private static void handleSafeEmergencyButtonTransition(
+            ClientLevel level,
+            BlockPos pos,
+            BlockState oldState,
+            BlockState newState,
+            long currentTick
+    ) {
+        SEBStateEnum from = oldState.getValue(SafeEmergencyButton.STATE);
+        SEBStateEnum to = newState.getValue(SafeEmergencyButton.STATE);
+        if (from == to) {
+            return;
+        }
+        boolean involvesClosed = from == SEBStateEnum.CLOSED || to == SEBStateEnum.CLOSED;
+        if (involvesClosed) {
+            boolean opening = to != SEBStateEnum.CLOSED;
+            ClientButtonAnimationManager.INSTANCE.startOrUpdate(
+                    level.dimension(),
+                    pos,
+                    ClientButtonAnimationManager.AnimationKind.COVER_HINGE,
+                    from.name(),
+                    to.name(),
+                    opening ? 0.0f : 1.0f,
+                    opening ? 1.0f : 0.0f,
+                    currentTick,
+                    COVER_HINGE_DURATION_TICKS,
+                    EasingCurves.EasingType.EASE_OUT_BACK
+            );
+        } else {
+            boolean pressing = to == SEBStateEnum.PRESSED;
+            ClientButtonAnimationManager.INSTANCE.startOrUpdate(
+                    level.dimension(),
+                    pos,
+                    ClientButtonAnimationManager.AnimationKind.PRESS,
+                    from.name(),
+                    to.name(),
+                    pressing ? 0.0f : 1.0f,
+                    pressing ? 1.0f : 0.0f,
+                    currentTick,
+                    pressing ? SAFE_PRESS_DURATION_TICKS : SAFE_RELEASE_DURATION_TICKS,
+                    pressing ? EasingCurves.EasingType.EASE_OUT_CUBIC : EasingCurves.EasingType.EASE_OUT_BACK
+            );
+        }
+    }
+
+    private static void handleLanternButtonTransition(
+            ClientLevel level,
+            BlockPos pos,
+            BlockState oldState,
+            BlockState newState,
+            long currentTick
+    ) {
+        boolean wasPressed = oldState.getValue(LanternButton.PRESSED);
+        boolean isPressed = newState.getValue(LanternButton.PRESSED);
+        if (wasPressed == isPressed) {
+            return;
+        }
+        ClientButtonAnimationManager.INSTANCE.startOrUpdate(
+                level.dimension(),
+                pos,
+                ClientButtonAnimationManager.AnimationKind.LANTERN_SWING,
+                wasPressed ? "PRESSED" : "IDLE",
+                isPressed ? "PRESSED" : "IDLE",
+                wasPressed ? 1.0f : 0.0f,
+                isPressed ? 1.0f : 0.0f,
+                currentTick,
+                LANTERN_SWING_DURATION_TICKS,
+                EasingCurves.EasingType.SPRING
+        );
+    }
+}

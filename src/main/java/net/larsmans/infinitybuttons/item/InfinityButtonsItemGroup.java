@@ -19,6 +19,7 @@ import net.larsmans.infinitybuttons.block.custom.secretbutton.BookshelfSecretBut
 import net.larsmans.infinitybuttons.block.custom.secretbutton.PlankSecretButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.larsmans.infinitybuttons.compat.create.CreateMechanicalButton;
+import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesMechanismButton;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -91,7 +92,8 @@ public class InfinityButtonsItemGroup {
             } else {
                 return "DZ";
             }
-        } else if (block instanceof DoorbellButton || block instanceof LampButton || block instanceof LetterButton) {
+        } else if (block instanceof DoorbellButton || block instanceof LampButton || block instanceof LetterButton
+                || block instanceof SupplementariesMechanismButton) {
             return "E";
         } else if (block instanceof LanternButton) {
             return "F";

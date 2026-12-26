@@ -3,14 +3,28 @@ package net.larsmans.infinitybuttons.gametest;
 import net.larsmans.infinitybuttons.InfinityButtons;
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
 import net.larsmans.infinitybuttons.block.custom.LanternButton;
+import net.larsmans.infinitybuttons.block.custom.button.AbstractButton;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
 import net.larsmans.infinitybuttons.compat.RecipeViewerInfoHelper;
+import net.larsmans.infinitybuttons.compat.bop.BopBlockEntities;
+import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
+import net.larsmans.infinitybuttons.compat.bop.BopCompat;
+import net.larsmans.infinitybuttons.compat.bop.BopFantasyAnimation;
+import net.larsmans.infinitybuttons.compat.bop.BopFantasyBlockEntity;
+import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
 import net.larsmans.infinitybuttons.compat.create.CreateMechanicalButton;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlockEntities;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenAnimation;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenBlockEntity;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
 import net.larsmans.infinitybuttons.compat.jade.JadeDisguiseHelper;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightCompat;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
+import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
 import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -74,6 +88,14 @@ public final class CrossModCompatibilityGameTests {
             GameTestRegistrarSupport.test(
                     "create_mechanical_buttons_state_shapes_signals_and_compat",
                     CrossModCompatibilityGameTests::createMechanicalButtonsStateShapesSignalsAndCompat
+            ),
+            GameTestRegistrarSupport.test(
+                    "bop_fantasy_biome_buttons_behavior_and_lighting",
+                    CrossModCompatibilityGameTests::bopFantasyBiomeButtonsBehaviorAndLighting
+            ),
+            GameTestRegistrarSupport.test(
+                    "farmers_delight_kitchen_buttons_interact_signal_and_reset",
+                    CrossModCompatibilityGameTests::farmersDelightKitchenButtonsInteractSignalAndReset
             )
     );
     *///?}
@@ -202,6 +224,39 @@ public final class CrossModCompatibilityGameTests {
             return;
         }
 
+        for (BopFantasyButton.Variant variant : BopFantasyButton.Variant.values()) {
+            if (!verifyConditionalCompatEntry(
+                    helper,
+                    recipeManager,
+                    BopCompat.BOP_MOD_ID,
+                    ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, variant.blockId())
+            )) {
+                return;
+            }
+        }
+
+        for (String suppId : List.of("faucet_button", "crank_button", "hourglass_button")) {
+            if (!verifyConditionalCompatEntry(
+                    helper,
+                    recipeManager,
+                    SupplementariesCompat.SUPPLEMENTARIES_MOD_ID,
+                    ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, suppId)
+            )) {
+                return;
+            }
+        }
+
+        for (String fdId : List.of("tatami_secret_button", "cutting_board_button", "skillet_button", "cooking_pot_button")) {
+            if (!verifyConditionalCompatEntry(
+                    helper,
+                    recipeManager,
+                    FarmersDelightCompat.FARMERS_DELIGHT_MOD_ID,
+                    ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, fdId)
+            )) {
+                return;
+            }
+        }
+
         helper.succeed();
     }
 
@@ -300,6 +355,178 @@ public final class CrossModCompatibilityGameTests {
             }
         }
         helper.succeed();
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty")
+    //?}
+    public static void bopFantasyBiomeButtonsBehaviorAndLighting(GameTestHelper helper) {
+        if (BopBlockEntities.BLOCK_ENTITIES.getEntries().size() != 1) {
+            GameTestBlockSupport.fail(helper, "Expected 1 Biomes O' Plenty fantasy BlockEntityType, found "
+                    + BopBlockEntities.BLOCK_ENTITIES.getEntries().size());
+            return;
+        }
+        if (BopFantasyAnimation.easeOutBack(0.65f) <= 1.0f) {
+            GameTestBlockSupport.fail(helper, "Expected BopFantasyAnimation.easeOutBack to overshoot 1.0");
+            return;
+        }
+        for (BopFantasyButton.Variant variant : BopFantasyButton.Variant.values()) {
+            if (BopFantasyButton.createProperties(variant) == null) {
+                GameTestBlockSupport.fail(helper, variant.blockId() + " returned null properties");
+                return;
+            }
+            if (variant.restingLight() <= 0 || variant.pressedLight() <= variant.restingLight() || variant.pressedLight() > 15) {
+                GameTestBlockSupport.fail(helper, variant.blockId() + " has invalid light progression: "
+                        + variant.restingLight() + " -> " + variant.pressedLight());
+                return;
+            }
+            if (variant.pressTicks() <= 0) {
+                GameTestBlockSupport.fail(helper, variant.blockId() + " has non-positive press ticks: " + variant.pressTicks());
+                return;
+            }
+            if (variant.lightLevel(false) != variant.restingLight()
+                    || variant.lightLevel(true) != variant.pressedLight()) {
+                GameTestBlockSupport.fail(helper, variant.blockId() + " lightLevel(pressed) mismatch");
+                return;
+            }
+        }
+
+        if (!IBServices.PLATFORM.isModLoaded(BopCompat.BOP_MOD_ID)) {
+            helper.succeed();
+            return;
+        }
+
+        // When Biomes O' Plenty is loaded, verify full in-world placement, interaction, signal, light, and toggle/pulse behavior
+        Player player = GameTestBlockSupport.makePlayer(helper, GameType.SURVIVAL);
+
+        BlockPos glowPos = new BlockPos(1, 2, 1);
+        BlockPos rosePos = new BlockPos(2, 2, 1);
+        BlockPos fleshPos = new BlockPos(3, 2, 1);
+        BlockPos brimstonePos = new BlockPos(4, 2, 1);
+
+        helper.setBlock(glowPos, BopBlocks.GLOWSHROOM_BUTTON.get().defaultBlockState());
+        helper.setBlock(rosePos, BopBlocks.ROSE_QUARTZ_BUTTON.get().defaultBlockState());
+        helper.setBlock(fleshPos, BopBlocks.FLESH_BUTTON.get().defaultBlockState());
+        helper.setBlock(brimstonePos, BopBlocks.BRIMSTONE_FUMAROLE_BUTTON.get().defaultBlockState());
+
+        for (BlockPos pos : List.of(glowPos, rosePos, fleshPos, brimstonePos)) {
+            if (!(helper.getLevel().getBlockEntity(helper.absolutePos(pos)) instanceof BopFantasyBlockEntity)) {
+                GameTestBlockSupport.fail(helper, "Expected BopFantasyBlockEntity at " + pos);
+                return;
+            }
+            BlockState restingState = helper.getBlockState(pos);
+            BopFantasyButton fantasy = (BopFantasyButton) restingState.getBlock();
+            if (restingState.getLightEmission() != fantasy.getVariant().restingLight()) {
+                GameTestBlockSupport.fail(helper, fantasy.getVariant().blockId() + " resting light mismatch");
+                return;
+            }
+            InteractionResult res = GameTestBlockSupport.useWithoutItemOnFace(helper, pos, player, Direction.UP);
+            if (!res.consumesAction()
+                    || !GameTestBlockSupport.checkProperty(helper, pos, AbstractButton.PRESSED, true, "BopFantasyButton pressed")
+                    || !GameTestBlockSupport.checkSignal(helper, pos, Direction.UP, 15, 15, "BopFantasyButton active signal")) {
+                return;
+            }
+            if (helper.getBlockState(pos).getLightEmission() != fantasy.getVariant().pressedLight()) {
+                GameTestBlockSupport.fail(helper, fantasy.getVariant().blockId() + " pressed light mismatch");
+                return;
+            }
+        }
+
+        InteractionResult toggleOff = GameTestBlockSupport.useWithoutItemOnFace(helper, rosePos, player, Direction.UP);
+        if (!toggleOff.consumesAction()
+                || !GameTestBlockSupport.checkProperty(helper, rosePos, AbstractButton.PRESSED, false, "RoseQuartz toggle off")
+                || !GameTestBlockSupport.checkSignal(helper, rosePos, Direction.UP, 0, 0, "RoseQuartz signal off")) {
+            return;
+        }
+
+        helper.runAtTickTime(17, () -> {
+            if (!GameTestBlockSupport.checkProperty(helper, brimstonePos, AbstractButton.PRESSED, false, "Brimstone auto-released after 15t")
+                    || !GameTestBlockSupport.checkProperty(helper, glowPos, AbstractButton.PRESSED, true, "Glowshroom still active at 17t")
+                    || !GameTestBlockSupport.checkProperty(helper, fleshPos, AbstractButton.PRESSED, true, "Flesh still active at 17t")) {
+                return;
+            }
+        });
+        helper.runAtTickTime(32, () -> {
+            if (!GameTestBlockSupport.checkProperty(helper, glowPos, AbstractButton.PRESSED, false, "Glowshroom auto-released after 30t")
+                    || !GameTestBlockSupport.checkProperty(helper, fleshPos, AbstractButton.PRESSED, true, "Flesh still active at 32t")) {
+                return;
+            }
+        });
+        helper.runAtTickTime(53, () -> {
+            if (!GameTestBlockSupport.checkProperty(helper, fleshPos, AbstractButton.PRESSED, false, "Flesh auto-released after 50t")) {
+                return;
+            }
+            helper.succeed();
+        });
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty")
+    //?}
+    public static void farmersDelightKitchenButtonsInteractSignalAndReset(GameTestHelper helper) {
+        if (FarmersDelightBlocks.BLOCKS.getEntries().size() != 12) {
+            GameTestBlockSupport.fail(helper, "Expected 12 Farmer's Delight compat blocks, found "
+                    + FarmersDelightBlocks.BLOCKS.getEntries().size());
+            return;
+        }
+
+        if (FarmersDelightBlockEntities.BLOCK_ENTITIES.getEntries().size() != 1) {
+            GameTestBlockSupport.fail(helper, "Expected 1 Farmer's Delight kitchen BlockEntityType, found "
+                    + FarmersDelightBlockEntities.BLOCK_ENTITIES.getEntries().size());
+            return;
+        }
+        if (FarmersDelightKitchenAnimation.easeOutBack(0.65f) <= 1.0f) {
+            GameTestBlockSupport.fail(helper, "Expected easeOutBack to overshoot 1.0");
+            return;
+        }
+
+        for (FarmersDelightKitchenButton.KitchenUtensilType type : FarmersDelightKitchenButton.KitchenUtensilType.values()) {
+            if (type.pressTicks() <= 0) {
+                GameTestBlockSupport.fail(helper, "Expected positive pressTicks for " + type);
+                return;
+            }
+            if (FarmersDelightKitchenButton.resolveSoundEvent(type.pressSoundId(), type.fallbackPressSound()) == null) {
+                GameTestBlockSupport.fail(helper, "Expected non-null press sound for " + type);
+                return;
+            }
+        }
+
+        if (!IBServices.PLATFORM.isModLoaded(FarmersDelightCompat.FARMERS_DELIGHT_MOD_ID)) {
+            helper.succeed();
+            return;
+        }
+
+        BlockPos counterPos = new BlockPos(2, 1, 2);
+        BlockPos utensilPos = new BlockPos(2, 2, 2);
+        helper.setBlock(counterPos, Blocks.STONE.defaultBlockState());
+        BlockState potState = FarmersDelightBlocks.COOKING_POT_BUTTON.get().defaultBlockState()
+                .setValue(AbstractHorizontalButton.FACING, Direction.NORTH);
+        helper.setBlock(utensilPos, potState);
+        if (!(helper.getLevel().getBlockEntity(helper.absolutePos(utensilPos)) instanceof FarmersDelightKitchenBlockEntity)) {
+            GameTestBlockSupport.fail(helper, "Expected FarmersDelightKitchenBlockEntity at cooking_pot_button position");
+            return;
+        }
+
+        Player player = GameTestBlockSupport.makePlayer(helper, GameType.SURVIVAL);
+        InteractionResult pressRes = GameTestBlockSupport.useWithoutItemOnFace(helper, utensilPos, player, Direction.UP);
+        if (!pressRes.consumesAction()
+                || !GameTestBlockSupport.checkProperty(helper, utensilPos, AbstractHorizontalButton.PRESSED, true,
+                        "CookingPotButton pressed")
+                || !GameTestBlockSupport.checkSignal(helper, utensilPos, Direction.UP, 15, 15,
+                        "CookingPotButton downward signal")) {
+            return;
+        }
+
+        int resetDelay = FarmersDelightKitchenButton.KitchenUtensilType.COOKING_POT.pressTicks() + 2;
+        helper.runAfterDelay(resetDelay, () -> {
+            if (!GameTestBlockSupport.checkProperty(helper, utensilPos, AbstractHorizontalButton.PRESSED, false,
+                    "CookingPotButton reset after pressTicks")
+                    || !GameTestBlockSupport.checkSignal(helper, utensilPos, Direction.UP, 0, 0,
+                            "CookingPotButton signal reset")) {
+                return;
+            }
+            helper.succeed();
+        });
     }
 
     private static boolean verifyConditionalCompatEntry(

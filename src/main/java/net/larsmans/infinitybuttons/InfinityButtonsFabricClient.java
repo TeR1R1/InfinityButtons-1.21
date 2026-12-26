@@ -3,10 +3,23 @@ package net.larsmans.infinitybuttons;
 //? if fabric {
 /*import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
+import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationManager;
+import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationRenderer;
+import net.larsmans.infinitybuttons.compat.bop.BopBlockEntities;
+import net.larsmans.infinitybuttons.compat.bop.BopCompat;
+import net.larsmans.infinitybuttons.compat.bop.client.BopFantasyBlockEntityRenderer;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlockEntities;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
+import net.larsmans.infinitybuttons.compat.farmersdelight.client.FarmersDelightKitchenBlockEntityRenderer;
+import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
+import net.larsmans.infinitybuttons.compat.supplementaries.client.SupplementariesClientCompat;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.network.AlarmPayload;
 import net.larsmans.infinitybuttons.network.ClientPayloadHandler;
@@ -14,7 +27,10 @@ import net.larsmans.infinitybuttons.network.ConfigSyncPayload;
 import net.larsmans.infinitybuttons.network.OpenLetterScreenPayload;
 import net.larsmans.infinitybuttons.particle.DiamondSparkleParticle;
 import net.larsmans.infinitybuttons.particle.InfinityButtonsParticleTypes;
+import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.world.level.ChunkPos;
 
 public class InfinityButtonsFabricClient implements ClientModInitializer {
 
@@ -23,10 +39,51 @@ public class InfinityButtonsFabricClient implements ClientModInitializer {
         registerClientNetworking();
         registerParticleFactories();
         registerBlockRenderLayers();
+        registerBlockEntityRenderers();
+        registerAnimationLifecycle();
 
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) ->
-                InfinityButtonsConfig.clearSyncedServerConfig()
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            InfinityButtonsConfig.clearSyncedServerConfig();
+            ClientButtonAnimationManager.INSTANCE.clearAll();
+        });
+    }
+
+    private static void registerAnimationLifecycle() {
+        ClientTickEvents.END_CLIENT_TICK.register(client ->
+                ClientButtonAnimationRenderer.onClientTick(client.level)
         );
+        ClientChunkEvents.CHUNK_UNLOAD.register((world, chunk) -> {
+            ChunkPos chunkPos = chunk.getPos();
+            ClientButtonAnimationManager.INSTANCE.onChunkUnload(world.dimension(), chunkPos.x, chunkPos.z);
+        });
+        WorldRenderEvents.AFTER_TRANSLUCENT.register(context -> {
+            float partialTick = context.tickCounter().getGameTimeDeltaPartialTick(false);
+            ClientButtonAnimationRenderer.render(
+                    context.world(),
+                    context.matrixStack(),
+                    context.consumers(),
+                    context.camera(),
+                    partialTick
+            );
+        });
+    }
+
+    private static void registerBlockEntityRenderers() {
+        if (IBServices.PLATFORM.isModLoaded(BopCompat.BOP_MOD_ID)) {
+            BlockEntityRenderers.register(
+                    BopBlockEntities.FANTASY_BUTTON.get(),
+                    BopFantasyBlockEntityRenderer::new
+            );
+        }
+        if (IBServices.PLATFORM.isModLoaded(FarmersDelightCompat.FARMERS_DELIGHT_MOD_ID)) {
+            BlockEntityRenderers.register(
+                    FarmersDelightBlockEntities.KITCHEN_BUTTON.get(),
+                    FarmersDelightKitchenBlockEntityRenderer::new
+            );
+        }
+        if (IBServices.PLATFORM.isModLoaded(SupplementariesCompat.SUPPLEMENTARIES_MOD_ID)) {
+            SupplementariesClientCompat.registerBlockEntityRenderers();
+        }
     }
 
     private static void registerClientNetworking() {

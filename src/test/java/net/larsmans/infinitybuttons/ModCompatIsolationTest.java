@@ -5,16 +5,24 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.larsmans.infinitybuttons.block.custom.button.TrophyButton;
+import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
+import net.larsmans.infinitybuttons.compat.DisguiseHelper;
+import net.larsmans.infinitybuttons.compat.bop.BopBlockEntities;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopCompat;
+import net.larsmans.infinitybuttons.compat.bop.BopFantasyAnimation;
+import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
 import net.larsmans.infinitybuttons.compat.bop.BopItems;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
 import net.larsmans.infinitybuttons.compat.create.CreateItems;
 import net.larsmans.infinitybuttons.compat.create.CreateMechanicalButton;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlockEntities;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightItems;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenAnimation;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedCompat;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedItems;
@@ -23,9 +31,15 @@ import net.larsmans.infinitybuttons.compat.mynethersdelight.HoglinTrophyButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightCompat;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightItems;
+import net.larsmans.infinitybuttons.compat.supplementaries.CrankButton;
+import net.larsmans.infinitybuttons.compat.supplementaries.FaucetButton;
+import net.larsmans.infinitybuttons.compat.supplementaries.HourglassButton;
+import net.larsmans.infinitybuttons.compat.supplementaries.MechanismAnimationCurves;
+import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlockEntities;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesItems;
+import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesMechanismButton;
 //? if neoforge {
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestCompat;
@@ -36,8 +50,10 @@ import net.larsmans.infinitybuttons.BytecodeConstantPoolScanner.ConstantPoolSnap
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.junit.jupiter.api.Test;
@@ -86,12 +102,12 @@ class ModCompatIsolationTest {
         assertEquals(33, CreateItems.ITEMS.getEntries().size(), "Expected 33 Create compat items");
         assertEquals(5, MyNethersDelightBlocks.BLOCKS.getEntries().size(), "Expected 5 My Nether's Delight compat blocks");
         assertEquals(3, MyNethersDelightItems.ITEMS.getEntries().size(), "Expected 3 My Nether's Delight compat items");
-        assertEquals(34, BopBlocks.BLOCKS.getEntries().size(), "Expected 34 Biomes O' Plenty compat blocks");
-        assertEquals(34, BopItems.ITEMS.getEntries().size(), "Expected 34 Biomes O' Plenty compat items");
-        assertEquals(7, SupplementariesBlocks.BLOCKS.getEntries().size(), "Expected 7 Supplementaries compat blocks");
-        assertEquals(7, SupplementariesItems.ITEMS.getEntries().size(), "Expected 7 Supplementaries compat items");
-        assertEquals(9, FarmersDelightBlocks.BLOCKS.getEntries().size(), "Expected 9 Farmer's Delight compat blocks");
-        assertEquals(9, FarmersDelightItems.ITEMS.getEntries().size(), "Expected 9 Farmer's Delight compat items");
+        assertEquals(38, BopBlocks.BLOCKS.getEntries().size(), "Expected 38 Biomes O' Plenty compat blocks");
+        assertEquals(38, BopItems.ITEMS.getEntries().size(), "Expected 38 Biomes O' Plenty compat items");
+        assertEquals(10, SupplementariesBlocks.BLOCKS.getEntries().size(), "Expected 10 Supplementaries compat blocks");
+        assertEquals(10, SupplementariesItems.ITEMS.getEntries().size(), "Expected 10 Supplementaries compat items");
+        assertEquals(12, FarmersDelightBlocks.BLOCKS.getEntries().size(), "Expected 12 Farmer's Delight compat blocks");
+        assertEquals(12, FarmersDelightItems.ITEMS.getEntries().size(), "Expected 12 Farmer's Delight compat items");
         assertEquals(7, HandcraftedBlocks.BLOCKS.getEntries().size(), "Expected 7 Handcrafted compat blocks");
         assertEquals(7, HandcraftedItems.ITEMS.getEntries().size(), "Expected 7 Handcrafted compat items");
         //? if neoforge {
@@ -125,6 +141,204 @@ class ModCompatIsolationTest {
                 "HandcraftedTrophyButton must inherit getPressTicks() from TrophyButton");
         assertEquals("facing", TrophyButton.FACING.getName(), "TrophyButton must preserve FACING property");
         assertEquals("pressed", TrophyButton.PRESSED.getName(), "TrophyButton must preserve PRESSED property");
+    }
+
+    @Test
+    void testSupplementariesMechanismButtonHierarchyAndSoundFallback() {
+        assertTrue(Modifier.isAbstract(SupplementariesMechanismButton.class.getModifiers()),
+                "SupplementariesMechanismButton must be abstract");
+        assertTrue(EntityBlock.class.isAssignableFrom(SupplementariesMechanismButton.class),
+                "SupplementariesMechanismButton must implement EntityBlock for smooth BER animations");
+        assertEquals(1, SupplementariesBlockEntities.BLOCK_ENTITIES.getEntries().size(),
+                "Expected 1 Supplementaries mechanism BlockEntityType entry");
+        assertEquals("infinitybuttons:supplementaries_mechanism_button",
+                SupplementariesBlockEntities.MECHANISM_BUTTON.getId().toString());
+        assertEquals(SupplementariesMechanismButton.class, FaucetButton.class.getSuperclass(),
+                "FaucetButton must directly extend SupplementariesMechanismButton");
+        assertEquals(SupplementariesMechanismButton.class, CrankButton.class.getSuperclass(),
+                "CrankButton must directly extend SupplementariesMechanismButton");
+        assertEquals(SupplementariesMechanismButton.class, HourglassButton.class.getSuperclass(),
+                "HourglassButton must directly extend SupplementariesMechanismButton");
+
+        assertEquals("infinitybuttons:faucet_button", SupplementariesBlocks.FAUCET_BUTTON.getId().toString());
+        assertEquals("infinitybuttons:crank_button", SupplementariesBlocks.CRANK_BUTTON.getId().toString());
+        assertEquals("infinitybuttons:hourglass_button", SupplementariesBlocks.HOURGLASS_BUTTON.getId().toString());
+
+        assertEquals(
+                SoundEvents.LEVER_CLICK,
+                SupplementariesMechanismButton.resolveSupplementariesSound(
+                        FaucetButton.SOUND_FAUCET_TURN,
+                        SoundEvents.LEVER_CLICK
+                ),
+                "Faucet sound lookup must gracefully fall back when Supplementaries is absent"
+        );
+        assertEquals(
+                SoundEvents.SAND_FALL,
+                SupplementariesMechanismButton.resolveSupplementariesSound(
+                        HourglassButton.SOUND_TURN,
+                        SoundEvents.SAND_FALL
+                ),
+                "Hourglass sound lookup must gracefully fall back when Supplementaries is absent"
+        );
+    }
+
+    @Test
+    void testSupplementariesMechanismNonlinearEasingCurves() {
+        assertEquals(0.0f, MechanismAnimationCurves.clamp01(-0.5f), 1.0e-5f);
+        assertEquals(1.0f, MechanismAnimationCurves.clamp01(1.5f), 1.0e-5f);
+        assertEquals(0.0f, MechanismAnimationCurves.easeOutCubic(0.0f), 1.0e-5f);
+        assertEquals(1.0f, MechanismAnimationCurves.easeOutCubic(1.0f), 1.0e-5f);
+        assertEquals(0.0f, MechanismAnimationCurves.easeInOutSine(0.0f), 1.0e-5f);
+        assertEquals(0.5f, MechanismAnimationCurves.easeInOutSine(0.5f), 1.0e-5f);
+        assertEquals(1.0f, MechanismAnimationCurves.easeInOutSine(1.0f), 1.0e-5f);
+
+        // easeOutBack must start at 0, overshoot > 1 mid-curve, and settle cleanly at 1
+        assertEquals(0.0f, MechanismAnimationCurves.easeOutBack(0.0f, 2.0f), 1.0e-5f);
+        assertTrue(MechanismAnimationCurves.easeOutBack(0.6f, 2.0f) > 1.0f,
+                "Expected easeOutBack to overshoot past 1.0 for tactile spring feel");
+        assertEquals(1.0f, MechanismAnimationCurves.easeOutBack(1.0f, 2.0f), 1.0e-5f);
+
+        // Faucet: overshoots past -135 deg mid-turn and settles to 0 deg on release
+        assertEquals(0.0f, MechanismAnimationCurves.evaluateFaucetValveAngle(true, 0.0f, 0.0f), 1.0e-4f);
+        assertTrue(MechanismAnimationCurves.evaluateFaucetValveAngle(true, 5.5f, 0.0f) < -135.0f,
+                "Expected faucet valve angle to overshoot past -135° during spring open");
+        assertEquals(0.0f, MechanismAnimationCurves.evaluateFaucetValveAngle(false, 0.0f, 12.0f), 1.0e-4f);
+        assertEquals(0.45f, MechanismAnimationCurves.evaluateFaucetValveLiftPx(true, 9.0f, 0.0f), 1.0e-4f);
+        assertEquals(0.0f, MechanismAnimationCurves.evaluateFaucetValveLiftPx(false, 0.0f, 12.0f), 1.0e-4f);
+
+        // Crank: overshoots past +90 deg mid-turn and snaps back to 0 deg on release
+        assertEquals(0.0f, MechanismAnimationCurves.evaluateCrankAngle(true, 0.0f, 0.0f), 1.0e-4f);
+        assertTrue(MechanismAnimationCurves.evaluateCrankAngle(true, 6.0f, 0.0f) > 90.0f,
+                "Expected crank handle angle to overshoot past 90° during spring turn");
+        assertEquals(0.0f, MechanismAnimationCurves.evaluateCrankAngle(false, 0.0f, 14.0f), 1.0e-4f);
+        assertEquals(0.35f, MechanismAnimationCurves.evaluateCrankPlungePx(true, 10.0f, 0.0f), 1.0e-4f);
+
+        // Hourglass: hops upward during flip, drains monotonically from 0 -> 1, and decays tilt to 0 on release
+        assertTrue(MechanismAnimationCurves.evaluateHourglassVerticalOffsetPx(true, 5.0f, 0.0f) > 0.5f,
+                "Expected hourglass to hop upward mid-flip");
+        assertEquals(0.0f, MechanismAnimationCurves.evaluateHourglassSandDrain(true, 5.0f, 40), 1.0e-5f);
+        float midDrain = MechanismAnimationCurves.evaluateHourglassSandDrain(true, 25.0f, 40);
+        assertTrue(midDrain > 0.4f && midDrain < 0.6f, "Expected mid-timer sand drain near 0.5, got " + midDrain);
+        assertEquals(1.0f, MechanismAnimationCurves.evaluateHourglassSandDrain(true, 40.0f, 40), 1.0e-5f);
+        assertEquals(1.0f, MechanismAnimationCurves.evaluateHourglassSandDrain(false, 0.0f, 40), 1.0e-5f);
+        assertEquals(0.0f, MechanismAnimationCurves.evaluateHourglassReleaseTilt(false, 14.0f), 1.0e-5f);
+    }
+
+    @Test
+    void testBopFantasyButtonsBlockEntityAndNonlinearAnimation() {
+        assertTrue(EntityBlock.class.isAssignableFrom(BopFantasyButton.class),
+                "BopFantasyButton must implement EntityBlock for smooth BER animations");
+        assertEquals(1, BopBlockEntities.BLOCK_ENTITIES.getEntries().size(),
+                "Expected 1 Biomes O' Plenty fantasy button BlockEntityType");
+        assertEquals("infinitybuttons:bop_fantasy_button",
+                BopBlockEntities.FANTASY_BUTTON.getId().toString(),
+                "Expected bop_fantasy_button BlockEntityType ID");
+
+        assertEquals(0.0f, BopFantasyAnimation.clamp01(-0.5f), 1.0e-5f);
+        assertEquals(1.0f, BopFantasyAnimation.clamp01(1.5f), 1.0e-5f);
+        assertEquals(0.0f, BopFantasyAnimation.easeOutBack(0.0f), 1.0e-5f);
+        assertTrue(BopFantasyAnimation.easeOutBack(0.65f) > 1.0f,
+                "Expected easeOutBack to overshoot past 1.0");
+        assertEquals(1.0f, BopFantasyAnimation.easeOutBack(1.0f), 1.0e-5f);
+        assertEquals(0.0f, BopFantasyAnimation.easeOutElastic(0.0f, 1.2f, 0.4f), 1.0e-5f);
+        assertEquals(1.0f, BopFantasyAnimation.easeOutElastic(1.0f, 1.2f, 0.4f), 1.0e-5f);
+        assertTrue(BopFantasyAnimation.dampedSpringImpulse(2.0f, 1.2f, 0.3f) > 0.0f,
+                "Expected dampedSpringImpulse to oscillate cleanly");
+        assertTrue(Math.abs(BopFantasyAnimation.dampedSpringImpulse(40.0f, 1.2f, 0.3f)) < 1.0e-4f,
+                "Expected dampedSpringImpulse to decay to near zero");
+
+        for (float t = 0.0f; t <= 60.0f; t += 5.0f) {
+            float breath = BopFantasyAnimation.breathingWave(t, 52.0f);
+            float beat = BopFantasyAnimation.heartbeatWave(t, 36.0f);
+            assertTrue(breath >= 0.0f && breath <= 1.0f, "breathingWave out of [0,1]: " + breath);
+            assertTrue(beat >= 0.0f && beat <= 1.0f, "heartbeatWave out of [0,1]: " + beat);
+        }
+
+        for (BopFantasyButton.Variant variant : BopFantasyButton.Variant.values()) {
+            BopFantasyAnimation.FantasyButtonPose restPose =
+                    BopFantasyAnimation.solvePose(variant, 0.0f, 40.0f, 10.0f, false, 0.0f);
+            BopFantasyAnimation.FantasyButtonPose pressedPose =
+                    BopFantasyAnimation.solvePose(variant, 1.0f, 40.0f, 10.0f, true, 0.0f);
+            assertTrue(restPose.buttonHeightPx() > pressedPose.buttonHeightPx(),
+                    "Expected pressed height < rest height for " + variant);
+            assertTrue(pressedPose.glowAlpha() > restPose.glowAlpha(),
+                    "Expected pressed glowAlpha > rest glowAlpha for " + variant);
+            assertTrue(restPose.scaleXZ() > 0.5f && restPose.scaleY() > 0.5f,
+                    "Expected positive rest scale for " + variant);
+        }
+    }
+
+    @Test
+    void testFarmersDelightKitchenButtonsAndBackwardsCompatibility() {
+        Set<String> fdBlocks = blockPaths(FarmersDelightBlocks.BLOCKS.getEntries());
+        assertTrue(fdBlocks.contains("tatami_secret_button"), "Existing tatami_secret_button must remain registered");
+        assertTrue(fdBlocks.contains("straw_bale_secret_button"), "Existing straw_bale_secret_button must remain registered");
+        assertTrue(fdBlocks.contains("rice_bale_secret_button"), "Existing rice_bale_secret_button must remain registered");
+        assertTrue(fdBlocks.contains("cutting_board_button"), "Expected cutting_board_button to be registered");
+        assertTrue(fdBlocks.contains("skillet_button"), "Expected skillet_button to be registered");
+        assertTrue(fdBlocks.contains("cooking_pot_button"), "Expected cooking_pot_button to be registered");
+
+        assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                BlockRenderLayerHelper.classifyType(FarmersDelightKitchenButton.class),
+                "FarmersDelightKitchenButton must classify as CUTOUT");
+
+        assertEquals(1, FarmersDelightBlockEntities.BLOCK_ENTITIES.getEntries().size(),
+                "Expected 1 Farmer's Delight kitchen button BlockEntityType");
+        assertEquals("infinitybuttons:farmersdelight_kitchen_button",
+                FarmersDelightBlockEntities.KITCHEN_BUTTON.getId().toString(),
+                "Expected farmersdelight_kitchen_button BlockEntityType ID");
+
+        for (FarmersDelightKitchenButton.KitchenUtensilType type : FarmersDelightKitchenButton.KitchenUtensilType.values()) {
+            assertEquals(
+                    type.fallbackPressSound(),
+                    FarmersDelightKitchenButton.resolveSoundEvent(type.pressSoundId(), type.fallbackPressSound()),
+                    "Missing Farmer's Delight press sound must gracefully fall back to vanilla sound for " + type
+            );
+            assertEquals(
+                    type.fallbackReleaseSound(),
+                    FarmersDelightKitchenButton.resolveSoundEvent(type.releaseSoundId(), type.fallbackReleaseSound()),
+                    "Missing Farmer's Delight release sound must gracefully fall back to vanilla sound for " + type
+            );
+            assertTrue(type.accentPressSound() != null && type.accentReleaseSound() != null,
+                    "Expected non-null layered accent sounds for " + type);
+            assertTrue(type.soundVolume() > 0.0f && type.accentVolume() > 0.0f,
+                    "Expected positive sound volumes for " + type);
+            assertFalse(type.unpressedShape().equals(type.pressedShape()),
+                    "Kitchen utensil pressed shape should differ from unpressed shape for " + type);
+
+            FarmersDelightKitchenAnimation.UtensilPose restPose =
+                    FarmersDelightKitchenAnimation.solvePose(type, 0.0f, 100.0f, false);
+            FarmersDelightKitchenAnimation.UtensilPose activePose =
+                    FarmersDelightKitchenAnimation.solvePose(type, 0.75f, 2.5f, true);
+            assertFalse(restPose.equals(activePose),
+                    "Nonlinear animation pose should visibly differ between rest and active states for " + type);
+        }
+
+        // Verify nonlinear easing curves: easeOutBack overshoots 1.0 mid-transition and settles at 1.0
+        assertEquals(0.0f, FarmersDelightKitchenAnimation.easeOutBack(0.0f), 1.0e-5f);
+        assertEquals(1.0f, FarmersDelightKitchenAnimation.easeOutBack(1.0f), 1.0e-5f);
+        assertTrue(FarmersDelightKitchenAnimation.easeOutBack(0.65f) > 1.0f,
+                "Expected easeOutBack to overshoot 1.0 for tactile spring feel");
+        assertEquals(0.0f, FarmersDelightKitchenAnimation.easeInOutCubic(0.0f), 1.0e-5f);
+        assertEquals(0.5f, FarmersDelightKitchenAnimation.easeInOutCubic(0.5f), 1.0e-5f);
+        assertEquals(1.0f, FarmersDelightKitchenAnimation.easeInOutCubic(1.0f), 1.0e-5f);
+        assertEquals(0.0f, FarmersDelightKitchenAnimation.dampedSpringImpulse(0.0f, 1.2f, 0.3f), 1.0e-5f);
+        assertTrue(Math.abs(FarmersDelightKitchenAnimation.dampedSpringImpulse(1.2f, 1.2f, 0.3f))
+                > Math.abs(FarmersDelightKitchenAnimation.dampedSpringImpulse(20.0f, 1.2f, 0.3f)),
+                "Expected dampedSpringImpulse to decay over time");
+
+        FarmersDelightKitchenAnimation.UtensilPose potOpen = FarmersDelightKitchenAnimation.solvePose(
+                FarmersDelightKitchenButton.KitchenUtensilType.COOKING_POT, 1.0f, 3.0f, true);
+        assertTrue(potOpen.lidAngleDeg() > 20.0f && potOpen.spoonRiseBlocks() > 0.1f,
+                "Expected cooking pot lid to pop open and spoon to rise when pressed");
+
+        assertEquals(
+                SoundEvents.WOODEN_BUTTON_CLICK_ON,
+                FarmersDelightKitchenButton.resolveSoundEvent("not a valid id", SoundEvents.WOODEN_BUTTON_CLICK_ON),
+                "Invalid sound resource location must gracefully fall back"
+        );
+        assertEquals(DisguiseHelper.Category.SECRET_BUTTON,
+                DisguiseHelper.getCategory(null) == null ? DisguiseHelper.Category.SECRET_BUTTON : null);
     }
 
     @Test
@@ -168,7 +382,7 @@ class ModCompatIsolationTest {
         //?} else {
         /*allCompatBlocks.addAll(NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(106, allCompatBlocks.size(), "Expected 106 total compat blocks");
+        assertEquals(116, allCompatBlocks.size(), "Expected 116 total compat blocks");
 
         Set<String> allCompatItems = new TreeSet<>();
         allCompatItems.addAll(itemPaths(CreateItems.ITEMS.getEntries()));
@@ -182,7 +396,7 @@ class ModCompatIsolationTest {
         //?} else {
         /*allCompatItems.addAll(NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(104, allCompatItems.size(), "Expected 104 total compat items");
+        assertEquals(114, allCompatItems.size(), "Expected 114 total compat items");
 
         List<String> failures = new ArrayList<>();
 

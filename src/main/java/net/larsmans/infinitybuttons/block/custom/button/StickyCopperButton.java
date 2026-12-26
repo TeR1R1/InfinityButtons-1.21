@@ -3,6 +3,8 @@ package net.larsmans.infinitybuttons.block.custom.button;
 import com.mojang.serialization.MapCodec;
 
 import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
+import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
 import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.advancements.CriteriaTriggers;
@@ -84,10 +86,12 @@ public class StickyCopperButton extends AbstractSmallButton implements HoverText
         if (state.getValue(PRESSED)) {
             this.powerOff(state, level, pos);
             this.playClickSound(player, level, pos, false);
+            ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), false, true);
             level.gameEvent(player, GameEvent.BLOCK_DEACTIVATE, pos);
         } else {
             this.powerOn(state, level, pos);
             this.playClickSound(player, level, pos, true);
+            ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), true, true);
             level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
         }
         //? if >=1.21.4 {
@@ -110,12 +114,17 @@ public class StickyCopperButton extends AbstractSmallButton implements HoverText
 
     @Override
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean powered) {
-        level.playSound(player, pos, this.getClickSound(powered), SoundSource.BLOCKS, 1f, powered ? 0.6f : 0.5f);
+        ButtonFeedbackHelper.playClickSound(player, level, pos, this.getMaterialFeedbackType(), this.getClickSound(powered), 1.0f, powered);
     }
 
     @Override
     protected SoundEvent getClickSound(boolean powered) {
         return SoundEvents.COPPER_BREAK;
+    }
+
+    @Override
+    public MaterialFeedbackType getMaterialFeedbackType() {
+        return MaterialFeedbackType.METAL;
     }
 
     @Override
