@@ -3,12 +3,17 @@ package net.larsmans.infinitybuttons.client.animation;
 import net.larsmans.infinitybuttons.block.custom.LanternButton;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractButton;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
+import net.larsmans.infinitybuttons.block.custom.emergencybutton.EmergencyButton;
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.SEBStateEnum;
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
+import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
+import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
+import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -19,10 +24,16 @@ public final class ClientButtonAnimationObserver {
 
     public static final int SIMPLE_PRESS_DURATION_TICKS = 4;
     public static final int SIMPLE_RELEASE_DURATION_TICKS = 6;
-    public static final int COVER_HINGE_DURATION_TICKS = 8;
+    public static final int COVER_OPEN_DURATION_TICKS = 8;
+    public static final int COVER_CLOSE_DURATION_TICKS = 7;
+    public static final int COVER_HINGE_DURATION_TICKS = COVER_OPEN_DURATION_TICKS;
     public static final int SAFE_PRESS_DURATION_TICKS = 4;
     public static final int SAFE_RELEASE_DURATION_TICKS = 5;
     public static final int LANTERN_SWING_DURATION_TICKS = 14;
+    public static final int TORCH_PRESS_DURATION_TICKS = 6;
+    public static final int TORCH_RELEASE_DURATION_TICKS = 8;
+    public static final int SECRET_PRESS_DURATION_TICKS = 5;
+    public static final int SECRET_RELEASE_DURATION_TICKS = 7;
 
     private ClientButtonAnimationObserver() {
     }
@@ -40,6 +51,9 @@ public final class ClientButtonAnimationObserver {
             if (ClientButtonAnimationManager.INSTANCE.activeCount() > 0) {
                 ClientButtonAnimationManager.INSTANCE.clearAll();
             }
+            if (ClientAlarmPulseManager.INSTANCE.activeCount() > 0) {
+                ClientAlarmPulseManager.INSTANCE.clearAll();
+            }
             return;
         }
 
@@ -48,15 +62,51 @@ public final class ClientButtonAnimationObserver {
         if (oldBlock != newBlock) {
             if (isTrackedAnimatedBlock(oldBlock)) {
                 ClientButtonAnimationManager.INSTANCE.onBlockRemoved(level.dimension(), pos);
+                ClientAlarmPulseManager.INSTANCE.onBlockRemoved(level.dimension(), pos);
             }
+            return;
+        }
+
+        if (!isTrackedAnimatedBlock(newBlock)) {
             return;
         }
 
         long currentTick = level.getGameTime();
         if (newBlock instanceof SafeEmergencyButton) {
             handleSafeEmergencyButtonTransition(level, pos, oldState, newState, currentTick);
+        } else if (newBlock instanceof EmergencyButton) {
+            boolean wasPressed = oldState.getValue(AbstractButton.PRESSED);
+            boolean isPressed = newState.getValue(AbstractButton.PRESSED);
+            handleSimpleButtonTransition(level, pos, wasPressed, isPressed, currentTick);
+            if (!wasPressed && isPressed) {
+                ClientAlarmPulseManager.INSTANCE.triggerPulse(level.dimension(), pos, currentTick);
+            }
         } else if (newBlock instanceof LanternButton) {
             handleLanternButtonTransition(level, pos, oldState, newState, currentTick);
+        } else if (newBlock instanceof TorchButton) {
+            handleTorchTransition(
+                    level,
+                    pos,
+                    oldState.getValue(AbstractHorizontalButton.PRESSED),
+                    newState.getValue(AbstractHorizontalButton.PRESSED),
+                    currentTick
+            );
+        } else if (newBlock instanceof RedstoneTorchButton) {
+            handleTorchTransition(
+                    level,
+                    pos,
+                    oldState.getValue(RedstoneTorchButton.LIT),
+                    newState.getValue(RedstoneTorchButton.LIT),
+                    currentTick
+            );
+        } else if (newBlock instanceof AbstractSecretButton) {
+            handleSecretButtonTransition(
+                    level,
+                    pos,
+                    oldState.getValue(AbstractHorizontalButton.PRESSED),
+                    newState.getValue(AbstractHorizontalButton.PRESSED),
+                    currentTick
+            );
         } else if (newBlock instanceof AbstractButton) {
             handleSimpleButtonTransition(
                     level,
@@ -77,10 +127,23 @@ public final class ClientButtonAnimationObserver {
     }
 
     public static boolean isTrackedAnimatedBlock(Block block) {
-        return block instanceof AbstractButton
-                || block instanceof AbstractHorizontalButton
-                || block instanceof SafeEmergencyButton
-                || block instanceof LanternButton;
+        return block != null && isTrackedAnimatedBlockType(block.getClass());
+    }
+
+    public static boolean isTrackedAnimatedBlockType(Class<?> blockClass) {
+        if (blockClass == null || EntityBlock.class.isAssignableFrom(blockClass)) {
+            return false;
+        }
+        return AbstractButton.class.isAssignableFrom(blockClass)
+                || AbstractHorizontalButton.class.isAssignableFrom(blockClass)
+                || SafeEmergencyButton.class.isAssignableFrom(blockClass)
+                || LanternButton.class.isAssignableFrom(blockClass)
+                || RedstoneTorchButton.class.isAssignableFrom(blockClass);
+    }
+
+    public static EasingCurves.EasingType resolveSafeCoverHingeEasing(SEBStateEnum from, SEBStateEnum to) {
+        boolean opening = to != SEBStateEnum.CLOSED;
+        return opening ? EasingCurves.EasingType.EASE_OUT_BACK : EasingCurves.EasingType.EASE_OUT_CUBIC;
     }
 
     private static void handleSimpleButtonTransition(
@@ -131,8 +194,8 @@ public final class ClientButtonAnimationObserver {
                     opening ? 0.0f : 1.0f,
                     opening ? 1.0f : 0.0f,
                     currentTick,
-                    COVER_HINGE_DURATION_TICKS,
-                    EasingCurves.EasingType.EASE_OUT_BACK
+                    opening ? COVER_OPEN_DURATION_TICKS : COVER_CLOSE_DURATION_TICKS,
+                    resolveSafeCoverHingeEasing(from, to)
             );
         } else {
             boolean pressing = to == SEBStateEnum.PRESSED;
@@ -148,6 +211,9 @@ public final class ClientButtonAnimationObserver {
                     pressing ? SAFE_PRESS_DURATION_TICKS : SAFE_RELEASE_DURATION_TICKS,
                     pressing ? EasingCurves.EasingType.EASE_OUT_CUBIC : EasingCurves.EasingType.EASE_OUT_BACK
             );
+            if (pressing) {
+                ClientAlarmPulseManager.INSTANCE.triggerPulse(level.dimension(), pos, currentTick);
+            }
         }
     }
 
@@ -174,6 +240,54 @@ public final class ClientButtonAnimationObserver {
                 currentTick,
                 LANTERN_SWING_DURATION_TICKS,
                 EasingCurves.EasingType.SPRING
+        );
+    }
+
+    private static void handleTorchTransition(
+            ClientLevel level,
+            BlockPos pos,
+            boolean wasActive,
+            boolean isActive,
+            long currentTick
+    ) {
+        if (wasActive == isActive) {
+            return;
+        }
+        ClientButtonAnimationManager.INSTANCE.startOrUpdate(
+                level.dimension(),
+                pos,
+                ClientButtonAnimationManager.AnimationKind.TORCH_TILT,
+                wasActive ? "ACTIVE" : "IDLE",
+                isActive ? "ACTIVE" : "IDLE",
+                wasActive ? 1.0f : 0.0f,
+                isActive ? 1.0f : 0.0f,
+                currentTick,
+                isActive ? TORCH_PRESS_DURATION_TICKS : TORCH_RELEASE_DURATION_TICKS,
+                isActive ? EasingCurves.EasingType.EASE_OUT_BACK : EasingCurves.EasingType.SPRING
+        );
+    }
+
+    private static void handleSecretButtonTransition(
+            ClientLevel level,
+            BlockPos pos,
+            boolean wasPressed,
+            boolean isPressed,
+            long currentTick
+    ) {
+        if (wasPressed == isPressed) {
+            return;
+        }
+        ClientButtonAnimationManager.INSTANCE.startOrUpdate(
+                level.dimension(),
+                pos,
+                ClientButtonAnimationManager.AnimationKind.SECRET_SLIDE,
+                wasPressed ? "PRESSED" : "IDLE",
+                isPressed ? "PRESSED" : "IDLE",
+                wasPressed ? 1.0f : 0.0f,
+                isPressed ? 1.0f : 0.0f,
+                currentTick,
+                isPressed ? SECRET_PRESS_DURATION_TICKS : SECRET_RELEASE_DURATION_TICKS,
+                isPressed ? EasingCurves.EasingType.EASE_OUT_CUBIC : EasingCurves.EasingType.EASE_OUT_BACK
         );
     }
 }

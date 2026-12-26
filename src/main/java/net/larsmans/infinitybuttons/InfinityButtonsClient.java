@@ -2,6 +2,8 @@ package net.larsmans.infinitybuttons;
 
 //? if neoforge {
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
+import net.larsmans.infinitybuttons.client.ClientParticleHelper;
+import net.larsmans.infinitybuttons.client.animation.ClientAlarmPulseManager;
 import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationManager;
 import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationRenderer;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlockEntities;
@@ -37,6 +39,7 @@ public class InfinityButtonsClient {
 
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
+        ClientParticleHelper.registerParticleScaler();
         event.enqueueWork(() -> BlockRenderLayerHelper.forEachRenderLayerBlock(InfinityButtonsClient::setRenderLayer));
     }
 
@@ -97,6 +100,7 @@ public class InfinityButtonsClient {
         if (event.getLevel() instanceof ClientLevel clientLevel) {
             ChunkPos chunkPos = event.getChunk().getPos();
             ClientButtonAnimationManager.INSTANCE.onChunkUnload(clientLevel.dimension(), chunkPos.x, chunkPos.z);
+            ClientAlarmPulseManager.INSTANCE.onChunkUnload(clientLevel.dimension(), chunkPos.x, chunkPos.z);
         }
     }
 
@@ -104,6 +108,7 @@ public class InfinityButtonsClient {
     public static void onLevelUnload(LevelEvent.Unload event) {
         if (event.getLevel() instanceof ClientLevel clientLevel) {
             ClientButtonAnimationManager.INSTANCE.clearDimension(clientLevel.dimension());
+            ClientAlarmPulseManager.INSTANCE.clearDimension(clientLevel.dimension());
         }
     }
 
@@ -111,6 +116,7 @@ public class InfinityButtonsClient {
     public static void onClientLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         InfinityButtonsConfig.clearSyncedServerConfig();
         ClientButtonAnimationManager.INSTANCE.clearAll();
+        ClientAlarmPulseManager.INSTANCE.clearAll();
     }
 }
 //?}

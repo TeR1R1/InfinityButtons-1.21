@@ -10,6 +10,8 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
+import net.larsmans.infinitybuttons.client.ClientParticleHelper;
+import net.larsmans.infinitybuttons.client.animation.ClientAlarmPulseManager;
 import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationManager;
 import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationRenderer;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlockEntities;
@@ -37,11 +39,13 @@ public class InfinityButtonsFabricClient implements ClientModInitializer {
         registerParticleFactories();
         registerBlockRenderLayers();
         registerBlockEntityRenderers();
+        ClientParticleHelper.registerParticleScaler();
         registerAnimationLifecycle();
 
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             InfinityButtonsConfig.clearSyncedServerConfig();
             ClientButtonAnimationManager.INSTANCE.clearAll();
+            ClientAlarmPulseManager.INSTANCE.clearAll();
         });
     }
 
@@ -52,6 +56,7 @@ public class InfinityButtonsFabricClient implements ClientModInitializer {
         ClientChunkEvents.CHUNK_UNLOAD.register((world, chunk) -> {
             ChunkPos chunkPos = chunk.getPos();
             ClientButtonAnimationManager.INSTANCE.onChunkUnload(world.dimension(), chunkPos.x, chunkPos.z);
+            ClientAlarmPulseManager.INSTANCE.onChunkUnload(world.dimension(), chunkPos.x, chunkPos.z);
         });
         WorldRenderEvents.AFTER_TRANSLUCENT.register(context -> {
             float partialTick = context.tickCounter().getGameTimeDeltaPartialTick(false);

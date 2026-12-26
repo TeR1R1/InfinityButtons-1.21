@@ -31,6 +31,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.redstone.Orientation;
 *///?}
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 public class RedstoneTorchButton extends TorchBlock implements MaterialFeedbackProvider {
@@ -122,6 +123,11 @@ public class RedstoneTorchButton extends TorchBlock implements MaterialFeedbackP
     @Override
     public MaterialFeedbackType getMaterialFeedbackType() {
         return MaterialFeedbackType.REDSTONE;
+    }
+
+    @Override
+    public Vec3 resolveParticleAnchor(Level level, BlockPos pos, BlockState state) {
+        return new Vec3(pos.getX() + 0.5d, pos.getY() + 0.72d, pos.getZ() + 0.5d);
     }
 
     @Override

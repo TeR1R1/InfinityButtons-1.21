@@ -9,10 +9,13 @@ import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
 import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -38,6 +41,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -157,6 +161,12 @@ public class LanternButton extends Block implements SimpleWaterloggedBlock, Hove
 
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
         ButtonFeedbackHelper.playClickSound(player, level, pos, this.getMaterialFeedbackType(), this.getClickSound(pressed), pressed);
+        float lanternPitch = ButtonFeedbackHelper.computeRandomizedPitch(
+                pressed ? 1.05f : 0.90f,
+                this.getMaterialFeedbackType().profile().pitchJitter(),
+                level.getRandom()
+        );
+        level.playSound(player, pos, SoundEvents.LANTERN_HIT, SoundSource.BLOCKS, 0.16f, lanternPitch);
     }
 
     protected SoundEvent getClickSound(boolean pressed) {
@@ -166,6 +176,24 @@ public class LanternButton extends Block implements SimpleWaterloggedBlock, Hove
     @Override
     public MaterialFeedbackType getMaterialFeedbackType() {
         return MaterialFeedbackType.METAL;
+    }
+
+    public boolean isSoulLantern() {
+        return this.jadeBlock == Blocks.SOUL_LANTERN;
+    }
+
+    @Override
+    public ParticleOptions resolveInteractionParticle(BlockState state, boolean pressed) {
+        if (this.isSoulLantern()) {
+            return ParticleTypes.SOUL_FIRE_FLAME;
+        }
+        return pressed ? ParticleTypes.FLAME : ParticleTypes.SMALL_FLAME;
+    }
+
+    @Override
+    public Vec3 resolveParticleAnchor(Level level, BlockPos pos, BlockState state) {
+        double yOffset = state.getValue(PRESSED) ? 0.28d : 0.34d;
+        return new Vec3(pos.getX() + 0.5d, pos.getY() + yOffset, pos.getZ() + 0.5d);
     }
 
     @Override

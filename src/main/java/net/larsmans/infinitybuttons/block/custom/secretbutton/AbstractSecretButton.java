@@ -4,6 +4,10 @@ import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -13,6 +17,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
@@ -74,6 +79,48 @@ public abstract class AbstractSecretButton extends AbstractHorizontalButton {
     @Override
     public MaterialFeedbackType getMaterialFeedbackType() {
         return MaterialFeedbackType.SECRET;
+    }
+
+    /**
+     * Resolves the disguised material block used to generate restrained block-dust particles
+     * on press and 50-tick release edges.
+     */
+    public Block resolveDustBlock() {
+        Block jade = this.getJadeBlock();
+        if (jade != null && jade != Blocks.AIR) {
+            return jade;
+        }
+        if (this instanceof PlankSecretButton) {
+            return Blocks.OAK_PLANKS;
+        }
+        if (this instanceof BookshelfSecretButton) {
+            return Blocks.BOOKSHELF;
+        }
+        if (this instanceof MudBrickSecretButton) {
+            return Blocks.MUD_BRICKS;
+        }
+        if (this instanceof DeepslateTileSecretButton) {
+            return Blocks.DEEPSLATE_TILES;
+        }
+        if (this instanceof ChiseledNetherBrickSecretButton) {
+            return Blocks.NETHER_BRICKS;
+        }
+        return Blocks.STONE_BRICKS;
+    }
+
+    @Override
+    public ParticleOptions resolveInteractionParticle(BlockState state, boolean pressed) {
+        return new BlockParticleOption(ParticleTypes.BLOCK, this.resolveDustBlock().defaultBlockState());
+    }
+
+    @Override
+    public Vec3 resolveParticleAnchor(Level level, BlockPos pos, BlockState state) {
+        Direction facing = state.getValue(FACING);
+        return new Vec3(
+                pos.getX() + 0.5d + 0.52d * facing.getStepX(),
+                pos.getY() + 0.5d,
+                pos.getZ() + 0.5d + 0.52d * facing.getStepZ()
+        );
     }
 
     @Override
