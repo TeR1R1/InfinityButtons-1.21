@@ -12,24 +12,14 @@ import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-//? if neoforge && >=1.21.5 {
-/*import net.minecraft.core.Holder;
-*///?}
 import net.minecraft.core.registries.BuiltInRegistries;
 //? if >=1.21.4 {
 /*import net.minecraft.core.registries.Registries;
-*///?}
-//? if neoforge && >=1.21.5 {
-/*import net.minecraft.gametest.framework.FunctionGameTestInstance;
 *///?}
 //? if neoforge && <1.21.5 {
 import net.minecraft.gametest.framework.GameTest;
 //?}
 import net.minecraft.gametest.framework.GameTestHelper;
-//? if neoforge && >=1.21.5 {
-/*import net.minecraft.gametest.framework.TestData;
-import net.minecraft.gametest.framework.TestEnvironmentDefinition;
-*///?}
 //? if >=1.21.4 {
 /*import net.minecraft.resources.ResourceKey;
 *///?}
@@ -55,9 +45,6 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 //?}
 
 import java.util.List;
-//? if neoforge && >=1.21.5 {
-/*import java.util.function.Consumer;
-*///?}
 
 //? if neoforge && <1.21.5 {
 @GameTestHolder(InfinityButtons.MOD_ID)
@@ -68,15 +55,20 @@ import java.util.List;
 *///?}
 public final class CrossModCompatibilityGameTests {
     //? if neoforge && >=1.21.5 {
-    /*private static final ResourceLocation EMPTY_STRUCTURE =
-            ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "empty");
-
-    private static final ResourceKey<Consumer<GameTestHelper>> SOFT_DEPENDENCY_ISOLATION =
-            key("soft_dependency_helpers_work_without_optional_mods");
-    private static final ResourceKey<Consumer<GameTestHelper>> CONDITIONAL_COMPAT_REGISTRATION =
-            key("conditional_compat_blocks_and_recipes_match_loaded_mods");
-    private static final ResourceKey<Consumer<GameTestHelper>> OPTIONAL_COMPAT_RUNTIME_SANITY =
-            key("core_buttons_work_alongside_optional_compat_mods");
+    /*private static final List<GameTestRegistrarSupport.TestEntry> TESTS = List.of(
+            GameTestRegistrarSupport.test(
+                    "soft_dependency_helpers_work_without_optional_mods",
+                    CrossModCompatibilityGameTests::softDependencyHelpersWorkWithoutOptionalMods
+            ),
+            GameTestRegistrarSupport.test(
+                    "conditional_compat_blocks_and_recipes_match_loaded_mods",
+                    CrossModCompatibilityGameTests::conditionalCompatBlocksAndRecipesMatchLoadedMods
+            ),
+            GameTestRegistrarSupport.test(
+                    "core_buttons_work_alongside_optional_compat_mods",
+                    CrossModCompatibilityGameTests::coreButtonsWorkAlongsideOptionalCompatMods
+            )
+    );
     *///?}
 
     private CrossModCompatibilityGameTests() {
@@ -85,41 +77,17 @@ public final class CrossModCompatibilityGameTests {
     //? if neoforge && >=1.21.5 {
     /*@SubscribeEvent
     public static void registerTestFunctions(RegisterEvent event) {
-        event.register(Registries.TEST_FUNCTION, helper -> {
-            helper.register(SOFT_DEPENDENCY_ISOLATION,
-                    CrossModCompatibilityGameTests::softDependencyHelpersWorkWithoutOptionalMods);
-            helper.register(CONDITIONAL_COMPAT_REGISTRATION,
-                    CrossModCompatibilityGameTests::conditionalCompatBlocksAndRecipesMatchLoadedMods);
-            helper.register(OPTIONAL_COMPAT_RUNTIME_SANITY,
-                    CrossModCompatibilityGameTests::coreButtonsWorkAlongsideOptionalCompatMods);
-        });
+        GameTestRegistrarSupport.registerTestFunctions(event, TESTS);
     }
 
     @SubscribeEvent
     public static void registerGameTests(RegisterGameTestsEvent event) {
-        Holder<TestEnvironmentDefinition> environment = event.registerEnvironment(
-                ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "cross_mod_compat")
+        GameTestRegistrarSupport.registerGameTests(
+                event,
+                "cross_mod_compat",
+                GameTestRegistrarSupport.DEFAULT_MAX_TICKS,
+                TESTS
         );
-        register(event, environment, SOFT_DEPENDENCY_ISOLATION);
-        register(event, environment, CONDITIONAL_COMPAT_REGISTRATION);
-        register(event, environment, OPTIONAL_COMPAT_RUNTIME_SANITY);
-    }
-
-    private static ResourceKey<Consumer<GameTestHelper>> key(String path) {
-        return ResourceKey.create(
-                Registries.TEST_FUNCTION,
-                ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, path)
-        );
-    }
-
-    private static void register(
-            RegisterGameTestsEvent event,
-            Holder<TestEnvironmentDefinition> environment,
-            ResourceKey<Consumer<GameTestHelper>> functionKey
-    ) {
-        TestData<Holder<TestEnvironmentDefinition>> testData =
-                new TestData<>(environment, EMPTY_STRUCTURE, 100, 0, true);
-        event.registerTest(functionKey.location(), new FunctionGameTestInstance(functionKey, testData));
     }
     *///?}
 
