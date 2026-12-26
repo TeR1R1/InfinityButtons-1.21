@@ -4,6 +4,7 @@ import net.larsmans.infinitybuttons.InfinityButtons;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.BigBrickSecretButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.FullBlockBrickSecretButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.TileSecretButton;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfiles;
 import net.larsmans.infinitybuttons.registry.IBRegistrationHelpers;
 import net.larsmans.infinitybuttons.registry.IBRegistry;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
@@ -52,12 +53,12 @@ public final class CreateBlocks {
     public static final RegistryEntry<Block> ROSE_QUARTZ_TILE_SECRET_BUTTON = registerBlock(
             "rose_quartz_tile_secret_button",
             () -> secretStoneProperties(MapColor.COLOR_PINK, SoundType.STONE, 1.5f, 6.0f),
-            props -> new TileSecretButton(props, byCreateBlock("rose_quartz_tiles"))
+            props -> new TileSecretButton(props, byCreateBlock("rose_quartz_tiles"), ButtonFeedbackProfiles.SECRET_CRYSTAL)
     );
     public static final RegistryEntry<Block> SMALL_ROSE_QUARTZ_TILE_SECRET_BUTTON = registerBlock(
             "small_rose_quartz_tile_secret_button",
             () -> secretStoneProperties(MapColor.COLOR_PINK, SoundType.STONE, 1.5f, 6.0f),
-            props -> new FullBlockBrickSecretButton(props, byCreateBlock("small_rose_quartz_tiles"))
+            props -> new FullBlockBrickSecretButton(props, byCreateBlock("small_rose_quartz_tiles"), ButtonFeedbackProfiles.SECRET_CRYSTAL)
     );
 
     public static final RegistryEntry<Block> BRASS_VALVE_BUTTON = registerMechanicalButton(

@@ -45,6 +45,8 @@ public final class ClientButtonAnimationRenderer {
     static {
         registerArticulatedRenderer(new SafeEmergencyButtonArticulatedRenderer());
         registerArticulatedRenderer(new LanternButtonArticulatedRenderer());
+        registerArticulatedRenderer(new TrophyButtonArticulatedRenderer());
+        registerArticulatedRenderer(new DecorativePropArticulatedRenderer());
     }
 
     private ClientButtonAnimationRenderer() {
@@ -52,6 +54,16 @@ public final class ClientButtonAnimationRenderer {
 
     public static void registerArticulatedRenderer(ArticulatedButtonRenderer renderer) {
         ARTICULATED_RENDERERS.add(Objects.requireNonNull(renderer, "renderer"));
+    }
+
+    public static void registerPriorityArticulatedRenderer(ArticulatedButtonRenderer renderer) {
+        ArticulatedButtonRenderer nonNull = Objects.requireNonNull(renderer, "renderer");
+        for (ArticulatedButtonRenderer existing : ARTICULATED_RENDERERS) {
+            if (existing.getClass().equals(nonNull.getClass())) {
+                return;
+            }
+        }
+        ARTICULATED_RENDERERS.add(0, nonNull);
     }
 
     public static List<ArticulatedButtonRenderer> getArticulatedRenderers() {

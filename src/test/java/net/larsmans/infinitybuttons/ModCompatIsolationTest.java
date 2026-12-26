@@ -4,7 +4,9 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import net.larsmans.infinitybuttons.block.custom.button.DecorativePropButton;
 import net.larsmans.infinitybuttons.block.custom.button.TrophyButton;
+import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
 import net.larsmans.infinitybuttons.compat.DisguiseHelper;
 import net.larsmans.infinitybuttons.compat.bop.BopBlockEntities;
@@ -28,11 +30,16 @@ import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenB
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedCompat;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedItems;
+import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedOvenSecretButton;
+import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedPropButton;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedTrophyButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.HoglinTrophyButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightCompat;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightItems;
+import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherPropButton;
+import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherStoveSecretButton;
+import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherTrophyButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.CrankButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.FaucetButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.HourglassButton;
@@ -94,7 +101,19 @@ class ModCompatIsolationTest {
             "sorting_plank_secret_button",
             "mazestone_brick_secret_button",
             "underbrick_secret_button",
-            "castle_brick_secret_button"
+            "castle_brick_secret_button",
+            "naga_trophy_button",
+            "lich_trophy_button",
+            "minoshroom_trophy_button",
+            "hydra_trophy_button",
+            "knight_phantom_trophy_button",
+            "ur_ghast_trophy_button",
+            "alpha_yeti_trophy_button",
+            "snow_queen_trophy_button",
+            "quest_ram_trophy_button",
+            "carminite_reactor_button",
+            "firefly_jar_button",
+            "cicada_jar_button"
     );
     *///?}
 
@@ -102,19 +121,19 @@ class ModCompatIsolationTest {
     void testCompatRegistryCounts() {
         assertEquals(33, CreateBlocks.BLOCKS.getEntries().size(), "Expected 33 Create compat blocks");
         assertEquals(33, CreateItems.ITEMS.getEntries().size(), "Expected 33 Create compat items");
-        assertEquals(5, MyNethersDelightBlocks.BLOCKS.getEntries().size(), "Expected 5 My Nether's Delight compat blocks");
-        assertEquals(3, MyNethersDelightItems.ITEMS.getEntries().size(), "Expected 3 My Nether's Delight compat items");
+        assertEquals(12, MyNethersDelightBlocks.BLOCKS.getEntries().size(), "Expected 12 My Nether's Delight compat blocks");
+        assertEquals(10, MyNethersDelightItems.ITEMS.getEntries().size(), "Expected 10 My Nether's Delight compat items");
         assertEquals(38, BopBlocks.BLOCKS.getEntries().size(), "Expected 38 Biomes O' Plenty compat blocks");
         assertEquals(38, BopItems.ITEMS.getEntries().size(), "Expected 38 Biomes O' Plenty compat items");
         assertEquals(10, SupplementariesBlocks.BLOCKS.getEntries().size(), "Expected 10 Supplementaries compat blocks");
         assertEquals(10, SupplementariesItems.ITEMS.getEntries().size(), "Expected 10 Supplementaries compat items");
         assertEquals(12, FarmersDelightBlocks.BLOCKS.getEntries().size(), "Expected 12 Farmer's Delight compat blocks");
         assertEquals(12, FarmersDelightItems.ITEMS.getEntries().size(), "Expected 12 Farmer's Delight compat items");
-        assertEquals(7, HandcraftedBlocks.BLOCKS.getEntries().size(), "Expected 7 Handcrafted compat blocks");
-        assertEquals(7, HandcraftedItems.ITEMS.getEntries().size(), "Expected 7 Handcrafted compat items");
+        assertEquals(14, HandcraftedBlocks.BLOCKS.getEntries().size(), "Expected 14 Handcrafted compat blocks");
+        assertEquals(14, HandcraftedItems.ITEMS.getEntries().size(), "Expected 14 Handcrafted compat items");
         //? if neoforge {
-        assertEquals(11, TwilightForestBlocks.BLOCKS.getEntries().size(), "Expected 11 Twilight Forest compat blocks");
-        assertEquals(11, TwilightForestItems.ITEMS.getEntries().size(), "Expected 11 Twilight Forest compat items");
+        assertEquals(23, TwilightForestBlocks.BLOCKS.getEntries().size(), "Expected 23 Twilight Forest compat blocks");
+        assertEquals(23, TwilightForestItems.ITEMS.getEntries().size(), "Expected 23 Twilight Forest compat items");
         Set<String> tfPaths = blockPaths(TwilightForestBlocks.BLOCKS.getEntries());
         assertTrue(tfPaths.contains("twilight_mangrove_plank_secret_button"),
                 "Expected Twilight Forest mangrove secret button to use twilight_mangrove_* prefix");
@@ -143,6 +162,16 @@ class ModCompatIsolationTest {
                 "HandcraftedTrophyButton must inherit getPressTicks() from TrophyButton");
         assertEquals("facing", TrophyButton.FACING.getName(), "TrophyButton must preserve FACING property");
         assertEquals("pressed", TrophyButton.PRESSED.getName(), "TrophyButton must preserve PRESSED property");
+        assertEquals(TrophyButton.class, NetherTrophyButton.class.getSuperclass(),
+                "NetherTrophyButton must directly extend TrophyButton");
+        assertEquals(DecorativePropButton.class, NetherPropButton.class.getSuperclass(),
+                "NetherPropButton must directly extend DecorativePropButton");
+        assertEquals(DecorativePropButton.class, HandcraftedPropButton.class.getSuperclass(),
+                "HandcraftedPropButton must directly extend DecorativePropButton");
+        assertEquals(AbstractSecretButton.class, NetherStoveSecretButton.class.getSuperclass(),
+                "NetherStoveSecretButton must directly extend AbstractSecretButton");
+        assertEquals(AbstractSecretButton.class, HandcraftedOvenSecretButton.class.getSuperclass(),
+                "HandcraftedOvenSecretButton must directly extend AbstractSecretButton");
     }
 
     @Test
@@ -384,7 +413,7 @@ class ModCompatIsolationTest {
         //?} else {
         /*allCompatBlocks.addAll(NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(116, allCompatBlocks.size(), "Expected 116 total compat blocks");
+        assertEquals(142, allCompatBlocks.size(), "Expected 142 total compat blocks");
 
         Set<String> allCompatItems = new TreeSet<>();
         allCompatItems.addAll(itemPaths(CreateItems.ITEMS.getEntries()));
@@ -398,7 +427,7 @@ class ModCompatIsolationTest {
         //?} else {
         /*allCompatItems.addAll(NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(114, allCompatItems.size(), "Expected 114 total compat items");
+        assertEquals(140, allCompatItems.size(), "Expected 140 total compat items");
 
         List<String> failures = new ArrayList<>();
 

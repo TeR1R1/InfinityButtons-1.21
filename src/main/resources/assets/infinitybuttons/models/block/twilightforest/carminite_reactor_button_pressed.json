@@ -1,0 +1,246 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "twilightforest:block/towerdev_reactor_on",
+    "all": "twilightforest:block/towerdev_reactor_on",
+    "all2": "twilightforest:block/tower_device_level_1/towerdev_reactor_on_1",
+    "all3": "twilightforest:block/tower_device_level_2/towerdev_reactor_on_2",
+    "core": "twilightforest:block/carminite_block",
+    "core_glow": "twilightforest:block/carminite_block_overlay"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#all",
+          "cullface": "north"
+        },
+        "east": {
+          "texture": "#all",
+          "cullface": "east"
+        },
+        "south": {
+          "texture": "#all",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#all",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#all",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#all",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#all2",
+          "cullface": "north"
+        },
+        "east": {
+          "texture": "#all2",
+          "cullface": "east"
+        },
+        "south": {
+          "texture": "#all2",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#all2",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#all2",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#all2",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#all3",
+          "cullface": "north"
+        },
+        "east": {
+          "texture": "#all3",
+          "cullface": "east"
+        },
+        "south": {
+          "texture": "#all3",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#all3",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#all3",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#all3",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        4,
+        -1
+      ],
+      "to": [
+        12,
+        12,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#core"
+        },
+        "east": {
+          "uv": [
+            3,
+            4,
+            4,
+            12
+          ],
+          "texture": "#core"
+        },
+        "west": {
+          "uv": [
+            12,
+            4,
+            13,
+            12
+          ],
+          "texture": "#core"
+        },
+        "up": {
+          "uv": [
+            4,
+            3,
+            12,
+            4
+          ],
+          "texture": "#core"
+        },
+        "down": {
+          "uv": [
+            4,
+            12,
+            12,
+            13
+          ],
+          "texture": "#core"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        4,
+        -1
+      ],
+      "to": [
+        12,
+        12,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#core_glow"
+        },
+        "east": {
+          "uv": [
+            3,
+            4,
+            4,
+            12
+          ],
+          "texture": "#core_glow"
+        },
+        "west": {
+          "uv": [
+            12,
+            4,
+            13,
+            12
+          ],
+          "texture": "#core_glow"
+        },
+        "up": {
+          "uv": [
+            4,
+            3,
+            12,
+            4
+          ],
+          "texture": "#core_glow"
+        },
+        "down": {
+          "uv": [
+            4,
+            12,
+            12,
+            13
+          ],
+          "texture": "#core_glow"
+        }
+      }
+    }
+  ]
+}
