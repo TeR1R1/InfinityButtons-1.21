@@ -4,6 +4,9 @@ package net.larsmans.infinitybuttons;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
 import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationManager;
 import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationRenderer;
+import net.larsmans.infinitybuttons.compat.bop.BopBlockEntities;
+import net.larsmans.infinitybuttons.compat.bop.BopCompat;
+import net.larsmans.infinitybuttons.compat.bop.client.BopFantasyBlockEntityRenderer;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlockEntities;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
 import net.larsmans.infinitybuttons.compat.farmersdelight.client.FarmersDelightKitchenBlockEntityRenderer;
@@ -42,6 +45,12 @@ public class InfinityButtonsClient {
 
     @SubscribeEvent
     public static void registerBlockEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        if (IBServices.PLATFORM.isModLoaded(BopCompat.BOP_MOD_ID)) {
+            event.registerBlockEntityRenderer(
+                    BopBlockEntities.FANTASY_BUTTON.get(),
+                    BopFantasyBlockEntityRenderer::new
+            );
+        }
         if (IBServices.PLATFORM.isModLoaded(FarmersDelightCompat.FARMERS_DELIGHT_MOD_ID)) {
             event.registerBlockEntityRenderer(
                     FarmersDelightBlockEntities.KITCHEN_BUTTON.get(),

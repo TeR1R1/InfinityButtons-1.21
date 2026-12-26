@@ -33,8 +33,13 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
@@ -49,7 +54,7 @@ import org.joml.Vector3f;
 import java.util.List;
 import java.util.Objects;
 
-public class BopFantasyButton extends AbstractSmallButton implements HoverTextBlock {
+public class BopFantasyButton extends AbstractSmallButton implements HoverTextBlock, EntityBlock {
 
     public enum Variant {
         GLOWSHROOM(
@@ -181,8 +186,13 @@ public class BopFantasyButton extends AbstractSmallButton implements HoverTextBl
         }
     }
 
-    private static final DustParticleOptions ROSE_QUARTZ_DUST = createDustParticle(0xF57AB8, 0.85f);
-    private static final DustParticleOptions FLESH_BLOOD_DUST = createDustParticle(0xA61C34, 0.9f);
+    static final DustParticleOptions GLOWSHROOM_CYAN_DUST = createDustParticle(0x52F2E8, 0.72f);
+    static final DustParticleOptions GLOWSHROOM_BRIGHT_DUST = createDustParticle(0x88FFF6, 0.9f);
+    static final DustParticleOptions ROSE_QUARTZ_DUST = createDustParticle(0xF57AB8, 0.85f);
+    static final DustParticleOptions ROSE_QUARTZ_PEARL_DUST = createDustParticle(0xFFD6EC, 0.62f);
+    static final DustParticleOptions FLESH_BLOOD_DUST = createDustParticle(0xA61C34, 0.9f);
+    static final DustParticleOptions FLESH_DEEP_DUST = createDustParticle(0x6E1022, 0.72f);
+    static final DustParticleOptions BRIMSTONE_SULFUR_DUST = createDustParticle(0xE8C84A, 0.78f);
 
     private final Variant variant;
 
@@ -229,6 +239,36 @@ public class BopFantasyButton extends AbstractSmallButton implements HoverTextBl
     }
 
     @Override
+    @Nullable
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new BopFantasyBlockEntity(pos, state);
+    }
+
+    @Override
+    @Nullable
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(
+            Level level,
+            BlockState state,
+            BlockEntityType<T> blockEntityType
+    ) {
+        if (!level.isClientSide) {
+            return null;
+        }
+        if (blockEntityType == BopBlockEntities.FANTASY_BUTTON.get()) {
+            @SuppressWarnings("unchecked")
+            BlockEntityTicker<T> ticker = (BlockEntityTicker<T>)
+                    (BlockEntityTicker<BopFantasyBlockEntity>) BopFantasyBlockEntity::clientTick;
+            return ticker;
+        }
+        return null;
+    }
+
+    @Override
+    protected RenderShape getRenderShape(BlockState state) {
+        return RenderShape.INVISIBLE;
+    }
+
+    @Override
     public MapCodec<? extends FaceAttachedHorizontalDirectionalBlock> codec() {
         return simpleCodec(p -> new BopFantasyButton(p, this.variant));
     }
@@ -244,6 +284,7 @@ public class BopFantasyButton extends AbstractSmallButton implements HoverTextBl
             if (state.getValue(PRESSED)) {
                 this.powerOff(state, level, pos);
                 this.playClickSound(player, level, pos, false);
+                this.spawnDeactivationShimmer(state, level, pos);
                 level.gameEvent(player, GameEvent.BLOCK_DEACTIVATE, pos);
             } else {
                 this.powerOn(state, level, pos);
@@ -302,23 +343,37 @@ public class BopFantasyButton extends AbstractSmallButton implements HoverTextBl
             case GLOWSHROOM -> {
                 level.playSound(player, pos, this.getClickSound(pressed), SoundSource.BLOCKS, 0.55f, pressed ? 1.15f : 0.85f);
                 if (pressed) {
-                    level.playSound(player, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.3f, 1.35f);
+                    level.playSound(player, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.34f, 1.38f);
+                    level.playSound(player, pos, SoundEvents.AZALEA_LEAVES_STEP, SoundSource.BLOCKS, 0.35f, 1.25f);
+                } else {
+                    level.playSound(player, pos, SoundEvents.AMETHYST_BLOCK_STEP, SoundSource.BLOCKS, 0.22f, 0.95f);
                 }
             }
             case ROSE_QUARTZ -> {
                 level.playSound(player, pos, this.getClickSound(pressed), SoundSource.BLOCKS, 0.6f, pressed ? 1.25f : 0.85f);
-                level.playSound(player, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 0.4f, pressed ? 1.15f : 0.75f);
+                level.playSound(player, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 0.45f, pressed ? 1.18f : 0.78f);
+                if (pressed) {
+                    level.playSound(player, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.36f, 1.52f);
+                } else {
+                    level.playSound(player, pos, SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.BLOCKS, 0.25f, 1.15f);
+                }
             }
             case FLESH -> {
-                level.playSound(player, pos, this.getClickSound(pressed), SoundSource.BLOCKS, 0.5f, pressed ? 0.75f : 0.55f);
+                level.playSound(player, pos, this.getClickSound(pressed), SoundSource.BLOCKS, 0.52f, pressed ? 0.75f : 0.55f);
                 if (pressed) {
-                    level.playSound(player, pos, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, SoundSource.BLOCKS, 0.45f, 0.7f);
+                    level.playSound(player, pos, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, SoundSource.BLOCKS, 0.48f, 0.72f);
+                    level.playSound(player, pos, SoundEvents.HONEY_BLOCK_SLIDE, SoundSource.BLOCKS, 0.32f, 0.65f);
+                } else {
+                    level.playSound(player, pos, SoundEvents.SLIME_SQUISH_SMALL, SoundSource.BLOCKS, 0.35f, 0.68f);
                 }
             }
             case BRIMSTONE_FUMAROLE -> {
-                level.playSound(player, pos, this.getClickSound(pressed), SoundSource.BLOCKS, pressed ? 0.35f : 0.4f, pressed ? 1.35f : 1.1f);
+                level.playSound(player, pos, this.getClickSound(pressed), SoundSource.BLOCKS, pressed ? 0.34f : 0.42f, pressed ? 1.35f : 1.08f);
                 if (pressed) {
-                    level.playSound(player, pos, SoundEvents.LAVA_POP, SoundSource.BLOCKS, 0.45f, 0.9f);
+                    level.playSound(player, pos, SoundEvents.LAVA_POP, SoundSource.BLOCKS, 0.48f, 0.92f);
+                    level.playSound(player, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.24f, 1.45f);
+                } else {
+                    level.playSound(player, pos, SoundEvents.BASALT_STEP, SoundSource.BLOCKS, 0.35f, 0.82f);
                 }
             }
         }
@@ -327,59 +382,79 @@ public class BopFantasyButton extends AbstractSmallButton implements HoverTextBl
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         boolean pressed = state.getValue(PRESSED);
-        int chance = pressed ? 2 : 5;
+        int chance = pressed ? 2 : 4;
         if (random.nextInt(chance) != 0) {
             return;
         }
         double[] coords = surfacePoint(state, pos, random);
+        double[] normal = outwardNormal(state);
         double x = coords[0];
         double y = coords[1];
         double z = coords[2];
+        double nx = normal[0];
+        double ny = normal[1];
+        double nz = normal[2];
 
         switch (this.variant) {
             case GLOWSHROOM -> {
                 level.addParticle(
                         pressed ? ParticleTypes.GLOW : ParticleTypes.SPORE_BLOSSOM_AIR,
                         x, y, z,
-                        (random.nextDouble() - 0.5) * 0.02,
-                        0.02 + random.nextDouble() * 0.02,
-                        (random.nextDouble() - 0.5) * 0.02
+                        nx * 0.02 + (random.nextDouble() - 0.5) * 0.02,
+                        ny * 0.02 + 0.018 + random.nextDouble() * 0.015,
+                        nz * 0.02 + (random.nextDouble() - 0.5) * 0.02
                 );
+                if (random.nextInt(3) == 0) {
+                    level.addParticle(
+                            pressed ? GLOWSHROOM_BRIGHT_DUST : GLOWSHROOM_CYAN_DUST,
+                            x, y, z,
+                            nx * 0.012, ny * 0.012 + 0.01, nz * 0.012
+                    );
+                }
             }
             case ROSE_QUARTZ -> {
                 level.addParticle(
                         pressed ? ParticleTypes.END_ROD : ROSE_QUARTZ_DUST,
                         x, y, z,
-                        (random.nextDouble() - 0.5) * 0.015,
-                        0.015 + random.nextDouble() * 0.015,
-                        (random.nextDouble() - 0.5) * 0.015
+                        nx * 0.018 + (random.nextDouble() - 0.5) * 0.014,
+                        ny * 0.018 + 0.012 + random.nextDouble() * 0.012,
+                        nz * 0.018 + (random.nextDouble() - 0.5) * 0.014
                 );
+                if (random.nextInt(3) == 0) {
+                    level.addParticle(ROSE_QUARTZ_PEARL_DUST, x, y, z, nx * 0.01, ny * 0.01, nz * 0.01);
+                }
             }
             case FLESH -> {
                 level.addParticle(
                         pressed && random.nextBoolean() ? ParticleTypes.BUBBLE_POP : FLESH_BLOOD_DUST,
                         x, y, z,
-                        0.0,
-                        pressed ? 0.02 : -0.01,
-                        0.0
+                        nx * 0.012,
+                        ny * 0.012 + (pressed ? 0.018 : -0.01),
+                        nz * 0.012
                 );
+                if (random.nextInt(4) == 0) {
+                    level.addParticle(FLESH_DEEP_DUST, x, y, z, nx * 0.008, -0.012, nz * 0.008);
+                }
             }
             case BRIMSTONE_FUMAROLE -> {
                 level.addParticle(
                         ParticleTypes.SMOKE,
                         x, y, z,
-                        (random.nextDouble() - 0.5) * 0.015,
-                        0.03 + random.nextDouble() * 0.02,
-                        (random.nextDouble() - 0.5) * 0.015
+                        nx * 0.028 + (random.nextDouble() - 0.5) * 0.014,
+                        ny * 0.028 + 0.025 + random.nextDouble() * 0.016,
+                        nz * 0.028 + (random.nextDouble() - 0.5) * 0.014
                 );
                 if (pressed || random.nextInt(3) == 0) {
                     level.addParticle(
-                            ParticleTypes.FLAME,
+                            pressed ? ParticleTypes.FLAME : ParticleTypes.SMALL_FLAME,
                             x, y, z,
-                            (random.nextDouble() - 0.5) * 0.01,
-                            0.02,
-                            (random.nextDouble() - 0.5) * 0.01
+                            nx * 0.02 + (random.nextDouble() - 0.5) * 0.01,
+                            ny * 0.02 + 0.016,
+                            nz * 0.02 + (random.nextDouble() - 0.5) * 0.01
                     );
+                }
+                if (random.nextInt(4) == 0) {
+                    level.addParticle(BRIMSTONE_SULFUR_DUST, x, y, z, nx * 0.015, ny * 0.015 + 0.01, nz * 0.015);
                 }
             }
         }
@@ -390,30 +465,45 @@ public class BopFantasyButton extends AbstractSmallButton implements HoverTextBl
             return;
         }
         double[] coords = surfaceCenter(state, pos);
-        double x = coords[0];
-        double y = coords[1];
-        double z = coords[2];
+        double[] normal = outwardNormal(state);
+        double x = coords[0] + normal[0] * 0.04;
+        double y = coords[1] + normal[1] * 0.04;
+        double z = coords[2] + normal[2] * 0.04;
 
         switch (this.variant) {
             case GLOWSHROOM -> {
-                serverLevel.sendParticles(ParticleTypes.GLOW, x, y, z, 10, 0.22, 0.18, 0.22, 0.04);
-                serverLevel.sendParticles(ParticleTypes.SPORE_BLOSSOM_AIR, x, y, z, 6, 0.25, 0.2, 0.25, 0.02);
+                serverLevel.sendParticles(ParticleTypes.GLOW, x, y, z, 12, 0.22, 0.18, 0.22, 0.045);
+                serverLevel.sendParticles(ParticleTypes.SPORE_BLOSSOM_AIR, x, y, z, 8, 0.26, 0.22, 0.26, 0.025);
+                serverLevel.sendParticles(GLOWSHROOM_BRIGHT_DUST, x, y, z, 10, 0.20, 0.16, 0.20, 0.03);
             }
             case ROSE_QUARTZ -> {
-                serverLevel.sendParticles(ParticleTypes.END_ROD, x, y, z, 8, 0.2, 0.2, 0.2, 0.05);
-                serverLevel.sendParticles(ROSE_QUARTZ_DUST, x, y, z, 10, 0.24, 0.2, 0.24, 0.02);
+                serverLevel.sendParticles(ParticleTypes.END_ROD, x, y, z, 10, 0.20, 0.20, 0.20, 0.055);
+                serverLevel.sendParticles(ROSE_QUARTZ_DUST, x, y, z, 12, 0.24, 0.20, 0.24, 0.025);
+                serverLevel.sendParticles(ROSE_QUARTZ_PEARL_DUST, x, y, z, 8, 0.18, 0.16, 0.18, 0.03);
             }
             case FLESH -> {
-                serverLevel.sendParticles(FLESH_BLOOD_DUST, x, y, z, 10, 0.22, 0.18, 0.22, 0.03);
-                serverLevel.sendParticles(ParticleTypes.CRIMSON_SPORE, x, y, z, 6, 0.22, 0.18, 0.22, 0.02);
-                serverLevel.sendParticles(ParticleTypes.BUBBLE_POP, x, y, z, 4, 0.15, 0.12, 0.15, 0.03);
+                serverLevel.sendParticles(FLESH_BLOOD_DUST, x, y, z, 12, 0.22, 0.18, 0.22, 0.035);
+                serverLevel.sendParticles(FLESH_DEEP_DUST, x, y, z, 8, 0.20, 0.15, 0.20, 0.025);
+                serverLevel.sendParticles(ParticleTypes.CRIMSON_SPORE, x, y, z, 7, 0.24, 0.18, 0.24, 0.022);
+                serverLevel.sendParticles(ParticleTypes.BUBBLE_POP, x, y, z, 6, 0.16, 0.14, 0.16, 0.035);
             }
             case BRIMSTONE_FUMAROLE -> {
-                serverLevel.sendParticles(ParticleTypes.FLAME, x, y, z, 8, 0.18, 0.15, 0.18, 0.04);
-                serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE, x, y, z, 5, 0.16, 0.18, 0.16, 0.03);
-                serverLevel.sendParticles(ParticleTypes.LAVA, x, y, z, 3, 0.12, 0.12, 0.12, 0.02);
+                serverLevel.sendParticles(ParticleTypes.FLAME, x, y, z, 10, 0.18, 0.15, 0.18, 0.05);
+                serverLevel.sendParticles(ParticleTypes.SMALL_FLAME, x, y, z, 8, 0.20, 0.16, 0.20, 0.04);
+                serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE, x, y, z, 6, 0.16, 0.20, 0.16, 0.035);
+                serverLevel.sendParticles(ParticleTypes.LAVA, x, y, z, 4, 0.12, 0.12, 0.12, 0.025);
+                serverLevel.sendParticles(BRIMSTONE_SULFUR_DUST, x, y, z, 8, 0.20, 0.16, 0.20, 0.03);
             }
         }
+    }
+
+    private void spawnDeactivationShimmer(BlockState state, Level level, BlockPos pos) {
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        double[] coords = surfaceCenter(state, pos);
+        serverLevel.sendParticles(ROSE_QUARTZ_PEARL_DUST, coords[0], coords[1], coords[2], 7, 0.18, 0.16, 0.18, 0.02);
+        serverLevel.sendParticles(ROSE_QUARTZ_DUST, coords[0], coords[1], coords[2], 5, 0.16, 0.14, 0.16, 0.015);
     }
 
     @Override
@@ -446,7 +536,19 @@ public class BopFantasyButton extends AbstractSmallButton implements HoverTextBl
         return new double[]{x, y, z};
     }
 
-    private static double[] surfacePoint(BlockState state, BlockPos pos, RandomSource random) {
+    static double[] outwardNormal(BlockState state) {
+        AttachFace face = state.getValue(FACE);
+        if (face == AttachFace.FLOOR) {
+            return new double[]{0.0, 1.0, 0.0};
+        }
+        if (face == AttachFace.CEILING) {
+            return new double[]{0.0, -1.0, 0.0};
+        }
+        Direction facing = state.getValue(FACING);
+        return new double[]{facing.getStepX(), 0.0, facing.getStepZ()};
+    }
+
+    static double[] surfacePoint(BlockState state, BlockPos pos, RandomSource random) {
         double[] center = surfaceCenter(state, pos);
         AttachFace face = state.getValue(FACE);
         double jitterA = (random.nextDouble() - 0.5) * 0.45;

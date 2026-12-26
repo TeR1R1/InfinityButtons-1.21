@@ -6,8 +6,11 @@ import net.larsmans.infinitybuttons.block.custom.LanternButton;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractButton;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
 import net.larsmans.infinitybuttons.compat.RecipeViewerInfoHelper;
+import net.larsmans.infinitybuttons.compat.bop.BopBlockEntities;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopCompat;
+import net.larsmans.infinitybuttons.compat.bop.BopFantasyAnimation;
+import net.larsmans.infinitybuttons.compat.bop.BopFantasyBlockEntity;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlockEntities;
@@ -297,6 +300,15 @@ public final class CrossModCompatibilityGameTests {
     @GameTest(template = "empty")
     //?}
     public static void bopFantasyBiomeButtonsBehaviorAndLighting(GameTestHelper helper) {
+        if (BopBlockEntities.BLOCK_ENTITIES.getEntries().size() != 1) {
+            GameTestBlockSupport.fail(helper, "Expected 1 Biomes O' Plenty fantasy BlockEntityType, found "
+                    + BopBlockEntities.BLOCK_ENTITIES.getEntries().size());
+            return;
+        }
+        if (BopFantasyAnimation.easeOutBack(0.65f) <= 1.0f) {
+            GameTestBlockSupport.fail(helper, "Expected BopFantasyAnimation.easeOutBack to overshoot 1.0");
+            return;
+        }
         for (BopFantasyButton.Variant variant : BopFantasyButton.Variant.values()) {
             if (BopFantasyButton.createProperties(variant) == null) {
                 GameTestBlockSupport.fail(helper, variant.blockId() + " returned null properties");
@@ -337,6 +349,10 @@ public final class CrossModCompatibilityGameTests {
         helper.setBlock(brimstonePos, BopBlocks.BRIMSTONE_FUMAROLE_BUTTON.get().defaultBlockState());
 
         for (BlockPos pos : List.of(glowPos, rosePos, fleshPos, brimstonePos)) {
+            if (!(helper.getLevel().getBlockEntity(helper.absolutePos(pos)) instanceof BopFantasyBlockEntity)) {
+                GameTestBlockSupport.fail(helper, "Expected BopFantasyBlockEntity at " + pos);
+                return;
+            }
             BlockState restingState = helper.getBlockState(pos);
             BopFantasyButton fantasy = (BopFantasyButton) restingState.getBlock();
             if (restingState.getLightEmission() != fantasy.getVariant().restingLight()) {

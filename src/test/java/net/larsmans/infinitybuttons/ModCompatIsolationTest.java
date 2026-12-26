@@ -7,8 +7,11 @@ import com.google.gson.JsonParser;
 import net.larsmans.infinitybuttons.block.custom.button.TrophyButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
 import net.larsmans.infinitybuttons.compat.DisguiseHelper;
+import net.larsmans.infinitybuttons.compat.bop.BopBlockEntities;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopCompat;
+import net.larsmans.infinitybuttons.compat.bop.BopFantasyAnimation;
+import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
 import net.larsmans.infinitybuttons.compat.bop.BopItems;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
@@ -214,6 +217,50 @@ class ModCompatIsolationTest {
         assertEquals(1.0f, MechanismAnimationCurves.evaluateHourglassSandDrain(true, 40.0f, 40), 1.0e-5f);
         assertEquals(1.0f, MechanismAnimationCurves.evaluateHourglassSandDrain(false, 0.0f, 40), 1.0e-5f);
         assertEquals(0.0f, MechanismAnimationCurves.evaluateHourglassReleaseTilt(false, 14.0f), 1.0e-5f);
+    }
+
+    @Test
+    void testBopFantasyButtonsBlockEntityAndNonlinearAnimation() {
+        assertTrue(EntityBlock.class.isAssignableFrom(BopFantasyButton.class),
+                "BopFantasyButton must implement EntityBlock for smooth BER animations");
+        assertEquals(1, BopBlockEntities.BLOCK_ENTITIES.getEntries().size(),
+                "Expected 1 Biomes O' Plenty fantasy button BlockEntityType");
+        assertEquals("infinitybuttons:bop_fantasy_button",
+                BopBlockEntities.FANTASY_BUTTON.getId().toString(),
+                "Expected bop_fantasy_button BlockEntityType ID");
+
+        assertEquals(0.0f, BopFantasyAnimation.clamp01(-0.5f), 1.0e-5f);
+        assertEquals(1.0f, BopFantasyAnimation.clamp01(1.5f), 1.0e-5f);
+        assertEquals(0.0f, BopFantasyAnimation.easeOutBack(0.0f), 1.0e-5f);
+        assertTrue(BopFantasyAnimation.easeOutBack(0.65f) > 1.0f,
+                "Expected easeOutBack to overshoot past 1.0");
+        assertEquals(1.0f, BopFantasyAnimation.easeOutBack(1.0f), 1.0e-5f);
+        assertEquals(0.0f, BopFantasyAnimation.easeOutElastic(0.0f, 1.2f, 0.4f), 1.0e-5f);
+        assertEquals(1.0f, BopFantasyAnimation.easeOutElastic(1.0f, 1.2f, 0.4f), 1.0e-5f);
+        assertTrue(BopFantasyAnimation.dampedSpringImpulse(2.0f, 1.2f, 0.3f) > 0.0f,
+                "Expected dampedSpringImpulse to oscillate cleanly");
+        assertTrue(Math.abs(BopFantasyAnimation.dampedSpringImpulse(40.0f, 1.2f, 0.3f)) < 1.0e-4f,
+                "Expected dampedSpringImpulse to decay to near zero");
+
+        for (float t = 0.0f; t <= 60.0f; t += 5.0f) {
+            float breath = BopFantasyAnimation.breathingWave(t, 52.0f);
+            float beat = BopFantasyAnimation.heartbeatWave(t, 36.0f);
+            assertTrue(breath >= 0.0f && breath <= 1.0f, "breathingWave out of [0,1]: " + breath);
+            assertTrue(beat >= 0.0f && beat <= 1.0f, "heartbeatWave out of [0,1]: " + beat);
+        }
+
+        for (BopFantasyButton.Variant variant : BopFantasyButton.Variant.values()) {
+            BopFantasyAnimation.FantasyButtonPose restPose =
+                    BopFantasyAnimation.solvePose(variant, 0.0f, 40.0f, 10.0f, false, 0.0f);
+            BopFantasyAnimation.FantasyButtonPose pressedPose =
+                    BopFantasyAnimation.solvePose(variant, 1.0f, 40.0f, 10.0f, true, 0.0f);
+            assertTrue(restPose.buttonHeightPx() > pressedPose.buttonHeightPx(),
+                    "Expected pressed height < rest height for " + variant);
+            assertTrue(pressedPose.glowAlpha() > restPose.glowAlpha(),
+                    "Expected pressed glowAlpha > rest glowAlpha for " + variant);
+            assertTrue(restPose.scaleXZ() > 0.5f && restPose.scaleY() > 0.5f,
+                    "Expected positive rest scale for " + variant);
+        }
     }
 
     @Test
