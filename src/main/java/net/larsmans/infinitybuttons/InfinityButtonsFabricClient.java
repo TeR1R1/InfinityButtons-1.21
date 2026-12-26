@@ -3,10 +3,15 @@ package net.larsmans.infinitybuttons;
 //? if fabric {
 /*import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
+import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationManager;
+import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationRenderer;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.network.AlarmPayload;
 import net.larsmans.infinitybuttons.network.ClientPayloadHandler;
@@ -15,6 +20,7 @@ import net.larsmans.infinitybuttons.network.OpenLetterScreenPayload;
 import net.larsmans.infinitybuttons.particle.DiamondSparkleParticle;
 import net.larsmans.infinitybuttons.particle.InfinityButtonsParticleTypes;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.world.level.ChunkPos;
 
 public class InfinityButtonsFabricClient implements ClientModInitializer {
 
@@ -23,10 +29,32 @@ public class InfinityButtonsFabricClient implements ClientModInitializer {
         registerClientNetworking();
         registerParticleFactories();
         registerBlockRenderLayers();
+        registerAnimationLifecycle();
 
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) ->
-                InfinityButtonsConfig.clearSyncedServerConfig()
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            InfinityButtonsConfig.clearSyncedServerConfig();
+            ClientButtonAnimationManager.INSTANCE.clearAll();
+        });
+    }
+
+    private static void registerAnimationLifecycle() {
+        ClientTickEvents.END_CLIENT_TICK.register(client ->
+                ClientButtonAnimationRenderer.onClientTick(client.level)
         );
+        ClientChunkEvents.CHUNK_UNLOAD.register((world, chunk) -> {
+            ChunkPos chunkPos = chunk.getPos();
+            ClientButtonAnimationManager.INSTANCE.onChunkUnload(world.dimension(), chunkPos.x, chunkPos.z);
+        });
+        WorldRenderEvents.AFTER_TRANSLUCENT.register(context -> {
+            float partialTick = context.tickCounter().getGameTimeDeltaPartialTick(false);
+            ClientButtonAnimationRenderer.render(
+                    context.world(),
+                    context.matrixStack(),
+                    context.consumers(),
+                    context.camera(),
+                    partialTick
+            );
+        });
     }
 
     private static void registerClientNetworking() {
