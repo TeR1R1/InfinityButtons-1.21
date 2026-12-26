@@ -13,9 +13,11 @@ import net.larsmans.infinitybuttons.compat.bop.BopItems;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
 import net.larsmans.infinitybuttons.compat.create.CreateItems;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlockEntities;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightItems;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenAnimation;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedCompat;
@@ -140,6 +142,12 @@ class ModCompatIsolationTest {
                 BlockRenderLayerHelper.classifyType(FarmersDelightKitchenButton.class),
                 "FarmersDelightKitchenButton must classify as CUTOUT");
 
+        assertEquals(1, FarmersDelightBlockEntities.BLOCK_ENTITIES.getEntries().size(),
+                "Expected 1 Farmer's Delight kitchen button BlockEntityType");
+        assertEquals("infinitybuttons:farmersdelight_kitchen_button",
+                FarmersDelightBlockEntities.KITCHEN_BUTTON.getId().toString(),
+                "Expected farmersdelight_kitchen_button BlockEntityType ID");
+
         for (FarmersDelightKitchenButton.KitchenUtensilType type : FarmersDelightKitchenButton.KitchenUtensilType.values()) {
             assertEquals(
                     type.fallbackPressSound(),
@@ -151,9 +159,38 @@ class ModCompatIsolationTest {
                     FarmersDelightKitchenButton.resolveSoundEvent(type.releaseSoundId(), type.fallbackReleaseSound()),
                     "Missing Farmer's Delight release sound must gracefully fall back to vanilla sound for " + type
             );
+            assertTrue(type.accentPressSound() != null && type.accentReleaseSound() != null,
+                    "Expected non-null layered accent sounds for " + type);
+            assertTrue(type.soundVolume() > 0.0f && type.accentVolume() > 0.0f,
+                    "Expected positive sound volumes for " + type);
             assertFalse(type.unpressedShape().equals(type.pressedShape()),
                     "Kitchen utensil pressed shape should differ from unpressed shape for " + type);
+
+            FarmersDelightKitchenAnimation.UtensilPose restPose =
+                    FarmersDelightKitchenAnimation.solvePose(type, 0.0f, 100.0f, false);
+            FarmersDelightKitchenAnimation.UtensilPose activePose =
+                    FarmersDelightKitchenAnimation.solvePose(type, 0.75f, 2.5f, true);
+            assertFalse(restPose.equals(activePose),
+                    "Nonlinear animation pose should visibly differ between rest and active states for " + type);
         }
+
+        // Verify nonlinear easing curves: easeOutBack overshoots 1.0 mid-transition and settles at 1.0
+        assertEquals(0.0f, FarmersDelightKitchenAnimation.easeOutBack(0.0f), 1.0e-5f);
+        assertEquals(1.0f, FarmersDelightKitchenAnimation.easeOutBack(1.0f), 1.0e-5f);
+        assertTrue(FarmersDelightKitchenAnimation.easeOutBack(0.65f) > 1.0f,
+                "Expected easeOutBack to overshoot 1.0 for tactile spring feel");
+        assertEquals(0.0f, FarmersDelightKitchenAnimation.easeInOutCubic(0.0f), 1.0e-5f);
+        assertEquals(0.5f, FarmersDelightKitchenAnimation.easeInOutCubic(0.5f), 1.0e-5f);
+        assertEquals(1.0f, FarmersDelightKitchenAnimation.easeInOutCubic(1.0f), 1.0e-5f);
+        assertEquals(0.0f, FarmersDelightKitchenAnimation.dampedSpringImpulse(0.0f, 1.2f, 0.3f), 1.0e-5f);
+        assertTrue(Math.abs(FarmersDelightKitchenAnimation.dampedSpringImpulse(1.2f, 1.2f, 0.3f))
+                > Math.abs(FarmersDelightKitchenAnimation.dampedSpringImpulse(20.0f, 1.2f, 0.3f)),
+                "Expected dampedSpringImpulse to decay over time");
+
+        FarmersDelightKitchenAnimation.UtensilPose potOpen = FarmersDelightKitchenAnimation.solvePose(
+                FarmersDelightKitchenButton.KitchenUtensilType.COOKING_POT, 1.0f, 3.0f, true);
+        assertTrue(potOpen.lidAngleDeg() > 20.0f && potOpen.spoonRiseBlocks() > 0.1f,
+                "Expected cooking pot lid to pop open and spoon to rise when pressed");
 
         assertEquals(
                 SoundEvents.WOODEN_BUTTON_CLICK_ON,

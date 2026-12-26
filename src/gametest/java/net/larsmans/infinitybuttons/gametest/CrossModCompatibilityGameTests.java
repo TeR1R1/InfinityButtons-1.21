@@ -6,8 +6,11 @@ import net.larsmans.infinitybuttons.block.custom.LanternButton;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
 import net.larsmans.infinitybuttons.compat.RecipeViewerInfoHelper;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlockEntities;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenAnimation;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenBlockEntity;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
 import net.larsmans.infinitybuttons.compat.jade.JadeDisguiseHelper;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightCompat;
@@ -269,6 +272,16 @@ public final class CrossModCompatibilityGameTests {
             return;
         }
 
+        if (FarmersDelightBlockEntities.BLOCK_ENTITIES.getEntries().size() != 1) {
+            GameTestBlockSupport.fail(helper, "Expected 1 Farmer's Delight kitchen BlockEntityType, found "
+                    + FarmersDelightBlockEntities.BLOCK_ENTITIES.getEntries().size());
+            return;
+        }
+        if (FarmersDelightKitchenAnimation.easeOutBack(0.65f) <= 1.0f) {
+            GameTestBlockSupport.fail(helper, "Expected easeOutBack to overshoot 1.0");
+            return;
+        }
+
         for (FarmersDelightKitchenButton.KitchenUtensilType type : FarmersDelightKitchenButton.KitchenUtensilType.values()) {
             if (type.pressTicks() <= 0) {
                 GameTestBlockSupport.fail(helper, "Expected positive pressTicks for " + type);
@@ -291,6 +304,10 @@ public final class CrossModCompatibilityGameTests {
         BlockState potState = FarmersDelightBlocks.COOKING_POT_BUTTON.get().defaultBlockState()
                 .setValue(AbstractHorizontalButton.FACING, Direction.NORTH);
         helper.setBlock(utensilPos, potState);
+        if (!(helper.getLevel().getBlockEntity(helper.absolutePos(utensilPos)) instanceof FarmersDelightKitchenBlockEntity)) {
+            GameTestBlockSupport.fail(helper, "Expected FarmersDelightKitchenBlockEntity at cooking_pot_button position");
+            return;
+        }
 
         Player player = GameTestBlockSupport.makePlayer(helper, GameType.SURVIVAL);
         InteractionResult pressRes = GameTestBlockSupport.useWithoutItemOnFace(helper, utensilPos, player, Direction.UP);

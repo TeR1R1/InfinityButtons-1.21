@@ -7,6 +7,9 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlockEntities;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
+import net.larsmans.infinitybuttons.compat.farmersdelight.client.FarmersDelightKitchenBlockEntityRenderer;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.network.AlarmPayload;
 import net.larsmans.infinitybuttons.network.ClientPayloadHandler;
@@ -14,7 +17,9 @@ import net.larsmans.infinitybuttons.network.ConfigSyncPayload;
 import net.larsmans.infinitybuttons.network.OpenLetterScreenPayload;
 import net.larsmans.infinitybuttons.particle.DiamondSparkleParticle;
 import net.larsmans.infinitybuttons.particle.InfinityButtonsParticleTypes;
+import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 
 public class InfinityButtonsFabricClient implements ClientModInitializer {
 
@@ -23,10 +28,20 @@ public class InfinityButtonsFabricClient implements ClientModInitializer {
         registerClientNetworking();
         registerParticleFactories();
         registerBlockRenderLayers();
+        registerBlockEntityRenderers();
 
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) ->
                 InfinityButtonsConfig.clearSyncedServerConfig()
         );
+    }
+
+    private static void registerBlockEntityRenderers() {
+        if (IBServices.PLATFORM.isModLoaded(FarmersDelightCompat.FARMERS_DELIGHT_MOD_ID)) {
+            BlockEntityRenderers.register(
+                    FarmersDelightBlockEntities.KITCHEN_BUTTON.get(),
+                    FarmersDelightKitchenBlockEntityRenderer::new
+            );
+        }
     }
 
     private static void registerClientNetworking() {
