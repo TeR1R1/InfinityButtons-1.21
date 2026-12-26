@@ -213,6 +213,106 @@ class ClientButtonAnimationManagerTest {
         assertTrue(Math.abs(LanternButtonArticulatedRenderer.computeSwingAngleDegrees(lanternEntry, 1.09f, 0.4f)) > 0.1f);
         assertEquals(-LanternButtonArticulatedRenderer.MAX_PULL_OFFSET,
                 LanternButtonArticulatedRenderer.computeVerticalPullOffset(1.0f), EPSILON);
+
+        // Trophy spring: overshoots wall recoil & head nod mid-press and settles cleanly at rest on release
+        ClientButtonAnimationManager.AnimationEntry trophyPress = new ClientButtonAnimationManager.AnimationEntry(
+                OVERWORLD,
+                BlockPos.ZERO,
+                ClientButtonAnimationManager.AnimationKind.TROPHY_SPRING,
+                "IDLE",
+                "PRESSED",
+                0.0f,
+                1.0f,
+                0L,
+                ClientButtonAnimationObserver.TROPHY_PRESS_DURATION_TICKS,
+                0L,
+                EasingCurves.EasingType.EASE_OUT_BACK
+        );
+        float trophyMidRaw = 0.6f;
+        float trophyMidEased = EasingCurves.easeOutBack(trophyMidRaw);
+        TrophyButtonArticulatedRenderer.TrophyPose trophyMidPose =
+                TrophyButtonArticulatedRenderer.computeTrophyPose(trophyPress, trophyMidEased, trophyMidEased, trophyMidRaw);
+        assertTrue(trophyMidPose.recoilOffset() > TrophyButtonArticulatedRenderer.MAX_WALL_RECOIL,
+                "Expected ease-out-back trophy recoil to overshoot max recoil mid-press");
+        assertTrue(trophyMidPose.pitchDegrees() > TrophyButtonArticulatedRenderer.MAX_HEAD_NOD_DEGREES,
+                "Expected trophy head/jaw nod pitch to overshoot mid-press");
+        assertTrue(Math.abs(trophyMidPose.yawDegrees()) > 0.1f,
+                "Expected organic head-shake yaw during trophy spring impulse");
+        assertTrue(trophyMidPose.scaleDepth() < 1.0f && trophyMidPose.scaleWidth() > 1.0f,
+                "Expected volume-preserving depth squash and lateral bulge on trophy impact");
+
+        ClientButtonAnimationManager.AnimationEntry trophyRelease = new ClientButtonAnimationManager.AnimationEntry(
+                OVERWORLD,
+                BlockPos.ZERO,
+                ClientButtonAnimationManager.AnimationKind.TROPHY_SPRING,
+                "PRESSED",
+                "IDLE",
+                1.0f,
+                0.0f,
+                0L,
+                ClientButtonAnimationObserver.TROPHY_RELEASE_DURATION_TICKS,
+                0L,
+                EasingCurves.EasingType.SPRING
+        );
+        TrophyButtonArticulatedRenderer.TrophyPose trophyEndPose =
+                TrophyButtonArticulatedRenderer.computeTrophyPose(trophyRelease, 0.0f, 1.0f, 1.0f);
+        assertEquals(0.0f, trophyEndPose.recoilOffset(), EPSILON);
+        assertEquals(0.0f, trophyEndPose.pitchDegrees(), EPSILON);
+        assertEquals(0.0f, trophyEndPose.yawDegrees(), EPSILON);
+        assertEquals(1.0f, trophyEndPose.scaleDepth(), EPSILON);
+        assertEquals(TrophyButtonArticulatedRenderer.TrophyPose.REST,
+                TrophyButtonArticulatedRenderer.computeTrophyPose(coverEntry, 0.5f, 0.5f, 0.5f));
+
+        // Decorative prop bounce: bottom-anchored squash on press, lively hop & wobble on release, clean rest at end
+        ClientButtonAnimationManager.AnimationEntry propPress = new ClientButtonAnimationManager.AnimationEntry(
+                OVERWORLD,
+                BlockPos.ZERO,
+                ClientButtonAnimationManager.AnimationKind.PROP_BOUNCE,
+                "IDLE",
+                "PRESSED",
+                0.0f,
+                1.0f,
+                0L,
+                ClientButtonAnimationObserver.PROP_PRESS_DURATION_TICKS,
+                0L,
+                EasingCurves.EasingType.EASE_OUT_BACK
+        );
+        float propPressEased = EasingCurves.easeOutBack(0.6f);
+        DecorativePropArticulatedRenderer.PropPose propPressPose =
+                DecorativePropArticulatedRenderer.computePropPose(propPress, propPressEased, propPressEased, 0.6f);
+        assertEquals(0.0f, propPressPose.verticalOffset(), EPSILON,
+                "Pressing a tabletop prop must stay firmly planted at Y=0");
+        assertTrue(propPressPose.scaleY() < 1.0f && propPressPose.scaleXZ() > 1.0f,
+                "Expected volume-preserving vertical squash and radial bulge on prop press");
+
+        ClientButtonAnimationManager.AnimationEntry propRelease = new ClientButtonAnimationManager.AnimationEntry(
+                OVERWORLD,
+                BlockPos.ZERO,
+                ClientButtonAnimationManager.AnimationKind.PROP_BOUNCE,
+                "PRESSED",
+                "IDLE",
+                1.0f,
+                0.0f,
+                0L,
+                ClientButtonAnimationObserver.PROP_RELEASE_DURATION_TICKS,
+                0L,
+                EasingCurves.EasingType.SPRING
+        );
+        float propRelEased = EasingCurves.spring(0.35f);
+        float propRelInterp = 1.0f - propRelEased;
+        DecorativePropArticulatedRenderer.PropPose propRelMid =
+                DecorativePropArticulatedRenderer.computePropPose(propRelease, propRelInterp, propRelEased, 0.35f);
+        assertTrue(propRelMid.verticalOffset() > 0.0f, "Expected subtle upward rebound hop on prop release");
+        assertTrue(Math.abs(propRelMid.tiltXDegrees()) > 0.1f, "Expected damped tabletop wobble on prop release");
+
+        DecorativePropArticulatedRenderer.PropPose propRelEnd =
+                DecorativePropArticulatedRenderer.computePropPose(propRelease, 0.0f, 1.0f, 1.0f);
+        assertEquals(0.0f, propRelEnd.verticalOffset(), EPSILON);
+        assertEquals(1.0f, propRelEnd.scaleY(), EPSILON);
+        assertEquals(1.0f, propRelEnd.scaleXZ(), EPSILON);
+        assertEquals(0.0f, propRelEnd.tiltXDegrees(), EPSILON);
+        assertEquals(DecorativePropArticulatedRenderer.PropPose.REST,
+                DecorativePropArticulatedRenderer.computePropPose(coverEntry, 0.5f, 0.5f, 0.5f));
     }
 
     @Test
