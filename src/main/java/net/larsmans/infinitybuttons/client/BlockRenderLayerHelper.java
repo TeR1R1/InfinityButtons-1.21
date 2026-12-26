@@ -1,0 +1,87 @@
+package net.larsmans.infinitybuttons.client;
+
+import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
+import net.larsmans.infinitybuttons.block.custom.DoorbellButton;
+import net.larsmans.infinitybuttons.block.custom.LampButton;
+import net.larsmans.infinitybuttons.block.custom.LanternButton;
+import net.larsmans.infinitybuttons.block.custom.consolebutton.ConsoleButton;
+import net.larsmans.infinitybuttons.block.custom.emergencybutton.EmergencyButton;
+import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
+import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButton;
+import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
+import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
+import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
+import net.larsmans.infinitybuttons.compat.create.CreateCompat;
+import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
+import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightCompat;
+import net.larsmans.infinitybuttons.platform.IBServices;
+import net.larsmans.infinitybuttons.registry.RegistryEntry;
+import net.minecraft.world.level.block.Block;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.function.BiConsumer;
+
+public final class BlockRenderLayerHelper {
+
+    public enum RenderLayer {
+        CUTOUT,
+        TRANSLUCENT
+    }
+
+    private BlockRenderLayerHelper() {
+    }
+
+    @Nullable
+    public static RenderLayer classify(Block block) {
+        return block == null ? null : classifyType(block.getClass());
+    }
+
+    @Nullable
+    public static RenderLayer classifyType(@Nullable Class<?> blockClass) {
+        if (blockClass == null) {
+            return null;
+        }
+        if (SafeEmergencyButton.class.isAssignableFrom(blockClass)) {
+            return RenderLayer.TRANSLUCENT;
+        }
+        if (isCutoutBlockType(blockClass)) {
+            return RenderLayer.CUTOUT;
+        }
+        return null;
+    }
+
+    public static boolean isCutoutBlock(Block block) {
+        return block != null && isCutoutBlockType(block.getClass());
+    }
+
+    public static boolean isCutoutBlockType(@Nullable Class<?> blockClass) {
+        return blockClass != null && (EmergencyButton.class.isAssignableFrom(blockClass)
+                || ConsoleButton.class.isAssignableFrom(blockClass)
+                || LampButton.class.isAssignableFrom(blockClass)
+                || LetterButton.class.isAssignableFrom(blockClass)
+                || LanternButton.class.isAssignableFrom(blockClass)
+                || TorchButton.class.isAssignableFrom(blockClass)
+                || RedstoneTorchButton.class.isAssignableFrom(blockClass)
+                || DoorbellButton.class.isAssignableFrom(blockClass));
+    }
+
+    public static void forEachRenderLayerBlock(BiConsumer<Block, RenderLayer> registrar) {
+        registerEntries(InfinityButtonsBlocks.BLOCKS.getEntries(), registrar);
+        if (IBServices.PLATFORM.isModLoaded(MyNethersDelightCompat.MY_NETHERS_DELIGHT_MOD_ID)) {
+            registerEntries(MyNethersDelightBlocks.BLOCKS.getEntries(), registrar);
+        }
+        if (IBServices.PLATFORM.isModLoaded(CreateCompat.CREATE_MOD_ID)) {
+            registerEntries(CreateBlocks.BLOCKS.getEntries(), registrar);
+        }
+    }
+
+    private static void registerEntries(Iterable<RegistryEntry<? extends Block>> entries, BiConsumer<Block, RenderLayer> registrar) {
+        for (RegistryEntry<? extends Block> entry : entries) {
+            Block block = entry.get();
+            RenderLayer layer = classify(block);
+            if (layer != null) {
+                registrar.accept(block, layer);
+            }
+        }
+    }
+}

@@ -1,0 +1,217 @@
+package net.larsmans.infinitybuttons;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
+import net.larsmans.infinitybuttons.block.custom.Doorbell;
+import net.larsmans.infinitybuttons.block.custom.DoorbellButton;
+import net.larsmans.infinitybuttons.block.custom.LampButton;
+import net.larsmans.infinitybuttons.block.custom.LanternButton;
+import net.larsmans.infinitybuttons.block.custom.consolebutton.ConsoleButton;
+import net.larsmans.infinitybuttons.block.custom.emergencybutton.EmergencyButton;
+import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
+import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButton;
+import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
+import net.larsmans.infinitybuttons.block.custom.torch.RedstoneWallTorchButton;
+import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
+import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
+import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
+import net.larsmans.infinitybuttons.compat.mynethersdelight.HoglinTrophyButton;
+import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
+import net.larsmans.infinitybuttons.registry.RegistryEntry;
+import net.minecraft.world.level.block.Block;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+@ExtendWith(MinecraftTestBootstrapExtension.class)
+class BlockRenderLayerTest {
+
+    @Test
+    void testCoreTorchRedstoneTorchAndLanternVariantsClassifyAsCutout() {
+        List<RegistryEntry<Block>> coreDisguiseBlocks = List.of(
+                InfinityButtonsBlocks.TORCH_BUTTON,
+                InfinityButtonsBlocks.WALL_TORCH_BUTTON,
+                InfinityButtonsBlocks.TORCH_LEVER,
+                InfinityButtonsBlocks.WALL_TORCH_LEVER,
+                InfinityButtonsBlocks.SOUL_TORCH_BUTTON,
+                InfinityButtonsBlocks.SOUL_WALL_TORCH_BUTTON,
+                InfinityButtonsBlocks.SOUL_TORCH_LEVER,
+                InfinityButtonsBlocks.SOUL_WALL_TORCH_LEVER,
+                InfinityButtonsBlocks.REDSTONE_TORCH_BUTTON,
+                InfinityButtonsBlocks.REDSTONE_WALL_TORCH_BUTTON,
+                InfinityButtonsBlocks.REDSTONE_TORCH_LEVER,
+                InfinityButtonsBlocks.REDSTONE_WALL_TORCH_LEVER,
+                InfinityButtonsBlocks.LANTERN_BUTTON,
+                InfinityButtonsBlocks.LANTERN_LEVER,
+                InfinityButtonsBlocks.SOUL_LANTERN_BUTTON,
+                InfinityButtonsBlocks.SOUL_LANTERN_LEVER
+        );
+        assertEquals(16, coreDisguiseBlocks.size(), "Expected 16 core torch, redstone torch, and lantern variants");
+
+        for (RegistryEntry<Block> entry : coreDisguiseBlocks) {
+            Block block = entry.get();
+            assertEquals(
+                    BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                    BlockRenderLayerHelper.classify(block),
+                    () -> "Expected CUTOUT render layer for " + entry.getId()
+            );
+            assertTrue(
+                    BlockRenderLayerHelper.isCutoutBlock(block),
+                    () -> "Expected isCutoutBlock=true for " + entry.getId()
+            );
+        }
+    }
+
+    @Test
+    void testAllRegisteredCoreCutoutAndTranslucentBlocksClassifyConsistently() {
+        int translucentCount = 0;
+        int cutoutCount = 0;
+
+        for (RegistryEntry<? extends Block> entry : InfinityButtonsBlocks.BLOCKS.getEntries()) {
+            Block block = entry.get();
+            BlockRenderLayerHelper.RenderLayer layer = BlockRenderLayerHelper.classify(block);
+
+            if (block instanceof SafeEmergencyButton) {
+                assertEquals(
+                        BlockRenderLayerHelper.RenderLayer.TRANSLUCENT,
+                        layer,
+                        () -> "Expected TRANSLUCENT render layer for " + entry.getId()
+                );
+                translucentCount++;
+            } else if (block instanceof EmergencyButton
+                    || block instanceof ConsoleButton
+                    || block instanceof LampButton
+                    || block instanceof LetterButton
+                    || block instanceof LanternButton
+                    || block instanceof TorchButton
+                    || block instanceof RedstoneTorchButton
+                    || block instanceof DoorbellButton) {
+                assertEquals(
+                        BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                        layer,
+                        () -> "Expected CUTOUT render layer for " + entry.getId()
+                );
+                cutoutCount++;
+            } else {
+                assertNull(
+                        layer,
+                        () -> "Expected default (null) render layer for opaque block " + entry.getId()
+                );
+            }
+        }
+
+        assertEquals(17, translucentCount, "Expected 17 SafeEmergencyButton blocks to classify as TRANSLUCENT");
+        assertTrue(cutoutCount >= 16, "Expected at least 16 cutout blocks in core registry");
+
+        assertNull(BlockRenderLayerHelper.classify(InfinityButtonsBlocks.OAK_LARGE_BUTTON.get()));
+        assertNull(BlockRenderLayerHelper.classify(InfinityButtonsBlocks.BOOKSHELF_SECRET_BUTTON.get()));
+        assertNull(BlockRenderLayerHelper.classify(null));
+        assertNull(BlockRenderLayerHelper.classifyType(null));
+
+        Map<Block, BlockRenderLayerHelper.RenderLayer> collected = new LinkedHashMap<>();
+        BlockRenderLayerHelper.forEachRenderLayerBlock(collected::put);
+        assertEquals(translucentCount + cutoutCount, collected.size());
+    }
+
+    @Test
+    void testMyNethersDelightTorchVariantsClassifyAsCutout() {
+        Set<String> compatBlockPaths = new TreeSet<>();
+        for (RegistryEntry<? extends Block> entry : MyNethersDelightBlocks.BLOCKS.getEntries()) {
+            compatBlockPaths.add(entry.getId().getPath());
+        }
+        assertEquals(
+                Set.of(
+                        "powdery_torch_button",
+                        "powdery_wall_torch_button",
+                        "powdery_torch_lever",
+                        "powdery_wall_torch_lever",
+                        "hoglin_trophy_button"
+                ),
+                compatBlockPaths
+        );
+
+        // MyNethersDelightBlocks registers powdery_torch_button / powdery_torch_lever as TorchButton,
+        // powdery_wall_torch_button / powdery_wall_torch_lever as WallTorchButton, and hoglin_trophy_button as HoglinTrophyButton.
+        assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT, BlockRenderLayerHelper.classifyType(TorchButton.class));
+        assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT, BlockRenderLayerHelper.classifyType(WallTorchButton.class));
+        assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT, BlockRenderLayerHelper.classifyType(RedstoneTorchButton.class));
+        assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT, BlockRenderLayerHelper.classifyType(RedstoneWallTorchButton.class));
+        assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT, BlockRenderLayerHelper.classifyType(LanternButton.class));
+        assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT, BlockRenderLayerHelper.classifyType(Doorbell.class));
+        assertEquals(BlockRenderLayerHelper.RenderLayer.TRANSLUCENT, BlockRenderLayerHelper.classifyType(SafeEmergencyButton.class));
+        assertNull(BlockRenderLayerHelper.classifyType(HoglinTrophyButton.class));
+        assertFalse(BlockRenderLayerHelper.isCutoutBlockType(HoglinTrophyButton.class));
+    }
+
+    @Test
+    void testAllSafeEmergencyButtonTemplatesDeclareTranslucentRenderType() throws IOException {
+        Path safeDir = resolveSafeEmergencyButtonModelsDirectory();
+        List<Path> templates;
+        try (Stream<Path> stream = Files.list(safeDir)) {
+            templates = stream
+                    .filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString().startsWith("safe_emergency_button_"))
+                    .filter(path -> path.getFileName().toString().endsWith(".json"))
+                    .sorted()
+                    .toList();
+        }
+
+        Set<String> expectedTemplateNames = Set.of(
+                "safe_emergency_button_closed.json",
+                "safe_emergency_button_inventory.json",
+                "safe_emergency_button_open.json",
+                "safe_emergency_button_pressed.json",
+                "safe_emergency_button_wall_open.json",
+                "safe_emergency_button_wall_pressed.json"
+        );
+        Set<String> actualTemplateNames = new TreeSet<>();
+        for (Path template : templates) {
+            actualTemplateNames.add(template.getFileName().toString());
+        }
+        assertEquals(expectedTemplateNames, actualTemplateNames, "Expected all 6 safe_emergency_button_*.json templates");
+
+        List<String> failures = new ArrayList<>();
+        for (Path template : templates) {
+            JsonObject json = JsonParser.parseString(Files.readString(template, StandardCharsets.UTF_8)).getAsJsonObject();
+            JsonElement renderType = json.get("render_type");
+            if (renderType == null
+                    || !renderType.isJsonPrimitive()
+                    || !renderType.getAsJsonPrimitive().isString()
+                    || !"minecraft:translucent".equals(renderType.getAsString())) {
+                failures.add(template.getFileName() + " missing \"render_type\": \"minecraft:translucent\"");
+            }
+        }
+        assertTrue(failures.isEmpty(), () -> "Safe emergency button template render_type failures:\n - " + String.join("\n - ", failures));
+    }
+
+    private static Path resolveSafeEmergencyButtonModelsDirectory() {
+        Path current = Path.of("").toAbsolutePath().normalize();
+        while (current != null) {
+            Path candidate = current.resolve("src/main/resources/assets/infinitybuttons/models/block/emergency_buttons/safe");
+            if (Files.isDirectory(candidate)) {
+                return candidate;
+            }
+            current = current.getParent();
+        }
+        throw new IllegalStateException("Could not locate safe emergency button models directory from "
+                + Path.of("").toAbsolutePath());
+    }
+}
