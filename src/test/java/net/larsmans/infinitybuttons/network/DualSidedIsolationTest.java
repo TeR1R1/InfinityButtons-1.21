@@ -64,6 +64,7 @@ class DualSidedIsolationTest {
         "net.larsmans.infinitybuttons.compat.twilightforest.client.TwilightMechanismArticulatedRenderer",
         //?}
         "net.larsmans.infinitybuttons.compat.bop.client.BopFantasyBlockEntityRenderer",
+        "net.larsmans.infinitybuttons.compat.create.client.CreateMechanicalBlockEntityRenderer",
         "net.larsmans.infinitybuttons.compat.farmersdelight.client.FarmersDelightKitchenBlockEntityRenderer"
     };
 

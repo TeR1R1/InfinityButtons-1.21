@@ -1,0 +1,42 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "create"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "create_mechanical_buttons",
+  "pattern": [
+    " W ",
+    "SCS",
+    " R "
+  ],
+  "key": {
+    "W": {
+      "item": "create:steam_whistle"
+    },
+    "S": {
+      "item": "create:copper_sheet"
+    },
+    "C": {
+      "item": "create:copper_casing"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "infinitybuttons:copper_pressure_valve_button",
+    "count": 2
+  }
+}

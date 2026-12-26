@@ -409,5 +409,11 @@
   "block.infinitybuttons.blue_glazed_medium_pot_button": "Blue Glazed Medium Pot Button",
   "block.infinitybuttons.terracotta_cup_button": "Terracotta Cup Button",
   "block.infinitybuttons.white_plate_button": "White Plate Button",
-  "block.infinitybuttons.oven_secret_button": "Oven Secret Button"
+  "block.infinitybuttons.oven_secret_button": "Oven Secret Button",
+  "block.infinitybuttons.brass_valve_button": "Brass Valve Button",
+  "block.infinitybuttons.copper_pressure_valve_button": "Copper Pressure Valve Button",
+  "block.infinitybuttons.andesite_mechanical_button": "Andesite Mechanical Button",
+  "infinitybuttons.tooltip.brass_valve_button": "Turns a brass handwheel for a long 3-second mechanical pulse",
+  "infinitybuttons.tooltip.copper_pressure_valve_button": "Vents pressurized steam while holding a 2-second redstone pulse",
+  "infinitybuttons.tooltip.andesite_mechanical_button": "Gear-driven industrial button that can also be triggered by arrows"
 }

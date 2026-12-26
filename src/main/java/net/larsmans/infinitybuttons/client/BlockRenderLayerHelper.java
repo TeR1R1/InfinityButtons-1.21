@@ -16,6 +16,7 @@ import net.larsmans.infinitybuttons.compat.bop.BopCompat;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
+import net.larsmans.infinitybuttons.compat.create.CreateMechanicalButton;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
@@ -102,6 +103,7 @@ public final class BlockRenderLayerHelper {
                 || TorchButton.class.isAssignableFrom(blockClass)
                 || RedstoneTorchButton.class.isAssignableFrom(blockClass)
                 || DoorbellButton.class.isAssignableFrom(blockClass)
+                || CreateMechanicalButton.class.isAssignableFrom(blockClass)
                 || BopFantasyButton.class.isAssignableFrom(blockClass)
                 || SupplementariesMechanismButton.class.isAssignableFrom(blockClass)
                 || FarmersDelightKitchenButton.class.isAssignableFrom(blockClass)

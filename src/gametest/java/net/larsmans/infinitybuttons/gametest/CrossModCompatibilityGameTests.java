@@ -15,7 +15,12 @@ import net.larsmans.infinitybuttons.compat.bop.BopCompat;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyAnimation;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyBlockEntity;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
+import net.larsmans.infinitybuttons.compat.create.CreateBlockEntities;
+import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
+import net.larsmans.infinitybuttons.compat.create.CreateMechanicalAnimation;
+import net.larsmans.infinitybuttons.compat.create.CreateMechanicalBlockEntity;
+import net.larsmans.infinitybuttons.compat.create.CreateMechanicalButton;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlockEntities;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
@@ -62,6 +67,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 //? if neoforge && >=1.21.5 {
@@ -98,6 +104,10 @@ public final class CrossModCompatibilityGameTests {
             GameTestRegistrarSupport.test(
                     "core_buttons_work_alongside_optional_compat_mods",
                     CrossModCompatibilityGameTests::coreButtonsWorkAlongsideOptionalCompatMods
+            ),
+            GameTestRegistrarSupport.test(
+                    "create_mechanical_buttons_state_shapes_signals_and_compat",
+                    CrossModCompatibilityGameTests::createMechanicalButtonsStateShapesSignalsAndCompat
             ),
             GameTestRegistrarSupport.test(
                     "immersive_compat_buttons_shapes_signals_and_reset",
@@ -217,6 +227,16 @@ public final class CrossModCompatibilityGameTests {
                 ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "cut_andesite_brick_secret_button")
         )) {
             return;
+        }
+        for (String mechId : List.of("brass_valve_button", "copper_pressure_valve_button", "andesite_mechanical_button")) {
+            if (!verifyConditionalCompatEntry(
+                    helper,
+                    recipeManager,
+                    CreateCompat.CREATE_MOD_ID,
+                    ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, mechId)
+            )) {
+                return;
+            }
         }
 
         if (!verifyConditionalCompatEntry(
@@ -359,6 +379,64 @@ public final class CrossModCompatibilityGameTests {
                 || !GameTestBlockSupport.checkSignal(helper, chainPos, Direction.DOWN, 15, 15,
                         "LanternButton chain signal alongside optional compat mods")) {
             return;
+        }
+
+        helper.succeed();
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty")
+    //?}
+    public static void createMechanicalButtonsStateShapesSignalsAndCompat(GameTestHelper helper) {
+        if (CreateBlockEntities.BLOCK_ENTITIES.getEntries().size() != 1) {
+            GameTestBlockSupport.fail(helper, "Expected 1 Create mechanical BlockEntityType, found "
+                    + CreateBlockEntities.BLOCK_ENTITIES.getEntries().size());
+            return;
+        }
+        if (CreateMechanicalAnimation.easeOutBack(0.62f, 1.8f) <= 1.0f) {
+            GameTestBlockSupport.fail(helper, "Expected CreateMechanicalAnimation.easeOutBack to overshoot 1.0");
+            return;
+        }
+        BlockPos probePos = helper.absolutePos(new BlockPos(2, 2, 2));
+        for (CreateMechanicalButton.MechanismStyle style : CreateMechanicalButton.MechanismStyle.values()) {
+            for (AttachFace face : AttachFace.values()) {
+                for (Direction facing : Direction.Plane.HORIZONTAL) {
+                    if (CreateMechanicalButton.shapeFor(face, facing, false).bounds()
+                            .equals(CreateMechanicalButton.shapeFor(face, facing, true).bounds())) {
+                        GameTestBlockSupport.fail(helper, "Expected pressed shape depression for " + style + " " + face + " " + facing);
+                        return;
+                    }
+                }
+            }
+            // Verify particle burst and sound fallback resolution execute cleanly on live ServerLevel
+            CreateMechanicalButton.spawnMechanicalParticlesForStyle(style, Direction.UP, helper.getLevel(), probePos, true);
+            CreateMechanicalButton.spawnMechanicalParticlesForStyle(style, Direction.NORTH, helper.getLevel(), probePos, false);
+            if (CreateMechanicalButton.resolveCreateSound(style.getCreateSoundPath(true), style.getFallbackSound(true)) == null
+                    || CreateMechanicalButton.resolveCreateSound(style.getCreateSoundPath(false), style.getFallbackSound(false)) == null) {
+                GameTestBlockSupport.fail(helper, "Resolved null sound for CreateMechanicalButton style " + style);
+                return;
+            }
+        }
+
+        if (IBServices.PLATFORM.isModLoaded(CreateCompat.CREATE_MOD_ID)) {
+            BlockPos buttonPos = new BlockPos(2, 2, 2);
+            helper.setBlock(buttonPos.below(), Blocks.STONE.defaultBlockState());
+            helper.setBlock(buttonPos, CreateBlocks.BRASS_VALVE_BUTTON.get().defaultBlockState()
+                    .setValue(CreateMechanicalButton.FACE, AttachFace.FLOOR)
+                    .setValue(CreateMechanicalButton.FACING, Direction.NORTH));
+            if (!(helper.getLevel().getBlockEntity(helper.absolutePos(buttonPos)) instanceof CreateMechanicalBlockEntity)) {
+                GameTestBlockSupport.fail(helper, "Expected CreateMechanicalBlockEntity at " + buttonPos);
+                return;
+            }
+            Player player = GameTestBlockSupport.makePlayer(helper, GameType.SURVIVAL);
+            InteractionResult res = GameTestBlockSupport.useWithoutItemOnFace(helper, buttonPos, player, Direction.UP);
+            if (!res.consumesAction()
+                    || !GameTestBlockSupport.checkProperty(helper, buttonPos, CreateMechanicalButton.PRESSED, true,
+                            "BrassValveButton pressed when Create is loaded")
+                    || !GameTestBlockSupport.checkSignal(helper, buttonPos, Direction.UP, 15, 15,
+                            "BrassValveButton signal when Create is loaded")) {
+                return;
+            }
         }
 
         helper.succeed();

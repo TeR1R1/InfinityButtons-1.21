@@ -409,5 +409,11 @@
   "block.infinitybuttons.blue_glazed_medium_pot_button": "Blauw geglazuurde middelgrote potknop",
   "block.infinitybuttons.terracotta_cup_button": "Terracotta bekerknop",
   "block.infinitybuttons.white_plate_button": "Witte bordknop",
-  "block.infinitybuttons.oven_secret_button": "Geheime ovenknop"
+  "block.infinitybuttons.oven_secret_button": "Geheime ovenknop",
+  "block.infinitybuttons.brass_valve_button": "Messing Ventielknop",
+  "block.infinitybuttons.copper_pressure_valve_button": "Koperen Drukventielknop",
+  "block.infinitybuttons.andesite_mechanical_button": "Andesiet Mechanische Knop",
+  "infinitybuttons.tooltip.brass_valve_button": "Draait een messing handwiel voor een lange mechanische puls van 3 seconden",
+  "infinitybuttons.tooltip.copper_pressure_valve_button": "Laat stoom onder druk ontsnappen tijdens een redstone-puls van 2 seconden",
+  "infinitybuttons.tooltip.andesite_mechanical_button": "Tandwielaangedreven industriële knop die ook met pijlen werkt"
 }

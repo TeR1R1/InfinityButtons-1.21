@@ -15,6 +15,8 @@ import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationRender
 import net.larsmans.infinitybuttons.compat.bop.BopBlockEntities;
 import net.larsmans.infinitybuttons.compat.bop.BopCompat;
 import net.larsmans.infinitybuttons.compat.bop.client.BopFantasyBlockEntityRenderer;
+import net.larsmans.infinitybuttons.compat.create.CreateCompat;
+import net.larsmans.infinitybuttons.compat.create.client.CreateClientCompat;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlockEntities;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
 import net.larsmans.infinitybuttons.compat.farmersdelight.client.FarmersDelightKitchenBlockEntityRenderer;
@@ -74,6 +76,9 @@ public class InfinityButtonsFabricClient implements ClientModInitializer {
                     BopBlockEntities.FANTASY_BUTTON.get(),
                     BopFantasyBlockEntityRenderer::new
             );
+        }
+        if (IBServices.PLATFORM.isModLoaded(CreateCompat.CREATE_MOD_ID)) {
+            CreateClientCompat.registerBlockEntityRenderers();
         }
         if (IBServices.PLATFORM.isModLoaded(FarmersDelightCompat.FARMERS_DELIGHT_MOD_ID)) {
             BlockEntityRenderers.register(

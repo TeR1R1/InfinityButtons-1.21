@@ -409,5 +409,11 @@
   "block.infinitybuttons.blue_glazed_medium_pot_button": "파란색 유약 중형 항아리 버튼",
   "block.infinitybuttons.terracotta_cup_button": "테라코타 컵 버튼",
   "block.infinitybuttons.white_plate_button": "하얀 접시 버튼",
-  "block.infinitybuttons.oven_secret_button": "오븐 비밀 버튼"
+  "block.infinitybuttons.oven_secret_button": "오븐 비밀 버튼",
+  "block.infinitybuttons.brass_valve_button": "황동 밸브 핸들 버튼",
+  "block.infinitybuttons.copper_pressure_valve_button": "구리 압력 밸브 버튼",
+  "block.infinitybuttons.andesite_mechanical_button": "안산암 기계식 버튼",
+  "infinitybuttons.tooltip.brass_valve_button": "황동 핸들을 돌려 3초 동안 긴 기계식 레드스톤 펄스를 출력합니다",
+  "infinitybuttons.tooltip.copper_pressure_valve_button": "증기를 분출하며 2초 동안 레드스톤 펄스를 유지합니다",
+  "infinitybuttons.tooltip.andesite_mechanical_button": "톱니바퀴 구동 산업용 버튼으로 화살로도 작동할 수 있습니다"
 }
