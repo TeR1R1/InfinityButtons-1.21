@@ -55,6 +55,12 @@ public final class BopBlocks {
     public static final RegistryEntry<Block> BLACK_SAND_BUTTON = registerSandButton("black_sand", MapColor.COLOR_BLACK, false);
     public static final RegistryEntry<Block> BLACK_SAND_LARGE_BUTTON = registerSandButton("black_sand", MapColor.COLOR_BLACK, true);
 
+    // 4 fantasy biome interactive buttons (glowing, particles, biome sounds & unique redstone behavior)
+    public static final RegistryEntry<Block> GLOWSHROOM_BUTTON = registerFantasyButton(BopFantasyButton.Variant.GLOWSHROOM);
+    public static final RegistryEntry<Block> ROSE_QUARTZ_BUTTON = registerFantasyButton(BopFantasyButton.Variant.ROSE_QUARTZ);
+    public static final RegistryEntry<Block> FLESH_BUTTON = registerFantasyButton(BopFantasyButton.Variant.FLESH);
+    public static final RegistryEntry<Block> BRIMSTONE_FUMAROLE_BUTTON = registerFantasyButton(BopFantasyButton.Variant.BRIMSTONE_FUMAROLE);
+
     private BopBlocks() {
     }
 
@@ -79,6 +85,17 @@ public final class BopBlocks {
                 blockId,
                 () -> CompatBlockFactory.smallButtonProperties(mapColor, SoundType.SAND, false),
                 props -> new FallingButton(false, props, large)
+        );
+        FACTORY.registerBlockItem(blockId, block);
+        return block;
+    }
+
+    private static RegistryEntry<Block> registerFantasyButton(BopFantasyButton.Variant variant) {
+        String blockId = variant.blockId();
+        RegistryEntry<Block> block = FACTORY.registerBlock(
+                blockId,
+                () -> BopFantasyButton.createProperties(variant),
+                props -> new BopFantasyButton(props, variant)
         );
         FACTORY.registerBlockItem(blockId, block);
         return block;

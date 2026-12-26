@@ -1,0 +1,8 @@
+{
+  "parent": "infinitybuttons:block/bop/fantasy_button_translucent_pressed",
+  "textures": {
+    "side": "biomesoplenty:block/rose_quartz_block",
+    "top": "biomesoplenty:block/rose_quartz_block",
+    "overlay": "infinitybuttons:block/bop/rose_quartz_shimmer"
+  }
+}

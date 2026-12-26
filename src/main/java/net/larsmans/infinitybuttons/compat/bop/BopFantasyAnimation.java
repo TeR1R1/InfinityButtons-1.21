@@ -1,0 +1,262 @@
+package net.larsmans.infinitybuttons.compat.bop;
+
+/**
+ * Pure-math nonlinear easing curves, organic breathing/heartbeat oscillators,
+ * and pose solver for Biomes O' Plenty fantasy biome buttons.
+ * Kept strictly free of client imports so it can be verified directly in headless unit tests.
+ */
+public final class BopFantasyAnimation {
+
+    private static final float DEFAULT_OVERSHOOT = 1.70158f;
+    private static final float TWO_PI = (float) (Math.PI * 2.0);
+
+    private BopFantasyAnimation() {
+    }
+
+    /**
+     * Clamps {@code t} into {@code [0, 1]}.
+     */
+    public static float clamp01(float t) {
+        if (t <= 0.0f) {
+            return 0.0f;
+        }
+        return Math.min(t, 1.0f);
+    }
+
+    /**
+     * Nonlinear ease-out-back curve producing a lively tactile overshoot before settling at 1.
+     */
+    public static float easeOutBack(float t, float overshoot) {
+        float x = clamp01(t);
+        float c1 = Math.max(0.0f, overshoot);
+        float c3 = c1 + 1.0f;
+        float shifted = x - 1.0f;
+        return 1.0f + c3 * shifted * shifted * shifted + c1 * shifted * shifted;
+    }
+
+    public static float easeOutBack(float t) {
+        return easeOutBack(t, DEFAULT_OVERSHOOT);
+    }
+
+    /**
+     * Damped elastic ease-out curve for squishy organic rebound (glowshroom cap & porous flesh).
+     */
+    public static float easeOutElastic(float t, float amplitude, float period) {
+        float x = clamp01(t);
+        if (x <= 0.0f) {
+            return 0.0f;
+        }
+        if (x >= 1.0f) {
+            return 1.0f;
+        }
+        float p = Math.max(0.05f, period);
+        float a = Math.max(1.0f, amplitude);
+        float s = (float) (p / TWO_PI * Math.asin(1.0f / a));
+        return (float) (a * Math.pow(2.0, -10.0 * x) * Math.sin((x - s) * TWO_PI / p) + 1.0);
+    }
+
+    /**
+     * Smooth cubic ease-in-out curve for organic settle transitions.
+     */
+    public static float easeInOutCubic(float t) {
+        float x = clamp01(t);
+        if (x < 0.5f) {
+            return 4.0f * x * x * x;
+        }
+        float inv = -2.0f * x + 2.0f;
+        return 1.0f - (inv * inv * inv) * 0.5f;
+    }
+
+    /**
+     * Damped harmonic spring impulse {@code exp(-damping * t) * sin(frequency * t)}.
+     */
+    public static float dampedSpringImpulse(float elapsedTicks, float frequency, float damping) {
+        if (elapsedTicks <= 0.0f) {
+            return 0.0f;
+        }
+        double decay = Math.exp(-damping * elapsedTicks);
+        return (float) (decay * Math.sin(frequency * elapsedTicks));
+    }
+
+    /**
+     * Smooth nonlinear breathing wave in {@code [0, 1]} with gentle harmonic warmth.
+     */
+    public static float breathingWave(float ticks, float periodTicks) {
+        float period = Math.max(1.0f, periodTicks);
+        double phase = (ticks / period) * Math.PI * 2.0;
+        double base = 0.5 - 0.5 * Math.cos(phase);
+        // Smoothstep-shaped curve spends slightly longer near crest/trough for organic breathing
+        return clamp01((float) (base * base * (3.0 - 2.0 * base)));
+    }
+
+    /**
+     * Double-beat visceral heartbeat wave ("lub-dub") in {@code [0, 1]}.
+     */
+    public static float heartbeatWave(float ticks, float periodTicks) {
+        float period = Math.max(1.0f, periodTicks);
+        float cycle = ((ticks % period) + period) % period / period;
+        double beat1 = Math.exp(-Math.pow((cycle - 0.16) / 0.055, 2.0));
+        double beat2 = 0.68 * Math.exp(-Math.pow((cycle - 0.32) / 0.065, 2.0));
+        return clamp01((float) Math.max(beat1, beat2));
+    }
+
+    /**
+     * Solves the animated pose for a Biomes O' Plenty fantasy biome button.
+     *
+     * @param variant         fantasy button variant
+     * @param progress        smoothly interpolated press progress in {@code [0, 1]}
+     * @param phaseTicks      ticks elapsed since the most recent press or release edge (with partialTick)
+     * @param ambientTicks    continuous world/client tick counter (with partialTick)
+     * @param pressed         current logical pressed state
+     * @param afterglowFactor post-release afterglow decay in {@code [0, 1]}
+     * @return immutable pose describing body depression, squash/stretch, tilt, emissive glow, and 3D accent
+     */
+    public static FantasyButtonPose solvePose(
+            BopFantasyButton.Variant variant,
+            float progress,
+            float phaseTicks,
+            float ambientTicks,
+            boolean pressed,
+            float afterglowFactor
+    ) {
+        float p = clamp01(progress);
+        float t = Math.max(0.0f, phaseTicks);
+        float amb = Math.max(0.0f, ambientTicks);
+        float glowTail = clamp01(afterglowFactor);
+
+        return switch (variant) {
+            case GLOWSHROOM -> solveGlowshroomPose(p, t, amb, pressed, glowTail);
+            case ROSE_QUARTZ -> solveRoseQuartzPose(p, t, amb, pressed, glowTail);
+            case FLESH -> solveFleshPose(p, t, amb, pressed, glowTail);
+            case BRIMSTONE_FUMAROLE -> solveBrimstonePose(p, t, amb, pressed, glowTail);
+        };
+    }
+
+    private static FantasyButtonPose solveGlowshroomPose(
+            float p, float t, float amb, boolean pressed, float glowTail
+    ) {
+        float breath = breathingWave(amb, 52.0f);
+        float easedPress = pressed ? easeOutBack(p, 1.85f) : easeInOutCubic(p);
+        float spring = dampedSpringImpulse(t, 1.15f, 0.28f);
+
+        float heightPx = Math.max(0.75f, 2.0f - 1.0f * easedPress
+                + (pressed ? -0.14f * spring : 0.16f * spring)
+                + 0.06f * breath * (1.0f - 0.5f * p));
+        float squash = (pressed ? -0.075f : 0.055f) * dampedSpringImpulse(t, 1.10f, 0.34f)
+                + 0.025f * (breath - 0.5f);
+        float scaleY = 1.0f + squash;
+        float scaleXZ = 1.0f - squash * 0.5f;
+        float tiltX = (pressed ? 2.4f : -1.8f) * dampedSpringImpulse(t, 1.35f, 0.30f);
+        float tiltZ = (pressed ? -1.9f : 1.4f) * dampedSpringImpulse(t, 1.25f, 0.32f);
+
+        float glowAlpha = clamp01(0.42f + 0.18f * breath + 0.36f * p + 0.14f * glowTail
+                + (pressed ? 0.10f * Math.max(0.0f, spring) : 0.0f));
+        float glowScale = 1.0f + 0.025f * breath + 0.03f * p;
+        float accentLiftPx = 0.06f * breath + 0.10f * p + (pressed ? 0.08f * Math.max(0.0f, spring) : 0.0f);
+        float accentSpinDeg = (float) (Math.sin(amb * 0.04) * 3.0);
+
+        return new FantasyButtonPose(
+                heightPx, scaleXZ, scaleY, tiltX, tiltZ, glowAlpha, glowScale, accentLiftPx, accentSpinDeg
+        );
+    }
+
+    private static FantasyButtonPose solveRoseQuartzPose(
+            float p, float t, float amb, boolean pressed, float glowTail
+    ) {
+        float shimmer = breathingWave(amb, 38.0f);
+        float easedPress = pressed ? easeOutBack(p, 1.25f) : easeInOutCubic(p);
+        float chimeRing = dampedSpringImpulse(t, 2.20f, 0.42f);
+
+        float heightPx = Math.max(0.85f, 2.0f - 0.95f * easedPress
+                + (pressed ? -0.08f * chimeRing : 0.08f * chimeRing));
+        float scaleY = 1.0f + (pressed ? -0.028f : 0.022f) * chimeRing;
+        float scaleXZ = 1.0f + (pressed ? 0.015f : -0.012f) * chimeRing;
+        float tiltX = (pressed ? 1.4f : -1.1f) * chimeRing;
+        float tiltZ = (pressed ? 1.1f : -0.9f) * dampedSpringImpulse(t, 2.0f, 0.44f);
+
+        float glowAlpha = clamp01(0.35f + 0.16f * shimmer + 0.44f * p + 0.12f * glowTail
+                + 0.08f * Math.abs(chimeRing));
+        float glowScale = 1.0f + 0.018f * shimmer + 0.025f * p;
+        // Faceted central crystal levitates gently when toggled ON
+        float accentLiftPx = 0.05f * shimmer + 0.32f * easeInOutCubic(p)
+                + p * (float) Math.sin(amb * 0.11) * 0.09f;
+        float accentSpinDeg = 45.0f + p * ((amb * 1.6f) % 360.0f) + (1.0f - p) * (float) Math.sin(amb * 0.05) * 4.0f;
+
+        return new FantasyButtonPose(
+                heightPx, scaleXZ, scaleY, tiltX, tiltZ, glowAlpha, glowScale, accentLiftPx, accentSpinDeg
+        );
+    }
+
+    private static FantasyButtonPose solveFleshPose(
+            float p, float t, float amb, boolean pressed, float glowTail
+    ) {
+        float beatPeriod = pressed ? 22.0f : 36.0f;
+        float heartbeat = heartbeatWave(amb, beatPeriod);
+        float easedPress = pressed ? easeOutElastic(p, 1.18f, 0.42f) : easeInOutCubic(p);
+        float squishSpring = dampedSpringImpulse(t, 0.85f, 0.22f);
+
+        float heightPx = Math.max(0.68f, 2.0f - 1.08f * easedPress
+                + 0.14f * heartbeat + (pressed ? -0.16f * squishSpring : 0.18f * squishSpring));
+        float bulge = 0.055f * heartbeat + (pressed ? 0.085f : -0.055f) * squishSpring + 0.045f * p;
+        float scaleXZ = 1.0f + bulge;
+        float scaleY = Math.max(0.75f, 1.0f - bulge * 0.65f + 0.06f * heartbeat);
+        float tiltX = (pressed ? 3.0f : -2.2f) * dampedSpringImpulse(t, 0.95f, 0.24f);
+        float tiltZ = (float) Math.sin(amb * 0.14) * 0.8f * (0.3f + 0.7f * p);
+
+        float glowAlpha = clamp01(0.28f + 0.34f * heartbeat + 0.32f * p + 0.12f * glowTail);
+        float glowScale = 1.0f + 0.04f * heartbeat + 0.025f * p;
+        float accentLiftPx = 0.14f * heartbeat + 0.08f * p;
+        float accentSpinDeg = (float) Math.sin(amb * 0.08) * 2.5f;
+
+        return new FantasyButtonPose(
+                heightPx, scaleXZ, scaleY, tiltX, tiltZ, glowAlpha, glowScale, accentLiftPx, accentSpinDeg
+        );
+    }
+
+    private static FantasyButtonPose solveBrimstonePose(
+            float p, float t, float amb, boolean pressed, float glowTail
+    ) {
+        float smolder = breathingWave(amb, 28.0f);
+        float easedPress = pressed ? easeOutBack(p, 2.15f) : easeInOutCubic(p);
+        float recoil = dampedSpringImpulse(t, 1.95f, 0.34f);
+        float heatTremor = (p > 0.02f || glowTail > 0.02f)
+                ? (p + 0.45f * glowTail) * (float) (Math.sin(amb * 2.7) * 1.35 + Math.sin(amb * 4.9) * 0.65)
+                : 0.0f;
+
+        float heightPx = Math.max(0.72f, 2.0f - 1.05f * easedPress
+                + (pressed ? -0.18f * recoil : 0.14f * recoil));
+        float squash = (pressed ? -0.065f : 0.045f) * recoil;
+        float scaleY = 1.0f + squash;
+        float scaleXZ = 1.0f - squash * 0.45f;
+        float tiltX = (pressed ? 3.2f : -2.0f) * recoil + heatTremor;
+        float tiltZ = (pressed ? -2.4f : 1.5f) * dampedSpringImpulse(t, 2.15f, 0.36f) + heatTremor * 0.7f;
+
+        float glowAlpha = clamp01(0.38f + 0.20f * smolder + 0.42f * p + 0.22f * glowTail);
+        float glowScale = 1.0f + 0.02f * smolder + 0.04f * p + 0.02f * glowTail;
+        float accentLiftPx = 0.04f * smolder + 0.18f * p + 0.08f * glowTail;
+        float accentSpinDeg = heatTremor * 1.2f;
+
+        return new FantasyButtonPose(
+                heightPx, scaleXZ, scaleY, tiltX, tiltZ, glowAlpha, glowScale, accentLiftPx, accentSpinDeg
+        );
+    }
+
+    /**
+     * Immutable animation pose for a Biomes O' Plenty fantasy biome button.
+     */
+    public record FantasyButtonPose(
+            float buttonHeightPx,
+            float scaleXZ,
+            float scaleY,
+            float tiltXDeg,
+            float tiltZDeg,
+            float glowAlpha,
+            float glowScale,
+            float accentLiftPx,
+            float accentSpinDeg
+    ) {
+        public static final FantasyButtonPose REST = new FantasyButtonPose(
+                2.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.4f, 1.0f, 0.0f, 0.0f
+        );
+    }
+}
