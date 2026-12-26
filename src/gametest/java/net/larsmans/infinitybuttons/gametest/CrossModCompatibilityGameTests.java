@@ -12,6 +12,7 @@ import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenB
 import net.larsmans.infinitybuttons.compat.jade.JadeDisguiseHelper;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightCompat;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
+import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
 import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -190,6 +191,17 @@ public final class CrossModCompatibilityGameTests {
                 ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "hoglin_trophy_button")
         )) {
             return;
+        }
+
+        for (String suppId : List.of("faucet_button", "crank_button", "hourglass_button")) {
+            if (!verifyConditionalCompatEntry(
+                    helper,
+                    recipeManager,
+                    SupplementariesCompat.SUPPLEMENTARIES_MOD_ID,
+                    ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, suppId)
+            )) {
+                return;
+            }
         }
 
         for (String fdId : List.of("tatami_secret_button", "cutting_board_button", "skillet_button", "cooking_pot_button")) {
