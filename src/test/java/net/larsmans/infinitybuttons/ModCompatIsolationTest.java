@@ -203,6 +203,11 @@ class ModCompatIsolationTest {
             return;
         }
         JsonObject root = parseJsonObject(file);
+        checkNeoForgeModLoadedCondition(file, root, expectedModId, failures);
+        checkFabricModLoadedCondition(file, root, expectedModId, failures);
+    }
+
+    private static void checkNeoForgeModLoadedCondition(Path file, JsonObject root, String expectedModId, List<String> failures) {
         if (!root.has("neoforge:conditions") || !root.get("neoforge:conditions").isJsonArray()) {
             failures.add("Missing neoforge:conditions array in " + file);
             return;
@@ -215,8 +220,10 @@ class ModCompatIsolationTest {
             }
             JsonObject cond = element.getAsJsonObject();
             if (cond.has("type")
+                    && cond.get("type").isJsonPrimitive()
                     && "neoforge:mod_loaded".equals(cond.get("type").getAsString())
                     && cond.has("modid")
+                    && cond.get("modid").isJsonPrimitive()
                     && expectedModId.equals(cond.get("modid").getAsString())) {
                 found = true;
                 break;
@@ -224,6 +231,39 @@ class ModCompatIsolationTest {
         }
         if (!found) {
             failures.add("Expected neoforge:mod_loaded condition for '" + expectedModId + "' in " + file);
+        }
+    }
+
+    private static void checkFabricModLoadedCondition(Path file, JsonObject root, String expectedModId, List<String> failures) {
+        if (!root.has("fabric:load_conditions") || !root.get("fabric:load_conditions").isJsonArray()) {
+            failures.add("Missing fabric:load_conditions array in " + file);
+            return;
+        }
+        JsonArray conditions = root.getAsJsonArray("fabric:load_conditions");
+        boolean found = false;
+        for (JsonElement element : conditions) {
+            if (!element.isJsonObject()) {
+                continue;
+            }
+            JsonObject cond = element.getAsJsonObject();
+            if (cond.has("condition")
+                    && cond.get("condition").isJsonPrimitive()
+                    && "fabric:all_mods_loaded".equals(cond.get("condition").getAsString())
+                    && cond.has("values")
+                    && cond.get("values").isJsonArray()) {
+                for (JsonElement value : cond.getAsJsonArray("values")) {
+                    if (value.isJsonPrimitive() && expectedModId.equals(value.getAsString())) {
+                        found = true;
+                        break;
+                    }
+                }
+            }
+            if (found) {
+                break;
+            }
+        }
+        if (!found) {
+            failures.add("Expected fabric:all_mods_loaded condition for '" + expectedModId + "' in " + file);
         }
     }
 
