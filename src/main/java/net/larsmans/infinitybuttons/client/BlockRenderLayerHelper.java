@@ -10,6 +10,9 @@ import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyBu
 import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButton;
 import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
+import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
+import net.larsmans.infinitybuttons.compat.bop.BopCompat;
+import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
@@ -33,6 +36,9 @@ public final class BlockRenderLayerHelper {
 
     @Nullable
     public static RenderLayer classify(Block block) {
+        if (block instanceof BopFantasyButton fantasyButton) {
+            return fantasyButton.isTranslucent() ? RenderLayer.TRANSLUCENT : RenderLayer.CUTOUT;
+        }
         return block == null ? null : classifyType(block.getClass());
     }
 
@@ -51,7 +57,7 @@ public final class BlockRenderLayerHelper {
     }
 
     public static boolean isCutoutBlock(Block block) {
-        return block != null && isCutoutBlockType(block.getClass());
+        return classify(block) == RenderLayer.CUTOUT;
     }
 
     public static boolean isCutoutBlockType(@Nullable Class<?> blockClass) {
@@ -62,7 +68,8 @@ public final class BlockRenderLayerHelper {
                 || LanternButton.class.isAssignableFrom(blockClass)
                 || TorchButton.class.isAssignableFrom(blockClass)
                 || RedstoneTorchButton.class.isAssignableFrom(blockClass)
-                || DoorbellButton.class.isAssignableFrom(blockClass));
+                || DoorbellButton.class.isAssignableFrom(blockClass)
+                || BopFantasyButton.class.isAssignableFrom(blockClass));
     }
 
     public static void forEachRenderLayerBlock(BiConsumer<Block, RenderLayer> registrar) {
@@ -72,6 +79,9 @@ public final class BlockRenderLayerHelper {
         }
         if (IBServices.PLATFORM.isModLoaded(CreateCompat.CREATE_MOD_ID)) {
             registerEntries(CreateBlocks.BLOCKS.getEntries(), registrar);
+        }
+        if (IBServices.PLATFORM.isModLoaded(BopCompat.BOP_MOD_ID)) {
+            registerEntries(BopBlocks.BLOCKS.getEntries(), registrar);
         }
     }
 

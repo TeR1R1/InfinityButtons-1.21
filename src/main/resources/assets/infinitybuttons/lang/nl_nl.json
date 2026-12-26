@@ -366,5 +366,13 @@
   "block.infinitybuttons.sorting_plank_secret_button": "Sorteerhout planken geheime knop",
   "block.infinitybuttons.mazestone_brick_secret_button": "Doolhofsteenbakstenen geheime knop",
   "block.infinitybuttons.underbrick_secret_button": "Onderbakstenen geheime knop",
-  "block.infinitybuttons.castle_brick_secret_button": "Kasteelbakstenen geheime knop"
+  "block.infinitybuttons.castle_brick_secret_button": "Kasteelbakstenen geheime knop",
+  "block.infinitybuttons.glowshroom_button": "Gloeizwamknop",
+  "block.infinitybuttons.rose_quartz_button": "Rozenkwartsknop",
+  "block.infinitybuttons.flesh_button": "Poreuze vleesknop",
+  "block.infinitybuttons.brimstone_fumarole_button": "Zwavelfumaroleknop",
+  "infinitybuttons.tooltip.glowshroom_button": "Gloeid zacht en verspreidt bioluminescente sporen bij indrukken of pijlen",
+  "infinitybuttons.tooltip.rose_quartz_button": "Resoneert als een kristallen schakelaar en licht fel op wanneer actief",
+  "infinitybuttons.tooltip.flesh_button": "Pulserende vleesknop die langer ingedrukt blijft met een stroperige terugvering",
+  "infinitybuttons.tooltip.brimstone_fumarole_button": "Smeulende vulkaanopening die uitbarst met een snelle hogedrukpuls"
 }

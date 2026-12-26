@@ -38,6 +38,22 @@
     {
       "id": "infinitybuttons:black_sand_large_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:glowshroom_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:rose_quartz_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:flesh_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:brimstone_fumarole_button",
+      "required": false
     }
   ]
 }

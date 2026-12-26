@@ -366,5 +366,13 @@
   "block.infinitybuttons.sorting_plank_secret_button": "Botón secreto de tablones de clasificación",
   "block.infinitybuttons.mazestone_brick_secret_button": "Botón secreto de ladrillos de piedra laberíntica",
   "block.infinitybuttons.underbrick_secret_button": "Botón secreto de infraladrillos",
-  "block.infinitybuttons.castle_brick_secret_button": "Botón secreto de ladrillos de castillo"
+  "block.infinitybuttons.castle_brick_secret_button": "Botón secreto de ladrillos de castillo",
+  "block.infinitybuttons.glowshroom_button": "Botón de champiñón brillante",
+  "block.infinitybuttons.rose_quartz_button": "Botón de cuarzo rosa",
+  "block.infinitybuttons.flesh_button": "Botón de carne porosa",
+  "block.infinitybuttons.brimstone_fumarole_button": "Botón de fumarola de azufre",
+  "infinitybuttons.tooltip.glowshroom_button": "Brilla suavemente y libera esporas bioluminiscentes al pulsarse o recibir flechas",
+  "infinitybuttons.tooltip.rose_quartz_button": "Resuena como un interruptor cristalino que brilla intensamente mientras está activo",
+  "infinitybuttons.tooltip.flesh_button": "Interruptor visceral pulsante que permanece presionado más tiempo con rebote viscoso",
+  "infinitybuttons.tooltip.brimstone_fumarole_button": "Respiradero volcánico humeante que estalla con un pulso rápido de alta presión"
 }
