@@ -24,6 +24,35 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action != 'closed' }}
 
 jobs:
+  actionlint:
+    if: github.event_name != 'pull_request' || github.event.action != 'closed' || github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ (github.event_name == 'pull_request' && github.event.action == 'closed') && 'main' || '' }}
+
+      - name: Install and run actionlint
+        shell: bash
+        env:
+          ACTIONLINT_VERSION: '1.7.12'
+          ACTIONLINT_SHA256: '8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8'
+        run: |
+          set -euo pipefail
+          archive="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          tmp_dir="$(mktemp -d)"
+          trap 'rm -rf "${tmp_dir}"' EXIT
+          curl -fsSL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/${archive}" \
+            -o "${tmp_dir}/${archive}"
+          echo "${ACTIONLINT_SHA256}  ${tmp_dir}/${archive}" | sha256sum -c -
+          tar -xzf "${tmp_dir}/${archive}" -C "${tmp_dir}" actionlint
+          "${tmp_dir}/actionlint" -color
+
   compile-and-unit:
     if: github.event_name != 'pull_request' || github.event.action != 'closed' || github.event.pull_request.merged == true
     runs-on: ubuntu-latest
@@ -125,7 +154,7 @@ jobs:
           if-no-files-found: ignore
 
   build:
-    needs: [compile-and-unit, gametest]
+    needs: [actionlint, compile-and-unit, gametest]
     if: always() && (github.event_name != 'pull_request' || github.event.action != 'closed' || github.event.pull_request.merged == true)
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -133,12 +162,14 @@ jobs:
     steps:
       - name: Verify required CI jobs succeeded
         env:
+          ACTIONLINT_RESULT: ${{ needs.actionlint.result }}
           COMPILE_AND_UNIT_RESULT: ${{ needs.compile-and-unit.result }}
           GAMETEST_RESULT: ${{ needs.gametest.result }}
         run: |
+          echo "actionlint result: ${ACTIONLINT_RESULT}"
           echo "compile-and-unit result: ${COMPILE_AND_UNIT_RESULT}"
           echo "gametest result: ${GAMETEST_RESULT}"
-          if [ "${COMPILE_AND_UNIT_RESULT}" != "success" ] || [ "${GAMETEST_RESULT}" != "success" ]; then
+          if [ "${ACTIONLINT_RESULT}" != "success" ] || [ "${COMPILE_AND_UNIT_RESULT}" != "success" ] || [ "${GAMETEST_RESULT}" != "success" ]; then
             echo "One or more required CI jobs did not succeed."
             exit 1
           fi

@@ -805,12 +805,18 @@ abstract class ValidateResourceJsonTask extends DefaultTask {
                 advance()
                 return
             }
+            Set<String> seenKeys = new HashSet<>()
             while (true) {
                 skipWhitespace()
                 if (pos >= length || input.charAt(pos) != '"') {
                     fail('Expected string key in object')
                 }
-                parseString()
+                int keyLine = line
+                int keyCol = col
+                String key = parseString()
+                if (!seenKeys.add(key)) {
+                    failAt("Duplicate object key '${key}'", keyLine, keyCol)
+                }
                 skipWhitespace()
                 if (pos >= length || input.charAt(pos) != ':') {
                     fail("Expected ':' after object key")
@@ -858,13 +864,14 @@ abstract class ValidateResourceJsonTask extends DefaultTask {
             }
         }
 
-        private void parseString() {
+        private String parseString() {
             advance() // '"'
+            StringBuilder sb = new StringBuilder()
             while (pos < length) {
                 char c = input.charAt(pos)
                 if (c == '"') {
                     advance()
-                    return
+                    return sb.toString()
                 }
                 if (c == '\\') {
                     advance()
@@ -872,26 +879,62 @@ abstract class ValidateResourceJsonTask extends DefaultTask {
                         fail('Unterminated escape sequence in string')
                     }
                     char esc = input.charAt(pos)
-                    if (esc == '"' || esc == '\\' || esc == '/' || esc == 'b' || esc == 'f' || esc == 'n' || esc == 'r' || esc == 't') {
-                        advance()
-                    } else if (esc == 'u') {
-                        advance()
-                        for (int i = 0; i < 4; i++) {
-                            if (pos >= length || !isHexDigit(input.charAt(pos))) {
-                                fail('Invalid unicode escape sequence in string')
-                            }
+                    switch (esc) {
+                        case '"':
+                            sb.append('"')
                             advance()
-                        }
-                    } else {
-                        fail("Invalid escape sequence '\\${esc}'")
+                            break
+                        case '\\':
+                            sb.append('\\')
+                            advance()
+                            break
+                        case '/':
+                            sb.append('/')
+                            advance()
+                            break
+                        case 'b':
+                            sb.append('\b')
+                            advance()
+                            break
+                        case 'f':
+                            sb.append('\f')
+                            advance()
+                            break
+                        case 'n':
+                            sb.append('\n')
+                            advance()
+                            break
+                        case 'r':
+                            sb.append('\r')
+                            advance()
+                            break
+                        case 't':
+                            sb.append('\t')
+                            advance()
+                            break
+                        case 'u':
+                            advance()
+                            int hexStart = pos
+                            for (int i = 0; i < 4; i++) {
+                                if (pos >= length || !isHexDigit(input.charAt(pos))) {
+                                    fail('Invalid unicode escape sequence in string')
+                                }
+                                advance()
+                            }
+                            sb.append((char) Integer.parseInt(input.substring(hexStart, hexStart + 4), 16))
+                            break
+                        default:
+                            fail("Invalid escape sequence '\\${esc}'")
                     }
                 } else if (c < 0x20) {
                     fail('Unescaped control character in string')
                 } else {
+                    sb.append(c)
                     advance()
                 }
             }
             fail('Unterminated string literal')
+            return ''
         }
 
         private void parseNumber() {
@@ -973,21 +1016,27 @@ abstract class ValidateResourceJsonTask extends DefaultTask {
         }
 
         private void fail(String message) {
-            throw new IllegalArgumentException("${message} at line ${line}, column ${col}")
+            failAt(message, line, col)
+        }
+
+        private static void failAt(String message, int errorLine, int errorCol) {
+            throw new IllegalArgumentException("${message} at line ${errorLine}, column ${errorCol}")
         }
     }
 }
 
 def validateResourceJson = tasks.register('validateResourceJson', ValidateResourceJsonTask) {
     group = 'verification'
-    description = 'Validates JSON syntax for all resource files for the current Stonecutter version.'
+    description = 'Validates JSON syntax and duplicate keys for all JSON and .mcmeta resource files for the current Stonecutter version.'
     dependsOn 'stonecutterGenerate'
     jsonFiles.from(sourceSets.main.resources.matching {
         include '**/*.json'
+        include '**/*.mcmeta'
         exclude '**/.cache/**'
     })
     jsonFiles.from(sourceSets.gametest.resources.matching {
         include '**/*.json'
+        include '**/*.mcmeta'
         exclude '**/.cache/**'
     })
     if (convertRecipesFor1214 != null) {
