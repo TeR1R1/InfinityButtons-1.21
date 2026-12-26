@@ -3,6 +3,7 @@ package net.larsmans.infinitybuttons.block.feedback;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -11,7 +12,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
+import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -74,8 +78,43 @@ public final class ButtonFeedbackHelper {
         return Math.max(MIN_PITCH, basePitch + offset);
     }
 
+    /**
+     * Linearly maps {@code value} in {@code [minValue, maxValue]} to {@code [startPitch, endPitch]},
+     * clamped to at least {@link #MIN_PITCH}.
+     */
+    public static float computeLinearMappedPitch(int value, int minValue, int maxValue, float startPitch, float endPitch) {
+        if (maxValue <= minValue) {
+            return Math.max(MIN_PITCH, startPitch);
+        }
+        float clamped = Math.max(minValue, Math.min(maxValue, value));
+        float t = (clamped - minValue) / (float) (maxValue - minValue);
+        return Math.max(MIN_PITCH, startPitch + (endPitch - startPitch) * t);
+    }
+
+    /**
+     * Resolves copper button click base pitch by {@link WeatheringCopper.WeatherState}:
+     * unaffected copper sounds bright and crisp, while oxidized copper sounds deeper and duller.
+     */
+    public static float copperOxidationBasePitch(WeatheringCopper.WeatherState state, boolean pressed) {
+        Objects.requireNonNull(state, "state");
+        return switch (state) {
+            case UNAFFECTED -> pressed ? 1.08f : 0.94f;
+            case EXPOSED -> pressed ? 0.92f : 0.80f;
+            case WEATHERED -> pressed ? 0.78f : 0.68f;
+            case OXIDIZED -> pressed ? 0.64f : 0.54f;
+        };
+    }
+
     public static boolean areInteractionParticlesEnabled() {
         return InfinityButtonsConfig.client().interactionParticles();
+    }
+
+    public static boolean areEnhancedButtonSoundsEnabled() {
+        return InfinityButtonsConfig.client().enhancedButtonSounds();
+    }
+
+    public static boolean shouldPlayEnhancedSounds(LevelAccessor level) {
+        return !level.isClientSide() || areEnhancedButtonSoundsEnabled();
     }
 
     public static void playClickSound(
@@ -90,7 +129,7 @@ public final class ButtonFeedbackHelper {
                 player,
                 level,
                 pos,
-                materialType,
+                materialType.profile(),
                 primarySound,
                 DEFAULT_CLICK_VOLUME,
                 pressed ? PRESS_BASE_PITCH : RELEASE_BASE_PITCH,
@@ -111,7 +150,7 @@ public final class ButtonFeedbackHelper {
                 player,
                 level,
                 pos,
-                materialType,
+                materialType.profile(),
                 primarySound,
                 primaryVolume,
                 pressed ? PRESS_BASE_PITCH : RELEASE_BASE_PITCH,
@@ -129,15 +168,33 @@ public final class ButtonFeedbackHelper {
             float basePitch,
             boolean pressed
     ) {
-        ButtonFeedbackProfile profile = materialType.profile();
+        playClickSound(player, level, pos, materialType.profile(), primarySound, primaryVolume, basePitch, pressed);
+    }
+
+    public static void playClickSound(
+            @Nullable Player player,
+            LevelAccessor level,
+            BlockPos pos,
+            ButtonFeedbackProfile profile,
+            @Nullable SoundEvent primarySound,
+            float primaryVolume,
+            float basePitch,
+            boolean pressed
+    ) {
+        Objects.requireNonNull(profile, "profile");
         RandomSource random = level.getRandom();
         SoundEvent resolvedPrimary = primarySound != null ? primarySound : profile.resolvePrimarySound(pressed);
-        float primaryPitch = computeRandomizedPitch(basePitch, profile.pitchJitter(), random);
+        boolean enhancedSounds = shouldPlayEnhancedSounds(level);
+        float primaryPitch = enhancedSounds
+                ? computeRandomizedPitch(basePitch, profile.pitchJitter(), random)
+                : Math.max(MIN_PITCH, basePitch);
         level.playSound(player, pos, resolvedPrimary, SoundSource.BLOCKS, primaryVolume, primaryPitch);
 
-        SoundEvent secondarySound = profile.resolveSecondarySound();
-        float secondaryPitch = Math.max(MIN_PITCH, primaryPitch + profile.secondaryPitchOffset());
-        level.playSound(player, pos, secondarySound, SoundSource.BLOCKS, profile.secondaryVolume(), secondaryPitch);
+        if (enhancedSounds) {
+            SoundEvent secondarySound = profile.resolveSecondarySound();
+            float secondaryPitch = Math.max(MIN_PITCH, primaryPitch + profile.secondaryPitchOffset());
+            level.playSound(player, pos, secondarySound, SoundSource.BLOCKS, profile.secondaryVolume(), secondaryPitch);
+        }
     }
 
     /**
@@ -157,9 +214,21 @@ public final class ButtonFeedbackHelper {
             boolean pressed,
             boolean fromManualUse
     ) {
+        dispatchInteractionParticles(level, pos, state, block, materialType.profile(), pressed, fromManualUse);
+    }
+
+    public static void dispatchInteractionParticles(
+            Level level,
+            BlockPos pos,
+            BlockState state,
+            Block block,
+            ButtonFeedbackProfile profile,
+            boolean pressed,
+            boolean fromManualUse
+    ) {
         if (level.isClientSide) {
             if (fromManualUse) {
-                spawnClientParticles(level, pos, state, materialType, pressed);
+                spawnClientParticles(level, pos, state, profile, pressed);
             }
         } else if (!fromManualUse) {
             level.blockEvent(pos, block, pressed ? BLOCK_EVENT_PRESS : BLOCK_EVENT_RELEASE, 0);
@@ -177,11 +246,21 @@ public final class ButtonFeedbackHelper {
             MaterialFeedbackType materialType,
             int eventId
     ) {
+        return handleBlockEvent(state, level, pos, materialType.profile(), eventId);
+    }
+
+    public static boolean handleBlockEvent(
+            BlockState state,
+            Level level,
+            BlockPos pos,
+            ButtonFeedbackProfile profile,
+            int eventId
+    ) {
         if (eventId != BLOCK_EVENT_PRESS && eventId != BLOCK_EVENT_RELEASE) {
             return false;
         }
         if (level.isClientSide) {
-            spawnClientParticles(level, pos, state, materialType, eventId == BLOCK_EVENT_PRESS);
+            spawnClientParticles(level, pos, state, profile, eventId == BLOCK_EVENT_PRESS);
         }
         return true;
     }
@@ -198,15 +277,25 @@ public final class ButtonFeedbackHelper {
             MaterialFeedbackType materialType,
             boolean pressed
     ) {
+        return spawnClientParticles(level, pos, state, materialType.profile(), pressed);
+    }
+
+    public static int spawnClientParticles(
+            Level level,
+            BlockPos pos,
+            BlockState state,
+            ButtonFeedbackProfile profile,
+            boolean pressed
+    ) {
         if (!areInteractionParticlesEnabled()) {
             return 0;
         }
-        ButtonFeedbackProfile profile = materialType.profile();
+        Objects.requireNonNull(profile, "profile");
         int count = resolveScaledParticleCount(profile.particleCount(pressed));
         if (count <= 0) {
             return 0;
         }
-        ParticleOptions particle = resolveEffectiveParticle(state, materialType, pressed);
+        ParticleOptions particle = resolveEffectiveParticle(state, profile, pressed);
         double speed = profile.particleSpeed(pressed);
         RandomSource random = level.getRandom();
 
@@ -229,13 +318,150 @@ public final class ButtonFeedbackHelper {
             MaterialFeedbackType materialType,
             boolean pressed
     ) {
+        return resolveEffectiveParticle(state, materialType.profile(), pressed);
+    }
+
+    public static ParticleOptions resolveEffectiveParticle(
+            @Nullable BlockState state,
+            ButtonFeedbackProfile profile,
+            boolean pressed
+    ) {
         if (state != null && state.getBlock() instanceof MaterialFeedbackProvider provider) {
             ParticleOptions override = provider.resolveInteractionParticle(state, pressed);
             if (override != null) {
                 return override;
             }
         }
-        return materialType.profile().resolveParticle(pressed);
+        return Objects.requireNonNull(profile, "profile").resolveParticle(pressed);
+    }
+
+    /**
+     * Spawns sparkle particles distributed across the face of a small or large button,
+     * following {@code DiamondButton}'s face-aligned bounding coordinates.
+     *
+     * @return the number of particles spawned (0 when disabled)
+     */
+    public static int spawnFaceSparkleParticles(
+            Level level,
+            BlockPos pos,
+            BlockState state,
+            boolean large,
+            ParticleOptions particle,
+            int count
+    ) {
+        if (!areInteractionParticlesEnabled() || count <= 0) {
+            return 0;
+        }
+        RandomSource random = level.getRandom();
+        AttachFace face = state.hasProperty(FaceAttachedHorizontalDirectionalBlock.FACE)
+                ? state.getValue(FaceAttachedHorizontalDirectionalBlock.FACE)
+                : AttachFace.FLOOR;
+        Direction facing = state.hasProperty(FaceAttachedHorizontalDirectionalBlock.FACING)
+                ? state.getValue(FaceAttachedHorizontalDirectionalBlock.FACING)
+                : Direction.NORTH;
+
+        int x1;
+        int x2;
+        int y1;
+        int y2;
+        int z1;
+        int z2;
+        if (large) {
+            switch (face) {
+                case FLOOR -> {
+                    x1 = 3; x2 = 10; y1 = 2; y2 = 1; z1 = 3; z2 = 10;
+                }
+                case WALL -> {
+                    switch (facing) {
+                        case NORTH -> {
+                            x1 = 3; x2 = 10; y1 = 3; y2 = 10; z1 = 13; z2 = 1;
+                        }
+                        case EAST -> {
+                            x1 = 2; x2 = 1; y1 = 3; y2 = 10; z1 = 3; z2 = 10;
+                        }
+                        case SOUTH -> {
+                            x1 = 3; x2 = 10; y1 = 3; y2 = 10; z1 = 2; z2 = 1;
+                        }
+                        default -> {
+                            x1 = 13; x2 = 1; y1 = 3; y2 = 10; z1 = 3; z2 = 10;
+                        }
+                    }
+                }
+                default -> {
+                    x1 = 3; x2 = 10; y1 = 13; y2 = 1; z1 = 3; z2 = 10;
+                }
+            }
+        } else {
+            switch (face) {
+                case FLOOR -> {
+                    if (facing == Direction.NORTH || facing == Direction.SOUTH) {
+                        x1 = 4; x2 = 8; y1 = 2; y2 = 1; z1 = 5; z2 = 6;
+                    } else {
+                        x1 = 5; x2 = 6; y1 = 2; y2 = 1; z1 = 4; z2 = 8;
+                    }
+                }
+                case WALL -> {
+                    switch (facing) {
+                        case NORTH -> {
+                            x1 = 4; x2 = 8; y1 = 5; y2 = 6; z1 = 13; z2 = 1;
+                        }
+                        case EAST -> {
+                            x1 = 2; x2 = 1; y1 = 5; y2 = 6; z1 = 4; z2 = 8;
+                        }
+                        case SOUTH -> {
+                            x1 = 4; x2 = 8; y1 = 5; y2 = 6; z1 = 2; z2 = 1;
+                        }
+                        default -> {
+                            x1 = 13; x2 = 1; y1 = 5; y2 = 6; z1 = 4; z2 = 8;
+                        }
+                    }
+                }
+                default -> {
+                    if (facing == Direction.NORTH || facing == Direction.SOUTH) {
+                        x1 = 4; x2 = 8; y1 = 13; y2 = 1; z1 = 5; z2 = 6;
+                    } else {
+                        x1 = 5; x2 = 6; y1 = 13; y2 = 1; z1 = 4; z2 = 8;
+                    }
+                }
+            }
+        }
+
+        for (int i = 0; i < count; i++) {
+            double x = pos.getX() + (double) x1 / 16.0 + random.nextFloat() * (double) x2 / 16.0;
+            double y = pos.getY() + (double) y1 / 16.0 + random.nextFloat() * (double) y2 / 16.0;
+            double z = pos.getZ() + (double) z1 / 16.0 + random.nextFloat() * (double) z2 / 16.0;
+            level.addParticle(particle, x, y, z, 0.0, 0.015, 0.0);
+        }
+        return count;
+    }
+
+    /**
+     * Spawns downward-drifting debris particles (e.g., sand/gravel crumble during countdown).
+     *
+     * @return the number of particles spawned (0 when disabled)
+     */
+    public static int spawnFallingDebrisParticles(
+            Level level,
+            BlockPos pos,
+            BlockState state,
+            ParticleOptions particle,
+            int count
+    ) {
+        if (!areInteractionParticlesEnabled() || count <= 0) {
+            return 0;
+        }
+        RandomSource random = level.getRandom();
+        Vec3 anchor = resolveParticleAnchor(level, pos, state);
+        for (int i = 0; i < count; i++) {
+            double x = anchor.x + (random.nextDouble() - 0.5) * 0.32;
+            double y = anchor.y - random.nextDouble() * 0.08;
+            double z = anchor.z + (random.nextDouble() - 0.5) * 0.32;
+            double vx = (random.nextDouble() - 0.5) * 0.02;
+            double vy = -0.02 - random.nextDouble() * 0.03;
+            double vz = (random.nextDouble() - 0.5) * 0.02;
+            level.addParticle(particle, x, y, z, vx, vy, vz);
+        }
+        return count;
     }
 
     private static Vec3 resolveParticleAnchor(Level level, BlockPos pos, BlockState state) {

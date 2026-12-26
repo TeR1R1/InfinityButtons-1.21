@@ -73,6 +73,8 @@ public final class ClientAlarmPulseManager {
     private final int maxEntriesPerDimension;
     private final long maxTimeoutTicks;
     private final Map<String, LinkedHashMap<BlockPos, PulseEntry>> activeByDimension = new HashMap<>();
+    @Nullable
+    private String lastActiveDimensionId;
 
     public ClientAlarmPulseManager() {
         this(DEFAULT_MAX_ENTRIES_PER_DIMENSION, DEFAULT_MAX_TIMEOUT_TICKS);
@@ -158,6 +160,44 @@ public final class ClientAlarmPulseManager {
         return List.copyOf(entries.values());
     }
 
+    /**
+     * Synchronizes the currently active client dimension, clearing any residual alarm pulse entries
+     * from the previous dimension when switching dimensions or leaving a world ({@code currentDimension == null}).
+     */
+    public synchronized void onActiveDimensionObserved(@Nullable ResourceKey<Level> currentDimension) {
+        onActiveDimensionObserved(currentDimension == null ? null : ClientButtonAnimationManager.dimensionKey(currentDimension));
+    }
+
+    public synchronized void onActiveDimensionObserved(@Nullable String currentDimensionId) {
+        if (Objects.equals(this.lastActiveDimensionId, currentDimensionId)) {
+            return;
+        }
+        if (this.lastActiveDimensionId != null) {
+            clearDimension(this.lastActiveDimensionId);
+        }
+        this.lastActiveDimensionId = currentDimensionId;
+    }
+
+    /**
+     * Advances alarm pulse lifecycle for the currently active client dimension, automatically cleaning up
+     * any previous dimension's entries on dimension transitions or when {@code currentDimension} becomes {@code null}.
+     */
+    public synchronized void tickActiveDimension(@Nullable ResourceKey<Level> currentDimension, long currentTick) {
+        tickActiveDimension(currentDimension == null ? null : ClientButtonAnimationManager.dimensionKey(currentDimension), currentTick);
+    }
+
+    public synchronized void tickActiveDimension(@Nullable String currentDimensionId, long currentTick) {
+        onActiveDimensionObserved(currentDimensionId);
+        if (currentDimensionId != null) {
+            tick(currentDimensionId, currentTick);
+        }
+    }
+
+    @Nullable
+    public synchronized String getLastActiveDimensionId() {
+        return this.lastActiveDimensionId;
+    }
+
     public synchronized void tick(ResourceKey<Level> dimension, long currentTick) {
         tick(ClientButtonAnimationManager.dimensionKey(dimension), currentTick);
     }
@@ -215,5 +255,6 @@ public final class ClientAlarmPulseManager {
 
     public synchronized void clearAll() {
         this.activeByDimension.clear();
+        this.lastActiveDimensionId = null;
     }
 }

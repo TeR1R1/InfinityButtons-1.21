@@ -2,12 +2,14 @@ package net.larsmans.infinitybuttons.block.custom.secretbutton;
 
 import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfile;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -27,15 +29,31 @@ public abstract class AbstractSecretButton extends AbstractHorizontalButton {
     @Nullable
     private final Supplier<Block> jadeBlockSupplier;
     @Nullable
+    private final ButtonFeedbackProfile feedbackProfileOverride;
+    @Nullable
     private volatile Block resolvedJadeBlock;
 
     protected AbstractSecretButton(Properties properties, VoxelShape north, VoxelShape east, VoxelShape south, VoxelShape west, VoxelShape off, @Nullable Block jadeBlock) {
-        this(properties, north, east, south, west, off, () -> jadeBlock);
+        this(properties, north, east, south, west, off, () -> jadeBlock, null);
     }
 
     protected AbstractSecretButton(Properties properties, VoxelShape north, VoxelShape east, VoxelShape south, VoxelShape west, VoxelShape off, @Nullable Supplier<Block> jadeBlockSupplier) {
+        this(properties, north, east, south, west, off, jadeBlockSupplier, null);
+    }
+
+    protected AbstractSecretButton(
+            Properties properties,
+            VoxelShape north,
+            VoxelShape east,
+            VoxelShape south,
+            VoxelShape west,
+            VoxelShape off,
+            @Nullable Supplier<Block> jadeBlockSupplier,
+            @Nullable ButtonFeedbackProfile feedbackProfileOverride
+    ) {
         super(properties, off, off, off, off, north, east, south, west);
         this.jadeBlockSupplier = jadeBlockSupplier;
+        this.feedbackProfileOverride = feedbackProfileOverride;
     }
 
     @Nullable
@@ -60,7 +78,10 @@ public abstract class AbstractSecretButton extends AbstractHorizontalButton {
         if (!state.getValue(PRESSED) && hit.getDirection() == state.getValue(FACING)) {
             this.powerOn(state, level, pos);
             this.playClickSound(player, level, pos, true);
-            ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), true, true);
+            ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getFeedbackProfile(state), true, true);
+            if (level.isClientSide) {
+                this.spawnAdditionalInteractionParticles(level, pos, state, true);
+            }
             level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
             //? if >=1.21.4 {
             /*return InteractionResult.SUCCESS;
@@ -73,7 +94,35 @@ public abstract class AbstractSecretButton extends AbstractHorizontalButton {
 
     @Override
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
-        ButtonFeedbackHelper.playClickSound(pressed ? player : null, level, pos, this.getMaterialFeedbackType(), this.getClickSound(pressed), 1.0f, pressed);
+        BlockState state = level.getBlockState(pos);
+        ButtonFeedbackProfile profile = this.getFeedbackProfile(state);
+        ButtonFeedbackHelper.playClickSound(
+                pressed ? player : null,
+                level,
+                pos,
+                profile,
+                this.getClickSound(pressed),
+                1.0f,
+                this.getClickBasePitch(state, pressed),
+                pressed
+        );
+    }
+
+    protected final SoundEvent resolveSecretClickSound(boolean pressed, SoundEvent defaultSound) {
+        return this.feedbackProfileOverride != null
+                ? this.feedbackProfileOverride.resolvePrimarySound(pressed)
+                : defaultSound;
+    }
+
+    protected ButtonFeedbackProfile getDefaultSecretFeedbackProfile() {
+        return this.getMaterialFeedbackType().profile();
+    }
+
+    @Override
+    public ButtonFeedbackProfile getFeedbackProfile(@Nullable BlockState state) {
+        return this.feedbackProfileOverride != null
+                ? this.feedbackProfileOverride
+                : this.getDefaultSecretFeedbackProfile();
     }
 
     @Override

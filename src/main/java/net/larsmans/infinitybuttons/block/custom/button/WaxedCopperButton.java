@@ -26,22 +26,57 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
+import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Objects;
+
 public class WaxedCopperButton extends AbstractSmallButton {
+    private final WeatheringCopper.WeatherState weatherState;
+
     @Override
     public MapCodec<? extends FaceAttachedHorizontalDirectionalBlock> codec() {
         return simpleCodec(p -> new WaxedCopperButton(p, false));
     }
+
     public WaxedCopperButton(Properties properties, boolean large) {
+        this(properties, large, WeatheringCopper.WeatherState.UNAFFECTED);
+    }
+
+    public WaxedCopperButton(Properties properties, boolean large, WeatheringCopper.WeatherState weatherState) {
         super(false, large, properties);
+        this.weatherState = Objects.requireNonNull(weatherState, "weatherState");
+    }
+
+    public WeatheringCopper.WeatherState getWeatherState() {
+        return this.weatherState;
+    }
+
+    @Override
+    protected float getClickVolume(@Nullable BlockState state, boolean pressed) {
+        return 1.0f;
+    }
+
+    @Override
+    protected float getClickBasePitch(@Nullable BlockState state, boolean pressed) {
+        return ButtonFeedbackHelper.copperOxidationBasePitch(this.weatherState, pressed);
     }
 
     @Override
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
-        ButtonFeedbackHelper.playClickSound(player, level, pos, this.getMaterialFeedbackType(), this.getClickSound(pressed), 1.0f, pressed);
+        BlockState state = level.getBlockState(pos);
+        ButtonFeedbackHelper.playClickSound(
+                player,
+                level,
+                pos,
+                this.getFeedbackProfile(state),
+                this.getClickSound(pressed),
+                this.getClickVolume(state, pressed),
+                this.getClickBasePitch(state, pressed),
+                pressed
+        );
     }
 
     @Override

@@ -17,8 +17,12 @@ import net.larsmans.infinitybuttons.block.custom.torch.RedstoneWallTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
+import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
+import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
+import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedPropButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.HoglinTrophyButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
+import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherPropButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.CrankButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.FaucetButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.HourglassButton;
@@ -147,7 +151,14 @@ class BlockRenderLayerTest {
                         "powdery_wall_torch_button",
                         "powdery_torch_lever",
                         "powdery_wall_torch_lever",
-                        "hoglin_trophy_button"
+                        "hoglin_trophy_button",
+                        "zoglin_trophy_button",
+                        "skoglin_trophy_button",
+                        "golden_trophy_button",
+                        "blazier_button",
+                        "potted_bullet_pepper_button",
+                        "nether_stove_secret_button",
+                        "bullet_pepper_crate_secret_button"
                 ),
                 compatBlockPaths
         );
@@ -164,6 +175,20 @@ class BlockRenderLayerTest {
         assertNull(BlockRenderLayerHelper.classifyType(HoglinTrophyButton.class));
         assertFalse(BlockRenderLayerHelper.isCutoutBlockType(HoglinTrophyButton.class));
 
+        assertEquals(
+                BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                BlockRenderLayerHelper.classifyPropRenderLayer(NetherPropButton.Style.BLAZIER.getRenderLayer())
+        );
+        assertEquals(
+                BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                BlockRenderLayerHelper.classifyPropRenderLayer(NetherPropButton.Style.POTTED_BULLET_PEPPER.getRenderLayer())
+        );
+        assertEquals(
+                BlockRenderLayerHelper.RenderLayer.TRANSLUCENT,
+                BlockRenderLayerHelper.classifyPropRenderLayer(HandcraftedPropButton.Style.BERRY_JAM_JAR.getRenderLayer())
+        );
+        assertNull(BlockRenderLayerHelper.classifyPropRenderLayer(HandcraftedPropButton.Style.GOLDEN_MEDIUM_POT.getRenderLayer()));
+
         assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT, BlockRenderLayerHelper.classifyType(SupplementariesMechanismButton.class));
         assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT, BlockRenderLayerHelper.classifyType(FaucetButton.class));
         assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT, BlockRenderLayerHelper.classifyType(CrankButton.class));
@@ -171,6 +196,50 @@ class BlockRenderLayerTest {
         assertTrue(BlockRenderLayerHelper.isCutoutBlockType(FaucetButton.class));
         assertTrue(BlockRenderLayerHelper.isCutoutBlockType(CrankButton.class));
         assertTrue(BlockRenderLayerHelper.isCutoutBlockType(HourglassButton.class));
+    }
+
+    @Test
+    void testBopFantasyButtonsClassifyAsCutoutOrTranslucent() throws IOException {
+        assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT, BlockRenderLayerHelper.classifyType(BopFantasyButton.class));
+        assertTrue(BlockRenderLayerHelper.isCutoutBlockType(BopFantasyButton.class));
+
+        assertFalse(BopFantasyButton.Variant.GLOWSHROOM.translucent());
+        assertTrue(BopFantasyButton.Variant.ROSE_QUARTZ.translucent());
+        assertFalse(BopFantasyButton.Variant.FLESH.translucent());
+        assertFalse(BopFantasyButton.Variant.BRIMSTONE_FUMAROLE.translucent());
+
+        Set<String> bopPaths = new TreeSet<>();
+        for (RegistryEntry<? extends Block> entry : BopBlocks.BLOCKS.getEntries()) {
+            bopPaths.add(entry.getId().getPath());
+        }
+        assertTrue(bopPaths.containsAll(Set.of(
+                "glowshroom_button",
+                "rose_quartz_button",
+                "flesh_button",
+                "brimstone_fumarole_button"
+        )));
+
+        Path bopModelsDir = resolveSafeEmergencyButtonModelsDirectory().getParent().getParent().resolve("bop");
+        for (String template : List.of(
+                "fantasy_button_cutout.json",
+                "fantasy_button_cutout_pressed.json",
+                "fantasy_button_cutout_inventory.json"
+        )) {
+            JsonObject json = JsonParser.parseString(Files.readString(bopModelsDir.resolve(template), StandardCharsets.UTF_8))
+                    .getAsJsonObject();
+            assertEquals("minecraft:cutout", json.get("render_type").getAsString(),
+                    () -> "Expected minecraft:cutout render_type in " + template);
+        }
+        for (String template : List.of(
+                "fantasy_button_translucent.json",
+                "fantasy_button_translucent_pressed.json",
+                "fantasy_button_translucent_inventory.json"
+        )) {
+            JsonObject json = JsonParser.parseString(Files.readString(bopModelsDir.resolve(template), StandardCharsets.UTF_8))
+                    .getAsJsonObject();
+            assertEquals("minecraft:translucent", json.get("render_type").getAsString(),
+                    () -> "Expected minecraft:translucent render_type in " + template);
+        }
     }
 
     @Test

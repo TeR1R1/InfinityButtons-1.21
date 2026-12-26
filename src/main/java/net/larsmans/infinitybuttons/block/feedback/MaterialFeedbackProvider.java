@@ -8,12 +8,20 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Provides the {@link MaterialFeedbackType} bound to an interactive InfinityButtons block,
- * with optional per-block particle and anchor overrides.
+ * Provides the {@link MaterialFeedbackType} and optional {@link ButtonFeedbackProfile}
+ * bound to an interactive InfinityButtons block, with optional per-block particle and anchor overrides.
  */
 public interface MaterialFeedbackProvider {
 
     MaterialFeedbackType getMaterialFeedbackType();
+
+    default ButtonFeedbackProfile getFeedbackProfile(@Nullable BlockState state) {
+        return this.getMaterialFeedbackType().profile();
+    }
+
+    default ButtonFeedbackProfile getFeedbackProfile() {
+        return this.getFeedbackProfile(null);
+    }
 
     /**
      * Optional override for the interaction particle spawned on press or release.

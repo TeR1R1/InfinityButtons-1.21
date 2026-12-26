@@ -149,6 +149,9 @@ public abstract class SupplementariesMechanismButton extends AbstractHorizontalB
             float volume,
             float pitch
     ) {
+        if (!ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled()) {
+            return;
+        }
         level.playLocalSound(
                 pos.getX() + 0.5,
                 pos.getY() + 0.5,

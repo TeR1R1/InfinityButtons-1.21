@@ -4,17 +4,23 @@ import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
 import net.larsmans.infinitybuttons.block.custom.DoorbellButton;
 import net.larsmans.infinitybuttons.block.custom.LampButton;
 import net.larsmans.infinitybuttons.block.custom.LanternButton;
+import net.larsmans.infinitybuttons.block.custom.button.DecorativePropButton;
 import net.larsmans.infinitybuttons.block.custom.consolebutton.ConsoleButton;
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.EmergencyButton;
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
 import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButton;
 import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
+import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
+import net.larsmans.infinitybuttons.compat.bop.BopCompat;
+import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
+import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
+import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedCompat;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightCompat;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
@@ -38,8 +44,29 @@ public final class BlockRenderLayerHelper {
     }
 
     @Nullable
+    public static RenderLayer classifyPropRenderLayer(@Nullable DecorativePropButton.PropRenderLayer propRenderLayer) {
+        if (propRenderLayer == null) {
+            return null;
+        }
+        return switch (propRenderLayer) {
+            case CUTOUT -> RenderLayer.CUTOUT;
+            case TRANSLUCENT -> RenderLayer.TRANSLUCENT;
+            case SOLID -> null;
+        };
+    }
+
+    @Nullable
     public static RenderLayer classify(Block block) {
-        return block == null ? null : classifyType(block.getClass());
+        if (block == null) {
+            return null;
+        }
+        if (block instanceof DecorativePropButton propButton) {
+            return classifyPropRenderLayer(propButton.getPropRenderLayer());
+        }
+        if (block instanceof BopFantasyButton fantasyButton) {
+            return fantasyButton.isTranslucent() ? RenderLayer.TRANSLUCENT : RenderLayer.CUTOUT;
+        }
+        return classifyType(block.getClass());
     }
 
     @Nullable
@@ -57,7 +84,7 @@ public final class BlockRenderLayerHelper {
     }
 
     public static boolean isCutoutBlock(Block block) {
-        return block != null && isCutoutBlockType(block.getClass());
+        return classify(block) == RenderLayer.CUTOUT;
     }
 
     public static boolean isCutoutBlockType(@Nullable Class<?> blockClass) {
@@ -69,6 +96,7 @@ public final class BlockRenderLayerHelper {
                 || TorchButton.class.isAssignableFrom(blockClass)
                 || RedstoneTorchButton.class.isAssignableFrom(blockClass)
                 || DoorbellButton.class.isAssignableFrom(blockClass)
+                || BopFantasyButton.class.isAssignableFrom(blockClass)
                 || SupplementariesMechanismButton.class.isAssignableFrom(blockClass)
                 || FarmersDelightKitchenButton.class.isAssignableFrom(blockClass));
     }
@@ -78,8 +106,14 @@ public final class BlockRenderLayerHelper {
         if (IBServices.PLATFORM.isModLoaded(MyNethersDelightCompat.MY_NETHERS_DELIGHT_MOD_ID)) {
             registerEntries(MyNethersDelightBlocks.BLOCKS.getEntries(), registrar);
         }
+        if (IBServices.PLATFORM.isModLoaded(HandcraftedCompat.HANDCRAFTED_MOD_ID)) {
+            registerEntries(HandcraftedBlocks.BLOCKS.getEntries(), registrar);
+        }
         if (IBServices.PLATFORM.isModLoaded(CreateCompat.CREATE_MOD_ID)) {
             registerEntries(CreateBlocks.BLOCKS.getEntries(), registrar);
+        }
+        if (IBServices.PLATFORM.isModLoaded(BopCompat.BOP_MOD_ID)) {
+            registerEntries(BopBlocks.BLOCKS.getEntries(), registrar);
         }
         if (IBServices.PLATFORM.isModLoaded(SupplementariesCompat.SUPPLEMENTARIES_MOD_ID)) {
             registerEntries(SupplementariesBlocks.BLOCKS.getEntries(), registrar);

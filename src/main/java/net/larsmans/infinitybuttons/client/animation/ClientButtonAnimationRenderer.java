@@ -16,6 +16,8 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -51,6 +53,8 @@ public final class ClientButtonAnimationRenderer {
         registerArticulatedRenderer(new LanternButtonArticulatedRenderer());
         registerArticulatedRenderer(new TorchButtonArticulatedRenderer());
         registerArticulatedRenderer(new SecretButtonArticulatedRenderer());
+        registerArticulatedRenderer(new TrophyButtonArticulatedRenderer());
+        registerArticulatedRenderer(new DecorativePropArticulatedRenderer());
     }
 
     private ClientButtonAnimationRenderer() {
@@ -88,10 +92,12 @@ public final class ClientButtonAnimationRenderer {
     }
 
     /**
-     * Advances client animation and alarm pulse lifecycles on each client tick,
-     * or immediately clears state if disabled via config.
+     * Advances client animation and alarm pulse lifecycles on each client tick, cleans up previous
+     * dimension state on dimension transitions or when {@code level == null}, and immediately clears
+     * state if disabled via config.
      */
     public static void onClientTick(@Nullable ClientLevel level) {
+        ResourceKey<Level> currentDimension = level == null ? null : level.dimension();
         if (!InfinityButtonsConfig.client().buttonAnimations()) {
             if (ClientButtonAnimationManager.INSTANCE.activeCount() > 0) {
                 ClientButtonAnimationManager.INSTANCE.clearAll();
@@ -99,14 +105,18 @@ public final class ClientButtonAnimationRenderer {
             if (ClientAlarmPulseManager.INSTANCE.activeCount() > 0) {
                 ClientAlarmPulseManager.INSTANCE.clearAll();
             }
+            ClientButtonAnimationManager.INSTANCE.onActiveDimensionObserved(currentDimension);
+            ClientAlarmPulseManager.INSTANCE.onActiveDimensionObserved(currentDimension);
             return;
         }
         if (level == null) {
+            ClientButtonAnimationManager.INSTANCE.onActiveDimensionObserved((ResourceKey<Level>) null);
+            ClientAlarmPulseManager.INSTANCE.onActiveDimensionObserved((ResourceKey<Level>) null);
             return;
         }
         long gameTime = level.getGameTime();
-        ClientButtonAnimationManager.INSTANCE.tick(level.dimension(), gameTime);
-        ClientAlarmPulseManager.INSTANCE.tick(level.dimension(), gameTime);
+        ClientButtonAnimationManager.INSTANCE.tickActiveDimension(currentDimension, gameTime);
+        ClientAlarmPulseManager.INSTANCE.tickActiveDimension(currentDimension, gameTime);
     }
 
     /**

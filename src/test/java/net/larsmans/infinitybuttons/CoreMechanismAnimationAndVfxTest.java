@@ -24,12 +24,18 @@ import net.larsmans.infinitybuttons.compat.supplementaries.CrankButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.FaucetButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.HourglassButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesMechanismButton;
+import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.LevelAccessor;
 //? if >=1.21.4 {
 /*import net.minecraft.server.level.ParticleStatus;
 *///?} else {
@@ -40,12 +46,20 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MinecraftTestBootstrapExtension.class)
@@ -57,6 +71,7 @@ class CoreMechanismAnimationAndVfxTest {
     @AfterEach
     void tearDown() {
         ButtonFeedbackHelper.resetClientParticleCountScaler();
+        InfinityButtonsConfig.resetDefaults();
     }
 
     @Test
@@ -312,5 +327,119 @@ class CoreMechanismAnimationAndVfxTest {
         assertEquals(2, ButtonFeedbackHelper.resolveScaledParticleCount(4));
         ButtonFeedbackHelper.setClientParticleCountScaler(count -> ClientParticleHelper.scaleParticleCount(count, ParticleStatus.MINIMAL));
         assertEquals(0, ButtonFeedbackHelper.resolveScaledParticleCount(4));
+    }
+
+    @Test
+    void testClientAlarmPulseManagerCrossDimensionCleanup() {
+        ClientAlarmPulseManager manager = new ClientAlarmPulseManager();
+        String nether = "minecraft:the_nether";
+        BlockPos posOverworld = new BlockPos(4, 64, 4);
+        BlockPos posNether = new BlockPos(8, 70, 8);
+
+        manager.triggerPulse(OVERWORLD, posOverworld, 100L, 24);
+        manager.tickActiveDimension(OVERWORLD, 101L);
+        assertEquals(OVERWORLD, manager.getLastActiveDimensionId());
+        assertEquals(1, manager.activeCount(OVERWORLD));
+
+        // Switching to the Nether must clear residual Overworld pulses
+        manager.triggerPulse(nether, posNether, 200L, 24);
+        manager.tickActiveDimension(nether, 201L);
+        assertEquals(nether, manager.getLastActiveDimensionId());
+        assertEquals(0, manager.activeCount(OVERWORLD));
+        assertEquals(1, manager.activeCount(nether));
+
+        // Observing null (leaving world / disconnect) clears the active dimension
+        manager.onActiveDimensionObserved((String) null);
+        assertNull(manager.getLastActiveDimensionId());
+        assertEquals(0, manager.activeCount());
+    }
+
+    @Test
+    void testLanternButtonLayeredSoundRespectsEnhancedButtonSoundsToggle(@TempDir Path tempDir) throws Exception {
+        LanternButton lanternButton = (LanternButton) InfinityButtonsBlocks.LANTERN_BUTTON.get();
+        Method playClickSound = LanternButton.class.getDeclaredMethod(
+                "playClickSound",
+                Player.class,
+                LevelAccessor.class,
+                BlockPos.class,
+                boolean.class
+        );
+        playClickSound.setAccessible(true);
+
+        // Client with enhancedButtonSounds=true plays primary + METAL secondary + LANTERN_HIT resonance
+        List<SoundEvent> enabledClientSounds = new ArrayList<>();
+        LevelAccessor enabledClientLevel = createSoundRecordingLevel(true, RandomSource.create(42L), enabledClientSounds);
+        playClickSound.invoke(lanternButton, null, enabledClientLevel, BlockPos.ZERO, true);
+        assertEquals(3, enabledClientSounds.size());
+        assertSame(SoundEvents.STONE_BUTTON_CLICK_ON, enabledClientSounds.get(0));
+        assertTrue(enabledClientSounds.contains(SoundEvents.LANTERN_HIT));
+
+        // Client with enhancedButtonSounds=false plays only the base click sound (no LANTERN_HIT layer)
+        InfinityButtonsConfig.saveClient(
+                tempDir,
+                new InfinityButtonsConfig.ClientConfig(false, true, true, true, true, false)
+        );
+        InfinityButtonsConfig.loadClient(tempDir);
+        assertFalse(ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled());
+
+        List<SoundEvent> disabledClientSounds = new ArrayList<>();
+        LevelAccessor disabledClientLevel = createSoundRecordingLevel(true, RandomSource.create(42L), disabledClientSounds);
+        playClickSound.invoke(lanternButton, null, disabledClientLevel, BlockPos.ZERO, true);
+        assertEquals(1, disabledClientSounds.size());
+        assertSame(SoundEvents.STONE_BUTTON_CLICK_ON, disabledClientSounds.get(0));
+        assertFalse(disabledClientSounds.contains(SoundEvents.LANTERN_HIT));
+
+        // Server side remains unaffected by client enhancedButtonSounds toggle
+        List<SoundEvent> serverSounds = new ArrayList<>();
+        LevelAccessor serverLevel = createSoundRecordingLevel(false, RandomSource.create(42L), serverSounds);
+        playClickSound.invoke(lanternButton, null, serverLevel, BlockPos.ZERO, true);
+        assertEquals(3, serverSounds.size());
+        assertTrue(serverSounds.contains(SoundEvents.LANTERN_HIT));
+    }
+
+    private static LevelAccessor createSoundRecordingLevel(
+            boolean clientSide,
+            RandomSource random,
+            List<SoundEvent> recordedSounds
+    ) {
+        return (LevelAccessor) Proxy.newProxyInstance(
+                LevelAccessor.class.getClassLoader(),
+                new Class<?>[] {LevelAccessor.class},
+                (proxy, method, args) -> {
+                    String name = method.getName();
+                    if ("isClientSide".equals(name)) {
+                        return clientSide;
+                    }
+                    if ("getRandom".equals(name)) {
+                        return random;
+                    }
+                    if ("playSound".equals(name) && args != null) {
+                        for (Object arg : args) {
+                            if (arg instanceof SoundEvent sound) {
+                                recordedSounds.add(sound);
+                                break;
+                            }
+                        }
+                        return null;
+                    }
+                    Class<?> returnType = method.getReturnType();
+                    if (returnType == boolean.class) {
+                        return false;
+                    }
+                    if (returnType == int.class) {
+                        return 0;
+                    }
+                    if (returnType == long.class) {
+                        return 0L;
+                    }
+                    if (returnType == float.class) {
+                        return 0.0f;
+                    }
+                    if (returnType == double.class) {
+                        return 0.0d;
+                    }
+                    return null;
+                }
+        );
     }
 }

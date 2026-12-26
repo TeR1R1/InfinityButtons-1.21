@@ -161,12 +161,14 @@ public class LanternButton extends Block implements SimpleWaterloggedBlock, Hove
 
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
         ButtonFeedbackHelper.playClickSound(player, level, pos, this.getMaterialFeedbackType(), this.getClickSound(pressed), pressed);
-        float lanternPitch = ButtonFeedbackHelper.computeRandomizedPitch(
-                pressed ? 1.05f : 0.90f,
-                this.getMaterialFeedbackType().profile().pitchJitter(),
-                level.getRandom()
-        );
-        level.playSound(player, pos, SoundEvents.LANTERN_HIT, SoundSource.BLOCKS, 0.16f, lanternPitch);
+        if (ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
+            float lanternPitch = ButtonFeedbackHelper.computeRandomizedPitch(
+                    pressed ? 1.05f : 0.90f,
+                    this.getMaterialFeedbackType().profile().pitchJitter(),
+                    level.getRandom()
+            );
+            level.playSound(player, pos, SoundEvents.LANTERN_HIT, SoundSource.BLOCKS, 0.16f, lanternPitch);
+        }
     }
 
     protected SoundEvent getClickSound(boolean pressed) {

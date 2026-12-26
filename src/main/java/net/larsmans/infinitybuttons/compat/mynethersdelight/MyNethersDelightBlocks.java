@@ -1,8 +1,11 @@
 package net.larsmans.infinitybuttons.compat.mynethersdelight;
 
 import net.larsmans.infinitybuttons.InfinityButtons;
+import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
+import net.larsmans.infinitybuttons.block.custom.secretbutton.PlankSecretButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
+import net.larsmans.infinitybuttons.compat.core.CompatBlockFactory;
 import net.larsmans.infinitybuttons.registry.IBRegistrationHelpers;
 import net.larsmans.infinitybuttons.registry.IBRegistry;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
@@ -44,6 +47,51 @@ public final class MyNethersDelightBlocks {
             "hoglin_trophy_button",
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).noOcclusion().strength(0.5f).sound(SoundType.WOOD),
             HoglinTrophyButton::new
+    );
+    public static final RegistryEntry<Block> ZOGLIN_TROPHY_BUTTON = registerBlock(
+            "zoglin_trophy_button",
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.WARPED_STEM).noOcclusion().strength(0.5f).sound(SoundType.NETHER_WOOD),
+            props -> new NetherTrophyButton(props, NetherTrophyButton.Variant.ZOGLIN)
+    );
+    public static final RegistryEntry<Block> SKOGLIN_TROPHY_BUTTON = registerBlock(
+            "skoglin_trophy_button",
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.SAND).noOcclusion().strength(0.5f).sound(SoundType.BONE_BLOCK),
+            props -> new NetherTrophyButton(props, NetherTrophyButton.Variant.SKOGLIN)
+    );
+    public static final RegistryEntry<Block> GOLDEN_TROPHY_BUTTON = registerBlock(
+            "golden_trophy_button",
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).noOcclusion().strength(0.6f).sound(SoundType.METAL),
+            props -> new NetherTrophyButton(props, NetherTrophyButton.Variant.GOLDEN)
+    );
+    public static final RegistryEntry<Block> BLAZIER_BUTTON = registerBlock(
+            "blazier_button",
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.NETHER)
+                    .noOcclusion()
+                    .strength(0.8f)
+                    .sound(SoundType.BASALT)
+                    .lightLevel(state -> state.getValue(AbstractHorizontalButton.PRESSED) ? 15 : 4),
+            props -> new NetherPropButton(props, NetherPropButton.Style.BLAZIER)
+    );
+    public static final RegistryEntry<Block> POTTED_BULLET_PEPPER_BUTTON = registerBlock(
+            "potted_bullet_pepper_button",
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_ORANGE)
+                    .noOcclusion()
+                    .strength(0.3f)
+                    .sound(SoundType.DECORATED_POT),
+            props -> new NetherPropButton(props, NetherPropButton.Style.POTTED_BULLET_PEPPER)
+    );
+    public static final RegistryEntry<Block> NETHER_STOVE_SECRET_BUTTON = registerBlock(
+            "nether_stove_secret_button",
+            () -> CompatBlockFactory.secretProperties(MapColor.NETHER, SoundType.NETHER_BRICKS, true, 2.0f, 6.0f)
+                    .lightLevel(state -> state.getValue(AbstractHorizontalButton.PRESSED) ? 13 : 0),
+            props -> new NetherStoveSecretButton(props, byModBlock("nether_stove"))
+    );
+    public static final RegistryEntry<Block> BULLET_PEPPER_CRATE_SECRET_BUTTON = registerBlock(
+            "bullet_pepper_crate_secret_button",
+            () -> CompatBlockFactory.secretProperties(MapColor.CRIMSON_STEM, SoundType.NETHER_WOOD, false, 2.0f, 3.0f),
+            props -> new PlankSecretButton(props, byModBlock("bullet_pepper_crate"))
     );
 
     private MyNethersDelightBlocks() {
