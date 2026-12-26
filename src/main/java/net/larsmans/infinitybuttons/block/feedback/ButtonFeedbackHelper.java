@@ -1,5 +1,6 @@
 package net.larsmans.infinitybuttons.block.feedback;
 
+import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,6 +22,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
+import java.util.function.IntUnaryOperator;
 
 /**
  * Centralized dispatcher for button material feedback:
@@ -42,7 +44,29 @@ public final class ButtonFeedbackHelper {
     public static final int BLOCK_EVENT_PRESS = 100;
     public static final int BLOCK_EVENT_RELEASE = 101;
 
+    private static final IntUnaryOperator IDENTITY_SCALER = count -> count;
+    private static volatile IntUnaryOperator clientParticleCountScaler = IDENTITY_SCALER;
+
     private ButtonFeedbackHelper() {
+    }
+
+    /**
+     * Registers a client-side particle count scaler (such as vanilla {@code ParticleStatus} degradation)
+     * without introducing any direct {@code net.minecraft.client} reference in common classes.
+     */
+    public static void setClientParticleCountScaler(IntUnaryOperator scaler) {
+        clientParticleCountScaler = Objects.requireNonNull(scaler, "scaler");
+    }
+
+    public static void resetClientParticleCountScaler() {
+        clientParticleCountScaler = IDENTITY_SCALER;
+    }
+
+    public static int resolveScaledParticleCount(int baseCount) {
+        if (baseCount <= 0) {
+            return 0;
+        }
+        return Math.max(0, clientParticleCountScaler.applyAsInt(baseCount));
     }
 
     /**
@@ -267,7 +291,7 @@ public final class ButtonFeedbackHelper {
     /**
      * Spawns client-side interaction particles if {@code interactionParticles} is enabled.
      *
-     * @return the number of particles spawned (0 when disabled)
+     * @return the number of particles spawned (0 when disabled or culled by {@code ParticleStatus})
      */
     public static int spawnClientParticles(
             Level level,
@@ -290,12 +314,15 @@ public final class ButtonFeedbackHelper {
             return 0;
         }
         Objects.requireNonNull(profile, "profile");
-        ParticleOptions particle = profile.resolveParticle(pressed);
-        int count = profile.particleCount(pressed);
+        int count = resolveScaledParticleCount(profile.particleCount(pressed));
+        if (count <= 0) {
+            return 0;
+        }
+        ParticleOptions particle = resolveEffectiveParticle(state, profile, pressed);
         double speed = profile.particleSpeed(pressed);
         RandomSource random = level.getRandom();
 
-        Vec3 anchor = resolveParticleAnchor(level, pos, state);
+        Vec3 anchor = SableCompat.projectOutOfSubLevel(level, resolveParticleAnchor(level, pos, state));
         double spread = pressed ? 0.18 : 0.12;
         for (int i = 0; i < count; i++) {
             double x = anchor.x + (random.nextDouble() - 0.5) * spread * 2.0;
@@ -307,6 +334,28 @@ public final class ButtonFeedbackHelper {
             level.addParticle(particle, x, y, z, vx, vy, vz);
         }
         return count;
+    }
+
+    public static ParticleOptions resolveEffectiveParticle(
+            @Nullable BlockState state,
+            MaterialFeedbackType materialType,
+            boolean pressed
+    ) {
+        return resolveEffectiveParticle(state, materialType.profile(), pressed);
+    }
+
+    public static ParticleOptions resolveEffectiveParticle(
+            @Nullable BlockState state,
+            ButtonFeedbackProfile profile,
+            boolean pressed
+    ) {
+        if (state != null && state.getBlock() instanceof MaterialFeedbackProvider provider) {
+            ParticleOptions override = provider.resolveInteractionParticle(state, pressed);
+            if (override != null) {
+                return override;
+            }
+        }
+        return Objects.requireNonNull(profile, "profile").resolveParticle(pressed);
     }
 
     /**
@@ -439,6 +488,12 @@ public final class ButtonFeedbackHelper {
     }
 
     private static Vec3 resolveParticleAnchor(Level level, BlockPos pos, BlockState state) {
+        if (state != null && state.getBlock() instanceof MaterialFeedbackProvider provider) {
+            Vec3 override = provider.resolveParticleAnchor(level, pos, state);
+            if (override != null) {
+                return override;
+            }
+        }
         VoxelShape shape = state.getShape(level, pos);
         if (!shape.isEmpty()) {
             AABB bounds = shape.bounds();

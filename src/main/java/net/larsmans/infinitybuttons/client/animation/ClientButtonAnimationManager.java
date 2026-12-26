@@ -29,6 +29,8 @@ public final class ClientButtonAnimationManager {
         PRESS,
         COVER_HINGE,
         LANTERN_SWING,
+        TORCH_TILT,
+        SECRET_SLIDE,
         TROPHY_SPRING,
         PROP_BOUNCE
     }

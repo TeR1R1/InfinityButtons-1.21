@@ -2,6 +2,7 @@ package net.larsmans.infinitybuttons.network;
 
 import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButton;
 import net.larsmans.infinitybuttons.block.custom.letterbutton.gui.LetterButtonGui;
+import net.larsmans.infinitybuttons.client.ClientParticleHelper;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.larsmans.infinitybuttons.config.AlarmEnum;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
@@ -28,11 +29,12 @@ public final class ClientPayloadHandler {
     }
 
     public static void handleAlarm(AlarmPayload payload) {
-        if (InfinityButtonsConfig.client().muteAlarmSound()) {
-            return;
-        }
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) {
+            return;
+        }
+        ClientParticleHelper.triggerAlarmVisualFeedback(mc.level, payload.pos());
+        if (InfinityButtonsConfig.client().muteAlarmSound()) {
             return;
         }
         if (payload.alarm() == AlarmEnum.GLOBAL) {

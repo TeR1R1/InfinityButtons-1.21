@@ -29,6 +29,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
@@ -176,6 +177,35 @@ public class TorchButton extends AbstractHorizontalButton {
     @Override
     public MaterialFeedbackType getMaterialFeedbackType() {
         return MaterialFeedbackType.FLAME;
+    }
+
+    public boolean isSoulTorch() {
+        if (this.particle == ParticleTypes.SOUL_FIRE_FLAME) {
+            return true;
+        }
+        Block jade = this.getJadeBlock();
+        return jade == Blocks.SOUL_TORCH || jade == Blocks.SOUL_WALL_TORCH;
+    }
+
+    @Override
+    public ParticleOptions resolveInteractionParticle(BlockState state, boolean pressed) {
+        if (this.isSoulTorch()) {
+            return ParticleTypes.SOUL_FIRE_FLAME;
+        }
+        return pressed ? ParticleTypes.FLAME : ParticleTypes.SMALL_FLAME;
+    }
+
+    @Override
+    public Vec3 resolveParticleAnchor(Level level, BlockPos pos, BlockState state) {
+        if (state.getValue(PRESSED)) {
+            Direction opposite = state.getValue(FACING).getOpposite();
+            return new Vec3(
+                    pos.getX() + 0.5d + 0.23d * opposite.getStepX(),
+                    pos.getY() + 0.65d,
+                    pos.getZ() + 0.5d + 0.23d * opposite.getStepZ()
+            );
+        }
+        return new Vec3(pos.getX() + 0.5d, pos.getY() + 0.72d, pos.getZ() + 0.5d);
     }
 
     @Override

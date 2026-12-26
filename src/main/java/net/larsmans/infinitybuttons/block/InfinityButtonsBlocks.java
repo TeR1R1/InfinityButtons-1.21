@@ -19,6 +19,7 @@ import net.larsmans.infinitybuttons.block.custom.consolebutton.ConsoleButton;
 import net.larsmans.infinitybuttons.block.custom.consolebutton.LargeConsoleButton;
 import net.larsmans.infinitybuttons.block.custom.consolebutton.SmallConsoleButton;
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.EmergencyButton;
+import net.larsmans.infinitybuttons.block.custom.emergencybutton.SEBStateEnum;
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
 import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.BigBrickSecretButton;
@@ -295,12 +296,32 @@ public class InfinityButtonsBlocks {
     public static final RegistryEntry<Block> PINK_SAFE_EMERGENCY_BUTTON = registerSafeEmergencyButton("pink");
     public static final RegistryEntry<Block> FANCY_SAFE_EMERGENCY_BUTTON = registerSafeEmergencyButton("fancy");
 
+    public static final int EMERGENCY_PRESSED_LIGHT_LEVEL = 10;
+
     public static RegistryEntry<Block> registerEmergencyButton(String name) {
-        return registerBlock(name + "_emergency_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noOcclusion().sound(SoundType.METAL), EmergencyButton::new);
+        return registerBlock(
+                name + "_emergency_button",
+                () -> BlockBehaviour.Properties.of()
+                        .strength(0.5f)
+                        .noOcclusion()
+                        .sound(SoundType.METAL)
+                        .lightLevel(state -> state.getValue(EmergencyButton.PRESSED) ? EMERGENCY_PRESSED_LIGHT_LEVEL : 0),
+                EmergencyButton::new
+        );
     }
 
     public static RegistryEntry<Block> registerSafeEmergencyButton(String name) {
-        return registerBlock(name + "_safe_emergency_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noOcclusion().sound(SoundType.METAL), SafeEmergencyButton::new);
+        return registerBlock(
+                name + "_safe_emergency_button",
+                () -> BlockBehaviour.Properties.of()
+                        .strength(0.5f)
+                        .noOcclusion()
+                        .sound(SoundType.METAL)
+                        .lightLevel(state -> state.getValue(SafeEmergencyButton.STATE) == SEBStateEnum.PRESSED
+                                ? EMERGENCY_PRESSED_LIGHT_LEVEL
+                                : 0),
+                SafeEmergencyButton::new
+        );
     }
 
     /**

@@ -29,6 +29,7 @@ import net.minecraft.world.level.redstone.Orientation;
 *///?} else {
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 //?}
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
@@ -94,6 +95,16 @@ public class RedstoneWallTorchButton extends RedstoneTorchButton {
         double f = (double) pos.getY() + 0.7 + (random.nextDouble() - 0.5) * 0.2 + 0.22;
         double g = (double) pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.2 + 0.27 * direction.getStepZ();
         level.addParticle(DustParticleOptions.REDSTONE, e, f, g, 0.0, 0.0, 0.0);
+    }
+
+    @Override
+    public Vec3 resolveParticleAnchor(Level level, BlockPos pos, BlockState state) {
+        Direction opposite = state.getValue(FACING).getOpposite();
+        return new Vec3(
+                pos.getX() + 0.5d + 0.27d * opposite.getStepX(),
+                pos.getY() + 0.92d,
+                pos.getZ() + 0.5d + 0.27d * opposite.getStepZ()
+        );
     }
 
     //? if >=1.21.4 {

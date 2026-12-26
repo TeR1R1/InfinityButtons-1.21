@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
@@ -119,5 +120,22 @@ public class WallTorchButton extends TorchButton {
             level.addParticle(ParticleTypes.SMOKE, d + 0.27 * opposite.getStepX(), e + 0.22, f + 0.27 * opposite.getStepZ(), 0.0, 0.0, 0.0);
             level.addParticle(this.particle, d + 0.27 * opposite.getStepX(), e + 0.22, f + 0.27 * opposite.getStepZ(), 0.0, 0.0, 0.0);
         }
+    }
+
+    @Override
+    public Vec3 resolveParticleAnchor(Level level, BlockPos pos, BlockState state) {
+        Direction opposite = state.getValue(FACING).getOpposite();
+        if (state.getValue(PRESSED)) {
+            return new Vec3(
+                    pos.getX() + 0.5d + 0.05d * opposite.getStepX(),
+                    pos.getY() + 0.75d,
+                    pos.getZ() + 0.5d + 0.05d * opposite.getStepZ()
+            );
+        }
+        return new Vec3(
+                pos.getX() + 0.5d + 0.27d * opposite.getStepX(),
+                pos.getY() + 0.92d,
+                pos.getZ() + 0.5d + 0.27d * opposite.getStepZ()
+        );
     }
 }
