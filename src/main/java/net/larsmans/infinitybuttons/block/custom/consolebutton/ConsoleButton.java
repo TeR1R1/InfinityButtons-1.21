@@ -3,6 +3,8 @@ package net.larsmans.infinitybuttons.block.custom.consolebutton;
 import com.mojang.serialization.MapCodec;
 
 import net.larsmans.infinitybuttons.block.custom.button.AbstractLeverableButton;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfile;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfiles;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -14,6 +16,7 @@ import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
 
 public class ConsoleButton extends AbstractLeverableButton {
     @Override
@@ -44,8 +47,18 @@ public class ConsoleButton extends AbstractLeverableButton {
     }
 
     @Override
+    protected float getClickBasePitch(BlockState state, boolean pressed) {
+        return pressed ? 0.78f : 0.54f;
+    }
+
+    @Override
     public MaterialFeedbackType getMaterialFeedbackType() {
         return MaterialFeedbackType.REDSTONE;
+    }
+
+    @Override
+    public ButtonFeedbackProfile getFeedbackProfile(@Nullable BlockState state) {
+        return ButtonFeedbackProfiles.CONSOLE;
     }
 
     @Override

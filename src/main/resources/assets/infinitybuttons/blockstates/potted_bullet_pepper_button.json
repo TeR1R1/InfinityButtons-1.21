@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "pressed=false,facing=north": {
+      "model": "mynethersdelight:block/potted_bullet_pepper"
+    },
+    "pressed=false,facing=east": {
+      "model": "mynethersdelight:block/potted_bullet_pepper",
+      "y": 90
+    },
+    "pressed=false,facing=south": {
+      "model": "mynethersdelight:block/potted_bullet_pepper",
+      "y": 180
+    },
+    "pressed=false,facing=west": {
+      "model": "mynethersdelight:block/potted_bullet_pepper",
+      "y": 270
+    },
+    "pressed=true,facing=north": {
+      "model": "infinitybuttons:block/mynethersdelight/potted_bullet_pepper_pressed"
+    },
+    "pressed=true,facing=east": {
+      "model": "infinitybuttons:block/mynethersdelight/potted_bullet_pepper_pressed",
+      "y": 90
+    },
+    "pressed=true,facing=south": {
+      "model": "infinitybuttons:block/mynethersdelight/potted_bullet_pepper_pressed",
+      "y": 180
+    },
+    "pressed=true,facing=west": {
+      "model": "infinitybuttons:block/mynethersdelight/potted_bullet_pepper_pressed",
+      "y": 270
+    }
+  }
+}

@@ -4,7 +4,9 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import net.larsmans.infinitybuttons.block.custom.button.DecorativePropButton;
 import net.larsmans.infinitybuttons.block.custom.button.TrophyButton;
+import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
 import net.larsmans.infinitybuttons.compat.DisguiseHelper;
 import net.larsmans.infinitybuttons.compat.bop.BopBlockEntities;
@@ -25,11 +27,16 @@ import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenB
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedCompat;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedItems;
+import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedOvenSecretButton;
+import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedPropButton;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedTrophyButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.HoglinTrophyButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightCompat;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightItems;
+import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherPropButton;
+import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherStoveSecretButton;
+import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherTrophyButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.CrankButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.FaucetButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.HourglassButton;
@@ -95,16 +102,16 @@ class ModCompatIsolationTest {
     void testCompatRegistryCounts() {
         assertEquals(30, CreateBlocks.BLOCKS.getEntries().size(), "Expected 30 Create compat blocks");
         assertEquals(30, CreateItems.ITEMS.getEntries().size(), "Expected 30 Create compat items");
-        assertEquals(5, MyNethersDelightBlocks.BLOCKS.getEntries().size(), "Expected 5 My Nether's Delight compat blocks");
-        assertEquals(3, MyNethersDelightItems.ITEMS.getEntries().size(), "Expected 3 My Nether's Delight compat items");
+        assertEquals(12, MyNethersDelightBlocks.BLOCKS.getEntries().size(), "Expected 12 My Nether's Delight compat blocks");
+        assertEquals(10, MyNethersDelightItems.ITEMS.getEntries().size(), "Expected 10 My Nether's Delight compat items");
         assertEquals(38, BopBlocks.BLOCKS.getEntries().size(), "Expected 38 Biomes O' Plenty compat blocks");
         assertEquals(38, BopItems.ITEMS.getEntries().size(), "Expected 38 Biomes O' Plenty compat items");
         assertEquals(10, SupplementariesBlocks.BLOCKS.getEntries().size(), "Expected 10 Supplementaries compat blocks");
         assertEquals(10, SupplementariesItems.ITEMS.getEntries().size(), "Expected 10 Supplementaries compat items");
         assertEquals(12, FarmersDelightBlocks.BLOCKS.getEntries().size(), "Expected 12 Farmer's Delight compat blocks");
         assertEquals(12, FarmersDelightItems.ITEMS.getEntries().size(), "Expected 12 Farmer's Delight compat items");
-        assertEquals(7, HandcraftedBlocks.BLOCKS.getEntries().size(), "Expected 7 Handcrafted compat blocks");
-        assertEquals(7, HandcraftedItems.ITEMS.getEntries().size(), "Expected 7 Handcrafted compat items");
+        assertEquals(14, HandcraftedBlocks.BLOCKS.getEntries().size(), "Expected 14 Handcrafted compat blocks");
+        assertEquals(14, HandcraftedItems.ITEMS.getEntries().size(), "Expected 14 Handcrafted compat items");
         //? if neoforge {
         assertEquals(11, TwilightForestBlocks.BLOCKS.getEntries().size(), "Expected 11 Twilight Forest compat blocks");
         assertEquals(11, TwilightForestItems.ITEMS.getEntries().size(), "Expected 11 Twilight Forest compat items");
@@ -136,6 +143,16 @@ class ModCompatIsolationTest {
                 "HandcraftedTrophyButton must inherit getPressTicks() from TrophyButton");
         assertEquals("facing", TrophyButton.FACING.getName(), "TrophyButton must preserve FACING property");
         assertEquals("pressed", TrophyButton.PRESSED.getName(), "TrophyButton must preserve PRESSED property");
+        assertEquals(TrophyButton.class, NetherTrophyButton.class.getSuperclass(),
+                "NetherTrophyButton must directly extend TrophyButton");
+        assertEquals(DecorativePropButton.class, NetherPropButton.class.getSuperclass(),
+                "NetherPropButton must directly extend DecorativePropButton");
+        assertEquals(DecorativePropButton.class, HandcraftedPropButton.class.getSuperclass(),
+                "HandcraftedPropButton must directly extend DecorativePropButton");
+        assertEquals(AbstractSecretButton.class, NetherStoveSecretButton.class.getSuperclass(),
+                "NetherStoveSecretButton must directly extend AbstractSecretButton");
+        assertEquals(AbstractSecretButton.class, HandcraftedOvenSecretButton.class.getSuperclass(),
+                "HandcraftedOvenSecretButton must directly extend AbstractSecretButton");
     }
 
     @Test
@@ -377,7 +394,7 @@ class ModCompatIsolationTest {
         //?} else {
         /*allCompatBlocks.addAll(NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(113, allCompatBlocks.size(), "Expected 113 total compat blocks");
+        assertEquals(127, allCompatBlocks.size(), "Expected 127 total compat blocks");
 
         Set<String> allCompatItems = new TreeSet<>();
         allCompatItems.addAll(itemPaths(CreateItems.ITEMS.getEntries()));
@@ -391,7 +408,7 @@ class ModCompatIsolationTest {
         //?} else {
         /*allCompatItems.addAll(NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(111, allCompatItems.size(), "Expected 111 total compat items");
+        assertEquals(125, allCompatItems.size(), "Expected 125 total compat items");
 
         List<String> failures = new ArrayList<>();
 
