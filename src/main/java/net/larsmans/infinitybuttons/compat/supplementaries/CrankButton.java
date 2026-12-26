@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -109,7 +110,7 @@ public class CrankButton extends SupplementariesMechanismButton {
 
     @Override
     protected float getSoundPitch(boolean pressed) {
-        return pressed ? 1.05f : 0.8f;
+        return pressed ? 1.06f : 0.78f;
     }
 
     @Override
@@ -118,16 +119,93 @@ public class CrankButton extends SupplementariesMechanismButton {
         double hubX = pos.getX() + 0.5 - facing.getStepX() * 0.25;
         double hubY = pos.getY() + 0.5;
         double hubZ = pos.getZ() + 0.5 - facing.getStepZ() * 0.25;
-        level.sendParticles(DustParticleOptions.REDSTONE, hubX, hubY, hubZ, 8, 0.16, 0.16, 0.16, 0.01);
+        level.sendParticles(DustParticleOptions.REDSTONE, hubX, hubY, hubZ, 6, 0.14, 0.14, 0.14, 0.01);
+    }
+
+    @Override
+    protected void onClientPressStart(Level level, BlockPos pos, BlockState state) {
+        Direction facing = state.getValue(FACING);
+        Direction right = facing.getClockWise();
+        double hubX = pos.getX() + 0.5 - facing.getStepX() * 0.22;
+        double hubY = pos.getY() + 0.5;
+        double hubZ = pos.getZ() + 0.5 - facing.getStepZ() * 0.22;
+        for (int i = 0; i < 6; i++) {
+            double frac = i / 5.0;
+            double theta = frac * (Math.PI * 0.5);
+            double r = 0.24;
+            double px = hubX + right.getStepX() * (-Math.sin(theta) * r);
+            double py = hubY + Math.cos(theta) * r;
+            double pz = hubZ + right.getStepZ() * (-Math.sin(theta) * r);
+            level.addParticle(
+                    DustParticleOptions.REDSTONE,
+                    px,
+                    py,
+                    pz,
+                    right.getStepX() * -0.02 + facing.getStepX() * 0.015,
+                    -0.015,
+                    right.getStepZ() * -0.02 + facing.getStepZ() * 0.015
+            );
+        }
+    }
+
+    @Override
+    protected void onClientActiveTick(Level level, BlockPos pos, BlockState state, int activeTick) {
+        Direction facing = state.getValue(FACING);
+        RandomSource random = level.getRandom();
+        double hubX = pos.getX() + 0.5 - facing.getStepX() * 0.22;
+        double hubY = pos.getY() + 0.5;
+        double hubZ = pos.getZ() + 0.5 - facing.getStepZ() * 0.22;
+
+        if (activeTick == 4) {
+            playLocalLayeredSound(level, pos, SoundEvents.TRIPWIRE_CLICK_ON, 0.26f, 1.45f);
+            level.addParticle(
+                    ParticleTypes.SMOKE,
+                    hubX,
+                    hubY,
+                    hubZ,
+                    facing.getStepX() * 0.02,
+                    0.015,
+                    facing.getStepZ() * 0.02
+            );
+        }
+        if (activeTick % 4 == 0) {
+            level.addParticle(
+                    DustParticleOptions.REDSTONE,
+                    hubX + (random.nextDouble() - 0.5) * 0.16,
+                    hubY + (random.nextDouble() - 0.5) * 0.16,
+                    hubZ + (random.nextDouble() - 0.5) * 0.16,
+                    0.0,
+                    0.01,
+                    0.0
+            );
+        }
+    }
+
+    @Override
+    protected void onClientReleaseStart(Level level, BlockPos pos, BlockState state) {
+        Direction facing = state.getValue(FACING);
+        double hubX = pos.getX() + 0.5 - facing.getStepX() * 0.22;
+        double hubY = pos.getY() + 0.5;
+        double hubZ = pos.getZ() + 0.5 - facing.getStepZ() * 0.22;
+        playLocalLayeredSound(level, pos, SoundEvents.WOODEN_BUTTON_CLICK_OFF, 0.30f, 1.25f);
+        level.addParticle(
+                ParticleTypes.SMOKE,
+                hubX,
+                hubY + 0.08,
+                hubZ,
+                facing.getStepX() * 0.015,
+                0.02,
+                facing.getStepZ() * 0.015
+        );
     }
 
     @Override
     protected void spawnActiveAmbientParticles(Level level, BlockPos pos, BlockState state, RandomSource random) {
-        if (random.nextInt(3) == 0) {
+        if (random.nextInt(4) == 0) {
             Direction facing = state.getValue(FACING);
-            double hubX = pos.getX() + 0.5 - facing.getStepX() * 0.25 + (random.nextDouble() - 0.5) * 0.2;
-            double hubY = pos.getY() + 0.5 + (random.nextDouble() - 0.5) * 0.2;
-            double hubZ = pos.getZ() + 0.5 - facing.getStepZ() * 0.25 + (random.nextDouble() - 0.5) * 0.2;
+            double hubX = pos.getX() + 0.5 - facing.getStepX() * 0.25 + (random.nextDouble() - 0.5) * 0.18;
+            double hubY = pos.getY() + 0.5 + (random.nextDouble() - 0.5) * 0.18;
+            double hubZ = pos.getZ() + 0.5 - facing.getStepZ() * 0.25 + (random.nextDouble() - 0.5) * 0.18;
             level.addParticle(DustParticleOptions.REDSTONE, hubX, hubY, hubZ, 0.0, 0.0, 0.0);
         }
     }

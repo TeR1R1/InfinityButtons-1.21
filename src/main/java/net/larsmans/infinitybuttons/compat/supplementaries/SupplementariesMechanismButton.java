@@ -19,6 +19,10 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
@@ -29,9 +33,11 @@ import java.util.function.Supplier;
 /**
  * Shared base class for interactive Supplementaries decorative mechanism buttons.
  * Resolves Supplementaries sound events and disguise blocks lazily at runtime without
- * hard-depending on any Supplementaries classes.
+ * hard-depending on any Supplementaries classes, and attaches a lightweight client-ticked
+ * {@link SupplementariesMechanismBlockEntity} for nonlinear BER animations and staged audio/particles.
  */
-public abstract class SupplementariesMechanismButton extends AbstractHorizontalButton implements HoverTextBlock {
+public abstract class SupplementariesMechanismButton extends AbstractHorizontalButton
+        implements HoverTextBlock, EntityBlock {
 
     private final Supplier<Block> disguiseBlock;
     private final String tooltipKey;
@@ -52,6 +58,28 @@ public abstract class SupplementariesMechanismButton extends AbstractHorizontalB
         super(properties, north, east, south, west, northPressed, eastPressed, southPressed, westPressed);
         this.disguiseBlock = disguiseBlock;
         this.tooltipKey = tooltipKey;
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new SupplementariesMechanismBlockEntity(pos, state);
+    }
+
+    @Override
+    @Nullable
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(
+            Level level,
+            BlockState state,
+            BlockEntityType<T> blockEntityType
+    ) {
+        if (!level.isClientSide) {
+            return null;
+        }
+        return blockEntityType == SupplementariesBlockEntities.MECHANISM_BUTTON.get()
+                ? (lvl, pos, blockState, be) -> SupplementariesMechanismBlockEntity.clientTick(
+                        lvl, pos, blockState, (SupplementariesMechanismBlockEntity) be
+                )
+                : null;
     }
 
     public Block getJadeBlock() {
@@ -88,6 +116,46 @@ public abstract class SupplementariesMechanismButton extends AbstractHorizontalB
 
     protected float getSoundPitch(boolean pressed) {
         return pressed ? 1.0f : 0.85f;
+    }
+
+    /**
+     * Called on the client on the rising edge ({@code pressed: false -> true}) to spawn
+     * directional velocity-vector burst particles.
+     */
+    protected void onClientPressStart(Level level, BlockPos pos, BlockState state) {
+    }
+
+    /**
+     * Called every client tick while {@code PRESSED == true} for smooth phase-aware particles
+     * and staggered subtle secondary audio cues.
+     */
+    protected void onClientActiveTick(Level level, BlockPos pos, BlockState state, int activeTick) {
+    }
+
+    /**
+     * Called on the client on the falling edge ({@code pressed: true -> false}) for rebound
+     * particles and subtle mechanical release resonance.
+     */
+    protected void onClientReleaseStart(Level level, BlockPos pos, BlockState state) {
+    }
+
+    protected static void playLocalLayeredSound(
+            Level level,
+            BlockPos pos,
+            SoundEvent sound,
+            float volume,
+            float pitch
+    ) {
+        level.playLocalSound(
+                pos.getX() + 0.5,
+                pos.getY() + 0.5,
+                pos.getZ() + 0.5,
+                sound,
+                SoundSource.BLOCKS,
+                volume,
+                pitch,
+                false
+        );
     }
 
     protected abstract void spawnActivationParticles(ServerLevel level, BlockPos pos, BlockState state);

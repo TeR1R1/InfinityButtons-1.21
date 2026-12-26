@@ -28,6 +28,8 @@ import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightItem
 import net.larsmans.infinitybuttons.compat.supplementaries.CrankButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.FaucetButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.HourglassButton;
+import net.larsmans.infinitybuttons.compat.supplementaries.MechanismAnimationCurves;
+import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlockEntities;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesItems;
@@ -43,6 +45,7 @@ import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -134,6 +137,12 @@ class ModCompatIsolationTest {
     void testSupplementariesMechanismButtonHierarchyAndSoundFallback() {
         assertTrue(Modifier.isAbstract(SupplementariesMechanismButton.class.getModifiers()),
                 "SupplementariesMechanismButton must be abstract");
+        assertTrue(EntityBlock.class.isAssignableFrom(SupplementariesMechanismButton.class),
+                "SupplementariesMechanismButton must implement EntityBlock for smooth BER animations");
+        assertEquals(1, SupplementariesBlockEntities.BLOCK_ENTITIES.getEntries().size(),
+                "Expected 1 Supplementaries mechanism BlockEntityType entry");
+        assertEquals("infinitybuttons:supplementaries_mechanism_button",
+                SupplementariesBlockEntities.MECHANISM_BUTTON.getId().toString());
         assertEquals(SupplementariesMechanismButton.class, FaucetButton.class.getSuperclass(),
                 "FaucetButton must directly extend SupplementariesMechanismButton");
         assertEquals(SupplementariesMechanismButton.class, CrankButton.class.getSuperclass(),
@@ -161,6 +170,48 @@ class ModCompatIsolationTest {
                 ),
                 "Hourglass sound lookup must gracefully fall back when Supplementaries is absent"
         );
+    }
+
+    @Test
+    void testSupplementariesMechanismNonlinearEasingCurves() {
+        assertEquals(0.0f, MechanismAnimationCurves.clamp01(-0.5f), 1.0e-5f);
+        assertEquals(1.0f, MechanismAnimationCurves.clamp01(1.5f), 1.0e-5f);
+        assertEquals(0.0f, MechanismAnimationCurves.easeOutCubic(0.0f), 1.0e-5f);
+        assertEquals(1.0f, MechanismAnimationCurves.easeOutCubic(1.0f), 1.0e-5f);
+        assertEquals(0.0f, MechanismAnimationCurves.easeInOutSine(0.0f), 1.0e-5f);
+        assertEquals(0.5f, MechanismAnimationCurves.easeInOutSine(0.5f), 1.0e-5f);
+        assertEquals(1.0f, MechanismAnimationCurves.easeInOutSine(1.0f), 1.0e-5f);
+
+        // easeOutBack must start at 0, overshoot > 1 mid-curve, and settle cleanly at 1
+        assertEquals(0.0f, MechanismAnimationCurves.easeOutBack(0.0f, 2.0f), 1.0e-5f);
+        assertTrue(MechanismAnimationCurves.easeOutBack(0.6f, 2.0f) > 1.0f,
+                "Expected easeOutBack to overshoot past 1.0 for tactile spring feel");
+        assertEquals(1.0f, MechanismAnimationCurves.easeOutBack(1.0f, 2.0f), 1.0e-5f);
+
+        // Faucet: overshoots past -135 deg mid-turn and settles to 0 deg on release
+        assertEquals(0.0f, MechanismAnimationCurves.evaluateFaucetValveAngle(true, 0.0f, 0.0f), 1.0e-4f);
+        assertTrue(MechanismAnimationCurves.evaluateFaucetValveAngle(true, 5.5f, 0.0f) < -135.0f,
+                "Expected faucet valve angle to overshoot past -135° during spring open");
+        assertEquals(0.0f, MechanismAnimationCurves.evaluateFaucetValveAngle(false, 0.0f, 12.0f), 1.0e-4f);
+        assertEquals(0.45f, MechanismAnimationCurves.evaluateFaucetValveLiftPx(true, 9.0f, 0.0f), 1.0e-4f);
+        assertEquals(0.0f, MechanismAnimationCurves.evaluateFaucetValveLiftPx(false, 0.0f, 12.0f), 1.0e-4f);
+
+        // Crank: overshoots past +90 deg mid-turn and snaps back to 0 deg on release
+        assertEquals(0.0f, MechanismAnimationCurves.evaluateCrankAngle(true, 0.0f, 0.0f), 1.0e-4f);
+        assertTrue(MechanismAnimationCurves.evaluateCrankAngle(true, 6.0f, 0.0f) > 90.0f,
+                "Expected crank handle angle to overshoot past 90° during spring turn");
+        assertEquals(0.0f, MechanismAnimationCurves.evaluateCrankAngle(false, 0.0f, 14.0f), 1.0e-4f);
+        assertEquals(0.35f, MechanismAnimationCurves.evaluateCrankPlungePx(true, 10.0f, 0.0f), 1.0e-4f);
+
+        // Hourglass: hops upward during flip, drains monotonically from 0 -> 1, and decays tilt to 0 on release
+        assertTrue(MechanismAnimationCurves.evaluateHourglassVerticalOffsetPx(true, 5.0f, 0.0f) > 0.5f,
+                "Expected hourglass to hop upward mid-flip");
+        assertEquals(0.0f, MechanismAnimationCurves.evaluateHourglassSandDrain(true, 5.0f, 40), 1.0e-5f);
+        float midDrain = MechanismAnimationCurves.evaluateHourglassSandDrain(true, 25.0f, 40);
+        assertTrue(midDrain > 0.4f && midDrain < 0.6f, "Expected mid-timer sand drain near 0.5, got " + midDrain);
+        assertEquals(1.0f, MechanismAnimationCurves.evaluateHourglassSandDrain(true, 40.0f, 40), 1.0e-5f);
+        assertEquals(1.0f, MechanismAnimationCurves.evaluateHourglassSandDrain(false, 0.0f, 40), 1.0e-5f);
+        assertEquals(0.0f, MechanismAnimationCurves.evaluateHourglassReleaseTilt(false, 14.0f), 1.0e-5f);
     }
 
     @Test

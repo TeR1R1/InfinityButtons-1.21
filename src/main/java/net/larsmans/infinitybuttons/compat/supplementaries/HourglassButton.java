@@ -81,7 +81,7 @@ public class HourglassButton extends SupplementariesMechanismButton {
 
     @Override
     protected float getSoundPitch(boolean pressed) {
-        return pressed ? 1.1f : 0.95f;
+        return pressed ? 1.12f : 0.92f;
     }
 
     @Override
@@ -89,16 +89,101 @@ public class HourglassButton extends SupplementariesMechanismButton {
         double centerX = pos.getX() + 0.5;
         double centerY = pos.getY() + 0.5;
         double centerZ = pos.getZ() + 0.5;
-        level.sendParticles(DustParticleOptions.REDSTONE, centerX, centerY, centerZ, 8, 0.14, 0.22, 0.14, 0.01);
-        level.sendParticles(ParticleTypes.END_ROD, centerX, centerY + 0.15, centerZ, 3, 0.08, 0.12, 0.08, 0.01);
+        level.sendParticles(DustParticleOptions.REDSTONE, centerX, centerY, centerZ, 6, 0.14, 0.20, 0.14, 0.01);
+        level.sendParticles(ParticleTypes.END_ROD, centerX, centerY + 0.15, centerZ, 2, 0.08, 0.12, 0.08, 0.01);
+    }
+
+    @Override
+    protected void onClientPressStart(Level level, BlockPos pos, BlockState state) {
+        double centerX = pos.getX() + 0.5;
+        double centerY = pos.getY() + 0.52;
+        double centerZ = pos.getZ() + 0.5;
+        for (int i = 0; i < 6; i++) {
+            double theta = (Math.PI * 2.0 * i) / 6.0;
+            level.addParticle(
+                    DustParticleOptions.REDSTONE,
+                    centerX + Math.cos(theta) * 0.16,
+                    centerY + Math.sin(theta) * 0.14,
+                    centerZ + Math.sin(theta) * 0.16,
+                    -Math.sin(theta) * 0.015,
+                    0.025,
+                    Math.cos(theta) * 0.015
+            );
+        }
+    }
+
+    @Override
+    protected void onClientActiveTick(Level level, BlockPos pos, BlockState state, int activeTick) {
+        RandomSource random = level.getRandom();
+        double centerX = pos.getX() + 0.5;
+        double centerZ = pos.getZ() + 0.5;
+
+        if (activeTick == 6) {
+            playLocalLayeredSound(level, pos, SoundEvents.AMETHYST_BLOCK_CHIME, 0.26f, 1.55f);
+            level.addParticle(ParticleTypes.END_ROD, centerX, pos.getY() + 0.72, centerZ, 0.0, 0.025, 0.0);
+        } else if (activeTick == 20) {
+            playLocalLayeredSound(
+                    level,
+                    pos,
+                    resolveSupplementariesSound(SOUND_TICK, SoundEvents.WOODEN_BUTTON_CLICK_ON),
+                    0.30f,
+                    1.15f
+            );
+        }
+
+        if (activeTick >= 8 && activeTick % 2 == 0) {
+            double jitterX = (random.nextDouble() - 0.5) * 0.05;
+            double jitterZ = (random.nextDouble() - 0.5) * 0.05;
+            level.addParticle(
+                    DustParticleOptions.REDSTONE,
+                    centerX + jitterX,
+                    pos.getY() + 0.54,
+                    centerZ + jitterZ,
+                    0.0,
+                    -0.03,
+                    0.0
+            );
+        }
+        if (activeTick >= 10 && activeTick % 9 == 0) {
+            double angle = random.nextDouble() * Math.PI * 2.0;
+            level.addParticle(
+                    ParticleTypes.END_ROD,
+                    centerX + Math.cos(angle) * 0.14,
+                    pos.getY() + 0.78,
+                    centerZ + Math.sin(angle) * 0.14,
+                    0.0,
+                    0.018,
+                    0.0
+            );
+        }
+    }
+
+    @Override
+    protected void onClientReleaseStart(Level level, BlockPos pos, BlockState state) {
+        double centerX = pos.getX() + 0.5;
+        double centerY = pos.getY() + 0.85;
+        double centerZ = pos.getZ() + 0.5;
+        playLocalLayeredSound(level, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.24f, 1.65f);
+        for (int i = 0; i < 5; i++) {
+            double theta = (Math.PI * 2.0 * i) / 5.0;
+            level.addParticle(
+                    ParticleTypes.END_ROD,
+                    centerX + Math.cos(theta) * 0.12,
+                    centerY,
+                    centerZ + Math.sin(theta) * 0.12,
+                    Math.cos(theta) * 0.02,
+                    0.025,
+                    Math.sin(theta) * 0.02
+            );
+        }
     }
 
     @Override
     protected void spawnActiveAmbientParticles(Level level, BlockPos pos, BlockState state, RandomSource random) {
-        if (random.nextInt(2) == 0) {
-            double x = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.12;
-            double y = pos.getY() + 0.55 - random.nextDouble() * 0.25;
-            double z = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.12;
+        if (random.nextInt(3) == 0) {
+            double x = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.10;
+            double y = pos.getY() + 0.54 - random.nextDouble() * 0.22;
+            double z = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.10;
             level.addParticle(DustParticleOptions.REDSTONE, x, y, z, 0.0, -0.02, 0.0);
         }
     }
