@@ -8,6 +8,8 @@ import net.larsmans.infinitybuttons.InfinityButtons;
 import net.larsmans.infinitybuttons.MinecraftTestBootstrapExtension;
 import net.larsmans.infinitybuttons.advancement.InfinityButtonsTriggers;
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
+import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
+import net.larsmans.infinitybuttons.compat.bop.BopItems;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateItems;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
@@ -625,6 +627,9 @@ class DatapackSemanticsTest {
         for (RegistryEntry<? extends Block> holder : MyNethersDelightBlocks.BLOCKS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
+        for (RegistryEntry<? extends Block> holder : BopBlocks.BLOCKS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
         return paths;
     }
 
@@ -637,6 +642,9 @@ class DatapackSemanticsTest {
             paths.add(holder.getId().getPath());
         }
         for (RegistryEntry<? extends Item> holder : MyNethersDelightItems.ITEMS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        for (RegistryEntry<? extends Item> holder : BopItems.ITEMS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
         return paths;

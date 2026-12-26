@@ -3,6 +3,7 @@ package net.larsmans.infinitybuttons;
 //? if neoforge {
 import net.larsmans.infinitybuttons.advancement.InfinityButtonsTriggers;
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
+import net.larsmans.infinitybuttons.compat.bop.BopCompat;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightCompat;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
@@ -56,6 +57,9 @@ public class InfinityButtons {
         }
         if (IBServices.PLATFORM.isModLoaded("mynethersdelight")) {
             MyNethersDelightCompat.register(modBus);
+        }
+        if (IBServices.PLATFORM.isModLoaded(BopCompat.BOP_MOD_ID)) {
+            BopCompat.register(modBus);
         }
         InfinityButtonsSounds.SOUNDS.register(modBus);
         InfinityButtonsParticleTypes.PARTICLES.register(modBus);

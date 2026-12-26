@@ -14,6 +14,30 @@
     {
       "id": "#infinitybuttons:concrete_powder_large_buttons",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:white_sand_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:orange_sand_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:black_sand_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:white_sand_large_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:orange_sand_large_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:black_sand_large_button",
+      "required": false
     }
   ]
 }

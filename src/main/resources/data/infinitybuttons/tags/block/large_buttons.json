@@ -26,6 +26,18 @@
     "infinitybuttons:dark_prismarine_large_button",
     "infinitybuttons:sand_large_button",
     "infinitybuttons:red_sand_large_button",
-    "infinitybuttons:gravel_large_button"
+    "infinitybuttons:gravel_large_button",
+    {
+      "id": "infinitybuttons:white_sand_large_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:orange_sand_large_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:black_sand_large_button",
+      "required": false
+    }
   ]
 }

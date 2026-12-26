@@ -4,6 +4,9 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
+import net.larsmans.infinitybuttons.compat.bop.BopCompat;
+import net.larsmans.infinitybuttons.compat.bop.BopItems;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
 import net.larsmans.infinitybuttons.compat.create.CreateItems;
@@ -44,6 +47,8 @@ class ModCompatIsolationTest {
         assertEquals(30, CreateItems.ITEMS.getEntries().size(), "Expected 30 Create compat items");
         assertEquals(5, MyNethersDelightBlocks.BLOCKS.getEntries().size(), "Expected 5 My Nether's Delight compat blocks");
         assertEquals(3, MyNethersDelightItems.ITEMS.getEntries().size(), "Expected 3 My Nether's Delight compat items");
+        assertEquals(34, BopBlocks.BLOCKS.getEntries().size(), "Expected 34 Biomes O' Plenty compat blocks");
+        assertEquals(34, BopItems.ITEMS.getEntries().size(), "Expected 34 Biomes O' Plenty compat items");
     }
 
     @Test
@@ -54,6 +59,7 @@ class ModCompatIsolationTest {
         List<String> failures = new ArrayList<>();
         verifyDatapackConditions(dataRoot, itemPaths(CreateItems.ITEMS.getEntries()), CreateCompat.CREATE_MOD_ID, failures);
         verifyDatapackConditions(dataRoot, itemPaths(MyNethersDelightItems.ITEMS.getEntries()), MyNethersDelightCompat.MY_NETHERS_DELIGHT_MOD_ID, failures);
+        verifyDatapackConditions(dataRoot, itemPaths(BopItems.ITEMS.getEntries()), BopCompat.BOP_MOD_ID, failures);
 
         assertTrue(failures.isEmpty(), () -> "Compat datapack condition failures:\n - " + String.join("\n - ", failures));
     }
@@ -69,12 +75,14 @@ class ModCompatIsolationTest {
         Set<String> allCompatBlocks = new TreeSet<>();
         allCompatBlocks.addAll(blockPaths(CreateBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(MyNethersDelightBlocks.BLOCKS.getEntries()));
-        assertEquals(35, allCompatBlocks.size(), "Expected 35 total compat blocks");
+        allCompatBlocks.addAll(blockPaths(BopBlocks.BLOCKS.getEntries()));
+        assertEquals(69, allCompatBlocks.size(), "Expected 69 total compat blocks");
 
         Set<String> allCompatItems = new TreeSet<>();
         allCompatItems.addAll(itemPaths(CreateItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(MyNethersDelightItems.ITEMS.getEntries()));
-        assertEquals(33, allCompatItems.size(), "Expected 33 total compat items");
+        allCompatItems.addAll(itemPaths(BopItems.ITEMS.getEntries()));
+        assertEquals(67, allCompatItems.size(), "Expected 67 total compat items");
 
         List<String> failures = new ArrayList<>();
 
@@ -143,6 +151,8 @@ class ModCompatIsolationTest {
                 () -> Class.forName("com.simibubi.create.api.contraption.BlockMovementChecks"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("com.soytutta.mynethersdelight.MyNethersDelight"));
+        assertThrows(ClassNotFoundException.class,
+                () -> Class.forName("biomesoplenty.core.BiomesOPlenty"));
 
         List<Class<?>> isolatedClasses = List.of(
                 InfinityButtons.class,
@@ -152,22 +162,31 @@ class ModCompatIsolationTest {
                 MyNethersDelightCompat.class,
                 MyNethersDelightBlocks.class,
                 MyNethersDelightItems.class,
-                HoglinTrophyButton.class
+                HoglinTrophyButton.class,
+                BopCompat.class,
+                BopBlocks.class,
+                BopItems.class
         );
 
         for (Class<?> clazz : isolatedClasses) {
             for (Field field : clazz.getDeclaredFields()) {
                 String typeName = field.getType().getName();
-                assertFalse(typeName.startsWith("com.simibubi.create") || typeName.startsWith("com.soytutta.mynethersdelight"),
+                assertFalse(typeName.startsWith("com.simibubi.create")
+                                || typeName.startsWith("com.soytutta.mynethersdelight")
+                                || typeName.startsWith("biomesoplenty."),
                         "Field must not reference optional mod types: " + clazz.getName() + "#" + field.getName());
             }
             for (Method method : clazz.getDeclaredMethods()) {
                 String returnType = method.getReturnType().getName();
-                assertFalse(returnType.startsWith("com.simibubi.create") || returnType.startsWith("com.soytutta.mynethersdelight"),
+                assertFalse(returnType.startsWith("com.simibubi.create")
+                                || returnType.startsWith("com.soytutta.mynethersdelight")
+                                || returnType.startsWith("biomesoplenty."),
                         "Return type must not reference optional mod types: " + clazz.getName() + "#" + method.getName());
                 for (Class<?> paramType : method.getParameterTypes()) {
                     String paramName = paramType.getName();
-                    assertFalse(paramName.startsWith("com.simibubi.create") || paramName.startsWith("com.soytutta.mynethersdelight"),
+                    assertFalse(paramName.startsWith("com.simibubi.create")
+                                    || paramName.startsWith("com.soytutta.mynethersdelight")
+                                    || paramName.startsWith("biomesoplenty."),
                             "Parameter type must not reference optional mod types: " + clazz.getName() + "#" + method.getName());
                 }
             }
@@ -188,6 +207,9 @@ class ModCompatIsolationTest {
                 }
                 if (!rel.startsWith("net/larsmans/infinitybuttons/compat/mynethersdelight/") && content.contains("com.soytutta.mynethersdelight.")) {
                     importViolations.add("My Nether's Delight reference outside compat/mynethersdelight: " + rel);
+                }
+                if (content.contains("biomesoplenty.")) {
+                    importViolations.add("Biomes O' Plenty class reference found in: " + rel);
                 }
             }
         }

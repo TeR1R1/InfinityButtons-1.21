@@ -201,6 +201,14 @@
     {
       "id": "infinitybuttons:small_rose_quartz_tile_secret_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:brimstone_brick_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:chiseled_brimstone_brick_secret_button",
+      "required": false
     }
   ]
 }
