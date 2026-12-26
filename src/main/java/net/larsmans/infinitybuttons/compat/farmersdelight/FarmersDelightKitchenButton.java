@@ -363,6 +363,10 @@ public class FarmersDelightKitchenButton extends AbstractHorizontalButton implem
                 pressed
         );
 
+        if (!ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
+            return;
+        }
+
         RandomSource random = level.getRandom();
         float pitchJitter = materialType.profile().pitchJitter();
         SoundEvent accentSound = resolveAccentSound(pressed);

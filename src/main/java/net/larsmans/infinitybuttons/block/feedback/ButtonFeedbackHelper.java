@@ -52,6 +52,14 @@ public final class ButtonFeedbackHelper {
         return InfinityButtonsConfig.client().interactionParticles();
     }
 
+    public static boolean areEnhancedButtonSoundsEnabled() {
+        return InfinityButtonsConfig.client().enhancedButtonSounds();
+    }
+
+    public static boolean shouldPlayEnhancedSounds(LevelAccessor level) {
+        return !level.isClientSide() || areEnhancedButtonSoundsEnabled();
+    }
+
     public static void playClickSound(
             @Nullable Player player,
             LevelAccessor level,
@@ -106,12 +114,17 @@ public final class ButtonFeedbackHelper {
         ButtonFeedbackProfile profile = materialType.profile();
         RandomSource random = level.getRandom();
         SoundEvent resolvedPrimary = primarySound != null ? primarySound : profile.resolvePrimarySound(pressed);
-        float primaryPitch = computeRandomizedPitch(basePitch, profile.pitchJitter(), random);
+        boolean enhancedSounds = shouldPlayEnhancedSounds(level);
+        float primaryPitch = enhancedSounds
+                ? computeRandomizedPitch(basePitch, profile.pitchJitter(), random)
+                : Math.max(MIN_PITCH, basePitch);
         level.playSound(player, pos, resolvedPrimary, SoundSource.BLOCKS, primaryVolume, primaryPitch);
 
-        SoundEvent secondarySound = profile.resolveSecondarySound();
-        float secondaryPitch = Math.max(MIN_PITCH, primaryPitch + profile.secondaryPitchOffset());
-        level.playSound(player, pos, secondarySound, SoundSource.BLOCKS, profile.secondaryVolume(), secondaryPitch);
+        if (enhancedSounds) {
+            SoundEvent secondarySound = profile.resolveSecondarySound();
+            float secondaryPitch = Math.max(MIN_PITCH, primaryPitch + profile.secondaryPitchOffset());
+            level.playSound(player, pos, secondarySound, SoundSource.BLOCKS, profile.secondaryVolume(), secondaryPitch);
+        }
     }
 
     /**

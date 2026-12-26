@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -27,11 +28,17 @@ class InfinityButtonsConfigTest {
 
     @Test
     void testClientAndServerKeysAreCleanlySplit() {
-        assertTrue(InfinityButtonsConfig.CLIENT_KEYS.contains("muteAlarmSound"));
-        assertTrue(InfinityButtonsConfig.CLIENT_KEYS.contains("tooltips"));
-        assertTrue(InfinityButtonsConfig.CLIENT_KEYS.contains("diamondParticles"));
-        assertTrue(InfinityButtonsConfig.CLIENT_KEYS.contains("buttonAnimations"));
-        assertTrue(InfinityButtonsConfig.CLIENT_KEYS.contains("interactionParticles"));
+        assertEquals(
+                Set.of(
+                        "muteAlarmSound",
+                        "tooltips",
+                        "diamondParticles",
+                        "buttonAnimations",
+                        "interactionParticles",
+                        "enhancedButtonSounds"
+                ),
+                InfinityButtonsConfig.CLIENT_KEYS
+        );
 
         assertFalse(InfinityButtonsConfig.CLIENT_KEYS.contains("alarmSoundType"));
         assertFalse(InfinityButtonsConfig.CLIENT_KEYS.contains("alarmSoundRange"));
@@ -52,6 +59,7 @@ class InfinityButtonsConfigTest {
         assertFalse(InfinityButtonsConfig.SERVER_KEYS.contains("diamondParticles"));
         assertFalse(InfinityButtonsConfig.SERVER_KEYS.contains("buttonAnimations"));
         assertFalse(InfinityButtonsConfig.SERVER_KEYS.contains("interactionParticles"));
+        assertFalse(InfinityButtonsConfig.SERVER_KEYS.contains("enhancedButtonSounds"));
     }
 
     @Test
@@ -62,6 +70,7 @@ class InfinityButtonsConfigTest {
         assertTrue(defaults.diamondParticles());
         assertTrue(defaults.buttonAnimations());
         assertTrue(defaults.interactionParticles());
+        assertTrue(defaults.enhancedButtonSounds());
     }
 
     @Test
@@ -117,7 +126,9 @@ class InfinityButtonsConfigTest {
         JsonObject serverJson = JsonParser.parseString(Files.readString(serverFile, StandardCharsets.UTF_8)).getAsJsonObject();
         assertEquals(InfinityButtonsConfig.SERVER_KEYS, serverJson.keySet());
 
-        InfinityButtonsConfig.ClientConfig customClient = new InfinityButtonsConfig.ClientConfig(true, false, false, false, false);
+        InfinityButtonsConfig.ClientConfig customClient = new InfinityButtonsConfig.ClientConfig(
+                true, false, false, false, false, false
+        );
         InfinityButtonsConfig.ServerConfig customServer = new InfinityButtonsConfig.ServerConfig(
                 AlarmEnum.GLOBAL, 18, false, true, true, true
         );
@@ -183,17 +194,40 @@ class InfinityButtonsConfigTest {
                 """
                 {
                   "muteAlarmSound": true,
-                  "buttonAnimations": "not_a_boolean"
+                  "tooltips": false,
+                  "diamondParticles": false
+                }
+                """,
+                StandardCharsets.UTF_8
+        );
+        InfinityButtonsConfig.ClientConfig legacyClient = InfinityButtonsConfig.loadClient(tempDir);
+        assertTrue(legacyClient.muteAlarmSound());
+        assertFalse(legacyClient.tooltips());
+        assertFalse(legacyClient.diamondParticles());
+        assertTrue(legacyClient.buttonAnimations());
+        assertTrue(legacyClient.interactionParticles());
+        assertTrue(legacyClient.enhancedButtonSounds());
+
+        Files.writeString(
+                clientFile,
+                """
+                {
+                  "muteAlarmSound": true,
+                  "tooltips": false,
+                  "buttonAnimations": "not_a_boolean",
+                  "interactionParticles": 123,
+                  "enhancedButtonSounds": {}
                 }
                 """,
                 StandardCharsets.UTF_8
         );
         InfinityButtonsConfig.ClientConfig fallbackClient = InfinityButtonsConfig.loadClient(tempDir);
         assertTrue(fallbackClient.muteAlarmSound());
-        assertTrue(fallbackClient.tooltips());
+        assertFalse(fallbackClient.tooltips());
         assertTrue(fallbackClient.diamondParticles());
         assertTrue(fallbackClient.buttonAnimations());
         assertTrue(fallbackClient.interactionParticles());
+        assertTrue(fallbackClient.enhancedButtonSounds());
     }
 
     @Test
