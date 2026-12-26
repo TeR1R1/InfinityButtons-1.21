@@ -1,23 +1,23 @@
 package net.larsmans.infinitybuttons.compat.create;
 
 import net.larsmans.infinitybuttons.InfinityButtons;
+import net.larsmans.infinitybuttons.registry.IBRegistry;
+import net.larsmans.infinitybuttons.registry.RegistryEntry;
+import net.minecraft.core.registries.Registries;
 //? if >=1.21.4 {
-/*import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
+/*import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 *///?}
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class CreateItems {
 
-    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(InfinityButtons.MOD_ID);
+    public static final IBRegistry<Item> ITEMS = IBRegistry.create(Registries.ITEM, InfinityButtons.MOD_ID);
 
     static {
-        for (DeferredHolder<Block, ? extends Block> holder : CreateBlocks.BLOCKS.getEntries()) {
+        for (RegistryEntry<? extends Block> holder : CreateBlocks.BLOCKS.getEntries()) {
             String name = holder.getId().getPath();
             ITEMS.register(name, () -> new BlockItem(holder.get(), blockItemProperties(name)));
         }

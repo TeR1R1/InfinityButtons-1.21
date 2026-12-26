@@ -1,5 +1,6 @@
 package net.larsmans.infinitybuttons.platform;
 
+//? if neoforge {
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -52,3 +53,4 @@ public final class NeoForgePlatform implements IBPlatform {
         }
     }
 }
+//?}

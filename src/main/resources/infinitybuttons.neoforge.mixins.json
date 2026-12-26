@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.larsmans.infinitybuttons.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "IBlockExtensionMixin"
+  ],
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

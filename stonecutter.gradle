@@ -1,8 +1,10 @@
 plugins {
     id 'dev.kikugie.stonecutter'
+    id 'net.neoforged.moddev' version '2.0.144' apply false
+    id 'fabric-loom' version '1.15.5' apply false
 }
 
-stonecutter.active '1.21.1'
+stonecutter.active '1.21.1-neoforge'
 
 tasks.named('wrapper', Wrapper).configure {
     // Define wrapper values here so as to not have to always do so when updating gradlew.properties.

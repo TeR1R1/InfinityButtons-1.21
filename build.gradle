@@ -1,13 +1,32 @@
 plugins {
     id 'java-library'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.144'
     id 'idea'
     id 'checkstyle'
 }
 
+def projectName = stonecutter.current.project
 def mcVersion = stonecutter.current.version
-version = "${mod_version}-${mcVersion}"
+def loader = projectName.substring(projectName.lastIndexOf('-') + 1)
+def isNeoForge = loader == 'neoforge'
+def isFabric = loader == 'fabric'
+if (!isNeoForge && !isFabric) {
+    throw new GradleException("Unsupported loader '${loader}' in Stonecutter project '${projectName}'")
+}
+
+stonecutter {
+    constants {
+        match(loader, 'neoforge', 'fabric')
+    }
+}
+
+if (isNeoForge) {
+    apply plugin: 'net.neoforged.moddev'
+} else {
+    apply plugin: 'fabric-loom'
+}
+
+version = "${mod_version}-${mcVersion}-${loader}"
 group = mod_group_id
 
 sourceSets {
@@ -20,17 +39,29 @@ sourceSets {
             exclude("**/*.bbmodel") // BlockBench project files
 
             exclude("src/generated/**/.cache") // datagen cache files
+
+            if (isNeoForge) {
+                exclude('infinitybuttons.fabric.mixins.json')
+            } else {
+                exclude('infinitybuttons.neoforge.mixins.json')
+            }
         }
     }
 
-    gametest {
-        compileClasspath += sourceSets.main.output
-        runtimeClasspath += sourceSets.main.output
+    if (isNeoForge) {
+        gametest {
+            compileClasspath += sourceSets.main.output
+            runtimeClasspath += sourceSets.main.output
+        }
     }
 }
 
 repositories {
     // Add here additional repositories if required by some of the dependencies below.
+    maven {
+        name = 'ParchmentMC'
+        url = 'https://maven.parchmentmc.org'
+    }
     maven {
         name = 'Modrinth'
         url = 'https://api.modrinth.com/maven'
@@ -76,208 +107,219 @@ base {
 // Mojang ships Java 21 to end users in 1.21.1, so mods should target Java 21.
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
-neoForge {
-    // Specify the version of NeoForge to use.
-    version = project.neo_version
+if (isNeoForge) {
+    neoForge {
+        // Specify the version of NeoForge to use.
+        version = project.neo_version
 
-    parchment {
-        mappingsVersion = project.parchment_mappings_version
-        minecraftVersion = project.parchment_minecraft_version
-    }
-
-    // This line is optional. Access Transformers are automatically detected
-    // accessTransformers = project.files('src/main/resources/META-INF/accesstransformer.cfg')
-
-    // Default run configurations.
-    // These can be tweaked, removed, or duplicated as needed.
-    runs {
-        client {
-            client()
-            // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        parchment {
+            mappingsVersion = project.parchment_mappings_version
+            minecraftVersion = project.parchment_minecraft_version
         }
 
-        server {
-            server()
-            programArgument '--nogui'
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        // Default run configurations.
+        runs {
+            client {
+                client()
+                systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            }
+
+            server {
+                server()
+                programArgument '--nogui'
+                systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            }
+
+            gameTestServer {
+                type = "gameTestServer"
+                systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            }
+
+            data {
+                data()
+                programArguments.addAll '--mod', project.mod_id, '--all', '--output', rootProject.file('src/generated/resources/').getAbsolutePath(), '--existing', rootProject.file('src/main/resources/').getAbsolutePath()
+            }
+
+            configureEach {
+                systemProperty 'forge.logging.markers', 'REGISTRIES'
+                logLevel = org.slf4j.event.Level.DEBUG
+            }
         }
-        // This run config launches GameTestServer and runs all registered gametests, then exits.
-        // By default, the server will crash when no gametests are provided.
-        // The gametest system is also enabled by default for other run configs under the /test command.
-        gameTestServer {
-            type = "gameTestServer"
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+
+        mods {
+            "${mod_id}" {
+                sourceSet(sourceSets.main)
+                sourceSet(sourceSets.gametest)
+            }
         }
 
-        data {
-            data()
-            // example of overriding the workingDirectory set in configureEach above, uncomment if you want to use it
-            // gameDirectory = project.file('run-data')
+        addModdingDependenciesTo(sourceSets.gametest)
 
-            // Specify the modid for data generation, where to output the resulting resource, and where to look for existing resources.
-            programArguments.addAll '--mod', project.mod_id, '--all', '--output', rootProject.file('src/generated/resources/').getAbsolutePath(), '--existing', rootProject.file('src/main/resources/').getAbsolutePath()
-        }
-
-        // applies to all the run configs above
-        configureEach {
-            // Recommended logging data for a userdev environment
-            // The markers can be added/remove as needed separated by commas.
-            // "SCAN": For mods scan.
-            // "REGISTRIES": For firing of registry events.
-            // "REGISTRYDUMP": For getting the contents of all registries.
-            systemProperty 'forge.logging.markers', 'REGISTRIES'
-
-            // Recommended logging level for the console
-            // You can set various levels here.
-            // Please read: https://stackoverflow.com/questions/2031163/when-to-use-the-different-log-levels
-            logLevel = org.slf4j.event.Level.DEBUG
+        unitTest {
+            enable()
+            testedMod = mods."${mod_id}"
         }
     }
 
-    mods {
-        // define mod <-> source bindings
-        // these are used to tell the game which sources are for which mod
-        // multi mod projects should define one per mod
-        "${mod_id}" {
-            sourceSet(sourceSets.main)
-            sourceSet(sourceSets.gametest)
-        }
+    tasks.named('createMinecraftArtifacts').configure {
+        dependsOn 'stonecutterGenerate'
     }
 
-    addModdingDependenciesTo(sourceSets.gametest)
-
-    unitTest {
-        enable()
-        testedMod = mods."${mod_id}"
+    configurations {
+        runtimeClasspath.extendsFrom localRuntime
+        gametestImplementation.extendsFrom implementation
+        gametestCompileOnly.extendsFrom compileOnly
+        gametestRuntimeOnly.extendsFrom runtimeOnly
     }
-}
-
-tasks.named('createMinecraftArtifacts').configure {
-    dependsOn 'stonecutterGenerate'
-}
-
-// Sets up a dependency configuration called 'localRuntime'.
-// This configuration should be used instead of 'runtimeOnly' to declare
-// a dependency that will be present for runtime testing but that is
-// "optional", meaning it will not be pulled by dependents of this mod.
-configurations {
-    runtimeClasspath.extendsFrom localRuntime
-    gametestImplementation.extendsFrom implementation
-    gametestCompileOnly.extendsFrom compileOnly
-    gametestRuntimeOnly.extendsFrom runtimeOnly
 }
 
 dependencies {
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-    testImplementation "net.neoforged:testframework:${neo_version}"
+
     def jadeVersion = findProperty('jade_version')?.toString()?.trim()
-    if (jadeVersion) {
-        compileOnly "maven.modrinth:jade:${jadeVersion}"
-    }
     def sableCompanionVersion = findProperty('sable_companion_version')?.toString()?.trim()
-    if (sableCompanionVersion) {
-        compileOnly "dev.ryanhcode.sable-companion:sable-companion-common-${mcVersion}:${sableCompanionVersion}"
-    }
     def emiVersion = findProperty('emi_version')?.toString()?.trim()
-    if (emiVersion) {
-        compileOnly "dev.emi:emi-neoforge:${emiVersion}:api"
-    }
     def jeiVersion = findProperty('jei_version')?.toString()?.trim()
-    if (jeiVersion) {
-        compileOnly "mezz.jei:jei-${mcVersion}-common-api:${jeiVersion}"
-        compileOnly "mezz.jei:jei-${mcVersion}-neoforge-api:${jeiVersion}"
-    }
     def createVersion = findProperty('create_version')?.toString()?.trim()
-    if (createVersion) {
-        compileOnly("com.simibubi.create:create-${mcVersion}:${createVersion}:slim") {
-            transitive = false
+
+    if (isNeoForge) {
+        testImplementation "net.neoforged:testframework:${neo_version}"
+        if (jadeVersion) {
+            compileOnly "maven.modrinth:jade:${jadeVersion}"
+        }
+        if (sableCompanionVersion) {
+            compileOnly "dev.ryanhcode.sable-companion:sable-companion-common-${mcVersion}:${sableCompanionVersion}"
+        }
+        if (emiVersion) {
+            compileOnly "dev.emi:emi-neoforge:${emiVersion}:api"
+        }
+        if (jeiVersion) {
+            compileOnly "mezz.jei:jei-${mcVersion}-common-api:${jeiVersion}"
+            compileOnly "mezz.jei:jei-${mcVersion}-neoforge-api:${jeiVersion}"
+        }
+        if (createVersion) {
+            compileOnly("com.simibubi.create:create-${mcVersion}:${createVersion}:slim") {
+                transitive = false
+            }
+        }
+
+        // Opt-in multi-mod runtime testing via -PcompatRuntime=true and optional -PcompatRuntimeMods=jade,jei,emi.
+        // Dependencies are attached strictly to localRuntime so production JARs and published POMs are unaffected.
+        def compatRuntimeEnabled = providers.gradleProperty('compatRuntime')
+                .map { it.trim().equalsIgnoreCase('true') }
+                .getOrElse(false)
+        if (compatRuntimeEnabled) {
+            def compatRuntimeCatalog = [
+                    jade: jadeVersion ? "maven.modrinth:jade:${jadeVersion}" : null,
+                    jei : jeiVersion ? "mezz.jei:jei-${mcVersion}-neoforge:${jeiVersion}" : null,
+                    emi : emiVersion ? "dev.emi:emi-neoforge:${emiVersion}" : null,
+            ]
+            def compatRuntimeModsRaw = providers.gradleProperty('compatRuntimeMods').orNull
+            def requestedCompatMods = (compatRuntimeModsRaw != null && !compatRuntimeModsRaw.trim().isEmpty())
+                    ? compatRuntimeModsRaw.split(',')
+                            .collect { it.trim().toLowerCase(Locale.ROOT) }
+                            .findAll { !it.isEmpty() }
+                            .unique()
+                    : compatRuntimeCatalog.findAll { _, coord -> coord != null }.keySet() as List<String>
+
+            def attachedCompatMods = []
+            requestedCompatMods.each { modKey ->
+                if (!compatRuntimeCatalog.containsKey(modKey)) {
+                    logger.warn("[compatRuntime] Skipping unsupported compat runtime mod '{}' for MC {} (supported: {}).",
+                            modKey, mcVersion, compatRuntimeCatalog.keySet().join(', '))
+                    return
+                }
+                def coord = compatRuntimeCatalog[modKey]
+                if (!coord) {
+                    logger.warn("[compatRuntime] Skipping '{}' for MC {}: no version property is configured for this Minecraft version.",
+                            modKey, mcVersion)
+                    return
+                }
+                localRuntime coord
+                attachedCompatMods.add("${modKey} (${coord})")
+            }
+            logger.lifecycle("[compatRuntime] MC {}: attached localRuntime compat mods: {}",
+                    mcVersion, attachedCompatMods.isEmpty() ? 'none' : attachedCompatMods.join(', '))
+        }
+    } else {
+        minecraft "com.mojang:minecraft:${mcVersion}"
+        mappings loom.layered() {
+            officialMojangMappings()
+            parchment("org.parchmentmc.data:parchment-${parchment_minecraft_version}:${parchment_mappings_version}@zip")
+        }
+        modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+        modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+        testImplementation "net.fabricmc:fabric-loader-junit:${fabric_loader_version}"
+
+        if (jadeVersion) {
+            modCompileOnly "maven.modrinth:jade:${jadeVersion}"
+        }
+        if (sableCompanionVersion) {
+            compileOnly "dev.ryanhcode.sable-companion:sable-companion-common-${mcVersion}:${sableCompanionVersion}"
+        }
+        if (emiVersion) {
+            modCompileOnly "dev.emi:emi-fabric:${emiVersion}:api"
+        }
+        if (jeiVersion) {
+            modCompileOnly "mezz.jei:jei-${mcVersion}-common-api:${jeiVersion}"
         }
     }
-
-    // Opt-in multi-mod runtime testing via -PcompatRuntime=true and optional -PcompatRuntimeMods=jade,jei,emi.
-    // Dependencies are attached strictly to localRuntime so production JARs and published POMs are unaffected.
-    def compatRuntimeEnabled = providers.gradleProperty('compatRuntime')
-            .map { it.trim().equalsIgnoreCase('true') }
-            .getOrElse(false)
-    if (compatRuntimeEnabled) {
-        def compatRuntimeCatalog = [
-                jade: jadeVersion ? "maven.modrinth:jade:${jadeVersion}" : null,
-                jei : jeiVersion ? "mezz.jei:jei-${mcVersion}-neoforge:${jeiVersion}" : null,
-                emi : emiVersion ? "dev.emi:emi-neoforge:${emiVersion}" : null,
-        ]
-        def compatRuntimeModsRaw = providers.gradleProperty('compatRuntimeMods').orNull
-        def requestedCompatMods = (compatRuntimeModsRaw != null && !compatRuntimeModsRaw.trim().isEmpty())
-                ? compatRuntimeModsRaw.split(',')
-                        .collect { it.trim().toLowerCase(Locale.ROOT) }
-                        .findAll { !it.isEmpty() }
-                        .unique()
-                : compatRuntimeCatalog.findAll { _, coord -> coord != null }.keySet() as List<String>
-
-        def attachedCompatMods = []
-        requestedCompatMods.each { modKey ->
-            if (!compatRuntimeCatalog.containsKey(modKey)) {
-                logger.warn("[compatRuntime] Skipping unsupported compat runtime mod '{}' for MC {} (supported: {}).",
-                        modKey, mcVersion, compatRuntimeCatalog.keySet().join(', '))
-                return
-            }
-            def coord = compatRuntimeCatalog[modKey]
-            if (!coord) {
-                logger.warn("[compatRuntime] Skipping '{}' for MC {}: no version property is configured for this Minecraft version.",
-                        modKey, mcVersion)
-                return
-            }
-            localRuntime coord
-            attachedCompatMods.add("${modKey} (${coord})")
-        }
-        logger.lifecycle("[compatRuntime] MC {}: attached localRuntime compat mods: {}",
-                mcVersion, attachedCompatMods.isEmpty() ? 'none' : attachedCompatMods.join(', '))
-    }
-
-    // Example mod dependency using a mod jar from ./libs with a flat dir repository
-    // This maps to ./libs/coolmod-${mc_version}-${coolmod_version}.jar
-    // The group id is ignored when searching -- in this case, it is "blank"
-    // implementation "blank:coolmod-${mc_version}:${coolmod_version}"
-
-    // Example mod dependency using a file as dependency
-    // implementation files("libs/coolmod-${mc_version}-${coolmod_version}.jar")
-
-    // Example project dependency using a sister or child project:
-    // implementation project(":myproject")
-
-    // For more info:
-    // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
-    // http://www.gradle.org/docs/current/userguide/dependency_management.html
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.
 // A missing property will result in an error. Properties are expanded using ${} Groovy notation.
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
-    var replaceProperties = [
-            minecraft_version      : minecraft_version,
-            minecraft_version_range: minecraft_version_range,
-            neo_version            : neo_version,
-            neo_version_range      : neo_version_range,
-            loader_version_range   : loader_version_range,
-            mod_id                 : mod_id,
-            mod_name               : mod_name,
-            mod_license            : mod_license,
-            mod_version            : mod_version,
-            mod_authors            : mod_authors,
-            mod_description        : mod_description,
-    ]
-    inputs.properties replaceProperties
-    expand replaceProperties
-    from rootProject.file("src/main/templates")
+    if (isNeoForge) {
+        var replaceProperties = [
+                minecraft_version      : minecraft_version,
+                minecraft_version_range: minecraft_version_range,
+                neo_version            : neo_version,
+                neo_version_range      : neo_version_range,
+                loader_version_range   : loader_version_range,
+                mod_id                 : mod_id,
+                mod_name               : mod_name,
+                mod_license            : mod_license,
+                mod_version            : mod_version,
+                mod_authors            : mod_authors,
+                mod_description        : mod_description,
+        ]
+        inputs.properties replaceProperties
+        expand replaceProperties
+        from(rootProject.file("src/main/templates")) {
+            include 'META-INF/neoforge.mods.toml'
+        }
+    } else {
+        def hasEmi = findProperty('emi_version')?.toString()?.trim() ? true : false
+        def fabricEmiEntrypoint = hasEmi
+                ? ',\n    "emi": [\n      "net.larsmans.infinitybuttons.compat.emi.InfinityButtonsEmiPlugin"\n    ]'
+                : ''
+        var replaceProperties = [
+                minecraft_version    : minecraft_version,
+                mod_id               : mod_id,
+                mod_name             : mod_name,
+                mod_license          : mod_license,
+                mod_version          : mod_version,
+                mod_authors          : mod_authors,
+                mod_description      : mod_description,
+                fabric_emi_entrypoint: fabricEmiEntrypoint,
+        ]
+        inputs.properties replaceProperties
+        expand replaceProperties
+        from(rootProject.file("src/main/templates")) {
+            include 'fabric.mod.json'
+        }
+    }
     into layout.buildDirectory.dir("generated/sources/modMetadata")
 }
 // Include the output of "generateModMetadata" as an input directory for the build
 // this works with both building through Gradle and the IDE.
 sourceSets.main.resources.srcDir generateModMetadata
-// To avoid having to run "generateModMetadata" manually, make it run on every project reload
-neoForge.ideSyncTask generateModMetadata
+if (isNeoForge) {
+    // To avoid having to run "generateModMetadata" manually, make it run on every project reload
+    neoForge.ideSyncTask generateModMetadata
+}
 
 @CacheableTask
 abstract class GenerateClientItemDefinitionsTask extends DefaultTask {
@@ -403,7 +445,9 @@ if (isMc1214OrNewer) {
         outputDir.set(layout.buildDirectory.dir('generated/sources/clientItemDefinitions'))
     }
     sourceSets.main.resources.srcDir(generateClientItemDefinitions)
-    neoForge.ideSyncTask(generateClientItemDefinitions)
+    if (isNeoForge) {
+        neoForge.ideSyncTask(generateClientItemDefinitions)
+    }
 
     sourceSets.main.resources.exclude('data/*/recipe/*.json')
     convertRecipesFor1214 = tasks.register('convertRecipesFor1214', ConvertRecipesFor1214Task) {
@@ -733,10 +777,12 @@ def validateResourceJson = tasks.register('validateResourceJson', ValidateResour
         include '**/*.json'
         exclude '**/.cache/**'
     })
-    jsonFiles.from(sourceSets.gametest.resources.matching {
-        include '**/*.json'
-        exclude '**/.cache/**'
-    })
+    if (isNeoForge) {
+        jsonFiles.from(sourceSets.gametest.resources.matching {
+            include '**/*.json'
+            exclude '**/.cache/**'
+        })
+    }
     if (convertRecipesFor1214 != null) {
         jsonFiles.from(convertRecipesFor1214.map { task ->
             fileTree(task.outputDir) {
@@ -749,13 +795,16 @@ def validateResourceJson = tasks.register('validateResourceJson', ValidateResour
 }
 
 tasks.named('check').configure {
-    dependsOn(validateResourceJson, tasks.named('compileGametestJava'))
+    dependsOn(validateResourceJson)
+    if (isNeoForge) {
+        dependsOn(tasks.named('compileGametestJava'))
+    }
 }
 
 def collectJar = tasks.register('collectJar', Copy) {
     group = 'build'
     description = 'Copies the built versioned mod JAR into the root build/libs directory.'
-    from(tasks.named('jar'))
+    from(isFabric ? tasks.named('remapJar') : tasks.named('jar'))
     into(rootProject.layout.buildDirectory.dir('libs'))
 }
 

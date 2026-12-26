@@ -1,5 +1,6 @@
 package net.larsmans.infinitybuttons;
 
+//? if neoforge {
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.particle.DiamondSparkleParticle;
 import net.larsmans.infinitybuttons.particle.InfinityButtonsParticleTypes;
@@ -25,3 +26,4 @@ public class InfinityButtonsClient {
         InfinityButtonsConfig.clearSyncedServerConfig();
     }
 }
+//?}

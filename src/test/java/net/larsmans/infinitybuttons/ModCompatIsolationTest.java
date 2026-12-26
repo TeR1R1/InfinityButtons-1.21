@@ -11,10 +11,11 @@ import net.larsmans.infinitybuttons.compat.mynethersdelight.HoglinTrophyButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightCompat;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightItems;
+import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.registries.DeferredHolder;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.io.IOException;
 import java.lang.reflect.Field;
@@ -34,6 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@ExtendWith(MinecraftTestBootstrapExtension.class)
 class ModCompatIsolationTest {
 
     @Test
@@ -225,17 +227,17 @@ class ModCompatIsolationTest {
         }
     }
 
-    private static Set<String> blockPaths(Iterable<? extends DeferredHolder<Block, ? extends Block>> holders) {
+    private static Set<String> blockPaths(Iterable<? extends RegistryEntry<? extends Block>> holders) {
         Set<String> paths = new TreeSet<>();
-        for (DeferredHolder<Block, ? extends Block> holder : holders) {
+        for (RegistryEntry<? extends Block> holder : holders) {
             paths.add(holder.getId().getPath());
         }
         return paths;
     }
 
-    private static Set<String> itemPaths(Iterable<? extends DeferredHolder<Item, ? extends Item>> holders) {
+    private static Set<String> itemPaths(Iterable<? extends RegistryEntry<? extends Item>> holders) {
         Set<String> paths = new TreeSet<>();
-        for (DeferredHolder<Item, ? extends Item> holder : holders) {
+        for (RegistryEntry<? extends Item> holder : holders) {
             paths.add(holder.getId().getPath());
         }
         return paths;

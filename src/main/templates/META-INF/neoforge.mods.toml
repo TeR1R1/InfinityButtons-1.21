@@ -16,6 +16,9 @@ description='''${mod_description}'''
 [[mixins]]
 config="infinitybuttons.mixins.json"
 
+[[mixins]]
+config="infinitybuttons.neoforge.mixins.json"
+
 [[dependencies.${mod_id}]]
     modId="neoforge"
     type="required"

@@ -51,14 +51,14 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Run multi-mod compat GameTests (${{ matrix.mc_version }})
+      - name: Run multi-mod compat GameTests (${{ matrix.mc_version }}-neoforge)
         timeout-minutes: 10
         env:
           COMPAT_MODS: ${{ github.event_name == 'workflow_dispatch' && inputs.compat_mods || 'jade,jei' }}
         run: |
           chmod +x gradlew
           if [ -n "$COMPAT_MODS" ]; then
-            ./gradlew :${{ matrix.mc_version }}:runGameTestServer -PcompatRuntime=true -PcompatRuntimeMods="$COMPAT_MODS" --no-daemon
+            ./gradlew :${{ matrix.mc_version }}-neoforge:runGameTestServer -PcompatRuntime=true -PcompatRuntimeMods="$COMPAT_MODS" --no-daemon
           else
-            ./gradlew :${{ matrix.mc_version }}:runGameTestServer -PcompatRuntime=true --no-daemon
+            ./gradlew :${{ matrix.mc_version }}-neoforge:runGameTestServer -PcompatRuntime=true --no-daemon
           fi

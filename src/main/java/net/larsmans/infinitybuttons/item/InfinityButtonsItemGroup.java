@@ -1,5 +1,8 @@
 package net.larsmans.infinitybuttons.item;
 
+//? if fabric {
+/*import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+*///?}
 import net.larsmans.infinitybuttons.InfinityButtons;
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
 import net.larsmans.infinitybuttons.block.custom.DoorbellButton;
@@ -15,6 +18,7 @@ import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButt
 import net.larsmans.infinitybuttons.block.custom.secretbutton.BookshelfSecretButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.PlankSecretButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
+import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -22,7 +26,6 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -31,8 +34,12 @@ import java.util.Objects;
 
 public class InfinityButtonsItemGroup {
 
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> INFINITYBUTTONS = InfinityButtonsItems.CREATIVE_TABS.register("infinitybuttons",
+    public static final RegistryEntry<CreativeModeTab> INFINITYBUTTONS = InfinityButtonsItems.CREATIVE_TABS.register("infinitybuttons",
+            //? if fabric {
+            /*() -> FabricItemGroup.builder()
+            *///?} else {
             () -> CreativeModeTab.builder()
+            //?}
                     .title(Component.translatable("itemGroup.infinitybuttons"))
                     .icon(() -> new ItemStack(InfinityButtonsBlocks.OAK_LARGE_BUTTON.get()))
                     .displayItems(InfinityButtonsItemGroup::buildContents)

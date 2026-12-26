@@ -15,13 +15,13 @@ jobs:
     outputs:
       mod_id: ${{ steps.verify_version.outputs.mod_id }}
       mod_version: ${{ steps.verify_version.outputs.mod_version }}
-      versions_json: ${{ steps.verify_version.outputs.versions_json }}
+      targets_json: ${{ steps.verify_version.outputs.targets_json }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify tag matches gradle.properties and discover versions
+      - name: Verify tag matches gradle.properties and discover targets
         id: verify_version
         shell: bash
         env:
@@ -53,28 +53,33 @@ jobs:
             exit 1
           fi
 
-          mapfile -t MC_VERSIONS < <(
-            for props in versions/*/gradle.properties; do
-              if [[ -f "${props}" ]]; then
-                sed -n 's/^[[:space:]]*minecraft_version[[:space:]]*=[[:space:]]*//p' "${props}" | head -n 1 | tr -d '\r' | sed 's/[[:space:]]*$//'
+          TARGETS_LINES=""
+          for props in versions/*/gradle.properties; do
+            if [[ -f "${props}" ]]; then
+              target_dir="$(basename "$(dirname "${props}")")"
+              mc_ver="$(sed -n 's/^[[:space:]]*minecraft_version[[:space:]]*=[[:space:]]*//p' "${props}" | head -n 1 | tr -d '\r' | sed 's/[[:space:]]*$//')"
+              loader="${target_dir##*-}"
+              if [[ -n "${mc_ver}" && ( "${loader}" == "neoforge" || "${loader}" == "fabric" ) ]]; then
+                TARGETS_LINES+="${mc_ver} ${loader}"$'\n'
               fi
-            done | sed '/^$/d' | sort -V
-          )
+            fi
+          done
 
-          if [[ "${#MC_VERSIONS[@]}" -eq 0 ]]; then
-            echo "::error::No Stonecutter version directories with minecraft_version found under versions/."
+          TARGETS_SORTED="$(printf '%s' "${TARGETS_LINES}" | sed '/^$/d' | sort -V)"
+          if [[ -z "${TARGETS_SORTED}" ]]; then
+            echo "::error::No Stonecutter (mc_version, loader) targets found under versions/*/gradle.properties."
             exit 1
           fi
 
-          VERSIONS_JSON="$(printf '%s\n' "${MC_VERSIONS[@]}" | jq -R . | jq -cs .)"
+          TARGETS_JSON="$(printf '%s\n' "${TARGETS_SORTED}" | awk '{printf "{\"mc_version\":\"%s\",\"loader\":\"%s\"}\n", $1, $2}' | jq -cs .)"
 
           {
             echo "mod_id=${MOD_ID}"
             echo "mod_version=${MOD_VERSION}"
-            echo "versions_json=${VERSIONS_JSON}"
+            echo "targets_json=${TARGETS_JSON}"
           } >> "${GITHUB_OUTPUT}"
 
-          echo "Verified tag '${TAG_NAME}' matches mod_version '${MOD_VERSION}' for versions: ${VERSIONS_JSON}"
+          echo "Verified tag '${TAG_NAME}' matches mod_version '${MOD_VERSION}' for targets: ${TARGETS_JSON}"
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
@@ -85,41 +90,41 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build all Stonecutter version JARs
+      - name: Build all Stonecutter target JARs
         shell: bash
         env:
           MOD_ID: ${{ steps.verify_version.outputs.mod_id }}
           MOD_VERSION: ${{ steps.verify_version.outputs.mod_version }}
-          VERSIONS_JSON: ${{ steps.verify_version.outputs.versions_json }}
+          TARGETS_JSON: ${{ steps.verify_version.outputs.targets_json }}
         run: |
           set -euo pipefail
           chmod +x ./gradlew
           ./gradlew chiseledBuild --no-daemon
 
-          while IFS= read -r mc_version; do
-            jar_name="${MOD_ID}-${MOD_VERSION}-${mc_version}.jar"
+          while IFS=$'\t' read -r mc_version loader; do
+            jar_name="${MOD_ID}-${MOD_VERSION}-${mc_version}-${loader}.jar"
             if [[ ! -f "build/libs/${jar_name}" ]]; then
               echo "::error::Expected mod JAR 'build/libs/${jar_name}' was not produced by ./gradlew chiseledBuild."
               ls -la build/libs || true
               exit 1
             fi
-          done < <(jq -r '.[]' <<< "${VERSIONS_JSON}")
+          done < <(jq -r '.[] | "\(.mc_version)\t\(.loader)"' <<< "${TARGETS_JSON}")
 
       - name: Generate SHA-256 checksums
         shell: bash
         env:
           MOD_ID: ${{ steps.verify_version.outputs.mod_id }}
           MOD_VERSION: ${{ steps.verify_version.outputs.mod_version }}
-          VERSIONS_JSON: ${{ steps.verify_version.outputs.versions_json }}
+          TARGETS_JSON: ${{ steps.verify_version.outputs.targets_json }}
         run: |
           set -euo pipefail
           cd build/libs
-          while IFS= read -r mc_version; do
-            jar_name="${MOD_ID}-${MOD_VERSION}-${mc_version}.jar"
+          while IFS=$'\t' read -r mc_version loader; do
+            jar_name="${MOD_ID}-${MOD_VERSION}-${mc_version}-${loader}.jar"
             checksum_name="${jar_name}.sha256"
             sha256sum "${jar_name}" > "${checksum_name}"
             sha256sum -c "${checksum_name}"
-          done < <(jq -r '.[]' <<< "${VERSIONS_JSON}")
+          done < <(jq -r '.[] | "\(.mc_version)\t\(.loader)"' <<< "${TARGETS_JSON}")
 
       - name: Upload release artifacts
         uses: actions/upload-artifact@v4
@@ -176,7 +181,7 @@ jobs:
             --verify-tag
 
   publish-curseforge:
-    name: Publish to CurseForge (${{ matrix.mc_version }})
+    name: Publish to CurseForge (${{ matrix.target.mc_version }}-${{ matrix.target.loader }})
     needs: [build, release]
     runs-on: ubuntu-latest
     permissions:
@@ -185,7 +190,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        mc_version: ${{ fromJson(needs.build.outputs.versions_json) }}
+        target: ${{ fromJson(needs.build.outputs.targets_json) }}
 
     steps:
       - name: Download release artifacts
@@ -213,9 +218,9 @@ jobs:
         with:
           curseforge-id: '1671727'
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
-          files: release-assets/${{ needs.build.outputs.mod_id }}-${{ needs.build.outputs.mod_version }}-${{ matrix.mc_version }}.jar
-          name: ${{ github.ref_name }} (MC ${{ matrix.mc_version }})
-          version: ${{ needs.build.outputs.mod_version }}-${{ matrix.mc_version }}
+          files: release-assets/${{ needs.build.outputs.mod_id }}-${{ needs.build.outputs.mod_version }}-${{ matrix.target.mc_version }}-${{ matrix.target.loader }}.jar
+          name: ${{ github.ref_name }} (MC ${{ matrix.target.mc_version }} ${{ matrix.target.loader }})
+          version: ${{ needs.build.outputs.mod_version }}-${{ matrix.target.mc_version }}-${{ matrix.target.loader }}
           changelog-file: release-notes.md
-          game-versions: ${{ matrix.mc_version }}
-          loaders: neoforge
+          game-versions: ${{ matrix.target.mc_version }}
+          loaders: ${{ matrix.target.loader }}

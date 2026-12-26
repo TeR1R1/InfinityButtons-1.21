@@ -28,7 +28,12 @@ class DualSidedIsolationTest {
         "net.larsmans.infinitybuttons.network.ConfigSyncPayload",
         "net.larsmans.infinitybuttons.platform.IBPlatform",
         "net.larsmans.infinitybuttons.platform.IBServices",
+        //? if fabric {
+        /*"net.larsmans.infinitybuttons.platform.FabricPlatform",
+        "net.larsmans.infinitybuttons.InfinityButtonsFabric",
+        *///?} else {
         "net.larsmans.infinitybuttons.platform.NeoForgePlatform",
+        //?}
         "net.larsmans.infinitybuttons.InfinityButtonsUtil",
         "net.larsmans.infinitybuttons.InfinityButtons",
         "net.larsmans.infinitybuttons.IBEvents",
@@ -46,7 +51,11 @@ class DualSidedIsolationTest {
         "net.larsmans.infinitybuttons.network.ConfigSyncPayload",
         "net.larsmans.infinitybuttons.platform.IBPlatform",
         "net.larsmans.infinitybuttons.platform.IBServices",
+        //? if fabric {
+        /*"net.larsmans.infinitybuttons.platform.FabricPlatform",
+        *///?} else {
         "net.larsmans.infinitybuttons.platform.NeoForgePlatform",
+        //?}
         "net.larsmans.infinitybuttons.InfinityButtonsUtil",
         "net.larsmans.infinitybuttons.block.custom.emergencybutton.EmergencyButton",
         "net.larsmans.infinitybuttons.config.InfinityButtonsConfig"

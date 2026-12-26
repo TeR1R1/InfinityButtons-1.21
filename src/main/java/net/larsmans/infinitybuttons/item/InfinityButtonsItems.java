@@ -6,6 +6,8 @@ import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
 /*import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
 *///?}
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
+import net.larsmans.infinitybuttons.registry.IBRegistry;
+import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 //? if >=1.21.5 {
@@ -27,10 +29,6 @@ import net.minecraft.world.item.StandingAndWallBlockItem;
 import net.minecraft.world.item.component.TooltipDisplay;
 *///?}
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.registries.DeferredBlock;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredItem;
-import net.neoforged.neoforge.registries.DeferredRegister;
 //? if >=1.21.5 {
 /*import java.util.ArrayList;
 import java.util.List;
@@ -39,8 +37,8 @@ import java.util.function.Consumer;
 
 public class InfinityButtonsItems {
 
-    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(InfinityButtons.MOD_ID);
-    public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, InfinityButtons.MOD_ID);
+    public static final IBRegistry<Item> ITEMS = IBRegistry.create(Registries.ITEM, InfinityButtons.MOD_ID);
+    public static final IBRegistry<CreativeModeTab> CREATIVE_TABS = IBRegistry.create(Registries.CREATIVE_MODE_TAB, InfinityButtons.MOD_ID);
 
     // Register a BlockItem for every block, except the safe emergency buttons (custom item)
     // and the torch blocks (registered together with their wall variant below).
@@ -51,7 +49,7 @@ public class InfinityButtonsItems {
                 "torch_button", "wall_torch_button", "torch_lever", "wall_torch_lever",
                 "soul_torch_button", "soul_wall_torch_button", "soul_torch_lever", "soul_wall_torch_lever",
                 "redstone_torch_button", "redstone_wall_torch_button", "redstone_torch_lever", "redstone_wall_torch_lever");
-        for (DeferredHolder<Block, ? extends Block> holder : InfinityButtonsBlocks.BLOCKS.getEntries()) {
+        for (RegistryEntry<? extends Block> holder : InfinityButtonsBlocks.BLOCKS.getEntries()) {
             String name = holder.getId().getPath();
             if (torchBlocks.contains(name)) {
                 continue;
@@ -84,12 +82,12 @@ public class InfinityButtonsItems {
      * Torches
      */
 
-    public static final DeferredItem<Item> TORCH_BUTTON = registerTorch("torch_button", InfinityButtonsBlocks.TORCH_BUTTON, InfinityButtonsBlocks.WALL_TORCH_BUTTON);
-    public static final DeferredItem<Item> TORCH_LEVER = registerTorch("torch_lever", InfinityButtonsBlocks.TORCH_LEVER, InfinityButtonsBlocks.WALL_TORCH_LEVER);
-    public static final DeferredItem<Item> SOUL_TORCH_BUTTON = registerTorch("soul_torch_button", InfinityButtonsBlocks.SOUL_TORCH_BUTTON, InfinityButtonsBlocks.SOUL_WALL_TORCH_BUTTON);
-    public static final DeferredItem<Item> SOUL_TORCH_LEVER = registerTorch("soul_torch_lever", InfinityButtonsBlocks.SOUL_TORCH_LEVER, InfinityButtonsBlocks.SOUL_WALL_TORCH_LEVER);
-    public static final DeferredItem<Item> REDSTONE_TORCH_BUTTON = registerTorch("redstone_torch_button", InfinityButtonsBlocks.REDSTONE_TORCH_BUTTON, InfinityButtonsBlocks.REDSTONE_WALL_TORCH_BUTTON);
-    public static final DeferredItem<Item> REDSTONE_TORCH_LEVER = registerTorch("redstone_torch_lever", InfinityButtonsBlocks.REDSTONE_TORCH_LEVER, InfinityButtonsBlocks.REDSTONE_WALL_TORCH_LEVER);
+    public static final RegistryEntry<Item> TORCH_BUTTON = registerTorch("torch_button", InfinityButtonsBlocks.TORCH_BUTTON, InfinityButtonsBlocks.WALL_TORCH_BUTTON);
+    public static final RegistryEntry<Item> TORCH_LEVER = registerTorch("torch_lever", InfinityButtonsBlocks.TORCH_LEVER, InfinityButtonsBlocks.WALL_TORCH_LEVER);
+    public static final RegistryEntry<Item> SOUL_TORCH_BUTTON = registerTorch("soul_torch_button", InfinityButtonsBlocks.SOUL_TORCH_BUTTON, InfinityButtonsBlocks.SOUL_WALL_TORCH_BUTTON);
+    public static final RegistryEntry<Item> SOUL_TORCH_LEVER = registerTorch("soul_torch_lever", InfinityButtonsBlocks.SOUL_TORCH_LEVER, InfinityButtonsBlocks.SOUL_WALL_TORCH_LEVER);
+    public static final RegistryEntry<Item> REDSTONE_TORCH_BUTTON = registerTorch("redstone_torch_button", InfinityButtonsBlocks.REDSTONE_TORCH_BUTTON, InfinityButtonsBlocks.REDSTONE_WALL_TORCH_BUTTON);
+    public static final RegistryEntry<Item> REDSTONE_TORCH_LEVER = registerTorch("redstone_torch_lever", InfinityButtonsBlocks.REDSTONE_TORCH_LEVER, InfinityButtonsBlocks.REDSTONE_WALL_TORCH_LEVER);
 
     private static Item.Properties blockItemProperties(String name) {
         Item.Properties props = new Item.Properties();
@@ -100,7 +98,7 @@ public class InfinityButtonsItems {
         return props;
     }
 
-    private static DeferredItem<Item> registerTorch(String name, DeferredBlock<Block> standing, DeferredBlock<Block> wall) {
+    private static RegistryEntry<Item> registerTorch(String name, RegistryEntry<Block> standing, RegistryEntry<Block> wall) {
         //? if >=1.21.4 {
         /*return ITEMS.register(name, () -> new StandingAndWallBlockItem(standing.get(), wall.get(), Direction.DOWN, blockItemProperties(name)));
         *///?} else {
