@@ -2,13 +2,16 @@ package net.larsmans.infinitybuttons.block.custom.torch;
 
 import com.mojang.serialization.MapCodec;
 
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
+import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackProvider;
+import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -30,7 +33,7 @@ import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
-public class RedstoneTorchButton extends TorchBlock {
+public class RedstoneTorchButton extends TorchBlock implements MaterialFeedbackProvider {
     @Override
     public MapCodec<? extends TorchBlock> codec() {
         return simpleCodec(p -> new RedstoneTorchButton(p, false));
@@ -56,10 +59,12 @@ public class RedstoneTorchButton extends TorchBlock {
             if (state.getValue(LIT)) {
                 this.powerOff(state, level, pos);
                 this.playClickSound(player, level, pos, false);
+                ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), false, true);
                 level.gameEvent(player, GameEvent.BLOCK_DEACTIVATE, pos);
             } else {
                 this.powerOn(state, level, pos);
                 this.playClickSound(player, level, pos, true);
+                ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), true, true);
                 level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
             }
             //? if >=1.21.4 {
@@ -73,6 +78,7 @@ public class RedstoneTorchButton extends TorchBlock {
         }
         this.powerOn(state, level, pos);
         this.playClickSound(player, level, pos, true);
+        ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), true, true);
         level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
         //? if >=1.21.4 {
         /*return InteractionResult.SUCCESS;
@@ -87,6 +93,7 @@ public class RedstoneTorchButton extends TorchBlock {
             level.setBlock(pos, state.setValue(LIT, false), Block.UPDATE_ALL);
             this.updateNeighbors(state, level, pos);
             this.playClickSound(null, level, pos, false);
+            ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), false, false);
             level.gameEvent(null, GameEvent.BLOCK_DEACTIVATE, pos);
         }
     }
@@ -105,7 +112,24 @@ public class RedstoneTorchButton extends TorchBlock {
     }
 
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean powered) {
-        level.playSound(player, pos, powered ? SoundEvents.WOODEN_BUTTON_CLICK_OFF : SoundEvents.WOODEN_BUTTON_CLICK_ON, SoundSource.BLOCKS, 0.3f, powered ? 0.6f : 0.5f);
+        ButtonFeedbackHelper.playClickSound(player, level, pos, this.getMaterialFeedbackType(), this.getClickSound(powered), powered);
+    }
+
+    protected SoundEvent getClickSound(boolean powered) {
+        return powered ? SoundEvents.WOODEN_BUTTON_CLICK_ON : SoundEvents.WOODEN_BUTTON_CLICK_OFF;
+    }
+
+    @Override
+    public MaterialFeedbackType getMaterialFeedbackType() {
+        return MaterialFeedbackType.REDSTONE;
+    }
+
+    @Override
+    protected boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int param) {
+        if (ButtonFeedbackHelper.handleBlockEvent(state, level, pos, this.getMaterialFeedbackType(), id)) {
+            return true;
+        }
+        return super.triggerEvent(state, level, pos, id, param);
     }
 
     public void updateNeighbors(BlockState state, Level level, BlockPos pos) {

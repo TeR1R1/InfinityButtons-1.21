@@ -3,6 +3,8 @@ package net.larsmans.infinitybuttons.compat.farmersdelight;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
+import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.registry.IBRegistrationHelpers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -12,7 +14,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionResult;
@@ -262,7 +263,25 @@ public class FarmersDelightKitchenButton extends AbstractHorizontalButton {
     @Override
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
         float pitch = pressed ? this.utensilType.pressPitch() : this.utensilType.releasePitch();
-        level.playSound(player, pos, this.getClickSound(pressed), SoundSource.BLOCKS, this.utensilType.soundVolume(), pitch);
+        ButtonFeedbackHelper.playClickSound(
+                player,
+                level,
+                pos,
+                this.getMaterialFeedbackType(),
+                this.getClickSound(pressed),
+                this.utensilType.soundVolume(),
+                pitch,
+                pressed
+        );
+    }
+
+    @Override
+    public MaterialFeedbackType getMaterialFeedbackType() {
+        return switch (this.utensilType) {
+            case CUTTING_BOARD -> MaterialFeedbackType.WOOD;
+            case SKILLET -> MaterialFeedbackType.FLAME;
+            case COOKING_POT -> MaterialFeedbackType.METAL;
+        };
     }
 
     @Override
@@ -299,7 +318,7 @@ public class FarmersDelightKitchenButton extends AbstractHorizontalButton {
                     serverLevel.sendParticles(ParticleTypes.CLOUD, cx, pos.getY() + 0.82, cz, 4, 0.18, 0.05, 0.18, 0.015);
                 }
             }
-        } else if (level.isClientSide) {
+        } else if (level.isClientSide && ButtonFeedbackHelper.areInteractionParticlesEnabled()) {
             RandomSource random = level.getRandom();
             switch (this.utensilType) {
                 case CUTTING_BOARD -> {

@@ -34,7 +34,8 @@ public final class InfinityButtonsConfig {
     public static final Set<String> CLIENT_KEYS = Set.of(
             "muteAlarmSound",
             "tooltips",
-            "diamondParticles"
+            "diamondParticles",
+            "interactionParticles"
     );
 
     public static final Set<String> SERVER_KEYS = Set.of(
@@ -184,7 +185,8 @@ public final class InfinityButtonsConfig {
         boolean muteAlarmSound = readBoolean(json, "muteAlarmSound", ClientConfig.DEFAULT.muteAlarmSound());
         boolean tooltips = readBoolean(json, "tooltips", ClientConfig.DEFAULT.tooltips());
         boolean diamondParticles = readBoolean(json, "diamondParticles", ClientConfig.DEFAULT.diamondParticles());
-        return new ClientConfig(muteAlarmSound, tooltips, diamondParticles);
+        boolean interactionParticles = readBoolean(json, "interactionParticles", ClientConfig.DEFAULT.interactionParticles());
+        return new ClientConfig(muteAlarmSound, tooltips, diamondParticles, interactionParticles);
     }
 
     private static ServerConfig fromServerJson(JsonObject json) {
@@ -209,6 +211,7 @@ public final class InfinityButtonsConfig {
         json.addProperty("muteAlarmSound", config.muteAlarmSound());
         json.addProperty("tooltips", config.tooltips());
         json.addProperty("diamondParticles", config.diamondParticles());
+        json.addProperty("interactionParticles", config.interactionParticles());
         return json;
     }
 
@@ -288,9 +291,10 @@ public final class InfinityButtonsConfig {
     public record ClientConfig(
             boolean muteAlarmSound,
             boolean tooltips,
-            boolean diamondParticles
+            boolean diamondParticles,
+            boolean interactionParticles
     ) {
-        public static final ClientConfig DEFAULT = new ClientConfig(false, true, true);
+        public static final ClientConfig DEFAULT = new ClientConfig(false, true, true, true);
     }
 
     public record ServerConfig(
