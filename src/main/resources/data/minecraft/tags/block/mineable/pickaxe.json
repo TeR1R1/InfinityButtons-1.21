@@ -281,6 +281,46 @@
     {
       "id": "infinitybuttons:cooking_pot_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:blazier_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:potted_bullet_pepper_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:nether_stove_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:berry_jam_jar_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:terracotta_medium_pot_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:golden_medium_pot_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:blue_glazed_medium_pot_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:terracotta_cup_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:white_plate_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:oven_secret_button",
+      "required": false
     }
   ]
 }
