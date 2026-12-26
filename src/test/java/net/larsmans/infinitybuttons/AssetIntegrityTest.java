@@ -26,10 +26,14 @@ import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestItems;
 //?}
 import net.larsmans.infinitybuttons.item.InfinityButtonsItems;
+import net.larsmans.infinitybuttons.particle.InfinityButtonsParticleTypes;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
+import net.larsmans.infinitybuttons.sounds.InfinityButtonsSounds;
 //? if >=1.21.5 {
 /*import net.minecraft.client.renderer.block.model.BlockModelDefinition;
 *///?}
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import org.junit.jupiter.api.Test;
@@ -302,19 +306,27 @@ class AssetIntegrityTest {
         List<String> failures = new ArrayList<>();
 
         Path particlesDir = assetsRoot.resolve("particles");
+        Set<String> registeredParticles = collectRegisteredParticlePaths();
+        assertFalse(registeredParticles.isEmpty(), "Expected registered particle types");
+        for (String particleId : registeredParticles) {
+            Path particleFile = particlesDir.resolve(particleId + ".json");
+            if (!Files.isRegularFile(particleFile)) {
+                failures.add("Missing particle definition for registered particle '" + particleId + "': " + particleFile);
+                continue;
+            }
+            JsonObject json = parseJsonObject(particleFile);
+            if (!json.has("textures") || !json.get("textures").isJsonArray() || json.getAsJsonArray("textures").isEmpty()) {
+                failures.add(particleFile.getFileName() + ": registered particle '" + particleId + "' must declare a non-empty 'textures' array");
+                continue;
+            }
+            validateParticleTextures(particleFile, json.getAsJsonArray("textures"), allTextures, failures);
+        }
+
         if (Files.isDirectory(particlesDir)) {
             for (Path particleFile : listJsonFiles(particlesDir)) {
                 JsonObject json = parseJsonObject(particleFile);
-                if (json.has("textures")) {
-                    for (JsonElement elem : json.getAsJsonArray("textures")) {
-                        String tex = elem.getAsString();
-                        if (tex.startsWith(MOD_PREFIX)) {
-                            String particlePath = "particle/" + tex.substring(MOD_PREFIX.length());
-                            if (!allTextures.contains(particlePath)) {
-                                failures.add(particleFile.getFileName() + ": missing particle texture '" + tex + "'");
-                            }
-                        }
-                    }
+                if (json.has("textures") && json.get("textures").isJsonArray()) {
+                    validateParticleTextures(particleFile, json.getAsJsonArray("textures"), allTextures, failures);
                 }
             }
         }
@@ -336,6 +348,159 @@ class AssetIntegrityTest {
         }
 
         assertTrue(failures.isEmpty(), () -> "Particle/EMI asset failures:\n - " + String.join("\n - ", failures));
+    }
+
+    @Test
+    void testRegisteredSoundsAndSoundDefinitionsReferenceExistingOggFiles() throws IOException {
+        Path assetsRoot = resolveModAssetsRoot();
+        Path soundsJsonPath = assetsRoot.resolve("sounds.json");
+        assertTrue(Files.isRegularFile(soundsJsonPath), "Expected sounds.json at " + soundsJsonPath);
+
+        JsonObject soundsJson = parseJsonObject(soundsJsonPath);
+        Set<String> registeredSounds = collectRegisteredSoundPaths();
+        assertFalse(registeredSounds.isEmpty(), "Expected registered sound events");
+
+        Set<String> allOggFiles = listOggFiles(assetsRoot.resolve("sounds"));
+        assertFalse(allOggFiles.isEmpty(), "Expected .ogg sound files under assets/infinitybuttons/sounds");
+
+        List<String> failures = validateSoundDefinitions(soundsJson, registeredSounds, allOggFiles);
+        assertTrue(failures.isEmpty(), () -> "Sound asset integrity failures:\n - " + String.join("\n - ", failures));
+    }
+
+    @Test
+    void testSoundDefinitionValidatorHandlesObjectEntriesEventRefsAndExternalNamespaces() {
+        JsonObject validJson = JsonParser.parseString(
+                """
+                {
+                  "custom_click": {
+                    "sounds": [
+                      "infinitybuttons:click_a",
+                      { "name": "infinitybuttons:sub/click_b", "volume": 0.8, "pitch": 1.1, "stream": false },
+                      { "name": "infinitybuttons:indirect_event", "type": "event" },
+                      "minecraft:block/stone_button/click",
+                      { "name": "minecraft:random/click", "pitch": 0.9 }
+                    ]
+                  }
+                }
+                """
+        ).getAsJsonObject();
+
+        List<String> validFailures = validateSoundDefinitions(
+                validJson,
+                Set.of("custom_click"),
+                Set.of("click_a", "sub/click_b")
+        );
+        assertTrue(validFailures.isEmpty(), () -> "Expected no validation errors, got: " + validFailures);
+
+        JsonObject invalidJson = JsonParser.parseString(
+                """
+                {
+                  "missing_ogg": {
+                    "sounds": [
+                      "infinitybuttons:does_not_exist",
+                      { "name": "infinitybuttons:also_missing", "volume": 0.5 }
+                    ]
+                  },
+                  "empty_sounds": {
+                    "sounds": []
+                  }
+                }
+                """
+        ).getAsJsonObject();
+
+        List<String> invalidFailures = validateSoundDefinitions(
+                invalidJson,
+                Set.of("missing_ogg", "empty_sounds", "unlisted_sound"),
+                Set.of()
+        );
+        assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("unlisted_sound")));
+        assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("empty_sounds")));
+        assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("does_not_exist")));
+        assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("also_missing")));
+    }
+
+    private static void validateParticleTextures(
+            Path particleFile,
+            JsonArray textures,
+            Set<String> allTextures,
+            List<String> failures
+    ) {
+        for (JsonElement elem : textures) {
+            if (!elem.isJsonPrimitive() || !elem.getAsJsonPrimitive().isString()) {
+                failures.add(particleFile.getFileName() + ": non-string particle texture entry " + elem);
+                continue;
+            }
+            String tex = elem.getAsString();
+            if (tex.startsWith(MOD_PREFIX)) {
+                String particlePath = "particle/" + tex.substring(MOD_PREFIX.length());
+                if (!allTextures.contains(particlePath)) {
+                    failures.add(particleFile.getFileName() + ": missing particle texture '" + tex + "'");
+                }
+            }
+        }
+    }
+
+    private static List<String> validateSoundDefinitions(
+            JsonObject soundsJson,
+            Set<String> registeredSounds,
+            Set<String> allOggFiles
+    ) {
+        List<String> failures = new ArrayList<>();
+        for (String soundId : registeredSounds) {
+            if (!soundsJson.has(soundId) || !soundsJson.get(soundId).isJsonObject()) {
+                failures.add("Missing sounds.json entry for registered sound '" + soundId + "'");
+                continue;
+            }
+            JsonObject def = soundsJson.getAsJsonObject(soundId);
+            if (!def.has("sounds") || !def.get("sounds").isJsonArray() || def.getAsJsonArray("sounds").isEmpty()) {
+                failures.add("sounds.json entry '" + soundId + "' must declare a non-empty 'sounds' array");
+            }
+        }
+
+        for (Map.Entry<String, JsonElement> entry : soundsJson.entrySet()) {
+            String soundKey = entry.getKey();
+            if (!entry.getValue().isJsonObject()) {
+                failures.add("sounds.json entry '" + soundKey + "' is not a JSON object");
+                continue;
+            }
+            JsonObject def = entry.getValue().getAsJsonObject();
+            if (!def.has("sounds") || !def.get("sounds").isJsonArray()) {
+                failures.add("sounds.json entry '" + soundKey + "' is missing 'sounds' array");
+                continue;
+            }
+            JsonArray soundsArray = def.getAsJsonArray("sounds");
+            for (int i = 0; i < soundsArray.size(); i++) {
+                JsonElement elem = soundsArray.get(i);
+                String soundRef;
+                if (elem.isJsonPrimitive() && elem.getAsJsonPrimitive().isString()) {
+                    soundRef = elem.getAsString();
+                } else if (elem.isJsonObject()) {
+                    JsonObject obj = elem.getAsJsonObject();
+                    if (obj.has("type") && obj.get("type").isJsonPrimitive()
+                            && "event".equals(obj.get("type").getAsString())) {
+                        continue;
+                    }
+                    if (!obj.has("name") || !obj.get("name").isJsonPrimitive()
+                            || !obj.get("name").getAsJsonPrimitive().isString()) {
+                        failures.add("sounds.json '" + soundKey + "'[" + i + "]: sound object missing string 'name'");
+                        continue;
+                    }
+                    soundRef = obj.get("name").getAsString();
+                } else {
+                    failures.add("sounds.json '" + soundKey + "'[" + i + "]: expected string or object entry");
+                    continue;
+                }
+
+                if (soundRef.startsWith(MOD_PREFIX)) {
+                    String oggPath = soundRef.substring(MOD_PREFIX.length());
+                    if (!allOggFiles.contains(oggPath)) {
+                        failures.add("sounds.json '" + soundKey + "'[" + i + "]: missing sound file 'assets/"
+                                + InfinityButtons.MOD_ID + "/sounds/" + oggPath + ".ogg'");
+                    }
+                }
+            }
+        }
+        return failures;
     }
 
     private static void validateApplyElement(
@@ -590,6 +755,38 @@ class AssetIntegrityTest {
             String rel = modelsRoot.relativize(file).toString().replace('\\', '/');
             String key = rel.substring(0, rel.length() - ".json".length());
             result.put(key, parseJsonObject(file));
+        }
+        return result;
+    }
+
+    private static Set<String> collectRegisteredSoundPaths() {
+        Set<String> ids = new TreeSet<>();
+        for (RegistryEntry<? extends SoundEvent> entry : InfinityButtonsSounds.SOUNDS.getEntries()) {
+            ids.add(entry.getId().getPath());
+        }
+        return ids;
+    }
+
+    private static Set<String> collectRegisteredParticlePaths() {
+        Set<String> ids = new TreeSet<>();
+        for (RegistryEntry<? extends ParticleType<?>> entry : InfinityButtonsParticleTypes.PARTICLES.getEntries()) {
+            ids.add(entry.getId().getPath());
+        }
+        return ids;
+    }
+
+    private static Set<String> listOggFiles(Path soundsRoot) throws IOException {
+        Set<String> result = new TreeSet<>();
+        if (!Files.isDirectory(soundsRoot)) {
+            return result;
+        }
+        try (Stream<Path> stream = Files.walk(soundsRoot)) {
+            stream.filter(Files::isRegularFile)
+                    .filter(p -> p.getFileName().toString().endsWith(".ogg"))
+                    .forEach(p -> {
+                        String rel = soundsRoot.relativize(p).toString().replace('\\', '/');
+                        result.add(rel.substring(0, rel.length() - ".ogg".length()));
+                    });
         }
         return result;
     }

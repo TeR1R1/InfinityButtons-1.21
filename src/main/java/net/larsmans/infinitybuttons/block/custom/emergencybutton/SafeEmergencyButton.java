@@ -5,6 +5,9 @@ import com.mojang.serialization.MapCodec;
 import net.larsmans.infinitybuttons.InfinityButtonsUtil;
 import net.larsmans.infinitybuttons.advancement.InfinityButtonsTriggers;
 import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
+import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackProvider;
+import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
 import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.core.BlockPos;
@@ -38,7 +41,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public class SafeEmergencyButton extends FaceAttachedHorizontalDirectionalBlock implements HoverTextBlock {
+public class SafeEmergencyButton extends FaceAttachedHorizontalDirectionalBlock implements HoverTextBlock, MaterialFeedbackProvider {
     @Override
     public MapCodec<? extends FaceAttachedHorizontalDirectionalBlock> codec() {
         return simpleCodec(SafeEmergencyButton::new);
@@ -136,6 +139,7 @@ public class SafeEmergencyButton extends FaceAttachedHorizontalDirectionalBlock 
                 } else {
                     this.powerOn(state, level, pos);
                     this.playClickSound(player, level, pos, true);
+                    ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), true, true);
                     EmergencyButton.emergencySound(level, pos);
                     if (player instanceof ServerPlayer serverPlayer) {
                         InfinityButtonsTriggers.EMERGENCY_TRIGGER.get().trigger(serverPlayer);
@@ -182,11 +186,27 @@ public class SafeEmergencyButton extends FaceAttachedHorizontalDirectionalBlock 
     }
 
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
-        level.playSound(player, pos, SoundEvents.BONE_BLOCK_BREAK, SoundSource.BLOCKS, 1, pressed ? 0.6f : 0.5f);
+        ButtonFeedbackHelper.playClickSound(player, level, pos, this.getMaterialFeedbackType(), SoundEvents.BONE_BLOCK_BREAK, 1.0f, pressed);
     }
 
     protected void playToggleSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
-        level.playSound(player, pos, pressed ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 1f, 1);
+        float pitch = ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)
+                ? ButtonFeedbackHelper.computeRandomizedPitch(1.0f, this.getMaterialFeedbackType().profile().pitchJitter(), level.getRandom())
+                : 1.0f;
+        level.playSound(player, pos, pressed ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 1.0f, pitch);
+    }
+
+    @Override
+    public MaterialFeedbackType getMaterialFeedbackType() {
+        return MaterialFeedbackType.REDSTONE;
+    }
+
+    @Override
+    protected boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int param) {
+        if (ButtonFeedbackHelper.handleBlockEvent(state, level, pos, this.getMaterialFeedbackType(), id)) {
+            return true;
+        }
+        return super.triggerEvent(state, level, pos, id, param);
     }
 
     //? if >=1.21.5 {
@@ -233,6 +253,7 @@ public class SafeEmergencyButton extends FaceAttachedHorizontalDirectionalBlock 
             level.setBlock(pos, state.setValue(STATE, SEBStateEnum.OPEN), Block.UPDATE_ALL);
             this.updateNeighbors(state, level, pos);
             this.playClickSound(null, level, pos, false);
+            ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), false, false);
             level.gameEvent(null, GameEvent.BLOCK_DEACTIVATE, pos);
         }
     }

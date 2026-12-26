@@ -3,6 +3,7 @@ package net.larsmans.infinitybuttons.block.custom.button;
 import com.mojang.serialization.MapCodec;
 
 import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
+import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
 import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.core.BlockPos;
@@ -58,6 +59,11 @@ public class PrismarineButton extends AbstractSmallButton implements SimpleWater
     @Override
     protected SoundEvent getClickSound(boolean pressed) {
         return pressed ? SoundEvents.STONE_BUTTON_CLICK_ON : SoundEvents.STONE_BUTTON_CLICK_OFF;
+    }
+
+    @Override
+    public MaterialFeedbackType getMaterialFeedbackType() {
+        return MaterialFeedbackType.WATER;
     }
 
     @Override

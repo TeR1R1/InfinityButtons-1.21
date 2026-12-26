@@ -3,6 +3,7 @@ package net.larsmans.infinitybuttons.block.custom;
 import com.mojang.serialization.MapCodec;
 
 import net.larsmans.infinitybuttons.block.custom.button.AbstractLeverableButton;
+import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvent;
@@ -39,6 +40,11 @@ public class LampButton extends AbstractLeverableButton {
     @Override
     protected SoundEvent getClickSound(boolean pressed) {
         return pressed ? SoundEvents.STONE_BUTTON_CLICK_ON : SoundEvents.STONE_BUTTON_CLICK_OFF;
+    }
+
+    @Override
+    public MaterialFeedbackType getMaterialFeedbackType() {
+        return MaterialFeedbackType.REDSTONE;
     }
 
     @Override

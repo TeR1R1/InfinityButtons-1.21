@@ -1,6 +1,7 @@
 package net.larsmans.infinitybuttons.compat.supplementaries;
 
 import com.mojang.serialization.MapCodec;
+import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -77,6 +78,11 @@ public class HourglassButton extends SupplementariesMechanismButton {
             return resolveSupplementariesSound(SOUND_TURN, SoundEvents.SAND_FALL);
         }
         return resolveSupplementariesSound(SOUND_TICK, SoundEvents.STONE_BUTTON_CLICK_OFF);
+    }
+
+    @Override
+    public MaterialFeedbackType getMaterialFeedbackType() {
+        return MaterialFeedbackType.CRYSTAL;
     }
 
     @Override

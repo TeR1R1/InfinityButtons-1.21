@@ -3,6 +3,8 @@ package net.larsmans.infinitybuttons.compat.farmersdelight;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
+import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.registry.IBRegistrationHelpers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -348,22 +350,36 @@ public class FarmersDelightKitchenButton extends AbstractHorizontalButton implem
 
     @Override
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
-        RandomSource random = level.getRandom();
-        float jitter = (random.nextFloat() - 0.5f) * 0.10f;
-        float primaryPitch = (pressed ? this.utensilType.pressPitch() : this.utensilType.releasePitch()) + jitter;
-        level.playSound(player, pos, this.getClickSound(pressed), SoundSource.BLOCKS,
-                this.utensilType.soundVolume(), primaryPitch);
+        MaterialFeedbackType materialType = this.getMaterialFeedbackType();
+        float basePitch = pressed ? this.utensilType.pressPitch() : this.utensilType.releasePitch();
+        ButtonFeedbackHelper.playClickSound(
+                player,
+                level,
+                pos,
+                materialType,
+                this.getClickSound(pressed),
+                this.utensilType.soundVolume(),
+                basePitch,
+                pressed
+        );
 
+        if (!ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
+            return;
+        }
+
+        RandomSource random = level.getRandom();
+        float pitchJitter = materialType.profile().pitchJitter();
         SoundEvent accentSound = resolveAccentSound(pressed);
-        float accentPitch = (pressed ? this.utensilType.accentPressPitch() : this.utensilType.accentReleasePitch())
-                + jitter * 0.8f;
+        float accentBasePitch = pressed ? this.utensilType.accentPressPitch() : this.utensilType.accentReleasePitch();
+        float accentPitch = ButtonFeedbackHelper.computeRandomizedPitch(accentBasePitch, pitchJitter * 0.8f, random);
         level.playSound(player, pos, accentSound, SoundSource.BLOCKS,
                 this.utensilType.accentVolume(), accentPitch);
 
         // Extra crisp steam hiss layer when popping open the cooking pot lid
         if (pressed && this.utensilType == KitchenUtensilType.COOKING_POT) {
+            float hissPitch = ButtonFeedbackHelper.computeRandomizedPitch(1.62f, pitchJitter, random);
             level.playSound(player, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS,
-                    0.18f, 1.62f + jitter);
+                    0.18f, hissPitch);
         }
     }
 
@@ -372,6 +388,15 @@ public class FarmersDelightKitchenButton extends AbstractHorizontalButton implem
             return resolveSoundEvent("farmersdelight:block.skillet.sizzle", this.utensilType.accentPressSound());
         }
         return pressed ? this.utensilType.accentPressSound() : this.utensilType.accentReleaseSound();
+    }
+
+    @Override
+    public MaterialFeedbackType getMaterialFeedbackType() {
+        return switch (this.utensilType) {
+            case CUTTING_BOARD -> MaterialFeedbackType.WOOD;
+            case SKILLET -> MaterialFeedbackType.FLAME;
+            case COOKING_POT -> MaterialFeedbackType.METAL;
+        };
     }
 
     @Override
@@ -411,7 +436,7 @@ public class FarmersDelightKitchenButton extends AbstractHorizontalButton implem
                     serverLevel.sendParticles(ParticleTypes.SPLASH, cx, pos.getY() + 0.76, cz, 4, 0.16, 0.05, 0.16, 0.04);
                 }
             }
-        } else if (level.isClientSide) {
+        } else if (level.isClientSide && ButtonFeedbackHelper.areInteractionParticlesEnabled()) {
             RandomSource random = level.getRandom();
             switch (this.utensilType) {
                 case CUTTING_BOARD -> {

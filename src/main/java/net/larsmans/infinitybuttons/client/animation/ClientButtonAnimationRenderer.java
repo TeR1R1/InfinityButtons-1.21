@@ -14,6 +14,8 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -43,6 +45,8 @@ public final class ClientButtonAnimationRenderer {
     static {
         registerArticulatedRenderer(new SafeEmergencyButtonArticulatedRenderer());
         registerArticulatedRenderer(new LanternButtonArticulatedRenderer());
+        registerArticulatedRenderer(new TrophyButtonArticulatedRenderer());
+        registerArticulatedRenderer(new DecorativePropArticulatedRenderer());
     }
 
     private ClientButtonAnimationRenderer() {
@@ -80,19 +84,22 @@ public final class ClientButtonAnimationRenderer {
     }
 
     /**
-     * Advances client animation state on each client tick, or immediately clears state if disabled via config.
+     * Advances client animation state on each client tick, cleans up previous dimension state on dimension
+     * transitions or when {@code level == null}, and immediately clears state if disabled via config.
      */
     public static void onClientTick(@Nullable ClientLevel level) {
         if (!InfinityButtonsConfig.client().buttonAnimations()) {
             if (ClientButtonAnimationManager.INSTANCE.activeCount() > 0) {
                 ClientButtonAnimationManager.INSTANCE.clearAll();
             }
+            ClientButtonAnimationManager.INSTANCE.onActiveDimensionObserved(level == null ? null : level.dimension());
             return;
         }
         if (level == null) {
+            ClientButtonAnimationManager.INSTANCE.onActiveDimensionObserved((ResourceKey<Level>) null);
             return;
         }
-        ClientButtonAnimationManager.INSTANCE.tick(level.dimension(), level.getGameTime());
+        ClientButtonAnimationManager.INSTANCE.tickActiveDimension(level.dimension(), level.getGameTime());
     }
 
     /**

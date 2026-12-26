@@ -31,6 +31,9 @@ class DualSidedIsolationTest {
             "net/larsmans/infinitybuttons/platform/FabricClientNetworking"
     );
 
+    // New client-only animation, particle, and rendering classes must be placed under
+    // client/* subpackages (e.g., client/animation/, client/particle/, client/render/)
+    // rather than expanding EXPLICIT_CLIENT_ONLY_OUTER_CLASSES.
     private static final List<String> CLIENT_ONLY_PACKAGE_SEGMENTS = List.of(
             "/client/",
             "/gui/"
@@ -58,8 +61,9 @@ class DualSidedIsolationTest {
         "net.larsmans.infinitybuttons.client.ClientTooltipHelper",
         "net.larsmans.infinitybuttons.block.custom.letterbutton.gui.LetterButtonGui",
         //? if neoforge {
-        "net.larsmans.infinitybuttons.compat.twilightforest.client.TwilightMechanismBlockEntityRenderer",
+        "net.larsmans.infinitybuttons.compat.twilightforest.client.TwilightMechanismArticulatedRenderer",
         //?}
+        "net.larsmans.infinitybuttons.compat.bop.client.BopFantasyBlockEntityRenderer",
         "net.larsmans.infinitybuttons.compat.farmersdelight.client.FarmersDelightKitchenBlockEntityRenderer"
     };
 
@@ -142,6 +146,41 @@ class DualSidedIsolationTest {
             assertFalse(
                     clientRefs.isEmpty(),
                     "Expected client-only class " + className + " to contain " + CLIENT_PACKAGE_PREFIX + " references"
+            );
+        }
+    }
+
+    @Test
+    void testClientSubpackagesAndInnerClassesAreClassifiedAsClientOnly() {
+        List<String> expectedClientOnly = List.of(
+                "net/larsmans/infinitybuttons/client/animation/ClientButtonAnimationManager",
+                "net/larsmans/infinitybuttons/client/animation/ClientButtonAnimationManager$Track",
+                "net/larsmans/infinitybuttons/client/animation/ClientButtonAnimationRenderer$1",
+                "net/larsmans/infinitybuttons/client/particle/ButtonPressParticle",
+                "net/larsmans/infinitybuttons/client/particle/ButtonPressParticle$Provider",
+                "net/larsmans/infinitybuttons/client/render/ButtonOverlayRenderer",
+                "net/larsmans/infinitybuttons/client/render/ButtonOverlayRenderer$RenderState"
+        );
+        for (String internalName : expectedClientOnly) {
+            assertTrue(
+                    isClientOnlyClass(internalName),
+                    () -> "Expected client/* subpackage class to be classified as client-only: " + internalName
+            );
+        }
+
+        List<String> expectedCommon = List.of(
+                "net/larsmans/infinitybuttons/animation/ClientButtonAnimationManager",
+                "net/larsmans/infinitybuttons/animation/ClientButtonAnimationManager$Track",
+                "net/larsmans/infinitybuttons/particle/ButtonPressParticle",
+                "net/larsmans/infinitybuttons/particle/ButtonPressParticle$Provider",
+                "net/larsmans/infinitybuttons/render/ButtonOverlayRenderer",
+                "net/larsmans/infinitybuttons/render/ButtonOverlayRenderer$RenderState",
+                "net/larsmans/infinitybuttons/block/feedback/ButtonFeedbackHelper"
+        );
+        for (String internalName : expectedCommon) {
+            assertFalse(
+                    isClientOnlyClass(internalName),
+                    () -> "Expected common-package class to remain protected by dual-sided isolation: " + internalName
             );
         }
     }

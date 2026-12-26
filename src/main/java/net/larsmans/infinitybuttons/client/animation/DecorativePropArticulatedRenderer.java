@@ -1,0 +1,110 @@
+package net.larsmans.infinitybuttons.client.animation;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.larsmans.infinitybuttons.block.custom.button.DecorativePropButton;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * Handcrafted client-side articulated renderer for floor- and tabletop-mounted {@link DecorativePropButton} blocks
+ * (pots, jam jars, crockery, potted bullet peppers, and blaziers).
+ * Anchors transformations at the bottom center {@code (0.5, 0.0, 0.5)} to deliver volume-preserving
+ * squash-and-stretch on press and lively damped spring rebound/wobble on release without any {@code BlockEntity}.
+ */
+public final class DecorativePropArticulatedRenderer implements ArticulatedButtonRenderer {
+
+    public static final float MAX_VERTICAL_SQUASH = 0.11f;
+    public static final float MAX_RADIAL_BULGE = 0.065f;
+    public static final float MAX_RELEASE_HOP = 0.45f / 16.0f;
+    public static final float MAX_WOBBLE_DEGREES = 5.5f;
+
+    /**
+     * Pure mathematical kinematic pose for a bottom-anchored decorative prop.
+     */
+    public record PropPose(
+            float verticalOffset,
+            float scaleY,
+            float scaleXZ,
+            float tiltXDegrees,
+            float tiltZDegrees
+    ) {
+        public static final PropPose REST = new PropPose(0.0f, 1.0f, 1.0f, 0.0f, 0.0f);
+    }
+
+    @Override
+    public boolean supports(BlockState state) {
+        return state.getBlock() instanceof DecorativePropButton;
+    }
+
+    /**
+     * Evaluates the decorative prop's bottom-anchored squash-and-stretch and spring wobble pose.
+     * Pressing compresses vertically and bulges radially with {@code EASE_OUT_BACK} overshoot;
+     * releasing rebounds with a crisp damped tabletop hop and subtle ceramic/glass settle wobble.
+     */
+    public static PropPose computePropPose(
+            ClientButtonAnimationManager.AnimationEntry entry,
+            float interpolatedValue,
+            float easedProgress,
+            float rawProgress
+    ) {
+        if (entry.kind() != ClientButtonAnimationManager.AnimationKind.PROP_BOUNCE) {
+            return PropPose.REST;
+        }
+        float clampedRaw = EasingCurves.clamp01(rawProgress);
+        float envelope = 1.0f - clampedRaw;
+        float oscillation = (easedProgress - clampedRaw) * (0.5f + 0.5f * envelope);
+
+        // Squash vertically while pressed, stretch slightly on release overshoot
+        float squashFactor = interpolatedValue;
+        float scaleY = 1.0f - MAX_VERTICAL_SQUASH * squashFactor + oscillation * 0.06f;
+        float scaleXZ = 1.0f + MAX_RADIAL_BULGE * squashFactor - oscillation * 0.035f;
+
+        // Tiny upward hop only during release rebound (when startValue > targetValue)
+        boolean releasing = entry.startValue() > entry.targetValue();
+        float hopBell = releasing ? (float) Math.sin(Math.PI * clampedRaw) * envelope : 0.0f;
+        float verticalOffset = Math.max(0.0f, hopBell * MAX_RELEASE_HOP + (releasing ? Math.max(0.0f, oscillation) * 0.25f / 16.0f : 0.0f));
+
+        // Damped tabletop wobble around the base anchor
+        float tiltXDegrees = oscillation * MAX_WOBBLE_DEGREES;
+        float tiltZDegrees = -oscillation * MAX_WOBBLE_DEGREES * 0.6f;
+
+        return new PropPose(verticalOffset, scaleY, scaleXZ, tiltXDegrees, tiltZDegrees);
+    }
+
+    @Override
+    public void render(ArticulatedRenderContext context) {
+        PoseStack poseStack = context.poseStack();
+        BlockState state = context.state();
+        ClientButtonAnimationManager.AnimationEntry entry = context.entry();
+        long gameTime = context.level().getGameTime();
+        float rawProgress = entry.rawProgress(gameTime, context.partialTick());
+        PropPose pose = computePropPose(entry, context.interpolatedValue(), context.easedProgress(), rawProgress);
+
+        Direction facing = state.hasProperty(HorizontalDirectionalBlock.FACING)
+                ? state.getValue(HorizontalDirectionalBlock.FACING)
+                : Direction.NORTH;
+        float yRot = facing.toYRot();
+
+        poseStack.pushPose();
+        // Anchor strictly at bottom center (0.5, 0.0, 0.5) so the prop never sinks into the table
+        poseStack.translate(0.5d, pose.verticalOffset(), 0.5d);
+        poseStack.mulPose(Axis.YP.rotationDegrees(-yRot));
+        poseStack.mulPose(Axis.XP.rotationDegrees(pose.tiltXDegrees()));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(pose.tiltZDegrees()));
+        poseStack.scale(pose.scaleXZ(), pose.scaleY(), pose.scaleXZ());
+        poseStack.mulPose(Axis.YP.rotationDegrees(yRot));
+        poseStack.translate(-0.5d, 0.0d, -0.5d);
+
+        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(
+                state,
+                poseStack,
+                context.bufferSource(),
+                context.packedLight(),
+                context.packedOverlay()
+        );
+        poseStack.popPose();
+    }
+}

@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 
 import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
+import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.particle.InfinityButtonsParticleTypes;
@@ -38,6 +39,11 @@ public class DiamondButton extends AbstractSmallButton implements HoverTextBlock
     @Override
     protected SoundEvent getClickSound(boolean pressed) {
         return pressed ? SoundEvents.STONE_BUTTON_CLICK_ON : SoundEvents.STONE_BUTTON_CLICK_OFF;
+    }
+
+    @Override
+    public MaterialFeedbackType getMaterialFeedbackType() {
+        return MaterialFeedbackType.CRYSTAL;
     }
 
     @Override

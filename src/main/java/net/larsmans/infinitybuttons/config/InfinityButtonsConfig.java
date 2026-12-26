@@ -35,7 +35,9 @@ public final class InfinityButtonsConfig {
             "muteAlarmSound",
             "tooltips",
             "diamondParticles",
-            "buttonAnimations"
+            "buttonAnimations",
+            "interactionParticles",
+            "enhancedButtonSounds"
     );
 
     public static final Set<String> SERVER_KEYS = Set.of(
@@ -186,7 +188,16 @@ public final class InfinityButtonsConfig {
         boolean tooltips = readBoolean(json, "tooltips", ClientConfig.DEFAULT.tooltips());
         boolean diamondParticles = readBoolean(json, "diamondParticles", ClientConfig.DEFAULT.diamondParticles());
         boolean buttonAnimations = readBoolean(json, "buttonAnimations", ClientConfig.DEFAULT.buttonAnimations());
-        return new ClientConfig(muteAlarmSound, tooltips, diamondParticles, buttonAnimations);
+        boolean interactionParticles = readBoolean(json, "interactionParticles", ClientConfig.DEFAULT.interactionParticles());
+        boolean enhancedButtonSounds = readBoolean(json, "enhancedButtonSounds", ClientConfig.DEFAULT.enhancedButtonSounds());
+        return new ClientConfig(
+                muteAlarmSound,
+                tooltips,
+                diamondParticles,
+                buttonAnimations,
+                interactionParticles,
+                enhancedButtonSounds
+        );
     }
 
     private static ServerConfig fromServerJson(JsonObject json) {
@@ -212,6 +223,8 @@ public final class InfinityButtonsConfig {
         json.addProperty("tooltips", config.tooltips());
         json.addProperty("diamondParticles", config.diamondParticles());
         json.addProperty("buttonAnimations", config.buttonAnimations());
+        json.addProperty("interactionParticles", config.interactionParticles());
+        json.addProperty("enhancedButtonSounds", config.enhancedButtonSounds());
         return json;
     }
 
@@ -292,9 +305,11 @@ public final class InfinityButtonsConfig {
             boolean muteAlarmSound,
             boolean tooltips,
             boolean diamondParticles,
-            boolean buttonAnimations
+            boolean buttonAnimations,
+            boolean interactionParticles,
+            boolean enhancedButtonSounds
     ) {
-        public static final ClientConfig DEFAULT = new ClientConfig(false, true, true, true);
+        public static final ClientConfig DEFAULT = new ClientConfig(false, true, true, true, true, true);
     }
 
     public record ServerConfig(
