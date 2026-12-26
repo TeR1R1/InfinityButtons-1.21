@@ -48,7 +48,7 @@ public class WaxedCopperButton extends AbstractSmallButton {
     *///?} else {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
     //?}
-        if (IBServices.PLATFORM.canAxeWaxOff(stack) && !(this instanceof CopperButton)) {
+        if (IBServices.PLATFORM.canAxeWaxOff(stack)) {
             if (state.getValue(PRESSED)) {
                 //? if >=1.21.4 {
                 /*return InteractionResult.CONSUME;
@@ -63,7 +63,7 @@ public class WaxedCopperButton extends AbstractSmallButton {
             return result.consumesAction() ? ItemInteractionResult.sidedSuccess(level.isClientSide) : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             //?}
         }
-        if (stack.is(Items.HONEY_BOTTLE) && !(this instanceof CopperButton)) {
+        if (stack.is(Items.HONEY_BOTTLE)) {
             return sticky(state, level, pos, player, hand, stack);
         }
         //? if >=1.21.4 {
