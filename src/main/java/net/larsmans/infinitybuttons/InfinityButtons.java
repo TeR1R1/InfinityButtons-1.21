@@ -35,6 +35,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 //?}
 //? if neoforge && <1.21.4 {
+import net.larsmans.infinitybuttons.compat.top.TopCompat;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 //?}
 //? if neoforge {
@@ -66,6 +67,7 @@ public class InfinityButtons {
 
         //? if <1.21.4 {
         modBus.addListener(this::commonSetup);
+        modBus.addListener(TopCompat::enqueueImc);
         //?}
         NeoForge.EVENT_BUS.register(IBEvents.class);
 

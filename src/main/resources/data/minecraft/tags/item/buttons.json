@@ -13,6 +13,14 @@
       "id": "#minecraft:stone_buttons",
       "required": false
     },
+    {
+      "id": "#minecraft:wooden_buttons",
+      "required": false
+    },
+    {
+      "id": "#infinitybuttons:large_buttons",
+      "required": false
+    },
     "infinitybuttons:iron_button",
     "infinitybuttons:gold_button",
     "infinitybuttons:emerald_button",

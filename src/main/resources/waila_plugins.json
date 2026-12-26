@@ -1,0 +1,10 @@
+{
+  "infinitybuttons:plugin": {
+    "entrypoints": {
+      "common": "net.larsmans.infinitybuttons.compat.wthit.InfinityButtonsWthitCommonPlugin",
+      "client": "net.larsmans.infinitybuttons.compat.wthit.InfinityButtonsWthitClientPlugin"
+    },
+    "side": "*",
+    "required": []
+  }
+}

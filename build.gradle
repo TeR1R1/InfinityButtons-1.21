@@ -96,6 +96,30 @@ repositories {
             includeGroup 'com.simibubi.create'
         }
     }
+    maven {
+        name = 'Shedaniel'
+        url = 'https://maven.shedaniel.me/'
+        content {
+            includeGroup 'me.shedaniel'
+            includeGroup 'me.shedaniel.cloth'
+            includeGroup 'dev.architectury'
+        }
+    }
+    maven {
+        name = 'Bai'
+        url = 'https://maven2.bai.lol'
+        content {
+            includeGroup 'mcp.mobius.waila'
+            includeGroup 'lol.bai'
+        }
+    }
+    maven {
+        name = 'K-4u'
+        url = 'https://maven.k-4u.nl'
+        content {
+            includeGroup 'mcjty.theoneprobe'
+        }
+    }
 }
 
 base {
@@ -247,6 +271,9 @@ dependencies {
     def sableCompanionVersion = findProperty('sable_companion_version')?.toString()?.trim()
     def emiVersion = findProperty('emi_version')?.toString()?.trim()
     def jeiVersion = findProperty('jei_version')?.toString()?.trim()
+    def reiVersion = findProperty('rei_version')?.toString()?.trim()
+    def wthitVersion = findProperty('wthit_version')?.toString()?.trim()
+    def topVersion = findProperty('top_version')?.toString()?.trim()
     def createVersion = findProperty('create_version')?.toString()?.trim()
 
     if (isNeoForge) {
@@ -263,6 +290,24 @@ dependencies {
         if (jeiVersion) {
             compileOnly "mezz.jei:jei-${mcVersion}-common-api:${jeiVersion}"
             compileOnly "mezz.jei:jei-${mcVersion}-neoforge-api:${jeiVersion}"
+        }
+        if (reiVersion) {
+            compileOnly("me.shedaniel:RoughlyEnoughItems-api-neoforge:${reiVersion}") {
+                transitive = false
+            }
+            compileOnly("me.shedaniel:RoughlyEnoughItems-default-plugin-neoforge:${reiVersion}") {
+                transitive = false
+            }
+        }
+        if (wthitVersion) {
+            compileOnly("mcp.mobius.waila:wthit-api:${wthitVersion}") {
+                transitive = false
+            }
+        }
+        if (topVersion) {
+            compileOnly("mcjty.theoneprobe:theoneprobe:${topVersion}") {
+                transitive = false
+            }
         }
         if (createVersion) {
             compileOnly("com.simibubi.create:create-${mcVersion}:${createVersion}:slim") {
@@ -330,6 +375,19 @@ dependencies {
         if (jeiVersion) {
             modCompileOnly "mezz.jei:jei-${mcVersion}-common-api:${jeiVersion}"
         }
+        if (reiVersion) {
+            modCompileOnly("me.shedaniel:RoughlyEnoughItems-api-fabric:${reiVersion}") {
+                transitive = false
+            }
+            modCompileOnly("me.shedaniel:RoughlyEnoughItems-default-plugin-fabric:${reiVersion}") {
+                transitive = false
+            }
+        }
+        if (wthitVersion) {
+            modCompileOnly("mcp.mobius.waila:wthit-api:${wthitVersion}") {
+                transitive = false
+            }
+        }
     }
 }
 
@@ -360,6 +418,10 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
         def fabricEmiEntrypoint = hasEmi
                 ? ',\n    "emi": [\n      "net.larsmans.infinitybuttons.compat.emi.InfinityButtonsEmiPlugin"\n    ]'
                 : ''
+        def hasRei = findProperty('rei_version')?.toString()?.trim() ? true : false
+        def fabricReiEntrypoint = hasRei
+                ? ',\n    "rei_client": [\n      "net.larsmans.infinitybuttons.compat.rei.InfinityButtonsReiPlugin"\n    ]'
+                : ''
         var replaceProperties = [
                 minecraft_version    : minecraft_version,
                 mod_id               : mod_id,
@@ -369,6 +431,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
                 mod_authors          : mod_authors,
                 mod_description      : mod_description,
                 fabric_emi_entrypoint: fabricEmiEntrypoint,
+                fabric_rei_entrypoint: fabricReiEntrypoint,
         ]
         inputs.properties replaceProperties
         expand replaceProperties

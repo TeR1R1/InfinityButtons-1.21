@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#minecraft:stone_buttons",
+      "required": false
+    },
+    {
+      "id": "#infinitybuttons:stone_large_buttons",
+      "required": false
+    }
+  ]
+}
