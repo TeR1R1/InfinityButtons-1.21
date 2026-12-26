@@ -34,6 +34,9 @@ import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherStoveSecretBut
 import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherTrophyButton;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
+//? if neoforge {
+import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestCompat;
+//?}
 import net.larsmans.infinitybuttons.platform.IBServices;
 import net.larsmans.infinitybuttons.registry.IBRegistrationHelpers;
 import net.minecraft.core.BlockPos;
@@ -264,6 +267,24 @@ public final class CrossModCompatibilityGameTests {
                 return;
             }
         }
+
+        //? if neoforge {
+        for (String tfId : List.of(
+                "naga_trophy_button",
+                "carminite_reactor_button",
+                "firefly_jar_button",
+                "cicada_jar_button"
+        )) {
+            if (!verifyConditionalCompatEntry(
+                    helper,
+                    recipeManager,
+                    TwilightForestCompat.TWILIGHT_FOREST_MOD_ID,
+                    ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, tfId)
+            )) {
+                return;
+            }
+        }
+        //?}
 
         for (String suppId : List.of("faucet_button", "crank_button", "hourglass_button")) {
             if (!verifyConditionalCompatEntry(

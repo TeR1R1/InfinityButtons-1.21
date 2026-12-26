@@ -61,6 +61,7 @@ import net.larsmans.infinitybuttons.compat.supplementaries.CrankButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.FaucetButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.HourglassButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
+import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesMechanismButton;
 //? if neoforge {
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
 //?}
@@ -79,8 +80,11 @@ import net.minecraft.resources.ResourceLocation;
 *///?}
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -94,7 +98,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.io.ByteArrayOutputStream;
+import java.io.DataOutputStream;
 import java.io.IOException;
+import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
@@ -119,9 +126,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ExtendWith(MinecraftTestBootstrapExtension.class)
 class ButtonFeedbackTest {
 
+    private static final List<RecordedLocalSound> RECORDED_LOCAL_SOUNDS = new ArrayList<>();
+
     @AfterEach
     void tearDown() {
         InfinityButtonsConfig.resetDefaults();
+        RECORDED_LOCAL_SOUNDS.clear();
     }
 
     @Test
@@ -364,7 +374,294 @@ class ButtonFeedbackTest {
                 "Server-side ButtonFeedbackProfile sound dispatch must remain unaffected by client enhancedButtonSounds toggle");
     }
 
+    @Test
+    void testSupplementariesLayeredSoundRespectsEnhancedButtonSoundsToggle(@TempDir Path tempDir) throws Exception {
+        assertTrue(ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled(), "enhancedButtonSounds should default to true");
+
+        Method playLocalLayeredSound = SupplementariesMechanismButton.class.getDeclaredMethod(
+                "playLocalLayeredSound",
+                Level.class,
+                BlockPos.class,
+                SoundEvent.class,
+                float.class,
+                float.class
+        );
+        playLocalLayeredSound.setAccessible(true);
+
+        Level recordingLevel = createLocalSoundRecordingLevel();
+        BlockPos pos = new BlockPos(4, 65, -3);
+
+        RECORDED_LOCAL_SOUNDS.clear();
+        playLocalLayeredSound.invoke(null, recordingLevel, pos, SoundEvents.TRIPWIRE_CLICK_ON, 0.26f, 1.45f);
+        assertEquals(1, RECORDED_LOCAL_SOUNDS.size(), "Expected layered sound to play when enhancedButtonSounds is enabled");
+        RecordedLocalSound recorded = RECORDED_LOCAL_SOUNDS.get(0);
+        assertEquals(4.5, recorded.x(), 1e-6);
+        assertEquals(65.5, recorded.y(), 1e-6);
+        assertEquals(-2.5, recorded.z(), 1e-6);
+        assertSame(SoundEvents.TRIPWIRE_CLICK_ON, recorded.sound());
+        assertSame(SoundSource.BLOCKS, recorded.source());
+        assertEquals(0.26f, recorded.volume(), 1e-6f);
+        assertEquals(1.45f, recorded.pitch(), 1e-6f);
+        assertFalse(recorded.distanceDelay());
+
+        InfinityButtonsConfig.saveClient(
+                tempDir,
+                new InfinityButtonsConfig.ClientConfig(false, true, true, true, true, false)
+        );
+        InfinityButtonsConfig.loadClient(tempDir);
+        assertFalse(ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled(), "enhancedButtonSounds should be false after loading disabled config");
+
+        RECORDED_LOCAL_SOUNDS.clear();
+        playLocalLayeredSound.invoke(null, recordingLevel, pos, SoundEvents.AMETHYST_BLOCK_CHIME, 0.26f, 1.55f);
+        assertTrue(RECORDED_LOCAL_SOUNDS.isEmpty(), "Expected layered sound to be muted when enhancedButtonSounds is disabled");
+
+        playLocalLayeredSound.invoke(null, null, pos, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, 0.25f, 1.45f);
+        assertTrue(RECORDED_LOCAL_SOUNDS.isEmpty(), "Expected early return before touching Level when enhancedButtonSounds is disabled");
+    }
+
+    public static void recordLocalSound(
+            double x,
+            double y,
+            double z,
+            SoundEvent sound,
+            SoundSource source,
+            float volume,
+            float pitch,
+            boolean distanceDelay
+    ) {
+        RECORDED_LOCAL_SOUNDS.add(new RecordedLocalSound(x, y, z, sound, source, volume, pitch, distanceDelay));
+    }
+
+    @Test
+    void testBopFantasyButtonRespectsEnhancedButtonSoundsToggle(@TempDir Path tempDir) throws Exception {
+        assertTrue(ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled(), "enhancedButtonSounds should default to true");
+
+        Method playClickSound = BopFantasyButton.class.getDeclaredMethod(
+                "playClickSound",
+                Player.class,
+                LevelAccessor.class,
+                BlockPos.class,
+                boolean.class
+        );
+        playClickSound.setAccessible(true);
+        Method getClickSound = BopFantasyButton.class.getDeclaredMethod("getClickSound", boolean.class);
+        getClickSound.setAccessible(true);
+
+        List<BopFantasyButton> buttons = new ArrayList<>();
+        for (BopFantasyButton.Variant variant : BopFantasyButton.Variant.values()) {
+            buttons.add(constructTestBlock(() -> new BopFantasyButton(BopFantasyButton.createProperties(variant), variant)));
+        }
+
+        // 1. Client with enhancedButtonSounds=true: primary + variant overlay sounds
+        for (BopFantasyButton button : buttons) {
+            BopFantasyButton.Variant variant = button.getVariant();
+            for (boolean pressed : new boolean[]{true, false}) {
+                List<RecordedSound> sounds = new ArrayList<>();
+                LevelAccessor clientLevel = createSoundRecordingLevel(true, RandomSource.create(42L), sounds);
+                playClickSound.invoke(button, null, clientLevel, BlockPos.ZERO, pressed);
+
+                int expectedCount = expectedBopEnhancedSoundCount(variant, pressed);
+                assertEquals(
+                        expectedCount,
+                        sounds.size(),
+                        () -> "Expected " + expectedCount + " sounds on client (enhanced=true) for " + variant + " pressed=" + pressed
+                );
+                SoundEvent expectedPrimary = (SoundEvent) getClickSound.invoke(button, pressed);
+                assertSame(
+                        expectedPrimary,
+                        sounds.get(0).sound(),
+                        () -> "Expected primary click sound first for " + variant + " pressed=" + pressed
+                );
+            }
+        }
+
+        // Disable enhancedButtonSounds in client config
+        InfinityButtonsConfig.saveClient(
+                tempDir,
+                new InfinityButtonsConfig.ClientConfig(false, true, true, true, true, false)
+        );
+        InfinityButtonsConfig.loadClient(tempDir);
+        assertFalse(ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled(), "enhancedButtonSounds should be false after loading disabled config");
+
+        // 2. Client with enhancedButtonSounds=false: only 1 primary sound per variant on press and release
+        // 3. Server with client enhancedButtonSounds=false: full layered sounds unaffected
+        for (BopFantasyButton button : buttons) {
+            BopFantasyButton.Variant variant = button.getVariant();
+            for (boolean pressed : new boolean[]{true, false}) {
+                SoundEvent expectedPrimary = (SoundEvent) getClickSound.invoke(button, pressed);
+
+                List<RecordedSound> disabledClientSounds = new ArrayList<>();
+                LevelAccessor disabledClientLevel = createSoundRecordingLevel(true, RandomSource.create(42L), disabledClientSounds);
+                playClickSound.invoke(button, null, disabledClientLevel, BlockPos.ZERO, pressed);
+                assertEquals(
+                        1,
+                        disabledClientSounds.size(),
+                        () -> "Expected only 1 primary sound on client (enhanced=false) for " + variant + " pressed=" + pressed
+                );
+                assertSame(
+                        expectedPrimary,
+                        disabledClientSounds.get(0).sound(),
+                        () -> "Expected primary click sound on client (enhanced=false) for " + variant + " pressed=" + pressed
+                );
+
+                List<RecordedSound> serverSounds = new ArrayList<>();
+                LevelAccessor serverLevel = createSoundRecordingLevel(false, RandomSource.create(42L), serverSounds);
+                playClickSound.invoke(button, null, serverLevel, BlockPos.ZERO, pressed);
+                int expectedServerCount = expectedBopEnhancedSoundCount(variant, pressed);
+                assertEquals(
+                        expectedServerCount,
+                        serverSounds.size(),
+                        () -> "Expected " + expectedServerCount + " sounds on server regardless of client toggle for "
+                                + variant + " pressed=" + pressed
+                );
+                assertSame(
+                        expectedPrimary,
+                        serverSounds.get(0).sound(),
+                        () -> "Expected primary click sound first on server for " + variant + " pressed=" + pressed
+                );
+            }
+        }
+    }
+
+    private static int expectedBopEnhancedSoundCount(BopFantasyButton.Variant variant, boolean pressed) {
+        return switch (variant) {
+            case GLOWSHROOM -> pressed ? 3 : 2;
+            case ROSE_QUARTZ -> 3;
+            case FLESH -> pressed ? 3 : 2;
+            case BRIMSTONE_FUMAROLE -> pressed ? 3 : 2;
+        };
+    }
+
     private record RecordedSound(SoundEvent sound, float volume, float pitch) {
+    }
+
+    private record RecordedLocalSound(
+            double x,
+            double y,
+            double z,
+            SoundEvent sound,
+            SoundSource source,
+            float volume,
+            float pitch,
+            boolean distanceDelay
+    ) {
+    }
+
+    private static Level createLocalSoundRecordingLevel() throws Exception {
+        String thisClassName = ButtonFeedbackTest.class.getName().replace('.', '/') + "$LocalSoundStubLevel";
+        String superClassName = Level.class.getName().replace('.', '/');
+        String callbackOwner = ButtonFeedbackTest.class.getName().replace('.', '/');
+        String soundEventName = SoundEvent.class.getName().replace('.', '/');
+        String soundSourceName = SoundSource.class.getName().replace('.', '/');
+        String descriptor = "(DDDL" + soundEventName + ";L" + soundSourceName + ";FFZ)V";
+
+        byte[] classBytes = buildLocalSoundStubClassBytes(thisClassName, superClassName, callbackOwner, descriptor);
+        Class<?> stubClass = MethodHandles.lookup()
+                .defineHiddenClass(classBytes, true)
+                .lookupClass();
+
+        Class<?> unsafeClass = Class.forName("sun.misc.Unsafe");
+        Field theUnsafeField = unsafeClass.getDeclaredField("theUnsafe");
+        theUnsafeField.setAccessible(true);
+        Object unsafe = theUnsafeField.get(null);
+        Method allocateInstance = unsafeClass.getMethod("allocateInstance", Class.class);
+        return (Level) allocateInstance.invoke(unsafe, stubClass);
+    }
+
+    private static byte[] buildLocalSoundStubClassBytes(
+            String className,
+            String superName,
+            String callbackOwner,
+            String descriptor
+    ) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        DataOutputStream data = new DataOutputStream(out);
+
+        data.writeInt(0xCAFEBABE);
+        data.writeShort(0);
+        data.writeShort(52);
+
+        // Constant pool entries (1-indexed, count = 13 -> 12 entries)
+        data.writeShort(13);
+        // 1: Utf8 className
+        writeUtf8(data, className);
+        // 2: Class -> 1
+        data.writeByte(7);
+        data.writeShort(1);
+        // 3: Utf8 superName
+        writeUtf8(data, superName);
+        // 4: Class -> 3
+        data.writeByte(7);
+        data.writeShort(3);
+        // 5: Utf8 "playLocalSound"
+        writeUtf8(data, "playLocalSound");
+        // 6: Utf8 descriptor
+        writeUtf8(data, descriptor);
+        // 7: Utf8 "Code"
+        writeUtf8(data, "Code");
+        // 8: Utf8 callbackOwner
+        writeUtf8(data, callbackOwner);
+        // 9: Class -> 8
+        data.writeByte(7);
+        data.writeShort(8);
+        // 10: Utf8 "recordLocalSound"
+        writeUtf8(data, "recordLocalSound");
+        // 11: NameAndType -> 10, 6
+        data.writeByte(12);
+        data.writeShort(10);
+        data.writeShort(6);
+        // 12: Methodref -> 9, 11
+        data.writeByte(10);
+        data.writeShort(9);
+        data.writeShort(11);
+
+        // access_flags = ACC_PUBLIC | ACC_SUPER
+        data.writeShort(0x0021);
+        // this_class = 2, super_class = 4
+        data.writeShort(2);
+        data.writeShort(4);
+        // interfaces_count = 0, fields_count = 0
+        data.writeShort(0);
+        data.writeShort(0);
+
+        // methods_count = 1
+        data.writeShort(1);
+        // Method: public void playLocalSound(double, double, double, SoundEvent, SoundSource, float, float, boolean)
+        data.writeShort(0x0001);
+        data.writeShort(5);
+        data.writeShort(6);
+        // attributes_count = 1 ("Code")
+        data.writeShort(1);
+        byte[] code = new byte[]{
+            (byte) 0x27,             // dload_1
+            (byte) 0x29,             // dload_3
+            (byte) 0x18, 5,          // dload 5
+            (byte) 0x19, 7,          // aload 7
+            (byte) 0x19, 8,          // aload 8
+            (byte) 0x17, 9,          // fload 9
+            (byte) 0x17, 10,         // fload 10
+            (byte) 0x15, 11,         // iload 11
+            (byte) 0xB8, 0, 12,      // invokestatic #12
+            (byte) 0xB1              // return
+        };
+        data.writeShort(7);
+        data.writeInt(2 + 2 + 4 + code.length + 2 + 2);
+        data.writeShort(11); // max_stack
+        data.writeShort(12); // max_locals
+        data.writeInt(code.length);
+        data.write(code);
+        data.writeShort(0); // exception_table_length
+        data.writeShort(0); // code attributes_count
+
+        // class attributes_count = 0
+        data.writeShort(0);
+        data.flush();
+        return out.toByteArray();
+    }
+
+    private static void writeUtf8(DataOutputStream data, String value) throws IOException {
+        data.writeByte(1);
+        data.writeUTF(value);
     }
 
     private static LevelAccessor createSoundRecordingLevel(
