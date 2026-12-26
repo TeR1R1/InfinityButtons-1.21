@@ -28,7 +28,9 @@ public final class ClientButtonAnimationManager {
     public enum AnimationKind {
         PRESS,
         COVER_HINGE,
-        LANTERN_SWING
+        LANTERN_SWING,
+        TROPHY_SPRING,
+        PROP_BOUNCE
     }
 
     public record AnimationEntry(

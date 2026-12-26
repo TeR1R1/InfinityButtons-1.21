@@ -1,15 +1,17 @@
 package net.larsmans.infinitybuttons.block.custom.button;
 
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 //? if >=1.21.4 {
-/*import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.LevelReader;
+/*import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 *///?} else {
 import net.minecraft.world.level.LevelAccessor;
@@ -101,21 +103,70 @@ public abstract class TrophyButton extends AbstractWallButton {
         }
     }
 
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        boolean wasPressed = state.getValue(PRESSED);
+        super.tick(state, level, pos, random);
+        if (wasPressed) {
+            this.spawnReleaseParticles(level, pos, state);
+        }
+    }
+
     protected void spawnPressParticles(ServerLevel level, BlockPos pos, BlockState state) {
+    }
+
+    protected void spawnReleaseParticles(ServerLevel level, BlockPos pos, BlockState state) {
+    }
+
+    protected static void spawnTrophyHalo(
+            ServerLevel level,
+            ParticleOptions particle,
+            BlockPos pos,
+            Direction facing,
+            double radius,
+            int points,
+            double speed
+    ) {
+        double cx = pos.getX() + 0.5 + facing.getStepX() * 0.2;
+        double cy = pos.getY() + 0.54;
+        double cz = pos.getZ() + 0.5 + facing.getStepZ() * 0.2;
+        boolean alongZ = facing.getAxis() == Direction.Axis.Z;
+        for (int i = 0; i < points; i++) {
+            double angle = (2.0 * Math.PI * i) / points;
+            double tangent = Math.cos(angle) * radius;
+            double vertical = Math.sin(angle) * radius * 0.85;
+            double px = cx + (alongZ ? tangent : 0.0);
+            double pz = cz + (alongZ ? 0.0 : tangent);
+            level.sendParticles(particle, px, cy + vertical, pz, 1, 0.02, 0.02, 0.02, speed);
+        }
     }
 
     @Override
     protected void playClickSound(@Nullable Player player, net.minecraft.world.level.LevelAccessor level, BlockPos pos, boolean pressed) {
-        level.playSound(player, pos, this.getClickSound(pressed), SoundSource.BLOCKS, 0.35f, this.getClickSoundPitch(pressed));
+        ButtonFeedbackHelper.playClickSound(
+                player,
+                level,
+                pos,
+                this.getMaterialFeedbackType(),
+                this.getClickSound(pressed),
+                0.35f,
+                this.getClickSoundPitch(pressed),
+                pressed
+        );
         SoundEvent accent = this.getAccentSound(pressed);
         if (accent != null) {
+            float accentPitch = ButtonFeedbackHelper.computeRandomizedPitch(
+                    this.getAccentSoundPitch(pressed),
+                    0.06f,
+                    level.getRandom()
+            );
             level.playSound(
                     player,
                     pos,
                     accent,
                     SoundSource.BLOCKS,
                     this.getAccentSoundVolume(pressed),
-                    this.getAccentSoundPitch(pressed)
+                    accentPitch
             );
         }
     }

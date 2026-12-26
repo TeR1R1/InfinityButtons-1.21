@@ -66,7 +66,11 @@ public class HandcraftedTrophyButton extends TrophyButton {
     @Nullable
     protected SoundEvent getAccentSound(boolean pressed) {
         if (!pressed) {
-            return null;
+            return switch (this.style) {
+                case BLAZE -> SoundEvents.FIRE_EXTINGUISH;
+                case WITHER_SKELETON -> SoundEvents.BONE_BLOCK_STEP;
+                case BEAR, FOX, GOAT, WOLF -> SoundEvents.WOOD_STEP;
+            };
         }
         return switch (this.style) {
             case BEAR -> SoundEvents.POLAR_BEAR_AMBIENT;
@@ -84,11 +88,17 @@ public class HandcraftedTrophyButton extends TrophyButton {
 
     @Override
     protected float getAccentSoundVolume(boolean pressed) {
+        if (!pressed) {
+            return 0.18f;
+        }
         return this.style == Style.BLAZE ? 0.25f : 0.2f;
     }
 
     @Override
     protected float getAccentSoundPitch(boolean pressed) {
+        if (!pressed) {
+            return this.style == Style.BLAZE ? 1.4f : 0.9f;
+        }
         return switch (this.style) {
             case BEAR -> 0.9f;
             case BLAZE -> 1.25f;
@@ -102,28 +112,48 @@ public class HandcraftedTrophyButton extends TrophyButton {
     @Override
     protected void spawnPressParticles(ServerLevel level, BlockPos pos, BlockState state) {
         Direction facing = state.getValue(FACING);
-        double cx = pos.getX() + 0.5 + facing.getStepX() * 0.2;
+        double cx = pos.getX() + 0.5 + facing.getStepX() * 0.22;
         double cy = pos.getY() + 0.55;
-        double cz = pos.getZ() + 0.5 + facing.getStepZ() * 0.2;
+        double cz = pos.getZ() + 0.5 + facing.getStepZ() * 0.22;
         switch (this.style) {
             case BEAR -> {
-                level.sendParticles(ParticleTypes.CRIT, cx, cy, cz, 5, 0.16, 0.14, 0.16, 0.02);
-                level.sendParticles(ParticleTypes.CLOUD, cx, cy + 0.05, cz, 3, 0.12, 0.1, 0.12, 0.01);
+                spawnTrophyHalo(level, ParticleTypes.CRIT, pos, facing, 0.24, 6, 0.02);
+                level.sendParticles(ParticleTypes.CLOUD, cx, cy + 0.05, cz, 3, 0.12, 0.1, 0.12, 0.012);
             }
             case BLAZE -> {
-                level.sendParticles(ParticleTypes.FLAME, cx, cy, cz, 6, 0.16, 0.14, 0.16, 0.025);
-                level.sendParticles(ParticleTypes.SMALL_FLAME, cx, cy + 0.08, cz, 4, 0.14, 0.12, 0.14, 0.015);
+                spawnTrophyHalo(level, ParticleTypes.FLAME, pos, facing, 0.25, 6, 0.02);
+                level.sendParticles(ParticleTypes.SMALL_FLAME, cx, cy + 0.08, cz, 5, 0.14, 0.12, 0.14, 0.018);
             }
-            case FOX -> level.sendParticles(ParticleTypes.ENCHANT, cx, cy, cz, 7, 0.18, 0.14, 0.18, 0.05);
-            case GOAT -> level.sendParticles(ParticleTypes.CLOUD, cx, cy, cz, 5, 0.16, 0.12, 0.16, 0.015);
+            case FOX -> {
+                spawnTrophyHalo(level, ParticleTypes.ENCHANT, pos, facing, 0.25, 6, 0.04);
+                level.sendParticles(ParticleTypes.ENCHANT, cx, cy, cz, 5, 0.16, 0.12, 0.16, 0.04);
+            }
+            case GOAT -> {
+                spawnTrophyHalo(level, ParticleTypes.CLOUD, pos, facing, 0.24, 6, 0.015);
+                level.sendParticles(ParticleTypes.CRIT, cx, cy, cz, 4, 0.14, 0.12, 0.14, 0.02);
+            }
             case WOLF -> {
-                level.sendParticles(ParticleTypes.CRIT, cx, cy, cz, 4, 0.15, 0.12, 0.15, 0.02);
+                spawnTrophyHalo(level, ParticleTypes.CRIT, pos, facing, 0.24, 6, 0.02);
                 level.sendParticles(ParticleTypes.HEART, cx, cy + 0.12, cz, 2, 0.12, 0.08, 0.12, 0.01);
             }
             case WITHER_SKELETON -> {
+                spawnTrophyHalo(level, ParticleTypes.SOUL_FIRE_FLAME, pos, facing, 0.24, 6, 0.018);
                 level.sendParticles(ParticleTypes.SMOKE, cx, cy, cz, 6, 0.16, 0.14, 0.16, 0.015);
-                level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, cx, cy + 0.05, cz, 4, 0.14, 0.12, 0.14, 0.02);
             }
+        }
+    }
+
+    @Override
+    protected void spawnReleaseParticles(ServerLevel level, BlockPos pos, BlockState state) {
+        Direction facing = state.getValue(FACING);
+        double cx = pos.getX() + 0.5 + facing.getStepX() * 0.18;
+        double cy = pos.getY() + 0.52;
+        double cz = pos.getZ() + 0.5 + facing.getStepZ() * 0.18;
+        switch (this.style) {
+            case BLAZE -> level.sendParticles(ParticleTypes.SMOKE, cx, cy, cz, 3, 0.1, 0.08, 0.1, 0.01);
+            case WITHER_SKELETON -> level.sendParticles(ParticleTypes.SMOKE, cx, cy, cz, 3, 0.1, 0.08, 0.1, 0.01);
+            case FOX -> level.sendParticles(ParticleTypes.ENCHANT, cx, cy, cz, 3, 0.1, 0.08, 0.1, 0.02);
+            case BEAR, GOAT, WOLF -> level.sendParticles(ParticleTypes.CLOUD, cx, cy, cz, 2, 0.1, 0.08, 0.1, 0.008);
         }
     }
 }

@@ -64,55 +64,73 @@ public class NetherTrophyButton extends TrophyButton {
     }
 
     @Override
+    public net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType getMaterialFeedbackType() {
+        return this.variant == Variant.GOLDEN
+                ? net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType.CRYSTAL
+                : net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType.WOOD;
+    }
+
+    @Override
     @Nullable
     protected SoundEvent getAccentSound(boolean pressed) {
-        if (!pressed) {
-            return null;
-        }
         return switch (this.variant) {
-            case ZOGLIN -> SoundEvents.ZOGLIN_AMBIENT;
-            case SKOGLIN -> SoundEvents.BONE_BLOCK_HIT;
-            case GOLDEN -> SoundEvents.AMETHYST_BLOCK_CHIME;
+            case ZOGLIN -> pressed ? SoundEvents.ZOGLIN_AMBIENT : SoundEvents.SOUL_SAND_STEP;
+            case SKOGLIN -> pressed ? SoundEvents.BONE_BLOCK_HIT : SoundEvents.BONE_BLOCK_STEP;
+            case GOLDEN -> pressed ? SoundEvents.AMETHYST_BLOCK_CHIME : SoundEvents.AMETHYST_BLOCK_STEP;
         };
     }
 
     @Override
     protected float getAccentSoundVolume(boolean pressed) {
         return switch (this.variant) {
-            case ZOGLIN -> 0.2f;
-            case SKOGLIN -> 0.35f;
-            case GOLDEN -> 0.45f;
+            case ZOGLIN -> pressed ? 0.22f : 0.2f;
+            case SKOGLIN -> pressed ? 0.36f : 0.22f;
+            case GOLDEN -> pressed ? 0.45f : 0.28f;
         };
     }
 
     @Override
     protected float getAccentSoundPitch(boolean pressed) {
         return switch (this.variant) {
-            case ZOGLIN -> 1.1f;
-            case SKOGLIN -> 0.95f;
-            case GOLDEN -> 1.35f;
+            case ZOGLIN -> pressed ? 1.1f : 0.85f;
+            case SKOGLIN -> pressed ? 0.95f : 1.15f;
+            case GOLDEN -> pressed ? 1.35f : 1.15f;
         };
     }
 
     @Override
     protected void spawnPressParticles(ServerLevel level, BlockPos pos, BlockState state) {
         Direction facing = state.getValue(FACING);
-        double cx = pos.getX() + 0.5 + facing.getStepX() * 0.2;
+        double cx = pos.getX() + 0.5 + facing.getStepX() * 0.22;
         double cy = pos.getY() + 0.55;
-        double cz = pos.getZ() + 0.5 + facing.getStepZ() * 0.2;
+        double cz = pos.getZ() + 0.5 + facing.getStepZ() * 0.22;
         switch (this.variant) {
             case ZOGLIN -> {
-                level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, cx, cy, cz, 5, 0.16, 0.14, 0.16, 0.02);
-                level.sendParticles(ParticleTypes.SMOKE, cx, cy + 0.08, cz, 4, 0.14, 0.12, 0.14, 0.01);
+                spawnTrophyHalo(level, ParticleTypes.SOUL_FIRE_FLAME, pos, facing, 0.24, 6, 0.015);
+                level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, cx, cy, cz, 5, 0.14, 0.12, 0.14, 0.02);
+                level.sendParticles(ParticleTypes.SMOKE, cx, cy + 0.08, cz, 4, 0.14, 0.12, 0.14, 0.012);
             }
             case SKOGLIN -> {
-                level.sendParticles(ParticleTypes.ASH, cx, cy, cz, 8, 0.2, 0.18, 0.2, 0.02);
-                level.sendParticles(ParticleTypes.WHITE_ASH, cx, cy + 0.05, cz, 6, 0.18, 0.14, 0.18, 0.01);
+                spawnTrophyHalo(level, ParticleTypes.WHITE_ASH, pos, facing, 0.25, 8, 0.015);
+                level.sendParticles(ParticleTypes.ASH, cx, cy, cz, 8, 0.18, 0.16, 0.18, 0.02);
             }
             case GOLDEN -> {
-                level.sendParticles(ParticleTypes.WAX_ON, cx, cy, cz, 6, 0.2, 0.18, 0.2, 0.02);
-                level.sendParticles(ParticleTypes.FLAME, cx, cy + 0.05, cz, 4, 0.14, 0.12, 0.14, 0.015);
+                spawnTrophyHalo(level, ParticleTypes.WAX_ON, pos, facing, 0.26, 6, 0.02);
+                level.sendParticles(ParticleTypes.FLAME, cx, cy + 0.05, cz, 4, 0.14, 0.12, 0.14, 0.018);
             }
+        }
+    }
+
+    @Override
+    protected void spawnReleaseParticles(ServerLevel level, BlockPos pos, BlockState state) {
+        Direction facing = state.getValue(FACING);
+        double cx = pos.getX() + 0.5 + facing.getStepX() * 0.18;
+        double cy = pos.getY() + 0.52;
+        double cz = pos.getZ() + 0.5 + facing.getStepZ() * 0.18;
+        switch (this.variant) {
+            case ZOGLIN -> level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, cx, cy, cz, 3, 0.1, 0.08, 0.1, 0.01);
+            case SKOGLIN -> level.sendParticles(ParticleTypes.WHITE_ASH, cx, cy, cz, 4, 0.12, 0.1, 0.12, 0.01);
+            case GOLDEN -> level.sendParticles(ParticleTypes.WAX_ON, cx, cy, cz, 3, 0.12, 0.1, 0.12, 0.012);
         }
     }
 }

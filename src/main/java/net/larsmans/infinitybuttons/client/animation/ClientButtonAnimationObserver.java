@@ -3,6 +3,8 @@ package net.larsmans.infinitybuttons.client.animation;
 import net.larsmans.infinitybuttons.block.custom.LanternButton;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractButton;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
+import net.larsmans.infinitybuttons.block.custom.button.DecorativePropButton;
+import net.larsmans.infinitybuttons.block.custom.button.TrophyButton;
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.SEBStateEnum;
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
@@ -23,6 +25,10 @@ public final class ClientButtonAnimationObserver {
     public static final int SAFE_PRESS_DURATION_TICKS = 4;
     public static final int SAFE_RELEASE_DURATION_TICKS = 5;
     public static final int LANTERN_SWING_DURATION_TICKS = 14;
+    public static final int TROPHY_PRESS_DURATION_TICKS = 7;
+    public static final int TROPHY_RELEASE_DURATION_TICKS = 14;
+    public static final int PROP_PRESS_DURATION_TICKS = 6;
+    public static final int PROP_RELEASE_DURATION_TICKS = 12;
 
     private ClientButtonAnimationObserver() {
     }
@@ -63,6 +69,22 @@ public final class ClientButtonAnimationObserver {
                     pos,
                     oldState.getValue(AbstractButton.PRESSED),
                     newState.getValue(AbstractButton.PRESSED),
+                    currentTick
+            );
+        } else if (newBlock instanceof TrophyButton) {
+            handleTrophyButtonTransition(
+                    level,
+                    pos,
+                    oldState.getValue(AbstractHorizontalButton.PRESSED),
+                    newState.getValue(AbstractHorizontalButton.PRESSED),
+                    currentTick
+            );
+        } else if (newBlock instanceof DecorativePropButton) {
+            handleDecorativePropTransition(
+                    level,
+                    pos,
+                    oldState.getValue(AbstractHorizontalButton.PRESSED),
+                    newState.getValue(AbstractHorizontalButton.PRESSED),
                     currentTick
             );
         } else if (newBlock instanceof AbstractHorizontalButton) {
@@ -174,6 +196,54 @@ public final class ClientButtonAnimationObserver {
                 currentTick,
                 LANTERN_SWING_DURATION_TICKS,
                 EasingCurves.EasingType.SPRING
+        );
+    }
+
+    private static void handleTrophyButtonTransition(
+            ClientLevel level,
+            BlockPos pos,
+            boolean wasPressed,
+            boolean isPressed,
+            long currentTick
+    ) {
+        if (wasPressed == isPressed) {
+            return;
+        }
+        ClientButtonAnimationManager.INSTANCE.startOrUpdate(
+                level.dimension(),
+                pos,
+                ClientButtonAnimationManager.AnimationKind.TROPHY_SPRING,
+                wasPressed ? "PRESSED" : "IDLE",
+                isPressed ? "PRESSED" : "IDLE",
+                wasPressed ? 1.0f : 0.0f,
+                isPressed ? 1.0f : 0.0f,
+                currentTick,
+                isPressed ? TROPHY_PRESS_DURATION_TICKS : TROPHY_RELEASE_DURATION_TICKS,
+                isPressed ? EasingCurves.EasingType.EASE_OUT_BACK : EasingCurves.EasingType.SPRING
+        );
+    }
+
+    private static void handleDecorativePropTransition(
+            ClientLevel level,
+            BlockPos pos,
+            boolean wasPressed,
+            boolean isPressed,
+            long currentTick
+    ) {
+        if (wasPressed == isPressed) {
+            return;
+        }
+        ClientButtonAnimationManager.INSTANCE.startOrUpdate(
+                level.dimension(),
+                pos,
+                ClientButtonAnimationManager.AnimationKind.PROP_BOUNCE,
+                wasPressed ? "PRESSED" : "IDLE",
+                isPressed ? "PRESSED" : "IDLE",
+                wasPressed ? 1.0f : 0.0f,
+                isPressed ? 1.0f : 0.0f,
+                currentTick,
+                isPressed ? PROP_PRESS_DURATION_TICKS : PROP_RELEASE_DURATION_TICKS,
+                isPressed ? EasingCurves.EasingType.EASE_OUT_BACK : EasingCurves.EasingType.SPRING
         );
     }
 }

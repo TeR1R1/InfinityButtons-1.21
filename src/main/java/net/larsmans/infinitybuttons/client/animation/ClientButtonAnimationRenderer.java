@@ -43,6 +43,8 @@ public final class ClientButtonAnimationRenderer {
     static {
         registerArticulatedRenderer(new SafeEmergencyButtonArticulatedRenderer());
         registerArticulatedRenderer(new LanternButtonArticulatedRenderer());
+        registerArticulatedRenderer(new TrophyButtonArticulatedRenderer());
+        registerArticulatedRenderer(new DecorativePropArticulatedRenderer());
     }
 
     private ClientButtonAnimationRenderer() {

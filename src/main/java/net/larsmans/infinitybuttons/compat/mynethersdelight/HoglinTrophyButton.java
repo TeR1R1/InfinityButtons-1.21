@@ -30,26 +30,37 @@ public class HoglinTrophyButton extends TrophyButton {
     @Override
     @Nullable
     protected SoundEvent getAccentSound(boolean pressed) {
-        return pressed ? SoundEvents.HOGLIN_AMBIENT : null;
+        return pressed ? SoundEvents.HOGLIN_AMBIENT : SoundEvents.WOOD_STEP;
     }
 
     @Override
     protected float getAccentSoundVolume(boolean pressed) {
-        return 0.22f;
+        return pressed ? 0.22f : 0.18f;
     }
 
     @Override
     protected float getAccentSoundPitch(boolean pressed) {
-        return 1.15f;
+        return pressed ? 1.12f : 0.85f;
     }
 
     @Override
     protected void spawnPressParticles(ServerLevel level, BlockPos pos, BlockState state) {
         Direction facing = state.getValue(FACING);
-        double cx = pos.getX() + 0.5 + facing.getStepX() * 0.2;
+        double cx = pos.getX() + 0.5 + facing.getStepX() * 0.22;
         double cy = pos.getY() + 0.55;
-        double cz = pos.getZ() + 0.5 + facing.getStepZ() * 0.2;
-        level.sendParticles(ParticleTypes.FLAME, cx, cy, cz, 5, 0.16, 0.14, 0.16, 0.02);
-        level.sendParticles(ParticleTypes.SMOKE, cx, cy + 0.08, cz, 4, 0.14, 0.12, 0.14, 0.01);
+        double cz = pos.getZ() + 0.5 + facing.getStepZ() * 0.22;
+        spawnTrophyHalo(level, ParticleTypes.FLAME, pos, facing, 0.24, 6, 0.015);
+        level.sendParticles(ParticleTypes.FLAME, cx, cy, cz, 5, 0.14, 0.12, 0.14, 0.025);
+        level.sendParticles(ParticleTypes.SMOKE, cx, cy + 0.1, cz, 4, 0.14, 0.12, 0.14, 0.015);
+    }
+
+    @Override
+    protected void spawnReleaseParticles(ServerLevel level, BlockPos pos, BlockState state) {
+        Direction facing = state.getValue(FACING);
+        double cx = pos.getX() + 0.5 + facing.getStepX() * 0.18;
+        double cy = pos.getY() + 0.52;
+        double cz = pos.getZ() + 0.5 + facing.getStepZ() * 0.18;
+        level.sendParticles(ParticleTypes.SMOKE, cx, cy, cz, 3, 0.1, 0.08, 0.1, 0.01);
+        level.sendParticles(ParticleTypes.SMALL_FLAME, cx, cy + 0.04, cz, 2, 0.08, 0.06, 0.08, 0.01);
     }
 }

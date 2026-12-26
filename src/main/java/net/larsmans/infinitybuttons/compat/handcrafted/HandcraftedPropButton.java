@@ -130,10 +130,24 @@ public class HandcraftedPropButton extends DecorativePropButton {
     }
 
     @Override
+    public net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType getMaterialFeedbackType() {
+        return switch (this.style) {
+            case BERRY_JAM_JAR, GOLDEN_MEDIUM_POT -> net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType.CRYSTAL;
+            case TERRACOTTA_MEDIUM_POT, BLUE_GLAZED_MEDIUM_POT, TERRACOTTA_CUP, WHITE_PLATE ->
+                    net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType.STONE;
+        };
+    }
+
+    @Override
     @Nullable
     protected SoundEvent getAccentSound(boolean pressed) {
         if (!pressed) {
-            return null;
+            return switch (this.style) {
+                case BERRY_JAM_JAR -> SoundEvents.GLASS_STEP;
+                case GOLDEN_MEDIUM_POT -> SoundEvents.AMETHYST_BLOCK_STEP;
+                case TERRACOTTA_MEDIUM_POT, BLUE_GLAZED_MEDIUM_POT, TERRACOTTA_CUP, WHITE_PLATE ->
+                        SoundEvents.DECORATED_POT_STEP;
+            };
         }
         return switch (this.style) {
             case BERRY_JAM_JAR -> SoundEvents.GLASS_HIT;
@@ -146,11 +160,24 @@ public class HandcraftedPropButton extends DecorativePropButton {
 
     @Override
     protected float getAccentSoundVolume(boolean pressed) {
+        if (!pressed) {
+            return 0.24f;
+        }
         return this.style == Style.GOLDEN_MEDIUM_POT ? 0.5f : 0.4f;
     }
 
     @Override
     protected float getAccentSoundPitch(boolean pressed) {
+        if (!pressed) {
+            return switch (this.style) {
+                case BERRY_JAM_JAR -> 1.15f;
+                case GOLDEN_MEDIUM_POT -> 1.2f;
+                case TERRACOTTA_MEDIUM_POT -> 0.9f;
+                case BLUE_GLAZED_MEDIUM_POT -> 1.05f;
+                case TERRACOTTA_CUP -> 1.1f;
+                case WHITE_PLATE -> 1.25f;
+            };
+        }
         return switch (this.style) {
             case BERRY_JAM_JAR -> 1.35f;
             case GOLDEN_MEDIUM_POT -> 1.4f;
@@ -167,12 +194,43 @@ public class HandcraftedPropButton extends DecorativePropButton {
         double cy = pos.getY() + (this.style == Style.WHITE_PLATE ? 0.2 : 0.55);
         double cz = pos.getZ() + 0.5;
         switch (this.style) {
-            case BERRY_JAM_JAR -> level.sendParticles(ParticleTypes.HAPPY_VILLAGER, cx, cy, cz, 5, 0.16, 0.14, 0.16, 0.02);
-            case GOLDEN_MEDIUM_POT -> level.sendParticles(ParticleTypes.WAX_ON, cx, cy + 0.25, cz, 6, 0.2, 0.18, 0.2, 0.02);
-            case TERRACOTTA_MEDIUM_POT -> level.sendParticles(ParticleTypes.CLOUD, cx, cy + 0.25, cz, 4, 0.16, 0.12, 0.16, 0.01);
-            case BLUE_GLAZED_MEDIUM_POT -> level.sendParticles(ParticleTypes.ENCHANT, cx, cy + 0.25, cz, 7, 0.18, 0.16, 0.18, 0.04);
-            case TERRACOTTA_CUP -> level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, cx, cy, cz, 3, 0.08, 0.08, 0.08, 0.01);
-            case WHITE_PLATE -> level.sendParticles(ParticleTypes.CRIT, cx, cy, cz, 4, 0.18, 0.05, 0.18, 0.015);
+            case BERRY_JAM_JAR -> {
+                spawnPropRing(level, ParticleTypes.HAPPY_VILLAGER, cx, pos.getY() + 0.45, cz, 0.24, 6, 0.02);
+                level.sendParticles(ParticleTypes.HAPPY_VILLAGER, cx, cy, cz, 4, 0.14, 0.12, 0.14, 0.02);
+            }
+            case GOLDEN_MEDIUM_POT -> {
+                spawnPropRing(level, ParticleTypes.WAX_ON, cx, pos.getY() + 0.72, cz, 0.28, 6, 0.02);
+                level.sendParticles(ParticleTypes.WAX_ON, cx, cy + 0.25, cz, 5, 0.16, 0.16, 0.16, 0.02);
+            }
+            case TERRACOTTA_MEDIUM_POT -> {
+                spawnPropRing(level, ParticleTypes.CLOUD, cx, pos.getY() + 0.72, cz, 0.26, 6, 0.012);
+                level.sendParticles(ParticleTypes.CLOUD, cx, cy + 0.25, cz, 3, 0.14, 0.1, 0.14, 0.01);
+            }
+            case BLUE_GLAZED_MEDIUM_POT -> {
+                spawnPropRing(level, ParticleTypes.ENCHANT, cx, pos.getY() + 0.72, cz, 0.28, 6, 0.04);
+                level.sendParticles(ParticleTypes.ENCHANT, cx, cy + 0.25, cz, 6, 0.16, 0.14, 0.16, 0.04);
+            }
+            case TERRACOTTA_CUP -> {
+                spawnPropRing(level, ParticleTypes.CLOUD, cx, pos.getY() + 0.38, cz, 0.18, 5, 0.008);
+                level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, cx, cy, cz, 3, 0.06, 0.08, 0.06, 0.01);
+            }
+            case WHITE_PLATE -> {
+                spawnPropRing(level, ParticleTypes.CRIT, cx, pos.getY() + 0.16, cz, 0.3, 6, 0.015);
+                level.sendParticles(ParticleTypes.CRIT, cx, cy, cz, 3, 0.16, 0.04, 0.16, 0.015);
+            }
+        }
+    }
+
+    @Override
+    protected void spawnReleaseParticles(ServerLevel level, BlockPos pos, BlockState state) {
+        double cx = pos.getX() + 0.5;
+        double cz = pos.getZ() + 0.5;
+        switch (this.style) {
+            case BERRY_JAM_JAR -> level.sendParticles(ParticleTypes.HAPPY_VILLAGER, cx, pos.getY() + 0.5, cz, 2, 0.12, 0.08, 0.12, 0.01);
+            case GOLDEN_MEDIUM_POT -> level.sendParticles(ParticleTypes.WAX_ON, cx, pos.getY() + 0.78, cz, 3, 0.14, 0.1, 0.14, 0.012);
+            case BLUE_GLAZED_MEDIUM_POT -> level.sendParticles(ParticleTypes.ENCHANT, cx, pos.getY() + 0.78, cz, 3, 0.14, 0.1, 0.14, 0.025);
+            case TERRACOTTA_CUP -> level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, cx, pos.getY() + 0.45, cz, 2, 0.05, 0.06, 0.05, 0.008);
+            case TERRACOTTA_MEDIUM_POT, WHITE_PLATE -> level.sendParticles(ParticleTypes.CLOUD, cx, pos.getY() + 0.3, cz, 2, 0.12, 0.06, 0.12, 0.008);
         }
     }
 }
