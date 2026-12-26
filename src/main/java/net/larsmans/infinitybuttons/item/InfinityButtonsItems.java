@@ -6,26 +6,19 @@ import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
 /*import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
 *///?}
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
+import net.larsmans.infinitybuttons.registry.IBRegistrationHelpers;
 import net.larsmans.infinitybuttons.registry.IBRegistry;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
-import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 //? if >=1.21.5 {
 /*import net.minecraft.network.chat.Component;
-*///?}
-//? if >=1.21.4 {
-/*import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 *///?}
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 //? if >=1.21.5 {
 /*import net.minecraft.world.item.ItemStack;
-*///?}
-import net.minecraft.world.item.StandingAndWallBlockItem;
-//? if >=1.21.5 {
-/*import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 *///?}
 import net.minecraft.world.level.block.Block;
@@ -56,7 +49,7 @@ public class InfinityButtonsItems {
             }
             ITEMS.register(name, () -> {
                 Block block = holder.get();
-                Item.Properties props = blockItemProperties(name);
+                Item.Properties props = IBRegistrationHelpers.blockItemProperties(name);
                 if (block instanceof SafeEmergencyButton) {
                     return new SafeEmergencyButtonItem(block, props);
                 }
@@ -82,27 +75,10 @@ public class InfinityButtonsItems {
      * Torches
      */
 
-    public static final RegistryEntry<Item> TORCH_BUTTON = registerTorch("torch_button", InfinityButtonsBlocks.TORCH_BUTTON, InfinityButtonsBlocks.WALL_TORCH_BUTTON);
-    public static final RegistryEntry<Item> TORCH_LEVER = registerTorch("torch_lever", InfinityButtonsBlocks.TORCH_LEVER, InfinityButtonsBlocks.WALL_TORCH_LEVER);
-    public static final RegistryEntry<Item> SOUL_TORCH_BUTTON = registerTorch("soul_torch_button", InfinityButtonsBlocks.SOUL_TORCH_BUTTON, InfinityButtonsBlocks.SOUL_WALL_TORCH_BUTTON);
-    public static final RegistryEntry<Item> SOUL_TORCH_LEVER = registerTorch("soul_torch_lever", InfinityButtonsBlocks.SOUL_TORCH_LEVER, InfinityButtonsBlocks.SOUL_WALL_TORCH_LEVER);
-    public static final RegistryEntry<Item> REDSTONE_TORCH_BUTTON = registerTorch("redstone_torch_button", InfinityButtonsBlocks.REDSTONE_TORCH_BUTTON, InfinityButtonsBlocks.REDSTONE_WALL_TORCH_BUTTON);
-    public static final RegistryEntry<Item> REDSTONE_TORCH_LEVER = registerTorch("redstone_torch_lever", InfinityButtonsBlocks.REDSTONE_TORCH_LEVER, InfinityButtonsBlocks.REDSTONE_WALL_TORCH_LEVER);
-
-    private static Item.Properties blockItemProperties(String name) {
-        Item.Properties props = new Item.Properties();
-        //? if >=1.21.4 {
-        /*props.setId(ResourceKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, name)));
-        props.useBlockDescriptionPrefix();
-        *///?}
-        return props;
-    }
-
-    private static RegistryEntry<Item> registerTorch(String name, RegistryEntry<Block> standing, RegistryEntry<Block> wall) {
-        //? if >=1.21.4 {
-        /*return ITEMS.register(name, () -> new StandingAndWallBlockItem(standing.get(), wall.get(), Direction.DOWN, blockItemProperties(name)));
-        *///?} else {
-        return ITEMS.register(name, () -> new StandingAndWallBlockItem(standing.get(), wall.get(), blockItemProperties(name), Direction.DOWN));
-        //?}
-    }
+    public static final RegistryEntry<Item> TORCH_BUTTON = IBRegistrationHelpers.registerStandingAndWallTorchItem(ITEMS, "torch_button", InfinityButtonsBlocks.TORCH_BUTTON, InfinityButtonsBlocks.WALL_TORCH_BUTTON);
+    public static final RegistryEntry<Item> TORCH_LEVER = IBRegistrationHelpers.registerStandingAndWallTorchItem(ITEMS, "torch_lever", InfinityButtonsBlocks.TORCH_LEVER, InfinityButtonsBlocks.WALL_TORCH_LEVER);
+    public static final RegistryEntry<Item> SOUL_TORCH_BUTTON = IBRegistrationHelpers.registerStandingAndWallTorchItem(ITEMS, "soul_torch_button", InfinityButtonsBlocks.SOUL_TORCH_BUTTON, InfinityButtonsBlocks.SOUL_WALL_TORCH_BUTTON);
+    public static final RegistryEntry<Item> SOUL_TORCH_LEVER = IBRegistrationHelpers.registerStandingAndWallTorchItem(ITEMS, "soul_torch_lever", InfinityButtonsBlocks.SOUL_TORCH_LEVER, InfinityButtonsBlocks.SOUL_WALL_TORCH_LEVER);
+    public static final RegistryEntry<Item> REDSTONE_TORCH_BUTTON = IBRegistrationHelpers.registerStandingAndWallTorchItem(ITEMS, "redstone_torch_button", InfinityButtonsBlocks.REDSTONE_TORCH_BUTTON, InfinityButtonsBlocks.REDSTONE_WALL_TORCH_BUTTON);
+    public static final RegistryEntry<Item> REDSTONE_TORCH_LEVER = IBRegistrationHelpers.registerStandingAndWallTorchItem(ITEMS, "redstone_torch_lever", InfinityButtonsBlocks.REDSTONE_TORCH_LEVER, InfinityButtonsBlocks.REDSTONE_WALL_TORCH_LEVER);
 }

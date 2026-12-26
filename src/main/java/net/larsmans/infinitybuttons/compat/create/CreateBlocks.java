@@ -4,14 +4,10 @@ import net.larsmans.infinitybuttons.InfinityButtons;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.BigBrickSecretButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.FullBlockBrickSecretButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.TileSecretButton;
+import net.larsmans.infinitybuttons.registry.IBRegistrationHelpers;
 import net.larsmans.infinitybuttons.registry.IBRegistry;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-//? if >=1.21.4 {
-/*import net.minecraft.resources.ResourceKey;
-*///?}
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -93,21 +89,10 @@ public final class CreateBlocks {
     }
 
     private static Block byCreateBlock(String blockPath) {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(CreateCompat.CREATE_MOD_ID, blockPath);
-        //? if >=1.21.4 {
-        /*return BuiltInRegistries.BLOCK.getValue(id);
-        *///?} else {
-        return BuiltInRegistries.BLOCK.get(id);
-        //?}
+        return IBRegistrationHelpers.blockById(CreateCompat.CREATE_MOD_ID, blockPath);
     }
 
     private static RegistryEntry<Block> registerBlock(String name, Supplier<BlockBehaviour.Properties> properties, Function<BlockBehaviour.Properties, Block> factory) {
-        return BLOCKS.register(name, () -> {
-            BlockBehaviour.Properties props = properties.get();
-            //? if >=1.21.4 {
-            /*props.setId(ResourceKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, name)));
-            *///?}
-            return factory.apply(props);
-        });
+        return IBRegistrationHelpers.registerBlock(BLOCKS, name, properties, factory);
     }
 }
