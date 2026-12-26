@@ -366,5 +366,8 @@
   "block.infinitybuttons.sorting_plank_secret_button": "Sorting Plank Secret Button",
   "block.infinitybuttons.mazestone_brick_secret_button": "Mazestone Brick Secret Button",
   "block.infinitybuttons.underbrick_secret_button": "Underbrick Secret Button",
-  "block.infinitybuttons.castle_brick_secret_button": "Castle Brick Secret Button"
+  "block.infinitybuttons.castle_brick_secret_button": "Castle Brick Secret Button",
+  "block.infinitybuttons.cutting_board_button": "Cutting Board Button",
+  "block.infinitybuttons.skillet_button": "Skillet Button",
+  "block.infinitybuttons.cooking_pot_button": "Cooking Pot Button"
 }

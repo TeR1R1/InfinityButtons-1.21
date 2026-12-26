@@ -366,5 +366,8 @@
   "block.infinitybuttons.sorting_plank_secret_button": "Botón secreto de tablones de clasificación",
   "block.infinitybuttons.mazestone_brick_secret_button": "Botón secreto de ladrillos de piedra laberíntica",
   "block.infinitybuttons.underbrick_secret_button": "Botón secreto de infraladrillos",
-  "block.infinitybuttons.castle_brick_secret_button": "Botón secreto de ladrillos de castillo"
+  "block.infinitybuttons.castle_brick_secret_button": "Botón secreto de ladrillos de castillo",
+  "block.infinitybuttons.cutting_board_button": "Botón de tabla de cortar",
+  "block.infinitybuttons.skillet_button": "Botón de sartén",
+  "block.infinitybuttons.cooking_pot_button": "Botón de olla"
 }

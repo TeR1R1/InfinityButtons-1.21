@@ -366,5 +366,8 @@
   "block.infinitybuttons.sorting_plank_secret_button": "分拣木板隐蔽按钮",
   "block.infinitybuttons.mazestone_brick_secret_button": "迷宫石砖隐蔽按钮",
   "block.infinitybuttons.underbrick_secret_button": "地牢砖隐蔽按钮",
-  "block.infinitybuttons.castle_brick_secret_button": "城堡砖隐蔽按钮"
+  "block.infinitybuttons.castle_brick_secret_button": "城堡砖隐蔽按钮",
+  "block.infinitybuttons.cutting_board_button": "砧板机关按钮",
+  "block.infinitybuttons.skillet_button": "煎锅机关按钮",
+  "block.infinitybuttons.cooking_pot_button": "厨锅机关按钮"
 }

@@ -38,6 +38,10 @@
     {
       "id": "infinitybuttons:wither_skeleton_trophy_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:cutting_board_button",
+      "required": false
     }
   ]
 }

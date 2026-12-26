@@ -366,5 +366,8 @@
   "block.infinitybuttons.sorting_plank_secret_button": "仕分けの木の板材の隠しボタン",
   "block.infinitybuttons.mazestone_brick_secret_button": "迷宮石レンガの隠しボタン",
   "block.infinitybuttons.underbrick_secret_button": "アンダーブリックの隠しボタン",
-  "block.infinitybuttons.castle_brick_secret_button": "城レンガの隠しボタン"
+  "block.infinitybuttons.castle_brick_secret_button": "城レンガの隠しボタン",
+  "block.infinitybuttons.cutting_board_button": "まな板ボタン",
+  "block.infinitybuttons.skillet_button": "フライパンボタン",
+  "block.infinitybuttons.cooking_pot_button": "鍋ボタン"
 }

@@ -249,6 +249,14 @@
     {
       "id": "infinitybuttons:castle_brick_secret_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:skillet_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:cooking_pot_button",
+      "required": false
     }
   ]
 }

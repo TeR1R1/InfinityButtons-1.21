@@ -157,7 +157,10 @@ class CommonTagsAndCompatBaseTest {
                     "infinitybuttons:fox_trophy_button",
                     "infinitybuttons:goat_trophy_button",
                     "infinitybuttons:wolf_trophy_button",
-                    "infinitybuttons:wither_skeleton_trophy_button"
+                    "infinitybuttons:wither_skeleton_trophy_button",
+                    "infinitybuttons:cutting_board_button",
+                    "infinitybuttons:skillet_button",
+                    "infinitybuttons:cooking_pot_button"
             )) {
                 assertTrue(cButtons.contains(expected), "c:buttons (" + kind + ") missing " + expected);
             }
