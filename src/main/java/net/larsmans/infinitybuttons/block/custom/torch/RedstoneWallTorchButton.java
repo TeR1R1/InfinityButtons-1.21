@@ -24,6 +24,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 //? if >=1.21.4 {
 /*import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.redstone.ExperimentalRedstoneUtils;
+import net.minecraft.world.level.redstone.Orientation;
 *///?} else {
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 //?}
@@ -93,6 +95,14 @@ public class RedstoneWallTorchButton extends RedstoneTorchButton {
         double g = (double) pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.2 + 0.27 * direction.getStepZ();
         level.addParticle(DustParticleOptions.REDSTONE, e, f, g, 0.0, 0.0, 0.0);
     }
+
+    //? if >=1.21.4 {
+    /*@Override
+    @Nullable
+    protected Orientation getNeighborUpdateOrientation(Level level, BlockState state) {
+        return ExperimentalRedstoneUtils.initialOrientation(level, state.getValue(FACING).getOpposite(), Direction.UP);
+    }
+    *///?}
 
     @Override
     protected int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {

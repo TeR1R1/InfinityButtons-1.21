@@ -3,6 +3,7 @@ package net.larsmans.infinitybuttons.gametest;
 //? if neoforge && <1.21.5 {
 import net.larsmans.infinitybuttons.InfinityButtons;
 //?}
+import net.larsmans.infinitybuttons.InfinityButtonsUtil;
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
 import net.larsmans.infinitybuttons.block.custom.LanternButton;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
@@ -18,6 +19,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
@@ -25,6 +27,7 @@ import net.minecraft.world.level.block.ChainBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.RedStoneWireBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.RedstoneSide;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 //? if neoforge && <1.21.5 {
@@ -326,5 +329,229 @@ public class TorchAndLanternChainGameTests {
         }
 
         helper.succeed();
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty", timeoutTicks = 200)
+    //?}
+    public static void lanternChainWithHorizontalChainAboveConductsAndClears(GameTestHelper helper) {
+        // Column 1 (x=2, z=2): LanternLever -> Y chain -> X horizontal chain -> unrelated Y chain
+        BlockPos xLanternPos = new BlockPos(2, 1, 2);
+        BlockPos xTopChainPos = new BlockPos(2, 2, 2);
+        BlockPos xHorizChainPos = new BlockPos(2, 3, 2);
+        BlockPos xUpperChainPos = new BlockPos(2, 4, 2);
+        BlockPos xWirePos = new BlockPos(1, 2, 2);
+
+        // Column 2 (x=5, z=2): LanternLever -> Y chain -> Z horizontal chain -> unrelated Y chain
+        BlockPos zLanternPos = new BlockPos(5, 1, 2);
+        BlockPos zTopChainPos = new BlockPos(5, 2, 2);
+        BlockPos zHorizChainPos = new BlockPos(5, 3, 2);
+        BlockPos zUpperChainPos = new BlockPos(5, 4, 2);
+        BlockPos zWirePos = new BlockPos(4, 2, 2);
+
+        BlockState verticalChain = Blocks.CHAIN.defaultBlockState().setValue(ChainBlock.AXIS, Direction.Axis.Y);
+        BlockState horizontalXChain = Blocks.CHAIN.defaultBlockState().setValue(ChainBlock.AXIS, Direction.Axis.X);
+        BlockState horizontalZChain = Blocks.CHAIN.defaultBlockState().setValue(ChainBlock.AXIS, Direction.Axis.Z);
+
+        helper.setBlock(xUpperChainPos, verticalChain);
+        helper.setBlock(xHorizChainPos, horizontalXChain);
+        helper.setBlock(xTopChainPos, verticalChain);
+        helper.setBlock(xLanternPos, InfinityButtonsBlocks.LANTERN_LEVER.get().defaultBlockState());
+        placeRedstoneDustLine(helper, xWirePos);
+
+        helper.setBlock(zUpperChainPos, verticalChain);
+        helper.setBlock(zHorizChainPos, horizontalZChain);
+        helper.setBlock(zTopChainPos, verticalChain);
+        helper.setBlock(zLanternPos, InfinityButtonsBlocks.LANTERN_LEVER.get().defaultBlockState());
+        placeRedstoneDustLine(helper, zWirePos);
+
+        // checkChains must stop at the top vertical chain and not traverse horizontal chains
+        int xChainCount = InfinityButtonsUtil.checkChains(helper.getLevel(), helper.absolutePos(xLanternPos));
+        int zChainCount = InfinityButtonsUtil.checkChains(helper.getLevel(), helper.absolutePos(zLanternPos));
+        if (xChainCount != 1 || zChainCount != 1) {
+            GameTestBlockSupport.fail(helper, "Expected checkChains=1 before horizontal chain, got x=" + xChainCount + ", z=" + zChainCount);
+            return;
+        }
+
+        // Top vertical chain must be recognized as top lantern chain and connect to adjacent redstone wire
+        if (!InfinityButtonsUtil.isTopLanternButtonChain(helper.getBlockState(xTopChainPos), helper.getLevel(), helper.absolutePos(xTopChainPos))
+                || !InfinityButtonsUtil.isTopLanternButtonChain(helper.getBlockState(zTopChainPos), helper.getLevel(), helper.absolutePos(zTopChainPos))) {
+            GameTestBlockSupport.fail(helper, "Expected top vertical chain beneath horizontal chain to be top lantern chain");
+            return;
+        }
+        if (InfinityButtonsUtil.isTopLanternButtonChain(helper.getBlockState(xHorizChainPos), helper.getLevel(), helper.absolutePos(xHorizChainPos))
+                || InfinityButtonsUtil.isTopLanternButtonChain(helper.getBlockState(xUpperChainPos), helper.getLevel(), helper.absolutePos(xUpperChainPos))
+                || InfinityButtonsUtil.isTopLanternButtonChain(helper.getBlockState(zHorizChainPos), helper.getLevel(), helper.absolutePos(zHorizChainPos))
+                || InfinityButtonsUtil.isTopLanternButtonChain(helper.getBlockState(zUpperChainPos), helper.getLevel(), helper.absolutePos(zUpperChainPos))) {
+            GameTestBlockSupport.fail(helper, "Horizontal or upper unrelated vertical chain must not be treated as top lantern chain");
+            return;
+        }
+        if (!GameTestBlockSupport.checkProperty(helper, xWirePos, RedStoneWireBlock.EAST, RedstoneSide.SIDE, "Wire connects to top chain below X chain")
+                || !GameTestBlockSupport.checkProperty(helper, zWirePos, RedStoneWireBlock.EAST, RedstoneSide.SIDE, "Wire connects to top chain below Z chain")) {
+            return;
+        }
+
+        Player player = GameTestBlockSupport.makePlayer(helper, GameType.SURVIVAL);
+        GameTestBlockSupport.useWithoutItemOnFace(helper, xLanternPos, player, Direction.NORTH);
+        GameTestBlockSupport.useWithoutItemOnFace(helper, zLanternPos, player, Direction.NORTH);
+
+        // Powered top vertical chains emit 15 upward; horizontal and upper vertical chains emit 0
+        if (!GameTestBlockSupport.checkSignal(helper, xTopChainPos, Direction.DOWN, 15, 15, "Top chain below X chain emits 15")
+                || !GameTestBlockSupport.checkSignal(helper, xHorizChainPos, Direction.DOWN, 0, 0, "X horizontal chain emits 0")
+                || !GameTestBlockSupport.checkSignal(helper, xUpperChainPos, Direction.DOWN, 0, 0, "Upper vertical chain above X chain emits 0")
+                || !GameTestBlockSupport.checkSignal(helper, zTopChainPos, Direction.DOWN, 15, 15, "Top chain below Z chain emits 15")
+                || !GameTestBlockSupport.checkSignal(helper, zHorizChainPos, Direction.DOWN, 0, 0, "Z horizontal chain emits 0")
+                || !GameTestBlockSupport.checkSignal(helper, zUpperChainPos, Direction.DOWN, 0, 0, "Upper vertical chain above Z chain emits 0")) {
+            return;
+        }
+
+        // Toggling off clears signal cleanly
+        GameTestBlockSupport.useWithoutItemOnFace(helper, xLanternPos, player, Direction.NORTH);
+        GameTestBlockSupport.useWithoutItemOnFace(helper, zLanternPos, player, Direction.NORTH);
+        if (!GameTestBlockSupport.checkSignal(helper, xTopChainPos, Direction.DOWN, 0, 0, "Top chain below X chain cleared on toggle off")
+                || !GameTestBlockSupport.checkSignal(helper, zTopChainPos, Direction.DOWN, 0, 0, "Top chain below Z chain cleared on toggle off")) {
+            return;
+        }
+
+        // Toggle back on, then remove top vertical chains and verify wire disconnects and upper chains stay at 0
+        GameTestBlockSupport.useWithoutItemOnFace(helper, xLanternPos, player, Direction.NORTH);
+        GameTestBlockSupport.useWithoutItemOnFace(helper, zLanternPos, player, Direction.NORTH);
+        helper.setBlock(xTopChainPos, Blocks.AIR);
+        helper.setBlock(zTopChainPos, Blocks.AIR);
+        placeRedstoneDustLine(helper, xWirePos);
+        placeRedstoneDustLine(helper, zWirePos);
+
+        if (!GameTestBlockSupport.checkProperty(helper, xWirePos, RedStoneWireBlock.EAST, RedstoneSide.NONE, "Wire disconnects after X column top chain removed")
+                || !GameTestBlockSupport.checkProperty(helper, zWirePos, RedStoneWireBlock.EAST, RedstoneSide.NONE, "Wire disconnects after Z column top chain removed")
+                || !GameTestBlockSupport.checkSignal(helper, xHorizChainPos, Direction.DOWN, 0, 0, "X horizontal chain stays 0 after removal")
+                || !GameTestBlockSupport.checkSignal(helper, zHorizChainPos, Direction.DOWN, 0, 0, "Z horizontal chain stays 0 after removal")) {
+            return;
+        }
+
+        helper.succeed();
+    }
+
+    private static void placeRedstoneDustLine(GameTestHelper helper, BlockPos wirePos) {
+        BlockPos neighborWirePos = wirePos.south();
+        helper.setBlock(wirePos.below(), Blocks.STONE);
+        helper.setBlock(neighborWirePos.below(), Blocks.STONE);
+        helper.setBlock(neighborWirePos, Blocks.REDSTONE_WIRE);
+        Player placer = GameTestBlockSupport.makePlayer(helper, GameType.SURVIVAL);
+        BlockPos absSupport = helper.absolutePos(wirePos.below());
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(absSupport), Direction.UP, absSupport, false);
+        BlockPlaceContext context = new BlockPlaceContext(
+                helper.getLevel(),
+                placer,
+                InteractionHand.MAIN_HAND,
+                new ItemStack(Items.REDSTONE),
+                hit
+        );
+        BlockState placed = Blocks.REDSTONE_WIRE.getStateForPlacement(context);
+        helper.setBlock(wirePos, placed != null ? placed : Blocks.REDSTONE_WIRE.defaultBlockState());
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty", timeoutTicks = 200)
+    //?}
+    public static void redstoneTorchButtonAndLeverStrongPowerAbove(GameTestHelper helper) {
+        // 1. Floor RedstoneTorchButton
+        BlockPos floorBtnSupport = new BlockPos(1, 1, 1);
+        BlockPos floorBtnPos = new BlockPos(1, 2, 1);
+        BlockPos floorBtnAboveBlock = new BlockPos(1, 3, 1);
+        BlockPos floorBtnAboveWire = new BlockPos(1, 4, 1);
+
+        // 2. Wall RedstoneWallTorchButton
+        BlockPos wallBtnSupport = new BlockPos(3, 2, 2);
+        BlockPos wallBtnPos = new BlockPos(3, 2, 1);
+        BlockPos wallBtnAboveBlock = new BlockPos(3, 3, 1);
+        BlockPos wallBtnAboveWire = new BlockPos(3, 4, 1);
+
+        // 3. Floor RedstoneTorchLever
+        BlockPos floorLeverSupport = new BlockPos(1, 1, 3);
+        BlockPos floorLeverPos = new BlockPos(1, 2, 3);
+        BlockPos floorLeverAboveBlock = new BlockPos(1, 3, 3);
+        BlockPos floorLeverAboveWire = new BlockPos(1, 4, 3);
+
+        // 4. Wall RedstoneWallTorchLever
+        BlockPos wallLeverSupport = new BlockPos(3, 2, 4);
+        BlockPos wallLeverPos = new BlockPos(3, 2, 3);
+        BlockPos wallLeverAboveBlock = new BlockPos(3, 3, 3);
+        BlockPos wallLeverAboveWire = new BlockPos(3, 4, 3);
+
+        helper.setBlock(floorBtnSupport, Blocks.STONE);
+        helper.setBlock(floorBtnPos, InfinityButtonsBlocks.REDSTONE_TORCH_BUTTON.get().defaultBlockState());
+        helper.setBlock(floorBtnAboveBlock, Blocks.STONE);
+        helper.setBlock(floorBtnAboveWire, Blocks.REDSTONE_WIRE);
+
+        GameTestBlockSupport.placeWallBlock(
+                helper,
+                wallBtnSupport,
+                wallBtnPos,
+                InfinityButtonsBlocks.REDSTONE_WALL_TORCH_BUTTON.get().defaultBlockState()
+                        .setValue(RedstoneWallTorchButton.FACING, Direction.NORTH)
+        );
+        helper.setBlock(wallBtnAboveBlock, Blocks.STONE);
+        helper.setBlock(wallBtnAboveWire, Blocks.REDSTONE_WIRE);
+
+        helper.setBlock(floorLeverSupport, Blocks.STONE);
+        helper.setBlock(floorLeverPos, InfinityButtonsBlocks.REDSTONE_TORCH_LEVER.get().defaultBlockState());
+        helper.setBlock(floorLeverAboveBlock, Blocks.STONE);
+        helper.setBlock(floorLeverAboveWire, Blocks.REDSTONE_WIRE);
+
+        GameTestBlockSupport.placeWallBlock(
+                helper,
+                wallLeverSupport,
+                wallLeverPos,
+                InfinityButtonsBlocks.REDSTONE_WALL_TORCH_LEVER.get().defaultBlockState()
+                        .setValue(RedstoneWallTorchButton.FACING, Direction.NORTH)
+        );
+        helper.setBlock(wallLeverAboveBlock, Blocks.STONE);
+        helper.setBlock(wallLeverAboveWire, Blocks.REDSTONE_WIRE);
+
+        if (!GameTestBlockSupport.checkProperty(helper, floorBtnAboveWire, RedStoneWireBlock.POWER, 0, "Floor button above wire starts at 0")
+                || !GameTestBlockSupport.checkProperty(helper, wallBtnAboveWire, RedStoneWireBlock.POWER, 0, "Wall button above wire starts at 0")
+                || !GameTestBlockSupport.checkProperty(helper, floorLeverAboveWire, RedStoneWireBlock.POWER, 0, "Floor lever above wire starts at 0")
+                || !GameTestBlockSupport.checkProperty(helper, wallLeverAboveWire, RedStoneWireBlock.POWER, 0, "Wall lever above wire starts at 0")) {
+            return;
+        }
+
+        Player player = GameTestBlockSupport.makePlayer(helper, GameType.SURVIVAL);
+        GameTestBlockSupport.useWithoutItemOnFace(helper, floorBtnPos, player, Direction.UP);
+        GameTestBlockSupport.useWithoutItemOnFace(helper, wallBtnPos, player, Direction.NORTH);
+        GameTestBlockSupport.useWithoutItemOnFace(helper, floorLeverPos, player, Direction.UP);
+        GameTestBlockSupport.useWithoutItemOnFace(helper, wallLeverPos, player, Direction.NORTH);
+
+        if (!GameTestBlockSupport.checkProperty(helper, floorBtnAboveWire, RedStoneWireBlock.POWER, 15, "Floor button strongly powers block above")
+                || !GameTestBlockSupport.checkProperty(helper, wallBtnAboveWire, RedStoneWireBlock.POWER, 15, "Wall button strongly powers block above")
+                || !GameTestBlockSupport.checkProperty(helper, floorLeverAboveWire, RedStoneWireBlock.POWER, 15, "Floor lever strongly powers block above")
+                || !GameTestBlockSupport.checkProperty(helper, wallLeverAboveWire, RedStoneWireBlock.POWER, 15, "Wall lever strongly powers block above")) {
+            return;
+        }
+
+        helper.runAfterDelay(59, () -> {
+            if (!GameTestBlockSupport.checkProperty(helper, floorBtnAboveWire, RedStoneWireBlock.POWER, 15, "Floor button above wire powered at 59t")
+                    || !GameTestBlockSupport.checkProperty(helper, wallBtnAboveWire, RedStoneWireBlock.POWER, 15, "Wall button above wire powered at 59t")) {
+                return;
+            }
+            helper.runAfterDelay(2, () -> {
+                if (!GameTestBlockSupport.checkProperty(helper, floorBtnPos, RedstoneTorchButton.LIT, false, "Floor button off at 60t")
+                        || !GameTestBlockSupport.checkProperty(helper, floorBtnAboveWire, RedStoneWireBlock.POWER, 0, "Floor button above wire cleared at 60t")
+                        || !GameTestBlockSupport.checkProperty(helper, wallBtnPos, RedstoneTorchButton.LIT, false, "Wall button off at 60t")
+                        || !GameTestBlockSupport.checkProperty(helper, wallBtnAboveWire, RedStoneWireBlock.POWER, 0, "Wall button above wire cleared at 60t")
+                        || !GameTestBlockSupport.checkProperty(helper, floorLeverAboveWire, RedStoneWireBlock.POWER, 15, "Floor lever above wire stays 15")
+                        || !GameTestBlockSupport.checkProperty(helper, wallLeverAboveWire, RedStoneWireBlock.POWER, 15, "Wall lever above wire stays 15")) {
+                    return;
+                }
+                GameTestBlockSupport.useWithoutItemOnFace(helper, floorLeverPos, player, Direction.UP);
+                GameTestBlockSupport.useWithoutItemOnFace(helper, wallLeverPos, player, Direction.NORTH);
+                if (!GameTestBlockSupport.checkProperty(helper, floorLeverPos, RedstoneTorchButton.LIT, false, "Floor lever toggled off")
+                        || !GameTestBlockSupport.checkProperty(helper, floorLeverAboveWire, RedStoneWireBlock.POWER, 0, "Floor lever above wire cleared on toggle off")
+                        || !GameTestBlockSupport.checkProperty(helper, wallLeverPos, RedstoneTorchButton.LIT, false, "Wall lever toggled off")
+                        || !GameTestBlockSupport.checkProperty(helper, wallLeverAboveWire, RedStoneWireBlock.POWER, 0, "Wall lever above wire cleared on toggle off")) {
+                    return;
+                }
+                helper.succeed();
+            });
+        });
     }
 }

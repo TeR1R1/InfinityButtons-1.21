@@ -78,6 +78,21 @@ class InfinityButtonsConfigTest {
     }
 
     @Test
+    void testAlarmSoundRangeBlocksConversion() {
+        assertEquals(16, InfinityButtonsConfig.ALARM_RANGE_BLOCK_MULTIPLIER);
+        assertEquals(512, InfinityButtonsConfig.MAX_ALARM_RANGE_BLOCKS);
+
+        assertEquals(16, InfinityButtonsConfig.alarmSoundRangeBlocks(InfinityButtonsConfig.MIN_ALARM_SOUND_RANGE));
+        assertEquals(96, InfinityButtonsConfig.alarmSoundRangeBlocks(InfinityButtonsConfig.DEFAULT_ALARM_SOUND_RANGE));
+        assertEquals(512, InfinityButtonsConfig.alarmSoundRangeBlocks(InfinityButtonsConfig.MAX_ALARM_SOUND_RANGE));
+
+        assertEquals(16, InfinityButtonsConfig.alarmSoundRangeBlocks(0));
+        assertEquals(16, InfinityButtonsConfig.alarmSoundRangeBlocks(-10));
+        assertEquals(512, InfinityButtonsConfig.alarmSoundRangeBlocks(33));
+        assertEquals(512, InfinityButtonsConfig.alarmSoundRangeBlocks(999));
+    }
+
+    @Test
     void testAutoCreatesDefaultJsonFilesAndLoadsRoundTrip(@TempDir Path tempDir) throws IOException {
         InfinityButtonsConfig.ClientConfig initialClient = InfinityButtonsConfig.loadClient(tempDir);
         InfinityButtonsConfig.ServerConfig initialServer = InfinityButtonsConfig.loadServer(tempDir);

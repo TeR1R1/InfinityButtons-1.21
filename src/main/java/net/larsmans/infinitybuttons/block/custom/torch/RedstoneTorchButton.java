@@ -23,6 +23,10 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
+//? if >=1.21.4 {
+/*import net.minecraft.world.level.redstone.ExperimentalRedstoneUtils;
+import net.minecraft.world.level.redstone.Orientation;
+*///?}
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
@@ -105,8 +109,22 @@ public class RedstoneTorchButton extends TorchBlock {
     }
 
     public void updateNeighbors(BlockState state, Level level, BlockPos pos) {
+        //? if >=1.21.4 {
+        /*Orientation orientation = this.getNeighborUpdateOrientation(level, state);
+        level.updateNeighborsAt(pos, this, orientation);
+        level.updateNeighborsAt(pos.above(), this, orientation);
+        *///?} else {
         level.updateNeighborsAt(pos, this);
+        level.updateNeighborsAt(pos.above(), this);
+        //?}
     }
+
+    //? if >=1.21.4 {
+    /*@Nullable
+    protected Orientation getNeighborUpdateOrientation(Level level, BlockState state) {
+        return ExperimentalRedstoneUtils.initialOrientation(level, null, Direction.UP);
+    }
+    *///?}
 
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
