@@ -22,6 +22,7 @@ import java.util.function.Predicate;
 public final class RecipeViewerInfoHelper {
     public static final String EMI_MOD_ID = "emi";
     public static final String JEI_MOD_ID = "jei";
+    public static final String REI_MOD_ID = "roughlyenoughitems";
 
     public static final String INFO_COPPER_BUTTONS = "infinitybuttons.info.copper_buttons";
     public static final String INFO_WAXED_COPPER_BUTTONS = "infinitybuttons.info.waxed_copper_buttons";

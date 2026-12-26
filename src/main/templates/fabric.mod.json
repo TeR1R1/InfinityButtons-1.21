@@ -27,7 +27,7 @@
     ],
     "jei_mod_plugin": [
       "net.larsmans.infinitybuttons.compat.jei.InfinityButtonsJeiPlugin"
-    ]${fabric_emi_entrypoint}
+    ]${fabric_emi_entrypoint}${fabric_rei_entrypoint}
   },
   "mixins": [
     "infinitybuttons.mixins.json",
@@ -41,8 +41,10 @@
   },
   "suggests": {
     "jade": "*",
+    "wthit": "*",
     "jei": "*",
     "emi": "*",
+    "roughlyenoughitems": "*",
     "sable": "*",
     "create": "*",
     "mynethersdelight": "*"
