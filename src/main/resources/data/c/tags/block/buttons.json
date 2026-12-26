@@ -1,0 +1,55 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#minecraft:buttons",
+      "required": false
+    },
+    {
+      "id": "#c:wooden_buttons",
+      "required": false
+    },
+    {
+      "id": "#c:stone_buttons",
+      "required": false
+    },
+    {
+      "id": "#infinitybuttons:large_buttons",
+      "required": false
+    },
+    {
+      "id": "#infinitybuttons:emergency_buttons",
+      "required": false
+    },
+    {
+      "id": "#infinitybuttons:safe_emergency_buttons",
+      "required": false
+    },
+    {
+      "id": "#infinitybuttons:console_buttons",
+      "required": false
+    },
+    {
+      "id": "#infinitybuttons:secret_buttons",
+      "required": false
+    },
+    {
+      "id": "#infinitybuttons:torch_buttons",
+      "required": false
+    },
+    {
+      "id": "#infinitybuttons:lantern_buttons",
+      "required": false
+    },
+    "infinitybuttons:doorbell",
+    "infinitybuttons:doorbell_button",
+    "infinitybuttons:lamp_button",
+    "infinitybuttons:lamp_lever",
+    "infinitybuttons:letter_button",
+    "infinitybuttons:letter_lever",
+    {
+      "id": "infinitybuttons:hoglin_trophy_button",
+      "required": false
+    }
+  ]
+}

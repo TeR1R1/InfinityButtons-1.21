@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#infinitybuttons:wooden_large_buttons",
+      "required": false
+    }
+  ]
+}
