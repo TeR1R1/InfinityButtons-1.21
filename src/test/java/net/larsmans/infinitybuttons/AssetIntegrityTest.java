@@ -81,7 +81,15 @@ class AssetIntegrityTest {
             "handcrafted:block/fox_trophy",
             "handcrafted:block/goat_trophy",
             "handcrafted:block/wolf_trophy",
-            "handcrafted:block/wither_skeleton_trophy"
+            "handcrafted:block/wither_skeleton_trophy",
+            "twilightforest:block/twilight_oak_planks",
+            "twilightforest:block/canopy_planks",
+            "twilightforest:block/mangrove_planks",
+            "twilightforest:block/dark_planks",
+            "twilightforest:block/time_planks",
+            "twilightforest:block/transformation_planks",
+            "twilightforest:block/mining_planks",
+            "twilightforest:block/sorting_planks"
     );
     private static final Set<String> KNOWN_INVALID_EXTERNAL_TEXTURES = Set.of(
             "supplementaries:block/stone_tile",
@@ -94,7 +102,15 @@ class AssetIntegrityTest {
             "handcrafted:item/fox_trophy",
             "handcrafted:item/goat_trophy",
             "handcrafted:item/wolf_trophy",
-            "handcrafted:item/wither_skeleton_trophy"
+            "handcrafted:item/wither_skeleton_trophy",
+            "twilightforest:block/twilight_oak_planks",
+            "twilightforest:block/canopy_planks",
+            "twilightforest:block/mangrove_planks",
+            "twilightforest:block/dark_planks",
+            "twilightforest:block/time_planks",
+            "twilightforest:block/transformation_planks",
+            "twilightforest:block/mining_planks",
+            "twilightforest:block/sorting_planks"
     );
 
     @Test

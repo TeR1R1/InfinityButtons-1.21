@@ -71,7 +71,19 @@ class ModCompatIsolationTest {
             "sorting_plank_secret_button",
             "mazestone_brick_secret_button",
             "underbrick_secret_button",
-            "castle_brick_secret_button"
+            "castle_brick_secret_button",
+            "naga_trophy_button",
+            "lich_trophy_button",
+            "minoshroom_trophy_button",
+            "hydra_trophy_button",
+            "knight_phantom_trophy_button",
+            "ur_ghast_trophy_button",
+            "alpha_yeti_trophy_button",
+            "snow_queen_trophy_button",
+            "quest_ram_trophy_button",
+            "carminite_reactor_button",
+            "firefly_jar_button",
+            "cicada_jar_button"
     );
     *///?}
 
@@ -90,8 +102,8 @@ class ModCompatIsolationTest {
         assertEquals(7, HandcraftedBlocks.BLOCKS.getEntries().size(), "Expected 7 Handcrafted compat blocks");
         assertEquals(7, HandcraftedItems.ITEMS.getEntries().size(), "Expected 7 Handcrafted compat items");
         //? if neoforge {
-        assertEquals(11, TwilightForestBlocks.BLOCKS.getEntries().size(), "Expected 11 Twilight Forest compat blocks");
-        assertEquals(11, TwilightForestItems.ITEMS.getEntries().size(), "Expected 11 Twilight Forest compat items");
+        assertEquals(23, TwilightForestBlocks.BLOCKS.getEntries().size(), "Expected 23 Twilight Forest compat blocks");
+        assertEquals(23, TwilightForestItems.ITEMS.getEntries().size(), "Expected 23 Twilight Forest compat items");
         Set<String> tfPaths = blockPaths(TwilightForestBlocks.BLOCKS.getEntries());
         assertTrue(tfPaths.contains("twilight_mangrove_plank_secret_button"),
                 "Expected Twilight Forest mangrove secret button to use twilight_mangrove_* prefix");
@@ -163,7 +175,7 @@ class ModCompatIsolationTest {
         //?} else {
         /*allCompatBlocks.addAll(NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(103, allCompatBlocks.size(), "Expected 103 total compat blocks");
+        assertEquals(115, allCompatBlocks.size(), "Expected 115 total compat blocks");
 
         Set<String> allCompatItems = new TreeSet<>();
         allCompatItems.addAll(itemPaths(CreateItems.ITEMS.getEntries()));
@@ -177,7 +189,7 @@ class ModCompatIsolationTest {
         //?} else {
         /*allCompatItems.addAll(NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(101, allCompatItems.size(), "Expected 101 total compat items");
+        assertEquals(113, allCompatItems.size(), "Expected 113 total compat items");
 
         List<String> failures = new ArrayList<>();
 

@@ -366,5 +366,17 @@
   "block.infinitybuttons.sorting_plank_secret_button": "분류나무 판자 비밀 버튼",
   "block.infinitybuttons.mazestone_brick_secret_button": "미궁석 벽돌 비밀 버튼",
   "block.infinitybuttons.underbrick_secret_button": "지하 벽돌 비밀 버튼",
-  "block.infinitybuttons.castle_brick_secret_button": "성 벽돌 비밀 버튼"
+  "block.infinitybuttons.castle_brick_secret_button": "성 벽돌 비밀 버튼",
+  "block.infinitybuttons.naga_trophy_button": "나가 트로피 버튼",
+  "block.infinitybuttons.lich_trophy_button": "황혼 리치 트로피 버튼",
+  "block.infinitybuttons.minoshroom_trophy_button": "미노슈룸 트로피 버튼",
+  "block.infinitybuttons.hydra_trophy_button": "히드라 트로피 버튼",
+  "block.infinitybuttons.knight_phantom_trophy_button": "팬텀 기사 트로피 버튼",
+  "block.infinitybuttons.ur_ghast_trophy_button": "우르-가스트 트로피 버튼",
+  "block.infinitybuttons.alpha_yeti_trophy_button": "알파 예티 트로피 버튼",
+  "block.infinitybuttons.snow_queen_trophy_button": "눈의 여왕 트로피 버튼",
+  "block.infinitybuttons.quest_ram_trophy_button": "퀘스트 양 트로피 버튼",
+  "block.infinitybuttons.carminite_reactor_button": "카미나이트 반응기 비밀 버튼",
+  "block.infinitybuttons.firefly_jar_button": "반딧불이 병 버튼",
+  "block.infinitybuttons.cicada_jar_button": "매미 병 버튼"
 }

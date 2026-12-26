@@ -9,6 +9,9 @@ import net.larsmans.infinitybuttons.compat.create.CreateCompat;
 import net.larsmans.infinitybuttons.compat.jade.JadeDisguiseHelper;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightCompat;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
+//? if neoforge {
+import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestCompat;
+//?}
 import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -184,6 +187,24 @@ public final class CrossModCompatibilityGameTests {
         )) {
             return;
         }
+
+        //? if neoforge {
+        for (String tfId : List.of(
+                "naga_trophy_button",
+                "carminite_reactor_button",
+                "firefly_jar_button",
+                "cicada_jar_button"
+        )) {
+            if (!verifyConditionalCompatEntry(
+                    helper,
+                    recipeManager,
+                    TwilightForestCompat.TWILIGHT_FOREST_MOD_ID,
+                    ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, tfId)
+            )) {
+                return;
+            }
+        }
+        //?}
 
         helper.succeed();
     }

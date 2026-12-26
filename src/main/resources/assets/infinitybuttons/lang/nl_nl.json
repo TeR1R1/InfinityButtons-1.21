@@ -366,5 +366,17 @@
   "block.infinitybuttons.sorting_plank_secret_button": "Sorteerhout planken geheime knop",
   "block.infinitybuttons.mazestone_brick_secret_button": "Doolhofsteenbakstenen geheime knop",
   "block.infinitybuttons.underbrick_secret_button": "Onderbakstenen geheime knop",
-  "block.infinitybuttons.castle_brick_secret_button": "Kasteelbakstenen geheime knop"
+  "block.infinitybuttons.castle_brick_secret_button": "Kasteelbakstenen geheime knop",
+  "block.infinitybuttons.naga_trophy_button": "Nagatrofee knop",
+  "block.infinitybuttons.lich_trophy_button": "Schemerlich-trofee knop",
+  "block.infinitybuttons.minoshroom_trophy_button": "Minoshroom-trofee knop",
+  "block.infinitybuttons.hydra_trophy_button": "Hydratrofee knop",
+  "block.infinitybuttons.knight_phantom_trophy_button": "Fantoomridder-trofee knop",
+  "block.infinitybuttons.ur_ghast_trophy_button": "Ur-Ghast-trofee knop",
+  "block.infinitybuttons.alpha_yeti_trophy_button": "Alfa-Yeti-trofee knop",
+  "block.infinitybuttons.snow_queen_trophy_button": "Sneeuwkoningin-trofee knop",
+  "block.infinitybuttons.quest_ram_trophy_button": "Queesteram-trofee knop",
+  "block.infinitybuttons.carminite_reactor_button": "Karminietreactor geheime knop",
+  "block.infinitybuttons.firefly_jar_button": "Vuurvliegjespot knop",
+  "block.infinitybuttons.cicada_jar_button": "Cicadepot knop"
 }

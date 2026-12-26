@@ -366,5 +366,17 @@
   "block.infinitybuttons.sorting_plank_secret_button": "Sorting Plank Secret Button",
   "block.infinitybuttons.mazestone_brick_secret_button": "Mazestone Brick Secret Button",
   "block.infinitybuttons.underbrick_secret_button": "Underbrick Secret Button",
-  "block.infinitybuttons.castle_brick_secret_button": "Castle Brick Secret Button"
+  "block.infinitybuttons.castle_brick_secret_button": "Castle Brick Secret Button",
+  "block.infinitybuttons.naga_trophy_button": "Naga Trophy Button",
+  "block.infinitybuttons.lich_trophy_button": "Twilight Lich Trophy Button",
+  "block.infinitybuttons.minoshroom_trophy_button": "Minoshroom Trophy Button",
+  "block.infinitybuttons.hydra_trophy_button": "Hydra Trophy Button",
+  "block.infinitybuttons.knight_phantom_trophy_button": "Knight Phantom Trophy Button",
+  "block.infinitybuttons.ur_ghast_trophy_button": "Ur-Ghast Trophy Button",
+  "block.infinitybuttons.alpha_yeti_trophy_button": "Alpha Yeti Trophy Button",
+  "block.infinitybuttons.snow_queen_trophy_button": "Snow Queen Trophy Button",
+  "block.infinitybuttons.quest_ram_trophy_button": "Questing Ram Trophy Button",
+  "block.infinitybuttons.carminite_reactor_button": "Carminite Reactor Secret Button",
+  "block.infinitybuttons.firefly_jar_button": "Firefly Jar Button",
+  "block.infinitybuttons.cicada_jar_button": "Cicada Jar Button"
 }

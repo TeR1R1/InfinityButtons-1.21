@@ -366,5 +366,17 @@
   "block.infinitybuttons.sorting_plank_secret_button": "Sortierholzbretter-Geheimknopf",
   "block.infinitybuttons.mazestone_brick_secret_button": "Labyrinthsteinziegel-Geheimknopf",
   "block.infinitybuttons.underbrick_secret_button": "Unterziegel-Geheimknopf",
-  "block.infinitybuttons.castle_brick_secret_button": "Burgziegel-Geheimknopf"
+  "block.infinitybuttons.castle_brick_secret_button": "Burgziegel-Geheimknopf",
+  "block.infinitybuttons.naga_trophy_button": "Naga-Trophäen-Knopf",
+  "block.infinitybuttons.lich_trophy_button": "Zwielichtlich-Trophäen-Knopf",
+  "block.infinitybuttons.minoshroom_trophy_button": "Minoshroom-Trophäen-Knopf",
+  "block.infinitybuttons.hydra_trophy_button": "Hydra-Trophäen-Knopf",
+  "block.infinitybuttons.knight_phantom_trophy_button": "Phantomritter-Trophäen-Knopf",
+  "block.infinitybuttons.ur_ghast_trophy_button": "Ur-Ghast-Trophäen-Knopf",
+  "block.infinitybuttons.alpha_yeti_trophy_button": "Alpha-Yeti-Trophäen-Knopf",
+  "block.infinitybuttons.snow_queen_trophy_button": "Schneekönigin-Trophäen-Knopf",
+  "block.infinitybuttons.quest_ram_trophy_button": "Quest-Widder-Trophäen-Knopf",
+  "block.infinitybuttons.carminite_reactor_button": "Karminitreaktor-Geheimknopf",
+  "block.infinitybuttons.firefly_jar_button": "Glühwürmchenglas-Knopf",
+  "block.infinitybuttons.cicada_jar_button": "Zikadenglas-Knopf"
 }

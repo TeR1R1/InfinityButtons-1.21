@@ -1,0 +1,10 @@
+{
+  "parent": "infinitybuttons:block/twilightforest/boss_trophy_button",
+  "textures": {
+    "particle": "twilightforest:block/mazestone_brick",
+    "plaque": "twilightforest:block/mazestone_brick",
+    "trim": "twilightforest:block/underbrick",
+    "head": "minecraft:block/red_mushroom_block",
+    "accent": "twilightforest:block/underbrick"
+  }
+}
