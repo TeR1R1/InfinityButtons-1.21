@@ -216,21 +216,23 @@ public abstract class TrophyButton extends AbstractWallButton {
                 this.getClickSoundPitch(pressed),
                 pressed
         );
-        SoundEvent accent = this.getAccentSound(pressed);
-        if (accent != null) {
-            float accentPitch = ButtonFeedbackHelper.computeRandomizedPitch(
-                    this.getAccentSoundPitch(pressed),
-                    0.06f,
-                    level.getRandom()
-            );
-            level.playSound(
-                    player,
-                    pos,
-                    accent,
-                    SoundSource.BLOCKS,
-                    this.getAccentSoundVolume(pressed),
-                    accentPitch
-            );
+        if (ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
+            SoundEvent accent = this.getAccentSound(pressed);
+            if (accent != null) {
+                float accentPitch = ButtonFeedbackHelper.computeRandomizedPitch(
+                        this.getAccentSoundPitch(pressed),
+                        0.06f,
+                        level.getRandom()
+                );
+                level.playSound(
+                        player,
+                        pos,
+                        accent,
+                        SoundSource.BLOCKS,
+                        this.getAccentSoundVolume(pressed),
+                        accentPitch
+                );
+            }
         }
     }
 
