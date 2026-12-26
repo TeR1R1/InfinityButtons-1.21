@@ -11,6 +11,7 @@ import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
 import net.larsmans.infinitybuttons.compat.DisguiseHelper;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
 import net.larsmans.infinitybuttons.compat.jade.JadeDisguiseHelper;
 import net.larsmans.infinitybuttons.config.AlarmEnum;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
@@ -218,6 +219,31 @@ class JadeDisguiseHelperTest {
                 supplier -> new WallTorchButton(testBlockProperties("lazy_wall_torch_button"), ParticleTypes.FLAME, true, supplier),
                 Blocks.WALL_TORCH
         );
+    }
+
+    @Test
+    void testLazyFarmersDelightKitchenButtonDisguiseResolvesWithoutCachingAir() {
+        AtomicReference<Block> target = new AtomicReference<>(Blocks.AIR);
+        AtomicInteger calls = new AtomicInteger();
+        Supplier<Block> supplier = () -> {
+            calls.incrementAndGet();
+            return target.get();
+        };
+
+        FarmersDelightKitchenButton button = constructTestBlock(() -> new FarmersDelightKitchenButton(
+                testBlockProperties("lazy_fd_cooking_pot_button"),
+                FarmersDelightKitchenButton.KitchenUtensilType.COOKING_POT,
+                supplier
+        ));
+        assertEquals(0, calls.get(), "Disguise supplier must not be queried during block construction");
+        assertEquals(DisguiseHelper.Category.SECRET_BUTTON, DisguiseHelper.getCategory(button));
+        assertNull(button.getJadeBlock());
+        assertNull(DisguiseHelper.resolveDisguiseState(button.defaultBlockState()));
+
+        target.set(Blocks.CAULDRON);
+        assertSame(Blocks.CAULDRON, button.getJadeBlock());
+        assertEquals(Blocks.CAULDRON.defaultBlockState(), DisguiseHelper.resolveDisguiseState(button.defaultBlockState()));
+        assertEquals(Blocks.CAULDRON.defaultBlockState(), JadeDisguiseHelper.resolveDisguiseState(button.defaultBlockState()));
     }
 
     @Test

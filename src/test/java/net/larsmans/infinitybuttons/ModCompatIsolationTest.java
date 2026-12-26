@@ -5,6 +5,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.larsmans.infinitybuttons.block.custom.button.TrophyButton;
+import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
+import net.larsmans.infinitybuttons.compat.DisguiseHelper;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopCompat;
 import net.larsmans.infinitybuttons.compat.bop.BopItems;
@@ -14,6 +16,7 @@ import net.larsmans.infinitybuttons.compat.create.CreateItems;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightItems;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedCompat;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedItems;
@@ -33,6 +36,7 @@ import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestItems;
 import net.larsmans.infinitybuttons.BytecodeConstantPoolScanner.CompiledClass;
 import net.larsmans.infinitybuttons.BytecodeConstantPoolScanner.ConstantPoolSnapshot;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import org.junit.jupiter.api.Test;
@@ -85,8 +89,8 @@ class ModCompatIsolationTest {
         assertEquals(34, BopItems.ITEMS.getEntries().size(), "Expected 34 Biomes O' Plenty compat items");
         assertEquals(7, SupplementariesBlocks.BLOCKS.getEntries().size(), "Expected 7 Supplementaries compat blocks");
         assertEquals(7, SupplementariesItems.ITEMS.getEntries().size(), "Expected 7 Supplementaries compat items");
-        assertEquals(9, FarmersDelightBlocks.BLOCKS.getEntries().size(), "Expected 9 Farmer's Delight compat blocks");
-        assertEquals(9, FarmersDelightItems.ITEMS.getEntries().size(), "Expected 9 Farmer's Delight compat items");
+        assertEquals(12, FarmersDelightBlocks.BLOCKS.getEntries().size(), "Expected 12 Farmer's Delight compat blocks");
+        assertEquals(12, FarmersDelightItems.ITEMS.getEntries().size(), "Expected 12 Farmer's Delight compat items");
         assertEquals(7, HandcraftedBlocks.BLOCKS.getEntries().size(), "Expected 7 Handcrafted compat blocks");
         assertEquals(7, HandcraftedItems.ITEMS.getEntries().size(), "Expected 7 Handcrafted compat items");
         //? if neoforge {
@@ -120,6 +124,44 @@ class ModCompatIsolationTest {
                 "HandcraftedTrophyButton must inherit getPressTicks() from TrophyButton");
         assertEquals("facing", TrophyButton.FACING.getName(), "TrophyButton must preserve FACING property");
         assertEquals("pressed", TrophyButton.PRESSED.getName(), "TrophyButton must preserve PRESSED property");
+    }
+
+    @Test
+    void testFarmersDelightKitchenButtonsAndBackwardsCompatibility() {
+        Set<String> fdBlocks = blockPaths(FarmersDelightBlocks.BLOCKS.getEntries());
+        assertTrue(fdBlocks.contains("tatami_secret_button"), "Existing tatami_secret_button must remain registered");
+        assertTrue(fdBlocks.contains("straw_bale_secret_button"), "Existing straw_bale_secret_button must remain registered");
+        assertTrue(fdBlocks.contains("rice_bale_secret_button"), "Existing rice_bale_secret_button must remain registered");
+        assertTrue(fdBlocks.contains("cutting_board_button"), "Expected cutting_board_button to be registered");
+        assertTrue(fdBlocks.contains("skillet_button"), "Expected skillet_button to be registered");
+        assertTrue(fdBlocks.contains("cooking_pot_button"), "Expected cooking_pot_button to be registered");
+
+        assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                BlockRenderLayerHelper.classifyType(FarmersDelightKitchenButton.class),
+                "FarmersDelightKitchenButton must classify as CUTOUT");
+
+        for (FarmersDelightKitchenButton.KitchenUtensilType type : FarmersDelightKitchenButton.KitchenUtensilType.values()) {
+            assertEquals(
+                    type.fallbackPressSound(),
+                    FarmersDelightKitchenButton.resolveSoundEvent(type.pressSoundId(), type.fallbackPressSound()),
+                    "Missing Farmer's Delight press sound must gracefully fall back to vanilla sound for " + type
+            );
+            assertEquals(
+                    type.fallbackReleaseSound(),
+                    FarmersDelightKitchenButton.resolveSoundEvent(type.releaseSoundId(), type.fallbackReleaseSound()),
+                    "Missing Farmer's Delight release sound must gracefully fall back to vanilla sound for " + type
+            );
+            assertFalse(type.unpressedShape().equals(type.pressedShape()),
+                    "Kitchen utensil pressed shape should differ from unpressed shape for " + type);
+        }
+
+        assertEquals(
+                SoundEvents.WOODEN_BUTTON_CLICK_ON,
+                FarmersDelightKitchenButton.resolveSoundEvent("not a valid id", SoundEvents.WOODEN_BUTTON_CLICK_ON),
+                "Invalid sound resource location must gracefully fall back"
+        );
+        assertEquals(DisguiseHelper.Category.SECRET_BUTTON,
+                DisguiseHelper.getCategory(null) == null ? DisguiseHelper.Category.SECRET_BUTTON : null);
     }
 
     @Test
@@ -163,7 +205,7 @@ class ModCompatIsolationTest {
         //?} else {
         /*allCompatBlocks.addAll(NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(103, allCompatBlocks.size(), "Expected 103 total compat blocks");
+        assertEquals(106, allCompatBlocks.size(), "Expected 106 total compat blocks");
 
         Set<String> allCompatItems = new TreeSet<>();
         allCompatItems.addAll(itemPaths(CreateItems.ITEMS.getEntries()));
@@ -177,7 +219,7 @@ class ModCompatIsolationTest {
         //?} else {
         /*allCompatItems.addAll(NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(101, allCompatItems.size(), "Expected 101 total compat items");
+        assertEquals(104, allCompatItems.size(), "Expected 104 total compat items");
 
         List<String> failures = new ArrayList<>();
 

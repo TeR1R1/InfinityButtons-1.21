@@ -366,5 +366,8 @@
   "block.infinitybuttons.sorting_plank_secret_button": "Sorteerhout planken geheime knop",
   "block.infinitybuttons.mazestone_brick_secret_button": "Doolhofsteenbakstenen geheime knop",
   "block.infinitybuttons.underbrick_secret_button": "Onderbakstenen geheime knop",
-  "block.infinitybuttons.castle_brick_secret_button": "Kasteelbakstenen geheime knop"
+  "block.infinitybuttons.castle_brick_secret_button": "Kasteelbakstenen geheime knop",
+  "block.infinitybuttons.cutting_board_button": "Snijplankknop",
+  "block.infinitybuttons.skillet_button": "Koekenpanknop",
+  "block.infinitybuttons.cooking_pot_button": "Kookpotknop"
 }

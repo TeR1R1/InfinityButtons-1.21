@@ -4,10 +4,12 @@ import net.larsmans.infinitybuttons.block.custom.LanternButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
@@ -48,7 +50,7 @@ public final class DisguiseHelper {
 
     @Nullable
     public static Category getCategory(@Nullable Block block) {
-        if (block instanceof AbstractSecretButton) {
+        if (block instanceof AbstractSecretButton || block instanceof FarmersDelightKitchenButton) {
             return Category.SECRET_BUTTON;
         }
         if (block instanceof TorchButton || block instanceof RedstoneTorchButton) {
@@ -73,6 +75,21 @@ public final class DisguiseHelper {
         if (block instanceof AbstractSecretButton secretButton) {
             Block disguise = secretButton.getJadeBlock();
             return isValidDisguiseBlock(disguise) ? disguise.defaultBlockState() : null;
+        }
+        if (block instanceof FarmersDelightKitchenButton kitchenButton) {
+            Block disguise = kitchenButton.getJadeBlock();
+            if (!isValidDisguiseBlock(disguise)) {
+                return null;
+            }
+            BlockState target = disguise.defaultBlockState();
+            if (target.hasProperty(HorizontalDirectionalBlock.FACING)
+                    && originalState.hasProperty(HorizontalDirectionalBlock.FACING)) {
+                target = target.setValue(
+                        HorizontalDirectionalBlock.FACING,
+                        originalState.getValue(HorizontalDirectionalBlock.FACING)
+                );
+            }
+            return target;
         }
         if (block instanceof TorchButton torchButton) {
             Block disguise = torchButton.getJadeBlock();

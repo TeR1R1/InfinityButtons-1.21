@@ -6,6 +6,9 @@ import net.larsmans.infinitybuttons.block.custom.LanternButton;
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
 import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
 import net.larsmans.infinitybuttons.item.InfinityButtonsItems;
 import net.larsmans.infinitybuttons.platform.IBServices;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
@@ -77,7 +80,8 @@ public final class RecipeViewerInfoHelper {
                 collectBlocksMatching(block -> block instanceof SafeEmergencyButton),
                 INFO_SAFE_EMERGENCY_BUTTONS);
         addIfNonEmpty(entries, "secret_buttons",
-                collectBlocksMatching(block -> block instanceof AbstractSecretButton),
+                collectBlocksMatching(block -> block instanceof AbstractSecretButton
+                        || block instanceof FarmersDelightKitchenButton),
                 INFO_SECRET_BUTTONS);
         addIfNonEmpty(entries, "letter_buttons",
                 collectBlocksMatching(block -> block instanceof LetterButton),
@@ -117,7 +121,19 @@ public final class RecipeViewerInfoHelper {
 
     private static List<ItemStack> collectBlocksMatching(Predicate<Block> predicate) {
         List<ItemStack> stacks = new ArrayList<>();
-        for (RegistryEntry<? extends Block> holder : InfinityButtonsBlocks.BLOCKS.getEntries()) {
+        collectEntriesMatching(InfinityButtonsBlocks.BLOCKS.getEntries(), predicate, stacks);
+        if (IBServices.PLATFORM.isModLoaded(FarmersDelightCompat.FARMERS_DELIGHT_MOD_ID)) {
+            collectEntriesMatching(FarmersDelightBlocks.BLOCKS.getEntries(), predicate, stacks);
+        }
+        return List.copyOf(stacks);
+    }
+
+    private static void collectEntriesMatching(
+            Iterable<? extends RegistryEntry<? extends Block>> entries,
+            Predicate<Block> predicate,
+            List<ItemStack> stacks
+    ) {
+        for (RegistryEntry<? extends Block> holder : entries) {
             Block block = holder.get();
             if (predicate.test(block)) {
                 Item item = block.asItem();
@@ -126,6 +142,5 @@ public final class RecipeViewerInfoHelper {
                 }
             }
         }
-        return List.copyOf(stacks);
     }
 }

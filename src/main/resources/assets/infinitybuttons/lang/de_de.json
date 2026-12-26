@@ -366,5 +366,8 @@
   "block.infinitybuttons.sorting_plank_secret_button": "Sortierholzbretter-Geheimknopf",
   "block.infinitybuttons.mazestone_brick_secret_button": "Labyrinthsteinziegel-Geheimknopf",
   "block.infinitybuttons.underbrick_secret_button": "Unterziegel-Geheimknopf",
-  "block.infinitybuttons.castle_brick_secret_button": "Burgziegel-Geheimknopf"
+  "block.infinitybuttons.castle_brick_secret_button": "Burgziegel-Geheimknopf",
+  "block.infinitybuttons.cutting_board_button": "Schneidebrett-Knopf",
+  "block.infinitybuttons.skillet_button": "Bratpfannen-Knopf",
+  "block.infinitybuttons.cooking_pot_button": "Kochtopf-Knopf"
 }
