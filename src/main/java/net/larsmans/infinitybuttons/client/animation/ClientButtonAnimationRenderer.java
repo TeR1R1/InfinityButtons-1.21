@@ -56,6 +56,16 @@ public final class ClientButtonAnimationRenderer {
         ARTICULATED_RENDERERS.add(Objects.requireNonNull(renderer, "renderer"));
     }
 
+    public static void registerPriorityArticulatedRenderer(ArticulatedButtonRenderer renderer) {
+        ArticulatedButtonRenderer nonNull = Objects.requireNonNull(renderer, "renderer");
+        for (ArticulatedButtonRenderer existing : ARTICULATED_RENDERERS) {
+            if (existing.getClass().equals(nonNull.getClass())) {
+                return;
+            }
+        }
+        ARTICULATED_RENDERERS.add(0, nonNull);
+    }
+
     public static List<ArticulatedButtonRenderer> getArticulatedRenderers() {
         return List.copyOf(ARTICULATED_RENDERERS);
     }

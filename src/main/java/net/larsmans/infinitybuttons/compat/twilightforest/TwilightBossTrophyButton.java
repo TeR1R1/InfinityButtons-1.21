@@ -3,6 +3,7 @@ package net.larsmans.infinitybuttons.compat.twilightforest;
 //? if neoforge {
 import com.mojang.serialization.MapCodec;
 import net.larsmans.infinitybuttons.block.custom.button.TrophyButton;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -18,12 +19,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
-import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
@@ -32,12 +28,12 @@ import java.util.Objects;
 
 /**
  * Interactive Twilight Forest Boss Trophy button extending {@link TrophyButton}.
- * Uses {@link TwilightMechanismBlockEntity} for smooth nonlinear articulated head/jaw animations,
- * emits radial boss-themed particle choreography, plays 3-layer randomized sound feedback
- * (mechanical click + registry-resolved Boss signature sound + thematic accent),
- * emits dynamic light, and outputs a 20-tick redstone pulse.
+ * Animated client-side with zero {@code BlockEntity} overhead via the articulated
+ * client button animation framework, emits forward radial boss-themed particle bursts,
+ * plays 3-layer randomized sound feedback (mechanical click + registry-resolved Boss
+ * signature sound + thematic accent), emits dynamic light, and outputs a 20-tick redstone pulse.
  */
-public class TwilightBossTrophyButton extends TrophyButton implements EntityBlock {
+public class TwilightBossTrophyButton extends TrophyButton {
 
     public enum BossTrophyType {
         NAGA(
@@ -217,36 +213,6 @@ public class TwilightBossTrophyButton extends TrophyButton implements EntityBloc
     }
 
     @Override
-    @Nullable
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new TwilightMechanismBlockEntity(pos, state);
-    }
-
-    @Override
-    @Nullable
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(
-            Level level,
-            BlockState state,
-            BlockEntityType<T> blockEntityType
-    ) {
-        if (!level.isClientSide) {
-            return null;
-        }
-        if (blockEntityType == TwilightForestBlockEntities.MECHANISM_BUTTON.get()) {
-            @SuppressWarnings("unchecked")
-            BlockEntityTicker<T> ticker = (BlockEntityTicker<T>)
-                    (BlockEntityTicker<TwilightMechanismBlockEntity>) TwilightMechanismBlockEntity::clientTick;
-            return ticker;
-        }
-        return null;
-    }
-
-    @Override
-    protected RenderShape getRenderShape(BlockState state) {
-        return RenderShape.INVISIBLE;
-    }
-
-    @Override
     public MapCodec<? extends HorizontalDirectionalBlock> codec() {
         return simpleCodec(props -> new TwilightBossTrophyButton(props, this.bossType));
     }
@@ -304,21 +270,26 @@ public class TwilightBossTrophyButton extends TrophyButton implements EntityBloc
     @Override
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
         RandomSource random = level.getRandom();
+        boolean enhanced = ButtonFeedbackHelper.shouldPlayEnhancedSounds(level);
         if (pressed) {
             // Layer 1: Crisp mechanical wooden plaque click
             level.playSound(player, pos, SoundEvents.WOODEN_BUTTON_CLICK_ON, SoundSource.BLOCKS,
-                    0.36f, TwilightSoundHelper.randomPitch(random, 1.15f, 0.12f));
+                    0.36f, enhanced ? TwilightSoundHelper.randomPitch(random, 1.15f, 0.12f) : 1.15f);
             // Layer 2: Signature Boss vocalization (registry-resolved with vanilla fallback)
             level.playSound(player, pos, this.getClickSound(true), SoundSource.BLOCKS,
-                    0.72f, TwilightSoundHelper.randomPitch(random, this.bossType.pitch(), 0.14f));
+                    0.72f, enhanced ? TwilightSoundHelper.randomPitch(random, this.bossType.pitch(), 0.14f) : this.bossType.pitch());
             // Layer 3: Subtle thematic resonance accent
-            level.playSound(player, pos, this.bossType.accentSound(), SoundSource.BLOCKS,
-                    0.26f, TwilightSoundHelper.randomPitch(random, this.bossType.accentPitch(), 0.12f));
+            if (enhanced) {
+                level.playSound(player, pos, this.bossType.accentSound(), SoundSource.BLOCKS,
+                        0.26f, TwilightSoundHelper.randomPitch(random, this.bossType.accentPitch(), 0.12f));
+            }
         } else {
             level.playSound(player, pos, SoundEvents.WOODEN_BUTTON_CLICK_OFF, SoundSource.BLOCKS,
-                    0.32f, TwilightSoundHelper.randomPitch(random, 0.88f, 0.10f));
-            level.playSound(player, pos, SoundEvents.WOODEN_PRESSURE_PLATE_CLICK_OFF, SoundSource.BLOCKS,
-                    0.20f, TwilightSoundHelper.randomPitch(random, 1.05f, 0.08f));
+                    0.32f, enhanced ? TwilightSoundHelper.randomPitch(random, 0.88f, 0.10f) : 0.88f);
+            if (enhanced) {
+                level.playSound(player, pos, SoundEvents.WOODEN_PRESSURE_PLATE_CLICK_OFF, SoundSource.BLOCKS,
+                        0.20f, TwilightSoundHelper.randomPitch(random, 1.05f, 0.08f));
+            }
         }
     }
 

@@ -8,14 +8,19 @@ import net.larsmans.infinitybuttons.MinecraftTestBootstrapExtension;
 import net.larsmans.infinitybuttons.block.custom.button.TrophyButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
+import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationManager;
+import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationObserver;
+import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationRenderer;
+import net.larsmans.infinitybuttons.client.animation.EasingCurves;
 import net.larsmans.infinitybuttons.compat.twilightforest.CarminiteReactorButton;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightBossTrophyButton;
-import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlockEntities;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightJarButton;
-import net.larsmans.infinitybuttons.compat.twilightforest.TwilightMechanismAnimation;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightSoundHelper;
+import net.larsmans.infinitybuttons.compat.twilightforest.client.TwilightForestClientCompat;
+import net.larsmans.infinitybuttons.compat.twilightforest.client.TwilightMechanismArticulatedRenderer;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
 //? if >=1.21.4 {
@@ -97,7 +102,10 @@ class TwilightForestCompatTest {
             assertNotNull(type.particle());
             assertNotNull(type.secondaryParticle());
             assertNotNull(type.accentSound());
-            assertInstanceOf(EntityBlock.class, trophy);
+            assertFalse(trophy instanceof EntityBlock,
+                    "Boss trophy button must use zero-BlockEntity client animation framework");
+            assertTrue(ClientButtonAnimationObserver.isTrackedAnimatedBlock(trophy),
+                    "Boss trophy button must be tracked by ClientButtonAnimationObserver");
             assertEquals(type.fallbackSound(), type.resolvePressSound(),
                     "Without twilightforest loaded, boss sound resolution must safely return vanilla fallback");
             assertNull(BlockRenderLayerHelper.classify(trophy));
@@ -126,6 +134,10 @@ class TwilightForestCompatTest {
         assertTrue(BlockRenderLayerHelper.isCutoutBlock(reactor));
         assertEquals(SoundEvents.BEACON_ACTIVATE,
                 TwilightSoundHelper.resolve(CarminiteReactorButton.PRESS_SOUND_ID, SoundEvents.BEACON_ACTIVATE));
+        assertFalse(reactor instanceof EntityBlock,
+                "Carminite reactor button must use zero-BlockEntity client animation framework");
+        assertTrue(ClientButtonAnimationObserver.isTrackedAnimatedBlock(reactor),
+                "Carminite reactor button must be tracked by ClientButtonAnimationObserver");
     }
 
     @Test
@@ -169,73 +181,125 @@ class TwilightForestCompatTest {
                         ResourceLocation.fromNamespaceAndPath("twilightforest", "nonexistent.sound"),
                         SoundEvents.STONE_BUTTON_CLICK_ON
                 ));
-        assertInstanceOf(EntityBlock.class, fireflyJar);
-        assertInstanceOf(EntityBlock.class, cicadaJar);
+        assertFalse(fireflyJar instanceof EntityBlock,
+                "Firefly jar button must use zero-BlockEntity client animation framework");
+        assertFalse(cicadaJar instanceof EntityBlock,
+                "Cicada jar button must use zero-BlockEntity client animation framework");
+        assertTrue(ClientButtonAnimationObserver.isTrackedAnimatedBlock(fireflyJar),
+                "Firefly jar button must be tracked by ClientButtonAnimationObserver");
+        assertTrue(ClientButtonAnimationObserver.isTrackedAnimatedBlock(cicadaJar),
+                "Cicada jar button must be tracked by ClientButtonAnimationObserver");
     }
 
     @Test
-    void testBlockEntityRegistrationNonlinearEasingAndAudioRandomization() {
-        assertEquals(1, TwilightForestBlockEntities.BLOCK_ENTITIES.getEntries().size(),
-                "Expected 1 Twilight Forest mechanism BlockEntityType");
-        assertEquals("infinitybuttons:twilightforest_mechanism_button",
-                TwilightForestBlockEntities.MECHANISM_BUTTON.getId().toString());
+    void testZeroBlockEntityArticulatedRendererNonlinearEasingAndAudioRandomization() {
+        TwilightForestClientCompat.registerArticulatedRenderers();
 
-        // Nonlinear easing curve invariants
-        assertEquals(0.0f, TwilightMechanismAnimation.clamp01(-0.5f), 1.0e-5f);
-        assertEquals(1.0f, TwilightMechanismAnimation.clamp01(1.5f), 1.0e-5f);
-        assertEquals(0.0f, TwilightMechanismAnimation.clamp01(Float.NaN), 1.0e-5f);
-        assertEquals(0.0f, TwilightMechanismAnimation.easeOutCubic(0.0f), 1.0e-5f);
-        assertEquals(1.0f, TwilightMechanismAnimation.easeOutCubic(1.0f), 1.0e-5f);
-        assertTrue(TwilightMechanismAnimation.easeOutCubic(0.5f) > 0.5f,
-                "easeOutCubic must decelerate smoothly above linear midpoint");
+        TwilightBossTrophyButton naga = constructBlock(() -> new TwilightBossTrophyButton(
+                testBlockProperties("naga_trophy_button_anim"),
+                TwilightBossTrophyButton.BossTrophyType.NAGA
+        ));
+        CarminiteReactorButton reactor = constructBlock(() -> new CarminiteReactorButton(
+                testBlockProperties("carminite_reactor_button_anim"),
+                () -> Blocks.REDSTONE_BLOCK
+        ));
+        TwilightJarButton fireflyJar = constructBlock(() -> new TwilightJarButton(
+                testBlockProperties("firefly_jar_button_anim"),
+                TwilightJarButton.JarType.FIREFLY
+        ));
 
-        assertEquals(0.0f, TwilightMechanismAnimation.easeOutBack(0.0f), 1.0e-5f);
-        assertTrue(TwilightMechanismAnimation.easeOutBack(0.6f) > 1.0f,
-                "easeOutBack must overshoot > 1.0 for tactile bounce feel");
-        assertEquals(1.0f, TwilightMechanismAnimation.easeOutBack(1.0f), 1.0e-5f);
-        assertEquals(0.0f, TwilightMechanismAnimation.dampedSpringImpulse(0.0f, 1.5f, 0.3f), 1.0e-5f);
-        assertTrue(Math.abs(TwilightMechanismAnimation.dampedSpringImpulse(30.0f, 1.5f, 0.3f)) < 0.01f,
-                "dampedSpringImpulse must decay smoothly toward 0");
+        assertInstanceOf(
+                TwilightMechanismArticulatedRenderer.class,
+                ClientButtonAnimationRenderer.findArticulatedRenderer(naga.defaultBlockState()),
+                "TwilightBossTrophyButton should resolve to TwilightMechanismArticulatedRenderer"
+        );
+        assertInstanceOf(
+                TwilightMechanismArticulatedRenderer.class,
+                ClientButtonAnimationRenderer.findArticulatedRenderer(reactor.defaultBlockState()),
+                "CarminiteReactorButton should resolve to TwilightMechanismArticulatedRenderer"
+        );
+        assertInstanceOf(
+                TwilightMechanismArticulatedRenderer.class,
+                ClientButtonAnimationRenderer.findArticulatedRenderer(fireflyJar.defaultBlockState()),
+                "TwilightJarButton should resolve to TwilightMechanismArticulatedRenderer"
+        );
 
-        // Boss Trophy pose: rest is neutral, pressed tilts head up, opens jaw, and glows
-        TwilightMechanismAnimation.BossTrophyPose trophyRest =
-                TwilightMechanismAnimation.solveBossTrophyPose(0.0f, 40.0f, 10.0f, false);
-        assertEquals(0.0f, trophyRest.headPitchDeg(), 0.05f);
-        assertEquals(0.0f, trophyRest.jawOpenDeg(), 0.05f);
-        assertEquals(0.0f, trophyRest.glowIntensity(), 1.0e-4f);
+        // Boss Trophy pose: easeOutBack overshoot mid-press, upward tilt & tremor, clean rest on release
+        ClientButtonAnimationManager.AnimationEntry trophyPress = new ClientButtonAnimationManager.AnimationEntry(
+                "minecraft:overworld",
+                BlockPos.ZERO,
+                ClientButtonAnimationManager.AnimationKind.TROPHY_SPRING,
+                "IDLE",
+                "PRESSED",
+                0.0f,
+                1.0f,
+                0L,
+                ClientButtonAnimationObserver.TROPHY_PRESS_DURATION_TICKS,
+                0L,
+                EasingCurves.EasingType.EASE_OUT_BACK
+        );
+        float midRaw = 0.55f;
+        float midBack = EasingCurves.easeOutBack(midRaw);
+        TwilightMechanismArticulatedRenderer.BossTrophyKinematicPose trophyMidPose =
+                TwilightMechanismArticulatedRenderer.computeBossTrophyPose(trophyPress, midBack, midBack, midRaw);
+        assertTrue(trophyMidPose.recoilOffset() > TwilightMechanismArticulatedRenderer.BOSS_MAX_WALL_RECOIL,
+                "Pressed boss trophy should overshoot wall recoil via easeOutBack");
+        assertTrue(trophyMidPose.tiltUpDegrees() > TwilightMechanismArticulatedRenderer.BOSS_MAX_TILT_UP_DEGREES,
+                "Pressed boss trophy should tilt upward with overshoot");
+        assertTrue(Math.abs(trophyMidPose.tremorYawDegrees()) > 0.1f,
+                "Pressed boss trophy should exhibit damped spring roar tremor");
+        assertTrue(trophyMidPose.scaleDepth() < 1.0f && trophyMidPose.scaleWidth() > 1.0f,
+                "Pressed boss trophy should apply volume-preserving squash-and-stretch");
 
-        TwilightMechanismAnimation.BossTrophyPose trophyPressed =
-                TwilightMechanismAnimation.solveBossTrophyPose(1.0f, 4.0f, 10.0f, true);
-        assertTrue(trophyPressed.headRecessPx() > 1.0f, "Pressed trophy head should recess inward");
-        assertTrue(trophyPressed.headPitchDeg() > 10.0f, "Pressed trophy head should tilt upward");
-        assertTrue(trophyPressed.jawOpenDeg() > 15.0f, "Pressed trophy jaw should open");
-        assertTrue(trophyPressed.glowIntensity() > 0.7f, "Pressed trophy should illuminate");
+        // Carminite Reactor pose: energy pulse scale > 1.0 and micro-tremor mid-press
+        ClientButtonAnimationManager.AnimationEntry reactorPress = new ClientButtonAnimationManager.AnimationEntry(
+                "minecraft:overworld",
+                BlockPos.ZERO,
+                ClientButtonAnimationManager.AnimationKind.PRESS,
+                "UNPRESSED",
+                "PRESSED",
+                0.0f,
+                1.0f,
+                0L,
+                ClientButtonAnimationObserver.SIMPLE_PRESS_DURATION_TICKS,
+                0L,
+                EasingCurves.EasingType.EASE_OUT_CUBIC
+        );
+        float reactorEased = EasingCurves.easeOutCubic(midRaw);
+        TwilightMechanismArticulatedRenderer.CarminiteReactorKinematicPose reactorMidPose =
+                TwilightMechanismArticulatedRenderer.computeCarminiteReactorPose(
+                        reactorPress, reactorEased, reactorEased, midRaw
+                );
+        assertTrue(reactorMidPose.scaleLateral() > 1.0f, "Pressed carminite reactor should pulse outward");
+        assertTrue(reactorMidPose.axialOffset() > 0.0f, "Pressed carminite reactor should kick along facing axis");
 
-        // Carminite Reactor pose: idle has zero extension, pressed extends & glows
-        TwilightMechanismAnimation.CarminiteReactorPose reactorRest =
-                TwilightMechanismAnimation.solveCarminiteReactorPose(0.0f, 40.0f, 5.0f, false);
-        assertEquals(0.0f, reactorRest.coreExtensionPx(), 1.0e-4f);
-        assertEquals(0.0f, reactorRest.glowIntensity(), 1.0e-4f);
+        // Firefly/Cicada Jar pose: cork compression squash + elastic wiggle on press, non-negative hop on release
+        TwilightMechanismArticulatedRenderer.JarKinematicPose jarPressPose =
+                TwilightMechanismArticulatedRenderer.computeJarPose(reactorPress, reactorEased, reactorEased, midRaw);
+        assertTrue(jarPressPose.scaleY() < 1.0f && jarPressPose.scaleXZ() > 1.0f,
+                "Pressed jar should compress vertically and bulge radially");
+        assertTrue(Math.abs(jarPressPose.wiggleXDegrees()) > 0.1f,
+                "Pressed jar should exhibit elastic spring wiggle");
 
-        TwilightMechanismAnimation.CarminiteReactorPose reactorPressed =
-                TwilightMechanismAnimation.solveCarminiteReactorPose(1.0f, 5.0f, 5.0f, true);
-        assertTrue(reactorPressed.coreExtensionPx() > 0.8f, "Pressed reactor core must protrude smoothly");
-        assertTrue(reactorPressed.glowIntensity() > 0.7f, "Pressed reactor core must pulse brightly");
-
-        // Jar poses: cork depresses on press; firefly floats continuously & glows even at rest
-        TwilightMechanismAnimation.JarPose fireflyRest = TwilightMechanismAnimation.solveJarPose(
-                TwilightJarButton.JarType.FIREFLY, 0.0f, 40.0f, 8.0f, false);
-        TwilightMechanismAnimation.JarPose fireflyPressed = TwilightMechanismAnimation.solveJarPose(
-                TwilightJarButton.JarType.FIREFLY, 1.0f, 4.0f, 8.0f, true);
-        assertTrue(fireflyRest.glowIntensity() > 0.5f, "Firefly jar should glow softly even at rest");
-        assertTrue(fireflyPressed.corkDepressPx() > 1.0f, "Pressed jar cork must depress smoothly");
-        assertTrue(fireflyPressed.critterOffsetY() > fireflyRest.critterOffsetY(),
-                "Pressed firefly should leap higher inside the jar");
-
-        TwilightMechanismAnimation.JarPose cicadaPressed = TwilightMechanismAnimation.solveJarPose(
-                TwilightJarButton.JarType.CICADA, 1.0f, 4.0f, 8.0f, true);
-        assertTrue(cicadaPressed.corkDepressPx() > 1.0f, "Pressed cicada jar cork must depress smoothly");
-        assertTrue(cicadaPressed.glowIntensity() > 0.4f, "Pressed cicada jar should illuminate");
+        ClientButtonAnimationManager.AnimationEntry jarRelease = new ClientButtonAnimationManager.AnimationEntry(
+                "minecraft:overworld",
+                BlockPos.ZERO,
+                ClientButtonAnimationManager.AnimationKind.PRESS,
+                "PRESSED",
+                "UNPRESSED",
+                1.0f,
+                0.0f,
+                0L,
+                ClientButtonAnimationObserver.SIMPLE_RELEASE_DURATION_TICKS,
+                0L,
+                EasingCurves.EasingType.EASE_OUT_BACK
+        );
+        float releaseEased = EasingCurves.easeOutBack(0.45f);
+        TwilightMechanismArticulatedRenderer.JarKinematicPose jarReleasePose =
+                TwilightMechanismArticulatedRenderer.computeJarPose(
+                        jarRelease, 1.0f - releaseEased, releaseEased, 0.45f
+                );
+        assertTrue(jarReleasePose.verticalOffset() >= 0.0f, "Jar release hop must never sink below floor");
 
         // Sound pitch randomization stays within safe audible bounds
         RandomSource random = RandomSource.create(42L);

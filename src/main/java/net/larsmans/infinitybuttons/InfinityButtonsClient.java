@@ -42,7 +42,12 @@ public class InfinityButtonsClient {
 
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> BlockRenderLayerHelper.forEachRenderLayerBlock(InfinityButtonsClient::setRenderLayer));
+        event.enqueueWork(() -> {
+            BlockRenderLayerHelper.forEachRenderLayerBlock(InfinityButtonsClient::setRenderLayer);
+            if (IBServices.PLATFORM.isModLoaded(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID)) {
+                TwilightForestClientCompat.registerArticulatedRenderers();
+            }
+        });
     }
 
     @SubscribeEvent
@@ -61,9 +66,6 @@ public class InfinityButtonsClient {
         }
         if (IBServices.PLATFORM.isModLoaded(SupplementariesCompat.SUPPLEMENTARIES_MOD_ID)) {
             SupplementariesClientCompat.registerBlockEntityRenderers(event);
-        }
-        if (IBServices.PLATFORM.isModLoaded(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID)) {
-            TwilightForestClientCompat.registerBlockEntityRenderers(event);
         }
     }
 

@@ -3,6 +3,7 @@ package net.larsmans.infinitybuttons.compat.twilightforest;
 //? if neoforge {
 import com.mojang.serialization.MapCodec;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -17,11 +18,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -32,11 +29,11 @@ import java.util.function.Supplier;
 /**
  * Disguised Carminite Reactor mechanism button.
  * Appears as an inactive Carminite Reactor block (with full Jade/WTHIT/TOP disguise support)
- * and erupts with an animated pulsing emissive carminite core via {@link TwilightMechanismBlockEntity},
- * crimson redstone ring &amp; portal spiral bursts, 3-layer reactor audio with pitch randomization,
- * dynamic light (4 -&gt; 13), and a 30-tick redstone signal when activated.
+ * and erupts with an animated energy-pulse scaling core via the zero-{@code BlockEntity}
+ * articulated client animation framework, crimson redstone ring &amp; portal spiral bursts,
+ * 3-layer reactor audio with pitch randomization, dynamic light (4 -&gt; 13), and a 30-tick redstone signal.
  */
-public class CarminiteReactorButton extends AbstractSecretButton implements EntityBlock {
+public class CarminiteReactorButton extends AbstractSecretButton {
 
     public static final ResourceLocation PRESS_SOUND_ID =
             TwilightSoundHelper.tfSoundId("block.twilightforest.reactor.ambient");
@@ -65,31 +62,6 @@ public class CarminiteReactorButton extends AbstractSecretButton implements Enti
 
     public CarminiteReactorButton(Properties properties, @Nullable Supplier<Block> jadeBlockSupplier) {
         super(properties, PRESSED_NORTH, PRESSED_EAST, PRESSED_SOUTH, PRESSED_WEST, FULL_BLOCK, jadeBlockSupplier);
-    }
-
-    @Override
-    @Nullable
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new TwilightMechanismBlockEntity(pos, state);
-    }
-
-    @Override
-    @Nullable
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(
-            Level level,
-            BlockState state,
-            BlockEntityType<T> blockEntityType
-    ) {
-        if (!level.isClientSide) {
-            return null;
-        }
-        if (blockEntityType == TwilightForestBlockEntities.MECHANISM_BUTTON.get()) {
-            @SuppressWarnings("unchecked")
-            BlockEntityTicker<T> ticker = (BlockEntityTicker<T>)
-                    (BlockEntityTicker<TwilightMechanismBlockEntity>) TwilightMechanismBlockEntity::clientTick;
-            return ticker;
-        }
-        return null;
     }
 
     @Override
@@ -142,21 +114,26 @@ public class CarminiteReactorButton extends AbstractSecretButton implements Enti
     @Override
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
         RandomSource random = level.getRandom();
+        boolean enhanced = ButtonFeedbackHelper.shouldPlayEnhancedSounds(level);
         if (pressed) {
-            // Layer 1: Crisp mechanical stone/redstone latch click
+            // Layer 1: Deep stone/redstone mechanism latch click
             level.playSound(player, pos, SoundEvents.STONE_BUTTON_CLICK_ON, SoundSource.BLOCKS,
-                    0.42f, TwilightSoundHelper.randomPitch(random, 1.24f, 0.10f));
+                    0.42f, enhanced ? TwilightSoundHelper.randomPitch(random, 0.82f, 0.12f) : 0.82f);
             // Layer 2: Verified Twilight Forest Carminite Reactor hum (with vanilla beacon fallback)
             level.playSound(player, pos, this.getClickSound(true), SoundSource.BLOCKS,
-                    0.82f, TwilightSoundHelper.randomPitch(random, 1.12f, 0.12f));
+                    0.82f, enhanced ? TwilightSoundHelper.randomPitch(random, 1.12f, 0.14f) : 1.12f);
             // Layer 3: Arcane energy surge resonance
-            level.playSound(player, pos, SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.BLOCKS,
-                    0.26f, TwilightSoundHelper.randomPitch(random, 1.48f, 0.10f));
+            if (enhanced) {
+                level.playSound(player, pos, SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.BLOCKS,
+                        0.26f, TwilightSoundHelper.randomPitch(random, 1.48f, 0.12f));
+            }
         } else {
             level.playSound(null, pos, this.getClickSound(false), SoundSource.BLOCKS,
-                    0.58f, TwilightSoundHelper.randomPitch(random, 0.90f, 0.10f));
-            level.playSound(null, pos, SoundEvents.STONE_BUTTON_CLICK_OFF, SoundSource.BLOCKS,
-                    0.30f, TwilightSoundHelper.randomPitch(random, 0.86f, 0.08f));
+                    0.58f, enhanced ? TwilightSoundHelper.randomPitch(random, 0.90f, 0.10f) : 0.90f);
+            if (enhanced) {
+                level.playSound(null, pos, SoundEvents.STONE_BUTTON_CLICK_OFF, SoundSource.BLOCKS,
+                        0.30f, TwilightSoundHelper.randomPitch(random, 0.86f, 0.08f));
+            }
         }
     }
 
