@@ -206,32 +206,46 @@ public abstract class TrophyButton extends AbstractWallButton {
 
     @Override
     protected void playClickSound(@Nullable Player player, net.minecraft.world.level.LevelAccessor level, BlockPos pos, boolean pressed) {
+        ButtonFeedbackProfile profile = this.getFeedbackProfile(level.getBlockState(pos));
+        SoundEvent accent = this.getAccentSound(pressed);
+        if (accent != null) {
+            ButtonFeedbackHelper.playPrimaryClickSound(
+                    player,
+                    level,
+                    pos,
+                    profile,
+                    this.getClickSound(pressed),
+                    0.35f,
+                    this.getClickSoundPitch(pressed),
+                    pressed
+            );
+            if (ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
+                float accentPitch = ButtonFeedbackHelper.computeRandomizedPitch(
+                        this.getAccentSoundPitch(pressed),
+                        profile.pitchJitter(),
+                        level.getRandom()
+                );
+                level.playSound(
+                        player,
+                        pos,
+                        accent,
+                        SoundSource.BLOCKS,
+                        this.getAccentSoundVolume(pressed),
+                        accentPitch
+                );
+            }
+            return;
+        }
         ButtonFeedbackHelper.playClickSound(
                 player,
                 level,
                 pos,
-                this.getFeedbackProfile(level.getBlockState(pos)),
+                profile,
                 this.getClickSound(pressed),
                 0.35f,
                 this.getClickSoundPitch(pressed),
                 pressed
         );
-        SoundEvent accent = this.getAccentSound(pressed);
-        if (accent != null) {
-            float accentPitch = ButtonFeedbackHelper.computeRandomizedPitch(
-                    this.getAccentSoundPitch(pressed),
-                    0.06f,
-                    level.getRandom()
-            );
-            level.playSound(
-                    player,
-                    pos,
-                    accent,
-                    SoundSource.BLOCKS,
-                    this.getAccentSoundVolume(pressed),
-                    accentPitch
-            );
-        }
     }
 
     protected float getClickSoundPitch(boolean pressed) {
@@ -266,7 +280,7 @@ public abstract class TrophyButton extends AbstractWallButton {
 
     @Override
     public ButtonFeedbackProfile getFeedbackProfile(@Nullable BlockState state) {
-        return this.feedbackProfile != null ? this.feedbackProfile : this.materialFeedbackType.profile();
+        return this.feedbackProfile != null ? this.feedbackProfile : this.getMaterialFeedbackType().profile();
     }
 
     @Override
