@@ -13,9 +13,11 @@ import net.larsmans.infinitybuttons.compat.bop.BopCompat;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyAnimation;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
 import net.larsmans.infinitybuttons.compat.bop.BopItems;
+import net.larsmans.infinitybuttons.compat.create.CreateBlockEntities;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
 import net.larsmans.infinitybuttons.compat.create.CreateItems;
+import net.larsmans.infinitybuttons.compat.create.CreateMechanicalAnimation;
 import net.larsmans.infinitybuttons.compat.create.CreateMechanicalButton;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlockEntities;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
@@ -465,7 +467,10 @@ class ModCompatIsolationTest {
             "net/larsmans/infinitybuttons/compat/create/CreateCompat",
             "net/larsmans/infinitybuttons/compat/create/CreateBlocks",
             "net/larsmans/infinitybuttons/compat/create/CreateItems",
+            "net/larsmans/infinitybuttons/compat/create/CreateBlockEntities",
             "net/larsmans/infinitybuttons/compat/create/CreateMechanicalButton",
+            "net/larsmans/infinitybuttons/compat/create/CreateMechanicalBlockEntity",
+            "net/larsmans/infinitybuttons/compat/create/CreateMechanicalAnimation",
             "net/larsmans/infinitybuttons/compat/sable/SableCompat",
             "net/larsmans/infinitybuttons/compat/top/TopCompat",
             "net/larsmans/infinitybuttons/compat/jade/JadeDisguiseHelper"
@@ -593,8 +598,28 @@ class ModCompatIsolationTest {
         assertFalse(CreateMechanicalButton.MechanismStyle.COPPER_PRESSURE_VALVE.isProjectileActivatable());
         assertTrue(CreateMechanicalButton.MechanismStyle.ANDESITE_MECHANICAL.isProjectileActivatable());
 
+        assertTrue(EntityBlock.class.isAssignableFrom(CreateMechanicalButton.class),
+                "CreateMechanicalButton must implement EntityBlock for smooth BER animations");
+        assertEquals(1, CreateBlockEntities.BLOCK_ENTITIES.getEntries().size(),
+                "Expected 1 Create mechanical button BlockEntityType");
+        assertEquals("infinitybuttons:create_mechanical_button",
+                CreateBlockEntities.MECHANICAL_BUTTON.getId().toString(),
+                "Expected create_mechanical_button BlockEntityType ID");
+
+        assertEquals(0.0f, CreateMechanicalAnimation.clamp01(-0.5f), 1.0e-5f);
+        assertEquals(1.0f, CreateMechanicalAnimation.clamp01(1.5f), 1.0e-5f);
+        assertEquals(0.0f, CreateMechanicalAnimation.easeOutCubic(0.0f), 1.0e-5f);
+        assertEquals(1.0f, CreateMechanicalAnimation.easeOutCubic(1.0f), 1.0e-5f);
+        assertEquals(0.0f, CreateMechanicalAnimation.easeOutBack(0.0f, 1.8f), 1.0e-5f);
+        assertTrue(CreateMechanicalAnimation.easeOutBack(0.62f, 1.8f) > 1.0f,
+                "Expected easeOutBack to overshoot past 1.0 for tactile mechanical feel");
+        assertEquals(1.0f, CreateMechanicalAnimation.easeOutBack(1.0f, 1.8f), 1.0e-5f);
+        assertTrue(Math.abs(CreateMechanicalAnimation.dampedSpringWave(1.5f, 1.2f, 0.25f))
+                > Math.abs(CreateMechanicalAnimation.dampedSpringWave(30.0f, 1.2f, 0.25f)),
+                "Expected dampedSpringWave to decay cleanly over time");
+
         for (CreateMechanicalButton.MechanismStyle style : CreateMechanicalButton.MechanismStyle.values()) {
-            // Without Create installed, resolveCreateSound must cleanly return the tuned vanilla fallback
+            // Without Create installed, resolveCreateSound must cleanly return tuned vanilla fallbacks
             assertEquals(
                     style.getFallbackSound(true),
                     CreateMechanicalButton.resolveCreateSound(style.getCreateSoundPath(true), style.getFallbackSound(true))
@@ -603,6 +628,29 @@ class ModCompatIsolationTest {
                     style.getFallbackSound(false),
                     CreateMechanicalButton.resolveCreateSound(style.getCreateSoundPath(false), style.getFallbackSound(false))
             );
+            assertEquals(
+                    style.getAccentFallbackSound(true),
+                    CreateMechanicalButton.resolveCreateSound(
+                            style.getAccentCreateSoundPath(true), style.getAccentFallbackSound(true)
+                    )
+            );
+            assertEquals(
+                    style.getAccentFallbackSound(false),
+                    CreateMechanicalButton.resolveCreateSound(
+                            style.getAccentCreateSoundPath(false), style.getAccentFallbackSound(false)
+                    )
+            );
+
+            CreateMechanicalAnimation.MechanicalPose restPose = CreateMechanicalAnimation.solvePose(
+                    style, false, 0.0f, 60.0f, style.getPressTicks()
+            );
+            CreateMechanicalAnimation.MechanicalPose midPressPose = CreateMechanicalAnimation.solvePose(
+                    style, true, 4.0f, 0.0f, style.getPressTicks()
+            );
+            assertTrue(midPressPose.plungePx() > restPose.plungePx(),
+                    "Expected mid-press plungePx > rest plungePx for " + style);
+            assertTrue(midPressPose.indicatorGlow() > restPose.indicatorGlow(),
+                    "Expected active indicatorGlow > rest indicatorGlow for " + style);
 
             // Verify unpressed vs pressed shapes across all attach faces and horizontal directions
             for (AttachFace face : AttachFace.values()) {

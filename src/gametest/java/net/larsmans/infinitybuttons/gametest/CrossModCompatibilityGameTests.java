@@ -12,8 +12,11 @@ import net.larsmans.infinitybuttons.compat.bop.BopCompat;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyAnimation;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyBlockEntity;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
+import net.larsmans.infinitybuttons.compat.create.CreateBlockEntities;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
+import net.larsmans.infinitybuttons.compat.create.CreateMechanicalAnimation;
+import net.larsmans.infinitybuttons.compat.create.CreateMechanicalBlockEntity;
 import net.larsmans.infinitybuttons.compat.create.CreateMechanicalButton;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlockEntities;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
@@ -317,6 +320,15 @@ public final class CrossModCompatibilityGameTests {
     @GameTest(template = "empty")
     //?}
     public static void createMechanicalButtonsStateShapesSignalsAndCompat(GameTestHelper helper) {
+        if (CreateBlockEntities.BLOCK_ENTITIES.getEntries().size() != 1) {
+            GameTestBlockSupport.fail(helper, "Expected 1 Create mechanical BlockEntityType, found "
+                    + CreateBlockEntities.BLOCK_ENTITIES.getEntries().size());
+            return;
+        }
+        if (CreateMechanicalAnimation.easeOutBack(0.62f, 1.8f) <= 1.0f) {
+            GameTestBlockSupport.fail(helper, "Expected CreateMechanicalAnimation.easeOutBack to overshoot 1.0");
+            return;
+        }
         BlockPos probePos = helper.absolutePos(new BlockPos(2, 2, 2));
         for (CreateMechanicalButton.MechanismStyle style : CreateMechanicalButton.MechanismStyle.values()) {
             for (AttachFace face : AttachFace.values()) {
@@ -344,6 +356,10 @@ public final class CrossModCompatibilityGameTests {
             helper.setBlock(buttonPos, CreateBlocks.BRASS_VALVE_BUTTON.get().defaultBlockState()
                     .setValue(CreateMechanicalButton.FACE, AttachFace.FLOOR)
                     .setValue(CreateMechanicalButton.FACING, Direction.NORTH));
+            if (!(helper.getLevel().getBlockEntity(helper.absolutePos(buttonPos)) instanceof CreateMechanicalBlockEntity)) {
+                GameTestBlockSupport.fail(helper, "Expected CreateMechanicalBlockEntity at " + buttonPos);
+                return;
+            }
             Player player = GameTestBlockSupport.makePlayer(helper, GameType.SURVIVAL);
             InteractionResult res = GameTestBlockSupport.useWithoutItemOnFace(helper, buttonPos, player, Direction.UP);
             if (!res.consumesAction()

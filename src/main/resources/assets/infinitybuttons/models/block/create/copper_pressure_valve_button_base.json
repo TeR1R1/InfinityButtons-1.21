@@ -2,9 +2,8 @@
   "parent": "minecraft:block/block",
   "textures": {
     "casing": "create:block/copper_casing",
-    "plate": "create:block/copper_redstone_plate_powered",
+    "plate": "create:block/copper_redstone_plate",
     "engine": "create:block/engine",
-    "whistle": "create:block/whistle",
     "gauge": "create:block/boiler_gauge",
     "brass": "create:block/brass_block",
     "particle": "create:block/copper_casing"
@@ -82,7 +81,7 @@
       ],
       "to": [
         11,
-        4.4,
+        4.2,
         11
       ],
       "faces": {
@@ -103,38 +102,6 @@
         },
         "down": {
           "texture": "#engine"
-        }
-      }
-    },
-    {
-      "from": [
-        5.5,
-        3.3,
-        5.5
-      ],
-      "to": [
-        10.5,
-        4.8,
-        10.5
-      ],
-      "faces": {
-        "north": {
-          "texture": "#whistle"
-        },
-        "east": {
-          "texture": "#whistle"
-        },
-        "south": {
-          "texture": "#whistle"
-        },
-        "west": {
-          "texture": "#whistle"
-        },
-        "up": {
-          "texture": "#whistle"
-        },
-        "down": {
-          "texture": "#whistle"
         }
       }
     },
@@ -200,47 +167,6 @@
         "down": {
           "texture": "#brass"
         }
-      }
-    },
-    {
-      "from": [
-        7.65,
-        3.3,
-        3.25
-      ],
-      "to": [
-        8.35,
-        4.7,
-        3.55
-      ],
-      "faces": {
-        "north": {
-          "texture": "#brass"
-        },
-        "east": {
-          "texture": "#brass"
-        },
-        "south": {
-          "texture": "#brass"
-        },
-        "west": {
-          "texture": "#brass"
-        },
-        "up": {
-          "texture": "#brass"
-        },
-        "down": {
-          "texture": "#brass"
-        }
-      },
-      "rotation": {
-        "angle": 22.5,
-        "axis": "z",
-        "origin": [
-          8,
-          3.5,
-          3.4
-        ]
       }
     }
   ]

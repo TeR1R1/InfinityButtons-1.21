@@ -14,12 +14,14 @@ public final class CreateCompat {
     public static void register(IEventBus modBus) {
         CreateBlocks.BLOCKS.register(modBus);
         CreateItems.ITEMS.register(modBus);
+        CreateBlockEntities.BLOCK_ENTITIES.register(modBus);
     }
     //?}
     //? if fabric {
     /*public static void register() {
         CreateBlocks.BLOCKS.register();
         CreateItems.ITEMS.register();
+        CreateBlockEntities.BLOCK_ENTITIES.register();
     }
     *///?}
 
