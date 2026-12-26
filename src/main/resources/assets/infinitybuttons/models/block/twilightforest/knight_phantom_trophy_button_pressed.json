@@ -1,0 +1,9 @@
+{
+  "parent": "infinitybuttons:block/twilightforest/boss_trophy_button_pressed",
+  "textures": {
+    "particle": "twilightforest:block/underbrick",
+    "plaque": "twilightforest:block/underbrick",
+    "accent": "twilightforest:block/ironwood_block",
+    "glow": "twilightforest:block/pedestal/top_glow"
+  }
+}

@@ -1,6 +1,7 @@
 package net.larsmans.infinitybuttons.block.custom.button;
 
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfile;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -24,6 +25,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Objects;
+
 public abstract class TrophyButton extends AbstractWallButton {
     protected static final VoxelShape NORTH_SHAPE = Block.box(0, 0, 13, 16, 16, 16);
     protected static final VoxelShape EAST_SHAPE = Block.box(0, 0, 0, 3, 16, 16);
@@ -35,11 +38,31 @@ public abstract class TrophyButton extends AbstractWallButton {
     protected static final VoxelShape SOUTH_PRESSED_SHAPE = Block.box(0, 0, 0, 16, 16, 2);
     protected static final VoxelShape WEST_PRESSED_SHAPE = Block.box(14, 0, 0, 16, 16, 16);
 
+    private final MaterialFeedbackType materialFeedbackType;
+    @Nullable
+    private final ButtonFeedbackProfile feedbackProfile;
+
     protected TrophyButton(Properties properties) {
+        this(properties, MaterialFeedbackType.WOOD, null);
+    }
+
+    protected TrophyButton(
+            Properties properties,
+            MaterialFeedbackType materialFeedbackType,
+            @Nullable ButtonFeedbackProfile feedbackProfile
+    ) {
         this(
                 properties,
-                NORTH_SHAPE, EAST_SHAPE, SOUTH_SHAPE, WEST_SHAPE,
-                NORTH_PRESSED_SHAPE, EAST_PRESSED_SHAPE, SOUTH_PRESSED_SHAPE, WEST_PRESSED_SHAPE
+                NORTH_SHAPE,
+                EAST_SHAPE,
+                SOUTH_SHAPE,
+                WEST_SHAPE,
+                NORTH_PRESSED_SHAPE,
+                EAST_PRESSED_SHAPE,
+                SOUTH_PRESSED_SHAPE,
+                WEST_PRESSED_SHAPE,
+                materialFeedbackType,
+                feedbackProfile
         );
     }
 
@@ -52,11 +75,20 @@ public abstract class TrophyButton extends AbstractWallButton {
     ) {
         this(
                 properties,
-                northShape, eastShape, southShape, westShape,
-                northShape, eastShape, southShape, westShape
+                northShape,
+                eastShape,
+                southShape,
+                westShape,
+                NORTH_PRESSED_SHAPE,
+                EAST_PRESSED_SHAPE,
+                SOUTH_PRESSED_SHAPE,
+                WEST_PRESSED_SHAPE,
+                MaterialFeedbackType.WOOD,
+                null
         );
     }
 
+    @SuppressWarnings("checkstyle:ParameterNumber")
     protected TrophyButton(
             Properties properties,
             VoxelShape northShape,
@@ -68,8 +100,39 @@ public abstract class TrophyButton extends AbstractWallButton {
             VoxelShape southPressedShape,
             VoxelShape westPressedShape
     ) {
+        this(
+                properties,
+                northShape,
+                eastShape,
+                southShape,
+                westShape,
+                northPressedShape,
+                eastPressedShape,
+                southPressedShape,
+                westPressedShape,
+                MaterialFeedbackType.WOOD,
+                null
+        );
+    }
+
+    @SuppressWarnings("checkstyle:ParameterNumber")
+    protected TrophyButton(
+            Properties properties,
+            VoxelShape northShape,
+            VoxelShape eastShape,
+            VoxelShape southShape,
+            VoxelShape westShape,
+            VoxelShape northPressedShape,
+            VoxelShape eastPressedShape,
+            VoxelShape southPressedShape,
+            VoxelShape westPressedShape,
+            MaterialFeedbackType materialFeedbackType,
+            @Nullable ButtonFeedbackProfile feedbackProfile
+    ) {
         super(properties, northShape, eastShape, southShape, westShape,
                 northPressedShape, eastPressedShape, southPressedShape, westPressedShape);
+        this.materialFeedbackType = Objects.requireNonNull(materialFeedbackType, "materialFeedbackType");
+        this.feedbackProfile = feedbackProfile;
     }
 
     public static VoxelShape getDefaultIdleShape(Direction facing) {
@@ -147,7 +210,7 @@ public abstract class TrophyButton extends AbstractWallButton {
                 player,
                 level,
                 pos,
-                this.getMaterialFeedbackType(),
+                this.getFeedbackProfile(level.getBlockState(pos)),
                 this.getClickSound(pressed),
                 0.35f,
                 this.getClickSoundPitch(pressed),
@@ -192,12 +255,20 @@ public abstract class TrophyButton extends AbstractWallButton {
 
     @Override
     protected SoundEvent getClickSound(boolean pressed) {
+        if (this.feedbackProfile != null) {
+            return this.feedbackProfile.resolvePrimarySound(pressed);
+        }
         return pressed ? SoundEvents.WOODEN_BUTTON_CLICK_ON : SoundEvents.WOODEN_BUTTON_CLICK_OFF;
     }
 
     @Override
     public MaterialFeedbackType getMaterialFeedbackType() {
-        return MaterialFeedbackType.WOOD;
+        return this.materialFeedbackType;
+    }
+
+    @Override
+    public ButtonFeedbackProfile getFeedbackProfile(@Nullable BlockState state) {
+        return this.feedbackProfile != null ? this.feedbackProfile : this.materialFeedbackType.profile();
     }
 
     @Override

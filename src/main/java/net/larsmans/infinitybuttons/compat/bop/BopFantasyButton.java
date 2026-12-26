@@ -6,6 +6,7 @@ import com.mojang.serialization.MapCodec;
 *///?}
 import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractSmallButton;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
 import net.larsmans.infinitybuttons.platform.IBServices;
@@ -350,9 +351,26 @@ public class BopFantasyButton extends AbstractSmallButton implements HoverTextBl
 
     @Override
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
+        float primaryVolume = switch (this.variant) {
+            case GLOWSHROOM -> 0.55f;
+            case ROSE_QUARTZ -> 0.6f;
+            case FLESH -> 0.52f;
+            case BRIMSTONE_FUMAROLE -> pressed ? 0.34f : 0.42f;
+        };
+        float primaryPitch = switch (this.variant) {
+            case GLOWSHROOM -> pressed ? 1.15f : 0.85f;
+            case ROSE_QUARTZ -> pressed ? 1.25f : 0.85f;
+            case FLESH -> pressed ? 0.75f : 0.55f;
+            case BRIMSTONE_FUMAROLE -> pressed ? 1.35f : 1.08f;
+        };
+        level.playSound(player, pos, this.getClickSound(pressed), SoundSource.BLOCKS, primaryVolume, primaryPitch);
+
+        if (!ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
+            return;
+        }
+
         switch (this.variant) {
             case GLOWSHROOM -> {
-                level.playSound(player, pos, this.getClickSound(pressed), SoundSource.BLOCKS, 0.55f, pressed ? 1.15f : 0.85f);
                 if (pressed) {
                     level.playSound(player, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.34f, 1.38f);
                     level.playSound(player, pos, SoundEvents.AZALEA_LEAVES_STEP, SoundSource.BLOCKS, 0.35f, 1.25f);
@@ -361,7 +379,6 @@ public class BopFantasyButton extends AbstractSmallButton implements HoverTextBl
                 }
             }
             case ROSE_QUARTZ -> {
-                level.playSound(player, pos, this.getClickSound(pressed), SoundSource.BLOCKS, 0.6f, pressed ? 1.25f : 0.85f);
                 level.playSound(player, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 0.45f, pressed ? 1.18f : 0.78f);
                 if (pressed) {
                     level.playSound(player, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.36f, 1.52f);
@@ -370,7 +387,6 @@ public class BopFantasyButton extends AbstractSmallButton implements HoverTextBl
                 }
             }
             case FLESH -> {
-                level.playSound(player, pos, this.getClickSound(pressed), SoundSource.BLOCKS, 0.52f, pressed ? 0.75f : 0.55f);
                 if (pressed) {
                     level.playSound(player, pos, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, SoundSource.BLOCKS, 0.48f, 0.72f);
                     level.playSound(player, pos, SoundEvents.HONEY_BLOCK_SLIDE, SoundSource.BLOCKS, 0.32f, 0.65f);
@@ -379,7 +395,6 @@ public class BopFantasyButton extends AbstractSmallButton implements HoverTextBl
                 }
             }
             case BRIMSTONE_FUMAROLE -> {
-                level.playSound(player, pos, this.getClickSound(pressed), SoundSource.BLOCKS, pressed ? 0.34f : 0.42f, pressed ? 1.35f : 1.08f);
                 if (pressed) {
                     level.playSound(player, pos, SoundEvents.LAVA_POP, SoundSource.BLOCKS, 0.48f, 0.92f);
                     level.playSound(player, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.24f, 1.45f);

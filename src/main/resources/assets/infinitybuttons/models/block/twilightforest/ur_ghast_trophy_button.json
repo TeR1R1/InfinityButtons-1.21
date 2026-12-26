@@ -1,0 +1,10 @@
+{
+  "parent": "infinitybuttons:block/twilightforest/boss_trophy_button",
+  "textures": {
+    "particle": "twilightforest:block/encased_towerwood",
+    "plaque": "twilightforest:block/encased_towerwood",
+    "trim": "twilightforest:block/carminite_block",
+    "head": "twilightforest:block/pedestal/ur-ghast",
+    "accent": "twilightforest:block/carminite_block"
+  }
+}

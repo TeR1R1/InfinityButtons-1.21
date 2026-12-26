@@ -1,0 +1,13 @@
+{
+  "parent": "infinitybuttons:block/twilightforest/jar_button",
+  "textures": {
+    "particle": "twilightforest:block/jar_side",
+    "jar_side": "twilightforest:block/jar_side",
+    "jar_top": "twilightforest:block/jar_top",
+    "jar_bottom": "twilightforest:block/jar_bottom",
+    "cork": "twilightforest:block/cicada_jar_cork",
+    "lid_top": "twilightforest:block/canopy_log_top",
+    "lid_side": "twilightforest:block/canopy_log",
+    "critter": "twilightforest:block/cicada"
+  }
+}

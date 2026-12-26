@@ -4,6 +4,8 @@ import com.mojang.serialization.MapCodec;
 
 import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfile;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfiles;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
 import net.larsmans.infinitybuttons.platform.IBServices;
@@ -28,20 +30,34 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
+import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Objects;
 
 public class StickyCopperButton extends AbstractSmallButton implements HoverTextBlock {
+    private final WeatheringCopper.WeatherState weatherState;
+
     @Override
     public MapCodec<? extends FaceAttachedHorizontalDirectionalBlock> codec() {
         return simpleCodec(p -> new StickyCopperButton(p, false));
     }
+
     public StickyCopperButton(Properties properties, boolean large) {
+        this(properties, large, WeatheringCopper.WeatherState.UNAFFECTED);
+    }
+
+    public StickyCopperButton(Properties properties, boolean large, WeatheringCopper.WeatherState weatherState) {
         super(false, large, properties);
+        this.weatherState = Objects.requireNonNull(weatherState, "weatherState");
+    }
+
+    public WeatheringCopper.WeatherState getWeatherState() {
+        return this.weatherState;
     }
 
     @Override
@@ -86,12 +102,12 @@ public class StickyCopperButton extends AbstractSmallButton implements HoverText
         if (state.getValue(PRESSED)) {
             this.powerOff(state, level, pos);
             this.playClickSound(player, level, pos, false);
-            ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), false, true);
+            ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getFeedbackProfile(state), false, true);
             level.gameEvent(player, GameEvent.BLOCK_DEACTIVATE, pos);
         } else {
             this.powerOn(state, level, pos);
             this.playClickSound(player, level, pos, true);
-            ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), true, true);
+            ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getFeedbackProfile(state), true, true);
             level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
         }
         //? if >=1.21.4 {
@@ -113,8 +129,28 @@ public class StickyCopperButton extends AbstractSmallButton implements HoverText
     }
 
     @Override
+    protected float getClickVolume(@Nullable BlockState state, boolean powered) {
+        return 1.0f;
+    }
+
+    @Override
+    protected float getClickBasePitch(@Nullable BlockState state, boolean powered) {
+        return ButtonFeedbackHelper.copperOxidationBasePitch(this.weatherState, powered);
+    }
+
+    @Override
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean powered) {
-        ButtonFeedbackHelper.playClickSound(player, level, pos, this.getMaterialFeedbackType(), this.getClickSound(powered), 1.0f, powered);
+        BlockState state = level.getBlockState(pos);
+        ButtonFeedbackHelper.playClickSound(
+                player,
+                level,
+                pos,
+                this.getFeedbackProfile(state),
+                this.getClickSound(powered),
+                this.getClickVolume(state, powered),
+                this.getClickBasePitch(state, powered),
+                powered
+        );
     }
 
     @Override
@@ -125,6 +161,11 @@ public class StickyCopperButton extends AbstractSmallButton implements HoverText
     @Override
     public MaterialFeedbackType getMaterialFeedbackType() {
         return MaterialFeedbackType.METAL;
+    }
+
+    @Override
+    public ButtonFeedbackProfile getFeedbackProfile(@Nullable BlockState state) {
+        return ButtonFeedbackProfiles.STICKY_COPPER;
     }
 
     @Override
