@@ -583,7 +583,19 @@ class CommonTagsAndCompatBaseTest {
             "sorting_plank_secret_button",
             "mazestone_brick_secret_button",
             "underbrick_secret_button",
-            "castle_brick_secret_button"
+            "castle_brick_secret_button",
+            "naga_trophy_button",
+            "lich_trophy_button",
+            "minoshroom_trophy_button",
+            "hydra_trophy_button",
+            "knight_phantom_trophy_button",
+            "ur_ghast_trophy_button",
+            "alpha_yeti_trophy_button",
+            "snow_queen_trophy_button",
+            "quest_ram_trophy_button",
+            "carminite_reactor_button",
+            "firefly_jar_button",
+            "cicada_jar_button"
     );
     *///?}
 

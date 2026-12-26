@@ -12,6 +12,8 @@ import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
 import net.larsmans.infinitybuttons.compat.farmersdelight.client.FarmersDelightKitchenBlockEntityRenderer;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
 import net.larsmans.infinitybuttons.compat.supplementaries.client.SupplementariesClientCompat;
+import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestCompat;
+import net.larsmans.infinitybuttons.compat.twilightforest.client.TwilightForestClientCompat;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.particle.DiamondSparkleParticle;
 import net.larsmans.infinitybuttons.particle.InfinityButtonsParticleTypes;
@@ -40,7 +42,12 @@ public class InfinityButtonsClient {
 
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> BlockRenderLayerHelper.forEachRenderLayerBlock(InfinityButtonsClient::setRenderLayer));
+        event.enqueueWork(() -> {
+            BlockRenderLayerHelper.forEachRenderLayerBlock(InfinityButtonsClient::setRenderLayer);
+            if (IBServices.PLATFORM.isModLoaded(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID)) {
+                TwilightForestClientCompat.registerArticulatedRenderers();
+            }
+        });
     }
 
     @SubscribeEvent

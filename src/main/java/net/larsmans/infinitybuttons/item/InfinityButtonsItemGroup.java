@@ -9,6 +9,7 @@ import net.larsmans.infinitybuttons.block.custom.DoorbellButton;
 import net.larsmans.infinitybuttons.block.custom.LampButton;
 import net.larsmans.infinitybuttons.block.custom.LanternButton;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractSmallButton;
+import net.larsmans.infinitybuttons.block.custom.button.TrophyButton;
 import net.larsmans.infinitybuttons.block.custom.button.WoodenButton;
 import net.larsmans.infinitybuttons.block.custom.consolebutton.ConsoleButton;
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.EmergencyButton;
@@ -98,6 +99,8 @@ public class InfinityButtonsItemGroup {
             return "G";
         } else if (block instanceof TorchButton) {
             return "H";
+        } else if (block instanceof TrophyButton) {
+            return "I";
         } else {
             return "ZZ";
         }
