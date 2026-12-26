@@ -42,6 +42,14 @@ Run these commands from the repository root before opening or updating a pull re
   ./gradlew :1.21.4-fabric:runGametest --no-daemon
   ./gradlew :1.21.5-fabric:runGametest --no-daemon
   ```
+- **Resource JSON & `.mcmeta` validation** (pure-JVM check included in `chiseledCheck` and `chiseledBuild`; validates `**/*.json` and `**/*.mcmeta` syntax and rejects duplicate object keys):
+  ```bash
+  ./gradlew :1.21.1-neoforge:validateResourceJson --no-daemon
+  ```
+- **Optional local GitHub Actions workflow linting** (runs `actionlint` against `.github/workflows/*.yml` and `*.yaml` if `actionlint` is installed locally; enforced strictly in CI by the `actionlint` job):
+  ```bash
+  actionlint
+  ```
 - **Opt-in multi-mod compatibility GameTests (NeoForge targets)** (attaches optional third-party compat mod JARs strictly to `localRuntime` without affecting production JARs or published dependencies; omit `-PcompatRuntimeMods` to use all server-safe compat mods configured for the active MC version):
   ```bash
   ./gradlew :1.21.1-neoforge:runGameTestServer -PcompatRuntime=true --no-daemon
@@ -58,16 +66,17 @@ Run these commands from the repository root before opening or updating a pull re
 - **Target-specific properties**: `versions/<mc_version>-<loader>/gradle.properties`.
 - Compiled versioned mod JARs are written to `versions/<mc_version>-<loader>/build/libs/` and collected into root `build/libs/` (e.g. `build/libs/infinitybuttons-<mod_version>-<mc_version>-<loader>.jar`). Production JARs must not contain `net/larsmans/infinitybuttons/gametest/` classes or test-only structures such as `data/infinitybuttons/structure/empty.nbt`.
 - In CI (`.github/workflows/ci.yml`), verification runs across parallel jobs on pushes to `main`, pull requests (including post-merge `main` verification on merged PRs while skipping unmerged closed PRs), daily scheduled `main` runs (`cron: '0 4 * * *'`, refreshing `refs/heads/main` Gradle caches with `cache-read-only: false` while open PRs remain read-only), and manual `workflow_dispatch`:
+  - `actionlint` installs a pinned, SHA-256-verified `rhysd/actionlint` release and lints `.github/workflows/*.yml` and `*.yaml` in strict mode with `contents: read` permissions.
   - `compile-and-unit` runs `./gradlew chiseledBuild --no-daemon`, uploads `build/libs/*.jar` as the `infinitybuttons-mod-jar` artifact on success, and always uploads `versions/*/build/test-results/**` and `versions/*/build/reports/checkstyle/**` as `ci-diagnostics-compile-and-unit`.
   - `gametest` runs a 6-target matrix (`fail-fast: false`) executing headless NeoForge `runGameTestServer --no-daemon` (`1.21.1-neoforge`, `1.21.4-neoforge`, `1.21.5-neoforge`) and headless Fabric `runGametest --no-daemon` (`1.21.1-fabric`, `1.21.4-fabric`, `1.21.5-fabric`), and always uploads per-target test results and run logs as `gametest-diagnostics-<target>`.
-  - `build` is the final aggregator gate job (preserving the exact `build` status check required by the `main-ci` ruleset) that verifies both `compile-and-unit` and `gametest` succeeded.
+  - `build` is the final aggregator gate job (preserving the exact `build` status check required by the `main-ci` ruleset) that verifies `actionlint`, `compile-and-unit`, and `gametest` all succeeded.
 
 ## Quality Guardrails & Configuration Files
 
 - **`config/checkstyle/checkstyle.xml`**: Strict Checkstyle rules enforced on `src/main/java`, `src/test/java`, and `src/gametest/java` (`maxWarnings = 0`, `ignoreFailures = false`). Do not disable rules or set `ignoreFailures = true` to bypass failures—fix the underlying Java code instead. In particular, test classes must avoid wildcard imports (`AvoidStarImport`) and use camelCase method names without underscores (`MethodName`, e.g. `testEnumCodecRejectsOutOfRangeOrdinals`).
 - **`build.gradle`**: Shared Stonecutter build script evaluated per target node. Applies `net.neoforged.moddev` on NeoForge targets and `fabric-loom` on Fabric targets, defines the isolated `gametest` sourceSet (wired to `runGameTestServer` on NeoForge and `runGametest` on Fabric), enables JUnit 5 (`neoForge.unitTest` on NeoForge, `fabric-loader-junit` on Fabric), applies the built-in Gradle `checkstyle` plugin (`checkstyleMain`, `checkstyleTest`, `checkstyleGametest`), registers the cacheable, configuration-cache-safe `validateResourceJson` task wired into `check`, and registers `collectJar` wired into `build`.
 - **`stonecutter.gradle`**: Root Stonecutter controller script declaring the active target (`stonecutter.active '1.21.1-neoforge'`), plugin versions (`net.neoforged.moddev` `2.0.144`, `fabric-loom` `1.15.5`), wrapper configuration, and aggregate `chiseledCheck`/`chiseledBuild` tasks.
-- **`.editorconfig`**: Defines UTF-8 encoding, LF line endings, trailing whitespace trimming, final newlines, 4-space indentation for `.java`/`.gradle`/`.xml`/`.yml`/`.yaml` files, and 2-space indentation for `.json` files.
+- **`.editorconfig`**: Defines UTF-8 encoding, LF line endings, trailing whitespace trimming, final newlines, 4-space indentation for `.java`/`.gradle`/`.xml` files, and 2-space indentation for `.json`/`.yml`/`.yaml` files.
 
 ## Build & Development Constraints
 
