@@ -11,7 +11,9 @@ import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Pure client-side observer that translates {@link ClientLevel} block state changes into transient
@@ -57,6 +59,9 @@ public final class ClientButtonAnimationObserver {
             }
             return;
         }
+        if (!isTrackedAnimatedBlock(newBlock)) {
+            return;
+        }
 
         long currentTick = level.getGameTime();
         if (newBlock instanceof SafeEmergencyButton) {
@@ -98,11 +103,20 @@ public final class ClientButtonAnimationObserver {
         }
     }
 
-    public static boolean isTrackedAnimatedBlock(Block block) {
-        return block instanceof AbstractButton
-                || block instanceof AbstractHorizontalButton
-                || block instanceof SafeEmergencyButton
-                || block instanceof LanternButton;
+    public static boolean isTrackedAnimatedBlock(@Nullable Block block) {
+        return block != null
+                && !(block instanceof EntityBlock)
+                && isTrackedAnimatedBlockType(block.getClass());
+    }
+
+    public static boolean isTrackedAnimatedBlockType(@Nullable Class<?> blockClass) {
+        if (blockClass == null || EntityBlock.class.isAssignableFrom(blockClass)) {
+            return false;
+        }
+        return AbstractButton.class.isAssignableFrom(blockClass)
+                || AbstractHorizontalButton.class.isAssignableFrom(blockClass)
+                || SafeEmergencyButton.class.isAssignableFrom(blockClass)
+                || LanternButton.class.isAssignableFrom(blockClass);
     }
 
     private static void handleSimpleButtonTransition(

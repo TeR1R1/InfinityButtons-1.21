@@ -11,6 +11,9 @@ import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyBu
 import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButton;
 import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
+import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
+import net.larsmans.infinitybuttons.compat.bop.BopCompat;
+import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
@@ -60,6 +63,9 @@ public final class BlockRenderLayerHelper {
         if (block instanceof DecorativePropButton propButton) {
             return classifyPropRenderLayer(propButton.getPropRenderLayer());
         }
+        if (block instanceof BopFantasyButton fantasyButton) {
+            return fantasyButton.isTranslucent() ? RenderLayer.TRANSLUCENT : RenderLayer.CUTOUT;
+        }
         return classifyType(block.getClass());
     }
 
@@ -90,6 +96,7 @@ public final class BlockRenderLayerHelper {
                 || TorchButton.class.isAssignableFrom(blockClass)
                 || RedstoneTorchButton.class.isAssignableFrom(blockClass)
                 || DoorbellButton.class.isAssignableFrom(blockClass)
+                || BopFantasyButton.class.isAssignableFrom(blockClass)
                 || SupplementariesMechanismButton.class.isAssignableFrom(blockClass)
                 || FarmersDelightKitchenButton.class.isAssignableFrom(blockClass));
     }
@@ -104,6 +111,9 @@ public final class BlockRenderLayerHelper {
         }
         if (IBServices.PLATFORM.isModLoaded(CreateCompat.CREATE_MOD_ID)) {
             registerEntries(CreateBlocks.BLOCKS.getEntries(), registrar);
+        }
+        if (IBServices.PLATFORM.isModLoaded(BopCompat.BOP_MOD_ID)) {
+            registerEntries(BopBlocks.BLOCKS.getEntries(), registrar);
         }
         if (IBServices.PLATFORM.isModLoaded(SupplementariesCompat.SUPPLEMENTARIES_MOD_ID)) {
             registerEntries(SupplementariesBlocks.BLOCKS.getEntries(), registrar);
