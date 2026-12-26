@@ -114,6 +114,7 @@ class TrophyAndDecorEnhancedSoundConfigTest {
                 SoundEvents.STONE_BUTTON_CLICK_OFF,
                 SoundEvents.AMETHYST_BLOCK_CHIME,
                 SoundEvents.AMETHYST_BLOCK_STEP,
+                2,
                 tempDir
         );
         assertEnhancedSoundToggleBehavior(
@@ -122,6 +123,7 @@ class TrophyAndDecorEnhancedSoundConfigTest {
                 SoundEvents.NETHER_WOOD_BUTTON_CLICK_OFF,
                 SoundEvents.ZOGLIN_AMBIENT,
                 SoundEvents.SOUL_SAND_STEP,
+                2,
                 tempDir
         );
     }
@@ -261,25 +263,49 @@ class TrophyAndDecorEnhancedSoundConfigTest {
             SoundEvent expectedExtraOff,
             Path tempDir
     ) throws Exception {
-        // 1. Client with enhancedButtonSounds = true (default): primary + secondary + extra accent sound.
+        assertEnhancedSoundToggleBehavior(
+                block,
+                expectedPrimaryOn,
+                expectedPrimaryOff,
+                expectedExtraOn,
+                expectedExtraOff,
+                3,
+                tempDir
+        );
+    }
+
+    private static void assertEnhancedSoundToggleBehavior(
+            Block block,
+            SoundEvent expectedPrimaryOn,
+            SoundEvent expectedPrimaryOff,
+            SoundEvent expectedExtraOn,
+            SoundEvent expectedExtraOff,
+            int expectedEnhancedSoundCount,
+            Path tempDir
+    ) throws Exception {
+        int extraIndex = expectedEnhancedSoundCount - 1;
+
+        // 1. Client with enhancedButtonSounds = true (default): primary + enhanced layer(s).
         InfinityButtonsConfig.resetDefaults();
         List<RecordedSound> enabledClientPress = invokePlayClickSound(block, true, true);
         assertEquals(
-                3,
+                expectedEnhancedSoundCount,
                 enabledClientPress.size(),
-                () -> block.getClass().getSimpleName() + " should play 3 sounds on client press when enabled"
+                () -> block.getClass().getSimpleName() + " should play "
+                        + expectedEnhancedSoundCount + " sounds on client press when enabled"
         );
         assertSame(expectedPrimaryOn, enabledClientPress.get(0).sound());
-        assertSame(expectedExtraOn, enabledClientPress.get(2).sound());
+        assertSame(expectedExtraOn, enabledClientPress.get(extraIndex).sound());
 
         List<RecordedSound> enabledClientRelease = invokePlayClickSound(block, true, false);
         assertEquals(
-                3,
+                expectedEnhancedSoundCount,
                 enabledClientRelease.size(),
-                () -> block.getClass().getSimpleName() + " should play 3 sounds on client release when enabled"
+                () -> block.getClass().getSimpleName() + " should play "
+                        + expectedEnhancedSoundCount + " sounds on client release when enabled"
         );
         assertSame(expectedPrimaryOff, enabledClientRelease.get(0).sound());
-        assertSame(expectedExtraOff, enabledClientRelease.get(2).sound());
+        assertSame(expectedExtraOff, enabledClientRelease.get(extraIndex).sound());
 
         // 2. Client with enhancedButtonSounds = false: only primary click sound, no secondary or accent sound.
         InfinityButtonsConfig.saveClient(
@@ -304,24 +330,24 @@ class TrophyAndDecorEnhancedSoundConfigTest {
         );
         assertSame(expectedPrimaryOff, disabledClientRelease.get(0).sound());
 
-        // 3. Server with enhancedButtonSounds = false: server dispatch remains unaffected (all 3 sounds).
+        // 3. Server with enhancedButtonSounds = false: server dispatch remains unaffected.
         List<RecordedSound> serverPress = invokePlayClickSound(block, false, true);
         assertEquals(
-                3,
+                expectedEnhancedSoundCount,
                 serverPress.size(),
                 () -> block.getClass().getSimpleName() + " server press dispatch must remain unaffected by client toggle"
         );
         assertSame(expectedPrimaryOn, serverPress.get(0).sound());
-        assertSame(expectedExtraOn, serverPress.get(2).sound());
+        assertSame(expectedExtraOn, serverPress.get(extraIndex).sound());
 
         List<RecordedSound> serverRelease = invokePlayClickSound(block, false, false);
         assertEquals(
-                3,
+                expectedEnhancedSoundCount,
                 serverRelease.size(),
                 () -> block.getClass().getSimpleName() + " server release dispatch must remain unaffected by client toggle"
         );
         assertSame(expectedPrimaryOff, serverRelease.get(0).sound());
-        assertSame(expectedExtraOff, serverRelease.get(2).sound());
+        assertSame(expectedExtraOff, serverRelease.get(extraIndex).sound());
     }
 
     private static List<RecordedSound> invokePlayClickSound(

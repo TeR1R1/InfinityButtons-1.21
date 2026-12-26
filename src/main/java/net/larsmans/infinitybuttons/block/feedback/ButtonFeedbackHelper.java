@@ -147,7 +147,7 @@ public final class ButtonFeedbackHelper {
         playClickSound(player, level, pos, materialType.profile(), primarySound, primaryVolume, basePitch, pressed);
     }
 
-    public static void playClickSound(
+    public static float playPrimaryClickSound(
             @Nullable Player player,
             LevelAccessor level,
             BlockPos pos,
@@ -165,8 +165,31 @@ public final class ButtonFeedbackHelper {
                 ? computeRandomizedPitch(basePitch, profile.pitchJitter(), random)
                 : Math.max(MIN_PITCH, basePitch);
         level.playSound(player, pos, resolvedPrimary, SoundSource.BLOCKS, primaryVolume, primaryPitch);
+        return primaryPitch;
+    }
 
-        if (enhancedSounds) {
+    public static void playClickSound(
+            @Nullable Player player,
+            LevelAccessor level,
+            BlockPos pos,
+            ButtonFeedbackProfile profile,
+            @Nullable SoundEvent primarySound,
+            float primaryVolume,
+            float basePitch,
+            boolean pressed
+    ) {
+        float primaryPitch = playPrimaryClickSound(
+                player,
+                level,
+                pos,
+                profile,
+                primarySound,
+                primaryVolume,
+                basePitch,
+                pressed
+        );
+
+        if (shouldPlayEnhancedSounds(level)) {
             SoundEvent secondarySound = profile.resolveSecondarySound();
             float secondaryPitch = Math.max(MIN_PITCH, primaryPitch + profile.secondaryPitchOffset());
             level.playSound(player, pos, secondarySound, SoundSource.BLOCKS, profile.secondaryVolume(), secondaryPitch);
