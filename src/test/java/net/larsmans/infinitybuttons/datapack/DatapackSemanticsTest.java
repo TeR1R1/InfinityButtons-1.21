@@ -57,6 +57,7 @@ class DatapackSemanticsTest {
 
     private static final String MOD_NAMESPACE = InfinityButtons.MOD_ID + ":";
     private static final String MOD_TAG_PREFIX = "#" + MOD_NAMESPACE;
+    private static final String CONVENTION_TAG_PREFIX = "#c:";
     private static final Pattern DELEGATED_LOOT_BLOCK_PATTERN = Pattern.compile(
             "registerBlock\\(\\s*\"([a-z0-9_]+)\"\\s*,[^;]*(?:wallTorchSettings|lootFrom|overrideLootTable|dropsLike)"
     );
@@ -436,10 +437,153 @@ class DatapackSemanticsTest {
         List<String> failures = new ArrayList<>();
         validateTagDirectory(repoRoot, dataDirs, "infinitybuttons/tags/block", registeredBlocks, definedBlockTags, "block", failures);
         validateTagDirectory(repoRoot, dataDirs, "minecraft/tags/block", registeredBlocks, definedBlockTags, "block", failures);
+        validateTagDirectory(repoRoot, dataDirs, "c/tags/block", registeredBlocks, definedBlockTags, "block", failures);
         validateTagDirectory(repoRoot, dataDirs, "infinitybuttons/tags/item", registeredItems, definedItemTags, "item", failures);
         validateTagDirectory(repoRoot, dataDirs, "minecraft/tags/item", registeredItems, definedItemTags, "item", failures);
+        validateTagDirectory(repoRoot, dataDirs, "c/tags/item", registeredItems, definedItemTags, "item", failures);
 
         assertTrue(failures.isEmpty(), () -> "Tag reference validation failures:\n - " + String.join("\n - ", failures));
+    }
+
+    @Test
+    void testConditionalDatapacksHaveConsistentDualLoaderConditions() throws IOException {
+        Path repoRoot = findRepositoryRoot();
+        List<Path> dataDirs = dataDirectories(repoRoot);
+
+        List<Path> datapackFiles = new ArrayList<>();
+        datapackFiles.addAll(collectJsonFiles(dataDirs, "infinitybuttons/recipe"));
+        datapackFiles.addAll(collectJsonFiles(dataDirs, "infinitybuttons/advancement"));
+        datapackFiles.addAll(collectJsonFiles(dataDirs, "infinitybuttons/loot_table"));
+
+        int conditionalFilesChecked = 0;
+        List<String> failures = new ArrayList<>();
+        for (Path file : datapackFiles) {
+            String rel = relativePath(repoRoot, file);
+            JsonObject root = parseJsonObject(file);
+            if (!root.has("neoforge:conditions") && !root.has("fabric:load_conditions")) {
+                continue;
+            }
+            conditionalFilesChecked++;
+            validateDualLoaderConditionConsistency(rel, root, failures);
+        }
+
+        assertTrue(conditionalFilesChecked > 0, "Expected conditional datapack files to be validated");
+        assertTrue(failures.isEmpty(),
+                () -> "Dual-loader datapack condition consistency failures:\n - " + String.join("\n - ", failures));
+    }
+
+    @Test
+    void testFixturesRejectInvalidConventionTagAndInconsistentLoaderConditions() {
+        JsonObject badTag = JsonParser.parseString("""
+                {
+                  "replace": false,
+                  "values": [
+                    { "id": "#c:nonexistent_buttons", "required": false }
+                  ]
+                }
+                """).getAsJsonObject();
+        List<String> tagFailures = new ArrayList<>();
+        validateTagJsonObject(
+                "data/c/tags/block/fixture.json",
+                badTag,
+                Set.of("oak_large_button"),
+                Set.of("c:buttons", "c:wooden_buttons"),
+                "block",
+                tagFailures
+        );
+        assertFalse(tagFailures.isEmpty(), "Expected invalid #c: tag reference to fail validation");
+        assertTrue(tagFailures.get(0).contains("#c:nonexistent_buttons"),
+                "Expected failure message to report invalid tag reference, got: " + tagFailures);
+
+        JsonObject missingFabricCondition = JsonParser.parseString("""
+                {
+                  "neoforge:conditions": [
+                    { "type": "neoforge:mod_loaded", "modid": "create" }
+                  ]
+                }
+                """).getAsJsonObject();
+        List<String> conditionFailures = new ArrayList<>();
+        validateDualLoaderConditionConsistency(
+                "data/infinitybuttons/recipe/fixture.json",
+                missingFabricCondition,
+                conditionFailures
+        );
+        assertFalse(conditionFailures.isEmpty(), "Expected missing fabric:load_conditions to fail validation");
+        assertTrue(conditionFailures.stream().anyMatch(msg -> msg.contains("fabric:load_conditions")),
+                "Expected failure message to mention fabric:load_conditions, got: " + conditionFailures);
+
+        JsonObject mismatchedMods = JsonParser.parseString("""
+                {
+                  "neoforge:conditions": [
+                    { "type": "neoforge:mod_loaded", "modid": "create" }
+                  ],
+                  "fabric:load_conditions": [
+                    { "condition": "fabric:all_mods_loaded", "values": ["biomesoplenty"] }
+                  ]
+                }
+                """).getAsJsonObject();
+        List<String> mismatchFailures = new ArrayList<>();
+        validateDualLoaderConditionConsistency(
+                "data/infinitybuttons/recipe/fixture_mismatch.json",
+                mismatchedMods,
+                mismatchFailures
+        );
+        assertFalse(mismatchFailures.isEmpty(), "Expected mismatched dual-loader mod IDs to fail validation");
+    }
+
+    private static void validateDualLoaderConditionConsistency(String rel, JsonObject root, List<String> failures) {
+        Set<String> neoForgeMods = new TreeSet<>();
+        if (!root.has("neoforge:conditions") || !root.get("neoforge:conditions").isJsonArray()) {
+            failures.add("Missing neoforge:conditions array alongside fabric:load_conditions in " + rel);
+        } else {
+            for (JsonElement element : root.getAsJsonArray("neoforge:conditions")) {
+                if (!element.isJsonObject()) {
+                    continue;
+                }
+                JsonObject cond = element.getAsJsonObject();
+                if (cond.has("type")
+                        && cond.get("type").isJsonPrimitive()
+                        && "neoforge:mod_loaded".equals(cond.get("type").getAsString())
+                        && cond.has("modid")
+                        && cond.get("modid").isJsonPrimitive()) {
+                    neoForgeMods.add(cond.get("modid").getAsString());
+                }
+            }
+            if (neoForgeMods.isEmpty()) {
+                failures.add("No neoforge:mod_loaded entries found in neoforge:conditions of " + rel);
+            }
+        }
+
+        Set<String> fabricMods = new TreeSet<>();
+        if (!root.has("fabric:load_conditions") || !root.get("fabric:load_conditions").isJsonArray()) {
+            failures.add("Missing fabric:load_conditions array alongside neoforge:conditions in " + rel);
+        } else {
+            for (JsonElement element : root.getAsJsonArray("fabric:load_conditions")) {
+                if (!element.isJsonObject()) {
+                    continue;
+                }
+                JsonObject cond = element.getAsJsonObject();
+                if (cond.has("condition")
+                        && cond.get("condition").isJsonPrimitive()
+                        && "fabric:all_mods_loaded".equals(cond.get("condition").getAsString())
+                        && cond.has("values")
+                        && cond.get("values").isJsonArray()) {
+                    for (JsonElement value : cond.getAsJsonArray("values")) {
+                        if (value.isJsonPrimitive()) {
+                            fabricMods.add(value.getAsString());
+                        }
+                    }
+                }
+            }
+            if (fabricMods.isEmpty()) {
+                failures.add("No fabric:all_mods_loaded entries found in fabric:load_conditions of " + rel);
+            }
+        }
+
+        if (!neoForgeMods.isEmpty() && !fabricMods.isEmpty() && !neoForgeMods.equals(fabricMods)) {
+            failures.add("Mismatched dual-loader mod conditions in " + rel
+                    + ": neoforge=" + neoForgeMods + ", fabric=" + fabricMods);
+        }
     }
 
     private static void validateTagDirectory(
@@ -455,31 +599,42 @@ class DatapackSemanticsTest {
         for (Path file : tagFiles) {
             String rel = relativePath(repoRoot, file);
             JsonObject root = parseJsonObject(file);
-            if (!root.has("values") || !root.get("values").isJsonArray()) {
-                failures.add("Tag file missing 'values' array: " + rel);
+            validateTagJsonObject(rel, root, registeredResources, definedTags, kind, failures);
+        }
+    }
+
+    private static void validateTagJsonObject(
+            String rel,
+            JsonObject root,
+            Set<String> registeredResources,
+            Set<String> definedTags,
+            String kind,
+            List<String> failures
+    ) {
+        if (!root.has("values") || !root.get("values").isJsonArray()) {
+            failures.add("Tag file missing 'values' array: " + rel);
+            return;
+        }
+        for (JsonElement element : root.getAsJsonArray("values")) {
+            String value;
+            if (element.isJsonPrimitive()) {
+                value = element.getAsString();
+            } else if (element.isJsonObject() && element.getAsJsonObject().has("id")) {
+                value = element.getAsJsonObject().get("id").getAsString();
+            } else {
+                failures.add("Invalid tag entry '" + element + "' in " + rel);
                 continue;
             }
-            for (JsonElement element : root.getAsJsonArray("values")) {
-                String value;
-                if (element.isJsonPrimitive()) {
-                    value = element.getAsString();
-                } else if (element.isJsonObject() && element.getAsJsonObject().has("id")) {
-                    value = element.getAsJsonObject().get("id").getAsString();
-                } else {
-                    failures.add("Invalid tag entry '" + element + "' in " + rel);
-                    continue;
-                }
 
-                if (value.startsWith(MOD_TAG_PREFIX)) {
-                    String tagId = value.substring(1);
-                    if (!definedTags.contains(tagId)) {
-                        failures.add("Unknown nested " + kind + " tag '" + value + "' in " + rel);
-                    }
-                } else if (value.startsWith(MOD_NAMESPACE)) {
-                    String path = value.substring(MOD_NAMESPACE.length());
-                    if (!registeredResources.contains(path)) {
-                        failures.add("Unknown mod " + kind + " '" + value + "' in tag " + rel);
-                    }
+            if (value.startsWith(MOD_TAG_PREFIX) || value.startsWith(CONVENTION_TAG_PREFIX)) {
+                String tagId = value.substring(1);
+                if (!definedTags.contains(tagId)) {
+                    failures.add("Unknown nested " + kind + " tag '" + value + "' in " + rel);
+                }
+            } else if (value.startsWith(MOD_NAMESPACE)) {
+                String path = value.substring(MOD_NAMESPACE.length());
+                if (!registeredResources.contains(path)) {
+                    failures.add("Unknown mod " + kind + " '" + value + "' in tag " + rel);
                 }
             }
         }
@@ -811,7 +966,7 @@ class DatapackSemanticsTest {
 
     private static Set<String> collectTagIds(List<Path> dataDirs, String kind) throws IOException {
         Set<String> tagIds = new TreeSet<>();
-        for (String namespace : List.of("infinitybuttons", "minecraft")) {
+        for (String namespace : List.of("infinitybuttons", "minecraft", "c")) {
             String subDir = namespace + "/tags/" + kind;
             for (Path file : collectJsonFiles(dataDirs, subDir)) {
                 Path tagRoot = findSubdirectoryRoot(dataDirs, file, subDir);

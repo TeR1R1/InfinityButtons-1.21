@@ -30,6 +30,8 @@ import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestCompat;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestItems;
 //?}
+import net.larsmans.infinitybuttons.BytecodeConstantPoolScanner.CompiledClass;
+import net.larsmans.infinitybuttons.BytecodeConstantPoolScanner.ConstantPoolSnapshot;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -37,13 +39,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.io.IOException;
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -239,6 +240,36 @@ class ModCompatIsolationTest {
         assertTrue(failures.isEmpty(), () -> "Compat asset/translation failures:\n - " + String.join("\n - ", failures));
     }
 
+    private static final Map<String, String> OPTIONAL_MOD_INTERNAL_PREFIX_TO_COMPAT_PACKAGE = createOptionalModPackageMap();
+
+    private static final Set<String> ALWAYS_LOADED_COMPAT_ENTRY_CLASSES = Set.of(
+            "net/larsmans/infinitybuttons/compat/create/CreateCompat",
+            "net/larsmans/infinitybuttons/compat/create/CreateBlocks",
+            "net/larsmans/infinitybuttons/compat/create/CreateItems",
+            "net/larsmans/infinitybuttons/compat/sable/SableCompat",
+            "net/larsmans/infinitybuttons/compat/top/TopCompat",
+            "net/larsmans/infinitybuttons/compat/jade/JadeDisguiseHelper"
+    );
+
+    private static Map<String, String> createOptionalModPackageMap() {
+        Map<String, String> map = new LinkedHashMap<>();
+        map.put("com/simibubi/create/", "net/larsmans/infinitybuttons/compat/create/");
+        map.put("com/soytutta/mynethersdelight/", "net/larsmans/infinitybuttons/compat/mynethersdelight/");
+        map.put("snownee/jade/", "net/larsmans/infinitybuttons/compat/jade/");
+        map.put("mezz/jei/", "net/larsmans/infinitybuttons/compat/jei/");
+        map.put("dev/emi/emi/", "net/larsmans/infinitybuttons/compat/emi/");
+        map.put("dev/ryanhcode/sable/", "net/larsmans/infinitybuttons/compat/sable/");
+        map.put("me/shedaniel/rei/", "net/larsmans/infinitybuttons/compat/rei/");
+        map.put("mcp/mobius/waila/", "net/larsmans/infinitybuttons/compat/wthit/");
+        map.put("mcjty/theoneprobe/", "net/larsmans/infinitybuttons/compat/top/");
+        map.put("biomesoplenty/", "net/larsmans/infinitybuttons/compat/bop/");
+        map.put("net/mehvahdjukaar/supplementaries/", "net/larsmans/infinitybuttons/compat/supplementaries/");
+        map.put("vectorwing/farmersdelight/", "net/larsmans/infinitybuttons/compat/farmersdelight/");
+        map.put("earth/terrarium/handcrafted/", "net/larsmans/infinitybuttons/compat/handcrafted/");
+        map.put("twilightforest/", "net/larsmans/infinitybuttons/compat/twilightforest/");
+        return Map.copyOf(map);
+    }
+
     @Test
     void testClassloadingIsolationForOptionalMods() throws IOException {
         assertThrows(ClassNotFoundException.class,
@@ -255,99 +286,100 @@ class ModCompatIsolationTest {
                 () -> Class.forName("earth.terrarium.handcrafted.Handcrafted"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("twilightforest.TwilightForestMod"));
+        assertThrows(ClassNotFoundException.class,
+                () -> Class.forName("snownee.jade.api.IWailaPlugin"));
+        assertThrows(ClassNotFoundException.class,
+                () -> Class.forName("mezz.jei.api.IModPlugin"));
+        assertThrows(ClassNotFoundException.class,
+                () -> Class.forName("dev.emi.emi.api.EmiPlugin"));
+        assertThrows(ClassNotFoundException.class,
+                () -> Class.forName("dev.ryanhcode.sable.companion.SableCompanion"));
+        assertThrows(ClassNotFoundException.class,
+                () -> Class.forName("me.shedaniel.rei.api.client.plugins.REIClientPlugin"));
+        assertThrows(ClassNotFoundException.class,
+                () -> Class.forName("mcp.mobius.waila.api.IWailaClientPlugin"));
+        assertThrows(ClassNotFoundException.class,
+                () -> Class.forName("mcjty.theoneprobe.api.ITheOneProbe"));
 
-        List<Class<?>> isolatedClasses = new ArrayList<>(List.of(
-                InfinityButtons.class,
-                TrophyButton.class,
-                CreateCompat.class,
-                CreateBlocks.class,
-                CreateItems.class,
-                MyNethersDelightCompat.class,
-                MyNethersDelightBlocks.class,
-                MyNethersDelightItems.class,
-                HoglinTrophyButton.class,
-                BopCompat.class,
-                BopBlocks.class,
-                BopItems.class,
-                SupplementariesCompat.class,
-                SupplementariesBlocks.class,
-                SupplementariesItems.class,
-                FarmersDelightCompat.class,
-                FarmersDelightBlocks.class,
-                FarmersDelightItems.class,
-                HandcraftedCompat.class,
-                HandcraftedTrophyButton.class,
-                HandcraftedBlocks.class,
-                HandcraftedItems.class
-        ));
-        //? if neoforge {
-        isolatedClasses.add(TwilightForestCompat.class);
-        isolatedClasses.add(TwilightForestBlocks.class);
-        isolatedClasses.add(TwilightForestItems.class);
-        //?}
+        List<CompiledClass> compiledClasses = BytecodeConstantPoolScanner.scanMainModClasses();
+        assertTrue(compiledClasses.size() > 50,
+                "Expected full-package bytecode scan to inspect > 50 compiled classes, found: " + compiledClasses.size());
 
-        for (Class<?> clazz : isolatedClasses) {
-            for (Field field : clazz.getDeclaredFields()) {
-                String typeName = field.getType().getName();
-                assertFalse(isOptionalModType(typeName),
-                        "Field must not reference optional mod types: " + clazz.getName() + "#" + field.getName());
-            }
-            for (Method method : clazz.getDeclaredMethods()) {
-                String returnType = method.getReturnType().getName();
-                assertFalse(isOptionalModType(returnType),
-                        "Return type must not reference optional mod types: " + clazz.getName() + "#" + method.getName());
-                for (Class<?> paramType : method.getParameterTypes()) {
-                    String paramName = paramType.getName();
-                    assertFalse(isOptionalModType(paramName),
-                            "Parameter type must not reference optional mod types: " + clazz.getName() + "#" + method.getName());
-                }
-            }
-        }
-
-        Path repoRoot = findRepositoryRoot();
-        Path mainJava = repoRoot.resolve("src/main/java");
-        List<String> importViolations = new ArrayList<>();
-        try (Stream<Path> walk = Files.walk(mainJava)) {
-            List<Path> javaFiles = walk.filter(Files::isRegularFile)
-                    .filter(p -> p.getFileName().toString().endsWith(".java"))
-                    .toList();
-            for (Path javaFile : javaFiles) {
-                String rel = mainJava.relativize(javaFile).toString().replace('\\', '/');
-                String content = Files.readString(javaFile, StandardCharsets.UTF_8);
-                if (!rel.startsWith("net/larsmans/infinitybuttons/compat/create/") && content.contains("com.simibubi.create.")) {
-                    importViolations.add("Create reference outside compat/create: " + rel);
-                }
-                if (!rel.startsWith("net/larsmans/infinitybuttons/compat/mynethersdelight/") && content.contains("com.soytutta.mynethersdelight.")) {
-                    importViolations.add("My Nether's Delight reference outside compat/mynethersdelight: " + rel);
-                }
-                if (content.contains("biomesoplenty.")) {
-                    importViolations.add("Biomes O' Plenty class reference found in: " + rel);
-                }
-                if (content.contains("net.mehvahdjukaar.supplementaries.")) {
-                    importViolations.add("Supplementaries class reference found in: " + rel);
-                }
-                if (content.contains("vectorwing.farmersdelight.")) {
-                    importViolations.add("Farmer's Delight class reference found in: " + rel);
-                }
-                if (content.contains("earth.terrarium.handcrafted.")) {
-                    importViolations.add("Handcrafted class reference found in: " + rel);
-                }
-                if (content.contains("import twilightforest.")) {
-                    importViolations.add("Twilight Forest class reference found in: " + rel);
-                }
-            }
-        }
-        assertTrue(importViolations.isEmpty(), () -> "Isolation import violations:\n - " + String.join("\n - ", importViolations));
+        List<String> violations = findOptionalModViolations(compiledClasses);
+        assertTrue(violations.isEmpty(),
+                () -> "Optional mod bytecode isolation violations:\n - " + String.join("\n - ", violations));
     }
 
-    private static boolean isOptionalModType(String typeName) {
-        return typeName.startsWith("com.simibubi.create")
-                || typeName.startsWith("com.soytutta.mynethersdelight")
-                || typeName.startsWith("biomesoplenty.")
-                || typeName.startsWith("net.mehvahdjukaar.supplementaries.")
-                || typeName.startsWith("vectorwing.farmersdelight.")
-                || typeName.startsWith("earth.terrarium.handcrafted.")
-                || typeName.startsWith("twilightforest.");
+    @Test
+    void testBytecodeScannerDetectsInjectedOptionalModReference() {
+        CompiledClass leakingClass = new CompiledClass(
+                "net/larsmans/infinitybuttons/InfinityButtons",
+                new ConstantPoolSnapshot(
+                        List.of("mezz/jei/api/IModPlugin"),
+                        List.of("mezz/jei/api/IModPlugin")
+                )
+        );
+        List<String> violations = findOptionalModViolations(List.of(leakingClass));
+        assertFalse(violations.isEmpty(), "Expected injected JEI reference outside compat/jei to be flagged");
+        assertTrue(violations.get(0).contains("net.larsmans.infinitybuttons.InfinityButtons"),
+                "Expected violation message to report offending class name, got: " + violations);
+    }
+
+    @Test
+    void testModLoadedConditionRejectsMissingFabricOrNeoForgeConditions() {
+        Path fakeFile = Path.of("data/infinitybuttons/recipe/fixture_compat_button.json");
+
+        JsonObject missingFabric = JsonParser.parseString("""
+                {
+                  "neoforge:conditions": [
+                    { "type": "neoforge:mod_loaded", "modid": "create" }
+                  ]
+                }
+                """).getAsJsonObject();
+        List<String> missingFabricFailures = new ArrayList<>();
+        checkModLoadedCondition(fakeFile, missingFabric, "create", missingFabricFailures);
+        assertFalse(missingFabricFailures.isEmpty(),
+                "Expected missing fabric:load_conditions to be reported as a failure");
+        assertTrue(missingFabricFailures.stream().anyMatch(msg -> msg.contains("fabric:load_conditions")),
+                "Expected failure message to mention fabric:load_conditions, got: " + missingFabricFailures);
+
+        JsonObject missingNeoForge = JsonParser.parseString("""
+                {
+                  "fabric:load_conditions": [
+                    { "condition": "fabric:all_mods_loaded", "values": ["create"] }
+                  ]
+                }
+                """).getAsJsonObject();
+        List<String> missingNeoForgeFailures = new ArrayList<>();
+        checkModLoadedCondition(fakeFile, missingNeoForge, "create", missingNeoForgeFailures);
+        assertFalse(missingNeoForgeFailures.isEmpty(),
+                "Expected missing neoforge:conditions to be reported as a failure");
+        assertTrue(missingNeoForgeFailures.stream().anyMatch(msg -> msg.contains("neoforge:conditions")),
+                "Expected failure message to mention neoforge:conditions, got: " + missingNeoForgeFailures);
+    }
+
+    private static List<String> findOptionalModViolations(List<CompiledClass> compiledClasses) {
+        List<String> violations = new ArrayList<>();
+        for (CompiledClass compiledClass : compiledClasses) {
+            String internalName = compiledClass.internalName();
+            String outerInternalName = compiledClass.outerInternalName();
+            boolean alwaysLoadedEntry = ALWAYS_LOADED_COMPAT_ENTRY_CLASSES.contains(outerInternalName);
+
+            for (Map.Entry<String, String> entry : OPTIONAL_MOD_INTERNAL_PREFIX_TO_COMPAT_PACKAGE.entrySet()) {
+                String optionalModPrefix = entry.getKey();
+                String allowedCompatPackage = entry.getValue();
+                boolean inAllowedPackage = internalName.startsWith(allowedCompatPackage);
+                if (inAllowedPackage && !alwaysLoadedEntry) {
+                    continue;
+                }
+                List<String> matches = compiledClass.constantPool().findPackageReferences(optionalModPrefix);
+                if (!matches.isEmpty()) {
+                    violations.add(compiledClass.binaryName() + " references optional mod '" + optionalModPrefix
+                            + "' outside isolated compat implementation: " + matches);
+                }
+            }
+        }
+        return violations;
     }
 
     private static void verifyDatapackConditions(Path dataRoot, Set<String> ids, String expectedModId, List<String> failures) throws IOException {
@@ -363,7 +395,10 @@ class ModCompatIsolationTest {
             failures.add("Missing conditional datapack file: " + file);
             return;
         }
-        JsonObject root = parseJsonObject(file);
+        checkModLoadedCondition(file, parseJsonObject(file), expectedModId, failures);
+    }
+
+    private static void checkModLoadedCondition(Path file, JsonObject root, String expectedModId, List<String> failures) {
         checkNeoForgeModLoadedCondition(file, root, expectedModId, failures);
         checkFabricModLoadedCondition(file, root, expectedModId, failures);
     }

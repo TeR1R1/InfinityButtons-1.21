@@ -86,6 +86,7 @@ repositories {
         url = 'https://maven.blamejared.com/'
         content {
             includeGroup 'mezz.jei'
+            includeGroup 'net.mezzdev'
             includeGroup 'net.mezzdev.config'
         }
     }
@@ -314,45 +315,6 @@ dependencies {
                 transitive = false
             }
         }
-
-        // Opt-in multi-mod runtime testing via -PcompatRuntime=true and optional -PcompatRuntimeMods=jade,jei,emi.
-        // Dependencies are attached strictly to localRuntime so production JARs and published POMs are unaffected.
-        def compatRuntimeEnabled = providers.gradleProperty('compatRuntime')
-                .map { it.trim().equalsIgnoreCase('true') }
-                .getOrElse(false)
-        if (compatRuntimeEnabled) {
-            def compatRuntimeCatalog = [
-                    jade: jadeVersion ? "maven.modrinth:jade:${jadeVersion}" : null,
-                    jei : jeiVersion ? "mezz.jei:jei-${mcVersion}-neoforge:${jeiVersion}" : null,
-                    emi : emiVersion ? "dev.emi:emi-neoforge:${emiVersion}" : null,
-            ]
-            def compatRuntimeModsRaw = providers.gradleProperty('compatRuntimeMods').orNull
-            def requestedCompatMods = (compatRuntimeModsRaw != null && !compatRuntimeModsRaw.trim().isEmpty())
-                    ? compatRuntimeModsRaw.split(',')
-                            .collect { it.trim().toLowerCase(Locale.ROOT) }
-                            .findAll { !it.isEmpty() }
-                            .unique()
-                    : compatRuntimeCatalog.findAll { _, coord -> coord != null }.keySet() as List<String>
-
-            def attachedCompatMods = []
-            requestedCompatMods.each { modKey ->
-                if (!compatRuntimeCatalog.containsKey(modKey)) {
-                    logger.warn("[compatRuntime] Skipping unsupported compat runtime mod '{}' for MC {} (supported: {}).",
-                            modKey, mcVersion, compatRuntimeCatalog.keySet().join(', '))
-                    return
-                }
-                def coord = compatRuntimeCatalog[modKey]
-                if (!coord) {
-                    logger.warn("[compatRuntime] Skipping '{}' for MC {}: no version property is configured for this Minecraft version.",
-                            modKey, mcVersion)
-                    return
-                }
-                localRuntime coord
-                attachedCompatMods.add("${modKey} (${coord})")
-            }
-            logger.lifecycle("[compatRuntime] MC {}: attached localRuntime compat mods: {}",
-                    mcVersion, attachedCompatMods.isEmpty() ? 'none' : attachedCompatMods.join(', '))
-        }
     } else {
         minecraft "com.mojang:minecraft:${mcVersion}"
         mappings loom.layered() {
@@ -388,6 +350,58 @@ dependencies {
                 transitive = false
             }
         }
+    }
+
+    // Opt-in multi-mod runtime testing via -PcompatRuntime=true and optional -PcompatRuntimeMods=jade,jei,emi,rei,wthit,sable.
+    // Dependencies are attached strictly to localRuntime (NeoForge) or modLocalRuntime (Fabric) so production JARs
+    // and published POMs are unaffected.
+    def compatRuntimeEnabled = providers.gradleProperty('compatRuntime')
+            .map { it.trim().equalsIgnoreCase('true') }
+            .getOrElse(false)
+    if (compatRuntimeEnabled) {
+        def compatRuntimeConfig = isNeoForge ? 'localRuntime' : 'modLocalRuntime'
+        def compatRuntimeCatalog = isNeoForge ? [
+                jade : jadeVersion ? "maven.modrinth:jade:${jadeVersion}" : null,
+                jei  : jeiVersion ? "mezz.jei:jei-${mcVersion}-neoforge:${jeiVersion}" : null,
+                emi  : emiVersion ? "dev.emi:emi-neoforge:${emiVersion}" : null,
+                rei  : reiVersion ? "me.shedaniel:RoughlyEnoughItems-neoforge:${reiVersion}" : null,
+                wthit: wthitVersion ? "mcp.mobius.waila:wthit:${wthitVersion}" : null,
+                sable: sableCompanionVersion ? "dev.ryanhcode.sable-companion:sable-companion-common-${mcVersion}:${sableCompanionVersion}" : null,
+        ] : [
+                jade : jadeVersion ? "maven.modrinth:jade:${jadeVersion}" : null,
+                jei  : (jeiVersion && mcVersion != '1.21.4') ? "mezz.jei:jei-${mcVersion}-fabric:${jeiVersion}" : null,
+                emi  : emiVersion ? "dev.emi:emi-fabric:${emiVersion}" : null,
+                rei  : reiVersion ? "me.shedaniel:RoughlyEnoughItems-fabric:${reiVersion}" : null,
+                wthit: wthitVersion ? "mcp.mobius.waila:wthit:${wthitVersion}" : null,
+                sable: sableCompanionVersion ? "dev.ryanhcode.sable-companion:sable-companion-fabric-${mcVersion}:${sableCompanionVersion}" : null,
+        ]
+        def compatRuntimeModsRaw = providers.gradleProperty('compatRuntimeMods').orNull
+        def requestedCompatMods = (compatRuntimeModsRaw != null && !compatRuntimeModsRaw.trim().isEmpty())
+                ? compatRuntimeModsRaw.split(',')
+                        .collect { it.trim().toLowerCase(Locale.ROOT) }
+                        .findAll { !it.isEmpty() }
+                        .unique()
+                : compatRuntimeCatalog.findAll { _, coord -> coord != null }.keySet() as List<String>
+
+        def attachedCompatMods = []
+        requestedCompatMods.each { modKey ->
+            if (!compatRuntimeCatalog.containsKey(modKey)) {
+                logger.warn("[compatRuntime] Skipping unsupported compat runtime mod '{}' for {}-{} (supported: {}).",
+                        modKey, mcVersion, loader, compatRuntimeCatalog.keySet().join(', '))
+                return
+            }
+            def coord = compatRuntimeCatalog[modKey]
+            if (!coord) {
+                logger.warn("[compatRuntime] Skipping '{}' for {}-{}: no version property is configured for this target.",
+                        modKey, mcVersion, loader)
+                return
+            }
+            add(compatRuntimeConfig, coord)
+            attachedCompatMods.add("${modKey} (${coord})")
+        }
+        logger.lifecycle("[compatRuntime] {}-{}: attached {} compat mods: {}",
+                mcVersion, loader, compatRuntimeConfig,
+                attachedCompatMods.isEmpty() ? 'none' : attachedCompatMods.join(', '))
     }
 }
 

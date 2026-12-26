@@ -16,8 +16,14 @@ on:
       compat_mods:
         description: 'Comma-separated compat runtime mod IDs (leave empty for per-version defaults)'
         required: false
-        default: 'jade,jei'
+        default: ''
         type: string
+  pull_request:
+    paths:
+      - 'src/main/java/net/larsmans/infinitybuttons/compat/**'
+      - 'build.gradle'
+      - 'versions/**/gradle.properties'
+      - 'src/main/resources/data/**'
   schedule:
     - cron: '0 4 * * 1'
 
@@ -26,7 +32,7 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   plan:
@@ -64,6 +70,9 @@ jobs:
       fail-fast: false
       matrix:
         mc_version: ${{ fromJson(needs.plan.outputs.mc_versions) }}
+        loader:
+          - neoforge
+          - fabric
 
     steps:
       - name: Checkout repository
@@ -77,22 +86,31 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
 
-      - name: Run multi-mod compat GameTests (${{ matrix.mc_version }}-neoforge)
+      - name: Run multi-mod compat GameTests (${{ matrix.mc_version }}-${{ matrix.loader }})
         timeout-minutes: 10
         env:
           EVENT_NAME: ${{ github.event_name }}
           INPUT_COMPAT_MODS: ${{ inputs.compat_mods }}
+          MC_VERSION: ${{ matrix.mc_version }}
+          LOADER: ${{ matrix.loader }}
         run: |
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             COMPAT_MODS="${INPUT_COMPAT_MODS#"${INPUT_COMPAT_MODS%%[![:space:]]*}"}"
             COMPAT_MODS="${COMPAT_MODS%"${COMPAT_MODS##*[![:space:]]}"}"
           else
-            COMPAT_MODS="jade,jei"
+            COMPAT_MODS=""
+          fi
+          if [ "$LOADER" = "neoforge" ]; then
+            GRADLE_TASK="runGameTestServer"
+          else
+            GRADLE_TASK="runGametest"
           fi
           chmod +x gradlew
           if [ -n "$COMPAT_MODS" ]; then
-            ./gradlew :${{ matrix.mc_version }}-neoforge:runGameTestServer -PcompatRuntime=true -PcompatRuntimeMods="$COMPAT_MODS" --no-daemon
+            ./gradlew ":${MC_VERSION}-${LOADER}:${GRADLE_TASK}" -PcompatRuntime=true -PcompatRuntimeMods="$COMPAT_MODS" --no-daemon
           else
-            ./gradlew :${{ matrix.mc_version }}-neoforge:runGameTestServer -PcompatRuntime=true --no-daemon
+            ./gradlew ":${MC_VERSION}-${LOADER}:${GRADLE_TASK}" -PcompatRuntime=true --no-daemon
           fi
