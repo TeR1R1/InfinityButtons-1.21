@@ -1,6 +1,6 @@
 package net.larsmans.infinitybuttons.gametest;
 
-//? if >=1.21.5 {
+//? if neoforge && >=1.21.5 {
 /*import net.larsmans.infinitybuttons.InfinityButtons;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;

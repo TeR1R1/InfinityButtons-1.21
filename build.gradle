@@ -48,11 +48,9 @@ sourceSets {
         }
     }
 
-    if (isNeoForge) {
-        gametest {
-            compileClasspath += sourceSets.main.output
-            runtimeClasspath += sourceSets.main.output
-        }
+    gametest {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
     }
 }
 
@@ -170,6 +168,73 @@ if (isNeoForge) {
         gametestImplementation.extendsFrom implementation
         gametestCompileOnly.extendsFrom compileOnly
         gametestRuntimeOnly.extendsFrom runtimeOnly
+    }
+} else {
+    configurations {
+        gametestCompileClasspath.extendsFrom compileClasspath
+        gametestRuntimeClasspath.extendsFrom runtimeClasspath
+        gametestImplementation.extendsFrom implementation
+        gametestCompileOnly.extendsFrom compileOnly
+        gametestRuntimeOnly.extendsFrom runtimeOnly
+    }
+
+    def gametestReportFile = layout.buildDirectory.file('test-results/gametest/junit.xml')
+
+    loom {
+        mods {
+            "${mod_id}" {
+                sourceSet sourceSets.main
+            }
+            "${mod_id}-gametest" {
+                sourceSet sourceSets.gametest
+            }
+        }
+        runs {
+            gametest {
+                inherit server
+                name 'Game Test'
+                source sourceSets.gametest
+                vmArg '-Dfabric-api.gametest'
+                vmArg "-Dfabric-api.gametest.report-file=${gametestReportFile.get().asFile.absolutePath}"
+                runDir 'build/run/gametest'
+            }
+        }
+    }
+
+    tasks.named('runGametest').configure {
+        def reportFileProvider = gametestReportFile
+        doFirst {
+            def reportFile = reportFileProvider.get().asFile
+            if (reportFile.exists()) {
+                reportFile.delete()
+            }
+        }
+        doLast {
+            def reportFile = reportFileProvider.get().asFile
+            if (!reportFile.isFile()) {
+                throw new GradleException("Fabric GameTest run did not produce a JUnit XML report at ${reportFile.absolutePath}")
+            }
+            def factory = javax.xml.parsers.DocumentBuilderFactory.newInstance()
+            def doc = factory.newDocumentBuilder().parse(reportFile)
+            def testcases = doc.getElementsByTagName('testcase')
+            int totalTests = testcases.length
+            int modTests = 0
+            for (int i = 0; i < totalTests; i++) {
+                def testName = testcases.item(i).attributes?.getNamedItem('name')?.nodeValue ?: ''
+                if (!testName.startsWith('minecraft:')) {
+                    modTests++
+                }
+            }
+            int totalFailures = doc.getElementsByTagName('failure').length
+            int totalErrors = doc.getElementsByTagName('error').length
+            if (totalTests <= 0 || modTests <= 0) {
+                throw new GradleException("Fabric GameTest run executed 0 mod tests (total=${totalTests}, report: ${reportFile.absolutePath})")
+            }
+            if (totalFailures > 0 || totalErrors > 0) {
+                throw new GradleException("Fabric GameTest run failed: tests=${totalTests}, modTests=${modTests}, failures=${totalFailures}, errors=${totalErrors} (report: ${reportFile.absolutePath})")
+            }
+            logger.lifecycle("Fabric GameTests passed: ${modTests} mod tests (${totalTests} total, report: ${reportFile.absolutePath})")
+        }
     }
 }
 
@@ -777,12 +842,10 @@ def validateResourceJson = tasks.register('validateResourceJson', ValidateResour
         include '**/*.json'
         exclude '**/.cache/**'
     })
-    if (isNeoForge) {
-        jsonFiles.from(sourceSets.gametest.resources.matching {
-            include '**/*.json'
-            exclude '**/.cache/**'
-        })
-    }
+    jsonFiles.from(sourceSets.gametest.resources.matching {
+        include '**/*.json'
+        exclude '**/.cache/**'
+    })
     if (convertRecipesFor1214 != null) {
         jsonFiles.from(convertRecipesFor1214.map { task ->
             fileTree(task.outputDir) {
@@ -796,9 +859,7 @@ def validateResourceJson = tasks.register('validateResourceJson', ValidateResour
 
 tasks.named('check').configure {
     dependsOn(validateResourceJson)
-    if (isNeoForge) {
-        dependsOn(tasks.named('compileGametestJava'))
-    }
+    dependsOn(tasks.named('compileGametestJava'))
 }
 
 def collectJar = tasks.register('collectJar', Copy) {

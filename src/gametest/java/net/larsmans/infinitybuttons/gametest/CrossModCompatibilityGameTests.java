@@ -9,22 +9,24 @@ import net.larsmans.infinitybuttons.compat.create.CreateCompat;
 import net.larsmans.infinitybuttons.compat.jade.JadeDisguiseHelper;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightCompat;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
+import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-//? if >=1.21.5 {
+//? if neoforge && >=1.21.5 {
 /*import net.minecraft.core.Holder;
 *///?}
 import net.minecraft.core.registries.BuiltInRegistries;
 //? if >=1.21.4 {
 /*import net.minecraft.core.registries.Registries;
 *///?}
-//? if >=1.21.5 {
+//? if neoforge && >=1.21.5 {
 /*import net.minecraft.gametest.framework.FunctionGameTestInstance;
-*///?} else {
+*///?}
+//? if neoforge && <1.21.5 {
 import net.minecraft.gametest.framework.GameTest;
 //?}
 import net.minecraft.gametest.framework.GameTestHelper;
-//? if >=1.21.5 {
+//? if neoforge && >=1.21.5 {
 /*import net.minecraft.gametest.framework.TestData;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 *///?}
@@ -41,32 +43,31 @@ import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-//? if >=1.21.5 {
+//? if neoforge && >=1.21.5 {
 /*import net.neoforged.bus.api.SubscribeEvent;
-*///?}
-import net.neoforged.fml.ModList;
-//? if >=1.21.5 {
-/*import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
-*///?} else {
+*///?}
+//? if neoforge && <1.21.5 {
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 //?}
 
 import java.util.List;
-//? if >=1.21.5 {
+//? if neoforge && >=1.21.5 {
 /*import java.util.function.Consumer;
 *///?}
 
-//? if <1.21.5 {
+//? if neoforge && <1.21.5 {
 @GameTestHolder(InfinityButtons.MOD_ID)
 @PrefixGameTestTemplate(false)
-//?} else {
+//?}
+//? if neoforge && >=1.21.5 {
 /*@EventBusSubscriber(modid = InfinityButtons.MOD_ID)
 *///?}
 public final class CrossModCompatibilityGameTests {
-    //? if >=1.21.5 {
+    //? if neoforge && >=1.21.5 {
     /*private static final ResourceLocation EMPTY_STRUCTURE =
             ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "empty");
 
@@ -81,7 +82,7 @@ public final class CrossModCompatibilityGameTests {
     private CrossModCompatibilityGameTests() {
     }
 
-    //? if >=1.21.5 {
+    //? if neoforge && >=1.21.5 {
     /*@SubscribeEvent
     public static void registerTestFunctions(RegisterEvent event) {
         event.register(Registries.TEST_FUNCTION, helper -> {
@@ -122,7 +123,7 @@ public final class CrossModCompatibilityGameTests {
     }
     *///?}
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty")
     //?}
     public static void softDependencyHelpersWorkWithoutOptionalMods(GameTestHelper helper) {
@@ -137,7 +138,7 @@ public final class CrossModCompatibilityGameTests {
             GameTestBlockSupport.fail(helper, "SableCompat returned null projected coordinates");
             return;
         }
-        if (!ModList.get().isLoaded("sable")) {
+        if (!IBServices.PLATFORM.isModLoaded("sable")) {
             if (!projected.equals(pointA) || !projectedBlock.equals(pointA)) {
                 GameTestBlockSupport.fail(helper, "Expected SableCompat identity fallback when sable is absent");
                 return;
@@ -178,7 +179,7 @@ public final class CrossModCompatibilityGameTests {
         JadeDisguiseHelper.isServerForceHidden(JadeDisguiseHelper.Category.SECRET_BUTTON);
 
         // RecipeViewerInfoHelper isolation
-        boolean jeiLoaded = ModList.get().isLoaded(RecipeViewerInfoHelper.JEI_MOD_ID);
+        boolean jeiLoaded = IBServices.PLATFORM.isModLoaded(RecipeViewerInfoHelper.JEI_MOD_ID);
         if (RecipeViewerInfoHelper.shouldRegisterEmiInfoRecipes() != !jeiLoaded) {
             GameTestBlockSupport.fail(helper, "RecipeViewerInfoHelper.shouldRegisterEmiInfoRecipes() disagreed with JEI load state");
             return;
@@ -192,7 +193,7 @@ public final class CrossModCompatibilityGameTests {
         helper.succeed();
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty")
     //?}
     public static void conditionalCompatBlocksAndRecipesMatchLoadedMods(GameTestHelper helper) {
@@ -219,19 +220,18 @@ public final class CrossModCompatibilityGameTests {
         helper.succeed();
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty")
     //?}
     public static void coreButtonsWorkAlongsideOptionalCompatMods(GameTestHelper helper) {
-        ModList modList = ModList.get();
-        if (modList == null || !modList.isLoaded(InfinityButtons.MOD_ID)) {
-            GameTestBlockSupport.fail(helper, "Expected ModList to report infinitybuttons as loaded");
+        if (!IBServices.PLATFORM.isModLoaded(InfinityButtons.MOD_ID)) {
+            GameTestBlockSupport.fail(helper, "Expected platform mod loader to report infinitybuttons as loaded");
             return;
         }
 
-        boolean jadeLoaded = modList.isLoaded("jade");
-        boolean jeiLoaded = modList.isLoaded(RecipeViewerInfoHelper.JEI_MOD_ID);
-        boolean emiLoaded = modList.isLoaded(RecipeViewerInfoHelper.EMI_MOD_ID);
+        boolean jadeLoaded = IBServices.PLATFORM.isModLoaded("jade");
+        boolean jeiLoaded = IBServices.PLATFORM.isModLoaded(RecipeViewerInfoHelper.JEI_MOD_ID);
+        boolean emiLoaded = IBServices.PLATFORM.isModLoaded(RecipeViewerInfoHelper.EMI_MOD_ID);
 
         if (RecipeViewerInfoHelper.shouldRegisterEmiInfoRecipes() != !jeiLoaded) {
             GameTestBlockSupport.fail(helper, "Unexpected EMI info recipe toggle for jade=" + jadeLoaded
@@ -279,7 +279,7 @@ public final class CrossModCompatibilityGameTests {
             String modId,
             ResourceLocation entryId
     ) {
-        boolean modLoaded = ModList.get().isLoaded(modId);
+        boolean modLoaded = IBServices.PLATFORM.isModLoaded(modId);
         boolean blockPresent = BuiltInRegistries.BLOCK.containsKey(entryId);
         boolean recipePresent = hasRecipe(recipeManager, entryId);
 

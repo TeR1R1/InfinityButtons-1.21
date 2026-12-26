@@ -1,6 +1,6 @@
 package net.larsmans.infinitybuttons.gametest;
 
-//? if <1.21.5 {
+//? if neoforge && <1.21.5 {
 import net.larsmans.infinitybuttons.InfinityButtons;
 //?}
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
@@ -13,11 +13,11 @@ import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButton;
 import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButtonEnum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-//? if <1.21.5 {
+//? if neoforge && <1.21.5 {
 import net.minecraft.gametest.framework.GameTest;
 //?}
 import net.minecraft.gametest.framework.GameTestHelper;
-//? if >=1.21.5 {
+//? if neoforge && >=1.21.5 {
 /*import net.minecraft.util.TriState;
 *///?}
 import net.minecraft.world.InteractionHand;
@@ -32,22 +32,24 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-//? if <1.21.5 {
+//? if neoforge && <1.21.5 {
 import net.neoforged.neoforge.common.util.TriState;
 //?}
+//? if neoforge {
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-//? if <1.21.5 {
+//?}
+//? if neoforge && <1.21.5 {
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 //?}
 
-//? if <1.21.5 {
+//? if neoforge && <1.21.5 {
 @GameTestHolder(InfinityButtons.MOD_ID)
 @PrefixGameTestTemplate(false)
 //?}
 public class CoreButtonRedstoneGameTests {
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty", timeoutTicks = 200)
     //?}
     public static void woodenButtonPressDurationSignalsAndArrowTrigger(GameTestHelper helper) {
@@ -95,7 +97,7 @@ public class CoreButtonRedstoneGameTests {
         });
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty", timeoutTicks = 200)
     //?}
     public static void stoneAndDiamondButtonsPressDurationAndIgnoreArrows(GameTestHelper helper) {
@@ -145,7 +147,7 @@ public class CoreButtonRedstoneGameTests {
         });
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty", timeoutTicks = 200)
     //?}
     public static void arrowButtonRejectsManualClickAndTriggersOnArrow(GameTestHelper helper) {
@@ -180,7 +182,7 @@ public class CoreButtonRedstoneGameTests {
         });
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty", timeoutTicks = 200)
     //?}
     public static void emeraldButtonReleasesWithinValidWindow(GameTestHelper helper) {
@@ -222,7 +224,7 @@ public class CoreButtonRedstoneGameTests {
         });
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty", timeoutTicks = 200)
     //?}
     public static void prismarineButtonWaterloggedPlacementArrowAndDuration(GameTestHelper helper) {
@@ -266,7 +268,7 @@ public class CoreButtonRedstoneGameTests {
         });
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty", timeoutTicks = 200)
     //?}
     public static void fallingButtonSignalThenSelfDestruct(GameTestHelper helper) {
@@ -298,7 +300,7 @@ public class CoreButtonRedstoneGameTests {
         });
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty", timeoutTicks = 200)
     //?}
     public static void consoleButtonAndLeverModes(GameTestHelper helper) {
@@ -340,7 +342,7 @@ public class CoreButtonRedstoneGameTests {
         });
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty", timeoutTicks = 200)
     //?}
     public static void doorbellZeroSignalAndDoorbellButtonSignal(GameTestHelper helper) {
@@ -392,7 +394,7 @@ public class CoreButtonRedstoneGameTests {
         });
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty", timeoutTicks = 200)
     //?}
     public static void lampButtonAndLampLeverDynamicLight(GameTestHelper helper) {
@@ -441,7 +443,7 @@ public class CoreButtonRedstoneGameTests {
         });
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty", timeoutTicks = 200)
     //?}
     public static void letterButtonAndLeverEditGuardsAndEvents(GameTestHelper helper) {
@@ -468,12 +470,20 @@ public class CoreButtonRedstoneGameTests {
             return;
         }
 
+        //? if neoforge {
         PlayerInteractEvent.RightClickBlock sneakEvent =
                 GameTestBlockSupport.fireRightClickBlockEvent(helper, buttonPos, survival, true);
         if (sneakEvent.getUseBlock() != TriState.TRUE || sneakEvent.getUseItem() != TriState.FALSE) {
             GameTestBlockSupport.fail(helper, "Expected IBEvents crouch override on LetterButton");
             return;
         }
+        //?} else {
+        /*InteractionResult sneakResult = GameTestBlockSupport.invokeUseBlockCallback(helper, buttonPos, survival, true);
+        if (!sneakResult.consumesAction()) {
+            GameTestBlockSupport.fail(helper, "Expected Fabric UseBlockCallback crouch override on LetterButton, got " + sneakResult);
+            return;
+        }
+        *///?}
 
         LetterButton letterBlock = (LetterButton) InfinityButtonsBlocks.LETTER_BUTTON.get();
         letterBlock.setState(helper.getBlockState(buttonPos), helper.getLevel(), helper.absolutePos(buttonPos), LetterButtonEnum.A);
