@@ -32,6 +32,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -329,7 +330,12 @@ class TrophyAndDecorEnhancedSoundConfigTest {
             boolean pressed
     ) throws Exception {
         List<RecordedSound> recorded = new ArrayList<>();
-        LevelAccessor level = createSoundRecordingLevel(clientSide, RandomSource.create(2026L), recorded);
+        LevelAccessor level = createSoundRecordingLevel(
+                clientSide,
+                RandomSource.create(2026L),
+                block.defaultBlockState(),
+                recorded
+        );
         Method method = findPlayClickSoundMethod(block.getClass());
         method.setAccessible(true);
         method.invoke(block, null, level, BlockPos.ZERO, pressed);
@@ -360,6 +366,7 @@ class TrophyAndDecorEnhancedSoundConfigTest {
     private static LevelAccessor createSoundRecordingLevel(
             boolean clientSide,
             RandomSource random,
+            BlockState blockState,
             List<RecordedSound> recorded
     ) {
         return (LevelAccessor) Proxy.newProxyInstance(
@@ -372,6 +379,9 @@ class TrophyAndDecorEnhancedSoundConfigTest {
                     }
                     if ("getRandom".equals(name)) {
                         return random;
+                    }
+                    if ("getBlockState".equals(name)) {
+                        return blockState;
                     }
                     if ("playSound".equals(name) && args != null && args.length == 6 && args[2] instanceof SoundEvent sound) {
                         recorded.add(new RecordedSound(sound, (Float) args[4], (Float) args[5]));
