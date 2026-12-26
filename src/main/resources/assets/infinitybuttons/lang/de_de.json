@@ -378,5 +378,14 @@
   "block.infinitybuttons.quest_ram_trophy_button": "Quest-Widder-Trophäen-Knopf",
   "block.infinitybuttons.carminite_reactor_button": "Karminitreaktor-Geheimknopf",
   "block.infinitybuttons.firefly_jar_button": "Glühwürmchenglas-Knopf",
-  "block.infinitybuttons.cicada_jar_button": "Zikadenglas-Knopf"
+  "block.infinitybuttons.cicada_jar_button": "Zikadenglas-Knopf",
+  "block.infinitybuttons.faucet_button": "Wasserhahnknopf",
+  "block.infinitybuttons.crank_button": "Kurbelknopf",
+  "block.infinitybuttons.hourglass_button": "Sanduhrknopf",
+  "infinitybuttons.tooltip.faucet_button": "Drehe das Ventil, um einen Redstone-Impuls mit Wasserspritzern auszulösen.",
+  "infinitybuttons.tooltip.crank_button": "Drehe die Wandkurbel, um einen Redstone-Impuls mit Funken auszulösen.",
+  "infinitybuttons.tooltip.hourglass_button": "Drehe die Sanduhr, um einen längeren Redstone-Impuls nach unten abzugeben.",
+  "block.infinitybuttons.cutting_board_button": "Schneidebrett-Knopf",
+  "block.infinitybuttons.skillet_button": "Bratpfannen-Knopf",
+  "block.infinitybuttons.cooking_pot_button": "Kochtopf-Knopf"
 }

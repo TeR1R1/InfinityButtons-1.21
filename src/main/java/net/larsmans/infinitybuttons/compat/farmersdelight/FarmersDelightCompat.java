@@ -14,12 +14,14 @@ public final class FarmersDelightCompat {
     public static void register(IEventBus modBus) {
         FarmersDelightBlocks.BLOCKS.register(modBus);
         FarmersDelightItems.ITEMS.register(modBus);
+        FarmersDelightBlockEntities.BLOCK_ENTITIES.register(modBus);
     }
     //?}
     //? if fabric {
     /*public static void register() {
         FarmersDelightBlocks.BLOCKS.register();
         FarmersDelightItems.ITEMS.register();
+        FarmersDelightBlockEntities.BLOCK_ENTITIES.register();
     }
     *///?}
 }

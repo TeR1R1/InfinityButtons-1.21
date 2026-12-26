@@ -122,6 +122,18 @@
     {
       "id": "infinitybuttons:cicada_jar_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:cutting_board_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:skillet_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:cooking_pot_button",
+      "required": false
     }
   ]
 }

@@ -378,5 +378,14 @@
   "block.infinitybuttons.quest_ram_trophy_button": "퀘스트 양 트로피 버튼",
   "block.infinitybuttons.carminite_reactor_button": "카미나이트 반응기 비밀 버튼",
   "block.infinitybuttons.firefly_jar_button": "반딧불이 병 버튼",
-  "block.infinitybuttons.cicada_jar_button": "매미 병 버튼"
+  "block.infinitybuttons.cicada_jar_button": "매미 병 버튼",
+  "block.infinitybuttons.faucet_button": "수도꼭지 버튼",
+  "block.infinitybuttons.crank_button": "크랭크 버튼",
+  "block.infinitybuttons.hourglass_button": "모래시계 버튼",
+  "infinitybuttons.tooltip.faucet_button": "밸브를 돌리면 물보라와 함께 레드스톤 신호를 출력합니다.",
+  "infinitybuttons.tooltip.crank_button": "벽면 크랭크를 돌리면 불꽃과 함께 레드스톤 신호를 출력합니다.",
+  "infinitybuttons.tooltip.hourglass_button": "모래시계를 뒤집으면 아래 블록으로 긴 레드스톤 신호를 출력합니다.",
+  "block.infinitybuttons.cutting_board_button": "도마 버튼",
+  "block.infinitybuttons.skillet_button": "프라이팬 버튼",
+  "block.infinitybuttons.cooking_pot_button": "요리 냄비 버튼"
 }

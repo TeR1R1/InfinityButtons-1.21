@@ -378,5 +378,14 @@
   "block.infinitybuttons.quest_ram_trophy_button": "Queesteram-trofee knop",
   "block.infinitybuttons.carminite_reactor_button": "Karminietreactor geheime knop",
   "block.infinitybuttons.firefly_jar_button": "Vuurvliegjespot knop",
-  "block.infinitybuttons.cicada_jar_button": "Cicadepot knop"
+  "block.infinitybuttons.cicada_jar_button": "Cicadepot knop",
+  "block.infinitybuttons.faucet_button": "Kraanknop",
+  "block.infinitybuttons.crank_button": "Slingerknop",
+  "block.infinitybuttons.hourglass_button": "Zandloperknop",
+  "infinitybuttons.tooltip.faucet_button": "Draai aan de kraan om een redstonepuls met waterspetters af te geven.",
+  "infinitybuttons.tooltip.crank_button": "Draai aan de muurslinger om een redstonepuls met vonken af te geven.",
+  "infinitybuttons.tooltip.hourglass_button": "Keer de zandloper om een langere redstonepuls naar het blok eronder te sturen.",
+  "block.infinitybuttons.cutting_board_button": "Snijplankknop",
+  "block.infinitybuttons.skillet_button": "Koekenpanknop",
+  "block.infinitybuttons.cooking_pot_button": "Kookpotknop"
 }
