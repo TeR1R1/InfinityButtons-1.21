@@ -401,6 +401,15 @@ public final class FabricInfinityButtonsGameTests {
         DatapackRuntimeGameTests.copperButtonHoneycombWaxingAwardsVanillaWaxOnAdvancement(helper);
     }
 
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 100)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
+    //?}
+    public void doorbellAndDoorbellButtonPressGrantDingDongAdvancement(GameTestHelper helper) {
+        DatapackRuntimeGameTests.doorbellAndDoorbellButtonPressGrantDingDongAdvancement(helper);
+    }
+
     // Network Payloads
     //? if >=1.21.5 {
     /^@GameTest(maxTicks = 100)

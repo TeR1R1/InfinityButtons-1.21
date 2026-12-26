@@ -559,8 +559,73 @@ abstract class ConvertRecipesFor1214Task extends DefaultTask {
     }
 }
 
+@CacheableTask
+abstract class ConvertAdvancementsFor1215Task extends DefaultTask {
+    @InputFiles
+    @PathSensitive(PathSensitivity.RELATIVE)
+    abstract ConfigurableFileCollection getAdvancementFiles()
+
+    @Internal
+    abstract DirectoryProperty getResourcesRoot()
+
+    @OutputDirectory
+    abstract DirectoryProperty getOutputDir()
+
+    @TaskAction
+    void convert() {
+        def outRoot = outputDir.get().asFile
+        if (outRoot.exists()) {
+            outRoot.deleteDir()
+        }
+        outRoot.mkdirs()
+
+        def resourcesRootPath = resourcesRoot.get().asFile.toPath()
+        def slurper = new groovy.json.JsonSlurper()
+
+        for (File advancementFile : advancementFiles.files.sort { it.path }) {
+            def relativePath = resourcesRootPath.relativize(advancementFile.toPath()).toString().replace('\\', '/')
+            def parsed = slurper.parse(advancementFile, 'UTF-8')
+            def converted = ConvertAdvancementsFor1215Task.convertAdvancement(parsed)
+            def outFile = new File(outRoot, relativePath)
+            outFile.parentFile.mkdirs()
+            outFile.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(converted)) + '\n', 'UTF-8')
+        }
+    }
+
+    static String convertBackgroundPath(String background) {
+        int colonIndex = background.indexOf(':')
+        String prefix = colonIndex >= 0 ? background.substring(0, colonIndex + 1) : ''
+        String path = colonIndex >= 0 ? background.substring(colonIndex + 1) : background
+        if (path.startsWith('textures/')) {
+            path = path.substring('textures/'.length())
+        }
+        if (path.endsWith('.png')) {
+            path = path.substring(0, path.length() - '.png'.length())
+        }
+        return prefix + path
+    }
+
+    static Object convertAdvancement(Object node) {
+        if (!(node instanceof Map)) {
+            return node
+        }
+        def map = new LinkedHashMap(node)
+        if (map.get('display') instanceof Map) {
+            def display = new LinkedHashMap(map.get('display'))
+            def background = display.get('background')
+            if (background instanceof String) {
+                display.put('background', ConvertAdvancementsFor1215Task.convertBackgroundPath(background))
+            }
+            map.put('display', display)
+        }
+        return map
+    }
+}
+
 def isMc1214OrNewer = stonecutter.eval(mcVersion, '>=1.21.4')
+def isMc1215OrNewer = stonecutter.eval(mcVersion, '>=1.21.5')
 def convertRecipesFor1214 = null
+def convertAdvancementsFor1215 = null
 
 if (isMc1214OrNewer) {
     def generateClientItemDefinitions = tasks.register('generateClientItemDefinitions', GenerateClientItemDefinitionsTask) {
@@ -589,6 +654,22 @@ if (isMc1214OrNewer) {
     }
     tasks.named('processResources', ProcessResources).configure {
         from(convertRecipesFor1214)
+    }
+}
+
+if (isMc1215OrNewer) {
+    sourceSets.main.resources.exclude('data/*/advancement/**/*.json')
+    convertAdvancementsFor1215 = tasks.register('convertAdvancementsFor1215', ConvertAdvancementsFor1215Task) {
+        group = 'build'
+        description = 'Converts advancement display.background texture paths into 1.21.5+ ClientAsset format.'
+        advancementFiles.from(fileTree(rootProject.file('src/main/resources')) {
+            include 'data/*/advancement/**/*.json'
+        })
+        resourcesRoot.set(rootProject.layout.projectDirectory.dir('src/main/resources'))
+        outputDir.set(layout.buildDirectory.dir('generated/sources/advancements1215'))
+    }
+    tasks.named('processResources', ProcessResources).configure {
+        from(convertAdvancementsFor1215)
     }
 }
 
@@ -911,6 +992,13 @@ def validateResourceJson = tasks.register('validateResourceJson', ValidateResour
     })
     if (convertRecipesFor1214 != null) {
         jsonFiles.from(convertRecipesFor1214.map { task ->
+            fileTree(task.outputDir) {
+                include '**/*.json'
+            }
+        })
+    }
+    if (convertAdvancementsFor1215 != null) {
+        jsonFiles.from(convertAdvancementsFor1215.map { task ->
             fileTree(task.outputDir) {
                 include '**/*.json'
             }

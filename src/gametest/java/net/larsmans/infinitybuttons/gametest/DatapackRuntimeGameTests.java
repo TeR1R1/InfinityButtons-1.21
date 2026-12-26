@@ -4,6 +4,8 @@ import net.larsmans.infinitybuttons.InfinityButtons;
 import net.larsmans.infinitybuttons.advancement.InfinityButtonsTriggers;
 import net.larsmans.infinitybuttons.advancement.WaxOffTrigger;
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
+import net.larsmans.infinitybuttons.block.custom.Doorbell;
+import net.larsmans.infinitybuttons.block.custom.DoorbellButton;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
@@ -317,6 +319,72 @@ public class DatapackRuntimeGameTests {
         }
 
         helper.succeed();
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty")
+    //?}
+    public static void doorbellAndDoorbellButtonPressGrantDingDongAdvancement(GameTestHelper helper) {
+        BlockPos bellSupport = new BlockPos(1, 2, 2);
+        BlockPos bellPos = new BlockPos(1, 2, 1);
+        BlockPos btnSupport = new BlockPos(3, 2, 2);
+        BlockPos btnPos = new BlockPos(3, 2, 1);
+
+        GameTestBlockSupport.placeWallBlock(
+                helper,
+                bellSupport,
+                bellPos,
+                InfinityButtonsBlocks.DOORBELL.get().defaultBlockState().setValue(Doorbell.FACING, Direction.NORTH)
+        );
+        GameTestBlockSupport.placeWallBlock(
+                helper,
+                btnSupport,
+                btnPos,
+                InfinityButtonsBlocks.DOORBELL_BUTTON.get().defaultBlockState().setValue(DoorbellButton.FACING, Direction.NORTH)
+        );
+
+        ResourceLocation advancementId = ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "ding_dong");
+        AdvancementHolder advancement = helper.getLevel().getServer().getAdvancements().get(advancementId);
+        if (advancement == null) {
+            fail(helper, "Advancement not found: " + advancementId);
+            return;
+        }
+
+        if (!verifyDoorbellPressGrantsAdvancement(helper, bellPos, advancement, advancementId, "doorbell")) {
+            return;
+        }
+        if (!verifyDoorbellPressGrantsAdvancement(helper, btnPos, advancement, advancementId, "doorbell_button")) {
+            return;
+        }
+
+        helper.succeed();
+    }
+
+    private static boolean verifyDoorbellPressGrantsAdvancement(
+            GameTestHelper helper,
+            BlockPos relativePos,
+            AdvancementHolder advancement,
+            ResourceLocation advancementId,
+            String blockLabel
+    ) {
+        ServerPlayer player = GameTestBlockSupport.makeSurvivalServerPlayer(helper);
+        if (player.getAdvancements().getOrStartProgress(advancement).isDone()) {
+            fail(helper, "Advancement " + advancementId + " should not be granted before pressing " + blockLabel);
+            return false;
+        }
+
+        BlockPos absPos = helper.absolutePos(relativePos);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(absPos), Direction.NORTH, absPos, false);
+        var result = player.gameMode.useItemOn(player, helper.getLevel(), ItemStack.EMPTY, InteractionHand.MAIN_HAND, hit);
+        if (!result.consumesAction()) {
+            fail(helper, "Expected pressing " + blockLabel + " via ServerPlayerGameMode.useItemOn to consume action");
+            return false;
+        }
+        if (!player.getAdvancements().getOrStartProgress(advancement).isDone()) {
+            fail(helper, "Expected pressing " + blockLabel + " to grant advancement " + advancementId);
+            return false;
+        }
+        return true;
     }
 
     private static boolean verifyBlockDrop(
