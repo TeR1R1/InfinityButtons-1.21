@@ -42,13 +42,11 @@ public final class IBRegistry<T> {
 
     public <R extends T> RegistryEntry<R> register(String name, Supplier<R> supplier) {
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(this.modId, name);
-        @SuppressWarnings("unchecked")
-        ResourceKey<R> key = (ResourceKey<R>) ResourceKey.create(this.registryKey, id);
         //? if neoforge {
         DeferredHolder<T, R> holder = this.deferredRegister.register(name, supplier);
-        RegistryEntry<R> entry = new RegistryEntry<>(id, key, holder);
+        RegistryEntry<R> entry = new RegistryEntry<>(id, holder);
         //?} else {
-        /*RegistryEntry<R> entry = new RegistryEntry<>(id, key, supplier);
+        /*RegistryEntry<R> entry = new RegistryEntry<>(id, supplier);
         *///?}
         this.entries.add(entry);
         return entry;

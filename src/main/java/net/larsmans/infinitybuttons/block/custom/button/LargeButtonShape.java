@@ -5,7 +5,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public abstract class LargeButtonShape extends AbstractButton {
+public final class LargeButtonShape {
     private static final VoxelShape FLOOR_SHAPE = Block.box(4, 0, 4, 12, 2, 12);
     private static final VoxelShape FLOOR_PRESSED_SHAPE = Block.box(4, 0, 4, 12, 1, 12);
     private static final VoxelShape NORTH_SHAPE = Block.box(4, 4, 14, 12, 12, 16);
@@ -19,14 +19,12 @@ public abstract class LargeButtonShape extends AbstractButton {
     private static final VoxelShape CEILING_SHAPE = Block.box(4, 14, 4, 12, 16, 12);
     private static final VoxelShape CEILING_PRESSED_SHAPE = Block.box(4, 15, 4, 12, 16, 12);
 
-    public LargeButtonShape(boolean projectile, Properties properties) {
-        super(projectile, properties);
-    }
+    private LargeButtonShape() {}
 
     public static VoxelShape outlineShape(BlockState state) {
-        Direction direction = state.getValue(FACING);
-        boolean pressed = state.getValue(PRESSED);
-        return switch (state.getValue(FACE)) {
+        Direction direction = state.getValue(AbstractButton.FACING);
+        boolean pressed = state.getValue(AbstractButton.PRESSED);
+        return switch (state.getValue(AbstractButton.FACE)) {
             case FLOOR -> pressed ? FLOOR_PRESSED_SHAPE : FLOOR_SHAPE;
             case WALL -> switch (direction) {
                 case EAST -> pressed ? EAST_PRESSED_SHAPE : EAST_SHAPE;

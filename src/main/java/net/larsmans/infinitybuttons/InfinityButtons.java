@@ -30,7 +30,6 @@ import net.minecraft.world.level.block.DispenserBlock;
 //?}
 //? if neoforge {
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 //?}
@@ -49,7 +48,7 @@ public class InfinityButtons {
     public static final String MOD_ID = "infinitybuttons";
 
     //? if neoforge {
-    public InfinityButtons(IEventBus modBus, ModContainer container) {
+    public InfinityButtons(IEventBus modBus) {
         InfinityButtonsBlocks.BLOCKS.register(modBus);
         InfinityButtonsItems.ITEMS.register(modBus);
         if (IBServices.PLATFORM.isModLoaded("create")) {
