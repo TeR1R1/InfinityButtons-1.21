@@ -366,5 +366,19 @@
   "block.infinitybuttons.sorting_plank_secret_button": "Sorting Plank Secret Button",
   "block.infinitybuttons.mazestone_brick_secret_button": "Mazestone Brick Secret Button",
   "block.infinitybuttons.underbrick_secret_button": "Underbrick Secret Button",
-  "block.infinitybuttons.castle_brick_secret_button": "Castle Brick Secret Button"
+  "block.infinitybuttons.castle_brick_secret_button": "Castle Brick Secret Button",
+  "block.infinitybuttons.zoglin_trophy_button": "Zoglin Trophy Button",
+  "block.infinitybuttons.skoglin_trophy_button": "Skoglin Trophy Button",
+  "block.infinitybuttons.golden_trophy_button": "Golden Trophy Button",
+  "block.infinitybuttons.blazier_button": "Blazier Button",
+  "block.infinitybuttons.potted_bullet_pepper_button": "Potted Bullet Pepper Button",
+  "block.infinitybuttons.nether_stove_secret_button": "Nether Stove Secret Button",
+  "block.infinitybuttons.bullet_pepper_crate_secret_button": "Bullet Pepper Crate Secret Button",
+  "block.infinitybuttons.berry_jam_jar_button": "Berry Jam Jar Button",
+  "block.infinitybuttons.golden_medium_pot_button": "Golden Medium Pot Button",
+  "block.infinitybuttons.terracotta_medium_pot_button": "Terracotta Medium Pot Button",
+  "block.infinitybuttons.blue_glazed_medium_pot_button": "Blue Glazed Medium Pot Button",
+  "block.infinitybuttons.terracotta_cup_button": "Terracotta Cup Button",
+  "block.infinitybuttons.white_plate_button": "White Plate Button",
+  "block.infinitybuttons.oven_secret_button": "Oven Secret Button"
 }

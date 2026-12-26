@@ -366,5 +366,19 @@
   "block.infinitybuttons.sorting_plank_secret_button": "Sorteerhout planken geheime knop",
   "block.infinitybuttons.mazestone_brick_secret_button": "Doolhofsteenbakstenen geheime knop",
   "block.infinitybuttons.underbrick_secret_button": "Onderbakstenen geheime knop",
-  "block.infinitybuttons.castle_brick_secret_button": "Kasteelbakstenen geheime knop"
+  "block.infinitybuttons.castle_brick_secret_button": "Kasteelbakstenen geheime knop",
+  "block.infinitybuttons.zoglin_trophy_button": "Zoglin-trofeeknop",
+  "block.infinitybuttons.skoglin_trophy_button": "Skoglin-trofeeknop",
+  "block.infinitybuttons.golden_trophy_button": "Gouden trofeeknop",
+  "block.infinitybuttons.blazier_button": "Blaze-vuurschaalknop",
+  "block.infinitybuttons.potted_bullet_pepper_button": "Gepotte kogelpeperknop",
+  "block.infinitybuttons.nether_stove_secret_button": "Geheime Nether-fornuisknop",
+  "block.infinitybuttons.bullet_pepper_crate_secret_button": "Geheime kogelpeperkistknop",
+  "block.infinitybuttons.berry_jam_jar_button": "Bessenjampotknop",
+  "block.infinitybuttons.golden_medium_pot_button": "Gouden middelgrote potknop",
+  "block.infinitybuttons.terracotta_medium_pot_button": "Terracotta middelgrote potknop",
+  "block.infinitybuttons.blue_glazed_medium_pot_button": "Blauw geglazuurde middelgrote potknop",
+  "block.infinitybuttons.terracotta_cup_button": "Terracotta bekerknop",
+  "block.infinitybuttons.white_plate_button": "Witte bordknop",
+  "block.infinitybuttons.oven_secret_button": "Geheime ovenknop"
 }

@@ -366,5 +366,19 @@
   "block.infinitybuttons.sorting_plank_secret_button": "仕分けの木の板材の隠しボタン",
   "block.infinitybuttons.mazestone_brick_secret_button": "迷宮石レンガの隠しボタン",
   "block.infinitybuttons.underbrick_secret_button": "アンダーブリックの隠しボタン",
-  "block.infinitybuttons.castle_brick_secret_button": "城レンガの隠しボタン"
+  "block.infinitybuttons.castle_brick_secret_button": "城レンガの隠しボタン",
+  "block.infinitybuttons.zoglin_trophy_button": "ゾグリンのトロフィーボタン",
+  "block.infinitybuttons.skoglin_trophy_button": "スコグリンのトロフィーボタン",
+  "block.infinitybuttons.golden_trophy_button": "金のトロフィーボタン",
+  "block.infinitybuttons.blazier_button": "ブレイズ火鉢ボタン",
+  "block.infinitybuttons.potted_bullet_pepper_button": "植木鉢入りブレットペッパーボタン",
+  "block.infinitybuttons.nether_stove_secret_button": "ネザーコンロの隠しボタン",
+  "block.infinitybuttons.bullet_pepper_crate_secret_button": "ブレットペッパー入りの木箱の隠しボタン",
+  "block.infinitybuttons.berry_jam_jar_button": "ベリージャム瓶ボタン",
+  "block.infinitybuttons.golden_medium_pot_button": "金の中型壺ボタン",
+  "block.infinitybuttons.terracotta_medium_pot_button": "テラコッタの中型壺ボタン",
+  "block.infinitybuttons.blue_glazed_medium_pot_button": "青色彩釉の中型壺ボタン",
+  "block.infinitybuttons.terracotta_cup_button": "テラコッタのカップボタン",
+  "block.infinitybuttons.white_plate_button": "白い皿ボタン",
+  "block.infinitybuttons.oven_secret_button": "オーブンの隠しボタン"
 }

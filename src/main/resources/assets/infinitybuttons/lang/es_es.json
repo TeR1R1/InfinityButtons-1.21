@@ -366,5 +366,19 @@
   "block.infinitybuttons.sorting_plank_secret_button": "Botón secreto de tablones de clasificación",
   "block.infinitybuttons.mazestone_brick_secret_button": "Botón secreto de ladrillos de piedra laberíntica",
   "block.infinitybuttons.underbrick_secret_button": "Botón secreto de infraladrillos",
-  "block.infinitybuttons.castle_brick_secret_button": "Botón secreto de ladrillos de castillo"
+  "block.infinitybuttons.castle_brick_secret_button": "Botón secreto de ladrillos de castillo",
+  "block.infinitybuttons.zoglin_trophy_button": "Botón de trofeo de zoglin",
+  "block.infinitybuttons.skoglin_trophy_button": "Botón de trofeo de skoglin",
+  "block.infinitybuttons.golden_trophy_button": "Botón de trofeo dorado",
+  "block.infinitybuttons.blazier_button": "Botón de brasero de llamas",
+  "block.infinitybuttons.potted_bullet_pepper_button": "Botón de maceta de chile bala",
+  "block.infinitybuttons.nether_stove_secret_button": "Botón secreto de estufa del Nether",
+  "block.infinitybuttons.bullet_pepper_crate_secret_button": "Botón secreto de caja de chile bala",
+  "block.infinitybuttons.berry_jam_jar_button": "Botón de tarro de mermelada de bayas",
+  "block.infinitybuttons.golden_medium_pot_button": "Botón de vasija mediana dorada",
+  "block.infinitybuttons.terracotta_medium_pot_button": "Botón de vasija mediana de terracota",
+  "block.infinitybuttons.blue_glazed_medium_pot_button": "Botón de vasija mediana vidriada azul",
+  "block.infinitybuttons.terracotta_cup_button": "Botón de taza de terracota",
+  "block.infinitybuttons.white_plate_button": "Botón de plato blanco",
+  "block.infinitybuttons.oven_secret_button": "Botón secreto de horno"
 }

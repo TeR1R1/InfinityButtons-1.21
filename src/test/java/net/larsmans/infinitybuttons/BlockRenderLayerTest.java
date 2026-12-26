@@ -17,8 +17,10 @@ import net.larsmans.infinitybuttons.block.custom.torch.RedstoneWallTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
+import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedPropButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.HoglinTrophyButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
+import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherPropButton;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.world.level.block.Block;
 import org.junit.jupiter.api.Test;
@@ -143,7 +145,14 @@ class BlockRenderLayerTest {
                         "powdery_wall_torch_button",
                         "powdery_torch_lever",
                         "powdery_wall_torch_lever",
-                        "hoglin_trophy_button"
+                        "hoglin_trophy_button",
+                        "zoglin_trophy_button",
+                        "skoglin_trophy_button",
+                        "golden_trophy_button",
+                        "blazier_button",
+                        "potted_bullet_pepper_button",
+                        "nether_stove_secret_button",
+                        "bullet_pepper_crate_secret_button"
                 ),
                 compatBlockPaths
         );
@@ -159,6 +168,20 @@ class BlockRenderLayerTest {
         assertEquals(BlockRenderLayerHelper.RenderLayer.TRANSLUCENT, BlockRenderLayerHelper.classifyType(SafeEmergencyButton.class));
         assertNull(BlockRenderLayerHelper.classifyType(HoglinTrophyButton.class));
         assertFalse(BlockRenderLayerHelper.isCutoutBlockType(HoglinTrophyButton.class));
+
+        assertEquals(
+                BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                BlockRenderLayerHelper.classifyPropRenderLayer(NetherPropButton.Style.BLAZIER.getRenderLayer())
+        );
+        assertEquals(
+                BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                BlockRenderLayerHelper.classifyPropRenderLayer(NetherPropButton.Style.POTTED_BULLET_PEPPER.getRenderLayer())
+        );
+        assertEquals(
+                BlockRenderLayerHelper.RenderLayer.TRANSLUCENT,
+                BlockRenderLayerHelper.classifyPropRenderLayer(HandcraftedPropButton.Style.BERRY_JAM_JAR.getRenderLayer())
+        );
+        assertNull(BlockRenderLayerHelper.classifyPropRenderLayer(HandcraftedPropButton.Style.GOLDEN_MEDIUM_POT.getRenderLayer()));
     }
 
     @Test

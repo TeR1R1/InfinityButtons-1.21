@@ -366,5 +366,19 @@
   "block.infinitybuttons.sorting_plank_secret_button": "分拣木板隐蔽按钮",
   "block.infinitybuttons.mazestone_brick_secret_button": "迷宫石砖隐蔽按钮",
   "block.infinitybuttons.underbrick_secret_button": "地牢砖隐蔽按钮",
-  "block.infinitybuttons.castle_brick_secret_button": "城堡砖隐蔽按钮"
+  "block.infinitybuttons.castle_brick_secret_button": "城堡砖隐蔽按钮",
+  "block.infinitybuttons.zoglin_trophy_button": "僵尸疣猪兽战利品按钮",
+  "block.infinitybuttons.skoglin_trophy_button": "骸骨疣猪兽战利品按钮",
+  "block.infinitybuttons.golden_trophy_button": "黄金战利品按钮",
+  "block.infinitybuttons.blazier_button": "烈焰火盆按钮",
+  "block.infinitybuttons.potted_bullet_pepper_button": "盆栽子弹椒按钮",
+  "block.infinitybuttons.nether_stove_secret_button": "下界炉灶秘密按钮",
+  "block.infinitybuttons.bullet_pepper_crate_secret_button": "子弹椒箱秘密按钮",
+  "block.infinitybuttons.berry_jam_jar_button": "浆果酱罐按钮",
+  "block.infinitybuttons.golden_medium_pot_button": "金质中型花瓶按钮",
+  "block.infinitybuttons.terracotta_medium_pot_button": "陶瓦中型花瓶按钮",
+  "block.infinitybuttons.blue_glazed_medium_pot_button": "蓝釉中型花瓶按钮",
+  "block.infinitybuttons.terracotta_cup_button": "陶瓦杯按钮",
+  "block.infinitybuttons.white_plate_button": "白色瓷盘按钮",
+  "block.infinitybuttons.oven_secret_button": "烤炉秘密按钮"
 }

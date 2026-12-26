@@ -16,18 +16,18 @@
       "y": 270
     },
     "pressed=true,facing=north": {
-      "model": "handcrafted:block/trophy/blaze_trophy"
+      "model": "infinitybuttons:block/handcrafted/trophies/blaze_trophy_pressed"
     },
     "pressed=true,facing=east": {
-      "model": "handcrafted:block/trophy/blaze_trophy",
+      "model": "infinitybuttons:block/handcrafted/trophies/blaze_trophy_pressed",
       "y": 90
     },
     "pressed=true,facing=south": {
-      "model": "handcrafted:block/trophy/blaze_trophy",
+      "model": "infinitybuttons:block/handcrafted/trophies/blaze_trophy_pressed",
       "y": 180
     },
     "pressed=true,facing=west": {
-      "model": "handcrafted:block/trophy/blaze_trophy",
+      "model": "infinitybuttons:block/handcrafted/trophies/blaze_trophy_pressed",
       "y": 270
     }
   }
