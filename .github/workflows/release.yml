@@ -4,6 +4,23 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish (e.g. v5.0.0-rc.1 or v5.0.0). Defaults to v<mod_version>-rc.1 when prerelease is true, otherwise v<mod_version>."
+        type: string
+        required: false
+        default: ''
+      prerelease:
+        description: 'Mark GitHub Release as a pre-release'
+        type: boolean
+        required: false
+        default: true
+      publish_curseforge:
+        description: 'Upload built JARs to CurseForge after publishing the GitHub Release'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -20,6 +37,9 @@ jobs:
     outputs:
       mod_id: ${{ steps.verify_version.outputs.mod_id }}
       mod_version: ${{ steps.verify_version.outputs.mod_version }}
+      tag_name: ${{ steps.verify_version.outputs.tag_name }}
+      is_prerelease: ${{ steps.verify_version.outputs.is_prerelease }}
+      publish_curseforge: ${{ steps.verify_version.outputs.publish_curseforge }}
       targets_json: ${{ steps.verify_version.outputs.targets_json }}
 
     steps:
@@ -30,16 +50,15 @@ jobs:
         id: verify_version
         shell: bash
         env:
-          TAG_NAME: ${{ github.ref_name }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_PRERELEASE: ${{ inputs.prerelease }}
+          INPUT_PUBLISH_CURSEFORGE: ${{ inputs.publish_curseforge }}
+          SKIP_CURSEFORGE_PUBLISH: ${{ vars.SKIP_CURSEFORGE_PUBLISH }}
         run: |
           set -euo pipefail
 
-          if [[ "${TAG_NAME}" != v* ]]; then
-            echo "::error::Tag '${TAG_NAME}' must start with 'v'."
-            exit 1
-          fi
-
-          TAG_VERSION="${TAG_NAME#v}"
           MOD_ID="$(sed -n 's/^[[:space:]]*mod_id[[:space:]]*=[[:space:]]*//p' gradle.properties | head -n 1 | tr -d '\r' | sed 's/[[:space:]]*$//')"
           MOD_VERSION="$(sed -n 's/^[[:space:]]*mod_version[[:space:]]*=[[:space:]]*//p' gradle.properties | head -n 1 | tr -d '\r' | sed 's/[[:space:]]*$//')"
 
@@ -53,9 +72,59 @@ jobs:
             exit 1
           fi
 
-          if [[ "${TAG_VERSION}" != "${MOD_VERSION}" ]]; then
-            echo "::error::Tag '${TAG_NAME}' (version '${TAG_VERSION}') does not match mod_version '${MOD_VERSION}' in gradle.properties."
+          if [[ "${EVENT_NAME}" == "workflow_dispatch" ]]; then
+            TRIMMED_TAG="$(printf '%s' "${INPUT_TAG:-}" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+            if [[ -n "${TRIMMED_TAG}" ]]; then
+              TAG_NAME="${TRIMMED_TAG}"
+            elif [[ "${INPUT_PRERELEASE:-}" == "true" ]]; then
+              TAG_NAME="v${MOD_VERSION}-rc.1"
+            else
+              TAG_NAME="v${MOD_VERSION}"
+            fi
+          else
+            TAG_NAME="${REF_NAME}"
+          fi
+
+          TAG_REGEX='^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'
+          if [[ "${TAG_NAME}" != v* || ! "${TAG_NAME}" =~ ${TAG_REGEX} ]]; then
+            echo "::error::Tag '${TAG_NAME}' must start with 'v' and match '${TAG_REGEX}'."
             exit 1
+          fi
+
+          TAG_VERSION="${TAG_NAME#v}"
+          TAG_BASE_VERSION="${TAG_VERSION%%-*}"
+
+          if [[ "${TAG_VERSION}" != "${TAG_BASE_VERSION}" ]]; then
+            if [[ "${TAG_VERSION}" != "${MOD_VERSION}" && "${TAG_BASE_VERSION}" != "${MOD_VERSION}" ]]; then
+              echo "::error::Prerelease tag '${TAG_NAME}' (version '${TAG_VERSION}', base '${TAG_BASE_VERSION}') does not match mod_version '${MOD_VERSION}' in gradle.properties."
+              exit 1
+            fi
+          else
+            if [[ "${TAG_VERSION}" != "${MOD_VERSION}" ]]; then
+              echo "::error::Tag '${TAG_NAME}' (version '${TAG_VERSION}') does not match mod_version '${MOD_VERSION}' in gradle.properties."
+              exit 1
+            fi
+          fi
+
+          if [[ "${TAG_VERSION}" == *-* ]] || [[ "${EVENT_NAME}" == "workflow_dispatch" && "${INPUT_PRERELEASE:-}" == "true" ]]; then
+            IS_PRERELEASE="true"
+          else
+            IS_PRERELEASE="false"
+          fi
+
+          SKIP_CF_NORMALIZED="$(printf '%s' "${SKIP_CURSEFORGE_PUBLISH:-}" | tr '[:upper:]' '[:lower:]' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+          if [[ "${SKIP_CF_NORMALIZED}" == "true" ]]; then
+            PUBLISH_CURSEFORGE="false"
+          elif [[ "${EVENT_NAME}" == "workflow_dispatch" ]]; then
+            if [[ "${INPUT_PUBLISH_CURSEFORGE:-}" == "true" ]]; then
+              PUBLISH_CURSEFORGE="true"
+            else
+              PUBLISH_CURSEFORGE="false"
+            fi
+          elif [[ "${IS_PRERELEASE}" == "true" ]]; then
+            PUBLISH_CURSEFORGE="false"
+          else
+            PUBLISH_CURSEFORGE="true"
           fi
 
           TARGETS_LINES=""
@@ -81,10 +150,13 @@ jobs:
           {
             echo "mod_id=${MOD_ID}"
             echo "mod_version=${MOD_VERSION}"
+            echo "tag_name=${TAG_NAME}"
+            echo "is_prerelease=${IS_PRERELEASE}"
+            echo "publish_curseforge=${PUBLISH_CURSEFORGE}"
             echo "targets_json=${TARGETS_JSON}"
           } >> "${GITHUB_OUTPUT}"
 
-          echo "Verified tag '${TAG_NAME}' matches mod_version '${MOD_VERSION}' for targets: ${TARGETS_JSON}"
+          echo "Verified tag '${TAG_NAME}' (prerelease=${IS_PRERELEASE}, publish_curseforge=${PUBLISH_CURSEFORGE}) against mod_version '${MOD_VERSION}' for targets: ${TARGETS_JSON}"
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
@@ -218,7 +290,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-          TAG_NAME: ${{ github.ref_name }}
+          TAG_NAME: ${{ needs.build.outputs.tag_name }}
+          IS_PRERELEASE: ${{ needs.build.outputs.is_prerelease }}
+          EVENT_NAME: ${{ github.event_name }}
+          TARGET_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
           if gh release view "${TAG_NAME}" --repo "${GH_REPO}" >/dev/null 2>&1; then
@@ -228,17 +303,29 @@ jobs:
               --repo "${GH_REPO}" \
               --clobber
           else
+            create_args=(
+              --repo "${GH_REPO}"
+              --title "${TAG_NAME}"
+              --generate-notes
+            )
+            if [[ "${IS_PRERELEASE}" == "true" ]]; then
+              create_args+=(--prerelease)
+            fi
+            if [[ "${EVENT_NAME}" == "workflow_dispatch" ]]; then
+              create_args+=(--target "${TARGET_SHA}")
+            else
+              create_args+=(--verify-tag)
+            fi
             gh release create "${TAG_NAME}" \
               release-assets/*.jar \
               release-assets/*.sha256 \
-              --title "${TAG_NAME}" \
-              --generate-notes \
-              --verify-tag
+              "${create_args[@]}"
           fi
 
   publish-curseforge:
     name: Publish to CurseForge (${{ matrix.target.mc_version }}-${{ matrix.target.loader }})
     needs: [build, release]
+    if: ${{ needs.build.outputs.publish_curseforge == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -273,7 +360,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-          TAG_NAME: ${{ github.ref_name }}
+          TAG_NAME: ${{ needs.build.outputs.tag_name }}
         run: |
           set -euo pipefail
           RELEASE_NOTES="$(gh release view "${TAG_NAME}" --repo "${GH_REPO}" --json body --jq '.body // ""')"
@@ -300,8 +387,9 @@ jobs:
           curseforge-id: '1671727'
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
           files: release-assets/${{ needs.build.outputs.mod_id }}-${{ needs.build.outputs.mod_version }}-${{ matrix.target.mc_version }}-${{ matrix.target.loader }}.jar
-          name: ${{ github.ref_name }} (MC ${{ matrix.target.mc_version }} ${{ matrix.target.loader }})
+          name: ${{ needs.build.outputs.tag_name }} (MC ${{ matrix.target.mc_version }} ${{ matrix.target.loader }})
           version: ${{ needs.build.outputs.mod_version }}-${{ matrix.target.mc_version }}-${{ matrix.target.loader }}
+          version-type: ${{ needs.build.outputs.is_prerelease == 'true' && 'beta' || 'release' }}
           changelog-file: release-notes.md
           game-versions: ${{ matrix.target.mc_version }}
           loaders: ${{ matrix.target.loader }}
