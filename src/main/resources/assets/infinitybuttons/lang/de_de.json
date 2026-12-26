@@ -366,5 +366,11 @@
   "block.infinitybuttons.sorting_plank_secret_button": "Sortierholzbretter-Geheimknopf",
   "block.infinitybuttons.mazestone_brick_secret_button": "Labyrinthsteinziegel-Geheimknopf",
   "block.infinitybuttons.underbrick_secret_button": "Unterziegel-Geheimknopf",
-  "block.infinitybuttons.castle_brick_secret_button": "Burgziegel-Geheimknopf"
+  "block.infinitybuttons.castle_brick_secret_button": "Burgziegel-Geheimknopf",
+  "block.infinitybuttons.faucet_button": "Wasserhahnknopf",
+  "block.infinitybuttons.crank_button": "Kurbelknopf",
+  "block.infinitybuttons.hourglass_button": "Sanduhrknopf",
+  "infinitybuttons.tooltip.faucet_button": "Drehe das Ventil, um einen Redstone-Impuls mit Wasserspritzern auszulösen.",
+  "infinitybuttons.tooltip.crank_button": "Drehe die Wandkurbel, um einen Redstone-Impuls mit Funken auszulösen.",
+  "infinitybuttons.tooltip.hourglass_button": "Drehe die Sanduhr, um einen längeren Redstone-Impuls nach unten abzugeben."
 }

@@ -4,6 +4,7 @@ import net.larsmans.infinitybuttons.block.custom.LanternButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
+import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesMechanismButton;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.world.level.block.Block;
@@ -48,7 +49,7 @@ public final class DisguiseHelper {
 
     @Nullable
     public static Category getCategory(@Nullable Block block) {
-        if (block instanceof AbstractSecretButton) {
+        if (block instanceof AbstractSecretButton || block instanceof SupplementariesMechanismButton) {
             return Category.SECRET_BUTTON;
         }
         if (block instanceof TorchButton || block instanceof RedstoneTorchButton) {
@@ -72,6 +73,10 @@ public final class DisguiseHelper {
         Block block = originalState.getBlock();
         if (block instanceof AbstractSecretButton secretButton) {
             Block disguise = secretButton.getJadeBlock();
+            return isValidDisguiseBlock(disguise) ? disguise.defaultBlockState() : null;
+        }
+        if (block instanceof SupplementariesMechanismButton mechanismButton) {
+            Block disguise = mechanismButton.getJadeBlock();
             return isValidDisguiseBlock(disguise) ? disguise.defaultBlockState() : null;
         }
         if (block instanceof TorchButton torchButton) {

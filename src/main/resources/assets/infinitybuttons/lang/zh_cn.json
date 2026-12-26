@@ -366,5 +366,11 @@
   "block.infinitybuttons.sorting_plank_secret_button": "分拣木板隐蔽按钮",
   "block.infinitybuttons.mazestone_brick_secret_button": "迷宫石砖隐蔽按钮",
   "block.infinitybuttons.underbrick_secret_button": "地牢砖隐蔽按钮",
-  "block.infinitybuttons.castle_brick_secret_button": "城堡砖隐蔽按钮"
+  "block.infinitybuttons.castle_brick_secret_button": "城堡砖隐蔽按钮",
+  "block.infinitybuttons.faucet_button": "水龙头按钮",
+  "block.infinitybuttons.crank_button": "曲柄按钮",
+  "block.infinitybuttons.hourglass_button": "沙漏按钮",
+  "infinitybuttons.tooltip.faucet_button": "拧动阀门即可发出红石信号并伴随水花粒子与水龙头音效。",
+  "infinitybuttons.tooltip.crank_button": "转动墙面曲柄即可发出红石信号并迸发红石火花。",
+  "infinitybuttons.tooltip.hourglass_button": "翻转红石沙漏即可向下方方块输出较长时间的红石信号。"
 }

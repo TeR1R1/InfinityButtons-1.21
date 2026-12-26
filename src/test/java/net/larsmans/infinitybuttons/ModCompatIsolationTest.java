@@ -22,9 +22,13 @@ import net.larsmans.infinitybuttons.compat.mynethersdelight.HoglinTrophyButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightCompat;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightItems;
+import net.larsmans.infinitybuttons.compat.supplementaries.CrankButton;
+import net.larsmans.infinitybuttons.compat.supplementaries.FaucetButton;
+import net.larsmans.infinitybuttons.compat.supplementaries.HourglassButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesItems;
+import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesMechanismButton;
 //? if neoforge {
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestCompat;
@@ -33,6 +37,7 @@ import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestItems;
 import net.larsmans.infinitybuttons.BytecodeConstantPoolScanner.CompiledClass;
 import net.larsmans.infinitybuttons.BytecodeConstantPoolScanner.ConstantPoolSnapshot;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import org.junit.jupiter.api.Test;
@@ -83,8 +88,8 @@ class ModCompatIsolationTest {
         assertEquals(3, MyNethersDelightItems.ITEMS.getEntries().size(), "Expected 3 My Nether's Delight compat items");
         assertEquals(34, BopBlocks.BLOCKS.getEntries().size(), "Expected 34 Biomes O' Plenty compat blocks");
         assertEquals(34, BopItems.ITEMS.getEntries().size(), "Expected 34 Biomes O' Plenty compat items");
-        assertEquals(7, SupplementariesBlocks.BLOCKS.getEntries().size(), "Expected 7 Supplementaries compat blocks");
-        assertEquals(7, SupplementariesItems.ITEMS.getEntries().size(), "Expected 7 Supplementaries compat items");
+        assertEquals(10, SupplementariesBlocks.BLOCKS.getEntries().size(), "Expected 10 Supplementaries compat blocks");
+        assertEquals(10, SupplementariesItems.ITEMS.getEntries().size(), "Expected 10 Supplementaries compat items");
         assertEquals(9, FarmersDelightBlocks.BLOCKS.getEntries().size(), "Expected 9 Farmer's Delight compat blocks");
         assertEquals(9, FarmersDelightItems.ITEMS.getEntries().size(), "Expected 9 Farmer's Delight compat items");
         assertEquals(7, HandcraftedBlocks.BLOCKS.getEntries().size(), "Expected 7 Handcrafted compat blocks");
@@ -120,6 +125,39 @@ class ModCompatIsolationTest {
                 "HandcraftedTrophyButton must inherit getPressTicks() from TrophyButton");
         assertEquals("facing", TrophyButton.FACING.getName(), "TrophyButton must preserve FACING property");
         assertEquals("pressed", TrophyButton.PRESSED.getName(), "TrophyButton must preserve PRESSED property");
+    }
+
+    @Test
+    void testSupplementariesMechanismButtonHierarchyAndSoundFallback() {
+        assertTrue(Modifier.isAbstract(SupplementariesMechanismButton.class.getModifiers()),
+                "SupplementariesMechanismButton must be abstract");
+        assertEquals(SupplementariesMechanismButton.class, FaucetButton.class.getSuperclass(),
+                "FaucetButton must directly extend SupplementariesMechanismButton");
+        assertEquals(SupplementariesMechanismButton.class, CrankButton.class.getSuperclass(),
+                "CrankButton must directly extend SupplementariesMechanismButton");
+        assertEquals(SupplementariesMechanismButton.class, HourglassButton.class.getSuperclass(),
+                "HourglassButton must directly extend SupplementariesMechanismButton");
+
+        assertEquals("infinitybuttons:faucet_button", SupplementariesBlocks.FAUCET_BUTTON.getId().toString());
+        assertEquals("infinitybuttons:crank_button", SupplementariesBlocks.CRANK_BUTTON.getId().toString());
+        assertEquals("infinitybuttons:hourglass_button", SupplementariesBlocks.HOURGLASS_BUTTON.getId().toString());
+
+        assertEquals(
+                SoundEvents.LEVER_CLICK,
+                SupplementariesMechanismButton.resolveSupplementariesSound(
+                        FaucetButton.SOUND_FAUCET_TURN,
+                        SoundEvents.LEVER_CLICK
+                ),
+                "Faucet sound lookup must gracefully fall back when Supplementaries is absent"
+        );
+        assertEquals(
+                SoundEvents.SAND_FALL,
+                SupplementariesMechanismButton.resolveSupplementariesSound(
+                        HourglassButton.SOUND_TURN,
+                        SoundEvents.SAND_FALL
+                ),
+                "Hourglass sound lookup must gracefully fall back when Supplementaries is absent"
+        );
     }
 
     @Test
@@ -163,7 +201,7 @@ class ModCompatIsolationTest {
         //?} else {
         /*allCompatBlocks.addAll(NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(103, allCompatBlocks.size(), "Expected 103 total compat blocks");
+        assertEquals(106, allCompatBlocks.size(), "Expected 106 total compat blocks");
 
         Set<String> allCompatItems = new TreeSet<>();
         allCompatItems.addAll(itemPaths(CreateItems.ITEMS.getEntries()));
@@ -177,7 +215,7 @@ class ModCompatIsolationTest {
         //?} else {
         /*allCompatItems.addAll(NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(101, allCompatItems.size(), "Expected 101 total compat items");
+        assertEquals(104, allCompatItems.size(), "Expected 104 total compat items");
 
         List<String> failures = new ArrayList<>();
 

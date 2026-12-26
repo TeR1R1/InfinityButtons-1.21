@@ -366,5 +366,11 @@
   "block.infinitybuttons.sorting_plank_secret_button": "분류나무 판자 비밀 버튼",
   "block.infinitybuttons.mazestone_brick_secret_button": "미궁석 벽돌 비밀 버튼",
   "block.infinitybuttons.underbrick_secret_button": "지하 벽돌 비밀 버튼",
-  "block.infinitybuttons.castle_brick_secret_button": "성 벽돌 비밀 버튼"
+  "block.infinitybuttons.castle_brick_secret_button": "성 벽돌 비밀 버튼",
+  "block.infinitybuttons.faucet_button": "수도꼭지 버튼",
+  "block.infinitybuttons.crank_button": "크랭크 버튼",
+  "block.infinitybuttons.hourglass_button": "모래시계 버튼",
+  "infinitybuttons.tooltip.faucet_button": "밸브를 돌리면 물보라와 함께 레드스톤 신호를 출력합니다.",
+  "infinitybuttons.tooltip.crank_button": "벽면 크랭크를 돌리면 불꽃과 함께 레드스톤 신호를 출력합니다.",
+  "infinitybuttons.tooltip.hourglass_button": "모래시계를 뒤집으면 아래 블록으로 긴 레드스톤 신호를 출력합니다."
 }

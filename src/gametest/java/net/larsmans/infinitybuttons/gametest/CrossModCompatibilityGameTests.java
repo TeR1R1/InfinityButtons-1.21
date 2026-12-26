@@ -9,6 +9,7 @@ import net.larsmans.infinitybuttons.compat.create.CreateCompat;
 import net.larsmans.infinitybuttons.compat.jade.JadeDisguiseHelper;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightCompat;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
+import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
 import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -181,6 +182,33 @@ public final class CrossModCompatibilityGameTests {
                 recipeManager,
                 MyNethersDelightCompat.MY_NETHERS_DELIGHT_MOD_ID,
                 ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "hoglin_trophy_button")
+        )) {
+            return;
+        }
+
+        if (!verifyConditionalCompatEntry(
+                helper,
+                recipeManager,
+                SupplementariesCompat.SUPPLEMENTARIES_MOD_ID,
+                ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "faucet_button")
+        )) {
+            return;
+        }
+
+        if (!verifyConditionalCompatEntry(
+                helper,
+                recipeManager,
+                SupplementariesCompat.SUPPLEMENTARIES_MOD_ID,
+                ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "crank_button")
+        )) {
+            return;
+        }
+
+        if (!verifyConditionalCompatEntry(
+                helper,
+                recipeManager,
+                SupplementariesCompat.SUPPLEMENTARIES_MOD_ID,
+                ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "hourglass_button")
         )) {
             return;
         }

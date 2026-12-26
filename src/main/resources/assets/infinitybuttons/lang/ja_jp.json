@@ -366,5 +366,11 @@
   "block.infinitybuttons.sorting_plank_secret_button": "仕分けの木の板材の隠しボタン",
   "block.infinitybuttons.mazestone_brick_secret_button": "迷宮石レンガの隠しボタン",
   "block.infinitybuttons.underbrick_secret_button": "アンダーブリックの隠しボタン",
-  "block.infinitybuttons.castle_brick_secret_button": "城レンガの隠しボタン"
+  "block.infinitybuttons.castle_brick_secret_button": "城レンガの隠しボタン",
+  "block.infinitybuttons.faucet_button": "蛇口ボタン",
+  "block.infinitybuttons.crank_button": "クランクボタン",
+  "block.infinitybuttons.hourglass_button": "砂時計ボタン",
+  "infinitybuttons.tooltip.faucet_button": "バルブを回すと水しぶきと共にレッドストーン信号を発信します。",
+  "infinitybuttons.tooltip.crank_button": "壁のクランクを回すと火花と共にレッドストーン信号を発信します。",
+  "infinitybuttons.tooltip.hourglass_button": "砂時計を反転させると下のブロックへ長めのレッドストーン信号を送ります。"
 }
