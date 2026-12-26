@@ -50,24 +50,9 @@ public class StickyCopperButton extends AbstractSmallButton implements HoverText
     @Override
     //? if >=1.21.4 {
     /*protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-        if (IBServices.PLATFORM.canAxeWaxOff(stack)) {
-            return WeatheringButton.getUnsticky(state).map(unsticky -> {
-                if (player instanceof ServerPlayer serverPlayer) {
-                    CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, stack);
-                }
-                if (!player.getAbilities().instabuild) {
-                    stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
-                }
-                level.setBlock(pos, unsticky.setValue(PRESSED, false), Block.UPDATE_ALL_IMMEDIATE);
-                level.levelEvent(player, 3004, pos, 0);
-                level.playSound(player, pos, SoundEvents.AXE_WAX_OFF, SoundSource.BLOCKS, 1.0f, 1.0f);
-                return (InteractionResult) InteractionResult.SUCCESS;
-            }).orElse(InteractionResult.TRY_WITH_EMPTY_HAND);
-        }
-        return InteractionResult.TRY_WITH_EMPTY_HAND;
-    }
     *///?} else {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    //?}
         if (IBServices.PLATFORM.canAxeWaxOff(stack)) {
             return WeatheringButton.getUnsticky(state).map(unsticky -> {
                 if (player instanceof ServerPlayer serverPlayer) {
@@ -79,12 +64,20 @@ public class StickyCopperButton extends AbstractSmallButton implements HoverText
                 level.setBlock(pos, unsticky.setValue(PRESSED, false), Block.UPDATE_ALL_IMMEDIATE);
                 level.levelEvent(player, 3004, pos, 0);
                 level.playSound(player, pos, SoundEvents.AXE_WAX_OFF, SoundSource.BLOCKS, 1.0f, 1.0f);
+                //? if >=1.21.4 {
+                /*return (InteractionResult) InteractionResult.SUCCESS;
+            }).orElse(InteractionResult.TRY_WITH_EMPTY_HAND);
+                *///?} else {
                 return ItemInteractionResult.sidedSuccess(level.isClientSide);
             }).orElse(ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION);
+                //?}
         }
+        //? if >=1.21.4 {
+        /*return InteractionResult.TRY_WITH_EMPTY_HAND;
+        *///?} else {
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        //?}
     }
-    //?}
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {

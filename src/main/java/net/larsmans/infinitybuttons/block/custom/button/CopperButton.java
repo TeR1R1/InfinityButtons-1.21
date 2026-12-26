@@ -41,35 +41,38 @@ public class CopperButton extends WaxedCopperButton implements WeatheringButton 
     @Override
     //? if >=1.21.4 {
     /*protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-        if (state.getValue(PRESSED)) {
-            return InteractionResult.CONSUME;
-        }
-        if (stack.getItem() instanceof HoneycombItem) {
-            var result = wax(state, level, pos, player, stack);
-            return result.consumesAction() ? InteractionResult.SUCCESS : InteractionResult.TRY_WITH_EMPTY_HAND;
-        }
-        if (IBServices.PLATFORM.canAxeScrape(stack) && getAge() != WeatheringCopper.WeatherState.UNAFFECTED) {
-            var result = scrape(state, level, pos, player, hand, stack);
-            return result.consumesAction() ? InteractionResult.SUCCESS : InteractionResult.TRY_WITH_EMPTY_HAND;
-        }
-        return InteractionResult.TRY_WITH_EMPTY_HAND;
-    }
     *///?} else {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    //?}
         if (state.getValue(PRESSED)) {
+            //? if >=1.21.4 {
+            /*return InteractionResult.CONSUME;
+            *///?} else {
             return ItemInteractionResult.CONSUME;
+            //?}
         }
         if (stack.getItem() instanceof HoneycombItem) {
             var result = wax(state, level, pos, player, stack);
+            //? if >=1.21.4 {
+            /*return result.consumesAction() ? InteractionResult.SUCCESS : InteractionResult.TRY_WITH_EMPTY_HAND;
+            *///?} else {
             return result.consumesAction() ? ItemInteractionResult.sidedSuccess(level.isClientSide) : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            //?}
         }
         if (IBServices.PLATFORM.canAxeScrape(stack) && getAge() != WeatheringCopper.WeatherState.UNAFFECTED) {
             var result = scrape(state, level, pos, player, hand, stack);
+            //? if >=1.21.4 {
+            /*return result.consumesAction() ? InteractionResult.SUCCESS : InteractionResult.TRY_WITH_EMPTY_HAND;
+            *///?} else {
             return result.consumesAction() ? ItemInteractionResult.sidedSuccess(level.isClientSide) : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            //?}
         }
+        //? if >=1.21.4 {
+        /*return InteractionResult.TRY_WITH_EMPTY_HAND;
+        *///?} else {
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        //?}
     }
-    //?}
 
     @Override
     protected boolean isRandomlyTicking(BlockState state) {
