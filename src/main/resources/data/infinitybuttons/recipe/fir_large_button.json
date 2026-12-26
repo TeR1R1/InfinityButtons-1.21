@@ -1,0 +1,31 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "biomesoplenty"
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "biomesoplenty"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wooden_large_buttons",
+  "ingredients": [
+    {
+      "item": "biomesoplenty:fir_button"
+    },
+    {
+      "item": "biomesoplenty:fir_button"
+    }
+  ],
+  "result": {
+    "id": "infinitybuttons:fir_large_button",
+    "count": 1
+  }
+}

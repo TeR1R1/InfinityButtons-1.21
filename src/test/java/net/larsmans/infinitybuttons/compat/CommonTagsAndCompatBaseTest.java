@@ -7,6 +7,8 @@ import com.google.gson.JsonParser;
 import net.larsmans.infinitybuttons.InfinityButtons;
 import net.larsmans.infinitybuttons.MinecraftTestBootstrapExtension;
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
+import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
+import net.larsmans.infinitybuttons.compat.bop.BopItems;
 import net.larsmans.infinitybuttons.compat.core.CompatBlockFactory;
 import net.larsmans.infinitybuttons.compat.core.CompatDatapackConditions;
 import net.larsmans.infinitybuttons.compat.core.CompatMaterialKind;
@@ -365,6 +367,9 @@ class CommonTagsAndCompatBaseTest {
         for (RegistryEntry<? extends Block> holder : MyNethersDelightBlocks.BLOCKS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
+        for (RegistryEntry<? extends Block> holder : BopBlocks.BLOCKS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
         return paths;
     }
 
@@ -383,6 +388,9 @@ class CommonTagsAndCompatBaseTest {
             paths.add(holder.getId().getPath());
         }
         for (RegistryEntry<? extends Item> holder : MyNethersDelightItems.ITEMS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        for (RegistryEntry<? extends Item> holder : BopItems.ITEMS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
         return paths;
