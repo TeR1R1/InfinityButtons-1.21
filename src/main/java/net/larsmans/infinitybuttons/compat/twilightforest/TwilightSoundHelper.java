@@ -4,6 +4,7 @@ package net.larsmans.infinitybuttons.compat.twilightforest;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.RandomSource;
 
 import java.util.Objects;
 
@@ -29,6 +30,15 @@ public final class TwilightSoundHelper {
 
     public static ResourceLocation tfSoundId(String path) {
         return ResourceLocation.fromNamespaceAndPath(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, path);
+    }
+
+    /**
+     * Returns {@code basePitch} perturbed uniformly within {@code [-spread * 0.5, +spread * 0.5]},
+     * clamped to a safe audible range {@code [0.5f, 2.0f]}.
+     */
+    public static float randomPitch(RandomSource random, float basePitch, float spread) {
+        float jitter = (random.nextFloat() - 0.5f) * Math.max(0.0f, spread);
+        return Math.max(0.5f, Math.min(2.0f, basePitch + jitter));
     }
 }
 //?}

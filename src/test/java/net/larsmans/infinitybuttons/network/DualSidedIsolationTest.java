@@ -57,6 +57,9 @@ class DualSidedIsolationTest {
         "net.larsmans.infinitybuttons.network.ClientPayloadHandler",
         "net.larsmans.infinitybuttons.client.ClientTooltipHelper",
         "net.larsmans.infinitybuttons.block.custom.letterbutton.gui.LetterButtonGui",
+        //? if neoforge {
+        "net.larsmans.infinitybuttons.compat.twilightforest.client.TwilightMechanismBlockEntityRenderer",
+        //?}
         "net.larsmans.infinitybuttons.compat.farmersdelight.client.FarmersDelightKitchenBlockEntityRenderer"
     };
 

@@ -23,8 +23,13 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ScheduledTickAccess;
 *///?}
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -39,11 +44,12 @@ import java.util.Objects;
 
 /**
  * Interactive Twilight Forest critter jar button (Firefly Jar / Cicada Jar).
- * Pressing depresses the wooden cork lid into the mason jar, flares light emission,
- * plays Twilight Forest jar/cicada audio (with vanilla fallback), emits glowing/musical
- * particles, and powers adjacent blocks and the supporting block below for 25 ticks.
+ * Uses {@link TwilightMechanismBlockEntity} for smooth nonlinear cork depression and living
+ * firefly floating / cicada chirp animations, emits double-helix starlight or musical note rings,
+ * plays 3-layer randomized audio (cork click + Twilight Forest jar/cicada sound + glass chime),
+ * flares light emission, and powers adjacent blocks and the supporting block below for 25 ticks.
  */
-public class TwilightJarButton extends AbstractHorizontalButton implements SimpleWaterloggedBlock {
+public class TwilightJarButton extends AbstractHorizontalButton implements SimpleWaterloggedBlock, EntityBlock {
 
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
@@ -84,6 +90,7 @@ public class TwilightJarButton extends AbstractHorizontalButton implements Simpl
         private final int pressedLight;
         private final float pressPitch;
 
+        @SuppressWarnings("checkstyle:ParameterNumber")
         JarType(
                 String upstreamItemPath,
                 ResourceLocation pressSoundId,
@@ -177,6 +184,36 @@ public class TwilightJarButton extends AbstractHorizontalButton implements Simpl
     }
 
     @Override
+    @Nullable
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new TwilightMechanismBlockEntity(pos, state);
+    }
+
+    @Override
+    @Nullable
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(
+            Level level,
+            BlockState state,
+            BlockEntityType<T> blockEntityType
+    ) {
+        if (!level.isClientSide) {
+            return null;
+        }
+        if (blockEntityType == TwilightForestBlockEntities.MECHANISM_BUTTON.get()) {
+            @SuppressWarnings("unchecked")
+            BlockEntityTicker<T> ticker = (BlockEntityTicker<T>)
+                    (BlockEntityTicker<TwilightMechanismBlockEntity>) TwilightMechanismBlockEntity::clientTick;
+            return ticker;
+        }
+        return null;
+    }
+
+    @Override
+    protected RenderShape getRenderShape(BlockState state) {
+        return RenderShape.INVISIBLE;
+    }
+
+    @Override
     public MapCodec<? extends HorizontalDirectionalBlock> codec() {
         return simpleCodec(props -> new TwilightJarButton(props, this.jarType));
     }
@@ -236,11 +273,39 @@ public class TwilightJarButton extends AbstractHorizontalButton implements Simpl
     public void powerOn(BlockState state, Level level, BlockPos pos) {
         super.powerOn(state, level, pos);
         if (level instanceof ServerLevel serverLevel) {
-            double x = pos.getX() + 0.5;
-            double y = pos.getY() + 0.65;
-            double z = pos.getZ() + 0.5;
-            serverLevel.sendParticles(this.jarType.burstParticle(), x, y, z, 8, 0.2, 0.25, 0.2, 0.03);
-            serverLevel.sendParticles(this.jarType.ambientParticle(), x, y, z, 6, 0.18, 0.2, 0.18, 0.02);
+            spawnJarParticleBurst(serverLevel, pos);
+        }
+    }
+
+    private void spawnJarParticleBurst(ServerLevel serverLevel, BlockPos pos) {
+        double cx = pos.getX() + 0.5;
+        double cz = pos.getZ() + 0.5;
+        if (this.jarType == JarType.FIREFLY) {
+            // Rising double-helix starlight burst
+            int steps = 10;
+            for (int i = 0; i < steps; i++) {
+                double progress = i / (double) steps;
+                double angle = progress * Math.PI * 3.0;
+                double radius = 0.22 * (1.0 - progress * 0.35);
+                double y = pos.getY() + 0.38 + progress * 0.65;
+                serverLevel.sendParticles(ParticleTypes.END_ROD,
+                        cx + Math.cos(angle) * radius, y, cz + Math.sin(angle) * radius,
+                        1, 0.01, 0.01, 0.01, 0.015);
+                serverLevel.sendParticles(ParticleTypes.GLOW,
+                        cx - Math.cos(angle) * radius, y, cz - Math.sin(angle) * radius,
+                        1, 0.02, 0.02, 0.02, 0.02);
+            }
+            serverLevel.sendParticles(ParticleTypes.WAX_ON, cx, pos.getY() + 0.72, cz, 4, 0.18, 0.16, 0.18, 0.02);
+        } else {
+            // Expanding musical note ring + acoustic shimmer
+            int ringPoints = 6;
+            for (int i = 0; i < ringPoints; i++) {
+                double angle = (Math.PI * 2.0 * i) / ringPoints;
+                double x = cx + Math.cos(angle) * 0.26;
+                double z = cz + Math.sin(angle) * 0.26;
+                serverLevel.sendParticles(ParticleTypes.NOTE, x, pos.getY() + 0.88, z, 1, 0.02, 0.04, 0.02, 0.5);
+            }
+            serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER, cx, pos.getY() + 0.65, cz, 6, 0.20, 0.18, 0.20, 0.02);
         }
     }
 
@@ -251,14 +316,26 @@ public class TwilightJarButton extends AbstractHorizontalButton implements Simpl
 
     @Override
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
-        level.playSound(
-                player,
-                pos,
-                this.getClickSound(pressed),
-                SoundSource.BLOCKS,
-                pressed ? 0.75f : 0.4f,
-                pressed ? this.jarType.pressPitch() : 0.85f
-        );
+        RandomSource random = level.getRandom();
+        if (pressed) {
+            // Layer 1: Tactile wooden cork depression pop
+            level.playSound(player, pos, SoundEvents.WOODEN_BUTTON_CLICK_ON, SoundSource.BLOCKS,
+                    0.36f, TwilightSoundHelper.randomPitch(random, 1.28f, 0.10f));
+            // Layer 2: Verified Twilight Forest jar wiggle / cicada chirp (with vanilla fallback)
+            level.playSound(player, pos, this.getClickSound(true), SoundSource.BLOCKS,
+                    0.74f, TwilightSoundHelper.randomPitch(random, this.jarType.pressPitch(), 0.14f));
+            // Layer 3: Delicate glass resonance chime
+            SoundEvent chime = this.jarType == JarType.FIREFLY
+                    ? SoundEvents.AMETHYST_CLUSTER_STEP
+                    : SoundEvents.GLASS_HIT;
+            level.playSound(player, pos, chime, SoundSource.BLOCKS,
+                    0.24f, TwilightSoundHelper.randomPitch(random, 1.62f, 0.12f));
+        } else {
+            level.playSound(player, pos, this.getClickSound(false), SoundSource.BLOCKS,
+                    0.42f, TwilightSoundHelper.randomPitch(random, 0.88f, 0.10f));
+            level.playSound(player, pos, SoundEvents.WOODEN_PRESSURE_PLATE_CLICK_OFF, SoundSource.BLOCKS,
+                    0.22f, TwilightSoundHelper.randomPitch(random, 1.12f, 0.08f));
+        }
     }
 
     @Override

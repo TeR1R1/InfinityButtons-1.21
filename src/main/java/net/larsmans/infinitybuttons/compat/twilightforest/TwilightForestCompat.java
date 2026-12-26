@@ -12,6 +12,7 @@ public final class TwilightForestCompat {
     public static void register(IEventBus modBus) {
         TwilightForestBlocks.BLOCKS.register(modBus);
         TwilightForestItems.ITEMS.register(modBus);
+        TwilightForestBlockEntities.BLOCK_ENTITIES.register(modBus);
     }
 }
 //?}
