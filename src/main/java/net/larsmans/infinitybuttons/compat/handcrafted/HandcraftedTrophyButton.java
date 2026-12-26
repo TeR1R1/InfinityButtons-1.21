@@ -3,6 +3,9 @@ package net.larsmans.infinitybuttons.compat.handcrafted;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.larsmans.infinitybuttons.block.custom.button.TrophyButton;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfile;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfiles;
+import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -14,26 +17,40 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Objects;
+
 public class HandcraftedTrophyButton extends TrophyButton {
 
     public enum Style implements StringRepresentable {
-        BEAR("bear"),
-        BLAZE("blaze"),
-        FOX("fox"),
-        GOAT("goat"),
-        WOLF("wolf"),
-        WITHER_SKELETON("wither_skeleton");
+        BEAR("bear", MaterialFeedbackType.WOOD, ButtonFeedbackProfiles.TROPHY_BEAR),
+        BLAZE("blaze", MaterialFeedbackType.FLAME, ButtonFeedbackProfiles.TROPHY_BLAZE),
+        FOX("fox", MaterialFeedbackType.WOOD, ButtonFeedbackProfiles.TROPHY_FOX),
+        GOAT("goat", MaterialFeedbackType.WOOD, ButtonFeedbackProfiles.TROPHY_GOAT),
+        WOLF("wolf", MaterialFeedbackType.WOOD, ButtonFeedbackProfiles.TROPHY_WOLF),
+        WITHER_SKELETON("wither_skeleton", MaterialFeedbackType.STONE, ButtonFeedbackProfiles.TROPHY_WITHER_SKELETON);
 
         public static final StringRepresentable.EnumCodec<Style> CODEC = StringRepresentable.fromEnum(Style::values);
         private final String serializedName;
+        private final MaterialFeedbackType materialFeedbackType;
+        private final ButtonFeedbackProfile feedbackProfile;
 
-        Style(String serializedName) {
+        Style(String serializedName, MaterialFeedbackType materialFeedbackType, ButtonFeedbackProfile feedbackProfile) {
             this.serializedName = serializedName;
+            this.materialFeedbackType = materialFeedbackType;
+            this.feedbackProfile = feedbackProfile;
         }
 
         @Override
         public String getSerializedName() {
             return this.serializedName;
+        }
+
+        public MaterialFeedbackType materialFeedbackType() {
+            return this.materialFeedbackType;
+        }
+
+        public ButtonFeedbackProfile feedbackProfile() {
+            return this.feedbackProfile;
         }
     }
 
@@ -49,7 +66,11 @@ public class HandcraftedTrophyButton extends TrophyButton {
     }
 
     public HandcraftedTrophyButton(Properties properties, Style style) {
-        super(properties);
+        super(
+                properties,
+                Objects.requireNonNull(style, "style").materialFeedbackType(),
+                style.feedbackProfile()
+        );
         this.style = style;
     }
 

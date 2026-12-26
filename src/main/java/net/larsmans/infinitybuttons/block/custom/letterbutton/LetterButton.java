@@ -5,6 +5,8 @@ import com.mojang.serialization.MapCodec;
 import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractLeverableButton;
 import net.larsmans.infinitybuttons.block.custom.button.LargeButtonShape;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfile;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfiles;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
 import net.larsmans.infinitybuttons.network.OpenLetterScreenPayload;
@@ -100,8 +102,18 @@ public class LetterButton extends AbstractLeverableButton implements HoverTextBl
     }
 
     @Override
+    protected float getClickBasePitch(BlockState state, boolean pressed) {
+        return pressed ? 0.82f : 0.56f;
+    }
+
+    @Override
     public MaterialFeedbackType getMaterialFeedbackType() {
         return MaterialFeedbackType.STONE;
+    }
+
+    @Override
+    public ButtonFeedbackProfile getFeedbackProfile(@Nullable BlockState state) {
+        return ButtonFeedbackProfiles.LETTER;
     }
 
     public int getEnumId(BlockState state) {

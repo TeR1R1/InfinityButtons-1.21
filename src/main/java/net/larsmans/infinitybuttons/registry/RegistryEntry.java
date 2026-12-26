@@ -8,15 +8,28 @@ import java.util.function.Supplier;
 public final class RegistryEntry<T> implements Supplier<T> {
     private final ResourceLocation id;
     private final Supplier<? extends T> supplier;
+    private final Supplier<? extends T> factory;
     private T boundValue;
 
     RegistryEntry(ResourceLocation id, Supplier<? extends T> supplier) {
+        this(id, supplier, supplier);
+    }
+
+    RegistryEntry(ResourceLocation id, Supplier<? extends T> supplier, Supplier<? extends T> factory) {
         this.id = Objects.requireNonNull(id, "id");
         this.supplier = Objects.requireNonNull(supplier, "supplier");
+        this.factory = Objects.requireNonNull(factory, "factory");
     }
 
     public ResourceLocation getId() {
         return this.id;
+    }
+
+    public T createUnregisteredInstance() {
+        return Objects.requireNonNull(
+                this.factory.get(),
+                "Factory for " + this.id + " returned null"
+        );
     }
 
     @Override

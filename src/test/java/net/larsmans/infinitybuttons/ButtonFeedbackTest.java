@@ -1,6 +1,9 @@
 package net.larsmans.infinitybuttons;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
+import net.larsmans.infinitybuttons.sounds.InfinityButtonsSounds;
 import net.larsmans.infinitybuttons.block.custom.Doorbell;
 import net.larsmans.infinitybuttons.block.custom.DoorbellButton;
 import net.larsmans.infinitybuttons.block.custom.LampButton;
@@ -13,6 +16,7 @@ import net.larsmans.infinitybuttons.block.custom.button.FallingButton;
 import net.larsmans.infinitybuttons.block.custom.button.PrismarineButton;
 import net.larsmans.infinitybuttons.block.custom.button.StickyCopperButton;
 import net.larsmans.infinitybuttons.block.custom.button.StoneButton;
+import net.larsmans.infinitybuttons.block.custom.button.TrophyButton;
 import net.larsmans.infinitybuttons.block.custom.button.WaxedCopperButton;
 import net.larsmans.infinitybuttons.block.custom.button.WoodenButton;
 import net.larsmans.infinitybuttons.block.custom.consolebutton.ConsoleButton;
@@ -36,40 +40,73 @@ import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfile;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfiles;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackProvider;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
+import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
+import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
+import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedTrophyButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.HoglinTrophyButton;
+import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.supplementaries.CrankButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.FaucetButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.HourglassButton;
+import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
+//? if neoforge {
+import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
+//?}
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
+import net.larsmans.infinitybuttons.registry.IBRegistry;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.MappedRegistry;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+//? if >=1.21.4 {
+/*import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+*///?}
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.WeatheringCopper;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -272,6 +309,23 @@ class ButtonFeedbackTest {
         assertSame(SoundEvents.STONE_BUTTON_CLICK_ON, disabledClientSounds.get(0).sound());
         assertEquals(ButtonFeedbackHelper.PRESS_BASE_PITCH, disabledClientSounds.get(0).pitch(), 1e-6f);
 
+        List<RecordedSound> disabledProfileClientSounds = new ArrayList<>();
+        LevelAccessor disabledProfileClientLevel = createSoundRecordingLevel(true, RandomSource.create(42L), disabledProfileClientSounds);
+        ButtonFeedbackHelper.playClickSound(
+                null,
+                disabledProfileClientLevel,
+                BlockPos.ZERO,
+                ButtonFeedbackProfiles.LAMP,
+                SoundEvents.COPPER_BULB_TURN_ON,
+                ButtonFeedbackHelper.DEFAULT_CLICK_VOLUME,
+                ButtonFeedbackHelper.PRESS_BASE_PITCH,
+                true
+        );
+        assertEquals(1, disabledProfileClientSounds.size(),
+                "Expected only primary click sound on client for ButtonFeedbackProfile overload when enhancedButtonSounds is disabled");
+        assertSame(SoundEvents.COPPER_BULB_TURN_ON, disabledProfileClientSounds.get(0).sound());
+        assertEquals(ButtonFeedbackHelper.PRESS_BASE_PITCH, disabledProfileClientSounds.get(0).pitch(), 1e-6f);
+
         List<RecordedSound> serverSounds = new ArrayList<>();
         LevelAccessor serverLevel = createSoundRecordingLevel(false, RandomSource.create(42L), serverSounds);
         ButtonFeedbackHelper.playClickSound(
@@ -283,6 +337,21 @@ class ButtonFeedbackTest {
                 true
         );
         assertEquals(2, serverSounds.size(), "Server-side sound dispatch must remain unaffected by client enhancedButtonSounds toggle");
+
+        List<RecordedSound> serverProfileSounds = new ArrayList<>();
+        LevelAccessor serverProfileLevel = createSoundRecordingLevel(false, RandomSource.create(42L), serverProfileSounds);
+        ButtonFeedbackHelper.playClickSound(
+                null,
+                serverProfileLevel,
+                BlockPos.ZERO,
+                ButtonFeedbackProfiles.LAMP,
+                SoundEvents.COPPER_BULB_TURN_ON,
+                ButtonFeedbackHelper.DEFAULT_CLICK_VOLUME,
+                ButtonFeedbackHelper.PRESS_BASE_PITCH,
+                true
+        );
+        assertEquals(2, serverProfileSounds.size(),
+                "Server-side ButtonFeedbackProfile sound dispatch must remain unaffected by client enhancedButtonSounds toggle");
     }
 
     private record RecordedSound(SoundEvent sound, float volume, float pitch) {
@@ -341,6 +410,248 @@ class ButtonFeedbackTest {
         assertClickSounds(InfinityButtonsBlocks.REDSTONE_WALL_TORCH_BUTTON.get(), SoundEvents.WOODEN_BUTTON_CLICK_ON, SoundEvents.WOODEN_BUTTON_CLICK_OFF);
         assertClickSounds(InfinityButtonsBlocks.REDSTONE_TORCH_LEVER.get(), SoundEvents.WOODEN_BUTTON_CLICK_ON, SoundEvents.WOODEN_BUTTON_CLICK_OFF);
         assertClickSounds(InfinityButtonsBlocks.REDSTONE_WALL_TORCH_LEVER.get(), SoundEvents.WOODEN_BUTTON_CLICK_ON, SoundEvents.WOODEN_BUTTON_CLICK_OFF);
+    }
+
+    @Test
+    void testSevenCoreFeatureButtonFamiliesHaveSpecializedProfilesAndPhysics() throws Exception {
+        // 1. DoorbellButton: chime on press + soft rebound click on release
+        Block doorbell = InfinityButtonsBlocks.DOORBELL_BUTTON.get();
+        assertSame(ButtonFeedbackProfiles.DOORBELL, ((MaterialFeedbackProvider) doorbell).getFeedbackProfile(doorbell.defaultBlockState()));
+        assertSame(SoundEvents.STONE_BUTTON_CLICK_OFF, ButtonFeedbackProfiles.DOORBELL.resolvePrimarySound(false));
+
+        // 2. LampButton: bulb click + glass secondary
+        Block lamp = InfinityButtonsBlocks.LAMP_BUTTON.get();
+        Block lampLever = InfinityButtonsBlocks.LAMP_LEVER.get();
+        assertSame(ButtonFeedbackProfiles.LAMP, ((MaterialFeedbackProvider) lamp).getFeedbackProfile(lamp.defaultBlockState()));
+        assertSame(ButtonFeedbackProfiles.LAMP, ((MaterialFeedbackProvider) lampLever).getFeedbackProfile(lampLever.defaultBlockState()));
+        assertClickSounds(lamp, SoundEvents.COPPER_BULB_TURN_ON, SoundEvents.COPPER_BULB_TURN_OFF);
+
+        // 3. ConsoleButton + LetterButton: distinct profiles with electrical/mechanical texture
+        assertSame(ButtonFeedbackProfiles.CONSOLE, ((MaterialFeedbackProvider) InfinityButtonsBlocks.CONSOLE_BUTTON.get()).getFeedbackProfile());
+        assertSame(ButtonFeedbackProfiles.CONSOLE, ((MaterialFeedbackProvider) InfinityButtonsBlocks.LARGE_CONSOLE_BUTTON.get()).getFeedbackProfile());
+        assertSame(ButtonFeedbackProfiles.CONSOLE, ((MaterialFeedbackProvider) InfinityButtonsBlocks.SMALL_CONSOLE_BUTTON.get()).getFeedbackProfile());
+        assertSame(ButtonFeedbackProfiles.LETTER, ((MaterialFeedbackProvider) InfinityButtonsBlocks.LETTER_BUTTON.get()).getFeedbackProfile());
+        assertSame(ButtonFeedbackProfiles.LETTER, ((MaterialFeedbackProvider) InfinityButtonsBlocks.LETTER_LEVER.get()).getFeedbackProfile());
+
+        // 4. PrismarineButton: waterlogged vs dry state-aware profiles
+        Block prismarine = InfinityButtonsBlocks.PRISMARINE_BUTTON.get();
+        BlockState dryPrismarine = prismarine.defaultBlockState().setValue(PrismarineButton.WATERLOGGED, false);
+        BlockState wetPrismarine = prismarine.defaultBlockState().setValue(PrismarineButton.WATERLOGGED, true);
+        assertSame(ButtonFeedbackProfiles.PRISMARINE_DRY, ((MaterialFeedbackProvider) prismarine).getFeedbackProfile(dryPrismarine));
+        assertSame(ButtonFeedbackProfiles.PRISMARINE_WATERLOGGED, ((MaterialFeedbackProvider) prismarine).getFeedbackProfile(wetPrismarine));
+
+        // 5. EmeraldButton: 10..90 tick pulse-to-pitch linear mapping
+        assertSame(ButtonFeedbackProfiles.EMERALD, ((MaterialFeedbackProvider) InfinityButtonsBlocks.EMERALD_BUTTON.get()).getFeedbackProfile());
+        float pitchShort = EmeraldButton.computePitchForPressTicks(10);
+        float pitchMid = EmeraldButton.computePitchForPressTicks(50);
+        float pitchLong = EmeraldButton.computePitchForPressTicks(90);
+        assertEquals(1.15f, pitchShort, 1e-4f);
+        assertEquals(0.80f, pitchMid, 1e-4f);
+        assertEquals(0.45f, pitchLong, 1e-4f);
+        assertTrue(pitchShort > pitchMid && pitchMid > pitchLong, "Shorter emerald pulse must produce higher pitch");
+        assertEquals(1.15f, EmeraldButton.computePitchForPressTicks(5), 1e-4f, "Values below 10 should clamp to max pitch");
+        assertEquals(0.45f, EmeraldButton.computePitchForPressTicks(120), 1e-4f, "Values above 90 should clamp to min pitch");
+
+        // 6. FallingButton: gravel vs sand debris profiles
+        assertSame(ButtonFeedbackProfiles.FALLING_GRAVEL, ((MaterialFeedbackProvider) InfinityButtonsBlocks.GRAVEL_BUTTON.get()).getFeedbackProfile());
+        assertSame(ButtonFeedbackProfiles.FALLING_SAND, ((MaterialFeedbackProvider) InfinityButtonsBlocks.SAND_BUTTON.get()).getFeedbackProfile());
+        assertSame(ButtonFeedbackProfiles.FALLING_SAND, ((MaterialFeedbackProvider) InfinityButtonsBlocks.WHITE_CONCRETE_POWDER_BUTTON.get()).getFeedbackProfile());
+
+        // 7. CopperButton / WaxedCopperButton / StickyCopperButton: 4-stage oxidation pitch + sticky honey profile
+        assertEquals(WeatheringCopper.WeatherState.UNAFFECTED, ((WaxedCopperButton) InfinityButtonsBlocks.WAXED_COPPER_BUTTON.get()).getWeatherState());
+        assertEquals(WeatheringCopper.WeatherState.EXPOSED, ((WaxedCopperButton) InfinityButtonsBlocks.WAXED_EXPOSED_COPPER_BUTTON.get()).getWeatherState());
+        assertEquals(WeatheringCopper.WeatherState.WEATHERED, ((WaxedCopperButton) InfinityButtonsBlocks.WAXED_WEATHERED_COPPER_BUTTON.get()).getWeatherState());
+        assertEquals(WeatheringCopper.WeatherState.OXIDIZED, ((WaxedCopperButton) InfinityButtonsBlocks.WAXED_OXIDIZED_COPPER_BUTTON.get()).getWeatherState());
+        assertEquals(WeatheringCopper.WeatherState.OXIDIZED, ((WaxedCopperButton) InfinityButtonsBlocks.WAXED_OXIDIZED_COPPER_LARGE_BUTTON.get()).getWeatherState());
+
+        assertEquals(WeatheringCopper.WeatherState.UNAFFECTED, ((StickyCopperButton) InfinityButtonsBlocks.STICKY_COPPER_BUTTON.get()).getWeatherState());
+        assertEquals(WeatheringCopper.WeatherState.EXPOSED, ((StickyCopperButton) InfinityButtonsBlocks.STICKY_EXPOSED_COPPER_BUTTON.get()).getWeatherState());
+        assertEquals(WeatheringCopper.WeatherState.WEATHERED, ((StickyCopperButton) InfinityButtonsBlocks.STICKY_WEATHERED_COPPER_BUTTON.get()).getWeatherState());
+        assertEquals(WeatheringCopper.WeatherState.OXIDIZED, ((StickyCopperButton) InfinityButtonsBlocks.STICKY_OXIDIZED_COPPER_BUTTON.get()).getWeatherState());
+        assertSame(ButtonFeedbackProfiles.STICKY_COPPER, ((MaterialFeedbackProvider) InfinityButtonsBlocks.STICKY_COPPER_BUTTON.get()).getFeedbackProfile());
+
+        float pUnaffected = ButtonFeedbackHelper.copperOxidationBasePitch(WeatheringCopper.WeatherState.UNAFFECTED, true);
+        float pExposed = ButtonFeedbackHelper.copperOxidationBasePitch(WeatheringCopper.WeatherState.EXPOSED, true);
+        float pWeathered = ButtonFeedbackHelper.copperOxidationBasePitch(WeatheringCopper.WeatherState.WEATHERED, true);
+        float pOxidized = ButtonFeedbackHelper.copperOxidationBasePitch(WeatheringCopper.WeatherState.OXIDIZED, true);
+        assertTrue(pUnaffected > pExposed && pExposed > pWeathered && pWeathered > pOxidized,
+                "Copper click pitch must decrease monotonically with oxidation stage");
+    }
+
+    @Test
+    void testTrophyButtonsHaveRetractedPressedShapesDistinctModelsAndMobThemes() throws IOException {
+        List<Block> trophies = List.of(
+                constructTestBlock(HandcraftedBlocks.BEAR_TROPHY_BUTTON::createUnregisteredInstance),
+                constructTestBlock(HandcraftedBlocks.BLAZE_TROPHY_BUTTON::createUnregisteredInstance),
+                constructTestBlock(HandcraftedBlocks.FOX_TROPHY_BUTTON::createUnregisteredInstance),
+                constructTestBlock(HandcraftedBlocks.GOAT_TROPHY_BUTTON::createUnregisteredInstance),
+                constructTestBlock(HandcraftedBlocks.WOLF_TROPHY_BUTTON::createUnregisteredInstance),
+                constructTestBlock(HandcraftedBlocks.WITHER_SKELETON_TROPHY_BUTTON::createUnregisteredInstance),
+                constructTestBlock(MyNethersDelightBlocks.HOGLIN_TROPHY_BUTTON::createUnregisteredInstance)
+        );
+        Set<ButtonFeedbackProfile> distinctProfiles = new HashSet<>();
+        for (Block trophy : trophies) {
+            for (Direction facing : Direction.Plane.HORIZONTAL) {
+                BlockState unpressed = trophy.defaultBlockState()
+                        .setValue(TrophyButton.FACING, facing)
+                        .setValue(TrophyButton.PRESSED, false);
+                BlockState pressed = unpressed.setValue(TrophyButton.PRESSED, true);
+                VoxelShape unpressedShape = unpressed.getShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO, CollisionContext.empty());
+                VoxelShape pressedShape = pressed.getShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO, CollisionContext.empty());
+                assertNotEquals(
+                        unpressedShape.bounds(),
+                        pressedShape.bounds(),
+                        () -> "TrophyButton " + trophy.getClass().getSimpleName() + " must retract VoxelShape when pressed facing " + facing
+                );
+            }
+            ButtonFeedbackProfile profile = ((MaterialFeedbackProvider) trophy).getFeedbackProfile(trophy.defaultBlockState());
+            assertValidProfile(profile, trophy.getClass().getSimpleName());
+            distinctProfiles.add(profile);
+        }
+        assertEquals(7, distinctProfiles.size(), "All 7 trophy buttons must have distinct mob-themed feedback profiles");
+
+        Path repoRoot = findRepositoryRoot();
+        Path blockstatesDir = repoRoot.resolve("src/main/resources/assets/infinitybuttons/blockstates");
+        Path modelsDir = repoRoot.resolve("src/main/resources/assets/infinitybuttons/models/block/handcrafted/trophies");
+        for (String mob : List.of("bear", "blaze", "fox", "goat", "wither_skeleton", "wolf")) {
+            Path bsFile = blockstatesDir.resolve(mob + "_trophy_button.json");
+            JsonObject variants = JsonParser.parseString(Files.readString(bsFile, StandardCharsets.UTF_8))
+                    .getAsJsonObject()
+                    .getAsJsonObject("variants");
+            String unpressedModel = variants.getAsJsonObject("pressed=false,facing=north").get("model").getAsString();
+            String pressedModel = variants.getAsJsonObject("pressed=true,facing=north").get("model").getAsString();
+            assertNotEquals(unpressedModel, pressedModel, () -> mob + "_trophy_button must use a distinct pressed model");
+            assertEquals("infinitybuttons:block/handcrafted/trophies/" + mob + "_trophy_pressed", pressedModel);
+            assertTrue(Files.isRegularFile(modelsDir.resolve(mob + "_trophy_pressed.json")),
+                    () -> "Missing pressed model JSON for " + mob + "_trophy_button");
+        }
+    }
+
+    @Test
+    void testAllCompatModBlocksResolveValidFeedbackProfilesAndMaterialAccuracy() throws Exception {
+        List<IBRegistry<Block>> compatRegistries = new ArrayList<>();
+        compatRegistries.add(CreateBlocks.BLOCKS);
+        compatRegistries.add(MyNethersDelightBlocks.BLOCKS);
+        compatRegistries.add(BopBlocks.BLOCKS);
+        compatRegistries.add(SupplementariesBlocks.BLOCKS);
+        compatRegistries.add(FarmersDelightBlocks.BLOCKS);
+        compatRegistries.add(HandcraftedBlocks.BLOCKS);
+        //? if neoforge {
+        compatRegistries.add(TwilightForestBlocks.BLOCKS);
+        //?}
+        int totalCompatBlocks = 0;
+        for (IBRegistry<Block> registry : compatRegistries) {
+            for (RegistryEntry<? extends Block> entry : registry.getEntries()) {
+                Block block;
+                if (entry == MyNethersDelightBlocks.POWDERY_WALL_TORCH_BUTTON
+                        || entry == MyNethersDelightBlocks.POWDERY_WALL_TORCH_LEVER) {
+                    boolean isLever = entry == MyNethersDelightBlocks.POWDERY_WALL_TORCH_LEVER;
+                    block = constructTestBlock(() -> new WallTorchButton(
+                            testBlockProperties(entry.getId().getPath()),
+                            ParticleTypes.FLAME,
+                            isLever,
+                            () -> Blocks.TORCH
+                    ));
+                } else {
+                    block = constructTestBlock(entry::createUnregisteredInstance);
+                }
+                assertTrue(
+                        block instanceof MaterialFeedbackProvider,
+                        () -> "Compat block " + entry.getId() + " must implement MaterialFeedbackProvider"
+                );
+                MaterialFeedbackProvider provider = (MaterialFeedbackProvider) block;
+                assertNotNull(provider.getMaterialFeedbackType(), () -> "Null MaterialFeedbackType on " + entry.getId());
+                ButtonFeedbackProfile profile = provider.getFeedbackProfile(block.defaultBlockState());
+                assertValidProfile(profile, entry.getId().toString());
+                totalCompatBlocks++;
+            }
+        }
+        assertTrue(totalCompatBlocks >= 90, "Expected at least 90 compat blocks across all compat mods, got " + totalCompatBlocks);
+
+        // Farmer's Delight material-accurate overrides (hay != stone scrape, tatami != wood scrape)
+        Block strawBale = constructTestBlock(FarmersDelightBlocks.STRAW_BALE_SECRET_BUTTON::createUnregisteredInstance);
+        Block riceBale = constructTestBlock(FarmersDelightBlocks.RICE_BALE_SECRET_BUTTON::createUnregisteredInstance);
+        Block tatami = constructTestBlock(FarmersDelightBlocks.TATAMI_SECRET_BUTTON::createUnregisteredInstance);
+        Block carrotCrate = constructTestBlock(FarmersDelightBlocks.CARROT_CRATE_SECRET_BUTTON::createUnregisteredInstance);
+
+        assertSame(ButtonFeedbackProfiles.SECRET_HAY, ((MaterialFeedbackProvider) strawBale).getFeedbackProfile());
+        assertSame(ButtonFeedbackProfiles.SECRET_HAY, ((MaterialFeedbackProvider) riceBale).getFeedbackProfile());
+        assertSame(ButtonFeedbackProfiles.SECRET_WOOL, ((MaterialFeedbackProvider) tatami).getFeedbackProfile());
+        assertSame(ButtonFeedbackProfiles.SECRET_WOOD, ((MaterialFeedbackProvider) carrotCrate).getFeedbackProfile());
+        assertNotEquals(InfinityButtonsSounds.STONE_SCRAPE.get(), invokeClickSound(strawBale, true));
+        assertNotEquals(InfinityButtonsSounds.STONE_SCRAPE.get(), invokeClickSound(riceBale, true));
+        assertNotEquals(InfinityButtonsSounds.WOOD_SCRAPE.get(), invokeClickSound(tatami, true));
+        assertSame(SoundEvents.GRASS_STEP, invokeClickSound(strawBale, true));
+        assertSame(SoundEvents.WOOL_STEP, invokeClickSound(tatami, true));
+
+        // Create rose quartz tiles use crystal secret profile
+        assertSame(ButtonFeedbackProfiles.SECRET_CRYSTAL, ((MaterialFeedbackProvider) constructTestBlock(CreateBlocks.ROSE_QUARTZ_TILE_SECRET_BUTTON::createUnregisteredInstance)).getFeedbackProfile());
+        assertSame(ButtonFeedbackProfiles.SECRET_CRYSTAL, ((MaterialFeedbackProvider) constructTestBlock(CreateBlocks.SMALL_ROSE_QUARTZ_TILE_SECRET_BUTTON::createUnregisteredInstance)).getFeedbackProfile());
+    }
+
+    private static BlockBehaviour.Properties testBlockProperties(String name) {
+        BlockBehaviour.Properties props = BlockBehaviour.Properties.of();
+        //? if >=1.21.4 {
+        /*props.setId(ResourceKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, name)));
+        *///?}
+        return props;
+    }
+
+    private static <T extends Block> T constructTestBlock(Supplier<T> factory) {
+        if (!(BuiltInRegistries.BLOCK instanceof MappedRegistry<?> mappedRegistry)) {
+            return factory.get();
+        }
+        try {
+            Field frozenField = MappedRegistry.class.getDeclaredField("frozen");
+            frozenField.setAccessible(true);
+            boolean wasFrozen = frozenField.getBoolean(mappedRegistry);
+            if (!wasFrozen) {
+                return factory.get();
+            }
+            Field intrusiveField = MappedRegistry.class.getDeclaredField("unregisteredIntrusiveHolders");
+            intrusiveField.setAccessible(true);
+            frozenField.setBoolean(mappedRegistry, false);
+            try {
+                T block = factory.get();
+                Object holders = intrusiveField.get(mappedRegistry);
+                if (holders instanceof Map<?, ?> holderMap) {
+                    holderMap.remove(block);
+                }
+                return block;
+            } finally {
+                frozenField.setBoolean(mappedRegistry, true);
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Failed to construct test block on frozen registry", e);
+        }
+    }
+
+    private static void assertValidProfile(ButtonFeedbackProfile profile, String label) {
+        assertNotNull(profile, () -> "Null ButtonFeedbackProfile for " + label);
+        assertNotNull(profile.resolvePrimarySound(true), () -> "Null press sound for " + label);
+        assertNotNull(profile.resolvePrimarySound(false), () -> "Null release sound for " + label);
+        assertNotNull(profile.resolveSecondarySound(), () -> "Null secondary sound for " + label);
+        assertNotNull(profile.resolveParticle(true), () -> "Null press particle for " + label);
+        assertNotNull(profile.resolveParticle(false), () -> "Null release particle for " + label);
+        assertTrue(profile.particleCount(true) > 0, () -> "Expected positive press particle count for " + label);
+        assertTrue(profile.particleCount(false) > 0, () -> "Expected positive release particle count for " + label);
+    }
+
+    private static SoundEvent invokeClickSound(Block block, boolean pressed) throws Exception {
+        Method method = findClickSoundMethod(block.getClass());
+        method.setAccessible(true);
+        return (SoundEvent) method.invoke(block, pressed);
+    }
+
+    private static Path findRepositoryRoot() {
+        Path current = Path.of("").toAbsolutePath();
+        while (current != null) {
+            if (Files.isDirectory(current.resolve("src/main/resources/assets/infinitybuttons"))) {
+                return current;
+            }
+            current = current.getParent();
+        }
+        throw new IllegalStateException("Could not locate repository root");
     }
 
     private static void assertClickSounds(Block block, SoundEvent expectedOn, SoundEvent expectedOff) throws Exception {
