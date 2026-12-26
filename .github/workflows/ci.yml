@@ -7,23 +7,33 @@ on:
   pull_request:
     branches:
       - main
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - closed
+  schedule:
+    - cron: '0 4 * * *'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'closed') && 'post-merge-main' || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action != 'closed' }}
 
 jobs:
-  build:
+  compile-and-unit:
+    if: github.event_name != 'pull_request' || github.event.action != 'closed' || github.event.pull_request.merged == true
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 25
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ (github.event_name == 'pull_request' && github.event.action == 'closed') && 'main' || '' }}
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
@@ -33,35 +43,13 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' && github.event.action != 'closed' }}
 
       - name: Build and verify with Gradle
         run: |
           chmod +x gradlew
           ./gradlew chiseledBuild --no-daemon
-
-      - name: Run headless GameTests (1.21.1-neoforge)
-        timeout-minutes: 5
-        run: ./gradlew :1.21.1-neoforge:runGameTestServer --no-daemon
-
-      - name: Run headless GameTests (1.21.4-neoforge)
-        timeout-minutes: 5
-        run: ./gradlew :1.21.4-neoforge:runGameTestServer --no-daemon
-
-      - name: Run headless GameTests (1.21.5-neoforge)
-        timeout-minutes: 5
-        run: ./gradlew :1.21.5-neoforge:runGameTestServer --no-daemon
-
-      - name: Run headless GameTests (1.21.1-fabric)
-        timeout-minutes: 5
-        run: ./gradlew :1.21.1-fabric:runGametest --no-daemon
-
-      - name: Run headless GameTests (1.21.4-fabric)
-        timeout-minutes: 5
-        run: ./gradlew :1.21.4-fabric:runGametest --no-daemon
-
-      - name: Run headless GameTests (1.21.5-fabric)
-        timeout-minutes: 5
-        run: ./gradlew :1.21.5-fabric:runGametest --no-daemon
 
       - name: Upload mod JARs
         uses: actions/upload-artifact@v4
@@ -69,3 +57,88 @@ jobs:
           name: infinitybuttons-mod-jar
           path: build/libs/*.jar
           if-no-files-found: error
+
+      - name: Upload compile and unit diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-diagnostics-compile-and-unit
+          path: |
+            versions/*/build/test-results/**
+            versions/*/build/reports/checkstyle/**
+          if-no-files-found: ignore
+
+  gametest:
+    if: github.event_name != 'pull_request' || github.event.action != 'closed' || github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: 1.21.1-neoforge
+            task: runGameTestServer
+          - target: 1.21.4-neoforge
+            task: runGameTestServer
+          - target: 1.21.5-neoforge
+            task: runGameTestServer
+          - target: 1.21.1-fabric
+            task: runGametest
+          - target: 1.21.4-fabric
+            task: runGametest
+          - target: 1.21.5-fabric
+            task: runGametest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ (github.event_name == 'pull_request' && github.event.action == 'closed') && 'main' || '' }}
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' && github.event.action != 'closed' }}
+
+      - name: Run headless GameTests (${{ matrix.target }})
+        timeout-minutes: 10
+        run: |
+          chmod +x gradlew
+          ./gradlew :${{ matrix.target }}:${{ matrix.task }} --no-daemon
+
+      - name: Upload GameTest diagnostics (${{ matrix.target }})
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gametest-diagnostics-${{ matrix.target }}
+          path: |
+            versions/${{ matrix.target }}/build/test-results/**
+            versions/${{ matrix.target }}/build/run/gametest/logs/**
+            versions/${{ matrix.target }}/runs/gameTestServer/logs/**
+            versions/${{ matrix.target }}/run/logs/**
+          if-no-files-found: ignore
+
+  build:
+    needs: [compile-and-unit, gametest]
+    if: always() && (github.event_name != 'pull_request' || github.event.action != 'closed' || github.event.pull_request.merged == true)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Verify required CI jobs succeeded
+        env:
+          COMPILE_AND_UNIT_RESULT: ${{ needs.compile-and-unit.result }}
+          GAMETEST_RESULT: ${{ needs.gametest.result }}
+        run: |
+          echo "compile-and-unit result: ${COMPILE_AND_UNIT_RESULT}"
+          echo "gametest result: ${GAMETEST_RESULT}"
+          if [ "${COMPILE_AND_UNIT_RESULT}" != "success" ] || [ "${GAMETEST_RESULT}" != "success" ]; then
+            echo "One or more required CI jobs did not succeed."
+            exit 1
+          fi
