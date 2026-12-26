@@ -48,9 +48,12 @@ import net.larsmans.infinitybuttons.compat.supplementaries.HourglassButton;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.MappedRegistry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import org.junit.jupiter.api.AfterEach;
@@ -59,6 +62,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.nio.file.Path;
@@ -66,7 +70,9 @@ import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -283,6 +289,135 @@ class ButtonFeedbackTest {
                 true
         );
         assertEquals(2, serverSounds.size(), "Server-side sound dispatch must remain unaffected by client enhancedButtonSounds toggle");
+    }
+
+    @Test
+    void testBopFantasyButtonRespectsEnhancedButtonSoundsToggle(@TempDir Path tempDir) throws Exception {
+        assertTrue(ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled(), "enhancedButtonSounds should default to true");
+
+        Method playClickSound = BopFantasyButton.class.getDeclaredMethod(
+                "playClickSound",
+                Player.class,
+                LevelAccessor.class,
+                BlockPos.class,
+                boolean.class
+        );
+        playClickSound.setAccessible(true);
+        Method getClickSound = BopFantasyButton.class.getDeclaredMethod("getClickSound", boolean.class);
+        getClickSound.setAccessible(true);
+
+        List<BopFantasyButton> buttons = new ArrayList<>();
+        for (BopFantasyButton.Variant variant : BopFantasyButton.Variant.values()) {
+            buttons.add(constructTestBlock(() -> new BopFantasyButton(BopFantasyButton.createProperties(variant), variant)));
+        }
+
+        // 1. Client with enhancedButtonSounds=true: primary + variant overlay sounds
+        for (BopFantasyButton button : buttons) {
+            BopFantasyButton.Variant variant = button.getVariant();
+            for (boolean pressed : new boolean[]{true, false}) {
+                List<RecordedSound> sounds = new ArrayList<>();
+                LevelAccessor clientLevel = createSoundRecordingLevel(true, RandomSource.create(42L), sounds);
+                playClickSound.invoke(button, null, clientLevel, BlockPos.ZERO, pressed);
+
+                int expectedCount = expectedBopEnhancedSoundCount(variant, pressed);
+                assertEquals(
+                        expectedCount,
+                        sounds.size(),
+                        () -> "Expected " + expectedCount + " sounds on client (enhanced=true) for " + variant + " pressed=" + pressed
+                );
+                SoundEvent expectedPrimary = (SoundEvent) getClickSound.invoke(button, pressed);
+                assertSame(
+                        expectedPrimary,
+                        sounds.get(0).sound(),
+                        () -> "Expected primary click sound first for " + variant + " pressed=" + pressed
+                );
+            }
+        }
+
+        // Disable enhancedButtonSounds in client config
+        InfinityButtonsConfig.saveClient(
+                tempDir,
+                new InfinityButtonsConfig.ClientConfig(false, true, true, true, true, false)
+        );
+        InfinityButtonsConfig.loadClient(tempDir);
+        assertFalse(ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled(), "enhancedButtonSounds should be false after loading disabled config");
+
+        // 2. Client with enhancedButtonSounds=false: only 1 primary sound per variant on press and release
+        // 3. Server with client enhancedButtonSounds=false: full layered sounds unaffected
+        for (BopFantasyButton button : buttons) {
+            BopFantasyButton.Variant variant = button.getVariant();
+            for (boolean pressed : new boolean[]{true, false}) {
+                SoundEvent expectedPrimary = (SoundEvent) getClickSound.invoke(button, pressed);
+
+                List<RecordedSound> disabledClientSounds = new ArrayList<>();
+                LevelAccessor disabledClientLevel = createSoundRecordingLevel(true, RandomSource.create(42L), disabledClientSounds);
+                playClickSound.invoke(button, null, disabledClientLevel, BlockPos.ZERO, pressed);
+                assertEquals(
+                        1,
+                        disabledClientSounds.size(),
+                        () -> "Expected only 1 primary sound on client (enhanced=false) for " + variant + " pressed=" + pressed
+                );
+                assertSame(
+                        expectedPrimary,
+                        disabledClientSounds.get(0).sound(),
+                        () -> "Expected primary click sound on client (enhanced=false) for " + variant + " pressed=" + pressed
+                );
+
+                List<RecordedSound> serverSounds = new ArrayList<>();
+                LevelAccessor serverLevel = createSoundRecordingLevel(false, RandomSource.create(42L), serverSounds);
+                playClickSound.invoke(button, null, serverLevel, BlockPos.ZERO, pressed);
+                int expectedServerCount = expectedBopEnhancedSoundCount(variant, pressed);
+                assertEquals(
+                        expectedServerCount,
+                        serverSounds.size(),
+                        () -> "Expected " + expectedServerCount + " sounds on server regardless of client toggle for "
+                                + variant + " pressed=" + pressed
+                );
+                assertSame(
+                        expectedPrimary,
+                        serverSounds.get(0).sound(),
+                        () -> "Expected primary click sound first on server for " + variant + " pressed=" + pressed
+                );
+            }
+        }
+    }
+
+    private static int expectedBopEnhancedSoundCount(BopFantasyButton.Variant variant, boolean pressed) {
+        return switch (variant) {
+            case GLOWSHROOM -> pressed ? 3 : 2;
+            case ROSE_QUARTZ -> 3;
+            case FLESH -> pressed ? 3 : 2;
+            case BRIMSTONE_FUMAROLE -> pressed ? 3 : 2;
+        };
+    }
+
+    private static <T extends Block> T constructTestBlock(Supplier<T> factory) {
+        if (!(BuiltInRegistries.BLOCK instanceof MappedRegistry<?> mappedRegistry)) {
+            return factory.get();
+        }
+        try {
+            Field frozenField = MappedRegistry.class.getDeclaredField("frozen");
+            frozenField.setAccessible(true);
+            boolean wasFrozen = frozenField.getBoolean(mappedRegistry);
+            if (!wasFrozen) {
+                return factory.get();
+            }
+            Field intrusiveField = MappedRegistry.class.getDeclaredField("unregisteredIntrusiveHolders");
+            intrusiveField.setAccessible(true);
+            frozenField.setBoolean(mappedRegistry, false);
+            try {
+                T block = factory.get();
+                Object holders = intrusiveField.get(mappedRegistry);
+                if (holders instanceof Map<?, ?> holderMap) {
+                    holderMap.remove(block);
+                }
+                return block;
+            } finally {
+                frozenField.setBoolean(mappedRegistry, true);
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Failed to construct test block on frozen registry", e);
+        }
     }
 
     private record RecordedSound(SoundEvent sound, float volume, float pitch) {
