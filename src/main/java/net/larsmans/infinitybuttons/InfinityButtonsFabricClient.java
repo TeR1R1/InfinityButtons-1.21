@@ -12,6 +12,9 @@ import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
 import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationManager;
 import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationRenderer;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlockEntities;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
+import net.larsmans.infinitybuttons.compat.farmersdelight.client.FarmersDelightKitchenBlockEntityRenderer;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
 import net.larsmans.infinitybuttons.compat.supplementaries.client.SupplementariesClientCompat;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
@@ -23,6 +26,7 @@ import net.larsmans.infinitybuttons.particle.DiamondSparkleParticle;
 import net.larsmans.infinitybuttons.particle.InfinityButtonsParticleTypes;
 import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.world.level.ChunkPos;
 
 public class InfinityButtonsFabricClient implements ClientModInitializer {
@@ -62,6 +66,12 @@ public class InfinityButtonsFabricClient implements ClientModInitializer {
     }
 
     private static void registerBlockEntityRenderers() {
+        if (IBServices.PLATFORM.isModLoaded(FarmersDelightCompat.FARMERS_DELIGHT_MOD_ID)) {
+            BlockEntityRenderers.register(
+                    FarmersDelightBlockEntities.KITCHEN_BUTTON.get(),
+                    FarmersDelightKitchenBlockEntityRenderer::new
+            );
+        }
         if (IBServices.PLATFORM.isModLoaded(SupplementariesCompat.SUPPLEMENTARIES_MOD_ID)) {
             SupplementariesClientCompat.registerBlockEntityRenderers();
         }

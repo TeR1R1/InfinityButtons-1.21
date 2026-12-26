@@ -56,7 +56,8 @@ class DualSidedIsolationTest {
     private static final String[] CLIENT_ONLY_CLASSES = new String[]{
         "net.larsmans.infinitybuttons.network.ClientPayloadHandler",
         "net.larsmans.infinitybuttons.client.ClientTooltipHelper",
-        "net.larsmans.infinitybuttons.block.custom.letterbutton.gui.LetterButtonGui"
+        "net.larsmans.infinitybuttons.block.custom.letterbutton.gui.LetterButtonGui",
+        "net.larsmans.infinitybuttons.compat.farmersdelight.client.FarmersDelightKitchenBlockEntityRenderer"
     };
 
     @Test
