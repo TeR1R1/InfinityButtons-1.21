@@ -374,5 +374,14 @@
   "infinitybuttons.tooltip.glowshroom_button": "Glows softly and flares with bioluminescent spores when pressed or hit by arrows",
   "infinitybuttons.tooltip.rose_quartz_button": "Resonates like a crystalline toggle switch, glowing brightly while active",
   "infinitybuttons.tooltip.flesh_button": "Pulsing visceral switch that stays pressed longer with a viscous rebound",
-  "infinitybuttons.tooltip.brimstone_fumarole_button": "Smoldering volcanic vent that erupts with a rapid high-pressure pulse"
+  "infinitybuttons.tooltip.brimstone_fumarole_button": "Smoldering volcanic vent that erupts with a rapid high-pressure pulse",
+  "block.infinitybuttons.faucet_button": "Faucet Button",
+  "block.infinitybuttons.crank_button": "Crank Button",
+  "block.infinitybuttons.hourglass_button": "Hourglass Button",
+  "infinitybuttons.tooltip.faucet_button": "Turn the valve to emit a redstone pulse with water splash effects.",
+  "infinitybuttons.tooltip.crank_button": "Turn the wall crank to emit a redstone pulse with mechanical sparks.",
+  "infinitybuttons.tooltip.hourglass_button": "Flip the redstone hourglass to emit an extended redstone pulse into the block below.",
+  "block.infinitybuttons.cutting_board_button": "Cutting Board Button",
+  "block.infinitybuttons.skillet_button": "Skillet Button",
+  "block.infinitybuttons.cooking_pot_button": "Cooking Pot Button"
 }

@@ -1,0 +1,14 @@
+{
+  "parent": "infinitybuttons:block/farmersdelight/cutting_board_button",
+  "display": {
+    "gui": {
+      "rotation": [45, 45, 0],
+      "translation": [0, 3.5, 0],
+      "scale": [0.75, 0.75, 0.75]
+    },
+    "ground": {
+      "translation": [0, 3, 0],
+      "scale": [0.4, 0.4, 0.4]
+    }
+  }
+}

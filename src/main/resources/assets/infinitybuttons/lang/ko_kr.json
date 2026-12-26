@@ -374,5 +374,14 @@
   "infinitybuttons.tooltip.glowshroom_button": "은은하게 빛나며 누르거나 화살에 맞으면 발광 포자를 뿜어냅니다",
   "infinitybuttons.tooltip.rose_quartz_button": "수정 토글 스위치처럼 공명하며 활성화 시 밝게 빛납니다",
   "infinitybuttons.tooltip.flesh_button": "맥동하는 살점 스위치로 끈적한 반동과 함께 더 오래 눌려 있습니다",
-  "infinitybuttons.tooltip.brimstone_fumarole_button": "그을리는 화산 분기공으로 빠른 고압 펄스와 함께 분출합니다"
+  "infinitybuttons.tooltip.brimstone_fumarole_button": "그을리는 화산 분기공으로 빠른 고압 펄스와 함께 분출합니다",
+  "block.infinitybuttons.faucet_button": "수도꼭지 버튼",
+  "block.infinitybuttons.crank_button": "크랭크 버튼",
+  "block.infinitybuttons.hourglass_button": "모래시계 버튼",
+  "infinitybuttons.tooltip.faucet_button": "밸브를 돌리면 물보라와 함께 레드스톤 신호를 출력합니다.",
+  "infinitybuttons.tooltip.crank_button": "벽면 크랭크를 돌리면 불꽃과 함께 레드스톤 신호를 출력합니다.",
+  "infinitybuttons.tooltip.hourglass_button": "모래시계를 뒤집으면 아래 블록으로 긴 레드스톤 신호를 출력합니다.",
+  "block.infinitybuttons.cutting_board_button": "도마 버튼",
+  "block.infinitybuttons.skillet_button": "프라이팬 버튼",
+  "block.infinitybuttons.cooking_pot_button": "요리 냄비 버튼"
 }

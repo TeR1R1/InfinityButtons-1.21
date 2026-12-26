@@ -374,5 +374,14 @@
   "infinitybuttons.tooltip.glowshroom_button": "Brilla suavemente y libera esporas bioluminiscentes al pulsarse o recibir flechas",
   "infinitybuttons.tooltip.rose_quartz_button": "Resuena como un interruptor cristalino que brilla intensamente mientras está activo",
   "infinitybuttons.tooltip.flesh_button": "Interruptor visceral pulsante que permanece presionado más tiempo con rebote viscoso",
-  "infinitybuttons.tooltip.brimstone_fumarole_button": "Respiradero volcánico humeante que estalla con un pulso rápido de alta presión"
+  "infinitybuttons.tooltip.brimstone_fumarole_button": "Respiradero volcánico humeante que estalla con un pulso rápido de alta presión",
+  "block.infinitybuttons.faucet_button": "Botón de grifo",
+  "block.infinitybuttons.crank_button": "Botón de manivela",
+  "block.infinitybuttons.hourglass_button": "Botón de reloj de arena",
+  "infinitybuttons.tooltip.faucet_button": "Gira la válvula para emitir un pulso de redstone con salpicaduras de agua.",
+  "infinitybuttons.tooltip.crank_button": "Gira la manivela de pared para emitir un pulso de redstone con chispas.",
+  "infinitybuttons.tooltip.hourglass_button": "Voltea el reloj de arena para emitir un pulso prolongado de redstone hacia abajo.",
+  "block.infinitybuttons.cutting_board_button": "Botón de tabla de cortar",
+  "block.infinitybuttons.skillet_button": "Botón de sartén",
+  "block.infinitybuttons.cooking_pot_button": "Botón de olla"
 }

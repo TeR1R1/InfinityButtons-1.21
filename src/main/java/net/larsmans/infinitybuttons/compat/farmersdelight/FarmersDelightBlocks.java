@@ -46,8 +46,53 @@ public final class FarmersDelightBlocks {
     public static final RegistryEntry<Block> CABBAGE_CRATE_SECRET_BUTTON = registerCrate("cabbage_crate");
     public static final RegistryEntry<Block> TOMATO_CRATE_SECRET_BUTTON = registerCrate("tomato_crate");
     public static final RegistryEntry<Block> ONION_CRATE_SECRET_BUTTON = registerCrate("onion_crate");
+    public static final RegistryEntry<Block> CUTTING_BOARD_BUTTON = registerKitchenUtensil(
+            "cutting_board_button",
+            FarmersDelightKitchenButton.KitchenUtensilType.CUTTING_BOARD,
+            MapColor.WOOD,
+            SoundType.WOOD,
+            false,
+            1.0f,
+            1.0f
+    );
+    public static final RegistryEntry<Block> SKILLET_BUTTON = registerKitchenUtensil(
+            "skillet_button",
+            FarmersDelightKitchenButton.KitchenUtensilType.SKILLET,
+            MapColor.METAL,
+            SoundType.LANTERN,
+            true,
+            0.5f,
+            6.0f
+    );
+    public static final RegistryEntry<Block> COOKING_POT_BUTTON = registerKitchenUtensil(
+            "cooking_pot_button",
+            FarmersDelightKitchenButton.KitchenUtensilType.COOKING_POT,
+            MapColor.METAL,
+            SoundType.LANTERN,
+            true,
+            0.5f,
+            6.0f
+    );
 
     private FarmersDelightBlocks() {
+    }
+
+    private static RegistryEntry<Block> registerKitchenUtensil(
+            String blockId,
+            FarmersDelightKitchenButton.KitchenUtensilType utensilType,
+            MapColor mapColor,
+            SoundType soundType,
+            boolean requiresCorrectTool,
+            float destroyTime,
+            float explosionResistance
+    ) {
+        RegistryEntry<Block> block = FACTORY.registerBlock(
+                blockId,
+                () -> CompatBlockFactory.secretProperties(mapColor, soundType, requiresCorrectTool, destroyTime, explosionResistance),
+                props -> new FarmersDelightKitchenButton(props, utensilType)
+        );
+        FACTORY.registerBlockItem(blockId, block);
+        return block;
     }
 
     private static RegistryEntry<Block> registerCrate(String cratePath) {

@@ -374,5 +374,14 @@
   "infinitybuttons.tooltip.glowshroom_button": "Gloeid zacht en verspreidt bioluminescente sporen bij indrukken of pijlen",
   "infinitybuttons.tooltip.rose_quartz_button": "Resoneert als een kristallen schakelaar en licht fel op wanneer actief",
   "infinitybuttons.tooltip.flesh_button": "Pulserende vleesknop die langer ingedrukt blijft met een stroperige terugvering",
-  "infinitybuttons.tooltip.brimstone_fumarole_button": "Smeulende vulkaanopening die uitbarst met een snelle hogedrukpuls"
+  "infinitybuttons.tooltip.brimstone_fumarole_button": "Smeulende vulkaanopening die uitbarst met een snelle hogedrukpuls",
+  "block.infinitybuttons.faucet_button": "Kraanknop",
+  "block.infinitybuttons.crank_button": "Slingerknop",
+  "block.infinitybuttons.hourglass_button": "Zandloperknop",
+  "infinitybuttons.tooltip.faucet_button": "Draai aan de kraan om een redstonepuls met waterspetters af te geven.",
+  "infinitybuttons.tooltip.crank_button": "Draai aan de muurslinger om een redstonepuls met vonken af te geven.",
+  "infinitybuttons.tooltip.hourglass_button": "Keer de zandloper om een langere redstonepuls naar het blok eronder te sturen.",
+  "block.infinitybuttons.cutting_board_button": "Snijplankknop",
+  "block.infinitybuttons.skillet_button": "Koekenpanknop",
+  "block.infinitybuttons.cooking_pot_button": "Kookpotknop"
 }
