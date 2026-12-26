@@ -14,6 +14,30 @@
     {
       "id": "infinitybuttons:hoglin_trophy_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:bear_trophy_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:blaze_trophy_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:fox_trophy_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:goat_trophy_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:wolf_trophy_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:wither_skeleton_trophy_button",
+      "required": false
     }
   ]
 }

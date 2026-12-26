@@ -12,8 +12,18 @@ import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopItems;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateItems;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightItems;
+import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
+import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedItems;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightItems;
+import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
+import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesItems;
+//? if neoforge {
+import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
+import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestItems;
+//?}
 import net.larsmans.infinitybuttons.item.InfinityButtonsItems;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.advancements.CriterionTrigger;
@@ -691,6 +701,22 @@ class DatapackSemanticsTest {
         for (RegistryEntry<? extends Block> holder : BopBlocks.BLOCKS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
+        for (RegistryEntry<? extends Block> holder : SupplementariesBlocks.BLOCKS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        for (RegistryEntry<? extends Block> holder : FarmersDelightBlocks.BLOCKS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        for (RegistryEntry<? extends Block> holder : HandcraftedBlocks.BLOCKS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        //? if neoforge {
+        for (RegistryEntry<? extends Block> holder : TwilightForestBlocks.BLOCKS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        //?} else {
+        /*paths.addAll(NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
+        *///?}
         return paths;
     }
 
@@ -708,8 +734,40 @@ class DatapackSemanticsTest {
         for (RegistryEntry<? extends Item> holder : BopItems.ITEMS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
+        for (RegistryEntry<? extends Item> holder : SupplementariesItems.ITEMS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        for (RegistryEntry<? extends Item> holder : FarmersDelightItems.ITEMS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        for (RegistryEntry<? extends Item> holder : HandcraftedItems.ITEMS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        //? if neoforge {
+        for (RegistryEntry<? extends Item> holder : TwilightForestItems.ITEMS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        //?} else {
+        /*paths.addAll(NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
+        *///?}
         return paths;
     }
+
+    //? if fabric {
+    /*private static final Set<String> NEOFORGE_ONLY_TWILIGHT_FOREST_IDS = Set.of(
+            "twilight_oak_plank_secret_button",
+            "canopy_plank_secret_button",
+            "twilight_mangrove_plank_secret_button",
+            "dark_plank_secret_button",
+            "time_plank_secret_button",
+            "transformation_plank_secret_button",
+            "mining_plank_secret_button",
+            "sorting_plank_secret_button",
+            "mazestone_brick_secret_button",
+            "underbrick_secret_button",
+            "castle_brick_secret_button"
+    );
+    *///?}
 
     private static Set<String> registeredTriggerPaths() {
         Set<String> paths = new TreeSet<>();
