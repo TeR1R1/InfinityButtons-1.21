@@ -11,7 +11,7 @@ import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.CriterionTrigger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-//? if <1.21.5 {
+//? if neoforge && <1.21.5 {
 import net.minecraft.gametest.framework.GameTest;
 //?}
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -24,20 +24,20 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.state.BlockState;
-//? if <1.21.5 {
+//? if neoforge && <1.21.5 {
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 //?}
 
 import java.util.Optional;
 
-//? if <1.21.5 {
+//? if neoforge && <1.21.5 {
 @GameTestHolder(InfinityButtons.MOD_ID)
 @PrefixGameTestTemplate(false)
 //?}
 public class CopperButtonLifecycleGameTests {
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty", timeoutTicks = 200)
     //?}
     public static void copperButtonRandomTickOxidationAndPressedPause(GameTestHelper helper) {
@@ -84,7 +84,7 @@ public class CopperButtonLifecycleGameTests {
         helper.succeed();
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty", timeoutTicks = 200)
     //?}
     public static void copperButtonWaxOnAndScrapeOxidation(GameTestHelper helper) {
@@ -124,7 +124,7 @@ public class CopperButtonLifecycleGameTests {
         helper.succeed();
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty", timeoutTicks = 200)
     //?}
     public static void waxedCopperButtonDewaxTriggersAndHoneyBottleSticky(GameTestHelper helper) {
@@ -182,7 +182,7 @@ public class CopperButtonLifecycleGameTests {
         helper.succeed();
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty", timeoutTicks = 200)
     //?}
     public static void stickyCopperButtonToggleAndAxeUnstickResetsPressed(GameTestHelper helper) {

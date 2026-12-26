@@ -51,6 +51,18 @@ jobs:
         timeout-minutes: 5
         run: ./gradlew :1.21.5-neoforge:runGameTestServer --no-daemon
 
+      - name: Run headless GameTests (1.21.1-fabric)
+        timeout-minutes: 5
+        run: ./gradlew :1.21.1-fabric:runGametest --no-daemon
+
+      - name: Run headless GameTests (1.21.4-fabric)
+        timeout-minutes: 5
+        run: ./gradlew :1.21.4-fabric:runGametest --no-daemon
+
+      - name: Run headless GameTests (1.21.5-fabric)
+        timeout-minutes: 5
+        run: ./gradlew :1.21.5-fabric:runGametest --no-daemon
+
       - name: Upload mod JARs
         uses: actions/upload-artifact@v4
         with:

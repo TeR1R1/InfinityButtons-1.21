@@ -13,7 +13,7 @@ import net.minecraft.core.Direction;
 //? if >=1.21.4 {
 /*import net.minecraft.core.registries.Registries;
 *///?}
-//? if <1.21.5 {
+//? if neoforge && <1.21.5 {
 import net.minecraft.gametest.framework.GameTest;
 //?}
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -41,7 +41,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-//? if <1.21.5 {
+//? if neoforge && <1.21.5 {
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 //?}
@@ -49,13 +49,13 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import java.util.List;
 import java.util.Optional;
 
-//? if <1.21.5 {
+//? if neoforge && <1.21.5 {
 @GameTestHolder(InfinityButtons.MOD_ID)
 @PrefixGameTestTemplate(false)
 //?}
 public class DatapackRuntimeGameTests {
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty")
     //?}
     public static void serverLootTablesResolveForAllBlocksAndDropExpectedItems(GameTestHelper helper) {
@@ -117,7 +117,7 @@ public class DatapackRuntimeGameTests {
         helper.succeed();
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty")
     //?}
     public static void serverRecipesLoadModAndVanillaOverrideButtons(GameTestHelper helper) {
@@ -184,7 +184,7 @@ public class DatapackRuntimeGameTests {
         helper.succeed();
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty")
     //?}
     public static void emergencyButtonPressTriggersEmergencyAdvancement(GameTestHelper helper) {
@@ -214,7 +214,7 @@ public class DatapackRuntimeGameTests {
         helper.succeed();
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty")
     //?}
     public static void waxedCopperButtonAxeScrapeTriggersWaxOffAndVanillaAdvancement(GameTestHelper helper) {
@@ -275,7 +275,7 @@ public class DatapackRuntimeGameTests {
         helper.succeed();
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty")
     //?}
     public static void copperButtonHoneycombWaxingAwardsVanillaWaxOnAdvancement(GameTestHelper helper) {

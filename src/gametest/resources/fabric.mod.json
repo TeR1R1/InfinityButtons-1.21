@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "infinitybuttons-gametest",
+  "version": "1.0.0",
+  "name": "Infinity Buttons GameTests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "net.larsmans.infinitybuttons.gametest.FabricInfinityButtonsGameTests"
+    ]
+  },
+  "depends": {
+    "infinitybuttons": "*",
+    "fabric-api": "*"
+  }
+}

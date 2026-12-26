@@ -11,7 +11,7 @@ import net.minecraft.core.Direction;
 //? if >=1.21.4 {
 /*import net.minecraft.core.component.DataComponents;
 *///?}
-//? if <1.21.5 {
+//? if neoforge && <1.21.5 {
 import net.minecraft.gametest.framework.GameTest;
 //?}
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -35,18 +35,18 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
-//? if <1.21.5 {
+//? if neoforge && <1.21.5 {
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 //?}
 
-//? if <1.21.5 {
+//? if neoforge && <1.21.5 {
 @GameTestHolder(InfinityButtons.MOD_ID)
 @PrefixGameTestTemplate(false)
 //?}
 public class SafeEmergencyButtonGameTests {
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty")
     //?}
     public static void safeEmergencyButtonEquipSlotAndInventory(GameTestHelper helper) {
@@ -74,6 +74,7 @@ public class SafeEmergencyButtonGameTests {
                     fail(helper, "Expected LivingEntity.getEquipmentSlotForItem == HEAD for " + holder.getId());
                     return;
                 }
+                //? if neoforge {
                 if (!stack.canEquip(EquipmentSlot.HEAD, player)) {
                     fail(helper, "Expected canEquip(HEAD) == true for " + holder.getId());
                     return;
@@ -82,6 +83,7 @@ public class SafeEmergencyButtonGameTests {
                     fail(helper, "Expected canEquip(CHEST) == false for " + holder.getId());
                     return;
                 }
+                //?}
             }
         }
 
@@ -104,7 +106,7 @@ public class SafeEmergencyButtonGameTests {
         helper.succeed();
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty")
     //?}
     public static void safeEmergencyButtonDispenseEquip(GameTestHelper helper) {
@@ -139,7 +141,7 @@ public class SafeEmergencyButtonGameTests {
         });
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty")
     //?}
     public static void safeEmergencyButtonAdvancementUnlock(GameTestHelper helper) {

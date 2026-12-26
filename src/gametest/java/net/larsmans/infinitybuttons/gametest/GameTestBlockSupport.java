@@ -2,7 +2,12 @@ package net.larsmans.infinitybuttons.gametest;
 
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
+//? if fabric {
+/*import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+*///?}
+//? if neoforge {
 import net.larsmans.infinitybuttons.IBEvents;
+//?}
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -36,8 +41,10 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+//? if neoforge {
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
+//?}
 
 import java.util.UUID;
 
@@ -78,7 +85,9 @@ public final class GameTestBlockSupport {
         ServerPlayer player = new MockServerPlayer(server, level, cookie.gameProfile(), cookie.clientInformation());
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection);
+        //? if neoforge {
         NetworkRegistry.configureMockConnection(connection);
+        //?}
         server.getPlayerList().placeNewPlayer(connection, player, cookie);
         player.setGameMode(GameType.SURVIVAL);
         GameType.SURVIVAL.updatePlayerAbilities(player.getAbilities());
@@ -127,6 +136,7 @@ public final class GameTestBlockSupport {
         }
     }
 
+    //? if neoforge {
     public static PlayerInteractEvent.RightClickBlock fireRightClickBlockEvent(
             GameTestHelper helper,
             BlockPos relativePos,
@@ -146,6 +156,26 @@ public final class GameTestBlockSupport {
             player.setShiftKeyDown(previous);
         }
     }
+    //?}
+
+    //? if fabric {
+    /*public static InteractionResult invokeUseBlockCallback(
+            GameTestHelper helper,
+            BlockPos relativePos,
+            Player player,
+            boolean sneaking
+    ) {
+        boolean previous = player.isShiftKeyDown();
+        player.setShiftKeyDown(sneaking);
+        try {
+            BlockPos absPos = helper.absolutePos(relativePos);
+            BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(absPos), Direction.UP, absPos, false);
+            return UseBlockCallback.EVENT.invoker().interact(player, helper.getLevel(), InteractionHand.MAIN_HAND, hit);
+        } finally {
+            player.setShiftKeyDown(previous);
+        }
+    }
+    *///?}
 
     public static Arrow spawnStationaryArrow(GameTestHelper helper, BlockPos relativePos) {
         Arrow arrow = helper.spawn(EntityType.ARROW, relativePos);

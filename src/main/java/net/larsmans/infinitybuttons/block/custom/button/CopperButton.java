@@ -73,7 +73,7 @@ public class CopperButton extends WaxedCopperButton implements WeatheringButton 
 
     @Override
     protected boolean isRandomlyTicking(BlockState state) {
-        return WeatheringButton.getNext(state.getBlock()).isPresent() && !state.getValue(PRESSED);
+        return this.weatherState != WeatheringCopper.WeatherState.OXIDIZED && !state.getValue(PRESSED);
     }
 
     @Override

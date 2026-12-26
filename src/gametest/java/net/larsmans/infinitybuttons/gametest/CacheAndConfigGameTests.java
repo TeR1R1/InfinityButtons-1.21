@@ -1,7 +1,7 @@
 package net.larsmans.infinitybuttons.gametest;
 
 import com.google.common.collect.BiMap;
-//? if <1.21.5 {
+//? if neoforge && <1.21.5 {
 import net.larsmans.infinitybuttons.InfinityButtons;
 //?}
 import net.larsmans.infinitybuttons.InfinityButtonsUtil;
@@ -10,7 +10,7 @@ import net.larsmans.infinitybuttons.block.custom.button.WeatheringButton;
 import net.larsmans.infinitybuttons.config.AlarmEnum;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.item.SafeEmergencyButtonItem;
-//? if <1.21.5 {
+//? if neoforge && <1.21.5 {
 import net.minecraft.gametest.framework.GameTest;
 //?}
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -19,7 +19,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 *///?}
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-//? if <1.21.5 {
+//? if neoforge && <1.21.5 {
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 //?}
@@ -32,13 +32,13 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
-//? if <1.21.5 {
+//? if neoforge && <1.21.5 {
 @GameTestHolder(InfinityButtons.MOD_ID)
 @PrefixGameTestTemplate(false)
 //?}
 public class CacheAndConfigGameTests {
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty")
     //?}
     public static void concurrentCacheLookupsAreThreadSafeAndImmutable(GameTestHelper helper) {
@@ -141,7 +141,7 @@ public class CacheAndConfigGameTests {
         helper.succeed();
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty")
     //?}
     public static void configSpecsAreSplitIntoClientAndServer(GameTestHelper helper) {

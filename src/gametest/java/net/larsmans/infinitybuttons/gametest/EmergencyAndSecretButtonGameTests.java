@@ -8,13 +8,16 @@ import net.larsmans.infinitybuttons.block.custom.emergencybutton.SEBStateEnum;
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-//? if <1.21.5 {
+//? if neoforge && <1.21.5 {
 import net.minecraft.gametest.framework.GameTest;
 //?}
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-//? if >=1.21.5 {
+//? if fabric {
+/*import net.minecraft.tags.BlockTags;
+*///?}
+//? if neoforge && >=1.21.5 {
 /*import net.minecraft.util.TriState;
 *///?}
 import net.minecraft.world.InteractionResult;
@@ -25,24 +28,26 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-//? if <1.21.5 {
+//? if neoforge && <1.21.5 {
 import net.neoforged.neoforge.common.util.TriState;
 //?}
+//? if neoforge {
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-//? if <1.21.5 {
+//?}
+//? if neoforge && <1.21.5 {
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 //?}
 
 import java.util.Optional;
 
-//? if <1.21.5 {
+//? if neoforge && <1.21.5 {
 @GameTestHolder(InfinityButtons.MOD_ID)
 @PrefixGameTestTemplate(false)
 //?}
 public class EmergencyAndSecretButtonGameTests {
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty", timeoutTicks = 200)
     //?}
     public static void emergencyButtonSignalTriggerAndVillagerPanic(GameTestHelper helper) {
@@ -94,7 +99,7 @@ public class EmergencyAndSecretButtonGameTests {
         });
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty", timeoutTicks = 200)
     //?}
     public static void safeEmergencyButtonStateMachineAndVillagerPanic(GameTestHelper helper) {
@@ -127,7 +132,8 @@ public class EmergencyAndSecretButtonGameTests {
             return;
         }
 
-        // IBEvents sneak override
+        // IBEvents / UseBlockCallback sneak override
+        //? if neoforge {
         PlayerInteractEvent.RightClickBlock sneakEvent =
                 GameTestBlockSupport.fireRightClickBlockEvent(helper, sebPos, survival, true);
         if (sneakEvent.getUseBlock() != TriState.TRUE || sneakEvent.getUseItem() != TriState.FALSE) {
@@ -137,6 +143,13 @@ public class EmergencyAndSecretButtonGameTests {
 
         // Survival sneak-click opens cover to OPEN
         GameTestBlockSupport.sneakUseWithoutItem(helper, sebPos, survival);
+        //?} else {
+        /*InteractionResult sneakResult = GameTestBlockSupport.invokeUseBlockCallback(helper, sebPos, survival, true);
+        if (!sneakResult.consumesAction()) {
+            GameTestBlockSupport.fail(helper, "Expected Fabric UseBlockCallback crouch override on SafeEmergencyButton, got " + sneakResult);
+            return;
+        }
+        *///?}
         if (!GameTestBlockSupport.checkProperty(helper, sebPos, SafeEmergencyButton.STATE, SEBStateEnum.OPEN, "Opened to OPEN")
                 || !GameTestBlockSupport.checkSignal(helper, sebPos, Direction.UP, 0, 0, "OPEN emits no signal")) {
             return;
@@ -175,7 +188,7 @@ public class EmergencyAndSecretButtonGameTests {
         });
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty", timeoutTicks = 200)
     //?}
     public static void secretButtonFacingGuardAndBookshelfEnchantPower(GameTestHelper helper) {
@@ -190,6 +203,7 @@ public class EmergencyAndSecretButtonGameTests {
         helper.setBlock(bookshelfPos, bookshelfState);
         helper.setBlock(brickPos, brickState);
 
+        //? if neoforge {
         float bookshelfBonus = helper.getBlockState(bookshelfPos)
                 .getEnchantPowerBonus(helper.getLevel(), helper.absolutePos(bookshelfPos));
         float brickBonus = helper.getBlockState(brickPos)
@@ -202,6 +216,16 @@ public class EmergencyAndSecretButtonGameTests {
             GameTestBlockSupport.fail(helper, "Expected BrickSecretButton enchant power 0.0f, got " + brickBonus);
             return;
         }
+        //?} else {
+        /*if (!helper.getBlockState(bookshelfPos).is(BlockTags.ENCHANTMENT_POWER_PROVIDER)) {
+            GameTestBlockSupport.fail(helper, "Expected BookshelfSecretButton to be in ENCHANTMENT_POWER_PROVIDER tag");
+            return;
+        }
+        if (helper.getBlockState(brickPos).is(BlockTags.ENCHANTMENT_POWER_PROVIDER)) {
+            GameTestBlockSupport.fail(helper, "Expected BrickSecretButton not to be in ENCHANTMENT_POWER_PROVIDER tag");
+            return;
+        }
+        *///?}
 
         Player player = GameTestBlockSupport.makePlayer(helper, GameType.SURVIVAL);
         for (Direction face : Direction.values()) {

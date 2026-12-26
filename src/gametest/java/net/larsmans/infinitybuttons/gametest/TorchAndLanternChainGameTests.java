@@ -1,6 +1,6 @@
 package net.larsmans.infinitybuttons.gametest;
 
-//? if <1.21.5 {
+//? if neoforge && <1.21.5 {
 import net.larsmans.infinitybuttons.InfinityButtons;
 //?}
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
@@ -11,7 +11,7 @@ import net.larsmans.infinitybuttons.block.custom.torch.RedstoneWallTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-//? if <1.21.5 {
+//? if neoforge && <1.21.5 {
 import net.minecraft.gametest.framework.GameTest;
 //?}
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -27,18 +27,18 @@ import net.minecraft.world.level.block.RedStoneWireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-//? if <1.21.5 {
+//? if neoforge && <1.21.5 {
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 //?}
 
-//? if <1.21.5 {
+//? if neoforge && <1.21.5 {
 @GameTestHolder(InfinityButtons.MOD_ID)
 @PrefixGameTestTemplate(false)
 //?}
 public class TorchAndLanternChainGameTests {
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty", timeoutTicks = 200)
     //?}
     public static void torchButtonAndWallTorchButtonSignalsAndTiming(GameTestHelper helper) {
@@ -91,7 +91,7 @@ public class TorchAndLanternChainGameTests {
         });
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty", timeoutTicks = 200)
     //?}
     public static void torchLeverAndWallTorchLeverPersistentToggle(GameTestHelper helper) {
@@ -133,7 +133,7 @@ public class TorchAndLanternChainGameTests {
         });
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty", timeoutTicks = 200)
     //?}
     public static void redstoneTorchButtonAndLeverVariants(GameTestHelper helper) {
@@ -211,7 +211,7 @@ public class TorchAndLanternChainGameTests {
         });
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty", timeoutTicks = 200)
     //?}
     public static void lanternButtonAndLeverPlacementAndTiming(GameTestHelper helper) {
@@ -270,7 +270,7 @@ public class TorchAndLanternChainGameTests {
         });
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty", timeoutTicks = 200)
     //?}
     public static void lanternChainVerticalConductionAndRemoval(GameTestHelper helper) {

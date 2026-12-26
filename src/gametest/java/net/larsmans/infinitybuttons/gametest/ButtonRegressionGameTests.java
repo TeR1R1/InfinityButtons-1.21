@@ -1,7 +1,9 @@
 package net.larsmans.infinitybuttons.gametest;
 
+//? if neoforge {
 import net.larsmans.infinitybuttons.IBEvents;
-//? if <1.21.5 {
+//?}
+//? if neoforge && <1.21.5 {
 import net.larsmans.infinitybuttons.InfinityButtons;
 //?}
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
@@ -14,18 +16,21 @@ import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-//? if <1.21.5 {
+//? if neoforge && <1.21.5 {
 import net.minecraft.gametest.framework.GameTest;
 //?}
 import net.minecraft.gametest.framework.GameTestHelper;
 //? if >=1.21.5 {
 /*import net.minecraft.network.chat.Component;
-import net.minecraft.util.TriState;
+*///?}
+//? if neoforge && >=1.21.5 {
+/*import net.minecraft.util.TriState;
 *///?}
 import net.minecraft.world.InteractionHand;
-//? if >=1.21.4 {
+//? if fabric || >=1.21.4 {
 /*import net.minecraft.world.InteractionResult;
-*///?} else {
+*///?}
+//? if <1.21.4 {
 import net.minecraft.world.ItemInteractionResult;
 //?}
 import net.minecraft.world.entity.player.Player;
@@ -39,22 +44,24 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-//? if <1.21.5 {
+//? if neoforge && <1.21.5 {
 import net.neoforged.neoforge.common.util.TriState;
 //?}
+//? if neoforge {
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-//? if <1.21.5 {
+//?}
+//? if neoforge && <1.21.5 {
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 //?}
 
-//? if <1.21.5 {
+//? if neoforge && <1.21.5 {
 @GameTestHolder(InfinityButtons.MOD_ID)
 @PrefixGameTestTemplate(false)
 //?}
 public class ButtonRegressionGameTests {
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty")
     //?}
     public static void redstoneTorchLightLevelsDependOnLit(GameTestHelper helper) {
@@ -81,7 +88,7 @@ public class ButtonRegressionGameTests {
         helper.succeed();
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty")
     //?}
     public static void letterButtonsDoNotOcclude(GameTestHelper helper) {
@@ -96,7 +103,7 @@ public class ButtonRegressionGameTests {
         helper.succeed();
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty")
     //?}
     public static void waterloggedPrismarineButtonLeavesWaterWhenSupportBroken(GameTestHelper helper) {
@@ -118,7 +125,7 @@ public class ButtonRegressionGameTests {
         helper.succeed();
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty")
     //?}
     public static void torchLeversToggleWithoutAutoResetAndWallShapeMatchesVanilla(GameTestHelper helper) {
@@ -179,7 +186,7 @@ public class ButtonRegressionGameTests {
         });
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty")
     //?}
     public static void copperButtonItemAbilitiesAndFallbacks(GameTestHelper helper) {
@@ -257,7 +264,7 @@ public class ButtonRegressionGameTests {
         helper.succeed();
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty")
     //?}
     public static void adventureModeSyncAndSneakEventGuard(GameTestHelper helper) {
@@ -287,6 +294,7 @@ public class ButtonRegressionGameTests {
             return;
         }
 
+        //? if neoforge {
         BlockPos absSeb = helper.absolutePos(sebPos);
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(absSeb), Direction.UP, absSeb, false);
 
@@ -309,6 +317,19 @@ public class ButtonRegressionGameTests {
         }
 
         helper.useBlock(sebPos, survivalPlayer);
+        //?} else {
+        /*InteractionResult standingResult = GameTestBlockSupport.invokeUseBlockCallback(helper, sebPos, survivalPlayer, false);
+        if (standingResult != InteractionResult.PASS) {
+            fail(helper, "Standing right-click should return PASS from UseBlockCallback, got " + standingResult);
+            return;
+        }
+
+        InteractionResult sneakingResult = GameTestBlockSupport.invokeUseBlockCallback(helper, sebPos, survivalPlayer, true);
+        if (!sneakingResult.consumesAction()) {
+            fail(helper, "Sneaking right-click should consume action via UseBlockCallback, got " + sneakingResult);
+            return;
+        }
+        *///?}
         if (helper.getBlockState(sebPos).getValue(SafeEmergencyButton.STATE) != SEBStateEnum.OPEN) {
             fail(helper, "Survival player should be able to open SafeEmergencyButton case while sneaking");
             return;

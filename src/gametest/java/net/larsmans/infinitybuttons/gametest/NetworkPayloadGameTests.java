@@ -1,23 +1,28 @@
 package net.larsmans.infinitybuttons.gametest;
 
 import com.mojang.authlib.GameProfile;
+import io.netty.buffer.Unpooled;
 import io.netty.channel.embedded.EmbeddedChannel;
-//? if <1.21.5 {
+//? if neoforge && <1.21.5 {
 import net.larsmans.infinitybuttons.InfinityButtons;
 //?}
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.EmergencyButton;
 import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButton;
 import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButtonEnum;
+import net.larsmans.infinitybuttons.config.AlarmEnum;
+import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
+import net.larsmans.infinitybuttons.network.ConfigSyncPayload;
 import net.larsmans.infinitybuttons.network.IBNetwork;
 import net.larsmans.infinitybuttons.network.LetterButtonSelectPayload;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-//? if <1.21.5 {
+//? if neoforge && <1.21.5 {
 import net.minecraft.gametest.framework.GameTest;
 //?}
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 //? if >=1.21.5 {
 /*import net.minecraft.network.chat.Component;
 *///?}
@@ -35,21 +40,23 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ObserverBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
-//? if <1.21.5 {
+//? if neoforge && <1.21.5 {
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 //?}
+//? if neoforge {
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
+//?}
 
 import java.util.UUID;
 
-//? if <1.21.5 {
+//? if neoforge && <1.21.5 {
 @GameTestHolder(InfinityButtons.MOD_ID)
 @PrefixGameTestTemplate(false)
 //?}
 public class NetworkPayloadGameTests {
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty")
     //?}
     public static void letterButtonSelectRejectsUnloadedChunk(GameTestHelper helper) {
@@ -73,7 +80,7 @@ public class NetworkPayloadGameTests {
         helper.succeed();
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty")
     //?}
     public static void letterButtonSelectRejectsOutOfReach(GameTestHelper helper) {
@@ -104,7 +111,7 @@ public class NetworkPayloadGameTests {
         helper.succeed();
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty")
     //?}
     public static void letterButtonSelectRejectsSpectatorAndAdventure(GameTestHelper helper) {
@@ -150,7 +157,7 @@ public class NetworkPayloadGameTests {
         helper.succeed();
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty")
     //?}
     public static void letterButtonSelectIgnoresNonLetterButtonBlock(GameTestHelper helper) {
@@ -175,7 +182,7 @@ public class NetworkPayloadGameTests {
         helper.succeed();
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty")
     //?}
     public static void letterButtonSelectIgnoresNonServerPlayer(GameTestHelper helper) {
@@ -205,7 +212,7 @@ public class NetworkPayloadGameTests {
         helper.succeed();
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty")
     //?}
     public static void letterButtonSelectAllowsSurvivalAndCreativeAndNotifiesNeighbors(GameTestHelper helper) {
@@ -249,7 +256,7 @@ public class NetworkPayloadGameTests {
         });
     }
 
-    //? if <1.21.5 {
+    //? if neoforge && <1.21.5 {
     @GameTest(template = "empty")
     //?}
     public static void serverPacketDispatchSmokeTest(GameTestHelper helper) {
@@ -264,9 +271,11 @@ public class NetworkPayloadGameTests {
         );
 
         ServerPlayer serverPlayer = createRealServerPlayer(helper.getLevel(), GameType.SURVIVAL);
+        //? if neoforge {
         for (ServerPlayer existing : helper.getLevel().players()) {
             NetworkRegistry.configureMockConnection(existing.connection.getConnection());
         }
+        //?}
         ArmorStand armorStand = helper.spawn(EntityType.ARMOR_STAND, new BlockPos(2, 1, 1));
 
         LetterButton letterButton = (LetterButton) InfinityButtonsBlocks.LETTER_BUTTON.get();
@@ -279,6 +288,50 @@ public class NetworkPayloadGameTests {
 
         EmergencyButton.emergencySound(helper.getLevel(), absEmergencyPos);
         IBNetwork.sendConfigSync(serverPlayer);
+
+        // Verify ConfigSyncPayload codec round-trip and synced server config override lifecycle
+        InfinityButtonsConfig.ServerConfig customConfig = new InfinityButtonsConfig.ServerConfig(
+                AlarmEnum.GLOBAL,
+                14,
+                false,
+                true,
+                true,
+                true
+        );
+        ConfigSyncPayload outbound = ConfigSyncPayload.fromServerConfig(customConfig);
+        //? if neoforge {
+        RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(
+                Unpooled.buffer(),
+                helper.getLevel().registryAccess(),
+                net.neoforged.neoforge.network.connection.ConnectionType.NEOFORGE
+        );
+        //?} else {
+        /*RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(
+                Unpooled.buffer(),
+                helper.getLevel().registryAccess()
+        );
+        *///?}
+        try {
+            ConfigSyncPayload.STREAM_CODEC.encode(buf, outbound);
+            ConfigSyncPayload decoded = ConfigSyncPayload.STREAM_CODEC.decode(buf);
+            if (!outbound.equals(decoded)) {
+                fail(helper, "ConfigSyncPayload codec round-trip mismatch: expected " + outbound + ", got " + decoded);
+                return;
+            }
+            InfinityButtonsConfig.applySyncedServerConfig(decoded.toServerConfig());
+            if (!InfinityButtonsConfig.isServerSynced()
+                    || !customConfig.equals(InfinityButtonsConfig.effectiveServer())) {
+                fail(helper, "Expected effectiveServer() to reflect synced ConfigSyncPayload");
+                return;
+            }
+        } finally {
+            buf.release();
+            InfinityButtonsConfig.clearSyncedServerConfig();
+        }
+        if (InfinityButtonsConfig.isServerSynced()) {
+            fail(helper, "Expected clearSyncedServerConfig() to clear synced server config");
+            return;
+        }
 
         helper.succeed();
     }
@@ -300,7 +353,9 @@ public class NetworkPayloadGameTests {
         ServerPlayer player = new TestServerPlayer(server, level, cookie.gameProfile(), cookie.clientInformation());
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection);
+        //? if neoforge {
         NetworkRegistry.configureMockConnection(connection);
+        //?}
         server.getPlayerList().placeNewPlayer(connection, player, cookie);
         player.setGameMode(gameType);
         return player;
