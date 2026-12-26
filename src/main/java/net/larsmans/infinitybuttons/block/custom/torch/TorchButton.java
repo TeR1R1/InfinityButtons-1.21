@@ -3,6 +3,8 @@ package net.larsmans.infinitybuttons.block.custom.torch;
 import com.mojang.serialization.MapCodec;
 
 import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
+import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
@@ -84,10 +86,12 @@ public class TorchButton extends AbstractHorizontalButton {
             if (state.getValue(PRESSED)) {
                 this.powerOff(state, level, pos);
                 this.playClickSound(player, level, pos, false);
+                ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), false, true);
                 level.gameEvent(player, GameEvent.BLOCK_DEACTIVATE, pos);
             } else {
                 this.powerOn(state, level, pos);
                 this.playClickSound(player, level, pos, true);
+                ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), true, true);
                 level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
             }
             //? if >=1.21.4 {
@@ -166,7 +170,12 @@ public class TorchButton extends AbstractHorizontalButton {
 
     @Override
     protected SoundEvent getClickSound(boolean pressed) {
-        return SoundEvents.WOODEN_BUTTON_CLICK_ON;
+        return pressed ? SoundEvents.WOODEN_BUTTON_CLICK_ON : SoundEvents.WOODEN_BUTTON_CLICK_OFF;
+    }
+
+    @Override
+    public MaterialFeedbackType getMaterialFeedbackType() {
+        return MaterialFeedbackType.FLAME;
     }
 
     @Override

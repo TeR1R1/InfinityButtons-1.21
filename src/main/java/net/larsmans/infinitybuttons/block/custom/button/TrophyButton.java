@@ -1,5 +1,6 @@
 package net.larsmans.infinitybuttons.block.custom.button;
 
+import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -139,6 +140,11 @@ public abstract class TrophyButton extends AbstractWallButton {
     @Override
     protected SoundEvent getClickSound(boolean pressed) {
         return pressed ? SoundEvents.WOODEN_BUTTON_CLICK_ON : SoundEvents.WOODEN_BUTTON_CLICK_OFF;
+    }
+
+    @Override
+    public MaterialFeedbackType getMaterialFeedbackType() {
+        return MaterialFeedbackType.WOOD;
     }
 
     @Override

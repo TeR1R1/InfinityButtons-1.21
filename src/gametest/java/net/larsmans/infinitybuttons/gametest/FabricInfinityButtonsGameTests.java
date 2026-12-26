@@ -537,6 +537,15 @@ public final class FabricInfinityButtonsGameTests {
     public void immersiveCompatButtonsShapesSignalsAndReset(GameTestHelper helper) {
         CrossModCompatibilityGameTests.immersiveCompatButtonsShapesSignalsAndReset(helper);
     }
+
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 100)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
+    //?}
+    public void farmersDelightKitchenButtonsInteractSignalAndReset(GameTestHelper helper) {
+        CrossModCompatibilityGameTests.farmersDelightKitchenButtonsInteractSignalAndReset(helper);
+    }
 }
 *///?} else {
 public final class FabricInfinityButtonsGameTests {

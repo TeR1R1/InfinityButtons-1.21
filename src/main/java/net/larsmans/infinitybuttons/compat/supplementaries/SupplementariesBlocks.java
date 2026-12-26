@@ -6,7 +6,10 @@ import net.larsmans.infinitybuttons.registry.IBRegistry;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+
+import java.util.function.Function;
 
 public final class SupplementariesBlocks {
 
@@ -76,6 +79,30 @@ public final class SupplementariesBlocks {
             1.5f,
             6.0f
     );
+    public static final RegistryEntry<Block> FAUCET_BUTTON = registerMechanism(
+            "faucet_button",
+            MapColor.METAL,
+            SoundType.METAL,
+            1.5f,
+            6.0f,
+            props -> new FaucetButton(props, FACTORY.lazyModBlock("faucet"))
+    );
+    public static final RegistryEntry<Block> CRANK_BUTTON = registerMechanism(
+            "crank_button",
+            MapColor.STONE,
+            SoundType.STONE,
+            1.0f,
+            3.0f,
+            props -> new CrankButton(props, FACTORY.lazyModBlock("crank"))
+    );
+    public static final RegistryEntry<Block> HOURGLASS_BUTTON = registerMechanism(
+            "hourglass_button",
+            MapColor.GOLD,
+            SoundType.GLASS,
+            1.0f,
+            3.0f,
+            props -> new HourglassButton(props, FACTORY.lazyModBlock("hourglass"))
+    );
 
     private SupplementariesBlocks() {
     }
@@ -93,6 +120,23 @@ public final class SupplementariesBlocks {
                 blockId,
                 () -> CompatBlockFactory.secretProperties(mapColor, soundType, true, destroyTime, explosionResistance),
                 props -> style.create(props, FACTORY.resolveModBlock(upstreamBlockPath))
+        );
+        FACTORY.registerBlockItem(blockId, block);
+        return block;
+    }
+
+    private static RegistryEntry<Block> registerMechanism(
+            String blockId,
+            MapColor mapColor,
+            SoundType soundType,
+            float destroyTime,
+            float explosionResistance,
+            Function<BlockBehaviour.Properties, Block> factory
+    ) {
+        RegistryEntry<Block> block = FACTORY.registerBlock(
+                blockId,
+                () -> CompatBlockFactory.secretProperties(mapColor, soundType, false, destroyTime, explosionResistance),
+                factory
         );
         FACTORY.registerBlockItem(blockId, block);
         return block;
