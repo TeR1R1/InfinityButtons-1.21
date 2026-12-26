@@ -59,11 +59,12 @@ class ModCompatIsolationTest {
     }
 
     @Test
-    void testAllCompatBlocksHaveClientAssetsAndBilingualTranslations() throws IOException {
+    void testAllCompatBlocksHaveClientAssetsAndTranslations() throws IOException {
         Path repoRoot = findRepositoryRoot();
         Path assetsRoot = repoRoot.resolve("src/main/resources/assets/infinitybuttons");
-        JsonObject enUs = parseJsonObject(assetsRoot.resolve("lang/en_us.json"));
-        JsonObject zhCn = parseJsonObject(assetsRoot.resolve("lang/zh_cn.json"));
+        Map<String, JsonObject> locales = LocalizationParityTest.loadAllLocaleFiles(assetsRoot.resolve("lang"));
+        assertTrue(locales.containsKey("en_us.json"), "Expected en_us.json to exist");
+        assertTrue(locales.containsKey("zh_cn.json"), "Expected zh_cn.json to exist");
 
         Set<String> allCompatBlocks = new TreeSet<>();
         allCompatBlocks.addAll(blockPaths(CreateBlocks.BLOCKS.getEntries()));
@@ -102,11 +103,15 @@ class ModCompatIsolationTest {
             }
 
             String langKey = "block.infinitybuttons." + blockId;
-            if (!enUs.has(langKey) || enUs.get(langKey).getAsString().isBlank()) {
-                failures.add("Missing en_us.json translation for " + langKey);
-            }
-            if (!zhCn.has(langKey) || zhCn.get(langKey).getAsString().isBlank()) {
-                failures.add("Missing zh_cn.json translation for " + langKey);
+            for (Map.Entry<String, JsonObject> localeEntry : locales.entrySet()) {
+                String localeFile = localeEntry.getKey();
+                JsonObject localeJson = localeEntry.getValue();
+                if (!localeJson.has(langKey)
+                        || !localeJson.get(langKey).isJsonPrimitive()
+                        || !localeJson.get(langKey).getAsJsonPrimitive().isString()
+                        || localeJson.get(langKey).getAsString().isBlank()) {
+                    failures.add("Missing or blank " + localeFile + " translation for " + langKey);
+                }
             }
         }
 
