@@ -4,6 +4,8 @@ import com.mojang.serialization.MapCodec;
 
 import net.larsmans.infinitybuttons.block.custom.button.AbstractWallButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfile;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfiles;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
 import net.larsmans.infinitybuttons.platform.IBServices;
@@ -13,6 +15,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -59,12 +62,24 @@ public class DoorbellButton extends AbstractWallButton implements HoverTextBlock
 
     @Override
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
-        ButtonFeedbackHelper.playClickSound(pressed ? player : null, level, pos, this.getMaterialFeedbackType(), this.getClickSound(pressed), 0.3f, 1.0f, pressed);
+        BlockState state = level.getBlockState(pos);
+        float volume = pressed ? 0.3f : 0.18f;
+        float basePitch = pressed ? 1.0f : 0.65f;
+        ButtonFeedbackHelper.playClickSound(
+                pressed ? player : null,
+                level,
+                pos,
+                this.getFeedbackProfile(state),
+                this.getClickSound(pressed),
+                volume,
+                basePitch,
+                pressed
+        );
     }
 
     @Override
     protected SoundEvent getClickSound(boolean pressed) {
-        return InfinityButtonsSounds.DOORBELL.get();
+        return pressed ? InfinityButtonsSounds.DOORBELL.get() : SoundEvents.STONE_BUTTON_CLICK_OFF;
     }
 
     @Override
@@ -73,11 +88,17 @@ public class DoorbellButton extends AbstractWallButton implements HoverTextBlock
     }
 
     @Override
+    public ButtonFeedbackProfile getFeedbackProfile(@Nullable BlockState state) {
+        return ButtonFeedbackProfiles.DOORBELL;
+    }
+
+    @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (state.getValue(PRESSED)) {
             level.setBlock(pos, state.setValue(PRESSED, false), Block.UPDATE_ALL);
             this.updateNeighbors(state, level, pos);
-            ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), false, false);
+            this.playClickSound(null, level, pos, false);
+            ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getFeedbackProfile(state), false, false);
             level.gameEvent(null, GameEvent.BLOCK_DEACTIVATE, pos);
         }
     }

@@ -24,12 +24,18 @@ public abstract class AbstractLeverableButton extends AbstractButton {
             if (state.getValue(PRESSED)) {
                 this.powerOff(state, level, pos);
                 this.playClickSound(player, level, pos, false);
-                ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), false, true);
+                ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getFeedbackProfile(state), false, true);
+                if (level.isClientSide) {
+                    this.spawnAdditionalInteractionParticles(level, pos, state, false);
+                }
                 level.gameEvent(player, GameEvent.BLOCK_DEACTIVATE, pos);
             } else {
                 this.powerOn(state, level, pos);
                 this.playClickSound(player, level, pos, true);
-                ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), true, true);
+                ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getFeedbackProfile(state), true, true);
+                if (level.isClientSide) {
+                    this.spawnAdditionalInteractionParticles(level, pos, state, true);
+                }
                 level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
             }
         } else {
@@ -38,7 +44,10 @@ public abstract class AbstractLeverableButton extends AbstractButton {
             }
             this.powerOn(state, level, pos);
             this.playClickSound(player, level, pos, true);
-            ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), true, true);
+            ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getFeedbackProfile(state), true, true);
+            if (level.isClientSide) {
+                this.spawnAdditionalInteractionParticles(level, pos, state, true);
+            }
             level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
         }
         //? if >=1.21.4 {

@@ -1,0 +1,9 @@
+{
+  "parent": "infinitybuttons:block/handcrafted/trophy_button_pressed",
+  "textures": {
+    "particle": "minecraft:block/dark_oak_planks",
+    "plaque": "minecraft:block/dark_oak_planks",
+    "head": "minecraft:block/gold_block",
+    "accent": "minecraft:block/magma"
+  }
+}

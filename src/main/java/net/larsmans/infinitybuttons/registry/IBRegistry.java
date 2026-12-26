@@ -44,7 +44,7 @@ public final class IBRegistry<T> {
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(this.modId, name);
         //? if neoforge {
         DeferredHolder<T, R> holder = this.deferredRegister.register(name, supplier);
-        RegistryEntry<R> entry = new RegistryEntry<>(id, holder);
+        RegistryEntry<R> entry = new RegistryEntry<>(id, holder, supplier);
         //?} else {
         /*RegistryEntry<R> entry = new RegistryEntry<>(id, supplier);
         *///?}
