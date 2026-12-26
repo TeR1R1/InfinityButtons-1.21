@@ -36,7 +36,8 @@ public final class InfinityButtonsConfig {
             "tooltips",
             "diamondParticles",
             "buttonAnimations",
-            "interactionParticles"
+            "interactionParticles",
+            "enhancedButtonSounds"
     );
 
     public static final Set<String> SERVER_KEYS = Set.of(
@@ -188,7 +189,15 @@ public final class InfinityButtonsConfig {
         boolean diamondParticles = readBoolean(json, "diamondParticles", ClientConfig.DEFAULT.diamondParticles());
         boolean buttonAnimations = readBoolean(json, "buttonAnimations", ClientConfig.DEFAULT.buttonAnimations());
         boolean interactionParticles = readBoolean(json, "interactionParticles", ClientConfig.DEFAULT.interactionParticles());
-        return new ClientConfig(muteAlarmSound, tooltips, diamondParticles, buttonAnimations, interactionParticles);
+        boolean enhancedButtonSounds = readBoolean(json, "enhancedButtonSounds", ClientConfig.DEFAULT.enhancedButtonSounds());
+        return new ClientConfig(
+                muteAlarmSound,
+                tooltips,
+                diamondParticles,
+                buttonAnimations,
+                interactionParticles,
+                enhancedButtonSounds
+        );
     }
 
     private static ServerConfig fromServerJson(JsonObject json) {
@@ -215,6 +224,7 @@ public final class InfinityButtonsConfig {
         json.addProperty("diamondParticles", config.diamondParticles());
         json.addProperty("buttonAnimations", config.buttonAnimations());
         json.addProperty("interactionParticles", config.interactionParticles());
+        json.addProperty("enhancedButtonSounds", config.enhancedButtonSounds());
         return json;
     }
 
@@ -296,9 +306,10 @@ public final class InfinityButtonsConfig {
             boolean tooltips,
             boolean diamondParticles,
             boolean buttonAnimations,
-            boolean interactionParticles
+            boolean interactionParticles,
+            boolean enhancedButtonSounds
     ) {
-        public static final ClientConfig DEFAULT = new ClientConfig(false, true, true, true, true);
+        public static final ClientConfig DEFAULT = new ClientConfig(false, true, true, true, true, true);
     }
 
     public record ServerConfig(
