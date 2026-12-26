@@ -5,7 +5,7 @@
 	"parent": "block/block",
 	"textures": {
 		"0": "infinitybuttons:block/lamp_off",
-		"3": "block/blast_furnace_top",
+		"3": "minecraft:block/blast_furnace_top",
 		"particle": "infinitybuttons:block/lamp_off"
 	},
 	"elements": [

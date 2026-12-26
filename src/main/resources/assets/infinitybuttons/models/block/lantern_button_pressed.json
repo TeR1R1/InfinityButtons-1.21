@@ -5,7 +5,7 @@
 	"parent": "block/block",
 	"textures": {
 		"1": "infinitybuttons:block/lantern_pressed",
-		"particle": "block/lantern"
+		"particle": "minecraft:block/lantern"
 	},
 	"elements": [
 		{

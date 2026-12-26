@@ -70,41 +70,41 @@
     },
     "pressed=false,face=wall,facing=north": {
       "model": "infinitybuttons:block/console_buttons/big_console_button",
-      "x": -90,
+      "x": 270,
       "y": 180
     },
     "pressed=true,face=wall,facing=north": {
       "model": "infinitybuttons:block/console_buttons/big_console_button_pressed",
-      "x": -90,
+      "x": 270,
       "y": 180
     },
     "pressed=false,face=wall,facing=east": {
       "model": "infinitybuttons:block/console_buttons/big_console_button",
-      "x": -90,
+      "x": 270,
       "y": 270
     },
     "pressed=true,face=wall,facing=east": {
       "model": "infinitybuttons:block/console_buttons/big_console_button_pressed",
-      "x": -90,
+      "x": 270,
       "y": 270
     },
     "pressed=false,face=wall,facing=west": {
       "model": "infinitybuttons:block/console_buttons/big_console_button",
-      "x": -90,
+      "x": 270,
       "y": 90
     },
     "pressed=true,face=wall,facing=west": {
       "model": "infinitybuttons:block/console_buttons/big_console_button_pressed",
-      "x": -90,
+      "x": 270,
       "y": 90
     },
     "pressed=false,face=wall,facing=south": {
       "model": "infinitybuttons:block/console_buttons/big_console_button",
-      "x": -90
+      "x": 270
     },
     "pressed=true,face=wall,facing=south": {
       "model": "infinitybuttons:block/console_buttons/big_console_button_pressed",
-      "x": -90
+      "x": 270
     }
   }
 }
