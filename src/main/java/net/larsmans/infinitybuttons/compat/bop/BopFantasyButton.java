@@ -6,6 +6,7 @@ import com.mojang.serialization.MapCodec;
 *///?}
 import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractSmallButton;
+import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
 import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.core.BlockPos;
@@ -334,6 +335,16 @@ public class BopFantasyButton extends AbstractSmallButton implements HoverTextBl
             case ROSE_QUARTZ -> pressed ? SoundEvents.AMETHYST_CLUSTER_HIT : SoundEvents.AMETHYST_BLOCK_CHIME;
             case FLESH -> pressed ? SoundEvents.SLIME_SQUISH : SoundEvents.HONEY_BLOCK_SLIDE;
             case BRIMSTONE_FUMAROLE -> pressed ? SoundEvents.BLAZE_SHOOT : SoundEvents.FIRE_EXTINGUISH;
+        };
+    }
+
+    @Override
+    public MaterialFeedbackType getMaterialFeedbackType() {
+        return switch (this.variant) {
+            case GLOWSHROOM -> MaterialFeedbackType.CRYSTAL;
+            case ROSE_QUARTZ -> MaterialFeedbackType.CRYSTAL;
+            case FLESH -> MaterialFeedbackType.WATER;
+            case BRIMSTONE_FUMAROLE -> MaterialFeedbackType.FLAME;
         };
     }
 

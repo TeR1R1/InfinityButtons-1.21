@@ -38,6 +38,7 @@ import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfile;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackProvider;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
+import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedTrophyButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.HoglinTrophyButton;
@@ -168,6 +169,7 @@ class ButtonFeedbackTest {
                 RedstoneWallTorchButton.class,
                 TorchButton.class,
                 WallTorchButton.class,
+                BopFantasyButton.class,
                 FarmersDelightKitchenButton.class,
                 HandcraftedTrophyButton.class,
                 HoglinTrophyButton.class,
