@@ -211,7 +211,7 @@ class ButtonFeedbackTest {
 
         InfinityButtonsConfig.saveClient(
                 tempDir,
-                new InfinityButtonsConfig.ClientConfig(false, true, true, false)
+                new InfinityButtonsConfig.ClientConfig(false, true, true, true, false)
         );
         InfinityButtonsConfig.loadClient(tempDir);
 
