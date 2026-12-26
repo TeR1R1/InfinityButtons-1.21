@@ -16,8 +16,18 @@ import net.larsmans.infinitybuttons.compat.core.CompatMaterialSet;
 import net.larsmans.infinitybuttons.compat.core.CompatSecretButtonStyle;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateItems;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightItems;
+import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
+import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedItems;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightItems;
+import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
+import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesItems;
+//? if neoforge {
+import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
+import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestItems;
+//?}
 import net.larsmans.infinitybuttons.item.InfinityButtonsItems;
 import net.larsmans.infinitybuttons.platform.IBPlatform;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
@@ -141,7 +151,13 @@ class CommonTagsAndCompatBaseTest {
                     "infinitybuttons:lamp_lever",
                     "infinitybuttons:letter_button",
                     "infinitybuttons:letter_lever",
-                    "infinitybuttons:hoglin_trophy_button"
+                    "infinitybuttons:hoglin_trophy_button",
+                    "infinitybuttons:bear_trophy_button",
+                    "infinitybuttons:blaze_trophy_button",
+                    "infinitybuttons:fox_trophy_button",
+                    "infinitybuttons:goat_trophy_button",
+                    "infinitybuttons:wolf_trophy_button",
+                    "infinitybuttons:wither_skeleton_trophy_button"
             )) {
                 assertTrue(cButtons.contains(expected), "c:buttons (" + kind + ") missing " + expected);
             }
@@ -370,6 +386,22 @@ class CommonTagsAndCompatBaseTest {
         for (RegistryEntry<? extends Block> holder : BopBlocks.BLOCKS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
+        for (RegistryEntry<? extends Block> holder : SupplementariesBlocks.BLOCKS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        for (RegistryEntry<? extends Block> holder : FarmersDelightBlocks.BLOCKS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        for (RegistryEntry<? extends Block> holder : HandcraftedBlocks.BLOCKS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        //? if neoforge {
+        for (RegistryEntry<? extends Block> holder : TwilightForestBlocks.BLOCKS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        //?} else {
+        /*paths.addAll(NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
+        *///?}
         return paths;
     }
 
@@ -393,8 +425,40 @@ class CommonTagsAndCompatBaseTest {
         for (RegistryEntry<? extends Item> holder : BopItems.ITEMS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
+        for (RegistryEntry<? extends Item> holder : SupplementariesItems.ITEMS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        for (RegistryEntry<? extends Item> holder : FarmersDelightItems.ITEMS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        for (RegistryEntry<? extends Item> holder : HandcraftedItems.ITEMS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        //? if neoforge {
+        for (RegistryEntry<? extends Item> holder : TwilightForestItems.ITEMS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        //?} else {
+        /*paths.addAll(NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
+        *///?}
         return paths;
     }
+
+    //? if fabric {
+    /*private static final Set<String> NEOFORGE_ONLY_TWILIGHT_FOREST_IDS = Set.of(
+            "twilight_oak_plank_secret_button",
+            "canopy_plank_secret_button",
+            "twilight_mangrove_plank_secret_button",
+            "dark_plank_secret_button",
+            "time_plank_secret_button",
+            "transformation_plank_secret_button",
+            "mining_plank_secret_button",
+            "sorting_plank_secret_button",
+            "mazestone_brick_secret_button",
+            "underbrick_secret_button",
+            "castle_brick_secret_button"
+    );
+    *///?}
 
     private static Set<String> collectTagIds(Path dataRoot, String kind) throws IOException {
         Set<String> tagIds = new TreeSet<>();
