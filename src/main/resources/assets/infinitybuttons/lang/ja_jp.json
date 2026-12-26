@@ -372,5 +372,8 @@
   "block.infinitybuttons.hourglass_button": "砂時計ボタン",
   "infinitybuttons.tooltip.faucet_button": "バルブを回すと水しぶきと共にレッドストーン信号を発信します。",
   "infinitybuttons.tooltip.crank_button": "壁のクランクを回すと火花と共にレッドストーン信号を発信します。",
-  "infinitybuttons.tooltip.hourglass_button": "砂時計を反転させると下のブロックへ長めのレッドストーン信号を送ります。"
+  "infinitybuttons.tooltip.hourglass_button": "砂時計を反転させると下のブロックへ長めのレッドストーン信号を送ります。",
+  "block.infinitybuttons.cutting_board_button": "まな板ボタン",
+  "block.infinitybuttons.skillet_button": "フライパンボタン",
+  "block.infinitybuttons.cooking_pot_button": "鍋ボタン"
 }

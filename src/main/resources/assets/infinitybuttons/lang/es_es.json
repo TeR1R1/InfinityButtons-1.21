@@ -372,5 +372,8 @@
   "block.infinitybuttons.hourglass_button": "Botón de reloj de arena",
   "infinitybuttons.tooltip.faucet_button": "Gira la válvula para emitir un pulso de redstone con salpicaduras de agua.",
   "infinitybuttons.tooltip.crank_button": "Gira la manivela de pared para emitir un pulso de redstone con chispas.",
-  "infinitybuttons.tooltip.hourglass_button": "Voltea el reloj de arena para emitir un pulso prolongado de redstone hacia abajo."
+  "infinitybuttons.tooltip.hourglass_button": "Voltea el reloj de arena para emitir un pulso prolongado de redstone hacia abajo.",
+  "block.infinitybuttons.cutting_board_button": "Botón de tabla de cortar",
+  "block.infinitybuttons.skillet_button": "Botón de sartén",
+  "block.infinitybuttons.cooking_pot_button": "Botón de olla"
 }

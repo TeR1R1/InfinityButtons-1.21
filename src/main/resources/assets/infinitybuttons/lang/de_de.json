@@ -372,5 +372,8 @@
   "block.infinitybuttons.hourglass_button": "Sanduhrknopf",
   "infinitybuttons.tooltip.faucet_button": "Drehe das Ventil, um einen Redstone-Impuls mit Wasserspritzern auszulösen.",
   "infinitybuttons.tooltip.crank_button": "Drehe die Wandkurbel, um einen Redstone-Impuls mit Funken auszulösen.",
-  "infinitybuttons.tooltip.hourglass_button": "Drehe die Sanduhr, um einen längeren Redstone-Impuls nach unten abzugeben."
+  "infinitybuttons.tooltip.hourglass_button": "Drehe die Sanduhr, um einen längeren Redstone-Impuls nach unten abzugeben.",
+  "block.infinitybuttons.cutting_board_button": "Schneidebrett-Knopf",
+  "block.infinitybuttons.skillet_button": "Bratpfannen-Knopf",
+  "block.infinitybuttons.cooking_pot_button": "Kochtopf-Knopf"
 }

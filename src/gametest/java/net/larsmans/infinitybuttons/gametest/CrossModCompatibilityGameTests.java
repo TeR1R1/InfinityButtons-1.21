@@ -6,6 +6,9 @@ import net.larsmans.infinitybuttons.block.custom.LanternButton;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
 import net.larsmans.infinitybuttons.compat.RecipeViewerInfoHelper;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
 import net.larsmans.infinitybuttons.compat.jade.JadeDisguiseHelper;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightCompat;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
@@ -68,6 +71,10 @@ public final class CrossModCompatibilityGameTests {
             GameTestRegistrarSupport.test(
                     "core_buttons_work_alongside_optional_compat_mods",
                     CrossModCompatibilityGameTests::coreButtonsWorkAlongsideOptionalCompatMods
+            ),
+            GameTestRegistrarSupport.test(
+                    "farmers_delight_kitchen_buttons_interact_signal_and_reset",
+                    CrossModCompatibilityGameTests::farmersDelightKitchenButtonsInteractSignalAndReset
             )
     );
     *///?}
@@ -186,31 +193,26 @@ public final class CrossModCompatibilityGameTests {
             return;
         }
 
-        if (!verifyConditionalCompatEntry(
-                helper,
-                recipeManager,
-                SupplementariesCompat.SUPPLEMENTARIES_MOD_ID,
-                ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "faucet_button")
-        )) {
-            return;
+        for (String suppId : List.of("faucet_button", "crank_button", "hourglass_button")) {
+            if (!verifyConditionalCompatEntry(
+                    helper,
+                    recipeManager,
+                    SupplementariesCompat.SUPPLEMENTARIES_MOD_ID,
+                    ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, suppId)
+            )) {
+                return;
+            }
         }
 
-        if (!verifyConditionalCompatEntry(
-                helper,
-                recipeManager,
-                SupplementariesCompat.SUPPLEMENTARIES_MOD_ID,
-                ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "crank_button")
-        )) {
-            return;
-        }
-
-        if (!verifyConditionalCompatEntry(
-                helper,
-                recipeManager,
-                SupplementariesCompat.SUPPLEMENTARIES_MOD_ID,
-                ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "hourglass_button")
-        )) {
-            return;
+        for (String fdId : List.of("tatami_secret_button", "cutting_board_button", "skillet_button", "cooking_pot_button")) {
+            if (!verifyConditionalCompatEntry(
+                    helper,
+                    recipeManager,
+                    FarmersDelightCompat.FARMERS_DELIGHT_MOD_ID,
+                    ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, fdId)
+            )) {
+                return;
+            }
         }
 
         helper.succeed();
@@ -267,6 +269,61 @@ public final class CrossModCompatibilityGameTests {
         }
 
         helper.succeed();
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty")
+    //?}
+    public static void farmersDelightKitchenButtonsInteractSignalAndReset(GameTestHelper helper) {
+        if (FarmersDelightBlocks.BLOCKS.getEntries().size() != 12) {
+            GameTestBlockSupport.fail(helper, "Expected 12 Farmer's Delight compat blocks, found "
+                    + FarmersDelightBlocks.BLOCKS.getEntries().size());
+            return;
+        }
+
+        for (FarmersDelightKitchenButton.KitchenUtensilType type : FarmersDelightKitchenButton.KitchenUtensilType.values()) {
+            if (type.pressTicks() <= 0) {
+                GameTestBlockSupport.fail(helper, "Expected positive pressTicks for " + type);
+                return;
+            }
+            if (FarmersDelightKitchenButton.resolveSoundEvent(type.pressSoundId(), type.fallbackPressSound()) == null) {
+                GameTestBlockSupport.fail(helper, "Expected non-null press sound for " + type);
+                return;
+            }
+        }
+
+        if (!IBServices.PLATFORM.isModLoaded(FarmersDelightCompat.FARMERS_DELIGHT_MOD_ID)) {
+            helper.succeed();
+            return;
+        }
+
+        BlockPos counterPos = new BlockPos(2, 1, 2);
+        BlockPos utensilPos = new BlockPos(2, 2, 2);
+        helper.setBlock(counterPos, Blocks.STONE.defaultBlockState());
+        BlockState potState = FarmersDelightBlocks.COOKING_POT_BUTTON.get().defaultBlockState()
+                .setValue(AbstractHorizontalButton.FACING, Direction.NORTH);
+        helper.setBlock(utensilPos, potState);
+
+        Player player = GameTestBlockSupport.makePlayer(helper, GameType.SURVIVAL);
+        InteractionResult pressRes = GameTestBlockSupport.useWithoutItemOnFace(helper, utensilPos, player, Direction.UP);
+        if (!pressRes.consumesAction()
+                || !GameTestBlockSupport.checkProperty(helper, utensilPos, AbstractHorizontalButton.PRESSED, true,
+                        "CookingPotButton pressed")
+                || !GameTestBlockSupport.checkSignal(helper, utensilPos, Direction.UP, 15, 15,
+                        "CookingPotButton downward signal")) {
+            return;
+        }
+
+        int resetDelay = FarmersDelightKitchenButton.KitchenUtensilType.COOKING_POT.pressTicks() + 2;
+        helper.runAfterDelay(resetDelay, () -> {
+            if (!GameTestBlockSupport.checkProperty(helper, utensilPos, AbstractHorizontalButton.PRESSED, false,
+                    "CookingPotButton reset after pressTicks")
+                    || !GameTestBlockSupport.checkSignal(helper, utensilPos, Direction.UP, 0, 0,
+                            "CookingPotButton signal reset")) {
+                return;
+            }
+            helper.succeed();
+        });
     }
 
     private static boolean verifyConditionalCompatEntry(
