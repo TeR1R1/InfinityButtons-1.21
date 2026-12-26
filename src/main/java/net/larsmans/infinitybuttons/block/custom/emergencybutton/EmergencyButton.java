@@ -4,6 +4,8 @@ import com.mojang.serialization.MapCodec;
 
 import net.larsmans.infinitybuttons.advancement.InfinityButtonsTriggers;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractButton;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
+import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.larsmans.infinitybuttons.config.AlarmEnum;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
@@ -15,7 +17,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -92,6 +93,7 @@ public class EmergencyButton extends AbstractButton {
         }
         this.powerOn(state, level, pos);
         this.playClickSound(player, level, pos, true);
+        ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), true, true);
         emergencySound(level, pos);
         if (player instanceof ServerPlayer serverPlayer) {
             InfinityButtonsTriggers.EMERGENCY_TRIGGER.get().trigger(serverPlayer);
@@ -142,12 +144,17 @@ public class EmergencyButton extends AbstractButton {
 
     @Override
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
-        level.playSound(pressed ? player : null, pos, this.getClickSound(pressed), SoundSource.BLOCKS, 1, pressed ? 0.6f : 0.5f);
+        ButtonFeedbackHelper.playClickSound(pressed ? player : null, level, pos, this.getMaterialFeedbackType(), this.getClickSound(pressed), 1.0f, pressed);
     }
 
     @Override
     protected SoundEvent getClickSound(boolean pressed) {
         return SoundEvents.BONE_BLOCK_BREAK;
+    }
+
+    @Override
+    public MaterialFeedbackType getMaterialFeedbackType() {
+        return MaterialFeedbackType.REDSTONE;
     }
 
     public static void emergencySound(Level level, BlockPos pos) {

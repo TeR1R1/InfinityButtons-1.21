@@ -3,6 +3,8 @@ package net.larsmans.infinitybuttons.block.custom.button;
 import com.mojang.serialization.MapCodec;
 
 import net.larsmans.infinitybuttons.advancement.InfinityButtonsTriggers;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
+import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -39,7 +41,7 @@ public class WaxedCopperButton extends AbstractSmallButton {
 
     @Override
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
-        level.playSound(player, pos, this.getClickSound(pressed), SoundSource.BLOCKS, 1F, pressed ? 0.6F : 0.5F);
+        ButtonFeedbackHelper.playClickSound(player, level, pos, this.getMaterialFeedbackType(), this.getClickSound(pressed), 1.0f, pressed);
     }
 
     @Override
@@ -126,5 +128,10 @@ public class WaxedCopperButton extends AbstractSmallButton {
     @Override
     protected SoundEvent getClickSound(boolean pressed) {
         return SoundEvents.COPPER_BREAK;
+    }
+
+    @Override
+    public MaterialFeedbackType getMaterialFeedbackType() {
+        return MaterialFeedbackType.METAL;
     }
 }

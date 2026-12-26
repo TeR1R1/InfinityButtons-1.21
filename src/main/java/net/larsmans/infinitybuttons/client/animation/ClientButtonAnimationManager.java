@@ -81,6 +81,8 @@ public final class ClientButtonAnimationManager {
     private final int maxEntriesPerDimension;
     private final long maxTimeoutTicks;
     private final Map<String, LinkedHashMap<BlockPos, AnimationEntry>> activeByDimension = new HashMap<>();
+    @Nullable
+    private String lastActiveDimensionId;
 
     public ClientButtonAnimationManager() {
         this(DEFAULT_MAX_ENTRIES_PER_DIMENSION, DEFAULT_MAX_TIMEOUT_TICKS);
@@ -216,6 +218,44 @@ public final class ClientButtonAnimationManager {
     }
 
     /**
+     * Synchronizes the currently active client dimension, clearing any residual animation entries from the
+     * previous dimension when switching dimensions or when leaving a world ({@code currentDimension == null}).
+     */
+    public synchronized void onActiveDimensionObserved(@Nullable ResourceKey<Level> currentDimension) {
+        onActiveDimensionObserved(currentDimension == null ? null : dimensionKey(currentDimension));
+    }
+
+    public synchronized void onActiveDimensionObserved(@Nullable String currentDimensionId) {
+        if (Objects.equals(this.lastActiveDimensionId, currentDimensionId)) {
+            return;
+        }
+        if (this.lastActiveDimensionId != null) {
+            clearDimension(this.lastActiveDimensionId);
+        }
+        this.lastActiveDimensionId = currentDimensionId;
+    }
+
+    /**
+     * Advances animation lifecycle for the currently active client dimension, automatically cleaning up
+     * any previous dimension's entries on dimension transitions or when {@code currentDimension} becomes {@code null}.
+     */
+    public synchronized void tickActiveDimension(@Nullable ResourceKey<Level> currentDimension, long currentTick) {
+        tickActiveDimension(currentDimension == null ? null : dimensionKey(currentDimension), currentTick);
+    }
+
+    public synchronized void tickActiveDimension(@Nullable String currentDimensionId, long currentTick) {
+        onActiveDimensionObserved(currentDimensionId);
+        if (currentDimensionId != null) {
+            tick(currentDimensionId, currentTick);
+        }
+    }
+
+    @Nullable
+    public synchronized String getLastActiveDimensionId() {
+        return this.lastActiveDimensionId;
+    }
+
+    /**
      * Advances animation lifecycle for the given dimension and automatically dequeues finished or timed-out entries.
      */
     public synchronized void tick(ResourceKey<Level> dimension, long currentTick) {
@@ -275,6 +315,7 @@ public final class ClientButtonAnimationManager {
 
     public synchronized void clearAll() {
         this.activeByDimension.clear();
+        this.lastActiveDimensionId = null;
     }
 
     public int getMaxEntriesPerDimension() {

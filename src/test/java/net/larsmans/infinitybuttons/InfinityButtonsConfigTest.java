@@ -31,6 +31,7 @@ class InfinityButtonsConfigTest {
         assertTrue(InfinityButtonsConfig.CLIENT_KEYS.contains("tooltips"));
         assertTrue(InfinityButtonsConfig.CLIENT_KEYS.contains("diamondParticles"));
         assertTrue(InfinityButtonsConfig.CLIENT_KEYS.contains("buttonAnimations"));
+        assertTrue(InfinityButtonsConfig.CLIENT_KEYS.contains("interactionParticles"));
 
         assertFalse(InfinityButtonsConfig.CLIENT_KEYS.contains("alarmSoundType"));
         assertFalse(InfinityButtonsConfig.CLIENT_KEYS.contains("alarmSoundRange"));
@@ -50,6 +51,7 @@ class InfinityButtonsConfigTest {
         assertFalse(InfinityButtonsConfig.SERVER_KEYS.contains("tooltips"));
         assertFalse(InfinityButtonsConfig.SERVER_KEYS.contains("diamondParticles"));
         assertFalse(InfinityButtonsConfig.SERVER_KEYS.contains("buttonAnimations"));
+        assertFalse(InfinityButtonsConfig.SERVER_KEYS.contains("interactionParticles"));
     }
 
     @Test
@@ -59,6 +61,7 @@ class InfinityButtonsConfigTest {
         assertTrue(defaults.tooltips());
         assertTrue(defaults.diamondParticles());
         assertTrue(defaults.buttonAnimations());
+        assertTrue(defaults.interactionParticles());
     }
 
     @Test
@@ -114,7 +117,7 @@ class InfinityButtonsConfigTest {
         JsonObject serverJson = JsonParser.parseString(Files.readString(serverFile, StandardCharsets.UTF_8)).getAsJsonObject();
         assertEquals(InfinityButtonsConfig.SERVER_KEYS, serverJson.keySet());
 
-        InfinityButtonsConfig.ClientConfig customClient = new InfinityButtonsConfig.ClientConfig(true, false, false, false);
+        InfinityButtonsConfig.ClientConfig customClient = new InfinityButtonsConfig.ClientConfig(true, false, false, false, false);
         InfinityButtonsConfig.ServerConfig customServer = new InfinityButtonsConfig.ServerConfig(
                 AlarmEnum.GLOBAL, 18, false, true, true, true
         );
@@ -190,6 +193,7 @@ class InfinityButtonsConfigTest {
         assertTrue(fallbackClient.tooltips());
         assertTrue(fallbackClient.diamondParticles());
         assertTrue(fallbackClient.buttonAnimations());
+        assertTrue(fallbackClient.interactionParticles());
     }
 
     @Test
