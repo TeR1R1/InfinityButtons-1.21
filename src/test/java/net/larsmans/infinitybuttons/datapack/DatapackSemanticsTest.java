@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -36,6 +37,7 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MinecraftTestBootstrapExtension.class)
@@ -349,6 +351,65 @@ class DatapackSemanticsTest {
         unreferencedTriggers.removeAll(referencedModTriggers);
         assertEquals(Set.of("wax_off"), unreferencedTriggers,
                 "Unexpected unreferenced custom triggers in InfinityButtonsTriggers");
+    }
+
+    @Test
+    void testDingDongAdvancementUsesDefaultBlockUseTrigger() throws IOException {
+        Path repoRoot = findRepositoryRoot();
+        Path dingDongFile = repoRoot.resolve("src/main/resources/data/infinitybuttons/advancement/ding_dong.json");
+        JsonObject root = parseJsonObject(dingDongFile);
+        JsonObject criteria = root.getAsJsonObject("criteria");
+        assertNotNull(criteria, "Expected criteria object in ding_dong.json");
+
+        for (String criterionName : List.of("doorbell", "doorbell_button")) {
+            JsonObject criterion = criteria.getAsJsonObject(criterionName);
+            assertNotNull(criterion, "Expected criterion '" + criterionName + "' in ding_dong.json");
+            assertEquals(
+                    "minecraft:default_block_use",
+                    criterion.get("trigger").getAsString(),
+                    "Expected criterion '" + criterionName + "' in ding_dong.json to use minecraft:default_block_use"
+            );
+        }
+    }
+
+    @Test
+    void testRootAdvancementBackgroundMatchesTargetVersionAndTextureExists() throws IOException {
+        String resourcePath = "data/infinitybuttons/advancement/root.json";
+        String content;
+        try (InputStream stream = DatapackSemanticsTest.class.getClassLoader().getResourceAsStream(resourcePath)) {
+            assertNotNull(stream, "Expected processed advancement resource on classpath: " + resourcePath);
+            content = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
+        }
+
+        JsonObject root = JsonParser.parseString(content).getAsJsonObject();
+        JsonObject display = root.getAsJsonObject("display");
+        assertNotNull(display, "Expected display object in " + resourcePath);
+        assertTrue(display.has("background") && display.get("background").isJsonPrimitive(),
+                "Expected string display.background in " + resourcePath);
+
+        String background = display.get("background").getAsString();
+        //? if >=1.21.5 {
+        /*String expectedBackground = "infinitybuttons:block/copper_button";
+        *///?} else {
+        String expectedBackground = "infinitybuttons:textures/block/copper_button.png";
+        //?}
+        assertEquals(expectedBackground, background,
+                "Unexpected display.background format in processed " + resourcePath);
+
+        int colonIndex = background.indexOf(':');
+        String namespace = colonIndex >= 0 ? background.substring(0, colonIndex) : "minecraft";
+        String texturePath = colonIndex >= 0 ? background.substring(colonIndex + 1) : background;
+        if (texturePath.startsWith("textures/")) {
+            texturePath = texturePath.substring("textures/".length());
+        }
+        if (texturePath.endsWith(".png")) {
+            texturePath = texturePath.substring(0, texturePath.length() - ".png".length());
+        }
+
+        Path repoRoot = findRepositoryRoot();
+        Path textureFile = repoRoot.resolve("src/main/resources/assets/" + namespace + "/textures/" + texturePath + ".png");
+        assertTrue(Files.isRegularFile(textureFile),
+                "Expected advancement background texture file to exist: " + relativePath(repoRoot, textureFile));
     }
 
     @Test

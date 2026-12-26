@@ -31,6 +31,10 @@ public final class DatapackGameTestsRegistrar {
             GameTestRegistrarSupport.test(
                     "copper_button_honeycomb_waxing_awards_vanilla_wax_on_advancement",
                     DatapackRuntimeGameTests::copperButtonHoneycombWaxingAwardsVanillaWaxOnAdvancement
+            ),
+            GameTestRegistrarSupport.test(
+                    "doorbell_and_doorbell_button_press_grant_ding_dong_advancement",
+                    DatapackRuntimeGameTests::doorbellAndDoorbellButtonPressGrantDingDongAdvancement
             )
     );
 
