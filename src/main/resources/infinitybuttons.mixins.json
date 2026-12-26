@@ -7,7 +7,9 @@
     "ChainBlockMixin",
     "MobMixin"
   ],
-  "client": [],
+  "client": [
+    "client.ClientLevelAnimationMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }
