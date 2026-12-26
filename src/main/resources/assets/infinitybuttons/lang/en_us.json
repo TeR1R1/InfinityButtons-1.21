@@ -367,6 +367,12 @@
   "block.infinitybuttons.mazestone_brick_secret_button": "Mazestone Brick Secret Button",
   "block.infinitybuttons.underbrick_secret_button": "Underbrick Secret Button",
   "block.infinitybuttons.castle_brick_secret_button": "Castle Brick Secret Button",
+  "block.infinitybuttons.faucet_button": "Faucet Button",
+  "block.infinitybuttons.crank_button": "Crank Button",
+  "block.infinitybuttons.hourglass_button": "Hourglass Button",
+  "infinitybuttons.tooltip.faucet_button": "Turn the valve to emit a redstone pulse with water splash effects.",
+  "infinitybuttons.tooltip.crank_button": "Turn the wall crank to emit a redstone pulse with mechanical sparks.",
+  "infinitybuttons.tooltip.hourglass_button": "Flip the redstone hourglass to emit an extended redstone pulse into the block below.",
   "block.infinitybuttons.cutting_board_button": "Cutting Board Button",
   "block.infinitybuttons.skillet_button": "Skillet Button",
   "block.infinitybuttons.cooking_pot_button": "Cooking Pot Button"

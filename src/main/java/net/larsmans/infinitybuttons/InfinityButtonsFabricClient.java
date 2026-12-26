@@ -7,6 +7,8 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
+import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
+import net.larsmans.infinitybuttons.compat.supplementaries.client.SupplementariesClientCompat;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.network.AlarmPayload;
 import net.larsmans.infinitybuttons.network.ClientPayloadHandler;
@@ -14,6 +16,7 @@ import net.larsmans.infinitybuttons.network.ConfigSyncPayload;
 import net.larsmans.infinitybuttons.network.OpenLetterScreenPayload;
 import net.larsmans.infinitybuttons.particle.DiamondSparkleParticle;
 import net.larsmans.infinitybuttons.particle.InfinityButtonsParticleTypes;
+import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.client.renderer.RenderType;
 
 public class InfinityButtonsFabricClient implements ClientModInitializer {
@@ -23,10 +26,17 @@ public class InfinityButtonsFabricClient implements ClientModInitializer {
         registerClientNetworking();
         registerParticleFactories();
         registerBlockRenderLayers();
+        registerBlockEntityRenderers();
 
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) ->
                 InfinityButtonsConfig.clearSyncedServerConfig()
         );
+    }
+
+    private static void registerBlockEntityRenderers() {
+        if (IBServices.PLATFORM.isModLoaded(SupplementariesCompat.SUPPLEMENTARIES_MOD_ID)) {
+            SupplementariesClientCompat.registerBlockEntityRenderers();
+        }
     }
 
     private static void registerClientNetworking() {
