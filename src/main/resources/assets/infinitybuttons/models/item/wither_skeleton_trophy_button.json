@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "handcrafted:item/wither_skeleton_trophy"
-  }
+  "parent": "handcrafted:block/trophy/wither_skeleton_trophy"
 }

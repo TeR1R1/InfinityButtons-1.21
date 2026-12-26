@@ -104,59 +104,59 @@
         },
         "state=closed,face=wall,facing=north": {
             "model": "infinitybuttons:block/emergency_buttons/safe/blue_safe_emergency_button_closed",
-            "x": -90,
+            "x": 270,
             "y": 180
         },
         "state=open,face=wall,facing=north": {
             "model": "infinitybuttons:block/emergency_buttons/safe/blue_safe_emergency_button_wall_open",
-            "x": -90,
+            "x": 270,
             "y": 180
         },
         "state=pressed,face=wall,facing=north": {
             "model": "infinitybuttons:block/emergency_buttons/safe/blue_safe_emergency_button_wall_pressed",
-            "x": -90,
+            "x": 270,
             "y": 180
         },
         "state=closed,face=wall,facing=east": {
             "model": "infinitybuttons:block/emergency_buttons/safe/blue_safe_emergency_button_closed",
-            "x": -90,
+            "x": 270,
             "y": 270
         },
         "state=open,face=wall,facing=east": {
             "model": "infinitybuttons:block/emergency_buttons/safe/blue_safe_emergency_button_wall_open",
-            "x": -90,
+            "x": 270,
             "y": 270
         },
         "state=pressed,face=wall,facing=east": {
             "model": "infinitybuttons:block/emergency_buttons/safe/blue_safe_emergency_button_wall_pressed",
-            "x": -90,
+            "x": 270,
             "y": 270
         },
         "state=closed,face=wall,facing=south": {
             "model": "infinitybuttons:block/emergency_buttons/safe/blue_safe_emergency_button_closed",
-            "x": -90
+            "x": 270
         },
         "state=open,face=wall,facing=south": {
             "model": "infinitybuttons:block/emergency_buttons/safe/blue_safe_emergency_button_wall_open",
-            "x": -90
+            "x": 270
         },
         "state=pressed,face=wall,facing=south": {
             "model": "infinitybuttons:block/emergency_buttons/safe/blue_safe_emergency_button_wall_pressed",
-            "x": -90
+            "x": 270
         },
         "state=closed,face=wall,facing=west": {
             "model": "infinitybuttons:block/emergency_buttons/safe/blue_safe_emergency_button_closed",
-            "x": -90,
+            "x": 270,
             "y": 90
         },
         "state=open,face=wall,facing=west": {
             "model": "infinitybuttons:block/emergency_buttons/safe/blue_safe_emergency_button_wall_open",
-            "x": -90,
+            "x": 270,
             "y": 90
         },
         "state=pressed,face=wall,facing=west": {
             "model": "infinitybuttons:block/emergency_buttons/safe/blue_safe_emergency_button_wall_pressed",
-            "x": -90,
+            "x": 270,
             "y": 90
         }
     }
