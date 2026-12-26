@@ -34,15 +34,11 @@ import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.RedstoneWallTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
+import net.larsmans.infinitybuttons.registry.IBRegistrationHelpers;
 import net.larsmans.infinitybuttons.registry.IBRegistry;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-//? if >=1.21.4 {
-/*import net.minecraft.resources.ResourceKey;
-*///?}
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.WeatheringCopper;
@@ -339,8 +335,8 @@ public class InfinityButtonsBlocks {
     public static final RegistryEntry<Block> DARK_OAK_PLANK_SECRET_BUTTON = registerPlankSecretButton("dark_oak", MapColor.WOOD);
     public static final RegistryEntry<Block> MANGROVE_PLANK_SECRET_BUTTON = registerPlankSecretButton("mangrove", MapColor.WOOD);
     public static final RegistryEntry<Block> CHERRY_PLANK_SECRET_BUTTON = registerPlankSecretButton("cherry", MapColor.TERRACOTTA_PINK);
-    public static final RegistryEntry<Block> CRIMSON_PLANK_SECRET_BUTTON = registerNetherPlankSecretButton("crimson", MapColor.CRIMSON_STEM);
-    public static final RegistryEntry<Block> WARPED_PLANK_SECRET_BUTTON = registerNetherPlankSecretButton("warped", MapColor.WARPED_STEM);
+    public static final RegistryEntry<Block> CRIMSON_PLANK_SECRET_BUTTON = registerPlankSecretButton("crimson", MapColor.CRIMSON_STEM);
+    public static final RegistryEntry<Block> WARPED_PLANK_SECRET_BUTTON = registerPlankSecretButton("warped", MapColor.WARPED_STEM);
 
     public static final RegistryEntry<Block> MUD_BRICK_SECRET_BUTTON = registerBlock("mud_brick_secret_button", () -> BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_LIGHT_GRAY).noOcclusion().sound(SoundType.MUD_BRICKS).requiresCorrectToolForDrops().strength(1.5f, 3.0f), props -> new MudBrickSecretButton(props, byName("mud_bricks")));
 
@@ -367,10 +363,6 @@ public class InfinityButtonsBlocks {
     public static final RegistryEntry<Block> RED_NETHER_BRICK_SECRET_BUTTON = registerBlock("red_nether_brick_secret_button", () -> BlockBehaviour.Properties.of().mapColor(MapColor.NETHER).noOcclusion().sound(SoundType.NETHER_BRICKS).requiresCorrectToolForDrops().strength(2.0f, 6.0f), props -> new FullBlockBrickSecretButton(props, byName("red_nether_bricks")));
 
     public static RegistryEntry<Block> registerPlankSecretButton(String name, MapColor color) {
-        return registerBlock(name + "_plank_secret_button", () -> BlockBehaviour.Properties.of().mapColor(color).noOcclusion().sound(SoundType.WOOD).strength(2.0f, 3.0f), props -> new PlankSecretButton(props, byName(name + "_planks")));
-    }
-
-    public static RegistryEntry<Block> registerNetherPlankSecretButton(String name, MapColor color) {
         return registerBlock(name + "_plank_secret_button", () -> BlockBehaviour.Properties.of().mapColor(color).noOcclusion().sound(SoundType.WOOD).strength(2.0f, 3.0f), props -> new PlankSecretButton(props, byName(name + "_planks")));
     }
 
@@ -440,28 +432,19 @@ public class InfinityButtonsBlocks {
     public static final RegistryEntry<Block> REDSTONE_WALL_TORCH_LEVER = registerBlock("redstone_wall_torch_lever", () -> wallTorchSettings(state -> state.getValue(RedstoneTorchButton.LIT) ? 7 : 0, REDSTONE_TORCH_LEVER), props -> new RedstoneWallTorchButton(props, true));
 
     public static BlockBehaviour.Properties torchSettings(int light) {
-        return torchSettings(state -> light);
+        return IBRegistrationHelpers.torchProperties(light);
     }
 
     public static BlockBehaviour.Properties torchSettings(ToIntFunction<BlockState> light) {
-        return BlockBehaviour.Properties.of().noCollission().noOcclusion().instabreak().lightLevel(light).sound(SoundType.WOOD);
+        return IBRegistrationHelpers.torchProperties(light);
     }
 
     private static BlockBehaviour.Properties wallTorchSettings(int light, RegistryEntry<Block> standingTorch) {
-        return wallTorchSettings(state -> light, standingTorch);
+        return IBRegistrationHelpers.wallTorchProperties(light, standingTorch);
     }
 
     private static BlockBehaviour.Properties wallTorchSettings(ToIntFunction<BlockState> light, RegistryEntry<Block> standingTorch) {
-        //? if >=1.21.4 {
-        /*Block standing = standingTorch.get();
-        return torchSettings(light).overrideLootTable(standing.getLootTable()).overrideDescription(standing.getDescriptionId());
-        *///?}
-        //? if neoforge && <1.21.4 {
-        return torchSettings(light).lootFrom(standingTorch);
-        //?}
-        //? if fabric && <1.21.4 {
-        /*return torchSettings(light).dropsLike(standingTorch.get());
-        *///?}
+        return IBRegistrationHelpers.wallTorchProperties(light, standingTorch);
     }
 
     /**
@@ -469,21 +452,11 @@ public class InfinityButtonsBlocks {
      */
 
     private static Block byName(String block) {
-        //? if >=1.21.4 {
-        /*return BuiltInRegistries.BLOCK.getValue(ResourceLocation.withDefaultNamespace(block));
-        *///?} else {
-        return BuiltInRegistries.BLOCK.get(ResourceLocation.withDefaultNamespace(block));
-        //?}
+        return IBRegistrationHelpers.blockById(block);
     }
 
     private static RegistryEntry<Block> registerBlock(String name, Supplier<BlockBehaviour.Properties> properties, Function<BlockBehaviour.Properties, Block> factory) {
-        return BLOCKS.register(name, () -> {
-            BlockBehaviour.Properties props = properties.get();
-            //? if >=1.21.4 {
-            /*props.setId(ResourceKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, name)));
-            *///?}
-            return factory.apply(props);
-        });
+        return IBRegistrationHelpers.registerBlock(BLOCKS, name, properties, factory);
     }
 
     private static ToIntFunction<BlockState> getLampButtonLight() {
