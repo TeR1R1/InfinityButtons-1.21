@@ -10,6 +10,8 @@ import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlockEntities;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
 import net.larsmans.infinitybuttons.compat.farmersdelight.client.FarmersDelightKitchenBlockEntityRenderer;
+import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
+import net.larsmans.infinitybuttons.compat.supplementaries.client.SupplementariesClientCompat;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.network.AlarmPayload;
 import net.larsmans.infinitybuttons.network.ClientPayloadHandler;
@@ -41,6 +43,9 @@ public class InfinityButtonsFabricClient implements ClientModInitializer {
                     FarmersDelightBlockEntities.KITCHEN_BUTTON.get(),
                     FarmersDelightKitchenBlockEntityRenderer::new
             );
+        }
+        if (IBServices.PLATFORM.isModLoaded(SupplementariesCompat.SUPPLEMENTARIES_MOD_ID)) {
+            SupplementariesClientCompat.registerBlockEntityRenderers();
         }
     }
 
