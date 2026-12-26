@@ -4,6 +4,8 @@ import net.larsmans.infinitybuttons.InfinityButtons;
 import net.larsmans.infinitybuttons.block.custom.button.ArrowButton;
 import net.larsmans.infinitybuttons.block.custom.button.StoneButton;
 import net.larsmans.infinitybuttons.block.custom.button.WoodenButton;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfile;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfiles;
 import net.larsmans.infinitybuttons.platform.IBPlatform;
 import net.larsmans.infinitybuttons.platform.IBServices;
 import net.larsmans.infinitybuttons.registry.IBRegistrationHelpers;
@@ -24,6 +26,7 @@ import net.minecraft.world.level.material.MapColor;
 //? if neoforge {
 import net.neoforged.bus.api.IEventBus;
 //?}
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 import java.util.function.Function;
@@ -148,6 +151,31 @@ public final class CompatBlockFactory {
             boolean includeLargeButton,
             boolean includeSecretButton
     ) {
+        return registerWoodFamily(
+                materialName,
+                mapColor,
+                soundType,
+                secretBaseBlockPath,
+                includeNormalButton,
+                includeLargeButton,
+                includeSecretButton,
+                null,
+                null
+        );
+    }
+
+    @SuppressWarnings("checkstyle:ParameterNumber")
+    public CompatMaterialSet registerWoodFamily(
+            String materialName,
+            MapColor mapColor,
+            SoundType soundType,
+            String secretBaseBlockPath,
+            boolean includeNormalButton,
+            boolean includeLargeButton,
+            boolean includeSecretButton,
+            @Nullable ButtonFeedbackProfile buttonFeedbackProfile,
+            @Nullable ButtonFeedbackProfile secretFeedbackProfile
+    ) {
         String name = requireNonBlank(materialName, "materialName");
         Objects.requireNonNull(mapColor, "mapColor");
         Objects.requireNonNull(soundType, "soundType");
@@ -160,7 +188,7 @@ public final class CompatBlockFactory {
             button = registerBlock(
                     blockId,
                     () -> smallButtonProperties(mapColor, soundType, false),
-                    props -> new WoodenButton(props, false)
+                    props -> new WoodenButton(props, false, buttonFeedbackProfile)
             );
             buttonItem = registerBlockItem(blockId, button);
         }
@@ -172,7 +200,7 @@ public final class CompatBlockFactory {
             largeButton = registerBlock(
                     blockId,
                     () -> smallButtonProperties(mapColor, soundType, false),
-                    props -> new WoodenButton(props, true)
+                    props -> new WoodenButton(props, true, buttonFeedbackProfile)
             );
             largeButtonItem = registerBlockItem(blockId, largeButton);
         }
@@ -190,7 +218,7 @@ public final class CompatBlockFactory {
                             CompatMaterialKind.WOOD.defaultSecretDestroyTime(),
                             CompatMaterialKind.WOOD.defaultSecretExplosionResistance()
                     ),
-                    props -> CompatSecretButtonStyle.PLANK.create(props, lazyModBlock(secretBaseBlockPath))
+                    props -> CompatSecretButtonStyle.PLANK.create(props, lazyModBlock(secretBaseBlockPath), secretFeedbackProfile)
             );
             secretButtonItem = registerBlockItem(blockId, secretButton);
         }
@@ -229,6 +257,7 @@ public final class CompatBlockFactory {
         );
     }
 
+    @SuppressWarnings("checkstyle:ParameterNumber")
     public CompatMaterialSet registerStoneFamily(
             String materialName,
             MapColor mapColor,
@@ -240,6 +269,37 @@ public final class CompatBlockFactory {
             boolean includeNormalButton,
             boolean includeLargeButton,
             boolean includeSecretButton
+    ) {
+        return registerStoneFamily(
+                materialName,
+                mapColor,
+                soundType,
+                secretDestroyTime,
+                secretExplosionResistance,
+                secretBaseBlockPath,
+                secretStyle,
+                includeNormalButton,
+                includeLargeButton,
+                includeSecretButton,
+                null,
+                null
+        );
+    }
+
+    @SuppressWarnings("checkstyle:ParameterNumber")
+    public CompatMaterialSet registerStoneFamily(
+            String materialName,
+            MapColor mapColor,
+            SoundType soundType,
+            float secretDestroyTime,
+            float secretExplosionResistance,
+            String secretBaseBlockPath,
+            CompatSecretButtonStyle secretStyle,
+            boolean includeNormalButton,
+            boolean includeLargeButton,
+            boolean includeSecretButton,
+            @Nullable ButtonFeedbackProfile buttonFeedbackProfile,
+            @Nullable ButtonFeedbackProfile secretFeedbackProfile
     ) {
         String name = requireNonBlank(materialName, "materialName");
         Objects.requireNonNull(mapColor, "mapColor");
@@ -254,7 +314,7 @@ public final class CompatBlockFactory {
             button = registerBlock(
                     blockId,
                     () -> smallButtonProperties(mapColor, soundType, false),
-                    props -> new StoneButton(props, false)
+                    props -> new StoneButton(props, false, buttonFeedbackProfile)
             );
             buttonItem = registerBlockItem(blockId, button);
         }
@@ -266,7 +326,7 @@ public final class CompatBlockFactory {
             largeButton = registerBlock(
                     blockId,
                     () -> smallButtonProperties(mapColor, soundType, false),
-                    props -> new StoneButton(props, true)
+                    props -> new StoneButton(props, true, buttonFeedbackProfile)
             );
             largeButtonItem = registerBlockItem(blockId, largeButton);
         }
@@ -278,7 +338,7 @@ public final class CompatBlockFactory {
             secretButton = registerBlock(
                     blockId,
                     () -> secretProperties(mapColor, soundType, true, secretDestroyTime, secretExplosionResistance),
-                    props -> secretStyle.create(props, lazyModBlock(secretBaseBlockPath))
+                    props -> secretStyle.create(props, lazyModBlock(secretBaseBlockPath), secretFeedbackProfile)
             );
             secretButtonItem = registerBlockItem(blockId, secretButton);
         }
@@ -318,9 +378,30 @@ public final class CompatBlockFactory {
             boolean includeNormalButton,
             boolean includeLargeButton
     ) {
+        return registerMetalFamily(
+                materialName,
+                mapColor,
+                soundType,
+                includeNormalButton,
+                includeLargeButton,
+                ButtonFeedbackProfiles.COMPAT_METAL
+        );
+    }
+
+    public CompatMaterialSet registerMetalFamily(
+            String materialName,
+            MapColor mapColor,
+            SoundType soundType,
+            boolean includeNormalButton,
+            boolean includeLargeButton,
+            @Nullable ButtonFeedbackProfile feedbackProfile
+    ) {
         String name = requireNonBlank(materialName, "materialName");
         Objects.requireNonNull(mapColor, "mapColor");
         Objects.requireNonNull(soundType, "soundType");
+        ButtonFeedbackProfile resolvedProfile = feedbackProfile != null
+                ? feedbackProfile
+                : ButtonFeedbackProfiles.COMPAT_METAL;
 
         RegistryEntry<Block> button = null;
         RegistryEntry<Item> buttonItem = null;
@@ -329,7 +410,7 @@ public final class CompatBlockFactory {
             button = registerBlock(
                     blockId,
                     () -> smallButtonProperties(mapColor, soundType, true),
-                    props -> new ArrowButton(props, false)
+                    props -> new ArrowButton(props, false, resolvedProfile)
             );
             buttonItem = registerBlockItem(blockId, button);
         }
@@ -341,7 +422,7 @@ public final class CompatBlockFactory {
             largeButton = registerBlock(
                     blockId,
                     () -> smallButtonProperties(mapColor, soundType, true),
-                    props -> new ArrowButton(props, true)
+                    props -> new ArrowButton(props, true, resolvedProfile)
             );
             largeButtonItem = registerBlockItem(blockId, largeButton);
         }

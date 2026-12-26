@@ -29,7 +29,7 @@ public class CopperButton extends WaxedCopperButton implements WeatheringButton 
     private final WeatheringCopper.WeatherState weatherState;
 
     public CopperButton(Properties properties, boolean large, WeatheringCopper.WeatherState weatherState) {
-        super(properties, large);
+        super(properties, large, weatherState);
         this.weatherState = weatherState;
     }
 

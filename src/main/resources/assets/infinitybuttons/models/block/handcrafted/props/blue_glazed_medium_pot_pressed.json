@@ -1,0 +1,6 @@
+{
+  "parent": "infinitybuttons:block/handcrafted/props/medium_pot_pressed",
+  "textures": {
+    "texture": "handcrafted:block/pot/blue_glazed_medium_pot"
+  }
+}
