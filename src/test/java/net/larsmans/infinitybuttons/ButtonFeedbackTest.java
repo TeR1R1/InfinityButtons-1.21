@@ -41,6 +41,9 @@ import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedTrophyButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.HoglinTrophyButton;
+import net.larsmans.infinitybuttons.compat.supplementaries.CrankButton;
+import net.larsmans.infinitybuttons.compat.supplementaries.FaucetButton;
+import net.larsmans.infinitybuttons.compat.supplementaries.HourglassButton;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.core.BlockPos;
@@ -167,7 +170,10 @@ class ButtonFeedbackTest {
                 WallTorchButton.class,
                 FarmersDelightKitchenButton.class,
                 HandcraftedTrophyButton.class,
-                HoglinTrophyButton.class
+                HoglinTrophyButton.class,
+                CrankButton.class,
+                FaucetButton.class,
+                HourglassButton.class
         );
         assertTrue(allConcreteInteractiveClasses.size() >= 35, "Expected at least 35 concrete interactive block classes");
         for (Class<? extends Block> blockClass : allConcreteInteractiveClasses) {

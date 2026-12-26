@@ -2,6 +2,7 @@ package net.larsmans.infinitybuttons.compat.supplementaries;
 
 import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
 import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.core.BlockPos;
@@ -100,13 +101,15 @@ public abstract class SupplementariesMechanismButton extends AbstractHorizontalB
 
     @Override
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
-        level.playSound(
+        ButtonFeedbackHelper.playClickSound(
                 player,
+                level,
                 pos,
+                this.getMaterialFeedbackType(),
                 this.getClickSound(pressed),
-                SoundSource.BLOCKS,
                 this.getSoundVolume(pressed),
-                this.getSoundPitch(pressed)
+                this.getSoundPitch(pressed),
+                pressed
         );
     }
 
