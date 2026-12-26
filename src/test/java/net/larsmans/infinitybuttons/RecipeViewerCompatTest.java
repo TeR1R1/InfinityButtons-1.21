@@ -14,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -88,19 +89,26 @@ class RecipeViewerCompatTest {
     }
 
     @Test
-    void testAllInfoTranslationKeysExistInEnUsAndZhCn() throws IOException {
+    void testAllInfoTranslationKeysExistInAllLocales() throws IOException {
         Path resourcesRoot = resolveResourcesRoot();
-        JsonObject enUs = readJsonObject(resourcesRoot.resolve("assets/infinitybuttons/lang/en_us.json"));
-        JsonObject zhCn = readJsonObject(resourcesRoot.resolve("assets/infinitybuttons/lang/zh_cn.json"));
+        Map<String, JsonObject> locales = LocalizationParityTest.loadAllLocaleFiles(
+                resourcesRoot.resolve("assets/infinitybuttons/lang"));
+        assertTrue(locales.containsKey("en_us.json"), "Expected en_us.json to exist");
+        assertTrue(locales.containsKey("zh_cn.json"), "Expected zh_cn.json to exist");
 
         List<String> keys = RecipeViewerInfoHelper.getAllTranslationKeys();
         assertFalse(keys.isEmpty(), "Expected info translation keys to be defined");
 
-        for (String key : keys) {
-            assertTrue(enUs.has(key), "Missing key in en_us.json: " + key);
-            assertFalse(enUs.get(key).getAsString().isBlank(), "Blank translation in en_us.json: " + key);
-            assertTrue(zhCn.has(key), "Missing key in zh_cn.json: " + key);
-            assertFalse(zhCn.get(key).getAsString().isBlank(), "Blank translation in zh_cn.json: " + key);
+        for (Map.Entry<String, JsonObject> localeEntry : locales.entrySet()) {
+            String localeFile = localeEntry.getKey();
+            JsonObject localeJson = localeEntry.getValue();
+            for (String key : keys) {
+                assertTrue(localeJson.has(key), "Missing key in " + localeFile + ": " + key);
+                assertTrue(localeJson.get(key).isJsonPrimitive() && localeJson.get(key).getAsJsonPrimitive().isString(),
+                        "Non-string translation in " + localeFile + ": " + key);
+                assertFalse(localeJson.get(key).getAsString().isBlank(),
+                        "Blank translation in " + localeFile + ": " + key);
+            }
         }
     }
 
