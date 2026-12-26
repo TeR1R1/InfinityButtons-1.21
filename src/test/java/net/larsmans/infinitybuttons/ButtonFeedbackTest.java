@@ -49,9 +49,14 @@ import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
+import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedOvenSecretButton;
+import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedPropButton;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedTrophyButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.HoglinTrophyButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
+import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherPropButton;
+import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherStoveSecretButton;
+import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherTrophyButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.CrankButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.FaucetButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.HourglassButton;
@@ -211,8 +216,13 @@ class ButtonFeedbackTest {
                 WallTorchButton.class,
                 BopFantasyButton.class,
                 FarmersDelightKitchenButton.class,
+                HandcraftedOvenSecretButton.class,
+                HandcraftedPropButton.class,
                 HandcraftedTrophyButton.class,
                 HoglinTrophyButton.class,
+                NetherPropButton.class,
+                NetherStoveSecretButton.class,
+                NetherTrophyButton.class,
                 CrankButton.class,
                 FaucetButton.class,
                 HourglassButton.class
@@ -362,6 +372,15 @@ class ButtonFeedbackTest {
             RandomSource random,
             List<RecordedSound> recorded
     ) {
+        return createSoundRecordingLevel(clientSide, random, recorded, null);
+    }
+
+    private static LevelAccessor createSoundRecordingLevel(
+            boolean clientSide,
+            RandomSource random,
+            List<RecordedSound> recorded,
+            BlockState blockState
+    ) {
         return (LevelAccessor) Proxy.newProxyInstance(
                 LevelAccessor.class.getClassLoader(),
                 new Class<?>[]{LevelAccessor.class},
@@ -372,6 +391,9 @@ class ButtonFeedbackTest {
                     }
                     if ("getRandom".equals(name)) {
                         return random;
+                    }
+                    if ("getBlockState".equals(name)) {
+                        return blockState;
                     }
                     if ("playSound".equals(name) && args != null && args.length == 6 && args[2] instanceof SoundEvent sound) {
                         recorded.add(new RecordedSound(sound, (Float) args[4], (Float) args[5]));
@@ -510,6 +532,23 @@ class ButtonFeedbackTest {
         }
         assertEquals(7, distinctProfiles.size(), "All 7 trophy buttons must have distinct mob-themed feedback profiles");
 
+        // Verify PR #62 NetherTrophyButton variants retract shapes and resolve material-accurate profiles
+        Block zoglinTrophy = constructTestBlock(MyNethersDelightBlocks.ZOGLIN_TROPHY_BUTTON::createUnregisteredInstance);
+        Block skoglinTrophy = constructTestBlock(MyNethersDelightBlocks.SKOGLIN_TROPHY_BUTTON::createUnregisteredInstance);
+        Block goldenTrophy = constructTestBlock(MyNethersDelightBlocks.GOLDEN_TROPHY_BUTTON::createUnregisteredInstance);
+        for (Block netherTrophy : List.of(zoglinTrophy, skoglinTrophy, goldenTrophy)) {
+            BlockState unpressed = netherTrophy.defaultBlockState()
+                    .setValue(TrophyButton.FACING, Direction.NORTH)
+                    .setValue(TrophyButton.PRESSED, false);
+            BlockState pressed = unpressed.setValue(TrophyButton.PRESSED, true);
+            assertNotEquals(
+                    unpressed.getShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO, CollisionContext.empty()).bounds(),
+                    pressed.getShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO, CollisionContext.empty()).bounds()
+            );
+            assertValidProfile(((MaterialFeedbackProvider) netherTrophy).getFeedbackProfile(unpressed), netherTrophy.getClass().getSimpleName());
+        }
+        assertSame(MaterialFeedbackType.CRYSTAL.profile(), ((MaterialFeedbackProvider) goldenTrophy).getFeedbackProfile(goldenTrophy.defaultBlockState()));
+
         Path repoRoot = findRepositoryRoot();
         Path blockstatesDir = repoRoot.resolve("src/main/resources/assets/infinitybuttons/blockstates");
         Path modelsDir = repoRoot.resolve("src/main/resources/assets/infinitybuttons/models/block/handcrafted/trophies");
@@ -525,6 +564,66 @@ class ButtonFeedbackTest {
             assertTrue(Files.isRegularFile(modelsDir.resolve(mob + "_trophy_pressed.json")),
                     () -> "Missing pressed model JSON for " + mob + "_trophy_button");
         }
+    }
+
+    @Test
+    void testTrophyButtonSoundDeduplicationAndEnhancedSoundsGating(@TempDir Path tempDir) throws Exception {
+        Block bearTrophy = constructTestBlock(HandcraftedBlocks.BEAR_TROPHY_BUTTON::createUnregisteredInstance);
+        Block hoglinTrophy = constructTestBlock(MyNethersDelightBlocks.HOGLIN_TROPHY_BUTTON::createUnregisteredInstance);
+        Block goldenTrophy = constructTestBlock(MyNethersDelightBlocks.GOLDEN_TROPHY_BUTTON::createUnregisteredInstance);
+
+        Method playClickSound = TrophyButton.class.getDeclaredMethod(
+                "playClickSound",
+                net.minecraft.world.entity.player.Player.class,
+                LevelAccessor.class,
+                BlockPos.class,
+                boolean.class
+        );
+        playClickSound.setAccessible(true);
+
+        // Enhanced sounds enabled: primary + single accent sound (no duplicate mob/secondary sound)
+        List<RecordedSound> bearPressSounds = new ArrayList<>();
+        playClickSound.invoke(bearTrophy, null, createSoundRecordingLevel(true, RandomSource.create(7L), bearPressSounds, bearTrophy.defaultBlockState()), BlockPos.ZERO, true);
+        assertEquals(2, bearPressSounds.size(), "Bear trophy press must emit exactly primary + accent sound");
+        assertSame(SoundEvents.WOODEN_BUTTON_CLICK_ON, bearPressSounds.get(0).sound());
+        assertSame(SoundEvents.POLAR_BEAR_AMBIENT, bearPressSounds.get(1).sound());
+
+        List<RecordedSound> bearReleaseSounds = new ArrayList<>();
+        playClickSound.invoke(bearTrophy, null, createSoundRecordingLevel(true, RandomSource.create(7L), bearReleaseSounds, bearTrophy.defaultBlockState()), BlockPos.ZERO, false);
+        assertEquals(2, bearReleaseSounds.size(), "Bear trophy release must emit exactly primary + release accent sound");
+        assertSame(SoundEvents.WOODEN_BUTTON_CLICK_OFF, bearReleaseSounds.get(0).sound());
+        assertSame(SoundEvents.WOOD_STEP, bearReleaseSounds.get(1).sound());
+
+        List<RecordedSound> hoglinPressSounds = new ArrayList<>();
+        playClickSound.invoke(hoglinTrophy, null, createSoundRecordingLevel(true, RandomSource.create(7L), hoglinPressSounds, hoglinTrophy.defaultBlockState()), BlockPos.ZERO, true);
+        assertEquals(2, hoglinPressSounds.size(), "Hoglin trophy press must emit exactly primary + accent sound");
+        assertSame(SoundEvents.NETHER_WOOD_BUTTON_CLICK_ON, hoglinPressSounds.get(0).sound());
+        assertSame(SoundEvents.HOGLIN_AMBIENT, hoglinPressSounds.get(1).sound());
+
+        List<RecordedSound> goldenPressSounds = new ArrayList<>();
+        playClickSound.invoke(goldenTrophy, null, createSoundRecordingLevel(true, RandomSource.create(7L), goldenPressSounds, goldenTrophy.defaultBlockState()), BlockPos.ZERO, true);
+        assertEquals(2, goldenPressSounds.size(), "Golden trophy press must emit exactly primary + single chime accent");
+        assertSame(SoundEvents.STONE_BUTTON_CLICK_ON, goldenPressSounds.get(0).sound());
+        assertSame(SoundEvents.AMETHYST_BLOCK_CHIME, goldenPressSounds.get(1).sound());
+
+        // Enhanced sounds disabled on client: only primary click sound with exact base pitch
+        InfinityButtonsConfig.saveClient(
+                tempDir,
+                new InfinityButtonsConfig.ClientConfig(false, true, true, true, true, false)
+        );
+        InfinityButtonsConfig.loadClient(tempDir);
+
+        List<RecordedSound> disabledBearSounds = new ArrayList<>();
+        playClickSound.invoke(bearTrophy, null, createSoundRecordingLevel(true, RandomSource.create(7L), disabledBearSounds, bearTrophy.defaultBlockState()), BlockPos.ZERO, true);
+        assertEquals(1, disabledBearSounds.size(), "Bear trophy must suppress accent sound on client when enhancedButtonSounds is false");
+        assertSame(SoundEvents.WOODEN_BUTTON_CLICK_ON, disabledBearSounds.get(0).sound());
+        assertEquals(0.6f, disabledBearSounds.get(0).pitch(), 1e-6f);
+
+        List<RecordedSound> disabledHoglinSounds = new ArrayList<>();
+        playClickSound.invoke(hoglinTrophy, null, createSoundRecordingLevel(true, RandomSource.create(7L), disabledHoglinSounds, hoglinTrophy.defaultBlockState()), BlockPos.ZERO, true);
+        assertEquals(1, disabledHoglinSounds.size(), "Hoglin trophy must suppress accent sound on client when enhancedButtonSounds is false");
+        assertSame(SoundEvents.NETHER_WOOD_BUTTON_CLICK_ON, disabledHoglinSounds.get(0).sound());
+        assertEquals(0.6f, disabledHoglinSounds.get(0).pitch(), 1e-6f);
     }
 
     @Test
