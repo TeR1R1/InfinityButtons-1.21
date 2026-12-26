@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "biomesoplenty"
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "biomesoplenty"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "biomesoplenty:brimstone_fumarole"
+    },
+    {
+      "item": "biomesoplenty:brimstone"
+    }
+  ],
+  "result": {
+    "id": "infinitybuttons:brimstone_fumarole_button",
+    "count": 2
+  }
+}

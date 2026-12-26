@@ -190,7 +190,9 @@ public class SafeEmergencyButton extends FaceAttachedHorizontalDirectionalBlock 
     }
 
     protected void playToggleSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
-        float pitch = ButtonFeedbackHelper.computeRandomizedPitch(1.0f, this.getMaterialFeedbackType().profile().pitchJitter(), level.getRandom());
+        float pitch = ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)
+                ? ButtonFeedbackHelper.computeRandomizedPitch(1.0f, this.getMaterialFeedbackType().profile().pitchJitter(), level.getRandom())
+                : 1.0f;
         level.playSound(player, pos, pressed ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 1.0f, pitch);
     }
 

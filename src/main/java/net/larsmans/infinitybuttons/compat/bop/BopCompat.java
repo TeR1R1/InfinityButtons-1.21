@@ -14,12 +14,14 @@ public final class BopCompat {
     public static void register(IEventBus modBus) {
         BopBlocks.BLOCKS.register(modBus);
         BopItems.ITEMS.register(modBus);
+        BopBlockEntities.BLOCK_ENTITIES.register(modBus);
     }
     //?}
     //? if fabric {
     /*public static void register() {
         BopBlocks.BLOCKS.register();
         BopItems.ITEMS.register();
+        BopBlockEntities.BLOCK_ENTITIES.register();
     }
     *///?}
 }

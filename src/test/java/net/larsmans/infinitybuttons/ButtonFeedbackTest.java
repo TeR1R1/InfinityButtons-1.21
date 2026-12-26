@@ -44,6 +44,7 @@ import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfiles;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackProvider;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
+import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
@@ -75,6 +76,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.WeatheringCopper;
@@ -90,6 +92,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -206,6 +209,7 @@ class ButtonFeedbackTest {
                 RedstoneWallTorchButton.class,
                 TorchButton.class,
                 WallTorchButton.class,
+                BopFantasyButton.class,
                 FarmersDelightKitchenButton.class,
                 HandcraftedTrophyButton.class,
                 HoglinTrophyButton.class,
@@ -249,7 +253,7 @@ class ButtonFeedbackTest {
 
         InfinityButtonsConfig.saveClient(
                 tempDir,
-                new InfinityButtonsConfig.ClientConfig(false, true, true, true, false)
+                new InfinityButtonsConfig.ClientConfig(false, true, true, true, false, true)
         );
         InfinityButtonsConfig.loadClient(tempDir);
 
@@ -266,6 +270,116 @@ class ButtonFeedbackTest {
                     () -> "Expected 0 release particles spawned when interactionParticles is disabled for " + type
             );
         }
+    }
+
+    @Test
+    void testEnhancedButtonSoundsToggleGatesClientLayeringWithoutAffectingServer(@TempDir Path tempDir) throws IOException {
+        assertTrue(ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled(), "enhancedButtonSounds should default to true");
+
+        List<RecordedSound> enabledClientSounds = new ArrayList<>();
+        LevelAccessor clientLevel = createSoundRecordingLevel(true, RandomSource.create(42L), enabledClientSounds);
+        ButtonFeedbackHelper.playClickSound(
+                null,
+                clientLevel,
+                BlockPos.ZERO,
+                MaterialFeedbackType.STONE,
+                SoundEvents.STONE_BUTTON_CLICK_ON,
+                true
+        );
+        assertEquals(2, enabledClientSounds.size(), "Expected primary + secondary sound on client when enhancedButtonSounds is enabled");
+
+        InfinityButtonsConfig.saveClient(
+                tempDir,
+                new InfinityButtonsConfig.ClientConfig(false, true, true, true, true, false)
+        );
+        InfinityButtonsConfig.loadClient(tempDir);
+        assertFalse(ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled(), "enhancedButtonSounds should be false after loading disabled config");
+
+        List<RecordedSound> disabledClientSounds = new ArrayList<>();
+        LevelAccessor disabledClientLevel = createSoundRecordingLevel(true, RandomSource.create(42L), disabledClientSounds);
+        ButtonFeedbackHelper.playClickSound(
+                null,
+                disabledClientLevel,
+                BlockPos.ZERO,
+                MaterialFeedbackType.STONE,
+                SoundEvents.STONE_BUTTON_CLICK_ON,
+                true
+        );
+        assertEquals(1, disabledClientSounds.size(), "Expected only primary click sound on client when enhancedButtonSounds is disabled");
+        assertSame(SoundEvents.STONE_BUTTON_CLICK_ON, disabledClientSounds.get(0).sound());
+        assertEquals(ButtonFeedbackHelper.PRESS_BASE_PITCH, disabledClientSounds.get(0).pitch(), 1e-6f);
+
+        List<RecordedSound> disabledProfileClientSounds = new ArrayList<>();
+        LevelAccessor disabledProfileClientLevel = createSoundRecordingLevel(true, RandomSource.create(42L), disabledProfileClientSounds);
+        ButtonFeedbackHelper.playClickSound(
+                null,
+                disabledProfileClientLevel,
+                BlockPos.ZERO,
+                ButtonFeedbackProfiles.LAMP,
+                SoundEvents.COPPER_BULB_TURN_ON,
+                ButtonFeedbackHelper.DEFAULT_CLICK_VOLUME,
+                ButtonFeedbackHelper.PRESS_BASE_PITCH,
+                true
+        );
+        assertEquals(1, disabledProfileClientSounds.size(),
+                "Expected only primary click sound on client for ButtonFeedbackProfile overload when enhancedButtonSounds is disabled");
+        assertSame(SoundEvents.COPPER_BULB_TURN_ON, disabledProfileClientSounds.get(0).sound());
+        assertEquals(ButtonFeedbackHelper.PRESS_BASE_PITCH, disabledProfileClientSounds.get(0).pitch(), 1e-6f);
+
+        List<RecordedSound> serverSounds = new ArrayList<>();
+        LevelAccessor serverLevel = createSoundRecordingLevel(false, RandomSource.create(42L), serverSounds);
+        ButtonFeedbackHelper.playClickSound(
+                null,
+                serverLevel,
+                BlockPos.ZERO,
+                MaterialFeedbackType.STONE,
+                SoundEvents.STONE_BUTTON_CLICK_ON,
+                true
+        );
+        assertEquals(2, serverSounds.size(), "Server-side sound dispatch must remain unaffected by client enhancedButtonSounds toggle");
+
+        List<RecordedSound> serverProfileSounds = new ArrayList<>();
+        LevelAccessor serverProfileLevel = createSoundRecordingLevel(false, RandomSource.create(42L), serverProfileSounds);
+        ButtonFeedbackHelper.playClickSound(
+                null,
+                serverProfileLevel,
+                BlockPos.ZERO,
+                ButtonFeedbackProfiles.LAMP,
+                SoundEvents.COPPER_BULB_TURN_ON,
+                ButtonFeedbackHelper.DEFAULT_CLICK_VOLUME,
+                ButtonFeedbackHelper.PRESS_BASE_PITCH,
+                true
+        );
+        assertEquals(2, serverProfileSounds.size(),
+                "Server-side ButtonFeedbackProfile sound dispatch must remain unaffected by client enhancedButtonSounds toggle");
+    }
+
+    private record RecordedSound(SoundEvent sound, float volume, float pitch) {
+    }
+
+    private static LevelAccessor createSoundRecordingLevel(
+            boolean clientSide,
+            RandomSource random,
+            List<RecordedSound> recorded
+    ) {
+        return (LevelAccessor) Proxy.newProxyInstance(
+                LevelAccessor.class.getClassLoader(),
+                new Class<?>[]{LevelAccessor.class},
+                (proxy, method, args) -> {
+                    String name = method.getName();
+                    if ("isClientSide".equals(name)) {
+                        return clientSide;
+                    }
+                    if ("getRandom".equals(name)) {
+                        return random;
+                    }
+                    if ("playSound".equals(name) && args != null && args.length == 6 && args[2] instanceof SoundEvent sound) {
+                        recorded.add(new RecordedSound(sound, (Float) args[4], (Float) args[5]));
+                        return null;
+                    }
+                    throw new UnsupportedOperationException("Unexpected LevelAccessor call: " + name);
+                }
+        );
     }
 
     @Test

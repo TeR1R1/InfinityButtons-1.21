@@ -214,4 +214,110 @@ class ClientButtonAnimationManagerTest {
         assertEquals(-LanternButtonArticulatedRenderer.MAX_PULL_OFFSET,
                 LanternButtonArticulatedRenderer.computeVerticalPullOffset(1.0f), EPSILON);
     }
+
+    @Test
+    void testDimensionSwitchAutomaticallyClearsPreviousDimension() {
+        ClientButtonAnimationManager manager = new ClientButtonAnimationManager();
+        BlockPos overworldPos = new BlockPos(12, 64, -8);
+        BlockPos netherPos = new BlockPos(3, 70, 5);
+
+        manager.startOrUpdate(
+                OVERWORLD,
+                overworldPos,
+                ClientButtonAnimationManager.AnimationKind.PRESS,
+                "UNPRESSED",
+                "PRESSED",
+                0.0f,
+                1.0f,
+                100L,
+                20,
+                EasingCurves.EasingType.EASE_OUT_CUBIC
+        );
+        manager.tickActiveDimension(OVERWORLD, 101L);
+        assertEquals(OVERWORLD, manager.getLastActiveDimensionId());
+        assertEquals(1, manager.activeCount(OVERWORLD));
+
+        // Switching to Nether must automatically clear Overworld entries
+        manager.tickActiveDimension(NETHER, 102L);
+        assertEquals(NETHER, manager.getLastActiveDimensionId());
+        assertEquals(0, manager.activeCount(OVERWORLD));
+        assertFalse(manager.hasActiveAnimations(OVERWORLD));
+        assertEquals(0, manager.activeCount());
+
+        // New Nether animations remain active while staying in Nether
+        manager.startOrUpdate(
+                NETHER,
+                netherPos,
+                ClientButtonAnimationManager.AnimationKind.COVER_HINGE,
+                "CLOSED",
+                "OPEN",
+                0.0f,
+                1.0f,
+                102L,
+                20,
+                EasingCurves.EasingType.EASE_OUT_BACK
+        );
+        manager.tickActiveDimension(NETHER, 103L);
+        assertEquals(1, manager.activeCount(NETHER));
+
+        // Switching back to Overworld clears Nether entries
+        manager.tickActiveDimension(OVERWORLD, 104L);
+        assertEquals(OVERWORLD, manager.getLastActiveDimensionId());
+        assertEquals(0, manager.activeCount(NETHER));
+        assertEquals(0, manager.activeCount());
+    }
+
+    @Test
+    void testNullLevelClearsPreviousDimensionAndResetsActiveDimension() {
+        ClientButtonAnimationManager manager = new ClientButtonAnimationManager();
+        BlockPos pos = new BlockPos(7, 64, 9);
+
+        manager.startOrUpdate(
+                OVERWORLD,
+                pos,
+                ClientButtonAnimationManager.AnimationKind.PRESS,
+                "UNPRESSED",
+                "PRESSED",
+                0.0f,
+                1.0f,
+                200L,
+                20,
+                EasingCurves.EasingType.EASE_OUT_CUBIC
+        );
+        manager.tickActiveDimension(OVERWORLD, 201L);
+        assertEquals(OVERWORLD, manager.getLastActiveDimensionId());
+        assertEquals(1, manager.activeCount(OVERWORLD));
+
+        // Leaving world (level == null) clears previous dimension and resets tracked dimension
+        manager.tickActiveDimension((String) null, 202L);
+        assertNull(manager.getLastActiveDimensionId());
+        assertEquals(0, manager.activeCount(OVERWORLD));
+        assertEquals(0, manager.activeCount());
+
+        // Also verify ClientButtonAnimationRenderer.onClientTick(null) cleans up INSTANCE
+        ClientButtonAnimationManager.INSTANCE.clearAll();
+        try {
+            ClientButtonAnimationManager.INSTANCE.startOrUpdate(
+                    OVERWORLD,
+                    pos,
+                    ClientButtonAnimationManager.AnimationKind.PRESS,
+                    "UNPRESSED",
+                    "PRESSED",
+                    0.0f,
+                    1.0f,
+                    300L,
+                    20,
+                    EasingCurves.EasingType.EASE_OUT_CUBIC
+            );
+            ClientButtonAnimationManager.INSTANCE.onActiveDimensionObserved(OVERWORLD);
+            assertEquals(1, ClientButtonAnimationManager.INSTANCE.activeCount(OVERWORLD));
+
+            ClientButtonAnimationRenderer.onClientTick(null);
+            assertNull(ClientButtonAnimationManager.INSTANCE.getLastActiveDimensionId());
+            assertEquals(0, ClientButtonAnimationManager.INSTANCE.activeCount(OVERWORLD));
+            assertEquals(0, ClientButtonAnimationManager.INSTANCE.activeCount());
+        } finally {
+            ClientButtonAnimationManager.INSTANCE.clearAll();
+        }
+    }
 }
