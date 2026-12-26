@@ -1,5 +1,6 @@
 package net.larsmans.infinitybuttons.block.custom.button;
 
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -23,10 +24,12 @@ public abstract class AbstractLeverableButton extends AbstractButton {
             if (state.getValue(PRESSED)) {
                 this.powerOff(state, level, pos);
                 this.playClickSound(player, level, pos, false);
+                ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), false, true);
                 level.gameEvent(player, GameEvent.BLOCK_DEACTIVATE, pos);
             } else {
                 this.powerOn(state, level, pos);
                 this.playClickSound(player, level, pos, true);
+                ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), true, true);
                 level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
             }
         } else {
@@ -35,6 +38,7 @@ public abstract class AbstractLeverableButton extends AbstractButton {
             }
             this.powerOn(state, level, pos);
             this.playClickSound(player, level, pos, true);
+            ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), true, true);
             level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
         }
         //? if >=1.21.4 {

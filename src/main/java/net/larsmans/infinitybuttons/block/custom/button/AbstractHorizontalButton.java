@@ -1,10 +1,12 @@
 package net.larsmans.infinitybuttons.block.custom.button;
 
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
+import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackProvider;
+import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -24,7 +26,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-public abstract class AbstractHorizontalButton extends HorizontalDirectionalBlock {
+public abstract class AbstractHorizontalButton extends HorizontalDirectionalBlock implements MaterialFeedbackProvider {
     public static final BooleanProperty PRESSED = BooleanProperty.create("pressed");
 
     public final VoxelShape northShape;
@@ -73,6 +75,7 @@ public abstract class AbstractHorizontalButton extends HorizontalDirectionalBloc
         }
         this.powerOn(state, level, pos);
         this.playClickSound(player, level, pos, true);
+        ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), true, true);
         level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
         //? if >=1.21.4 {
         /*return InteractionResult.SUCCESS;
@@ -90,10 +93,21 @@ public abstract class AbstractHorizontalButton extends HorizontalDirectionalBloc
     public abstract int getPressTicks();
 
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
-        level.playSound(player, pos, this.getClickSound(pressed), SoundSource.BLOCKS, 0.3f, pressed ? 0.6f : 0.5f);
+        ButtonFeedbackHelper.playClickSound(player, level, pos, this.getMaterialFeedbackType(), this.getClickSound(pressed), pressed);
     }
 
     protected abstract SoundEvent getClickSound(boolean pressed);
+
+    @Override
+    public abstract MaterialFeedbackType getMaterialFeedbackType();
+
+    @Override
+    protected boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int param) {
+        if (ButtonFeedbackHelper.handleBlockEvent(state, level, pos, this.getMaterialFeedbackType(), id)) {
+            return true;
+        }
+        return super.triggerEvent(state, level, pos, id, param);
+    }
 
     //? if >=1.21.5 {
     /*@Override
@@ -139,6 +153,7 @@ public abstract class AbstractHorizontalButton extends HorizontalDirectionalBloc
             level.setBlock(pos, state.setValue(PRESSED, false), Block.UPDATE_ALL);
             this.updateNeighbors(state, level, pos);
             this.playClickSound(null, level, pos, false);
+            ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), false, false);
             level.gameEvent(null, GameEvent.BLOCK_DEACTIVATE, pos);
         }
     }

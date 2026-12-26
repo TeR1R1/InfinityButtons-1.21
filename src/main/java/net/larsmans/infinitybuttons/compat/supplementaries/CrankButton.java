@@ -1,6 +1,7 @@
 package net.larsmans.infinitybuttons.compat.supplementaries;
 
 import com.mojang.serialization.MapCodec;
+import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -106,6 +107,11 @@ public class CrankButton extends SupplementariesMechanismButton {
                 SOUND_CRANK,
                 pressed ? SoundEvents.STONE_BUTTON_CLICK_ON : SoundEvents.STONE_BUTTON_CLICK_OFF
         );
+    }
+
+    @Override
+    public MaterialFeedbackType getMaterialFeedbackType() {
+        return MaterialFeedbackType.REDSTONE;
     }
 
     @Override

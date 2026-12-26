@@ -1,6 +1,7 @@
 package net.larsmans.infinitybuttons.block.custom.button;
 
 import com.mojang.serialization.MapCodec;
+import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 
 import net.minecraft.sounds.SoundEvent;
@@ -23,5 +24,10 @@ public class StoneButton extends AbstractSmallButton {
     @Override
     protected SoundEvent getClickSound(boolean powered) {
         return powered ? SoundEvents.STONE_BUTTON_CLICK_ON : SoundEvents.STONE_BUTTON_CLICK_OFF;
+    }
+
+    @Override
+    public MaterialFeedbackType getMaterialFeedbackType() {
+        return MaterialFeedbackType.STONE;
     }
 }

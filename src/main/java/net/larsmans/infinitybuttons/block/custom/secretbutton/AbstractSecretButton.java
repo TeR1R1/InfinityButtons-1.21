@@ -1,8 +1,9 @@
 package net.larsmans.infinitybuttons.block.custom.secretbutton;
 
 import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
+import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.minecraft.core.BlockPos;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -54,6 +55,7 @@ public abstract class AbstractSecretButton extends AbstractHorizontalButton {
         if (!state.getValue(PRESSED) && hit.getDirection() == state.getValue(FACING)) {
             this.powerOn(state, level, pos);
             this.playClickSound(player, level, pos, true);
+            ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), true, true);
             level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
             //? if >=1.21.4 {
             /*return InteractionResult.SUCCESS;
@@ -66,7 +68,12 @@ public abstract class AbstractSecretButton extends AbstractHorizontalButton {
 
     @Override
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
-        level.playSound(pressed ? player : null, pos, this.getClickSound(pressed), SoundSource.BLOCKS, 1f, pressed ? 0.6f : 0.5f);
+        ButtonFeedbackHelper.playClickSound(pressed ? player : null, level, pos, this.getMaterialFeedbackType(), this.getClickSound(pressed), 1.0f, pressed);
+    }
+
+    @Override
+    public MaterialFeedbackType getMaterialFeedbackType() {
+        return MaterialFeedbackType.SECRET;
     }
 
     @Override

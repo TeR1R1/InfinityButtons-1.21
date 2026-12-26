@@ -2,6 +2,9 @@ package net.larsmans.infinitybuttons.block.custom;
 
 import com.mojang.serialization.MapCodec;
 
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
+import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackProvider;
+import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
 import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.core.BlockPos;
@@ -10,7 +13,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -46,7 +48,7 @@ import java.util.List;
 import static net.larsmans.infinitybuttons.InfinityButtonsUtil.checkChains;
 import static net.minecraft.world.level.block.LanternBlock.WATERLOGGED;
 
-public class LanternButton extends Block implements SimpleWaterloggedBlock, HoverTextBlock {
+public class LanternButton extends Block implements SimpleWaterloggedBlock, HoverTextBlock, MaterialFeedbackProvider {
     @Override
     public MapCodec<? extends Block> codec() {
         return simpleCodec(p -> new LanternButton(p, false));
@@ -118,10 +120,12 @@ public class LanternButton extends Block implements SimpleWaterloggedBlock, Hove
             if (state.getValue(PRESSED)) {
                 this.powerOff(state, level, pos);
                 this.playClickSound(player, level, pos, false);
+                ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), false, true);
                 level.gameEvent(player, GameEvent.BLOCK_DEACTIVATE, pos);
             } else {
                 this.powerOn(state, level, pos);
                 this.playClickSound(player, level, pos, true);
+                ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), true, true);
                 level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
             }
         } else {
@@ -131,6 +135,7 @@ public class LanternButton extends Block implements SimpleWaterloggedBlock, Hove
             this.powerOn(state, level, pos);
             level.scheduleTick(pos, this, this.getPressTicks());
             this.playClickSound(player, level, pos, true);
+            ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), true, true);
             level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
         }
         //? if >=1.21.4 {
@@ -151,11 +156,24 @@ public class LanternButton extends Block implements SimpleWaterloggedBlock, Hove
     }
 
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
-        level.playSound(player, pos, this.getClickSound(), SoundSource.BLOCKS, 0.3f, pressed ? 0.6f : 0.5f);
+        ButtonFeedbackHelper.playClickSound(player, level, pos, this.getMaterialFeedbackType(), this.getClickSound(pressed), pressed);
     }
 
-    protected SoundEvent getClickSound() {
-        return SoundEvents.STONE_BUTTON_CLICK_OFF;
+    protected SoundEvent getClickSound(boolean pressed) {
+        return pressed ? SoundEvents.STONE_BUTTON_CLICK_ON : SoundEvents.STONE_BUTTON_CLICK_OFF;
+    }
+
+    @Override
+    public MaterialFeedbackType getMaterialFeedbackType() {
+        return MaterialFeedbackType.METAL;
+    }
+
+    @Override
+    protected boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int param) {
+        if (ButtonFeedbackHelper.handleBlockEvent(state, level, pos, this.getMaterialFeedbackType(), id)) {
+            return true;
+        }
+        return super.triggerEvent(state, level, pos, id, param);
     }
 
     //? if >=1.21.5 {
@@ -201,6 +219,7 @@ public class LanternButton extends Block implements SimpleWaterloggedBlock, Hove
         level.setBlock(pos, state.setValue(PRESSED, false), Block.UPDATE_ALL);
         this.updateNeighbors(level, pos);
         this.playClickSound(null, level, pos, false);
+        ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), false, false);
         level.gameEvent(null, GameEvent.BLOCK_DEACTIVATE, pos);
     }
 

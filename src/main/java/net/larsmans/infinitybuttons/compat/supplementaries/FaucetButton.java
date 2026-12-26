@@ -1,6 +1,7 @@
 package net.larsmans.infinitybuttons.compat.supplementaries;
 
 import com.mojang.serialization.MapCodec;
+import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -77,6 +78,11 @@ public class FaucetButton extends SupplementariesMechanismButton {
     @Override
     protected SoundEvent getClickSound(boolean pressed) {
         return resolveSupplementariesSound(SOUND_FAUCET_TURN, SoundEvents.LEVER_CLICK);
+    }
+
+    @Override
+    public MaterialFeedbackType getMaterialFeedbackType() {
+        return MaterialFeedbackType.WATER;
     }
 
     @Override
