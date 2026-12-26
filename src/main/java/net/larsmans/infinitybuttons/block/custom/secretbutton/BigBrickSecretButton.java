@@ -11,12 +11,19 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.phys.shapes.Shapes;
 
+import java.util.function.Supplier;
+
 public class BigBrickSecretButton extends AbstractSecretButton {
     @Override
     public MapCodec<? extends HorizontalDirectionalBlock> codec() {
         return simpleCodec(p -> new BigBrickSecretButton(p, Blocks.STONE_BRICKS));
     }
+
     public BigBrickSecretButton(BlockBehaviour.Properties properties, Block jadeBlock) {
+        this(properties, () -> jadeBlock);
+    }
+
+    public BigBrickSecretButton(BlockBehaviour.Properties properties, Supplier<Block> jadeBlockSupplier) {
         super(
                 properties,
                 Shapes.or(BASE,
@@ -32,7 +39,7 @@ public class BigBrickSecretButton extends AbstractSecretButton {
                         Block.box(3, 8, 0, 19, 16, 16)
                 ),
                 Block.box(0, 0, 0, 16, 16, 16),
-                jadeBlock
+                jadeBlockSupplier
         );
     }
 

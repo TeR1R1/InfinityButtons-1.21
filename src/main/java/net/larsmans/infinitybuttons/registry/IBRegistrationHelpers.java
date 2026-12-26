@@ -52,6 +52,14 @@ public final class IBRegistrationHelpers {
         //?}
     }
 
+    public static Supplier<Block> lazyBlockById(String namespace, String path) {
+        return lazyBlockById(ResourceLocation.fromNamespaceAndPath(namespace, path));
+    }
+
+    public static Supplier<Block> lazyBlockById(ResourceLocation id) {
+        return () -> blockById(id);
+    }
+
     public static BlockBehaviour.Properties torchProperties(int light) {
         return torchProperties(state -> light);
     }

@@ -10,12 +10,19 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.function.Supplier;
+
 public class BookshelfSecretButton extends AbstractSecretButton {
     @Override
     public MapCodec<? extends HorizontalDirectionalBlock> codec() {
         return simpleCodec(p -> new BookshelfSecretButton(p, Blocks.BOOKSHELF));
     }
+
     public BookshelfSecretButton(BlockBehaviour.Properties properties, Block jadeBlock) {
+        this(properties, () -> jadeBlock);
+    }
+
+    public BookshelfSecretButton(BlockBehaviour.Properties properties, Supplier<Block> jadeBlockSupplier) {
         super(
                 properties,
                 FULL,
@@ -23,7 +30,7 @@ public class BookshelfSecretButton extends AbstractSecretButton {
                 FULL,
                 FULL,
                 FULL,
-                jadeBlock
+                jadeBlockSupplier
         );
     }
 

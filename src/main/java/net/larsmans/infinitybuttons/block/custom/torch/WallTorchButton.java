@@ -23,13 +23,19 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.function.Supplier;
+
 public class WallTorchButton extends TorchButton {
     public WallTorchButton(Properties properties, ParticleOptions particle, boolean lever) {
         this(properties, particle, lever, particle == ParticleTypes.SOUL_FIRE_FLAME ? Blocks.SOUL_WALL_TORCH : Blocks.WALL_TORCH);
     }
 
-    public WallTorchButton(Properties properties, ParticleOptions particle, boolean lever, Block jadeBlock) {
+    public WallTorchButton(Properties properties, ParticleOptions particle, boolean lever, @Nullable Block jadeBlock) {
         super(properties, particle, lever, jadeBlock);
+    }
+
+    public WallTorchButton(Properties properties, ParticleOptions particle, boolean lever, @Nullable Supplier<Block> jadeBlockSupplier) {
+        super(properties, particle, lever, jadeBlockSupplier);
     }
 
     //? if <1.21.4 {

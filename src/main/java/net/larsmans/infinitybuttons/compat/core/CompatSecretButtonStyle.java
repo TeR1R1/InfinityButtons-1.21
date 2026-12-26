@@ -8,6 +8,8 @@ import net.larsmans.infinitybuttons.block.custom.secretbutton.TileSecretButton;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
+import java.util.function.Supplier;
+
 public enum CompatSecretButtonStyle {
     PLANK("_plank_secret_button"),
     BIG_BRICK("_brick_secret_button"),
@@ -26,12 +28,16 @@ public enum CompatSecretButtonStyle {
     }
 
     public Block create(BlockBehaviour.Properties properties, Block disguiseBlock) {
+        return create(properties, () -> disguiseBlock);
+    }
+
+    public Block create(BlockBehaviour.Properties properties, Supplier<Block> disguiseBlockSupplier) {
         return switch (this) {
-            case PLANK -> new PlankSecretButton(properties, disguiseBlock);
-            case BIG_BRICK -> new BigBrickSecretButton(properties, disguiseBlock);
-            case FULL_BLOCK_BRICK -> new FullBlockBrickSecretButton(properties, disguiseBlock);
-            case TILE -> new TileSecretButton(properties, disguiseBlock);
-            case BOOKSHELF -> new BookshelfSecretButton(properties, disguiseBlock);
+            case PLANK -> new PlankSecretButton(properties, disguiseBlockSupplier);
+            case BIG_BRICK -> new BigBrickSecretButton(properties, disguiseBlockSupplier);
+            case FULL_BLOCK_BRICK -> new FullBlockBrickSecretButton(properties, disguiseBlockSupplier);
+            case TILE -> new TileSecretButton(properties, disguiseBlockSupplier);
+            case BOOKSHELF -> new BookshelfSecretButton(properties, disguiseBlockSupplier);
         };
     }
 }

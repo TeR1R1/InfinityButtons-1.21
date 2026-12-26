@@ -6,6 +6,7 @@ import net.larsmans.infinitybuttons.block.custom.button.StoneButton;
 import net.larsmans.infinitybuttons.block.custom.button.WoodenButton;
 import net.larsmans.infinitybuttons.platform.IBPlatform;
 import net.larsmans.infinitybuttons.platform.IBServices;
+import net.larsmans.infinitybuttons.registry.IBRegistrationHelpers;
 import net.larsmans.infinitybuttons.registry.IBRegistry;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -189,7 +190,7 @@ public final class CompatBlockFactory {
                             CompatMaterialKind.WOOD.defaultSecretDestroyTime(),
                             CompatMaterialKind.WOOD.defaultSecretExplosionResistance()
                     ),
-                    props -> CompatSecretButtonStyle.PLANK.create(props, resolveModBlock(secretBaseBlockPath))
+                    props -> CompatSecretButtonStyle.PLANK.create(props, lazyModBlock(secretBaseBlockPath))
             );
             secretButtonItem = registerBlockItem(blockId, secretButton);
         }
@@ -277,7 +278,7 @@ public final class CompatBlockFactory {
             secretButton = registerBlock(
                     blockId,
                     () -> secretProperties(mapColor, soundType, true, secretDestroyTime, secretExplosionResistance),
-                    props -> secretStyle.create(props, resolveModBlock(secretBaseBlockPath))
+                    props -> secretStyle.create(props, lazyModBlock(secretBaseBlockPath))
             );
             secretButtonItem = registerBlockItem(blockId, secretButton);
         }
@@ -379,6 +380,10 @@ public final class CompatBlockFactory {
         String itemName = requireNonBlank(name, "name");
         Objects.requireNonNull(block, "block");
         return this.itemRegistry.register(itemName, () -> new BlockItem(block.get(), blockItemProperties(itemName)));
+    }
+
+    public Supplier<Block> lazyModBlock(String blockPath) {
+        return IBRegistrationHelpers.lazyBlockById(this.sourceModId, requireNonBlank(blockPath, "blockPath"));
     }
 
     public Block resolveModBlock(String blockPath) {
