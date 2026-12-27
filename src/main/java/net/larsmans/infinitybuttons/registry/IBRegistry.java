@@ -78,16 +78,10 @@ public final class IBRegistry<T> {
     }
     *///?}
 
-    //? if fabric && >=1.21.4 {
+    //? if fabric {
     /*@SuppressWarnings("unchecked")
     private Registry<T> resolveBuiltInRegistry() {
-        return (Registry<T>) BuiltInRegistries.REGISTRY.getValue(this.registryKey.location());
-    }
-    *///?}
-    //? if fabric && <1.21.4 {
-    /*@SuppressWarnings("unchecked")
-    private Registry<T> resolveBuiltInRegistry() {
-        return (Registry<T>) BuiltInRegistries.REGISTRY.get(this.registryKey.location());
+        return (Registry<T>) BuiltInRegistries.REGISTRY.getOptional(this.registryKey.location()).orElse(null);
     }
     *///?}
 }
