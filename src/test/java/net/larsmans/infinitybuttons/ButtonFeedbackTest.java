@@ -43,6 +43,8 @@ import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfile;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfiles;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackProvider;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
+import net.larsmans.infinitybuttons.compat.aether.AetherBlocks;
+import net.larsmans.infinitybuttons.compat.aether.AetherCelestialButton;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlocks;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureMechanismButton;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.CurtainButton;
@@ -235,6 +237,7 @@ class ButtonFeedbackTest {
                 TorchButton.class,
                 WallTorchButton.class,
                 BopFantasyButton.class,
+                AetherCelestialButton.class,
                 DeeperDarkerButton.class,
                 ExposureOpticalButton.class,
                 FarmersDelightKitchenButton.class,
@@ -695,6 +698,114 @@ class ButtonFeedbackTest {
             case WAYSTONE, DEEPSLATE_WAYSTONE, BLACKSTONE_WAYSTONE, END_STONE_WAYSTONE -> pressed ? 3 : 2;
             case WARP_PLATE_LOCK -> 3;
             case SHARESTONE, PORTSTONE -> pressed ? 3 : 2;
+        };
+    }
+
+    @Test
+    void testAetherCelestialButtonRespectsEnhancedButtonSoundsToggle(@TempDir Path tempDir) throws Exception {
+        assertTrue(ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled(), "enhancedButtonSounds should default to true");
+
+        Method playClickSound = AetherCelestialButton.class.getDeclaredMethod(
+                "playClickSound",
+                Player.class,
+                LevelAccessor.class,
+                BlockPos.class,
+                boolean.class
+        );
+        playClickSound.setAccessible(true);
+        Method getClickSound = AetherCelestialButton.class.getDeclaredMethod("getClickSound", boolean.class);
+        getClickSound.setAccessible(true);
+        Method getBaseClickSound = AetherCelestialButton.class.getDeclaredMethod("getBaseClickSound", boolean.class);
+        getBaseClickSound.setAccessible(true);
+
+        List<AetherCelestialButton> buttons = new ArrayList<>();
+        for (AetherCelestialButton.Variant variant : AetherCelestialButton.Variant.values()) {
+            buttons.add(constructTestBlock(
+                    () -> new AetherCelestialButton(AetherCelestialButton.createProperties(variant), variant)
+            ));
+        }
+
+        // 1. Client with enhancedButtonSounds=true: primary + layered celestial sounds
+        for (AetherCelestialButton button : buttons) {
+            AetherCelestialButton.Variant variant = button.getVariant();
+            for (boolean pressed : new boolean[]{true, false}) {
+                List<RecordedSound> sounds = new ArrayList<>();
+                LevelAccessor clientLevel = createSoundRecordingLevel(true, RandomSource.create(42L), sounds);
+                playClickSound.invoke(button, null, clientLevel, BlockPos.ZERO, pressed);
+
+                int expectedCount = expectedAetherEnhancedSoundCount(variant, pressed);
+                assertEquals(
+                        expectedCount,
+                        sounds.size(),
+                        () -> "Expected " + expectedCount + " sounds on client (enhanced=true) for "
+                                + variant + " pressed=" + pressed
+                );
+                SoundEvent expectedPrimary = (SoundEvent) getClickSound.invoke(button, pressed);
+                assertSame(
+                        expectedPrimary,
+                        sounds.get(0).sound(),
+                        () -> "Expected primary click sound first for " + variant + " pressed=" + pressed
+                );
+            }
+        }
+
+        // Disable enhancedButtonSounds in client config
+        InfinityButtonsConfig.saveClient(
+                tempDir,
+                new InfinityButtonsConfig.ClientConfig(false, true, true, true, true, false)
+        );
+        InfinityButtonsConfig.loadClient(tempDir);
+        assertFalse(ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled(),
+                "enhancedButtonSounds should be false after loading disabled config");
+
+        // 2. Client with enhancedButtonSounds=false: only 1 vanilla base click sound per variant
+        // 3. Server with client enhancedButtonSounds=false: full layered sounds unaffected
+        for (AetherCelestialButton button : buttons) {
+            AetherCelestialButton.Variant variant = button.getVariant();
+            for (boolean pressed : new boolean[]{true, false}) {
+                SoundEvent expectedPrimary = (SoundEvent) getClickSound.invoke(button, pressed);
+                SoundEvent expectedBase = (SoundEvent) getBaseClickSound.invoke(button, pressed);
+
+                List<RecordedSound> disabledClientSounds = new ArrayList<>();
+                LevelAccessor disabledClientLevel = createSoundRecordingLevel(true, RandomSource.create(42L), disabledClientSounds);
+                playClickSound.invoke(button, null, disabledClientLevel, BlockPos.ZERO, pressed);
+                assertEquals(
+                        1,
+                        disabledClientSounds.size(),
+                        () -> "Expected only 1 vanilla base click sound on client (enhanced=false) for "
+                                + variant + " pressed=" + pressed
+                );
+                assertSame(
+                        expectedBase,
+                        disabledClientSounds.get(0).sound(),
+                        () -> "Expected vanilla base click sound on client (enhanced=false) for "
+                                + variant + " pressed=" + pressed
+                );
+
+                List<RecordedSound> serverSounds = new ArrayList<>();
+                LevelAccessor serverLevel = createSoundRecordingLevel(false, RandomSource.create(42L), serverSounds);
+                playClickSound.invoke(button, null, serverLevel, BlockPos.ZERO, pressed);
+                int expectedServerCount = expectedAetherEnhancedSoundCount(variant, pressed);
+                assertEquals(
+                        expectedServerCount,
+                        serverSounds.size(),
+                        () -> "Expected " + expectedServerCount + " sounds on server regardless of client toggle for "
+                                + variant + " pressed=" + pressed
+                );
+                assertSame(
+                        expectedPrimary,
+                        serverSounds.get(0).sound(),
+                        () -> "Expected primary click sound first on server for " + variant + " pressed=" + pressed
+                );
+            }
+        }
+    }
+
+    private static int expectedAetherEnhancedSoundCount(AetherCelestialButton.Variant variant, boolean pressed) {
+        return switch (variant) {
+            case BLUE_AERCLOUD -> 2;
+            case AETHER_ALTAR -> pressed ? 3 : 2;
+            case CHEST_MIMIC -> 2;
         };
     }
 
@@ -1313,6 +1424,7 @@ class ButtonFeedbackTest {
         compatRegistries.add(HandcraftedBlocks.BLOCKS);
         compatRegistries.add(WaystonesBlocks.BLOCKS);
         compatRegistries.add(AnotherFurnitureBlocks.BLOCKS);
+        compatRegistries.add(AetherBlocks.BLOCKS);
         //? if neoforge {
         compatRegistries.add(TwilightForestBlocks.BLOCKS);
         //?}
@@ -1321,7 +1433,8 @@ class ButtonFeedbackTest {
             for (RegistryEntry<? extends Block> entry : registry.getEntries()) {
                 Block block;
                 if (entry == MyNethersDelightBlocks.POWDERY_WALL_TORCH_BUTTON
-                        || entry == MyNethersDelightBlocks.POWDERY_WALL_TORCH_LEVER) {
+                        || entry == MyNethersDelightBlocks.POWDERY_WALL_TORCH_LEVER
+                        || entry == AetherBlocks.AMBROSIUM_WALL_TORCH_BUTTON) {
                     boolean isLever = entry == MyNethersDelightBlocks.POWDERY_WALL_TORCH_LEVER;
                     block = constructTestBlock(() -> new WallTorchButton(
                             testBlockProperties(entry.getId().getPath()),

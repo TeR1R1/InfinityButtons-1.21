@@ -12,6 +12,7 @@ import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
 import net.larsmans.infinitybuttons.compat.DisguiseHelper;
+import net.larsmans.infinitybuttons.compat.aether.AetherBlocks;
 import net.larsmans.infinitybuttons.compat.core.CompatBlockFactory;
 import net.larsmans.infinitybuttons.compat.core.CompatSecretButtonStyle;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
@@ -458,6 +459,47 @@ class JadeDisguiseHelperTest {
         assertEquals(1.0f, lazyBookshelf.getEnchantPowerBonus(lazyBookshelf.defaultBlockState(), null, BlockPos.ZERO));
     }
     //?}
+
+    @Test
+    void testAetherSecretAndAmbrosiumTorchButtonsDisguiseCategories() {
+        for (Block secretButton : List.of(
+                constructTestBlock(AetherBlocks.CARVED_STONE_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(AetherBlocks.ANGELIC_STONE_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(AetherBlocks.HELLFIRE_STONE_SECRET_BUTTON::createUnregisteredInstance)
+        )) {
+            assertEquals(
+                    DisguiseHelper.Category.SECRET_BUTTON,
+                    DisguiseHelper.getCategory(secretButton),
+                    () -> "Expected SECRET_BUTTON disguise category for " + secretButton.getClass().getSimpleName()
+            );
+            assertNull(
+                    DisguiseHelper.resolveDisguiseState(secretButton.defaultBlockState()),
+                    "Aether dungeon stone secret button disguise should resolve to null when Aether is absent"
+            );
+        }
+
+        Block ambrosiumTorch = constructTestBlock(
+                AetherBlocks.AMBROSIUM_TORCH_BUTTON::createUnregisteredInstance
+        );
+        assertTrue(ambrosiumTorch instanceof TorchButton,
+                "Expected ambrosium_torch_button to be a TorchButton");
+        WallTorchButton ambrosiumWallTorch = constructTestBlock(() -> new WallTorchButton(
+                testBlockProperties("ambrosium_wall_torch_button"),
+                ParticleTypes.FLAME,
+                false,
+                () -> Blocks.AIR
+        ));
+        assertEquals(DisguiseHelper.Category.TORCH_BUTTON, DisguiseHelper.getCategory(ambrosiumTorch));
+        assertEquals(DisguiseHelper.Category.TORCH_BUTTON, DisguiseHelper.getCategory(ambrosiumWallTorch));
+        assertNull(
+                DisguiseHelper.resolveDisguiseState(ambrosiumTorch.defaultBlockState()),
+                "Ambrosium torch button disguise should resolve to null when Aether is absent"
+        );
+        assertNull(
+                DisguiseHelper.resolveDisguiseState(ambrosiumWallTorch.defaultBlockState()),
+                "Ambrosium wall torch button disguise should resolve to null when Aether is absent"
+        );
+    }
 
     private static void assertLazySecretButtonResolution(
             Function<Supplier<Block>, AbstractSecretButton> factory,

@@ -17,6 +17,8 @@ import net.larsmans.infinitybuttons.block.custom.torch.RedstoneWallTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
+import net.larsmans.infinitybuttons.compat.aether.AetherBlocks;
+import net.larsmans.infinitybuttons.compat.aether.AetherCelestialButton;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlocks;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureMechanismButton;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.CurtainButton;
@@ -415,6 +417,55 @@ class BlockRenderLayerTest {
                     .getAsJsonObject();
             assertEquals("minecraft:cutout", json.get("render_type").getAsString(),
                     () -> "Expected minecraft:cutout render_type in " + model);
+        }
+    }
+
+    @Test
+    void testAetherButtonsClassifyAsCutoutOrTranslucent() throws IOException {
+        assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                BlockRenderLayerHelper.classifyType(AetherCelestialButton.class));
+        assertTrue(BlockRenderLayerHelper.isCutoutBlockType(AetherCelestialButton.class));
+
+        assertTrue(AetherCelestialButton.Variant.BLUE_AERCLOUD.translucent());
+        assertFalse(AetherCelestialButton.Variant.AETHER_ALTAR.translucent());
+        assertFalse(AetherCelestialButton.Variant.CHEST_MIMIC.translucent());
+
+        Set<String> aetherPaths = new TreeSet<>();
+        for (RegistryEntry<? extends Block> entry : AetherBlocks.BLOCKS.getEntries()) {
+            aetherPaths.add(entry.getId().getPath());
+        }
+        assertEquals(Set.of(
+                "blue_aercloud_button",
+                "aether_altar_button",
+                "chest_mimic_button",
+                "carved_stone_secret_button",
+                "angelic_stone_secret_button",
+                "hellfire_stone_secret_button",
+                "ambrosium_torch_button",
+                "ambrosium_wall_torch_button"
+        ), aetherPaths);
+
+        Path aetherModelsDir = resolveSafeEmergencyButtonModelsDirectory().getParent().getParent().resolve("aether");
+        assertTrue(Files.isDirectory(aetherModelsDir), "Expected aether block models directory");
+        for (String template : List.of(
+                "celestial_button_cutout.json",
+                "celestial_button_cutout_pressed.json",
+                "celestial_button_cutout_inventory.json"
+        )) {
+            JsonObject json = JsonParser.parseString(Files.readString(aetherModelsDir.resolve(template), StandardCharsets.UTF_8))
+                    .getAsJsonObject();
+            assertEquals("minecraft:cutout", json.get("render_type").getAsString(),
+                    () -> "Expected minecraft:cutout render_type in " + template);
+        }
+        for (String template : List.of(
+                "celestial_button_translucent.json",
+                "celestial_button_translucent_pressed.json",
+                "celestial_button_translucent_inventory.json"
+        )) {
+            JsonObject json = JsonParser.parseString(Files.readString(aetherModelsDir.resolve(template), StandardCharsets.UTF_8))
+                    .getAsJsonObject();
+            assertEquals("minecraft:translucent", json.get("render_type").getAsString(),
+                    () -> "Expected minecraft:translucent render_type in " + template);
         }
     }
 

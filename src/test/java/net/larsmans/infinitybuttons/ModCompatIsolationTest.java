@@ -10,6 +10,13 @@ import net.larsmans.infinitybuttons.block.custom.button.TrophyButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
 import net.larsmans.infinitybuttons.compat.DisguiseHelper;
+import net.larsmans.infinitybuttons.compat.aether.AetherBlockEntities;
+import net.larsmans.infinitybuttons.compat.aether.AetherBlocks;
+import net.larsmans.infinitybuttons.compat.aether.AetherCelestialAnimation;
+import net.larsmans.infinitybuttons.compat.aether.AetherCelestialButton;
+import net.larsmans.infinitybuttons.compat.aether.AetherCompat;
+import net.larsmans.infinitybuttons.compat.aether.AetherItems;
+import net.larsmans.infinitybuttons.compat.aether.AetherSoundHelper;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureAnimationCurves;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlockEntities;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlocks;
@@ -205,6 +212,13 @@ class ModCompatIsolationTest {
         assertEquals("infinitybuttons:exposure_optical_button",
                 ExposureBlockEntities.OPTICAL_BUTTON.getId().toString(),
                 "Expected exposure_optical_button BlockEntityType ID");
+        assertEquals(8, AetherBlocks.BLOCKS.getEntries().size(), "Expected 8 Aether compat blocks");
+        assertEquals(7, AetherItems.ITEMS.getEntries().size(), "Expected 7 Aether compat items");
+        assertEquals(1, AetherBlockEntities.BLOCK_ENTITIES.getEntries().size(),
+                "Expected 1 Aether celestial button BlockEntityType");
+        assertEquals("infinitybuttons:aether_celestial_button",
+                AetherBlockEntities.CELESTIAL_BUTTON.getId().toString(),
+                "Expected aether_celestial_button BlockEntityType ID");
         //? if neoforge {
         assertEquals(23, TwilightForestBlocks.BLOCKS.getEntries().size(), "Expected 23 Twilight Forest compat blocks");
         assertEquals(23, TwilightForestItems.ITEMS.getEntries().size(), "Expected 23 Twilight Forest compat items");
@@ -750,6 +764,132 @@ class ModCompatIsolationTest {
     }
 
     @Test
+    void testAetherCelestialButtonsBlockEntitySoundFallbackAndAnimation() {
+        assertTrue(EntityBlock.class.isAssignableFrom(AetherCelestialButton.class),
+                "AetherCelestialButton must implement EntityBlock for smooth BER animations");
+        assertEquals(1, AetherBlockEntities.BLOCK_ENTITIES.getEntries().size(),
+                "Expected 1 Aether celestial button BlockEntityType");
+        assertEquals("infinitybuttons:aether_celestial_button",
+                AetherBlockEntities.CELESTIAL_BUTTON.getId().toString(),
+                "Expected aether_celestial_button BlockEntityType ID");
+        assertEquals(Set.of(
+                "blue_aercloud_button",
+                "aether_altar_button",
+                "chest_mimic_button",
+                "carved_stone_secret_button",
+                "angelic_stone_secret_button",
+                "hellfire_stone_secret_button",
+                "ambrosium_torch_button",
+                "ambrosium_wall_torch_button"
+        ), blockPaths(AetherBlocks.BLOCKS.getEntries()),
+                "Expected exact 8 curated Aether compat blocks");
+        assertEquals(Set.of(
+                "blue_aercloud_button",
+                "aether_altar_button",
+                "chest_mimic_button",
+                "carved_stone_secret_button",
+                "angelic_stone_secret_button",
+                "hellfire_stone_secret_button",
+                "ambrosium_torch_button"
+        ), itemPaths(AetherItems.ITEMS.getEntries()),
+                "Expected exact 7 curated Aether compat items");
+
+        assertFalse(AetherCelestialButton.Variant.BLUE_AERCLOUD.projectile());
+        assertFalse(AetherCelestialButton.Variant.BLUE_AERCLOUD.isToggle());
+        assertTrue(AetherCelestialButton.Variant.BLUE_AERCLOUD.translucent());
+        assertFalse(AetherCelestialButton.Variant.AETHER_ALTAR.projectile());
+        assertFalse(AetherCelestialButton.Variant.AETHER_ALTAR.isToggle());
+        assertTrue(AetherCelestialButton.Variant.AETHER_ALTAR.pressedLight()
+                > AetherCelestialButton.Variant.AETHER_ALTAR.restingLight());
+        assertTrue(AetherCelestialButton.Variant.CHEST_MIMIC.projectile(),
+                "Chest Mimic button must be projectile-activatable");
+        assertTrue(AetherCelestialButton.Variant.CHEST_MIMIC.isToggle(),
+                "Chest Mimic button must be toggleable");
+        assertEquals(25, AetherCelestialButton.Variant.BLUE_AERCLOUD.pressTicks());
+        assertEquals(30, AetherCelestialButton.Variant.AETHER_ALTAR.pressTicks());
+        assertEquals(40, AetherCelestialButton.Variant.CHEST_MIMIC.pressTicks());
+
+        // Animation math boundary checks and NaN safety
+        assertEquals(0.0f, AetherCelestialAnimation.clamp01(-0.5f), 1.0e-5f);
+        assertEquals(0.0f, AetherCelestialAnimation.clamp01(Float.NaN), 1.0e-5f);
+        assertEquals(1.0f, AetherCelestialAnimation.clamp01(1.5f), 1.0e-5f);
+        assertEquals(0.0f, AetherCelestialAnimation.easeOutElastic(0.0f, 1.24f, 0.36f), 1.0e-5f);
+        assertEquals(1.0f, AetherCelestialAnimation.easeOutElastic(1.0f, 1.24f, 0.36f), 1.0e-5f);
+        assertTrue(AetherCelestialAnimation.easeOutElastic(0.15f, 1.24f, 0.36f) > 1.0f,
+                "Expected easeOutElastic to overshoot past 1.0 for bouncy Aercloud rebound");
+
+        for (float t = 0.0f; t <= 60.0f; t += 5.0f) {
+            float breath = AetherCelestialAnimation.breathingWave(t, 56.0f);
+            assertTrue(breath >= 0.0f && breath <= 1.0f, "breathingWave out of [0,1]: " + breath);
+        }
+
+        // Chest Mimic lid angle bounds and overshoot
+        assertEquals(0.0f, AetherCelestialAnimation.mimicLidAngleDeg(0.0f, 40.0f, false), 1.0e-5f);
+        assertTrue(AetherCelestialAnimation.mimicLidAngleDeg(0.65f, 2.0f, true) > 68.0f,
+                "Expected mimic lid angle to overshoot 68 degrees mid-snap");
+        assertEquals(68.0f,
+                AetherCelestialAnimation.mimicLidAngleDeg(1.0f, 40.0f, true), 1.0e-2f);
+
+        for (AetherCelestialButton.Variant variant : AetherCelestialButton.Variant.values()) {
+            AetherCelestialAnimation.AetherCelestialPose restPose =
+                    AetherCelestialAnimation.solvePose(variant, 0.0f, 40.0f, 10.0f, false, 0.0f);
+            AetherCelestialAnimation.AetherCelestialPose pressedPose =
+                    AetherCelestialAnimation.solvePose(variant, 1.0f, 40.0f, 10.0f, true, 0.0f);
+            if (variant == AetherCelestialButton.Variant.CHEST_MIMIC) {
+                assertTrue(pressedPose.lidAngleDeg() > restPose.lidAngleDeg(),
+                        "Expected chest mimic lid to open when pressed");
+            } else {
+                assertTrue(restPose.buttonHeightPx() > pressedPose.buttonHeightPx(),
+                        "Expected pressed height < rest height for " + variant);
+            }
+            assertTrue(pressedPose.glowAlpha() >= restPose.glowAlpha(),
+                    "Expected pressed glowAlpha >= rest glowAlpha for " + variant);
+            assertTrue(restPose.scaleXZ() > 0.5f && restPose.scaleY() > 0.5f,
+                    "Expected positive rest scale for " + variant);
+            AetherCelestialAnimation.AetherCelestialPose staticRest =
+                    AetherCelestialAnimation.AetherCelestialPose.staticFor(variant, false);
+            AetherCelestialAnimation.AetherCelestialPose staticPressed =
+                    AetherCelestialAnimation.AetherCelestialPose.staticFor(variant, true);
+            assertFalse(staticRest.equals(staticPressed),
+                    "Expected static pressed pose to differ from static rest pose for " + variant);
+        }
+
+        // Runtime sound lookup must gracefully fall back to vanilla sounds when Aether is absent
+        assertEquals(
+                SoundEvents.SLIME_BLOCK_FALL,
+                AetherSoundHelper.resolve(AetherSoundHelper.SOUND_BLUE_AERCLOUD_BOUNCE, SoundEvents.SLIME_BLOCK_FALL)
+        );
+        assertEquals(
+                SoundEvents.ENCHANTMENT_TABLE_USE,
+                AetherSoundHelper.resolve(AetherSoundHelper.SOUND_ALTAR_CRACKLE, SoundEvents.ENCHANTMENT_TABLE_USE)
+        );
+        assertEquals(
+                SoundEvents.CHEST_OPEN,
+                AetherSoundHelper.resolve(AetherSoundHelper.SOUND_CHEST_MIMIC_OPEN, SoundEvents.CHEST_OPEN)
+        );
+        assertEquals(
+                SoundEvents.STONE_BUTTON_CLICK_ON,
+                AetherSoundHelper.resolve(AetherSoundHelper.SOUND_DUNGEON_TRAP_TRIGGER, SoundEvents.STONE_BUTTON_CLICK_ON)
+        );
+        assertEquals(
+                SoundEvents.STONE_BUTTON_CLICK_ON,
+                AetherSoundHelper.resolvePath("not a valid id!", SoundEvents.STONE_BUTTON_CLICK_ON)
+        );
+        assertEquals(
+                SoundEvents.STONE_BUTTON_CLICK_ON,
+                AetherSoundHelper.resolvePath("", SoundEvents.STONE_BUTTON_CLICK_ON)
+        );
+
+        RandomSource random = RandomSource.create(1234L);
+        for (int i = 0; i < 32; i++) {
+            float pitch = AetherSoundHelper.randomPitch(random, 1.0f, 0.1f);
+            assertTrue(pitch >= 0.5f && pitch <= 2.0f, "randomPitch out of [0.5, 2.0]: " + pitch);
+        }
+        assertEquals(0.5f, AetherSoundHelper.randomPitch(random, 0.1f, 0.0f), 1.0e-5f);
+        assertEquals(2.0f, AetherSoundHelper.randomPitch(random, 3.0f, 0.0f), 1.0e-5f);
+    }
+
+    @Test
     void testFarmersDelightKitchenButtonsAndBackwardsCompatibility() {
         Set<String> fdBlocks = blockPaths(FarmersDelightBlocks.BLOCKS.getEntries());
         assertTrue(fdBlocks.contains("tatami_secret_button"), "Existing tatami_secret_button must remain registered");
@@ -936,6 +1076,7 @@ class ModCompatIsolationTest {
         verifyDatapackConditions(dataRoot, itemPaths(AnotherFurnitureItems.ITEMS.getEntries()), AnotherFurnitureCompat.ANOTHER_FURNITURE_MOD_ID, failures);
         verifyDatapackConditions(dataRoot, itemPaths(DeeperDarkerItems.ITEMS.getEntries()), DeeperDarkerCompat.DEEPER_DARKER_MOD_ID, failures);
         verifyDatapackConditions(dataRoot, itemPaths(ExposureItems.ITEMS.getEntries()), ExposureCompat.EXPOSURE_MOD_ID, failures);
+        verifyDatapackConditions(dataRoot, itemPaths(AetherItems.ITEMS.getEntries()), AetherCompat.AETHER_MOD_ID, failures);
         //? if neoforge {
         verifyDatapackConditions(dataRoot, itemPaths(TwilightForestItems.ITEMS.getEntries()), TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, failures);
         //?} else {
@@ -965,12 +1106,13 @@ class ModCompatIsolationTest {
         allCompatBlocks.addAll(blockPaths(AnotherFurnitureBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(DeeperDarkerBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(ExposureBlocks.BLOCKS.getEntries()));
+        allCompatBlocks.addAll(blockPaths(AetherBlocks.BLOCKS.getEntries()));
         //? if neoforge {
         allCompatBlocks.addAll(blockPaths(TwilightForestBlocks.BLOCKS.getEntries()));
         //?} else {
         /*allCompatBlocks.addAll(NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(169, allCompatBlocks.size(), "Expected 169 total compat blocks");
+        assertEquals(177, allCompatBlocks.size(), "Expected 177 total compat blocks");
 
         Set<String> allCompatItems = new TreeSet<>();
         allCompatItems.addAll(itemPaths(CreateItems.ITEMS.getEntries()));
@@ -984,12 +1126,13 @@ class ModCompatIsolationTest {
         allCompatItems.addAll(itemPaths(AnotherFurnitureItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(DeeperDarkerItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(ExposureItems.ITEMS.getEntries()));
+        allCompatItems.addAll(itemPaths(AetherItems.ITEMS.getEntries()));
         //? if neoforge {
         allCompatItems.addAll(itemPaths(TwilightForestItems.ITEMS.getEntries()));
         //?} else {
         /*allCompatItems.addAll(NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(167, allCompatItems.size(), "Expected 167 total compat items");
+        assertEquals(174, allCompatItems.size(), "Expected 174 total compat items");
 
         List<String> failures = new ArrayList<>();
 
@@ -1098,6 +1241,7 @@ class ModCompatIsolationTest {
         map.put("com/starfish_studios/another_furniture/", "net/larsmans/infinitybuttons/compat/anotherfurniture/");
         map.put("com/kyanite/deeperdarker/", "net/larsmans/infinitybuttons/compat/deeperdarker/");
         map.put("io/github/mortuusars/exposure/", "net/larsmans/infinitybuttons/compat/exposure/");
+        map.put("com/aetherteam/aether/", "net/larsmans/infinitybuttons/compat/aether/");
         return Map.copyOf(map);
     }
 
@@ -1127,6 +1271,8 @@ class ModCompatIsolationTest {
                 () -> Class.forName("com.kyanite.deeperdarker.DeeperAndDarker"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("io.github.mortuusars.exposure.Exposure"));
+        assertThrows(ClassNotFoundException.class,
+                () -> Class.forName("com.aetherteam.aether.Aether"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("snownee.jade.api.IWailaPlugin"));
         assertThrows(ClassNotFoundException.class,
@@ -1261,6 +1407,19 @@ class ModCompatIsolationTest {
                 "Expected injected Exposure reference in always-loaded ExposureCompat to be flagged");
         assertTrue(exposureViolations.get(0).contains("net.larsmans.infinitybuttons.compat.exposure.ExposureCompat"),
                 "Expected violation message to report ExposureCompat, got: " + exposureViolations);
+
+        CompiledClass leakingAetherCompat = new CompiledClass(
+                "net/larsmans/infinitybuttons/compat/aether/AetherCompat",
+                new ConstantPoolSnapshot(
+                        List.of("com/aetherteam/aether/Aether"),
+                        List.of("Lcom/aetherteam/aether/Aether;")
+                )
+        );
+        List<String> aetherViolations = findOptionalModViolations(List.of(leakingAetherCompat));
+        assertFalse(aetherViolations.isEmpty(),
+                "Expected injected Aether reference in always-loaded AetherCompat to be flagged");
+        assertTrue(aetherViolations.get(0).contains("net.larsmans.infinitybuttons.compat.aether.AetherCompat"),
+                "Expected violation message to report AetherCompat, got: " + aetherViolations);
 
         CompiledClass allowedCreateImpl = new CompiledClass(
                 "net/larsmans/infinitybuttons/compat/create/CreateContraptionCompat",

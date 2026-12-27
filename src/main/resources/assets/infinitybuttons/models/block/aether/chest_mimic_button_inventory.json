@@ -1,0 +1,7 @@
+{
+  "parent": "infinitybuttons:block/aether/celestial_button_cutout_inventory",
+  "textures": {
+    "top": "aether:block/construction/skyroot_planks",
+    "side": "aether:block/construction/skyroot_planks"
+  }
+}

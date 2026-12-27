@@ -460,5 +460,16 @@
   "block.infinitybuttons.photograph_frame_secret_button": "Photograph Frame Secret Button",
   "infinitybuttons.tooltip.camera_shutter_button": "Snaps a mechanical camera shutter with a momentary flash pulse and film advance.",
   "infinitybuttons.tooltip.lightroom_print_button": "Tabletop darkroom print switch that glows with warm red safelight when pressed.",
-  "infinitybuttons.tooltip.photograph_frame_secret_button": "Wall-hung photograph frame that subtly tilts around its nail to trigger hidden redstone."
+  "infinitybuttons.tooltip.photograph_frame_secret_button": "Wall-hung photograph frame that subtly tilts around its nail to trigger hidden redstone.",
+  "block.infinitybuttons.blue_aercloud_button": "Blue Aercloud Button",
+  "block.infinitybuttons.aether_altar_button": "Aether Altar Button",
+  "block.infinitybuttons.chest_mimic_button": "Chest Mimic Switch",
+  "block.infinitybuttons.carved_stone_secret_button": "Carved Stone Secret Button",
+  "block.infinitybuttons.angelic_stone_secret_button": "Angelic Stone Secret Button",
+  "block.infinitybuttons.hellfire_stone_secret_button": "Hellfire Stone Secret Button",
+  "block.infinitybuttons.ambrosium_torch_button": "Ambrosium Torch Button",
+  "block.infinitybuttons.ambrosium_wall_torch_button": "Ambrosium Wall Torch Button",
+  "infinitybuttons.tooltip.blue_aercloud_button": "Compresses with an elastic aercloud rebound and bouncy gust when pressed.",
+  "infinitybuttons.tooltip.aether_altar_button": "Pulses with celestial ambrosium radiance and stardust when pressed.",
+  "infinitybuttons.tooltip.chest_mimic_button": "Toggleable mimic trap switch that snaps its lid open with a damped rebound."
 }

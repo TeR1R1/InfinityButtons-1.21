@@ -9,6 +9,8 @@ import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 *///?}
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
+import net.larsmans.infinitybuttons.compat.aether.AetherBlocks;
+import net.larsmans.infinitybuttons.compat.aether.AetherItems;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlocks;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureItems;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
@@ -718,6 +720,7 @@ class AssetIntegrityTest {
     private static Set<String> collectRegisteredBlockPaths() {
         Set<String> ids = new TreeSet<>();
         addRegistryEntries(ids, InfinityButtonsBlocks.BLOCKS.getEntries());
+        addRegistryEntries(ids, AetherBlocks.BLOCKS.getEntries());
         addRegistryEntries(ids, AnotherFurnitureBlocks.BLOCKS.getEntries());
         addRegistryEntries(ids, BopBlocks.BLOCKS.getEntries());
         addRegistryEntries(ids, CreateBlocks.BLOCKS.getEntries());
@@ -737,6 +740,7 @@ class AssetIntegrityTest {
     private static Set<String> collectRegisteredItemPaths() {
         Set<String> ids = new TreeSet<>();
         addItemEntries(ids, InfinityButtonsItems.ITEMS.getEntries());
+        addItemEntries(ids, AetherItems.ITEMS.getEntries());
         addItemEntries(ids, AnotherFurnitureItems.ITEMS.getEntries());
         addItemEntries(ids, BopItems.ITEMS.getEntries());
         addItemEntries(ids, CreateItems.ITEMS.getEntries());
