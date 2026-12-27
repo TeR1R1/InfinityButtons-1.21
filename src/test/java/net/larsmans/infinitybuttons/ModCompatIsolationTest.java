@@ -129,39 +129,12 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MinecraftTestBootstrapExtension.class)
 class ModCompatIsolationTest {
-
-    //? if fabric {
-    /*private static final Set<String> NEOFORGE_ONLY_TWILIGHT_FOREST_IDS = Set.of(
-            "twilight_oak_plank_secret_button",
-            "canopy_plank_secret_button",
-            "twilight_mangrove_plank_secret_button",
-            "dark_plank_secret_button",
-            "time_plank_secret_button",
-            "transformation_plank_secret_button",
-            "mining_plank_secret_button",
-            "sorting_plank_secret_button",
-            "mazestone_brick_secret_button",
-            "underbrick_secret_button",
-            "castle_brick_secret_button",
-            "naga_trophy_button",
-            "lich_trophy_button",
-            "minoshroom_trophy_button",
-            "hydra_trophy_button",
-            "knight_phantom_trophy_button",
-            "ur_ghast_trophy_button",
-            "alpha_yeti_trophy_button",
-            "snow_queen_trophy_button",
-            "quest_ram_trophy_button",
-            "carminite_reactor_button",
-            "firefly_jar_button",
-            "cicada_jar_button"
-    );
-    *///?}
 
     @Test
     void testCompatRegistryCounts() {
@@ -958,8 +931,14 @@ class ModCompatIsolationTest {
                 FarmersDelightKitchenButton.resolveSoundEvent("not a valid id", SoundEvents.WOODEN_BUTTON_CLICK_ON),
                 "Invalid sound resource location must gracefully fall back"
         );
-        assertEquals(DisguiseHelper.Category.SECRET_BUTTON,
-                DisguiseHelper.getCategory(null) == null ? DisguiseHelper.Category.SECRET_BUTTON : null);
+        FarmersDelightKitchenButton kitchenButton = TestBlockFactory.constructTestBlock(() ->
+                new FarmersDelightKitchenButton(
+                        TestBlockFactory.testBlockProperties("fd_cooking_pot_disguise_test"),
+                        FarmersDelightKitchenButton.KitchenUtensilType.COOKING_POT
+                )
+        );
+        assertEquals(DisguiseHelper.Category.SECRET_BUTTON, DisguiseHelper.getCategory(kitchenButton));
+        assertNull(DisguiseHelper.getCategory(null));
     }
 
     @Test
@@ -1080,7 +1059,7 @@ class ModCompatIsolationTest {
         //? if neoforge {
         verifyDatapackConditions(dataRoot, itemPaths(TwilightForestItems.ITEMS.getEntries()), TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, failures);
         //?} else {
-        /*verifyDatapackConditions(dataRoot, NEOFORGE_ONLY_TWILIGHT_FOREST_IDS, "twilightforest", failures);
+        /*verifyDatapackConditions(dataRoot, CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS, "twilightforest", failures);
         *///?}
 
         assertTrue(failures.isEmpty(), () -> "Compat datapack condition failures:\n - " + String.join("\n - ", failures));
@@ -1110,7 +1089,7 @@ class ModCompatIsolationTest {
         //? if neoforge {
         allCompatBlocks.addAll(blockPaths(TwilightForestBlocks.BLOCKS.getEntries()));
         //?} else {
-        /*allCompatBlocks.addAll(NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
+        /*allCompatBlocks.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
         assertEquals(177, allCompatBlocks.size(), "Expected 177 total compat blocks");
 
@@ -1130,7 +1109,7 @@ class ModCompatIsolationTest {
         //? if neoforge {
         allCompatItems.addAll(itemPaths(TwilightForestItems.ITEMS.getEntries()));
         //?} else {
-        /*allCompatItems.addAll(NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
+        /*allCompatItems.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
         assertEquals(174, allCompatItems.size(), "Expected 174 total compat items");
 
