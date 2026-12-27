@@ -13,10 +13,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionResult;
@@ -351,6 +349,34 @@ public class FarmersDelightKitchenButton extends AbstractHorizontalButton implem
     }
 
     @Override
+    protected void playAdditionalClientEnhancedSounds(LevelAccessor level, BlockPos pos, BlockState state, boolean pressed) {
+        MaterialFeedbackType materialType = this.getMaterialFeedbackType();
+        float pitchJitter = materialType.profile().pitchJitter();
+        SoundEvent accentSound = resolveAccentSound(pressed);
+        float accentBasePitch = pressed ? this.utensilType.accentPressPitch() : this.utensilType.accentReleasePitch();
+        ButtonFeedbackHelper.playLocalEnhancedSound(
+                level,
+                pos,
+                accentSound,
+                this.utensilType.accentVolume(),
+                accentBasePitch,
+                pitchJitter * 0.8f
+        );
+
+        // Extra crisp steam hiss layer when popping open the cooking pot lid
+        if (pressed && this.utensilType == KitchenUtensilType.COOKING_POT) {
+            ButtonFeedbackHelper.playLocalEnhancedSound(
+                    level,
+                    pos,
+                    SoundEvents.FIRE_EXTINGUISH,
+                    0.18f,
+                    1.62f,
+                    pitchJitter
+            );
+        }
+    }
+
+    @Override
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
         MaterialFeedbackType materialType = this.getMaterialFeedbackType();
         float basePitch = pressed ? this.utensilType.pressPitch() : this.utensilType.releasePitch();
@@ -364,25 +390,7 @@ public class FarmersDelightKitchenButton extends AbstractHorizontalButton implem
                 basePitch,
                 pressed
         );
-
-        if (!ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
-            return;
-        }
-
-        RandomSource random = level.getRandom();
-        float pitchJitter = materialType.profile().pitchJitter();
-        SoundEvent accentSound = resolveAccentSound(pressed);
-        float accentBasePitch = pressed ? this.utensilType.accentPressPitch() : this.utensilType.accentReleasePitch();
-        float accentPitch = ButtonFeedbackHelper.computeRandomizedPitch(accentBasePitch, pitchJitter * 0.8f, random);
-        level.playSound(player, pos, accentSound, SoundSource.BLOCKS,
-                this.utensilType.accentVolume(), accentPitch);
-
-        // Extra crisp steam hiss layer when popping open the cooking pot lid
-        if (pressed && this.utensilType == KitchenUtensilType.COOKING_POT) {
-            float hissPitch = ButtonFeedbackHelper.computeRandomizedPitch(1.62f, pitchJitter, random);
-            level.playSound(player, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS,
-                    0.18f, hissPitch);
-        }
+        this.playAdditionalClientEnhancedSounds(level, pos, level.getBlockState(pos), pressed);
     }
 
     public SoundEvent resolveAccentSound(boolean pressed) {
@@ -408,7 +416,9 @@ public class FarmersDelightKitchenButton extends AbstractHorizontalButton implem
         }
         this.powerOn(state, level, pos);
         this.playClickSound(player, level, pos, true);
-        this.spawnPressParticles(level, pos);
+        if (level.isClientSide) {
+            this.spawnPressParticles(level, pos);
+        }
         level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
         //? if >=1.21.4 {
         /*return InteractionResult.SUCCESS;
@@ -417,77 +427,93 @@ public class FarmersDelightKitchenButton extends AbstractHorizontalButton implem
         //?}
     }
 
+    @Override
+    protected void spawnAdditionalInteractionParticles(Level level, BlockPos pos, BlockState state, boolean pressed) {
+        if (pressed) {
+            this.spawnPressParticles(level, pos);
+        }
+    }
+
     private void spawnPressParticles(Level level, BlockPos pos) {
+        if (!level.isClientSide || !ButtonFeedbackHelper.areInteractionParticlesEnabled()) {
+            return;
+        }
         double cx = pos.getX() + 0.5;
         double cz = pos.getZ() + 0.5;
-        if (level instanceof ServerLevel serverLevel) {
-            switch (this.utensilType) {
-                case CUTTING_BOARD -> {
-                    SableCompat.sendParticles(serverLevel, ParticleTypes.SMOKE, cx, pos.getY() + 0.14, cz, 5, 0.24, 0.04, 0.24, 0.014);
-                    SableCompat.sendParticles(serverLevel, ParticleTypes.CRIT, cx, pos.getY() + 0.18, cz, 4, 0.20, 0.06, 0.20, 0.025);
-                    SableCompat.sendParticles(serverLevel, ParticleTypes.POOF, cx, pos.getY() + 0.13, cz, 2, 0.18, 0.02, 0.18, 0.01);
+        RandomSource random = level.getRandom();
+        switch (this.utensilType) {
+            case CUTTING_BOARD -> {
+                int smokeCount = ButtonFeedbackHelper.resolveScaledParticleCount(5);
+                for (int i = 0; i < smokeCount; i++) {
+                    double angle = (Math.PI * 2.0 * i) / Math.max(1, smokeCount) + random.nextDouble() * 0.4;
+                    SableCompat.addParticle(
+                            level,
+                            ParticleTypes.SMOKE,
+                            cx + Math.cos(angle) * 0.22,
+                            pos.getY() + 0.14,
+                            cz + Math.sin(angle) * 0.22,
+                            Math.cos(angle) * 0.018, 0.022, Math.sin(angle) * 0.018
+                    );
                 }
-                case SKILLET -> {
-                    SableCompat.sendParticles(serverLevel, ParticleTypes.SMOKE, cx, pos.getY() + 0.34, cz, 8, 0.24, 0.07, 0.24, 0.02);
-                    SableCompat.sendParticles(serverLevel, ParticleTypes.SMALL_FLAME, cx, pos.getY() + 0.30, cz, 5, 0.20, 0.06, 0.20, 0.018);
-                    SableCompat.sendParticles(serverLevel, ParticleTypes.POOF, cx, pos.getY() + 0.32, cz, 3, 0.16, 0.05, 0.16, 0.012);
-                }
-                case COOKING_POT -> {
-                    SableCompat.sendParticles(serverLevel, ParticleTypes.CAMPFIRE_COSY_SMOKE, cx, pos.getY() + 0.88, cz, 5, 0.14, 0.08, 0.14, 0.028);
-                    SableCompat.sendParticles(serverLevel, ParticleTypes.CLOUD, cx, pos.getY() + 0.80, cz, 6, 0.20, 0.06, 0.20, 0.022);
-                    SableCompat.sendParticles(serverLevel, ParticleTypes.SPLASH, cx, pos.getY() + 0.76, cz, 4, 0.16, 0.05, 0.16, 0.04);
+                int critCount = ButtonFeedbackHelper.resolveScaledParticleCount(3);
+                for (int i = 0; i < critCount; i++) {
+                    SableCompat.addParticle(
+                            level,
+                            ParticleTypes.CRIT,
+                            cx + (random.nextDouble() - 0.5) * 0.36,
+                            pos.getY() + 0.18,
+                            cz + (random.nextDouble() - 0.5) * 0.36,
+                            (random.nextDouble() - 0.5) * 0.025, 0.025, (random.nextDouble() - 0.5) * 0.025
+                    );
                 }
             }
-        } else if (level.isClientSide && ButtonFeedbackHelper.areInteractionParticlesEnabled()) {
-            RandomSource random = level.getRandom();
-            switch (this.utensilType) {
-                case CUTTING_BOARD -> {
-                    for (int i = 0; i < 4; i++) {
-                        double angle = (Math.PI * 2.0 * i) / 4.0 + random.nextDouble() * 0.4;
-                        SableCompat.addParticle(
-                                level,
-                                ParticleTypes.SMOKE,
-                                cx + Math.cos(angle) * 0.22,
-                                pos.getY() + 0.14,
-                                cz + Math.sin(angle) * 0.22,
-                                Math.cos(angle) * 0.018, 0.022, Math.sin(angle) * 0.018
-                        );
-                    }
+            case SKILLET -> {
+                int smokeCount = ButtonFeedbackHelper.resolveScaledParticleCount(6);
+                for (int i = 0; i < smokeCount; i++) {
+                    SableCompat.addParticle(
+                            level,
+                            ParticleTypes.SMOKE,
+                            cx + (random.nextDouble() - 0.5) * 0.38,
+                            pos.getY() + 0.32,
+                            cz + (random.nextDouble() - 0.5) * 0.38,
+                            (random.nextDouble() - 0.5) * 0.02, 0.036, (random.nextDouble() - 0.5) * 0.02
+                    );
                 }
-                case SKILLET -> {
-                    for (int i = 0; i < 5; i++) {
-                        SableCompat.addParticle(
-                                level,
-                                ParticleTypes.SMOKE,
-                                cx + (random.nextDouble() - 0.5) * 0.38,
-                                pos.getY() + 0.32,
-                                cz + (random.nextDouble() - 0.5) * 0.38,
-                                (random.nextDouble() - 0.5) * 0.02, 0.036, (random.nextDouble() - 0.5) * 0.02
-                        );
-                    }
-                    for (int i = 0; i < 2; i++) {
-                        SableCompat.addParticle(
-                                level,
-                                ParticleTypes.SMALL_FLAME,
-                                cx + (random.nextDouble() - 0.5) * 0.28,
-                                pos.getY() + 0.30,
-                                cz + (random.nextDouble() - 0.5) * 0.28,
-                                (random.nextDouble() - 0.5) * 0.02, 0.03, (random.nextDouble() - 0.5) * 0.02
-                        );
-                    }
+                int flameCount = ButtonFeedbackHelper.resolveScaledParticleCount(3);
+                for (int i = 0; i < flameCount; i++) {
+                    SableCompat.addParticle(
+                            level,
+                            ParticleTypes.SMALL_FLAME,
+                            cx + (random.nextDouble() - 0.5) * 0.28,
+                            pos.getY() + 0.30,
+                            cz + (random.nextDouble() - 0.5) * 0.28,
+                            (random.nextDouble() - 0.5) * 0.02, 0.03, (random.nextDouble() - 0.5) * 0.02
+                    );
                 }
-                case COOKING_POT -> {
-                    for (int i = 0; i < 4; i++) {
-                        double angle = (Math.PI * 2.0 * i) / 4.0 + random.nextDouble() * 0.5;
-                        SableCompat.addParticle(
-                                level,
-                                ParticleTypes.CAMPFIRE_COSY_SMOKE,
-                                cx + Math.cos(angle) * 0.14,
-                                pos.getY() + 0.86,
-                                cz + Math.sin(angle) * 0.14,
-                                Math.cos(angle) * 0.012, 0.048, Math.sin(angle) * 0.012
-                        );
-                    }
+            }
+            case COOKING_POT -> {
+                int smokeCount = ButtonFeedbackHelper.resolveScaledParticleCount(5);
+                for (int i = 0; i < smokeCount; i++) {
+                    double angle = (Math.PI * 2.0 * i) / Math.max(1, smokeCount) + random.nextDouble() * 0.5;
+                    SableCompat.addParticle(
+                            level,
+                            ParticleTypes.CAMPFIRE_COSY_SMOKE,
+                            cx + Math.cos(angle) * 0.14,
+                            pos.getY() + 0.86,
+                            cz + Math.sin(angle) * 0.14,
+                            Math.cos(angle) * 0.012, 0.048, Math.sin(angle) * 0.012
+                    );
+                }
+                int cloudCount = ButtonFeedbackHelper.resolveScaledParticleCount(4);
+                for (int i = 0; i < cloudCount; i++) {
+                    SableCompat.addParticle(
+                            level,
+                            ParticleTypes.CLOUD,
+                            cx + (random.nextDouble() - 0.5) * 0.32,
+                            pos.getY() + 0.80,
+                            cz + (random.nextDouble() - 0.5) * 0.32,
+                            (random.nextDouble() - 0.5) * 0.02, 0.026, (random.nextDouble() - 0.5) * 0.02
+                    );
                 }
             }
         }

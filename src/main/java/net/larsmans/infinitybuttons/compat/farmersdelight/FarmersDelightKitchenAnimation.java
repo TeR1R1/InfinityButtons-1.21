@@ -136,19 +136,49 @@ public final class FarmersDelightKitchenAnimation {
         };
     }
 
+    /** Cutting board bounding envelope in block units ({@code [1, 0, 1] -> [15, 1.5, 15]} px). */
+    public static final AnimationMath.LocalBox CUTTING_BOARD_BOUNDS =
+            AnimationMath.LocalBox.fromPixels(1.0f, 0.0f, 1.0f, 15.0f, 1.5f, 15.0f);
+    /** Skillet pan body bounding envelope in block units ({@code [1, 0, 1] -> [15, 4, 15]} px). */
+    public static final AnimationMath.LocalBox SKILLET_PAN_BOUNDS =
+            AnimationMath.LocalBox.fromPixels(1.0f, 0.0f, 1.0f, 15.0f, 4.0f, 15.0f);
+    /** Skillet protruding long handle bounding envelope in block units ({@code [7, 1, 15] -> [9, 3, 27]} px). */
+    public static final AnimationMath.LocalBox SKILLET_HANDLE_BOUNDS =
+            AnimationMath.LocalBox.fromPixels(7.0f, 1.0f, 15.0f, 9.0f, 3.0f, 27.0f);
+    /** Skillet handle attachment pivot Z coordinate in block units ({@code 15 / 16}). */
+    public static final float SKILLET_PIVOT_Z_BLOCKS = 15.0f / 16.0f;
+    /** Cooking pot main body half-extent in block units ({@code 6 / 16}). */
+    public static final float COOKING_POT_HALF_EXTENT_BLOCKS = 6.0f / 16.0f;
+
+    private static final float LIFT_SAFETY_EPSILON = 1.0e-4f;
+
     private static UtensilPose solveCuttingBoardPose(float p, float eased, float t, boolean pressed) {
-        // Tactile press-down micro-bounce + springy handle-edge tilt + damped pendulum settle
-        float impactSpring = dampedSpringImpulse(t, 1.25f, 0.32f);
-        float pressDip = pressed
-                ? -0.024f * dampedSpringImpulse(t, 1.05f, 0.42f) + 0.018f * eased
-                : 0.018f * eased - 0.012f * impactSpring;
-        float pitchDeg = 9.5f * eased + (pressed ? 3.2f * impactSpring : -2.6f * impactSpring);
-        float rollDeg = (pressed ? 2.8f : -2.2f) * dampedSpringImpulse(t, 1.45f, 0.28f);
-        float squashImpulse = (pressed ? -0.06f : 0.04f) * dampedSpringImpulse(t, 1.15f, 0.45f);
+        // Crisp wooden chopping-board kick: clean upward micro-hop + restrained handle-side tilt,
+        // zero negative sink, zero awkward sideways roll, and exact geometric lift compensation so
+        // all 8 board corners strictly stay at y >= 0 throughout press and release.
+        float impactSpring = dampedSpringImpulse(t, 1.35f, 0.36f);
+        float pitchDeg = 5.2f * eased + (pressed ? 1.8f * impactSpring : -1.4f * impactSpring);
+        float rollDeg = 0.0f;
+        float squashImpulse = (pressed ? -0.045f : 0.032f) * dampedSpringImpulse(t, 1.25f, 0.45f);
         float scaleY = 1.0f + squashImpulse;
-        float scaleXZ = 1.0f - squashImpulse * 0.45f;
+        float scaleXZ = 1.0f - squashImpulse * 0.40f;
+
+        float minLocalY = AnimationMath.computeMinTransformedYRotZX(
+                CUTTING_BOARD_BOUNDS,
+                0.5f,
+                0.5f,
+                rollDeg,
+                pitchDeg,
+                scaleXZ,
+                scaleY
+        );
+        float requiredLift = Math.max(0.0f, -minLocalY);
+        float tactileHop = Math.max(0.0f,
+                0.012f * eased + (pressed ? 0.008f * Math.max(0.0f, impactSpring) : 0.0f));
+        float bodyOffsetY = requiredLift + tactileHop + (requiredLift > 0.0f ? LIFT_SAFETY_EPSILON : 0.0f);
+
         return new UtensilPose(
-                pressDip,
+                bodyOffsetY,
                 pitchDeg,
                 rollDeg,
                 scaleXZ,
@@ -161,20 +191,43 @@ public final class FarmersDelightKitchenAnimation {
     }
 
     private static UtensilPose solveSkilletPose(float p, float eased, float t, boolean pressed) {
-        // Chef's pan-toss hop + lively pitch-up arc + wrist-flick roll + simmering micro-shimmer
-        float spring = dampedSpringImpulse(t, 1.10f, 0.26f);
+        // Snappy chef's pan-toss hop + controlled pitch-up arc + subtle wrist-flick roll + sizzling micro-shimmer.
+        // Enforces exact geometric clearance for both pan base [1..15] and protruding handle [7,1,15..9,3,27].
+        float spring = dampedSpringImpulse(t, 1.20f, 0.30f);
         float sizzleShimmer = p > 0.01f
-                ? p * (float) (Math.sin(t * 1.9) * 0.75 + Math.sin(t * 3.7) * 0.35)
+                ? p * (float) (Math.sin(t * 1.9) * 0.55 + Math.sin(t * 3.7) * 0.25)
                 : 0.0f;
-        float hopY = 0.095f * eased + (pressed ? 0.028f * spring : -0.018f * spring);
-        float pitchDeg = 16.5f * eased + (pressed ? 5.0f * spring : -3.5f * spring) + sizzleShimmer;
-        float rollDeg = (pressed ? 4.2f : -3.0f) * dampedSpringImpulse(t, 1.35f, 0.24f)
-                + p * (float) Math.sin(t * 0.95) * 1.1f;
-        float squashImpulse = (pressed ? 0.055f : -0.045f) * dampedSpringImpulse(t, 1.20f, 0.40f);
+        float pitchDeg = 12.0f * eased + (pressed ? 3.2f * spring : -2.2f * spring) + sizzleShimmer;
+        float rollDeg = (pressed ? 2.4f : -1.8f) * dampedSpringImpulse(t, 1.40f, 0.28f)
+                + p * (float) Math.sin(t * 0.95) * 0.65f;
+        float squashImpulse = (pressed ? 0.045f : -0.035f) * dampedSpringImpulse(t, 1.25f, 0.42f);
         float scaleY = 1.0f + squashImpulse;
-        float scaleXZ = 1.0f - squashImpulse * 0.4f;
+        float scaleXZ = 1.0f - squashImpulse * 0.38f;
+
+        float minPanY = AnimationMath.computeMinTransformedYRotXZ(
+                SKILLET_PAN_BOUNDS,
+                0.5f,
+                SKILLET_PIVOT_Z_BLOCKS,
+                pitchDeg,
+                rollDeg,
+                scaleXZ,
+                scaleY
+        );
+        float minHandleY = AnimationMath.computeMinTransformedYRotXZ(
+                SKILLET_HANDLE_BOUNDS,
+                0.5f,
+                SKILLET_PIVOT_Z_BLOCKS,
+                pitchDeg,
+                rollDeg,
+                scaleXZ,
+                scaleY
+        );
+        float requiredLift = Math.max(0.0f, -Math.min(minPanY, minHandleY));
+        float desiredHopY = Math.max(0.0f, 0.090f * eased + (pressed ? 0.024f * spring : -0.014f * spring));
+        float bodyOffsetY = Math.max(desiredHopY, requiredLift + (requiredLift > 0.0f ? LIFT_SAFETY_EPSILON : 0.0f));
+
         return new UtensilPose(
-                hopY,
+                bodyOffsetY,
                 pitchDeg,
                 rollDeg,
                 scaleXZ,
@@ -187,7 +240,7 @@ public final class FarmersDelightKitchenAnimation {
     }
 
     private static UtensilPose solveCookingPotPose(float p, float eased, float t, boolean pressed) {
-        // Pot body has subtle boiling squash + tremor; lid pops open with easeOutBack & steam-rattle;
+        // Pot body has subtle boiling squash + compensated micro-tremor; lid pops open with easeOutBack & steam-rattle;
         // wooden spoon pops up and sways gently while open.
         float lidSpring = dampedSpringImpulse(t, 1.30f, 0.25f);
         float steamRattle = p > 0.05f
@@ -204,13 +257,22 @@ public final class FarmersDelightKitchenAnimation {
                 + p * (float) Math.sin(t * 0.65) * 2.4f;
 
         float bodySquash = (pressed ? -0.032f : 0.022f) * dampedSpringImpulse(t, 1.35f, 0.42f);
-        float bodyRoll = p * (float) Math.sin(t * 2.4) * 0.55f;
-        return new UtensilPose(
-                0.0f,
+        float scaleXZ = 1.0f - bodySquash * 0.45f;
+        float scaleY = 1.0f + bodySquash;
+        float bodyRoll = p * (float) Math.sin(t * 2.4) * 0.45f;
+        float bodyOffsetY = AnimationMath.computeTiltLiftCompensation(
+                COOKING_POT_HALF_EXTENT_BLOCKS,
+                COOKING_POT_HALF_EXTENT_BLOCKS,
                 0.0f,
                 bodyRoll,
-                1.0f - bodySquash * 0.45f,
-                1.0f + bodySquash,
+                scaleXZ
+        );
+        return new UtensilPose(
+                bodyOffsetY,
+                0.0f,
+                bodyRoll,
+                scaleXZ,
+                scaleY,
                 lidAngleDeg,
                 lidLiftBlocks,
                 spoonRiseBlocks,

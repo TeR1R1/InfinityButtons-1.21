@@ -5,13 +5,13 @@ import net.larsmans.infinitybuttons.MinecraftTestBootstrapExtension;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.client.RecordingClientLevel;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -130,6 +130,18 @@ class SupplementariesMechanismBlockEntityTest {
         assertFalse(be.isAnimationInitialized());
     }
 
+    @Test
+    void testHourglassButtonUsesInvisibleRenderShapeForSeamlessFlip() {
+        HourglassButton hourglass = constructTestBlock(
+                () -> new HourglassButton(testBlockProperties("test_hourglass_button"), () -> Blocks.GLASS)
+        );
+        assertEquals(
+                RenderShape.INVISIBLE,
+                hourglass.defaultBlockState().getRenderShape(),
+                "HourglassButton must use RenderShape.INVISIBLE so the BER renders the entire flipping assembly seamlessly"
+        );
+    }
+
     private static final class TrackingMechanismButton extends SupplementariesMechanismButton {
         private final List<String> events;
 
@@ -168,10 +180,6 @@ class SupplementariesMechanismBlockEntityTest {
         @Override
         protected SoundEvent getClickSound(boolean pressed) {
             return pressed ? SoundEvents.STONE_BUTTON_CLICK_ON : SoundEvents.STONE_BUTTON_CLICK_OFF;
-        }
-
-        @Override
-        protected void spawnActivationParticles(ServerLevel level, BlockPos pos, BlockState state) {
         }
 
         @Override

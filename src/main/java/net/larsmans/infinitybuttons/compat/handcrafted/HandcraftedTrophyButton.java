@@ -6,14 +6,13 @@ import net.larsmans.infinitybuttons.block.custom.button.TrophyButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfile;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfiles;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
-import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
@@ -132,7 +131,7 @@ public class HandcraftedTrophyButton extends TrophyButton {
     }
 
     @Override
-    protected void spawnPressParticles(ServerLevel level, BlockPos pos, BlockState state) {
+    protected void spawnPressParticles(Level level, BlockPos pos, BlockState state) {
         Direction facing = state.getValue(FACING);
         double cx = pos.getX() + 0.5 + facing.getStepX() * 0.22;
         double cy = pos.getY() + 0.55;
@@ -140,42 +139,42 @@ public class HandcraftedTrophyButton extends TrophyButton {
         switch (this.style) {
             case BEAR -> {
                 spawnTrophyHalo(level, ParticleTypes.CRIT, pos, facing, 0.24, 6, 0.02);
-                SableCompat.sendParticles(level, ParticleTypes.CLOUD, cx, cy + 0.05, cz, 3, 0.12, 0.1, 0.12, 0.012);
+                spawnTrophyBurst(level, ParticleTypes.CLOUD, cx, cy + 0.05, cz, 3, 0.12, 0.1, 0.12, 0.012);
             }
             case BLAZE -> {
                 spawnTrophyHalo(level, ParticleTypes.FLAME, pos, facing, 0.25, 6, 0.02);
-                SableCompat.sendParticles(level, ParticleTypes.SMALL_FLAME, cx, cy + 0.08, cz, 5, 0.14, 0.12, 0.14, 0.018);
+                spawnTrophyBurst(level, ParticleTypes.SMALL_FLAME, cx, cy + 0.08, cz, 5, 0.14, 0.12, 0.14, 0.018);
             }
             case FOX -> {
                 spawnTrophyHalo(level, ParticleTypes.ENCHANT, pos, facing, 0.25, 6, 0.04);
-                SableCompat.sendParticles(level, ParticleTypes.ENCHANT, cx, cy, cz, 5, 0.16, 0.12, 0.16, 0.04);
+                spawnTrophyBurst(level, ParticleTypes.ENCHANT, cx, cy, cz, 5, 0.16, 0.12, 0.16, 0.04);
             }
             case GOAT -> {
                 spawnTrophyHalo(level, ParticleTypes.CLOUD, pos, facing, 0.24, 6, 0.015);
-                SableCompat.sendParticles(level, ParticleTypes.CRIT, cx, cy, cz, 4, 0.14, 0.12, 0.14, 0.02);
+                spawnTrophyBurst(level, ParticleTypes.CRIT, cx, cy, cz, 4, 0.14, 0.12, 0.14, 0.02);
             }
             case WOLF -> {
                 spawnTrophyHalo(level, ParticleTypes.CRIT, pos, facing, 0.24, 6, 0.02);
-                SableCompat.sendParticles(level, ParticleTypes.HEART, cx, cy + 0.12, cz, 2, 0.12, 0.08, 0.12, 0.01);
+                spawnTrophyBurst(level, ParticleTypes.HEART, cx, cy + 0.12, cz, 2, 0.12, 0.08, 0.12, 0.01);
             }
             case WITHER_SKELETON -> {
                 spawnTrophyHalo(level, ParticleTypes.SOUL_FIRE_FLAME, pos, facing, 0.24, 6, 0.018);
-                SableCompat.sendParticles(level, ParticleTypes.SMOKE, cx, cy, cz, 6, 0.16, 0.14, 0.16, 0.015);
+                spawnTrophyBurst(level, ParticleTypes.SMOKE, cx, cy, cz, 6, 0.16, 0.14, 0.16, 0.015);
             }
         }
     }
 
     @Override
-    protected void spawnReleaseParticles(ServerLevel level, BlockPos pos, BlockState state) {
+    protected void spawnReleaseParticles(Level level, BlockPos pos, BlockState state) {
         Direction facing = state.getValue(FACING);
         double cx = pos.getX() + 0.5 + facing.getStepX() * 0.18;
         double cy = pos.getY() + 0.52;
         double cz = pos.getZ() + 0.5 + facing.getStepZ() * 0.18;
         switch (this.style) {
-            case BLAZE -> SableCompat.sendParticles(level, ParticleTypes.SMOKE, cx, cy, cz, 3, 0.1, 0.08, 0.1, 0.01);
-            case WITHER_SKELETON -> SableCompat.sendParticles(level, ParticleTypes.SMOKE, cx, cy, cz, 3, 0.1, 0.08, 0.1, 0.01);
-            case FOX -> SableCompat.sendParticles(level, ParticleTypes.ENCHANT, cx, cy, cz, 3, 0.1, 0.08, 0.1, 0.02);
-            case BEAR, GOAT, WOLF -> SableCompat.sendParticles(level, ParticleTypes.CLOUD, cx, cy, cz, 2, 0.1, 0.08, 0.1, 0.008);
+            case BLAZE -> spawnTrophyBurst(level, ParticleTypes.SMOKE, cx, cy, cz, 3, 0.1, 0.08, 0.1, 0.01);
+            case WITHER_SKELETON -> spawnTrophyBurst(level, ParticleTypes.SMOKE, cx, cy, cz, 3, 0.1, 0.08, 0.1, 0.01);
+            case FOX -> spawnTrophyBurst(level, ParticleTypes.ENCHANT, cx, cy, cz, 3, 0.1, 0.08, 0.1, 0.02);
+            case BEAR, GOAT, WOLF -> spawnTrophyBurst(level, ParticleTypes.CLOUD, cx, cy, cz, 2, 0.1, 0.08, 0.1, 0.008);
         }
     }
 }

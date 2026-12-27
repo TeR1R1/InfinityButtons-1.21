@@ -8,9 +8,9 @@ import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -76,33 +76,58 @@ public class CarminiteReactorButton extends AbstractSecretButton {
     }
 
     @Override
-    public void powerOn(BlockState state, Level level, BlockPos pos) {
-        super.powerOn(state, level, pos);
-        if (level instanceof ServerLevel serverLevel) {
-            spawnReactorPulseBurst(serverLevel, state, pos);
+    protected void spawnAdditionalInteractionParticles(Level level, BlockPos pos, BlockState state, boolean pressed) {
+        if (!pressed || !level.isClientSide || !ButtonFeedbackHelper.areInteractionParticlesEnabled()) {
+            return;
         }
+        spawnReactorPulseBurst(level, state, pos);
     }
 
-    private void spawnReactorPulseBurst(ServerLevel serverLevel, BlockState state, BlockPos pos) {
+    private void spawnReactorPulseBurst(Level level, BlockState state, BlockPos pos) {
         Direction facing = state.getValue(FACING);
         double cx = pos.getX() + 0.5 + facing.getStepX() * 0.58;
         double cy = pos.getY() + 0.5;
         double cz = pos.getZ() + 0.5 + facing.getStepZ() * 0.58;
 
         // Crimson energy pulse ring across the activated face
-        int ringPoints = 12;
+        int ringPoints = ButtonFeedbackHelper.resolveScaledParticleCount(12);
         double radius = 0.28;
         for (int i = 0; i < ringPoints; i++) {
             double angle = (Math.PI * 2.0 * i) / ringPoints;
             double ox = facing.getAxis() == Direction.Axis.Z ? Math.cos(angle) * radius : 0.0;
             double oz = facing.getAxis() == Direction.Axis.X ? Math.cos(angle) * radius : 0.0;
             double oy = Math.sin(angle) * radius;
-            SableCompat.sendParticles(serverLevel, DustParticleOptions.REDSTONE, cx + ox, cy + oy, cz + oz, 1, 0.02, 0.02, 0.02, 0.02);
+            SableCompat.addParticle(level, DustParticleOptions.REDSTONE, cx + ox, cy + oy, cz + oz, 0.0, 0.02, 0.0);
         }
         // Portal vortex + bright energy core spark
-        SableCompat.sendParticles(serverLevel, ParticleTypes.PORTAL, pos.getX() + 0.5, cy, pos.getZ() + 0.5, 12, 0.32, 0.32, 0.32, 0.16);
-        SableCompat.sendParticles(serverLevel, ParticleTypes.REVERSE_PORTAL, cx, cy, cz, 6, 0.18, 0.18, 0.18, 0.04);
-        SableCompat.sendParticles(serverLevel, ParticleTypes.END_ROD, cx, cy, cz, 4, 0.12, 0.12, 0.12, 0.03);
+        spawnReactorBurst(level, ParticleTypes.PORTAL, pos.getX() + 0.5, cy, pos.getZ() + 0.5, 12, 0.32, 0.32, 0.32, 0.16);
+        spawnReactorBurst(level, ParticleTypes.REVERSE_PORTAL, cx, cy, cz, 6, 0.18, 0.18, 0.18, 0.04);
+        spawnReactorBurst(level, ParticleTypes.END_ROD, cx, cy, cz, 4, 0.12, 0.12, 0.12, 0.03);
+    }
+
+    private static void spawnReactorBurst(
+            Level level,
+            ParticleOptions particle,
+            double cx,
+            double cy,
+            double cz,
+            int baseCount,
+            double dx,
+            double dy,
+            double dz,
+            double speed
+    ) {
+        int count = ButtonFeedbackHelper.resolveScaledParticleCount(baseCount);
+        RandomSource random = level.getRandom();
+        for (int i = 0; i < count; i++) {
+            double ox = (random.nextDouble() - 0.5) * 2.0 * dx;
+            double oy = (random.nextDouble() - 0.5) * 2.0 * dy;
+            double oz = (random.nextDouble() - 0.5) * 2.0 * dz;
+            double vx = (random.nextDouble() - 0.5) * 2.0 * speed;
+            double vy = (random.nextDouble() - 0.5) * 2.0 * speed;
+            double vz = (random.nextDouble() - 0.5) * 2.0 * speed;
+            SableCompat.addParticle(level, particle, cx + ox, cy + oy, cz + oz, vx, vy, vz);
+        }
     }
 
     @Override
@@ -113,33 +138,49 @@ public class CarminiteReactorButton extends AbstractSecretButton {
     }
 
     @Override
+    protected boolean shouldPlayDefaultSecondarySoundOnBlockEvent(BlockState state) {
+        return false;
+    }
+
+    @Override
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
         RandomSource random = level.getRandom();
         boolean enhanced = ButtonFeedbackHelper.shouldPlayEnhancedSounds(level);
         if (pressed) {
-            // Layer 1: Deep stone/redstone mechanism latch click
-            level.playSound(player, pos, SoundEvents.STONE_BUTTON_CLICK_ON, SoundSource.BLOCKS,
-                    0.42f, enhanced ? TwilightSoundHelper.randomPitch(random, 0.82f, 0.12f) : 0.82f);
-            // Layer 2: Verified Twilight Forest Carminite Reactor hum (with vanilla beacon fallback)
+            // Verified Twilight Forest Carminite Reactor hum (with vanilla beacon fallback)
             level.playSound(player, pos, this.getClickSound(true), SoundSource.BLOCKS,
                     0.82f, enhanced ? TwilightSoundHelper.randomPitch(random, 1.12f, 0.14f) : 1.12f);
-            // Layer 3: Arcane energy surge resonance
-            if (enhanced) {
-                level.playSound(player, pos, SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.BLOCKS,
-                        0.26f, TwilightSoundHelper.randomPitch(random, 1.48f, 0.12f));
-            }
         } else {
             level.playSound(null, pos, this.getClickSound(false), SoundSource.BLOCKS,
                     0.58f, enhanced ? TwilightSoundHelper.randomPitch(random, 0.90f, 0.10f) : 0.90f);
-            if (enhanced) {
-                level.playSound(null, pos, SoundEvents.STONE_BUTTON_CLICK_OFF, SoundSource.BLOCKS,
-                        0.30f, TwilightSoundHelper.randomPitch(random, 0.86f, 0.08f));
-            }
+        }
+        if (enhanced) {
+            this.playAdditionalClientEnhancedSounds(level, pos, level.getBlockState(pos), pressed);
+        }
+    }
+
+    @Override
+    protected void playAdditionalClientEnhancedSounds(LevelAccessor level, BlockPos pos, BlockState state, boolean pressed) {
+        RandomSource random = level.getRandom();
+        if (pressed) {
+            // Deep stone/redstone mechanism latch click
+            ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.STONE_BUTTON_CLICK_ON,
+                    0.42f, TwilightSoundHelper.randomPitch(random, 0.82f, 0.12f));
+            // Arcane energy surge resonance
+            ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.RESPAWN_ANCHOR_CHARGE,
+                    0.26f, TwilightSoundHelper.randomPitch(random, 1.48f, 0.12f));
+        } else {
+            ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.STONE_BUTTON_CLICK_OFF,
+                    0.30f, TwilightSoundHelper.randomPitch(random, 0.86f, 0.08f));
         }
     }
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!ButtonFeedbackHelper.areInteractionParticlesEnabled()
+                || ButtonFeedbackHelper.resolveScaledParticleCount(1) <= 0) {
+            return;
+        }
         boolean pressed = state.getValue(PRESSED);
         if (!pressed && random.nextInt(4) != 0) {
             return;

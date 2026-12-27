@@ -1,5 +1,7 @@
 package net.larsmans.infinitybuttons.compat.deeperdarker;
 
+import net.larsmans.infinitybuttons.util.AnimationMath;
+
 /**
  * Pure-math nonlinear easing curves, sonic pulse oscillators, bioluminescent gleam
  * frame mapper, and pose solver for Deeper and Darker interactive sculk mechanisms.
@@ -9,8 +11,25 @@ public final class DeeperDarkerAnimation {
 
     private static final float DEFAULT_OVERSHOOT = 1.70158f;
     private static final int GLEAM_FRAME_COUNT = 7;
+    /** Outer sculk button / gleam veil half-extent in block units ({@code 4.08 / 16}). */
+    public static final float SCULK_OVERLAY_HALF_EXTENT_BLOCKS = 4.08f / 16.0f;
+    /** Ancient vase body half-extent in block units ({@code 3.2 / 16}). */
+    public static final float ANCIENT_VASE_HALF_EXTENT_BLOCKS = 3.2f / 16.0f;
 
     private DeeperDarkerAnimation() {
+    }
+
+    /**
+     * Computes the vertical lift compensation (in block units) so the tilted sculk button or
+     * ancient vase base never dips below {@code y = 0} into the mounting surface.
+     */
+    public static float computeBaseLiftBlocks(DeeperDarkerButton.Variant variant, DeeperDarkerPose pose) {
+        float halfExtent = variant == DeeperDarkerButton.Variant.ANCIENT_VASE
+                ? ANCIENT_VASE_HALF_EXTENT_BLOCKS
+                : SCULK_OVERLAY_HALF_EXTENT_BLOCKS * Math.max(1.0f, pose.glowScale());
+        return AnimationMath.computeTiltLiftCompensation(
+                halfExtent, halfExtent, pose.tiltXDeg(), pose.tiltZDeg(), pose.scaleXZ()
+        );
     }
 
     /**

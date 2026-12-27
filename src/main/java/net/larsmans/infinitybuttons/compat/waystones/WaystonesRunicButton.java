@@ -9,7 +9,6 @@ import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -282,41 +281,44 @@ public class WaystonesRunicButton extends AbstractAnimatedCompatButton {
         };
         level.playSound(player, pos, this.getClickSound(pressed), SoundSource.BLOCKS, primaryVolume, primaryPitch);
 
-        if (!ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
-            return;
+        if (ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
+            this.playAdditionalClientEnhancedSounds(level, pos, level.getBlockState(pos), pressed);
         }
+    }
 
+    @Override
+    protected void playAdditionalClientEnhancedSounds(LevelAccessor level, BlockPos pos, BlockState state, boolean pressed) {
         switch (this.variant) {
             case WAYSTONE, DEEPSLATE_WAYSTONE, BLACKSTONE_WAYSTONE, END_STONE_WAYSTONE -> {
                 if (pressed) {
-                    level.playSound(player, pos, SoundEvents.PORTAL_TRIGGER, SoundSource.BLOCKS, 0.22f, 1.48f);
-                    level.playSound(player, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.32f, 1.18f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.PORTAL_TRIGGER, 0.22f, 1.48f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.AMETHYST_BLOCK_CHIME, 0.32f, 1.18f);
                 } else {
-                    level.playSound(player, pos, SoundEvents.AMETHYST_BLOCK_STEP, SoundSource.BLOCKS, 0.24f, 0.86f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.AMETHYST_BLOCK_STEP, 0.24f, 0.86f);
                 }
             }
             case WARP_PLATE_LOCK -> {
-                level.playSound(player, pos, SoundEvents.ENDER_EYE_LAUNCH, SoundSource.BLOCKS, 0.28f, pressed ? 1.35f : 0.85f);
+                ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.ENDER_EYE_LAUNCH, 0.28f, pressed ? 1.35f : 0.85f);
                 if (pressed) {
-                    level.playSound(player, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 0.36f, 1.26f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.36f, 1.26f);
                 } else {
-                    level.playSound(player, pos, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.24f, 1.22f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.IRON_TRAPDOOR_CLOSE, 0.24f, 1.22f);
                 }
             }
             case SHARESTONE -> {
                 if (pressed) {
-                    level.playSound(player, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 0.42f, 1.25f);
-                    level.playSound(player, pos, SoundEvents.PORTAL_AMBIENT, SoundSource.BLOCKS, 0.28f, 1.42f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.42f, 1.25f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.PORTAL_AMBIENT, 0.28f, 1.42f);
                 } else {
-                    level.playSound(player, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.26f, 0.82f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.AMETHYST_BLOCK_CHIME, 0.26f, 0.82f);
                 }
             }
             case PORTSTONE -> {
                 if (pressed) {
-                    level.playSound(player, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 0.42f, 1.36f);
-                    level.playSound(player, pos, SoundEvents.CHORUS_FRUIT_TELEPORT, SoundSource.BLOCKS, 0.25f, 1.55f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.42f, 1.36f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.CHORUS_FRUIT_TELEPORT, 0.25f, 1.55f);
                 } else {
-                    level.playSound(player, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.26f, 0.90f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.AMETHYST_BLOCK_CHIME, 0.26f, 0.90f);
                 }
             }
         }
@@ -324,6 +326,10 @@ public class WaystonesRunicButton extends AbstractAnimatedCompatButton {
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!ButtonFeedbackHelper.areInteractionParticlesEnabled()
+                || ButtonFeedbackHelper.resolveScaledParticleCount(1) <= 0) {
+            return;
+        }
         boolean pressed = state.getValue(PRESSED);
         int chance = pressed ? 2 : 5;
         if (random.nextInt(chance) != 0) {
@@ -378,9 +384,6 @@ public class WaystonesRunicButton extends AbstractAnimatedCompatButton {
 
     @Override
     protected void spawnActivationBurst(BlockState state, Level level, BlockPos pos) {
-        if (!(level instanceof ServerLevel serverLevel)) {
-            return;
-        }
         double[] coords = surfaceCenter(state, pos);
         double[] normal = outwardNormal(state);
         double x = coords[0] + normal[0] * 0.04;
@@ -389,31 +392,28 @@ public class WaystonesRunicButton extends AbstractAnimatedCompatButton {
 
         switch (this.variant) {
             case WAYSTONE, DEEPSLATE_WAYSTONE, BLACKSTONE_WAYSTONE, END_STONE_WAYSTONE -> {
-                SableCompat.sendParticles(serverLevel, ParticleTypes.PORTAL, x, y, z, 14, 0.22, 0.18, 0.22, 0.05);
-                SableCompat.sendParticles(serverLevel, ARCANE_BRIGHT_DUST, x, y, z, 10, 0.20, 0.16, 0.20, 0.025);
+                spawnBurst(level, ParticleTypes.PORTAL, x, y, z, 14, 0.22, 0.18, 0.22, 0.05);
+                spawnBurst(level, ARCANE_BRIGHT_DUST, x, y, z, 10, 0.20, 0.16, 0.20, 0.025);
             }
             case WARP_PLATE_LOCK -> {
-                SableCompat.sendParticles(serverLevel, ParticleTypes.ENCHANT, x, y + 0.12, z, 12, 0.22, 0.18, 0.22, 0.06);
-                SableCompat.sendParticles(serverLevel, WARP_CYAN_DUST, x, y, z, 10, 0.20, 0.16, 0.20, 0.025);
+                spawnBurst(level, ParticleTypes.ENCHANT, x, y + 0.12, z, 12, 0.22, 0.18, 0.22, 0.06);
+                spawnBurst(level, WARP_CYAN_DUST, x, y, z, 10, 0.20, 0.16, 0.20, 0.025);
             }
             case SHARESTONE -> {
-                SableCompat.sendParticles(serverLevel, ParticleTypes.ENCHANT, x, y + 0.14, z, 16, 0.24, 0.20, 0.24, 0.08);
-                SableCompat.sendParticles(serverLevel, SHARESTONE_AMETHYST_DUST, x, y, z, 12, 0.22, 0.18, 0.22, 0.03);
+                spawnBurst(level, ParticleTypes.ENCHANT, x, y + 0.14, z, 16, 0.24, 0.20, 0.24, 0.08);
+                spawnBurst(level, SHARESTONE_AMETHYST_DUST, x, y, z, 12, 0.22, 0.18, 0.22, 0.03);
             }
             case PORTSTONE -> {
-                SableCompat.sendParticles(serverLevel, ParticleTypes.REVERSE_PORTAL, x, y, z, 14, 0.22, 0.18, 0.22, 0.045);
-                SableCompat.sendParticles(serverLevel, PORTSTONE_AQUA_DUST, x, y, z, 12, 0.22, 0.18, 0.22, 0.03);
+                spawnBurst(level, ParticleTypes.REVERSE_PORTAL, x, y, z, 14, 0.22, 0.18, 0.22, 0.045);
+                spawnBurst(level, PORTSTONE_AQUA_DUST, x, y, z, 12, 0.22, 0.18, 0.22, 0.03);
             }
         }
     }
 
     @Override
     protected void spawnDeactivationShimmer(BlockState state, Level level, BlockPos pos) {
-        if (!(level instanceof ServerLevel serverLevel)) {
-            return;
-        }
         double[] coords = surfaceCenter(state, pos);
-        SableCompat.sendParticles(serverLevel, WARP_CYAN_DUST, coords[0], coords[1], coords[2], 8, 0.18, 0.16, 0.18, 0.02);
-        SableCompat.sendParticles(serverLevel, ARCANE_VIOLET_DUST, coords[0], coords[1], coords[2], 5, 0.16, 0.14, 0.16, 0.015);
+        spawnBurst(level, WARP_CYAN_DUST, coords[0], coords[1], coords[2], 8, 0.18, 0.16, 0.18, 0.02);
+        spawnBurst(level, ARCANE_VIOLET_DUST, coords[0], coords[1], coords[2], 5, 0.16, 0.14, 0.16, 0.015);
     }
 }

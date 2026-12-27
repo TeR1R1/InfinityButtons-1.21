@@ -3,6 +3,7 @@ package net.larsmans.infinitybuttons.client.animation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.larsmans.infinitybuttons.block.custom.button.TrophyButton;
+import net.larsmans.infinitybuttons.util.AnimationMath;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -106,13 +107,21 @@ public final class TrophyButtonArticulatedRenderer implements ArticulatedButtonR
         poseStack.translate(0.5d, 0.5d, 0.5d);
         poseStack.mulPose(Axis.YP.rotationDegrees(-yRot));
 
-        // Pivot at the rear wall-mount plaque (local Z = -0.45) so the snout/jaw nods naturally
-        poseStack.translate(0.0d, 0.0d, -0.45d - pose.recoilOffset());
+        // Pivot at the rear wall-mount plane (local Z = -0.5) with outward clearance for pitch/yaw nod
+        // so the plaque and snout compress tactilely without ever clipping behind the support wall.
+        float plaqueClearance = AnimationMath.computeTiltLiftCompensation(
+                0.45f,
+                0.45f,
+                pose.pitchDegrees(),
+                pose.yawDegrees(),
+                Math.max(pose.scaleWidth(), pose.scaleHeight())
+        );
+        poseStack.translate(0.0d, 0.0d, -0.5d + plaqueClearance);
         poseStack.mulPose(Axis.XP.rotationDegrees(pose.pitchDegrees()));
         poseStack.mulPose(Axis.YP.rotationDegrees(pose.yawDegrees()));
         poseStack.mulPose(Axis.ZP.rotationDegrees(pose.rollDegrees()));
         poseStack.scale(pose.scaleWidth(), pose.scaleHeight(), pose.scaleDepth());
-        poseStack.translate(0.0d, 0.0d, 0.45d);
+        poseStack.translate(0.0d, 0.0d, 0.5d);
 
         poseStack.mulPose(Axis.YP.rotationDegrees(yRot));
         poseStack.translate(-0.5d, -0.5d, -0.5d);

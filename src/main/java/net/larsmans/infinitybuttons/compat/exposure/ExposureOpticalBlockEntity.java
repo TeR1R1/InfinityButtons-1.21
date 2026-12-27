@@ -1,7 +1,6 @@
 package net.larsmans.infinitybuttons.compat.exposure;
 
 import net.larsmans.infinitybuttons.block.custom.button.AbstractButton;
-import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.compat.core.AbstractAnimatedCompatBlockEntity;
 import net.larsmans.infinitybuttons.compat.core.AbstractAnimatedCompatButton;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
@@ -49,9 +48,6 @@ public class ExposureOpticalBlockEntity extends AbstractAnimatedCompatBlockEntit
             BlockState state,
             boolean pressed
     ) {
-        if (!ButtonFeedbackHelper.areInteractionParticlesEnabled()) {
-            return;
-        }
         RandomSource random = level.getRandom();
         double[] point = AbstractAnimatedCompatButton.surfacePoint(
                 state,

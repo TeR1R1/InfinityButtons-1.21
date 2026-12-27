@@ -1,5 +1,6 @@
 {
   "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
   "textures": {
     "0": "supplementaries:block/faucet",
     "particle": "supplementaries:block/faucet"

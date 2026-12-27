@@ -318,24 +318,22 @@ class TrophyAndDecorEnhancedSoundConfigTest {
         );
         assertSame(expectedPrimaryOff, disabledClientRelease.get(0).sound());
 
-        // 3. Server with enhancedButtonSounds = false: server dispatch remains unaffected.
+        // 3. Server side only broadcasts the primary click sound; enhanced layers play locally on clients.
         List<RecordedSound> serverPress = invokePlayClickSound(block, false, true);
         assertEquals(
-                expectedEnhancedSoundCount,
+                1,
                 serverPress.size(),
-                () -> block.getClass().getSimpleName() + " server press dispatch must remain unaffected by client toggle"
+                () -> block.getClass().getSimpleName() + " server press must only broadcast the primary click sound"
         );
         assertSame(expectedPrimaryOn, serverPress.get(0).sound());
-        assertSame(expectedExtraOn, serverPress.get(extraIndex).sound());
 
         List<RecordedSound> serverRelease = invokePlayClickSound(block, false, false);
         assertEquals(
-                expectedEnhancedSoundCount,
+                1,
                 serverRelease.size(),
-                () -> block.getClass().getSimpleName() + " server release dispatch must remain unaffected by client toggle"
+                () -> block.getClass().getSimpleName() + " server release must only broadcast the primary click sound"
         );
         assertSame(expectedPrimaryOff, serverRelease.get(0).sound());
-        assertSame(expectedExtraOff, serverRelease.get(extraIndex).sound());
     }
 
     private static List<RecordedSound> invokePlayClickSound(

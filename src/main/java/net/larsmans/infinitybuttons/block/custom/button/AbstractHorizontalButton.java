@@ -106,6 +106,13 @@ public abstract class AbstractHorizontalButton extends HorizontalDirectionalBloc
     protected void spawnAdditionalInteractionParticles(Level level, BlockPos pos, BlockState state, boolean pressed) {
     }
 
+    protected boolean shouldPlayDefaultSecondarySoundOnBlockEvent(BlockState state) {
+        return true;
+    }
+
+    protected void playAdditionalClientEnhancedSounds(LevelAccessor level, BlockPos pos, BlockState state, boolean pressed) {
+    }
+
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
         BlockState state = level.getBlockState(pos);
         ButtonFeedbackHelper.playClickSound(
@@ -118,6 +125,9 @@ public abstract class AbstractHorizontalButton extends HorizontalDirectionalBloc
                 this.getClickBasePitch(state, pressed),
                 pressed
         );
+        if (ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
+            this.playAdditionalClientEnhancedSounds(level, pos, state, pressed);
+        }
     }
 
     protected abstract SoundEvent getClickSound(boolean pressed);
@@ -127,9 +137,20 @@ public abstract class AbstractHorizontalButton extends HorizontalDirectionalBloc
 
     @Override
     protected boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int param) {
-        if (ButtonFeedbackHelper.handleBlockEvent(state, level, pos, this.getFeedbackProfile(state), id)) {
+        if (ButtonFeedbackHelper.handleBlockEvent(
+                state,
+                level,
+                pos,
+                this.getFeedbackProfile(state),
+                id,
+                this.shouldPlayDefaultSecondarySoundOnBlockEvent(state)
+        )) {
             if (level.isClientSide) {
-                this.spawnAdditionalInteractionParticles(level, pos, state, id == ButtonFeedbackHelper.BLOCK_EVENT_PRESS);
+                boolean pressed = id == ButtonFeedbackHelper.BLOCK_EVENT_PRESS;
+                this.spawnAdditionalInteractionParticles(level, pos, state, pressed);
+                if (ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
+                    this.playAdditionalClientEnhancedSounds(level, pos, state, pressed);
+                }
             }
             return true;
         }

@@ -134,8 +134,9 @@ public class AetherCelestialBlockEntityRenderer implements BlockEntityRenderer<A
         poseStack.pushPose();
         applyFaceAndFacingTransform(poseStack, face, facing);
 
+        float liftY = AetherCelestialAnimation.computeBaseLiftBlocks(pose);
         poseStack.pushPose();
-        poseStack.translate(0.5f, 0.0f, 0.5f);
+        poseStack.translate(0.5f, liftY, 0.5f);
         poseStack.mulPose(Axis.XP.rotationDegrees(pose.tiltXDeg()));
         poseStack.mulPose(Axis.ZP.rotationDegrees(pose.tiltZDeg()));
         poseStack.scale(pose.scaleXZ(), pose.scaleY(), pose.scaleXZ());
@@ -300,10 +301,10 @@ public class AetherCelestialBlockEntityRenderer implements BlockEntityRenderer<A
                     packedLight, packedOverlay, true);
         }
 
-        // Hinged chest lid rotating around back hinge (y = 2.2px, z = 12.0px)
+        // Hinged chest lid rotating upward around back hinge (y = 2.2px, z = 12.0px)
         poseStack.pushPose();
         poseStack.translate(0.5f, 2.2f * PX, 12.0f * PX);
-        poseStack.mulPose(Axis.XP.rotationDegrees(-pose.lidAngleDeg()));
+        poseStack.mulPose(Axis.XP.rotationDegrees(pose.lidAngleDeg()));
         poseStack.translate(-0.5f, -2.2f * PX, -12.0f * PX);
 
         renderBox(poseStack, consumer, 4.0f, 2.2f, 4.0f, 12.0f, 3.8f, 12.0f,

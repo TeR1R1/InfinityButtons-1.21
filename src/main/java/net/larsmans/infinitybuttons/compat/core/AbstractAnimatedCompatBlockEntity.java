@@ -1,5 +1,6 @@
 package net.larsmans.infinitybuttons.compat.core;
 
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
@@ -105,7 +106,9 @@ public abstract class AbstractAnimatedCompatBlockEntity extends BlockEntity {
             this.afterglowTicks--;
         }
 
-        if (level.isClientSide && (pressed || this.afterglowTicks > 0)) {
+        if (level.isClientSide && (pressed || this.afterglowTicks > 0)
+                && ButtonFeedbackHelper.areInteractionParticlesEnabled()
+                && ButtonFeedbackHelper.resolveScaledParticleCount(1) > 0) {
             this.spawnActiveAndAfterglowParticles(level, pos, state, pressed);
         }
     }

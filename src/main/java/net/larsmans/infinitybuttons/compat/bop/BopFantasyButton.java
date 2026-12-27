@@ -9,7 +9,6 @@ import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -265,41 +264,44 @@ public class BopFantasyButton extends AbstractAnimatedCompatButton {
         };
         level.playSound(player, pos, this.getClickSound(pressed), SoundSource.BLOCKS, primaryVolume, primaryPitch);
 
-        if (!ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
-            return;
+        if (ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
+            this.playAdditionalClientEnhancedSounds(level, pos, level.getBlockState(pos), pressed);
         }
+    }
 
+    @Override
+    protected void playAdditionalClientEnhancedSounds(LevelAccessor level, BlockPos pos, BlockState state, boolean pressed) {
         switch (this.variant) {
             case GLOWSHROOM -> {
                 if (pressed) {
-                    level.playSound(player, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.34f, 1.38f);
-                    level.playSound(player, pos, SoundEvents.AZALEA_LEAVES_STEP, SoundSource.BLOCKS, 0.35f, 1.25f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.AMETHYST_BLOCK_CHIME, 0.34f, 1.38f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.AZALEA_LEAVES_STEP, 0.35f, 1.25f);
                 } else {
-                    level.playSound(player, pos, SoundEvents.AMETHYST_BLOCK_STEP, SoundSource.BLOCKS, 0.22f, 0.95f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.AMETHYST_BLOCK_STEP, 0.22f, 0.95f);
                 }
             }
             case ROSE_QUARTZ -> {
-                level.playSound(player, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 0.45f, pressed ? 1.18f : 0.78f);
+                ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.45f, pressed ? 1.18f : 0.78f);
                 if (pressed) {
-                    level.playSound(player, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.36f, 1.52f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.AMETHYST_BLOCK_CHIME, 0.36f, 1.52f);
                 } else {
-                    level.playSound(player, pos, SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.BLOCKS, 0.25f, 1.15f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.AMETHYST_BLOCK_BREAK, 0.25f, 1.15f);
                 }
             }
             case FLESH -> {
                 if (pressed) {
-                    level.playSound(player, pos, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, SoundSource.BLOCKS, 0.48f, 0.72f);
-                    level.playSound(player, pos, SoundEvents.HONEY_BLOCK_SLIDE, SoundSource.BLOCKS, 0.32f, 0.65f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, 0.48f, 0.72f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.HONEY_BLOCK_SLIDE, 0.32f, 0.65f);
                 } else {
-                    level.playSound(player, pos, SoundEvents.SLIME_SQUISH_SMALL, SoundSource.BLOCKS, 0.35f, 0.68f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.SLIME_SQUISH_SMALL, 0.35f, 0.68f);
                 }
             }
             case BRIMSTONE_FUMAROLE -> {
                 if (pressed) {
-                    level.playSound(player, pos, SoundEvents.LAVA_POP, SoundSource.BLOCKS, 0.48f, 0.92f);
-                    level.playSound(player, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.24f, 1.45f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.LAVA_POP, 0.48f, 0.92f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.FIRE_EXTINGUISH, 0.24f, 1.45f);
                 } else {
-                    level.playSound(player, pos, SoundEvents.BASALT_STEP, SoundSource.BLOCKS, 0.35f, 0.82f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.BASALT_STEP, 0.35f, 0.82f);
                 }
             }
         }
@@ -307,6 +309,10 @@ public class BopFantasyButton extends AbstractAnimatedCompatButton {
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!ButtonFeedbackHelper.areInteractionParticlesEnabled()
+                || ButtonFeedbackHelper.resolveScaledParticleCount(1) <= 0) {
+            return;
+        }
         boolean pressed = state.getValue(PRESSED);
         int chance = pressed ? 2 : 4;
         if (random.nextInt(chance) != 0) {
@@ -394,9 +400,6 @@ public class BopFantasyButton extends AbstractAnimatedCompatButton {
 
     @Override
     protected void spawnActivationBurst(BlockState state, Level level, BlockPos pos) {
-        if (!(level instanceof ServerLevel serverLevel)) {
-            return;
-        }
         double[] coords = surfaceCenter(state, pos);
         double[] normal = outwardNormal(state);
         double x = coords[0] + normal[0] * 0.04;
@@ -405,38 +408,35 @@ public class BopFantasyButton extends AbstractAnimatedCompatButton {
 
         switch (this.variant) {
             case GLOWSHROOM -> {
-                SableCompat.sendParticles(serverLevel, ParticleTypes.GLOW, x, y, z, 12, 0.22, 0.18, 0.22, 0.045);
-                SableCompat.sendParticles(serverLevel, ParticleTypes.SPORE_BLOSSOM_AIR, x, y, z, 8, 0.26, 0.22, 0.26, 0.025);
-                SableCompat.sendParticles(serverLevel, GLOWSHROOM_BRIGHT_DUST, x, y, z, 10, 0.20, 0.16, 0.20, 0.03);
+                spawnBurst(level, ParticleTypes.GLOW, x, y, z, 12, 0.22, 0.18, 0.22, 0.045);
+                spawnBurst(level, ParticleTypes.SPORE_BLOSSOM_AIR, x, y, z, 8, 0.26, 0.22, 0.26, 0.025);
+                spawnBurst(level, GLOWSHROOM_BRIGHT_DUST, x, y, z, 10, 0.20, 0.16, 0.20, 0.03);
             }
             case ROSE_QUARTZ -> {
-                SableCompat.sendParticles(serverLevel, ParticleTypes.END_ROD, x, y, z, 10, 0.20, 0.20, 0.20, 0.055);
-                SableCompat.sendParticles(serverLevel, ROSE_QUARTZ_DUST, x, y, z, 12, 0.24, 0.20, 0.24, 0.025);
-                SableCompat.sendParticles(serverLevel, ROSE_QUARTZ_PEARL_DUST, x, y, z, 8, 0.18, 0.16, 0.18, 0.03);
+                spawnBurst(level, ParticleTypes.END_ROD, x, y, z, 10, 0.20, 0.20, 0.20, 0.055);
+                spawnBurst(level, ROSE_QUARTZ_DUST, x, y, z, 12, 0.24, 0.20, 0.24, 0.025);
+                spawnBurst(level, ROSE_QUARTZ_PEARL_DUST, x, y, z, 8, 0.18, 0.16, 0.18, 0.03);
             }
             case FLESH -> {
-                SableCompat.sendParticles(serverLevel, FLESH_BLOOD_DUST, x, y, z, 12, 0.22, 0.18, 0.22, 0.035);
-                SableCompat.sendParticles(serverLevel, FLESH_DEEP_DUST, x, y, z, 8, 0.20, 0.15, 0.20, 0.025);
-                SableCompat.sendParticles(serverLevel, ParticleTypes.CRIMSON_SPORE, x, y, z, 7, 0.24, 0.18, 0.24, 0.022);
-                SableCompat.sendParticles(serverLevel, ParticleTypes.BUBBLE_POP, x, y, z, 6, 0.16, 0.14, 0.16, 0.035);
+                spawnBurst(level, FLESH_BLOOD_DUST, x, y, z, 12, 0.22, 0.18, 0.22, 0.035);
+                spawnBurst(level, FLESH_DEEP_DUST, x, y, z, 8, 0.20, 0.15, 0.20, 0.025);
+                spawnBurst(level, ParticleTypes.CRIMSON_SPORE, x, y, z, 7, 0.24, 0.18, 0.24, 0.022);
+                spawnBurst(level, ParticleTypes.BUBBLE_POP, x, y, z, 6, 0.16, 0.14, 0.16, 0.035);
             }
             case BRIMSTONE_FUMAROLE -> {
-                SableCompat.sendParticles(serverLevel, ParticleTypes.FLAME, x, y, z, 10, 0.18, 0.15, 0.18, 0.05);
-                SableCompat.sendParticles(serverLevel, ParticleTypes.SMALL_FLAME, x, y, z, 8, 0.20, 0.16, 0.20, 0.04);
-                SableCompat.sendParticles(serverLevel, ParticleTypes.LARGE_SMOKE, x, y, z, 6, 0.16, 0.20, 0.16, 0.035);
-                SableCompat.sendParticles(serverLevel, ParticleTypes.LAVA, x, y, z, 4, 0.12, 0.12, 0.12, 0.025);
-                SableCompat.sendParticles(serverLevel, BRIMSTONE_SULFUR_DUST, x, y, z, 8, 0.20, 0.16, 0.20, 0.03);
+                spawnBurst(level, ParticleTypes.FLAME, x, y, z, 10, 0.18, 0.15, 0.18, 0.05);
+                spawnBurst(level, ParticleTypes.SMALL_FLAME, x, y, z, 8, 0.20, 0.16, 0.20, 0.04);
+                spawnBurst(level, ParticleTypes.LARGE_SMOKE, x, y, z, 6, 0.16, 0.20, 0.16, 0.035);
+                spawnBurst(level, ParticleTypes.LAVA, x, y, z, 4, 0.12, 0.12, 0.12, 0.025);
+                spawnBurst(level, BRIMSTONE_SULFUR_DUST, x, y, z, 8, 0.20, 0.16, 0.20, 0.03);
             }
         }
     }
 
     @Override
     protected void spawnDeactivationShimmer(BlockState state, Level level, BlockPos pos) {
-        if (!(level instanceof ServerLevel serverLevel)) {
-            return;
-        }
         double[] coords = surfaceCenter(state, pos);
-        SableCompat.sendParticles(serverLevel, ROSE_QUARTZ_PEARL_DUST, coords[0], coords[1], coords[2], 7, 0.18, 0.16, 0.18, 0.02);
-        SableCompat.sendParticles(serverLevel, ROSE_QUARTZ_DUST, coords[0], coords[1], coords[2], 5, 0.16, 0.14, 0.16, 0.015);
+        spawnBurst(level, ROSE_QUARTZ_PEARL_DUST, coords[0], coords[1], coords[2], 7, 0.18, 0.16, 0.18, 0.02);
+        spawnBurst(level, ROSE_QUARTZ_DUST, coords[0], coords[1], coords[2], 5, 0.16, 0.14, 0.16, 0.015);
     }
 }

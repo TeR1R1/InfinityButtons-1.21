@@ -2,12 +2,12 @@ package net.larsmans.infinitybuttons.compat.supplementaries;
 
 import com.mojang.serialization.MapCodec;
 import net.larsmans.infinitybuttons.block.custom.AttachedButtonBlock;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
@@ -93,24 +93,21 @@ public class FaucetButton extends SupplementariesMechanismButton implements Atta
     }
 
     @Override
-    protected void spawnActivationParticles(ServerLevel level, BlockPos pos, BlockState state) {
-        Direction facing = state.getValue(FACING);
-        double spoutX = pos.getX() + 0.5 + facing.getStepX() * 0.0625;
-        double spoutY = pos.getY() + 0.31;
-        double spoutZ = pos.getZ() + 0.5 + facing.getStepZ() * 0.0625;
-        SableCompat.sendParticles(level, ParticleTypes.SPLASH, spoutX, spoutY, spoutZ, 6, 0.08, 0.04, 0.08, 0.02);
-        SableCompat.sendParticles(level, ParticleTypes.DRIPPING_WATER, spoutX, spoutY - 0.04, spoutZ, 3, 0.04, 0.02, 0.04, 0.0);
-    }
-
-    @Override
     protected void onClientPressStart(Level level, BlockPos pos, BlockState state) {
+        if (!ButtonFeedbackHelper.areInteractionParticlesEnabled()) {
+            return;
+        }
+        int count = ButtonFeedbackHelper.resolveScaledParticleCount(6);
+        if (count <= 0) {
+            return;
+        }
         Direction facing = state.getValue(FACING);
         RandomSource random = level.getRandom();
         double spoutX = pos.getX() + 0.5 + facing.getStepX() * 0.0625;
         double spoutY = pos.getY() + 0.31;
         double spoutZ = pos.getZ() + 0.5 + facing.getStepZ() * 0.0625;
-        for (int i = 0; i < 6; i++) {
-            double angle = (Math.PI * 2.0 * i) / 6.0 + random.nextDouble() * 0.4;
+        for (int i = 0; i < count; i++) {
+            double angle = (Math.PI * 2.0 * i) / count + random.nextDouble() * 0.4;
             double speed = 0.03 + random.nextDouble() * 0.035;
             SableCompat.addParticle(
                     level,
@@ -132,21 +129,25 @@ public class FaucetButton extends SupplementariesMechanismButton implements Atta
         double spoutX = pos.getX() + 0.5 + facing.getStepX() * 0.0625;
         double spoutY = pos.getY() + 0.30;
         double spoutZ = pos.getZ() + 0.5 + facing.getStepZ() * 0.0625;
+        boolean spawnParticles = ButtonFeedbackHelper.areInteractionParticlesEnabled()
+                && ButtonFeedbackHelper.resolveScaledParticleCount(1) > 0;
 
         if (activeTick == 3) {
             playLocalLayeredSound(level, pos, SoundEvents.POINTED_DRIPSTONE_DRIP_WATER, 0.32f, 1.35f);
-            SableCompat.addParticle(
-                    level,
-                    ParticleTypes.CLOUD,
-                    spoutX,
-                    spoutY - 0.02,
-                    spoutZ,
-                    facing.getStepX() * 0.015,
-                    -0.015,
-                    facing.getStepZ() * 0.015
-            );
+            if (spawnParticles) {
+                SableCompat.addParticle(
+                        level,
+                        ParticleTypes.CLOUD,
+                        spoutX,
+                        spoutY - 0.02,
+                        spoutZ,
+                        facing.getStepX() * 0.015,
+                        -0.015,
+                        facing.getStepZ() * 0.015
+                );
+            }
         }
-        if (activeTick % 2 == 0) {
+        if (spawnParticles && activeTick % 2 == 0) {
             double spreadX = (random.nextDouble() - 0.5) * 0.06;
             double spreadZ = (random.nextDouble() - 0.5) * 0.06;
             SableCompat.addParticle(
@@ -160,7 +161,7 @@ public class FaucetButton extends SupplementariesMechanismButton implements Atta
                     spreadZ * 0.4
             );
         }
-        if (activeTick % 5 == 0) {
+        if (spawnParticles && activeTick % 5 == 0) {
             SableCompat.addParticle(
                     level,
                     ParticleTypes.SPLASH,
@@ -176,13 +177,21 @@ public class FaucetButton extends SupplementariesMechanismButton implements Atta
 
     @Override
     protected void onClientReleaseStart(Level level, BlockPos pos, BlockState state) {
+        playLocalLayeredSound(level, pos, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, 0.25f, 1.45f);
+        if (!ButtonFeedbackHelper.areInteractionParticlesEnabled()) {
+            return;
+        }
+        int drops = ButtonFeedbackHelper.resolveScaledParticleCount(2);
+        if (drops <= 0) {
+            return;
+        }
         Direction facing = state.getValue(FACING);
         double spoutX = pos.getX() + 0.5 + facing.getStepX() * 0.0625;
         double spoutY = pos.getY() + 0.29;
         double spoutZ = pos.getZ() + 0.5 + facing.getStepZ() * 0.0625;
-        playLocalLayeredSound(level, pos, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, 0.25f, 1.45f);
-        SableCompat.addParticle(level, ParticleTypes.DRIPPING_WATER, spoutX, spoutY, spoutZ, 0.0, -0.04, 0.0);
-        SableCompat.addParticle(level, ParticleTypes.DRIPPING_WATER, spoutX, spoutY - 0.03, spoutZ, 0.0, -0.06, 0.0);
+        for (int i = 0; i < drops; i++) {
+            SableCompat.addParticle(level, ParticleTypes.DRIPPING_WATER, spoutX, spoutY - i * 0.03, spoutZ, 0.0, -0.04 - i * 0.02, 0.0);
+        }
     }
 
     @Override

@@ -7,6 +7,7 @@ import net.larsmans.infinitybuttons.block.custom.torch.RedstoneWallTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
+import net.larsmans.infinitybuttons.util.AnimationMath;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
@@ -100,17 +101,27 @@ public final class TorchButtonArticulatedRenderer implements ArticulatedButtonRe
             return;
         }
 
-        // Standing torch: pivot near the base center (0.5, 0.12, 0.5).
-        poseStack.translate(0.5d, 0.12d, 0.5d);
+        // Standing torch: anchor at floor base (0.5, liftY, 0.5) with lift compensation so base never clips y < 0.
         if (state.hasProperty(HorizontalDirectionalBlock.FACING)) {
             Direction facing = state.getValue(HorizontalDirectionalBlock.FACING);
+            float liftY = AnimationMath.computeTiltLiftCompensation(
+                    1.0f / 16.0f, 1.0f / 16.0f, tiltDegrees, 0.0f, 1.0f
+            );
+            poseStack.translate(0.5d, liftY, 0.5d);
             poseStack.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
             poseStack.mulPose(Axis.XP.rotationDegrees(tiltDegrees));
             poseStack.mulPose(Axis.YP.rotationDegrees(facing.toYRot()));
+            poseStack.translate(-0.5d, 0.0d, -0.5d);
         } else {
-            poseStack.mulPose(Axis.ZP.rotationDegrees(tiltDegrees * 0.7f));
-            poseStack.mulPose(Axis.XP.rotationDegrees(tiltDegrees * 0.35f));
+            float rotZ = tiltDegrees * 0.7f;
+            float rotX = tiltDegrees * 0.35f;
+            float liftY = AnimationMath.computeTiltLiftCompensation(
+                    1.0f / 16.0f, 1.0f / 16.0f, rotX, rotZ, 1.0f
+            );
+            poseStack.translate(0.5d, liftY, 0.5d);
+            poseStack.mulPose(Axis.ZP.rotationDegrees(rotZ));
+            poseStack.mulPose(Axis.XP.rotationDegrees(rotX));
+            poseStack.translate(-0.5d, 0.0d, -0.5d);
         }
-        poseStack.translate(-0.5d, -0.12d, -0.5d);
     }
 }

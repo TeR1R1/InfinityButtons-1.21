@@ -3,6 +3,7 @@ package net.larsmans.infinitybuttons.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Pure-vanilla stateless utility for emitting pixel-coordinate voxel boxes and horizontal planes
@@ -13,12 +14,186 @@ public final class PixelBoxRenderer {
 
     private static final float PX = 1.0f / 16.0f;
 
-    private static final float SHADE_UP = 1.0f;
-    private static final float SHADE_DOWN = 0.5f;
-    private static final float SHADE_NORTH_SOUTH = 0.8f;
-    private static final float SHADE_EAST_WEST = 0.6f;
+    public static final float SHADE_UP = 1.0f;
+    public static final float SHADE_DOWN = 0.5f;
+    public static final float SHADE_NORTH_SOUTH = 0.8f;
+    public static final float SHADE_EAST_WEST = 0.6f;
+
+    /**
+     * Pixel-space UV rectangle {@code [u1Px, v1Px] -> [u2Px, v2Px]} within a 16x16 texture sprite.
+     */
+    public record FaceUv(float u1Px, float v1Px, float u2Px, float v2Px) {
+
+        private static final FaceUv FULL = new FaceUv(0.0f, 0.0f, 16.0f, 16.0f);
+
+        public static FaceUv full() {
+            return FULL;
+        }
+    }
+
+    /**
+     * Per-face UV configuration for a 6-sided voxel box. Any {@code null} face is omitted from emission.
+     */
+    public record BoxFaceUvs(
+            @Nullable FaceUv up,
+            @Nullable FaceUv down,
+            @Nullable FaceUv north,
+            @Nullable FaceUv south,
+            @Nullable FaceUv west,
+            @Nullable FaceUv east
+    ) {
+
+        public static BoxFaceUvs all(FaceUv uv) {
+            return new BoxFaceUvs(uv, uv, uv, uv, uv, uv);
+        }
+
+        public static BoxFaceUvs sidesAndCaps(
+                FaceUv sideUv,
+                @Nullable FaceUv upUv,
+                @Nullable FaceUv downUv
+        ) {
+            return new BoxFaceUvs(upUv, downUv, sideUv, sideUv, sideUv, sideUv);
+        }
+
+        public static BoxFaceUvs sidesOnly(FaceUv sideUv) {
+            return new BoxFaceUvs(null, null, sideUv, sideUv, sideUv, sideUv);
+        }
+
+        public static BoxFaceUvs of(
+                @Nullable FaceUv up,
+                @Nullable FaceUv down,
+                @Nullable FaceUv north,
+                @Nullable FaceUv south,
+                @Nullable FaceUv west,
+                @Nullable FaceUv east
+        ) {
+            return new BoxFaceUvs(up, down, north, south, west, east);
+        }
+    }
+
+    /**
+     * Maps pixel-space UV coordinates {@code [0..16]} to normalized atlas coordinates.
+     */
+    public interface UvMapper {
+        float getU(float uPx);
+
+        float getV(float vPx);
+
+        static UvMapper forSprite(TextureAtlasSprite sprite) {
+            return new UvMapper() {
+                @Override
+                public float getU(float uPx) {
+                    return sprite.getU(uPx * PX);
+                }
+
+                @Override
+                public float getV(float vPx) {
+                    return sprite.getV(vPx * PX);
+                }
+            };
+        }
+    }
 
     private PixelBoxRenderer() {
+    }
+
+    @SuppressWarnings("checkstyle:ParameterNumber")
+    public static void renderBox(
+            PoseStack poseStack,
+            VertexConsumer consumer,
+            TextureAtlasSprite sprite,
+            float x1Px, float y1Px, float z1Px,
+            float x2Px, float y2Px, float z2Px,
+            BoxFaceUvs faceUvs,
+            int packedLight,
+            int packedOverlay
+    ) {
+        renderBox(poseStack.last(), consumer, sprite,
+                x1Px, y1Px, z1Px, x2Px, y2Px, z2Px,
+                faceUvs, 255, 255, 255, 255,
+                packedLight, packedOverlay, true);
+    }
+
+    @SuppressWarnings("checkstyle:ParameterNumber")
+    public static void renderBox(
+            PoseStack.Pose pose,
+            VertexConsumer consumer,
+            TextureAtlasSprite sprite,
+            float x1Px, float y1Px, float z1Px,
+            float x2Px, float y2Px, float z2Px,
+            BoxFaceUvs faceUvs,
+            int r, int g, int b, int a,
+            int packedLight,
+            int packedOverlay,
+            boolean shadeFaces
+    ) {
+        renderBox(pose, consumer, UvMapper.forSprite(sprite),
+                x1Px, y1Px, z1Px, x2Px, y2Px, z2Px,
+                faceUvs, r, g, b, a,
+                packedLight, packedOverlay, shadeFaces);
+    }
+
+    @SuppressWarnings("checkstyle:ParameterNumber")
+    public static void renderBox(
+            PoseStack.Pose pose,
+            VertexConsumer consumer,
+            UvMapper uvMapper,
+            float x1Px, float y1Px, float z1Px,
+            float x2Px, float y2Px, float z2Px,
+            BoxFaceUvs faceUvs,
+            int r, int g, int b, int a,
+            int packedLight,
+            int packedOverlay,
+            boolean shadeFaces
+    ) {
+        float x1 = x1Px * PX;
+        float y1 = y1Px * PX;
+        float z1 = z1Px * PX;
+        float x2 = x2Px * PX;
+        float y2 = y2Px * PX;
+        float z2 = z2Px * PX;
+
+        float sUp = SHADE_UP;
+        float sDown = shadeFaces ? SHADE_DOWN : 1.0f;
+        float sNs = shadeFaces ? SHADE_NORTH_SOUTH : 1.0f;
+        float sEw = shadeFaces ? SHADE_EAST_WEST : 1.0f;
+
+        if (faceUvs.up() != null) {
+            FaceUv uv = faceUvs.up();
+            emitQuad(pose, consumer, uvMapper, uv.u1Px(), uv.v1Px(), uv.u2Px(), uv.v2Px(),
+                    x1, y2, z1, x1, y2, z2, x2, y2, z2, x2, y2, z1,
+                    0.0f, 1.0f, 0.0f, r, g, b, a, sUp, packedLight, packedOverlay);
+        }
+        if (faceUvs.down() != null) {
+            FaceUv uv = faceUvs.down();
+            emitQuad(pose, consumer, uvMapper, uv.u1Px(), uv.v1Px(), uv.u2Px(), uv.v2Px(),
+                    x1, y1, z2, x1, y1, z1, x2, y1, z1, x2, y1, z2,
+                    0.0f, -1.0f, 0.0f, r, g, b, a, sDown, packedLight, packedOverlay);
+        }
+        if (faceUvs.north() != null) {
+            FaceUv uv = faceUvs.north();
+            emitQuad(pose, consumer, uvMapper, uv.u1Px(), uv.v1Px(), uv.u2Px(), uv.v2Px(),
+                    x2, y2, z1, x2, y1, z1, x1, y1, z1, x1, y2, z1,
+                    0.0f, 0.0f, -1.0f, r, g, b, a, sNs, packedLight, packedOverlay);
+        }
+        if (faceUvs.south() != null) {
+            FaceUv uv = faceUvs.south();
+            emitQuad(pose, consumer, uvMapper, uv.u1Px(), uv.v1Px(), uv.u2Px(), uv.v2Px(),
+                    x1, y2, z2, x1, y1, z2, x2, y1, z2, x2, y2, z2,
+                    0.0f, 0.0f, 1.0f, r, g, b, a, sNs, packedLight, packedOverlay);
+        }
+        if (faceUvs.west() != null) {
+            FaceUv uv = faceUvs.west();
+            emitQuad(pose, consumer, uvMapper, uv.u1Px(), uv.v1Px(), uv.u2Px(), uv.v2Px(),
+                    x1, y2, z1, x1, y1, z1, x1, y1, z2, x1, y2, z2,
+                    -1.0f, 0.0f, 0.0f, r, g, b, a, sEw, packedLight, packedOverlay);
+        }
+        if (faceUvs.east() != null) {
+            FaceUv uv = faceUvs.east();
+            emitQuad(pose, consumer, uvMapper, uv.u1Px(), uv.v1Px(), uv.u2Px(), uv.v2Px(),
+                    x2, y2, z2, x2, y1, z2, x2, y1, z1, x2, y2, z1,
+                    1.0f, 0.0f, 0.0f, r, g, b, a, sEw, packedLight, packedOverlay);
+        }
     }
 
     @SuppressWarnings("checkstyle:ParameterNumber")
@@ -196,10 +371,31 @@ public final class PixelBoxRenderer {
             int packedLight,
             int packedOverlay
     ) {
-        float u1 = sprite.getU(u1Px * PX);
-        float v1 = sprite.getV(v1Px * PX);
-        float u2 = sprite.getU(u2Px * PX);
-        float v2 = sprite.getV(v2Px * PX);
+        emitQuad(pose, consumer, UvMapper.forSprite(sprite), u1Px, v1Px, u2Px, v2Px,
+                x1, y1, z1, x2, y2, z2, x3, y3, z3, x4, y4, z4,
+                nx, ny, nz, r, g, b, a, shade, packedLight, packedOverlay);
+    }
+
+    @SuppressWarnings("checkstyle:ParameterNumber")
+    private static void emitQuad(
+            PoseStack.Pose pose,
+            VertexConsumer consumer,
+            UvMapper uvMapper,
+            float u1Px, float v1Px, float u2Px, float v2Px,
+            float x1, float y1, float z1,
+            float x2, float y2, float z2,
+            float x3, float y3, float z3,
+            float x4, float y4, float z4,
+            float nx, float ny, float nz,
+            int r, int g, int b, int a,
+            float shade,
+            int packedLight,
+            int packedOverlay
+    ) {
+        float u1 = uvMapper.getU(u1Px);
+        float v1 = uvMapper.getV(v1Px);
+        float u2 = uvMapper.getU(u2Px);
+        float v2 = uvMapper.getV(v2Px);
         int cr = Math.round(r * shade);
         int cg = Math.round(g * shade);
         int cb = Math.round(b * shade);

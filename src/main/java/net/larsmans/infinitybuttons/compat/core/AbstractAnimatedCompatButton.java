@@ -5,11 +5,14 @@ package net.larsmans.infinitybuttons.compat.core;
 *///?}
 import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractSmallButton;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
+import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleOptions;
 //? if >=1.21.4 {
 /*import net.minecraft.core.registries.Registries;
 *///?}
@@ -103,6 +106,23 @@ public abstract class AbstractAnimatedCompatButton extends AbstractSmallButton
     }
 
     @Override
+    protected boolean shouldPlayDefaultSecondarySoundOnBlockEvent(BlockState state) {
+        return false;
+    }
+
+    @Override
+    protected void spawnAdditionalInteractionParticles(Level level, BlockPos pos, BlockState state, boolean pressed) {
+        if (!level.isClientSide || !ButtonFeedbackHelper.areInteractionParticlesEnabled()) {
+            return;
+        }
+        if (pressed) {
+            this.spawnActivationBurst(state, level, pos);
+        } else if (this.isToggleable()) {
+            this.spawnDeactivationShimmer(state, level, pos);
+        }
+    }
+
+    @Override
     @Nullable
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(
             Level level,
@@ -136,17 +156,19 @@ public abstract class AbstractAnimatedCompatButton extends AbstractSmallButton
             BlockHitResult hitResult
     ) {
         if (this.isToggleable()) {
-            if (state.getValue(PRESSED)) {
-                this.powerOff(state, level, pos);
-                this.playClickSound(player, level, pos, false);
-                this.spawnDeactivationShimmer(state, level, pos);
-                level.gameEvent(player, GameEvent.BLOCK_DEACTIVATE, pos);
-            } else {
+            boolean nowPressed = !state.getValue(PRESSED);
+            if (nowPressed) {
                 this.powerOn(state, level, pos);
-                this.playClickSound(player, level, pos, true);
-                this.spawnActivationBurst(state, level, pos);
-                level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
+            } else {
+                this.powerOff(state, level, pos);
             }
+            this.playClickSound(player, level, pos, nowPressed);
+            ButtonFeedbackHelper.dispatchInteractionParticles(
+                    level, pos, state, this, this.getFeedbackProfile(state), nowPressed, false);
+            if (level.isClientSide) {
+                this.spawnAdditionalInteractionParticles(level, pos, state, nowPressed);
+            }
+            level.gameEvent(player, nowPressed ? GameEvent.BLOCK_ACTIVATE : GameEvent.BLOCK_DEACTIVATE, pos);
             //? if >=1.21.4 {
             /*return InteractionResult.SUCCESS;
             *///?} else {
@@ -154,18 +176,7 @@ public abstract class AbstractAnimatedCompatButton extends AbstractSmallButton
             //?}
         }
 
-        if (state.getValue(PRESSED)) {
-            return InteractionResult.CONSUME;
-        }
-        this.powerOn(state, level, pos);
-        this.playClickSound(player, level, pos, true);
-        this.spawnActivationBurst(state, level, pos);
-        level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
-        //? if >=1.21.4 {
-        /*return InteractionResult.SUCCESS;
-        *///?} else {
-        return InteractionResult.sidedSuccess(level.isClientSide);
-        //?}
+        return super.useWithoutItem(state, level, pos, player, hitResult);
     }
 
     @Override
@@ -269,5 +280,30 @@ public abstract class AbstractAnimatedCompatButton extends AbstractSmallButton
         float b = (rgb & 0xFF) / 255.0f;
         return new DustParticleOptions(new Vector3f(r, g, b), scale);
         //?}
+    }
+
+    protected static void spawnBurst(
+            Level level,
+            ParticleOptions particle,
+            double cx,
+            double cy,
+            double cz,
+            int baseCount,
+            double dx,
+            double dy,
+            double dz,
+            double speed
+    ) {
+        int count = ButtonFeedbackHelper.resolveScaledParticleCount(baseCount);
+        RandomSource random = level.getRandom();
+        for (int i = 0; i < count; i++) {
+            double ox = (random.nextDouble() - 0.5) * 2.0 * dx;
+            double oy = (random.nextDouble() - 0.5) * 2.0 * dy;
+            double oz = (random.nextDouble() - 0.5) * 2.0 * dz;
+            double vx = (random.nextDouble() - 0.5) * 2.0 * speed;
+            double vy = (random.nextDouble() - 0.5) * 2.0 * speed;
+            double vz = (random.nextDouble() - 0.5) * 2.0 * speed;
+            SableCompat.addParticle(level, particle, cx + ox, cy + oy, cz + oz, vx, vy, vz);
+        }
     }
 }
