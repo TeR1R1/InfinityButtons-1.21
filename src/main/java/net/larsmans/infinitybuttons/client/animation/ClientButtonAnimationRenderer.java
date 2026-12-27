@@ -5,11 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.larsmans.infinitybuttons.block.custom.DoorbellButton;
 import net.larsmans.infinitybuttons.block.custom.LampButton;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
-import net.larsmans.infinitybuttons.block.custom.button.FallingButton;
-import net.larsmans.infinitybuttons.block.custom.button.WoodenButton;
 import net.larsmans.infinitybuttons.block.custom.consolebutton.ConsoleButton;
-import net.larsmans.infinitybuttons.block.custom.emergencybutton.EmergencyButton;
-import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
 import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
@@ -580,9 +576,6 @@ public final class ClientButtonAnimationRenderer {
 
     public static PressAnimationProfile resolvePressAnimationProfile(BlockState state) {
         Block block = state.getBlock();
-        if (block instanceof EmergencyButton || block instanceof SafeEmergencyButton) {
-            return EMERGENCY_PROFILE;
-        }
         if (block instanceof LampButton) {
             return LAMP_PROFILE;
         }
@@ -595,10 +588,7 @@ public final class ClientButtonAnimationRenderer {
         if (block instanceof LetterButton) {
             return LETTER_PROFILE;
         }
-        if (block instanceof WoodenButton || block instanceof FallingButton) {
-            return WOOD_OR_SOFT_PROFILE;
-        }
-        return STANDARD_RIGID_PROFILE;
+        return ButtonAnimationCategory.classify(block).profile().toPressAnimationProfile();
     }
 
     /**

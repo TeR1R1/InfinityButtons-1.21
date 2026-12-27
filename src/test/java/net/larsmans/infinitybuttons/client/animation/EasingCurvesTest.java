@@ -100,5 +100,12 @@ class EasingCurvesTest {
         assertEquals(EasingCurves.easeOutCubic(0.4f), EasingCurves.EasingType.EASE_OUT_CUBIC.evaluate(0.4f), EPSILON);
         assertEquals(EasingCurves.easeOutBack(0.6f), EasingCurves.EasingType.EASE_OUT_BACK.evaluate(0.6f), EPSILON);
         assertEquals(EasingCurves.spring(0.4f), EasingCurves.EasingType.SPRING.evaluate(0.4f), EPSILON);
+        assertEquals(EasingCurves.woodSpringRebound(0.4f), EasingCurves.EasingType.WOOD_SPRING_REBOUND.evaluate(0.4f), EPSILON);
+        assertEquals(EasingCurves.heavyStonePress(0.4f), EasingCurves.EasingType.HEAVY_STONE_PRESS.evaluate(0.4f), EPSILON);
+        assertEquals(EasingCurves.heavyStoneSettle(0.4f), EasingCurves.EasingType.HEAVY_STONE_SETTLE.evaluate(0.4f), EPSILON);
+        assertEquals(EasingCurves.twoStageDetent(0.4f), EasingCurves.EasingType.TWO_STAGE_DETENT.evaluate(0.4f), EPSILON);
+        assertEquals(EasingCurves.metalDetentRelease(0.4f), EasingCurves.EasingType.METAL_DETENT_RELEASE.evaluate(0.4f), EPSILON);
+        assertEquals(EasingCurves.emergencySlam(0.4f), EasingCurves.EasingType.EMERGENCY_SLAM.evaluate(0.4f), EPSILON);
+        assertEquals(EasingCurves.secretSmoothSlide(0.4f), EasingCurves.EasingType.SECRET_SMOOTH_SLIDE.evaluate(0.4f), EPSILON);
     }
 }

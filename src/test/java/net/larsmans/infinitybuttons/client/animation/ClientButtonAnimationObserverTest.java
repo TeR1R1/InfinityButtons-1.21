@@ -217,7 +217,7 @@ class ClientButtonAnimationObserverTest {
                 safePos,
                 ClientButtonAnimationManager.AnimationKind.PRESS,
                 ClientButtonAnimationObserver.SAFE_PRESS_DURATION_TICKS,
-                EasingCurves.EasingType.EASE_OUT_CUBIC,
+                EasingCurves.EasingType.EMERGENCY_SLAM,
                 1.0f
         );
         ClientAlarmPulseManager.PulseEntry safePulse = ClientAlarmPulseManager.INSTANCE.get(Level.OVERWORLD, safePos);
@@ -249,12 +249,13 @@ class ClientButtonAnimationObserverTest {
         );
         assertNull(ClientAlarmPulseManager.INSTANCE.get(Level.OVERWORLD, safePos));
 
-        // 2. EmergencyButton: press triggers PRESS + alarm pulse; release triggers PRESS without pulse
+        // 2. EmergencyButton: press triggers EMERGENCY_SAFETY PRESS + alarm pulse; release triggers damped return
         BlockPos emergencyPos = new BlockPos(2, 64, 1);
         Block emergencyBlock = InfinityButtonsBlocks.WHITE_EMERGENCY_BUTTON.get();
         assertTrue(emergencyBlock instanceof EmergencyButton);
         BlockState emIdle = emergencyBlock.defaultBlockState().setValue(AbstractButton.PRESSED, false);
         BlockState emPressed = emIdle.setValue(AbstractButton.PRESSED, true);
+        ButtonAnimationProfile emergencyProfile = ButtonAnimationCategory.EMERGENCY_SAFETY.profile();
 
         level.setGameTime(140L);
         ClientButtonAnimationObserver.onBlockStateChanged(level, emergencyPos, emIdle, emPressed);
@@ -262,8 +263,8 @@ class ClientButtonAnimationObserverTest {
                 Level.OVERWORLD,
                 emergencyPos,
                 ClientButtonAnimationManager.AnimationKind.PRESS,
-                ClientButtonAnimationObserver.SIMPLE_PRESS_DURATION_TICKS,
-                EasingCurves.EasingType.EASE_OUT_CUBIC,
+                emergencyProfile.pressDurationTicks(),
+                emergencyProfile.pressEasing(),
                 1.0f
         );
         ClientAlarmPulseManager.PulseEntry emPulse = ClientAlarmPulseManager.INSTANCE.get(Level.OVERWORLD, emergencyPos);
@@ -277,8 +278,8 @@ class ClientButtonAnimationObserverTest {
                 Level.OVERWORLD,
                 emergencyPos,
                 ClientButtonAnimationManager.AnimationKind.PRESS,
-                ClientButtonAnimationObserver.SIMPLE_RELEASE_DURATION_TICKS,
-                EasingCurves.EasingType.EASE_OUT_BACK,
+                emergencyProfile.releaseDurationTicks(),
+                emergencyProfile.releaseEasing(),
                 0.0f
         );
         assertNull(ClientAlarmPulseManager.INSTANCE.get(Level.OVERWORLD, emergencyPos));
@@ -326,31 +327,45 @@ class ClientButtonAnimationObserverTest {
         assertEntry(Level.OVERWORLD, redstoneTorchPos, ClientButtonAnimationManager.AnimationKind.TORCH_TILT,
                 ClientButtonAnimationObserver.TORCH_RELEASE_DURATION_TICKS, EasingCurves.EasingType.SPRING, 0.0f);
 
-        // 6. AbstractSecretButton
+        // 6. AbstractSecretButton (SECRET_SLIDE)
         BlockPos secretPos = new BlockPos(6, 64, 1);
         Block secret = InfinityButtonsBlocks.BOOKSHELF_SECRET_BUTTON.get();
         assertTrue(secret instanceof AbstractSecretButton);
+        ButtonAnimationProfile secretProfile = ButtonAnimationCategory.SECRET_SLIDE.profile();
         BlockState secretIdle = secret.defaultBlockState().setValue(AbstractHorizontalButton.PRESSED, false);
         BlockState secretPressed = secretIdle.setValue(AbstractHorizontalButton.PRESSED, true);
         ClientButtonAnimationObserver.onBlockStateChanged(level, secretPos, secretIdle, secretPressed);
         assertEntry(Level.OVERWORLD, secretPos, ClientButtonAnimationManager.AnimationKind.SECRET_SLIDE,
-                ClientButtonAnimationObserver.SECRET_PRESS_DURATION_TICKS, EasingCurves.EasingType.EASE_OUT_CUBIC, 1.0f);
+                secretProfile.pressDurationTicks(), secretProfile.pressEasing(), 1.0f);
         ClientButtonAnimationObserver.onBlockStateChanged(level, secretPos, secretPressed, secretIdle);
         assertEntry(Level.OVERWORLD, secretPos, ClientButtonAnimationManager.AnimationKind.SECRET_SLIDE,
-                ClientButtonAnimationObserver.SECRET_RELEASE_DURATION_TICKS, EasingCurves.EasingType.EASE_OUT_BACK, 0.0f);
+                secretProfile.releaseDurationTicks(), secretProfile.releaseEasing(), 0.0f);
 
-        // 7. AbstractButton
+        // 7. AbstractButton (WOODEN vs STONE_MINERAL)
         BlockPos buttonPos = new BlockPos(7, 64, 1);
         Block oakLarge = InfinityButtonsBlocks.OAK_LARGE_BUTTON.get();
         assertTrue(oakLarge instanceof AbstractButton);
+        ButtonAnimationProfile woodenProfile = ButtonAnimationCategory.WOODEN.profile();
         BlockState oakIdle = oakLarge.defaultBlockState().setValue(AbstractButton.PRESSED, false);
         BlockState oakPressed = oakIdle.setValue(AbstractButton.PRESSED, true);
         ClientButtonAnimationObserver.onBlockStateChanged(level, buttonPos, oakIdle, oakPressed);
         assertEntry(Level.OVERWORLD, buttonPos, ClientButtonAnimationManager.AnimationKind.PRESS,
-                ClientButtonAnimationObserver.SIMPLE_PRESS_DURATION_TICKS, EasingCurves.EasingType.EASE_OUT_CUBIC, 1.0f);
+                woodenProfile.pressDurationTicks(), woodenProfile.pressEasing(), 1.0f);
         ClientButtonAnimationObserver.onBlockStateChanged(level, buttonPos, oakPressed, oakIdle);
         assertEntry(Level.OVERWORLD, buttonPos, ClientButtonAnimationManager.AnimationKind.PRESS,
-                ClientButtonAnimationObserver.SIMPLE_RELEASE_DURATION_TICKS, EasingCurves.EasingType.EASE_OUT_BACK, 0.0f);
+                woodenProfile.releaseDurationTicks(), woodenProfile.releaseEasing(), 0.0f);
+
+        BlockPos stonePos = new BlockPos(11, 64, 1);
+        Block stoneLarge = InfinityButtonsBlocks.STONE_LARGE_BUTTON.get();
+        ButtonAnimationProfile stoneProfile = ButtonAnimationCategory.STONE_MINERAL.profile();
+        BlockState stoneIdle = stoneLarge.defaultBlockState().setValue(AbstractButton.PRESSED, false);
+        BlockState stonePressed = stoneIdle.setValue(AbstractButton.PRESSED, true);
+        ClientButtonAnimationObserver.onBlockStateChanged(level, stonePos, stoneIdle, stonePressed);
+        assertEntry(Level.OVERWORLD, stonePos, ClientButtonAnimationManager.AnimationKind.PRESS,
+                stoneProfile.pressDurationTicks(), stoneProfile.pressEasing(), 1.0f);
+        ClientButtonAnimationObserver.onBlockStateChanged(level, stonePos, stonePressed, stoneIdle);
+        assertEntry(Level.OVERWORLD, stonePos, ClientButtonAnimationManager.AnimationKind.PRESS,
+                stoneProfile.releaseDurationTicks(), stoneProfile.releaseEasing(), 0.0f);
 
         // 8. TrophyButton
         BlockPos trophyPos = new BlockPos(8, 64, 1);
@@ -378,7 +393,7 @@ class ClientButtonAnimationObserverTest {
         assertEntry(Level.OVERWORLD, propPos, ClientButtonAnimationManager.AnimationKind.PROP_BOUNCE,
                 ClientButtonAnimationObserver.PROP_RELEASE_DURATION_TICKS, EasingCurves.EasingType.SPRING, 0.0f);
 
-        // 10. AbstractHorizontalButton (DoorbellButton falls through to generic horizontal press)
+        // 10. AbstractHorizontalButton (DoorbellButton -> METAL_PRECISION)
         BlockPos horizontalPos = new BlockPos(10, 64, 1);
         Block doorbell = InfinityButtonsBlocks.DOORBELL_BUTTON.get();
         assertTrue(doorbell instanceof AbstractHorizontalButton);
@@ -386,14 +401,15 @@ class ClientButtonAnimationObserverTest {
         assertFalse(doorbell instanceof AbstractSecretButton);
         assertFalse(doorbell instanceof TrophyButton);
         assertFalse(doorbell instanceof DecorativePropButton);
+        ButtonAnimationProfile metalProfile = ButtonAnimationCategory.METAL_PRECISION.profile();
         BlockState doorbellIdle = doorbell.defaultBlockState().setValue(AbstractHorizontalButton.PRESSED, false);
         BlockState doorbellPressed = doorbellIdle.setValue(AbstractHorizontalButton.PRESSED, true);
         ClientButtonAnimationObserver.onBlockStateChanged(level, horizontalPos, doorbellIdle, doorbellPressed);
         assertEntry(Level.OVERWORLD, horizontalPos, ClientButtonAnimationManager.AnimationKind.PRESS,
-                ClientButtonAnimationObserver.SIMPLE_PRESS_DURATION_TICKS, EasingCurves.EasingType.EASE_OUT_CUBIC, 1.0f);
+                metalProfile.pressDurationTicks(), metalProfile.pressEasing(), 1.0f);
         ClientButtonAnimationObserver.onBlockStateChanged(level, horizontalPos, doorbellPressed, doorbellIdle);
         assertEntry(Level.OVERWORLD, horizontalPos, ClientButtonAnimationManager.AnimationKind.PRESS,
-                ClientButtonAnimationObserver.SIMPLE_RELEASE_DURATION_TICKS, EasingCurves.EasingType.EASE_OUT_BACK, 0.0f);
+                metalProfile.releaseDurationTicks(), metalProfile.releaseEasing(), 0.0f);
     }
 
     @Test

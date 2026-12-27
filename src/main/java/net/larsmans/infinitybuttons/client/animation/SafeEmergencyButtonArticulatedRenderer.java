@@ -58,6 +58,32 @@ public final class SafeEmergencyButtonArticulatedRenderer implements Articulated
         return MAX_BUTTON_PRESS_OFFSET * interpolatedValue;
     }
 
+    /**
+     * Computes the damped cover settle angle in degrees during {@code COVER_HINGE} transitions,
+     * settling cleanly to {@code 0} at animation completion.
+     */
+    public static float computeCoverSettleAngleDegrees(
+            ClientButtonAnimationManager.AnimationEntry entry,
+            float easedProgress
+    ) {
+        if (entry.kind() != ClientButtonAnimationManager.AnimationKind.COVER_HINGE) {
+            return 0.0f;
+        }
+        float remaining = 1.0f - easedProgress;
+        float directionSign = entry.targetValue() >= entry.startValue() ? 1.0f : -1.0f;
+        return directionSign * MAX_COVER_OPEN_DEGREES * 0.08f * remaining;
+    }
+
+    /**
+     * Computes the outward mounting-normal lift compensation required so the cover-hinged
+     * emergency button base plate never clips into its supporting block face.
+     */
+    public static float computeCoverHingeNormalLift(float settleAngleDegrees) {
+        return AnimationMath.computeTiltLiftCompensation(
+                0.0f, 10.0f / 16.0f, settleAngleDegrees, 0.0f, 1.0f
+        );
+    }
+
     @Override
     public void render(ArticulatedRenderContext context) {
         PoseStack poseStack = context.poseStack();
@@ -67,9 +93,7 @@ public final class SafeEmergencyButtonArticulatedRenderer implements Articulated
 
         poseStack.pushPose();
         if (entry.kind() == ClientButtonAnimationManager.AnimationKind.COVER_HINGE) {
-            float remaining = 1.0f - context.easedProgress();
-            float directionSign = entry.targetValue() >= entry.startValue() ? 1.0f : -1.0f;
-            float settleAngleDegrees = directionSign * MAX_COVER_OPEN_DEGREES * 0.08f * remaining;
+            float settleAngleDegrees = computeCoverSettleAngleDegrees(entry, context.easedProgress());
             applyCoverHingeTransform(poseStack, state, settleAngleDegrees);
         } else {
             ClientButtonAnimationRenderer.SurfaceAnchoredPressTransform pressTransform =
@@ -90,9 +114,7 @@ public final class SafeEmergencyButtonArticulatedRenderer implements Articulated
         AttachFace face = state.getValue(FaceAttachedHorizontalDirectionalBlock.FACE);
         Direction facing = state.getValue(FaceAttachedHorizontalDirectionalBlock.FACING);
         // Lift along the outward mounting normal so rotating the cover-hinged block never clips its base plate.
-        float normalLift = AnimationMath.computeTiltLiftCompensation(
-                0.0f, 10.0f / 16.0f, settleAngleDegrees, 0.0f, 1.0f
-        );
+        float normalLift = computeCoverHingeNormalLift(settleAngleDegrees);
 
         // Pivot along the back edge of the protective cover relative to the mounting face,
         // settling cleanly to 0 degrees at animation completion.
