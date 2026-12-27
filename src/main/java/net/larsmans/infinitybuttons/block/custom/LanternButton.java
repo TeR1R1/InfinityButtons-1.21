@@ -48,6 +48,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 import static net.larsmans.infinitybuttons.InfinityButtonsUtil.checkChains;
 import static net.minecraft.world.level.block.LanternBlock.WATERLOGGED;
@@ -62,6 +63,10 @@ public class LanternButton extends Block implements SimpleWaterloggedBlock, Hove
     public static final VoxelShape SHAPE_PRESSED = HANGING_SHAPE.move(0, -1.0 / 16.0, 0);
     private final boolean isLever;
     public final Block jadeBlock;
+    @Nullable
+    private final Supplier<Block> jadeBlockSupplier;
+    @Nullable
+    private volatile Block resolvedJadeBlock;
 
     public LanternButton(Properties properties, boolean isLever) {
         this(properties, isLever, Blocks.LANTERN);
@@ -71,7 +76,39 @@ public class LanternButton extends Block implements SimpleWaterloggedBlock, Hove
         super(properties);
         this.isLever = isLever;
         this.jadeBlock = jadeBlock;
+        this.jadeBlockSupplier = null;
+        this.resolvedJadeBlock = jadeBlock;
         this.registerDefaultState(this.stateDefinition.any().setValue(WATERLOGGED, false).setValue(PRESSED, false));
+    }
+
+    protected LanternButton(
+            Properties properties,
+            boolean isLever,
+            @Nullable Block fallbackJadeBlock,
+            @Nullable Supplier<Block> jadeBlockSupplier
+    ) {
+        super(properties);
+        this.isLever = isLever;
+        this.jadeBlock = fallbackJadeBlock;
+        this.jadeBlockSupplier = jadeBlockSupplier;
+        this.registerDefaultState(this.stateDefinition.any().setValue(WATERLOGGED, false).setValue(PRESSED, false));
+    }
+
+    @Nullable
+    public Block getJadeBlock() {
+        Block cached = this.resolvedJadeBlock;
+        if (cached != null) {
+            return cached;
+        }
+        if (this.jadeBlockSupplier == null) {
+            return this.jadeBlock;
+        }
+        Block resolved = this.jadeBlockSupplier.get();
+        if (resolved != null && resolved != Blocks.AIR) {
+            this.resolvedJadeBlock = resolved;
+            return resolved;
+        }
+        return null;
     }
 
     @Override

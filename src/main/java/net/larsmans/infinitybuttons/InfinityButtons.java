@@ -4,6 +4,7 @@ package net.larsmans.infinitybuttons;
 import net.larsmans.infinitybuttons.advancement.InfinityButtonsTriggers;
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopCompat;
+import net.larsmans.infinitybuttons.compat.chipped.ChippedCompat;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedCompat;
@@ -80,6 +81,9 @@ public class InfinityButtons {
         }
         if (IBServices.PLATFORM.isModLoaded(WaystonesCompat.WAYSTONES_MOD_ID)) {
             WaystonesCompat.register(modBus);
+        }
+        if (IBServices.PLATFORM.isModLoaded(ChippedCompat.CHIPPED_MOD_ID)) {
+            ChippedCompat.register(modBus);
         }
         InfinityButtonsSounds.SOUNDS.register(modBus);
         InfinityButtonsParticleTypes.PARTICLES.register(modBus);

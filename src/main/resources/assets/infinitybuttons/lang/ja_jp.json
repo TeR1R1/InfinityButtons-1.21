@@ -429,5 +429,14 @@
   "infinitybuttons.tooltip.end_stone_waystone_runic_button": "押すとルーンが輝きポータル粒子と共に30ティックの信号を出す",
   "infinitybuttons.tooltip.warp_plate_lock_button": "90度回転して出力を維持するトグル式の秘術ロックスイッチ",
   "infinitybuttons.tooltip.sharestone_resonance_button": "押すか発射物が当たると40ティック共鳴する",
-  "infinitybuttons.tooltip.portstone_resonance_button": "押すか発射物が当たると40ティック共鳴する"
+  "infinitybuttons.tooltip.portstone_resonance_button": "押すか発射物が当たると40ティック共鳴する",
+  "block.infinitybuttons.alchemy_bench_button": "錬金術台の隠しボタン",
+  "block.infinitybuttons.botanist_workbench_button": "植物学者の作業台の隠しボタン",
+  "block.infinitybuttons.carpenters_table_button": "大工台の隠しボタン",
+  "block.infinitybuttons.glassblower_button": "ガラス吹き台の隠しボタン",
+  "block.infinitybuttons.loom_table_button": "織り機台の隠しボタン",
+  "block.infinitybuttons.mason_table_button": "石工台の隠しボタン",
+  "block.infinitybuttons.tinkering_table_button": "細工台の隠しボタン",
+  "block.infinitybuttons.big_lantern_button": "大きなランタンボタン",
+  "block.infinitybuttons.big_soul_lantern_button": "大きな魂のランタンボタン"
 }

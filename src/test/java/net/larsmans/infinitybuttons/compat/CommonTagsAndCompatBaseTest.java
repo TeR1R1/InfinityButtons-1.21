@@ -12,6 +12,8 @@ import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfiles;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackProvider;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopItems;
+import net.larsmans.infinitybuttons.compat.chipped.ChippedBlocks;
+import net.larsmans.infinitybuttons.compat.chipped.ChippedItems;
 import net.larsmans.infinitybuttons.compat.core.CompatBlockFactory;
 import net.larsmans.infinitybuttons.compat.core.CompatDatapackConditions;
 import net.larsmans.infinitybuttons.compat.core.CompatMaterialKind;
@@ -538,6 +540,9 @@ class CommonTagsAndCompatBaseTest {
         for (RegistryEntry<? extends Block> holder : WaystonesBlocks.BLOCKS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
+        for (RegistryEntry<? extends Block> holder : ChippedBlocks.BLOCKS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
         //? if neoforge {
         for (RegistryEntry<? extends Block> holder : TwilightForestBlocks.BLOCKS.getEntries()) {
             paths.add(holder.getId().getPath());
@@ -578,6 +583,9 @@ class CommonTagsAndCompatBaseTest {
             paths.add(holder.getId().getPath());
         }
         for (RegistryEntry<? extends Item> holder : WaystonesItems.ITEMS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        for (RegistryEntry<? extends Item> holder : ChippedItems.ITEMS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
         //? if neoforge {

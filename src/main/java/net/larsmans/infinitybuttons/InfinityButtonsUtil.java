@@ -20,6 +20,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ChainBlock;
+import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
@@ -106,6 +107,9 @@ public class InfinityButtonsUtil {
         }
         BlockState belowState = level.getBlockState(pos.below(i));
         if (belowState.getBlock() instanceof LanternButton) {
+            if (belowState.hasProperty(LanternBlock.HANGING) && !belowState.getValue(LanternBlock.HANGING)) {
+                return null;
+            }
             return belowState;
         }
         return null;

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "hanging=false,pressed=false": {
+      "model": "infinitybuttons:block/chipped/big_lantern_button_standing"
+    },
+    "hanging=false,pressed=true": {
+      "model": "infinitybuttons:block/chipped/big_lantern_button_standing_pressed"
+    },
+    "hanging=true,pressed=false": {
+      "model": "infinitybuttons:block/chipped/big_lantern_button_hanging"
+    },
+    "hanging=true,pressed=true": {
+      "model": "infinitybuttons:block/chipped/big_lantern_button_hanging_pressed"
+    }
+  }
+}

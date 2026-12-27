@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#chipped:bamboo_planks",
+      "required": false
+    }
+  ]
+}

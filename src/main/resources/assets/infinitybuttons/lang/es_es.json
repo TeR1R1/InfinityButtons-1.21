@@ -429,5 +429,14 @@
   "infinitybuttons.tooltip.end_stone_waystone_runic_button": "Emite un pulso arcano de 30 ticks con runas brillantes y chispas de portal",
   "infinitybuttons.tooltip.warp_plate_lock_button": "Interruptor arcano conmutable que gira 90 grados y mantiene la señal",
   "infinitybuttons.tooltip.sharestone_resonance_button": "Resuena durante 40 ticks al pulsarse o ser golpeado por proyectiles",
-  "infinitybuttons.tooltip.portstone_resonance_button": "Resuena durante 40 ticks al pulsarse o ser golpeado por proyectiles"
+  "infinitybuttons.tooltip.portstone_resonance_button": "Resuena durante 40 ticks al pulsarse o ser golpeado por proyectiles",
+  "block.infinitybuttons.alchemy_bench_button": "Botón secreto de banco de alquimia",
+  "block.infinitybuttons.botanist_workbench_button": "Botón secreto de mesa de botánico",
+  "block.infinitybuttons.carpenters_table_button": "Botón secreto de mesa de carpintero",
+  "block.infinitybuttons.glassblower_button": "Botón secreto de soplador de vidrio",
+  "block.infinitybuttons.loom_table_button": "Botón secreto de mesa de telar",
+  "block.infinitybuttons.mason_table_button": "Botón secreto de mesa de albañil",
+  "block.infinitybuttons.tinkering_table_button": "Botón secreto de mesa de mecánico",
+  "block.infinitybuttons.big_lantern_button": "Botón de farol grande",
+  "block.infinitybuttons.big_soul_lantern_button": "Botón de farol de almas grande"
 }

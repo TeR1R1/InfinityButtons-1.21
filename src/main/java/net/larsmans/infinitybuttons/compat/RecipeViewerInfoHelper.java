@@ -8,6 +8,7 @@ import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
+import net.larsmans.infinitybuttons.compat.chipped.ChippedWorkbenchButton;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
 import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -98,7 +99,9 @@ public final class RecipeViewerInfoHelper {
     }
 
     public static boolean isSecretButtonInfoBlock(Block block) {
-        return block instanceof AbstractSecretButton || block instanceof FarmersDelightKitchenButton;
+        return block instanceof AbstractSecretButton
+                || block instanceof FarmersDelightKitchenButton
+                || block instanceof ChippedWorkbenchButton;
     }
 
     public static boolean isTorchButtonInfoBlock(Block block) {

@@ -4,6 +4,14 @@
     "infinitybuttons:lantern_button",
     "infinitybuttons:lantern_lever",
     "infinitybuttons:soul_lantern_button",
-    "infinitybuttons:soul_lantern_lever"
+    "infinitybuttons:soul_lantern_lever",
+    {
+      "id": "infinitybuttons:big_lantern_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:big_soul_lantern_button",
+      "required": false
+    }
   ]
 }

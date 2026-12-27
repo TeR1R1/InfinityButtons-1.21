@@ -19,6 +19,9 @@ import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
+import net.larsmans.infinitybuttons.compat.chipped.ChippedBigLanternButton;
+import net.larsmans.infinitybuttons.compat.chipped.ChippedBlocks;
+import net.larsmans.infinitybuttons.compat.chipped.ChippedWorkbenchButton;
 import net.larsmans.infinitybuttons.compat.create.CreateMechanicalButton;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedPropButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.HoglinTrophyButton;
@@ -278,6 +281,30 @@ class BlockRenderLayerTest {
                     .getAsJsonObject();
             assertEquals("minecraft:cutout", json.get("render_type").getAsString(),
                     () -> "Expected minecraft:cutout render_type in " + template);
+        }
+    }
+
+    @Test
+    void testChippedWorkbenchAndBigLanternButtonsClassifyAsCutout() throws IOException {
+        assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                BlockRenderLayerHelper.classifyType(ChippedWorkbenchButton.class));
+        assertTrue(BlockRenderLayerHelper.isCutoutBlockType(ChippedWorkbenchButton.class));
+        assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                BlockRenderLayerHelper.classifyType(ChippedBigLanternButton.class));
+        assertTrue(BlockRenderLayerHelper.isCutoutBlockType(ChippedBigLanternButton.class));
+
+        assertEquals(9, ChippedBlocks.BLOCKS.getEntries().size());
+        Path chippedModelsDir = resolveSafeEmergencyButtonModelsDirectory().getParent().getParent().resolve("chipped");
+        assertTrue(Files.isDirectory(chippedModelsDir), "Expected chipped block models directory");
+        try (Stream<Path> stream = Files.list(chippedModelsDir)) {
+            List<Path> models = stream.filter(Files::isRegularFile).filter(p -> p.toString().endsWith(".json")).toList();
+            assertEquals(22, models.size(), "Expected 22 Chipped block models (14 workbench + 8 big lantern)");
+            for (Path model : models) {
+                JsonObject json = JsonParser.parseString(Files.readString(model, StandardCharsets.UTF_8))
+                        .getAsJsonObject();
+                assertEquals("minecraft:cutout", json.get("render_type").getAsString(),
+                        () -> "Expected minecraft:cutout render_type in " + model.getFileName());
+            }
         }
     }
 

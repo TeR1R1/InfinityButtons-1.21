@@ -429,5 +429,14 @@
   "infinitybuttons.tooltip.end_stone_waystone_runic_button": "누르면 룬이 빛나며 포털 불꽃과 함께 30틱 신호를 출력합니다",
   "infinitybuttons.tooltip.warp_plate_lock_button": "90도 회전하며 신호를 유지하는 토글식 비전 잠금 스위치입니다",
   "infinitybuttons.tooltip.sharestone_resonance_button": "누르거나 투사체에 맞으면 40틱 동안 공명합니다",
-  "infinitybuttons.tooltip.portstone_resonance_button": "누르거나 투사체에 맞으면 40틱 동안 공명합니다"
+  "infinitybuttons.tooltip.portstone_resonance_button": "누르거나 투사체에 맞으면 40틱 동안 공명합니다",
+  "block.infinitybuttons.alchemy_bench_button": "연금술 작업대 비밀 버튼",
+  "block.infinitybuttons.botanist_workbench_button": "식물학자 작업대 비밀 버튼",
+  "block.infinitybuttons.carpenters_table_button": "목수 작업대 비밀 버튼",
+  "block.infinitybuttons.glassblower_button": "유리 공예대 비밀 버튼",
+  "block.infinitybuttons.loom_table_button": "베틀 작업대 비밀 버튼",
+  "block.infinitybuttons.mason_table_button": "석공 작업대 비밀 버튼",
+  "block.infinitybuttons.tinkering_table_button": "땜장이 작업대 비밀 버튼",
+  "block.infinitybuttons.big_lantern_button": "큰 랜턴 버튼",
+  "block.infinitybuttons.big_soul_lantern_button": "큰 영혼 랜턴 버튼"
 }

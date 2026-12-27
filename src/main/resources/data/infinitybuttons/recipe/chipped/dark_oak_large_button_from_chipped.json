@@ -1,0 +1,31 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "chipped"
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "chipped"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wooden_large_buttons",
+  "ingredients": [
+    {
+      "tag": "infinitybuttons:chipped/dark_oak_planks"
+    },
+    {
+      "tag": "infinitybuttons:chipped/dark_oak_planks"
+    }
+  ],
+  "result": {
+    "id": "infinitybuttons:dark_oak_large_button",
+    "count": 1
+  }
+}

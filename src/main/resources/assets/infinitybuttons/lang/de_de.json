@@ -429,5 +429,14 @@
   "infinitybuttons.tooltip.end_stone_waystone_runic_button": "Sendet einen 30-Tick-Arkanimpuls mit leuchtenden Runen und Portalfunken",
   "infinitybuttons.tooltip.warp_plate_lock_button": "Umschaltbarer Arkanriegel, der sich um 90 Grad dreht und das Signal hält",
   "infinitybuttons.tooltip.sharestone_resonance_button": "Resoniert 40 Ticks lang bei Druck oder Projektil-Treffern",
-  "infinitybuttons.tooltip.portstone_resonance_button": "Resoniert 40 Ticks lang bei Druck oder Projektil-Treffern"
+  "infinitybuttons.tooltip.portstone_resonance_button": "Resoniert 40 Ticks lang bei Druck oder Projektil-Treffern",
+  "block.infinitybuttons.alchemy_bench_button": "Alchemiebank-Geheimknopf",
+  "block.infinitybuttons.botanist_workbench_button": "Botaniker-Werkbank-Geheimknopf",
+  "block.infinitybuttons.carpenters_table_button": "Schreinertisch-Geheimknopf",
+  "block.infinitybuttons.glassblower_button": "Glasbläser-Geheimknopf",
+  "block.infinitybuttons.loom_table_button": "Webtisch-Geheimknopf",
+  "block.infinitybuttons.mason_table_button": "Steinmetztisch-Geheimknopf",
+  "block.infinitybuttons.tinkering_table_button": "Tüftlertisch-Geheimknopf",
+  "block.infinitybuttons.big_lantern_button": "Großer Laternenknopf",
+  "block.infinitybuttons.big_soul_lantern_button": "Großer Seelenlaternenknopf"
 }

@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import net.larsmans.infinitybuttons.block.custom.LanternButton;
 import net.larsmans.infinitybuttons.block.custom.button.DecorativePropButton;
 import net.larsmans.infinitybuttons.block.custom.button.TrophyButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
@@ -15,6 +16,13 @@ import net.larsmans.infinitybuttons.compat.bop.BopCompat;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyAnimation;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
 import net.larsmans.infinitybuttons.compat.bop.BopItems;
+import net.larsmans.infinitybuttons.compat.chipped.ChippedBigLanternButton;
+import net.larsmans.infinitybuttons.compat.chipped.ChippedBlockEntities;
+import net.larsmans.infinitybuttons.compat.chipped.ChippedBlocks;
+import net.larsmans.infinitybuttons.compat.chipped.ChippedCompat;
+import net.larsmans.infinitybuttons.compat.chipped.ChippedItems;
+import net.larsmans.infinitybuttons.compat.chipped.ChippedWorkbenchAnimation;
+import net.larsmans.infinitybuttons.compat.chipped.ChippedWorkbenchButton;
 import net.larsmans.infinitybuttons.compat.create.CreateBlockEntities;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
@@ -144,6 +152,13 @@ class ModCompatIsolationTest {
         assertEquals("infinitybuttons:waystones_runic_button",
                 WaystonesBlockEntities.RUNIC_BUTTON.getId().toString(),
                 "Expected waystones_runic_button BlockEntityType ID");
+        assertEquals(9, ChippedBlocks.BLOCKS.getEntries().size(), "Expected 9 Chipped compat blocks");
+        assertEquals(9, ChippedItems.ITEMS.getEntries().size(), "Expected 9 Chipped compat items");
+        assertEquals(1, ChippedBlockEntities.BLOCK_ENTITIES.getEntries().size(),
+                "Expected 1 Chipped workbench button BlockEntityType");
+        assertEquals("infinitybuttons:chipped_workbench_button",
+                ChippedBlockEntities.WORKBENCH_BUTTON.getId().toString(),
+                "Expected chipped_workbench_button BlockEntityType ID");
         //? if neoforge {
         assertEquals(23, TwilightForestBlocks.BLOCKS.getEntries().size(), "Expected 23 Twilight Forest compat blocks");
         assertEquals(23, TwilightForestItems.ITEMS.getEntries().size(), "Expected 23 Twilight Forest compat items");
@@ -454,6 +469,103 @@ class ModCompatIsolationTest {
     }
 
     @Test
+    void testChippedWorkbenchAndBigLanternButtons() throws IOException {
+        Set<String> chippedBlocks = blockPaths(ChippedBlocks.BLOCKS.getEntries());
+        assertEquals(Set.of(
+                "alchemy_bench_button",
+                "botanist_workbench_button",
+                "carpenters_table_button",
+                "glassblower_button",
+                "loom_table_button",
+                "mason_table_button",
+                "tinkering_table_button",
+                "big_lantern_button",
+                "big_soul_lantern_button"
+        ), chippedBlocks, "Expected exact 9 curated Chipped interactive blocks");
+
+        assertTrue(EntityBlock.class.isAssignableFrom(ChippedWorkbenchButton.class),
+                "ChippedWorkbenchButton must implement EntityBlock for smooth BER animations");
+        assertEquals(LanternButton.class, ChippedBigLanternButton.class.getSuperclass(),
+                "ChippedBigLanternButton must extend LanternButton");
+        assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                BlockRenderLayerHelper.classifyType(ChippedWorkbenchButton.class),
+                "ChippedWorkbenchButton must classify as CUTOUT");
+        assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                BlockRenderLayerHelper.classifyType(ChippedBigLanternButton.class),
+                "ChippedBigLanternButton must classify as CUTOUT");
+
+        assertEquals(0.0f, ChippedWorkbenchAnimation.clamp01(-0.5f), 1.0e-5f);
+        assertEquals(1.0f, ChippedWorkbenchAnimation.clamp01(1.5f), 1.0e-5f);
+        assertEquals(0.0f, ChippedWorkbenchAnimation.easeOutBack(0.0f), 1.0e-5f);
+        assertTrue(ChippedWorkbenchAnimation.easeOutBack(0.65f) > 1.0f,
+                "Expected easeOutBack to overshoot 1.0 for tactile spring feel");
+        assertEquals(1.0f, ChippedWorkbenchAnimation.easeOutBack(1.0f), 1.0e-5f);
+        assertEquals(0.0f, ChippedWorkbenchAnimation.easeInOutCubic(0.0f), 1.0e-5f);
+        assertEquals(0.5f, ChippedWorkbenchAnimation.easeInOutCubic(0.5f), 1.0e-5f);
+        assertEquals(1.0f, ChippedWorkbenchAnimation.easeInOutCubic(1.0f), 1.0e-5f);
+        assertEquals(0.0f, ChippedWorkbenchAnimation.dampedSpringImpulse(0.0f, 1.3f, 0.3f), 1.0e-5f);
+        assertTrue(Math.abs(ChippedWorkbenchAnimation.dampedSpringImpulse(1.2f, 1.3f, 0.3f))
+                > Math.abs(ChippedWorkbenchAnimation.dampedSpringImpulse(25.0f, 1.3f, 0.3f)),
+                "Expected dampedSpringImpulse to decay over time");
+
+        for (ChippedWorkbenchButton.WorkbenchType type : ChippedWorkbenchButton.WorkbenchType.values()) {
+            assertTrue(type.primaryPressSound() != null && type.primaryReleaseSound() != null,
+                    "Expected non-null primary sounds for " + type);
+            assertTrue(type.accentPressSound() != null && type.accentReleaseSound() != null,
+                    "Expected non-null layered accent sounds for " + type);
+            assertTrue(type.soundVolume() > 0.0f && type.accentVolume() > 0.0f,
+                    "Expected positive sound volumes for " + type);
+            ChippedWorkbenchAnimation.WorkbenchPose restPose =
+                    ChippedWorkbenchAnimation.solvePose(type, 0.0f, 100.0f, false);
+            ChippedWorkbenchAnimation.WorkbenchPose activePose =
+                    ChippedWorkbenchAnimation.solvePose(type, 0.75f, 2.5f, true);
+            assertFalse(restPose.equals(activePose),
+                    "Nonlinear animation pose should visibly differ between rest and active states for " + type);
+        }
+
+        assertEquals(
+                SoundEvents.WOODEN_BUTTON_CLICK_ON,
+                ChippedWorkbenchButton.resolveSoundEvent("not a valid id", SoundEvents.WOODEN_BUTTON_CLICK_ON),
+                "Invalid sound resource location must gracefully fall back"
+        );
+
+        Path repoRoot = findRepositoryRoot();
+        Path dataRoot = repoRoot.resolve("src/main/resources/data/infinitybuttons");
+        Path chippedTagDir = dataRoot.resolve("tags/item/chipped");
+        assertTrue(Files.isDirectory(chippedTagDir), "Expected optional #chipped:* tag directory");
+        List<String> tagFailures = new ArrayList<>();
+        try (Stream<Path> walk = Files.list(chippedTagDir)) {
+            List<Path> tagFiles = walk.filter(Files::isRegularFile).filter(p -> p.toString().endsWith(".json")).toList();
+            assertEquals(22, tagFiles.size(), "Expected 22 optional Chipped item tags");
+            for (Path tagFile : tagFiles) {
+                JsonObject obj = parseJsonObject(tagFile);
+                JsonArray values = obj.getAsJsonArray("values");
+                assertTrue(values != null && !values.isEmpty(), "Expected non-empty values in " + tagFile);
+                for (JsonElement elem : values) {
+                    if (!elem.isJsonObject()
+                            || !elem.getAsJsonObject().has("required")
+                            || elem.getAsJsonObject().get("required").getAsBoolean()) {
+                        tagFailures.add("Non-optional entry in " + tagFile);
+                    }
+                }
+            }
+        }
+        assertTrue(tagFailures.isEmpty(), () -> "Chipped tag failures:\n - " + String.join("\n - ", tagFailures));
+
+        Path chippedRecipeDir = dataRoot.resolve("recipe/chipped");
+        assertTrue(Files.isDirectory(chippedRecipeDir), "Expected Chipped tag-interop recipe directory");
+        List<String> recipeFailures = new ArrayList<>();
+        try (Stream<Path> walk = Files.list(chippedRecipeDir)) {
+            List<Path> recipeFiles = walk.filter(Files::isRegularFile).filter(p -> p.toString().endsWith(".json")).toList();
+            assertTrue(recipeFiles.size() >= 50, "Expected at least 50 Chipped tag-interop recipes, found " + recipeFiles.size());
+            for (Path recipeFile : recipeFiles) {
+                checkModLoadedCondition(recipeFile, ChippedCompat.CHIPPED_MOD_ID, recipeFailures);
+            }
+        }
+        assertTrue(recipeFailures.isEmpty(), () -> "Chipped interop recipe condition failures:\n - " + String.join("\n - ", recipeFailures));
+    }
+
+    @Test
     void testAllCompatDatapacksHaveModLoadedConditions() throws IOException {
         Path repoRoot = findRepositoryRoot();
         Path dataRoot = repoRoot.resolve("src/main/resources/data/infinitybuttons");
@@ -466,6 +578,7 @@ class ModCompatIsolationTest {
         verifyDatapackConditions(dataRoot, itemPaths(FarmersDelightItems.ITEMS.getEntries()), FarmersDelightCompat.FARMERS_DELIGHT_MOD_ID, failures);
         verifyDatapackConditions(dataRoot, itemPaths(HandcraftedItems.ITEMS.getEntries()), HandcraftedCompat.HANDCRAFTED_MOD_ID, failures);
         verifyDatapackConditions(dataRoot, itemPaths(WaystonesItems.ITEMS.getEntries()), WaystonesCompat.WAYSTONES_MOD_ID, failures);
+        verifyDatapackConditions(dataRoot, itemPaths(ChippedItems.ITEMS.getEntries()), ChippedCompat.CHIPPED_MOD_ID, failures);
         //? if neoforge {
         verifyDatapackConditions(dataRoot, itemPaths(TwilightForestItems.ITEMS.getEntries()), TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, failures);
         //?} else {
@@ -491,12 +604,13 @@ class ModCompatIsolationTest {
         allCompatBlocks.addAll(blockPaths(FarmersDelightBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(HandcraftedBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(WaystonesBlocks.BLOCKS.getEntries()));
+        allCompatBlocks.addAll(blockPaths(ChippedBlocks.BLOCKS.getEntries()));
         //? if neoforge {
         allCompatBlocks.addAll(blockPaths(TwilightForestBlocks.BLOCKS.getEntries()));
         //?} else {
         /*allCompatBlocks.addAll(NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(149, allCompatBlocks.size(), "Expected 149 total compat blocks");
+        assertEquals(158, allCompatBlocks.size(), "Expected 158 total compat blocks");
 
         Set<String> allCompatItems = new TreeSet<>();
         allCompatItems.addAll(itemPaths(CreateItems.ITEMS.getEntries()));
@@ -506,12 +620,13 @@ class ModCompatIsolationTest {
         allCompatItems.addAll(itemPaths(FarmersDelightItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(HandcraftedItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(WaystonesItems.ITEMS.getEntries()));
+        allCompatItems.addAll(itemPaths(ChippedItems.ITEMS.getEntries()));
         //? if neoforge {
         allCompatItems.addAll(itemPaths(TwilightForestItems.ITEMS.getEntries()));
         //?} else {
         /*allCompatItems.addAll(NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(147, allCompatItems.size(), "Expected 147 total compat items");
+        assertEquals(156, allCompatItems.size(), "Expected 156 total compat items");
 
         List<String> failures = new ArrayList<>();
 
@@ -616,6 +731,7 @@ class ModCompatIsolationTest {
         map.put("earth/terrarium/handcrafted/", "net/larsmans/infinitybuttons/compat/handcrafted/");
         map.put("twilightforest/", "net/larsmans/infinitybuttons/compat/twilightforest/");
         map.put("net/blay09/mods/waystones/", "net/larsmans/infinitybuttons/compat/waystones/");
+        map.put("earth/terrarium/chipped/", "net/larsmans/infinitybuttons/compat/chipped/");
         return Map.copyOf(map);
     }
 
@@ -637,6 +753,8 @@ class ModCompatIsolationTest {
                 () -> Class.forName("twilightforest.TwilightForestMod"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("net.blay09.mods.waystones.Waystones"));
+        assertThrows(ClassNotFoundException.class,
+                () -> Class.forName("earth.terrarium.chipped.Chipped"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("snownee.jade.api.IWailaPlugin"));
         assertThrows(ClassNotFoundException.class,
@@ -719,6 +837,19 @@ class ModCompatIsolationTest {
                 "Expected injected Waystones reference in always-loaded WaystonesCompat to be flagged");
         assertTrue(waystonesViolations.get(0).contains("net.larsmans.infinitybuttons.compat.waystones.WaystonesCompat"),
                 "Expected violation message to report WaystonesCompat, got: " + waystonesViolations);
+
+        CompiledClass leakingChippedCompat = new CompiledClass(
+                "net/larsmans/infinitybuttons/compat/chipped/ChippedCompat",
+                new ConstantPoolSnapshot(
+                        List.of("earth/terrarium/chipped/Chipped"),
+                        List.of("Learth/terrarium/chipped/Chipped;")
+                )
+        );
+        List<String> chippedViolations = findOptionalModViolations(List.of(leakingChippedCompat));
+        assertFalse(chippedViolations.isEmpty(),
+                "Expected injected Chipped reference in always-loaded ChippedCompat to be flagged");
+        assertTrue(chippedViolations.get(0).contains("net.larsmans.infinitybuttons.compat.chipped.ChippedCompat"),
+                "Expected violation message to report ChippedCompat, got: " + chippedViolations);
 
         CompiledClass allowedCreateImpl = new CompiledClass(
                 "net/larsmans/infinitybuttons/compat/create/CreateContraptionCompat",

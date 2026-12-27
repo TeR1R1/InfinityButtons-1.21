@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#chipped:oak_planks",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#chipped:acacia_planks",
+      "required": false
+    }
+  ]
+}
