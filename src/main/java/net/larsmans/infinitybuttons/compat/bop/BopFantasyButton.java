@@ -1,63 +1,34 @@
 package net.larsmans.infinitybuttons.compat.bop;
 
 import com.mojang.serialization.MapCodec;
-//? if >=1.21.4 {
-/*import net.larsmans.infinitybuttons.InfinityButtons;
-*///?}
-import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
-import net.larsmans.infinitybuttons.block.custom.button.AbstractSmallButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
-import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
+import net.larsmans.infinitybuttons.compat.core.AbstractAnimatedCompatBlockEntity;
+import net.larsmans.infinitybuttons.compat.core.AbstractAnimatedCompatButton;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
-import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-//? if >=1.21.4 {
-/*import net.minecraft.core.registries.Registries;
-*///?}
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
-//? if >=1.21.4 {
-/*import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-*///?}
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
-import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.AttachFace;
-import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
-//? if <1.21.4 {
-import org.joml.Vector3f;
-//?}
 
-import java.util.List;
 import java.util.Objects;
 
-public class BopFantasyButton extends AbstractSmallButton implements HoverTextBlock, EntityBlock {
+public class BopFantasyButton extends AbstractAnimatedCompatButton {
 
     public enum Variant {
         GLOWSHROOM(
@@ -206,29 +177,20 @@ public class BopFantasyButton extends AbstractSmallButton implements HoverTextBl
 
     public static BlockBehaviour.Properties createProperties(Variant variant) {
         Objects.requireNonNull(variant, "variant");
-        BlockBehaviour.Properties props = BlockBehaviour.Properties.of()
-                .mapColor(variant.mapColor())
-                .strength(0.5f)
-                .noCollission()
-                .noOcclusion()
-                .sound(variant.soundType())
-                .lightLevel(state -> variant.lightLevel(state.getValue(PRESSED)));
-        if (variant.requiresTool()) {
-            props.requiresCorrectToolForDrops();
-        }
-        //? if >=1.21.4 {
-        /*props.setId(ResourceKey.create(
-                Registries.BLOCK,
-                ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, variant.blockId())
-        ));
-        *///?}
-        return props;
+        return createAnimatedProperties(
+                variant.blockId(),
+                variant.mapColor(),
+                variant.soundType(),
+                variant.requiresTool(),
+                state -> variant.lightLevel(state.getValue(PRESSED))
+        );
     }
 
     public Variant getVariant() {
         return this.variant;
     }
 
+    @Override
     public boolean isToggleable() {
         return this.variant.toggleable();
     }
@@ -242,33 +204,19 @@ public class BopFantasyButton extends AbstractSmallButton implements HoverTextBl
     }
 
     @Override
+    protected BlockEntityType<? extends AbstractAnimatedCompatBlockEntity> getAnimatedBlockEntityType() {
+        return BopBlockEntities.FANTASY_BUTTON.get();
+    }
+
+    @Override
+    protected String getTooltipKey() {
+        return this.variant.blockId();
+    }
+
+    @Override
     @Nullable
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new BopFantasyBlockEntity(pos, state);
-    }
-
-    @Override
-    @Nullable
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(
-            Level level,
-            BlockState state,
-            BlockEntityType<T> blockEntityType
-    ) {
-        if (!level.isClientSide) {
-            return null;
-        }
-        if (blockEntityType == BopBlockEntities.FANTASY_BUTTON.get()) {
-            @SuppressWarnings("unchecked")
-            BlockEntityTicker<T> ticker = (BlockEntityTicker<T>)
-                    (BlockEntityTicker<BopFantasyBlockEntity>) BopFantasyBlockEntity::clientTick;
-            return ticker;
-        }
-        return null;
-    }
-
-    @Override
-    protected RenderShape getRenderShape(BlockState state) {
-        return RenderShape.INVISIBLE;
     }
 
     @Override
@@ -279,55 +227,6 @@ public class BopFantasyButton extends AbstractSmallButton implements HoverTextBl
     @Override
     public int getPressTicks() {
         return this.variant.pressTicks();
-    }
-
-    @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        if (this.variant.toggleable()) {
-            if (state.getValue(PRESSED)) {
-                this.powerOff(state, level, pos);
-                this.playClickSound(player, level, pos, false);
-                this.spawnDeactivationShimmer(state, level, pos);
-                level.gameEvent(player, GameEvent.BLOCK_DEACTIVATE, pos);
-            } else {
-                this.powerOn(state, level, pos);
-                this.playClickSound(player, level, pos, true);
-                this.spawnActivationBurst(state, level, pos);
-                level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
-            }
-            //? if >=1.21.4 {
-            /*return InteractionResult.SUCCESS;
-            *///?} else {
-            return InteractionResult.sidedSuccess(level.isClientSide);
-            //?}
-        }
-
-        if (state.getValue(PRESSED)) {
-            return InteractionResult.CONSUME;
-        }
-        this.powerOn(state, level, pos);
-        this.playClickSound(player, level, pos, true);
-        this.spawnActivationBurst(state, level, pos);
-        level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
-        //? if >=1.21.4 {
-        /*return InteractionResult.SUCCESS;
-        *///?} else {
-        return InteractionResult.sidedSuccess(level.isClientSide);
-        //?}
-    }
-
-    @Override
-    public void powerOn(BlockState state, Level level, BlockPos pos) {
-        level.setBlock(pos, state.setValue(PRESSED, true), Block.UPDATE_ALL);
-        this.updateNeighbors(state, level, pos);
-        if (!this.variant.toggleable()) {
-            level.scheduleTick(pos, this, this.getPressTicks());
-        }
-    }
-
-    public void powerOff(BlockState state, Level level, BlockPos pos) {
-        level.setBlock(pos, state.setValue(PRESSED, false), Block.UPDATE_ALL);
-        this.updateNeighbors(state, level, pos);
     }
 
     @Override
@@ -493,7 +392,8 @@ public class BopFantasyButton extends AbstractSmallButton implements HoverTextBl
         }
     }
 
-    private void spawnActivationBurst(BlockState state, Level level, BlockPos pos) {
+    @Override
+    protected void spawnActivationBurst(BlockState state, Level level, BlockPos pos) {
         if (!(level instanceof ServerLevel serverLevel)) {
             return;
         }
@@ -530,86 +430,13 @@ public class BopFantasyButton extends AbstractSmallButton implements HoverTextBl
         }
     }
 
-    private void spawnDeactivationShimmer(BlockState state, Level level, BlockPos pos) {
+    @Override
+    protected void spawnDeactivationShimmer(BlockState state, Level level, BlockPos pos) {
         if (!(level instanceof ServerLevel serverLevel)) {
             return;
         }
         double[] coords = surfaceCenter(state, pos);
         SableCompat.sendParticles(serverLevel, ROSE_QUARTZ_PEARL_DUST, coords[0], coords[1], coords[2], 7, 0.18, 0.16, 0.18, 0.02);
         SableCompat.sendParticles(serverLevel, ROSE_QUARTZ_DUST, coords[0], coords[1], coords[2], 5, 0.16, 0.14, 0.16, 0.015);
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        if (IBServices.PLATFORM.isClient()) {
-            ClientTooltipHelper.tooltip(tooltip, this.variant.blockId());
-        }
-    }
-
-    private static double[] surfaceCenter(BlockState state, BlockPos pos) {
-        AttachFace face = state.getValue(FACE);
-        Direction facing = state.getValue(FACING);
-        double x = pos.getX() + 0.5;
-        double y = pos.getY() + 0.5;
-        double z = pos.getZ() + 0.5;
-        switch (face) {
-            case FLOOR -> y = pos.getY() + 0.18;
-            case CEILING -> y = pos.getY() + 0.82;
-            case WALL -> {
-                switch (facing) {
-                    case NORTH -> z = pos.getZ() + 0.82;
-                    case SOUTH -> z = pos.getZ() + 0.18;
-                    case WEST -> x = pos.getX() + 0.82;
-                    case EAST -> x = pos.getX() + 0.18;
-                    default -> {
-                    }
-                }
-            }
-        }
-        return new double[]{x, y, z};
-    }
-
-    static double[] outwardNormal(BlockState state) {
-        AttachFace face = state.getValue(FACE);
-        if (face == AttachFace.FLOOR) {
-            return new double[]{0.0, 1.0, 0.0};
-        }
-        if (face == AttachFace.CEILING) {
-            return new double[]{0.0, -1.0, 0.0};
-        }
-        Direction facing = state.getValue(FACING);
-        return new double[]{facing.getStepX(), 0.0, facing.getStepZ()};
-    }
-
-    static double[] surfacePoint(BlockState state, BlockPos pos, RandomSource random) {
-        double[] center = surfaceCenter(state, pos);
-        AttachFace face = state.getValue(FACE);
-        double jitterA = (random.nextDouble() - 0.5) * 0.45;
-        double jitterB = (random.nextDouble() - 0.5) * 0.45;
-        if (face == AttachFace.WALL) {
-            Direction facing = state.getValue(FACING);
-            if (facing == Direction.NORTH || facing == Direction.SOUTH) {
-                center[0] += jitterA;
-                center[1] += jitterB;
-            } else {
-                center[2] += jitterA;
-                center[1] += jitterB;
-            }
-        } else {
-            center[0] += jitterA;
-            center[2] += jitterB;
-        }
-        return center;
-    }
-
-    private static DustParticleOptions createDustParticle(int rgb, float scale) {
-        //? if >=1.21.4 {
-        /*return new DustParticleOptions(rgb, scale);
-        *///?} else {
-        float r = ((rgb >> 16) & 0xFF) / 255.0f;
-        float g = ((rgb >> 8) & 0xFF) / 255.0f;
-        float b = (rgb & 0xFF) / 255.0f;
-        return new DustParticleOptions(new Vector3f(r, g, b), scale);
-        //?}
     }
 }
