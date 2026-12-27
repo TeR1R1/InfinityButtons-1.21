@@ -599,4 +599,128 @@ class ClientButtonAnimationManagerTest {
             }
         }
     }
+
+    @Test
+    void testChunkSyncMutualExclusionLifecycleZeroGhostingZeroFlicker() {
+        ClientButtonAnimationManager manager = new ClientButtonAnimationManager();
+        BlockPos pos = new BlockPos(12, 65, -8);
+        List<String> events = new ArrayList<>();
+        ClientButtonAnimationManager.AnimationLifecycleListener listener =
+                (dim, p, active) -> events.add(dim + "@" + p.toShortString() + ":" + active);
+        manager.addLifecycleListener(listener);
+
+        // 1. Start animation -> enters PENDING_HIDE; dynamic render MUST stay suppressed until chunk rebuild runs
+        manager.startOrUpdate(
+                OVERWORLD, pos, ClientButtonAnimationManager.AnimationKind.PRESS,
+                "UNPRESSED", "PRESSED", 0.0f, 1.0f, 100L, 4, EasingCurves.EasingType.EASE_OUT_CUBIC
+        );
+        assertEquals(ClientButtonAnimationManager.ChunkSyncState.PENDING_HIDE, manager.getChunkSyncState(OVERWORLD, pos));
+        assertFalse(manager.shouldRenderDynamicModel(OVERWORLD, pos),
+                "Dynamic model must NOT render before SectionCompiler confirms static block is hidden");
+        assertEquals(List.of(OVERWORLD + "@" + pos.toShortString() + ":true"), events);
+
+        // 2. SectionCompiler bakes section -> skips static block (returns true) and transitions to HIDDEN_IN_CHUNK
+        assertTrue(manager.onSectionCompilerCheck(OVERWORLD, pos));
+        assertEquals(ClientButtonAnimationManager.ChunkSyncState.HIDDEN_IN_CHUNK, manager.getChunkSyncState(OVERWORLD, pos));
+        assertTrue(manager.shouldRenderDynamicModel(OVERWORLD, pos),
+                "Dynamic model must render once SectionCompiler has hidden the static block");
+        // Subsequent section rebuilds while animating continue to skip static block
+        assertTrue(manager.onSectionCompilerCheck(OVERWORLD, pos));
+
+        // 3. Animation completes at tick 104 -> enters PENDING_RESTORE, fires active=false once, holds dynamic model
+        events.clear();
+        manager.tick(OVERWORLD, 104L);
+        assertEquals(ClientButtonAnimationManager.ChunkSyncState.PENDING_RESTORE, manager.getChunkSyncState(OVERWORLD, pos));
+        assertTrue(manager.isPendingRestore(OVERWORLD, pos));
+        assertTrue(manager.shouldRenderDynamicModel(OVERWORLD, pos),
+                "Dynamic model must hold final pose during PENDING_RESTORE to avoid blink-out flicker");
+        assertEquals(List.of(OVERWORLD + "@" + pos.toShortString() + ":false"), events);
+
+        // 4. SectionCompiler re-bakes section -> returns false (static block restored) and removes entry with NO duplicate event
+        events.clear();
+        assertFalse(manager.onSectionCompilerCheck(OVERWORLD, pos));
+        assertNull(manager.getChunkSyncState(OVERWORLD, pos));
+        assertFalse(manager.shouldRenderDynamicModel(OVERWORLD, pos));
+        assertNull(manager.get(OVERWORLD, pos));
+        assertEquals(0, manager.activeCount());
+        assertTrue(events.isEmpty(), "Completing PENDING_RESTORE must not fire a duplicate active=false event");
+
+        manager.removeLifecycleListener(listener);
+    }
+
+    @Test
+    void testSodiumDegradationNeverRendersDynamicModelWhenSectionCompilerNeverFires() {
+        ClientButtonAnimationManager manager = new ClientButtonAnimationManager();
+        BlockPos pos = new BlockPos(3, 64, 9);
+
+        manager.startOrUpdate(
+                OVERWORLD, pos, ClientButtonAnimationManager.AnimationKind.PRESS,
+                "UNPRESSED", "PRESSED", 0.0f, 1.0f, 50L, 4, EasingCurves.EasingType.EASE_OUT_CUBIC
+        );
+        assertEquals(ClientButtonAnimationManager.ChunkSyncState.PENDING_HIDE, manager.getChunkSyncState(OVERWORLD, pos));
+        assertFalse(manager.shouldRenderDynamicModel(OVERWORLD, pos));
+
+        // Tick through mid-animation without SectionCompiler ever firing (simulating Sodium/Embeddium chunk builder)
+        manager.tick(OVERWORLD, 52L);
+        assertEquals(ClientButtonAnimationManager.ChunkSyncState.PENDING_HIDE, manager.getChunkSyncState(OVERWORLD, pos));
+        assertFalse(manager.shouldRenderDynamicModel(OVERWORLD, pos));
+
+        // On completion, PENDING_HIDE entry is removed directly (never enters PENDING_RESTORE)
+        manager.tick(OVERWORLD, 54L);
+        assertNull(manager.getChunkSyncState(OVERWORLD, pos));
+        assertNull(manager.get(OVERWORLD, pos));
+        assertEquals(0, manager.activeCount());
+    }
+
+    @Test
+    void testPendingRestoreTimeoutEvictsEntryAndRetriggerPromotesBackToHidden() {
+        ClientButtonAnimationManager manager = new ClientButtonAnimationManager();
+        BlockPos posA = new BlockPos(1, 64, 1);
+        BlockPos posB = new BlockPos(2, 64, 2);
+        List<String> events = new ArrayList<>();
+        ClientButtonAnimationManager.AnimationLifecycleListener listener =
+                (dim, p, active) -> events.add(dim + "@" + p.toShortString() + ":" + active);
+        manager.addLifecycleListener(listener);
+
+        // Part 1: PENDING_RESTORE timeout eviction when SectionCompiler never runs again
+        manager.startOrUpdate(
+                OVERWORLD, posA, ClientButtonAnimationManager.AnimationKind.PRESS,
+                "UNPRESSED", "PRESSED", 0.0f, 1.0f, 10L, 4, EasingCurves.EasingType.LINEAR
+        );
+        assertTrue(manager.onSectionCompilerCheck(OVERWORLD, posA));
+        events.clear();
+        manager.tick(OVERWORLD, 14L);
+        assertEquals(ClientButtonAnimationManager.ChunkSyncState.PENDING_RESTORE, manager.getChunkSyncState(OVERWORLD, posA));
+        assertEquals(List.of(OVERWORLD + "@" + posA.toShortString() + ":false"), events);
+
+        events.clear();
+        manager.tick(OVERWORLD, 14L + ClientButtonAnimationManager.DEFAULT_RESTORE_TIMEOUT_TICKS - 1L);
+        assertEquals(ClientButtonAnimationManager.ChunkSyncState.PENDING_RESTORE, manager.getChunkSyncState(OVERWORLD, posA));
+
+        manager.tick(OVERWORLD, 14L + ClientButtonAnimationManager.DEFAULT_RESTORE_TIMEOUT_TICKS);
+        assertNull(manager.getChunkSyncState(OVERWORLD, posA));
+        assertNull(manager.get(OVERWORLD, posA));
+        assertTrue(events.isEmpty(), "Timeout eviction of PENDING_RESTORE must not duplicate active=false");
+
+        // Part 2: Re-triggering while in PENDING_RESTORE transitions directly back to HIDDEN_IN_CHUNK
+        manager.startOrUpdate(
+                OVERWORLD, posB, ClientButtonAnimationManager.AnimationKind.PRESS,
+                "UNPRESSED", "PRESSED", 0.0f, 1.0f, 100L, 4, EasingCurves.EasingType.LINEAR
+        );
+        assertTrue(manager.onSectionCompilerCheck(OVERWORLD, posB));
+        manager.tick(OVERWORLD, 104L);
+        assertEquals(ClientButtonAnimationManager.ChunkSyncState.PENDING_RESTORE, manager.getChunkSyncState(OVERWORLD, posB));
+
+        events.clear();
+        manager.startOrUpdate(
+                OVERWORLD, posB, ClientButtonAnimationManager.AnimationKind.PRESS,
+                "PRESSED", "UNPRESSED", 1.0f, 0.0f, 105L, 4, EasingCurves.EasingType.LINEAR
+        );
+        assertEquals(ClientButtonAnimationManager.ChunkSyncState.HIDDEN_IN_CHUNK, manager.getChunkSyncState(OVERWORLD, posB));
+        assertTrue(manager.shouldRenderDynamicModel(OVERWORLD, posB),
+                "Re-triggering during PENDING_RESTORE must stay HIDDEN_IN_CHUNK without flickering");
+        assertTrue(manager.onSectionCompilerCheck(OVERWORLD, posB));
+
+        manager.removeLifecycleListener(listener);
+    }
 }

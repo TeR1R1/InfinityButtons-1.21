@@ -5,7 +5,6 @@ import com.mojang.math.Axis;
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
 import net.larsmans.infinitybuttons.util.AnimationMath;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -83,13 +82,7 @@ public final class SafeEmergencyButtonArticulatedRenderer implements Articulated
             ClientButtonAnimationRenderer.applySurfaceAnchoredPressTransform(poseStack, pressTransform);
         }
 
-        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(
-                state,
-                poseStack,
-                context.bufferSource(),
-                context.packedLight(),
-                context.packedOverlay()
-        );
+        ClientButtonAnimationRenderer.renderAnimatedBlockState(context);
         poseStack.popPose();
     }
 

@@ -5,11 +5,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.larsmans.infinitybuttons.client.animation.ArticulatedButtonRenderer;
 import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationManager;
+import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationRenderer;
 import net.larsmans.infinitybuttons.client.animation.EasingCurves;
 import net.larsmans.infinitybuttons.compat.twilightforest.CarminiteReactorButton;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightJarButton;
 import net.larsmans.infinitybuttons.util.AnimationMath;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -175,13 +175,7 @@ public final class TwilightMechanismArticulatedRenderer implements ArticulatedBu
         poseStack.mulPose(Axis.YP.rotationDegrees(yRot));
         poseStack.translate(-0.5d, -0.5d, -0.5d);
 
-        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(
-                state,
-                poseStack,
-                context.bufferSource(),
-                context.packedLight(),
-                context.packedOverlay()
-        );
+        ClientButtonAnimationRenderer.renderAnimatedBlockState(context);
         poseStack.popPose();
     }
 
@@ -210,13 +204,7 @@ public final class TwilightMechanismArticulatedRenderer implements ArticulatedBu
         poseStack.mulPose(Axis.YP.rotationDegrees(yRot));
         poseStack.translate(-0.5d, 0.0d, -0.5d);
 
-        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(
-                state,
-                poseStack,
-                context.bufferSource(),
-                context.packedLight(),
-                context.packedOverlay()
-        );
+        ClientButtonAnimationRenderer.renderAnimatedBlockState(context);
         poseStack.popPose();
     }
 }

@@ -5,7 +5,6 @@ import com.mojang.math.Axis;
 import net.larsmans.infinitybuttons.block.custom.LanternButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
 import net.larsmans.infinitybuttons.util.AnimationMath;
-import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -87,13 +86,7 @@ public final class LanternButtonArticulatedRenderer implements ArticulatedButton
             poseStack.translate(-0.5d, 0.0d, -0.5d);
         }
 
-        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(
-                context.state(),
-                poseStack,
-                context.bufferSource(),
-                context.packedLight(),
-                context.packedOverlay()
-        );
+        ClientButtonAnimationRenderer.renderAnimatedBlockState(context);
         poseStack.popPose();
     }
 }

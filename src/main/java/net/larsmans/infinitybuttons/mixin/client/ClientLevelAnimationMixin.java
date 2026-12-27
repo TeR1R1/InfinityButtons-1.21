@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ClientLevel.class)
 public abstract class ClientLevelAnimationMixin {
 
-    @Inject(method = "sendBlockUpdated", at = @At("TAIL"))
+    @Inject(method = "sendBlockUpdated", at = @At("HEAD"))
     private void infinitybuttons$onSendBlockUpdated(
             BlockPos pos,
             BlockState oldState,
