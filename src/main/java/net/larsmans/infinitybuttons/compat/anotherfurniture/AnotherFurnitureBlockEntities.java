@@ -15,8 +15,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 *///?}
 
 /**
- * Registers the {@link BlockEntityType} shared by Another Furniture interactive mechanism buttons
- * ({@link ServiceBellButton}, {@link GrandfatherClockButton}, {@link LampPullButton}, and {@link CurtainButton}).
+ * Registers the {@link BlockEntityType} used by the Another Furniture interactive mechanism button
+ * ({@link ServiceBellButton}).
  */
 public final class AnotherFurnitureBlockEntities {
 
@@ -34,10 +34,7 @@ public final class AnotherFurnitureBlockEntities {
 
     private static BlockEntityType<AnotherFurnitureMechanismBlockEntity> createMechanismBlockEntityType() {
         Block[] validBlocks = new Block[]{
-            AnotherFurnitureBlocks.SERVICE_BELL_BUTTON.get(),
-            AnotherFurnitureBlocks.GRANDFATHER_CLOCK_BUTTON.get(),
-            AnotherFurnitureBlocks.LAMP_PULL_BUTTON.get(),
-            AnotherFurnitureBlocks.CURTAIN_BUTTON.get()
+            AnotherFurnitureBlocks.SERVICE_BELL_BUTTON.get()
         };
         //? if fabric {
         /*return FabricBlockEntityTypeBuilder.create(AnotherFurnitureMechanismBlockEntity::new, validBlocks).build();

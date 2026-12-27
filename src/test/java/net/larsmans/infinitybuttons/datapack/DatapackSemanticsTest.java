@@ -17,8 +17,6 @@ import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBloc
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureItems;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopItems;
-import net.larsmans.infinitybuttons.compat.chipped.ChippedBlocks;
-import net.larsmans.infinitybuttons.compat.chipped.ChippedItems;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateItems;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlocks;
@@ -1355,9 +1353,6 @@ class DatapackSemanticsTest {
         for (RegistryEntry<? extends Block> holder : WaystonesBlocks.BLOCKS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
-        for (RegistryEntry<? extends Block> holder : ChippedBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
         for (RegistryEntry<? extends Block> holder : AnotherFurnitureBlocks.BLOCKS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
@@ -1410,9 +1405,6 @@ class DatapackSemanticsTest {
             paths.add(holder.getId().getPath());
         }
         for (RegistryEntry<? extends Item> holder : WaystonesItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : ChippedItems.ITEMS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
         for (RegistryEntry<? extends Item> holder : AnotherFurnitureItems.ITEMS.getEntries()) {

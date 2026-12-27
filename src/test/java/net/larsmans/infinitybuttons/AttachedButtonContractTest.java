@@ -16,7 +16,6 @@ import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
-import net.larsmans.infinitybuttons.compat.create.CreateMechanicalButton;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
@@ -63,9 +62,7 @@ class AttachedButtonContractTest {
                 InfinityButtonsBlocks.TORCH_BUTTON.get(),
                 InfinityButtonsBlocks.REDSTONE_TORCH_BUTTON.get(),
                 constructTestBlock(MyNethersDelightBlocks.POWDERY_TORCH_BUTTON::createUnregisteredInstance),
-                constructTestBlock(AnotherFurnitureBlocks.SERVICE_BELL_BUTTON::createUnregisteredInstance),
-                constructTestBlock(AnotherFurnitureBlocks.GRANDFATHER_CLOCK_BUTTON::createUnregisteredInstance),
-                constructTestBlock(AnotherFurnitureBlocks.LAMP_PULL_BUTTON::createUnregisteredInstance)
+                constructTestBlock(AnotherFurnitureBlocks.SERVICE_BELL_BUTTON::createUnregisteredInstance)
         );
 
         assertInstanceOf(DecorativePropButton.class, floorAttachedBlocks.get(0));
@@ -92,8 +89,7 @@ class AttachedButtonContractTest {
                 constructTestBlock(HandcraftedBlocks.BEAR_TROPHY_BUTTON::createUnregisteredInstance),
                 constructTestBlock(MyNethersDelightBlocks.HOGLIN_TROPHY_BUTTON::createUnregisteredInstance),
                 InfinityButtonsBlocks.WALL_TORCH_BUTTON.get(),
-                InfinityButtonsBlocks.REDSTONE_WALL_TORCH_BUTTON.get(),
-                constructTestBlock(AnotherFurnitureBlocks.CURTAIN_BUTTON::createUnregisteredInstance)
+                InfinityButtonsBlocks.REDSTONE_WALL_TORCH_BUTTON.get()
         );
 
         assertInstanceOf(FaucetButton.class, wallAttachedBlocks.get(0));
@@ -127,15 +123,13 @@ class AttachedButtonContractTest {
         List<Block> faceAttachedBlocks = List.of(
                 InfinityButtonsBlocks.RED_EMERGENCY_BUTTON.get(),
                 InfinityButtonsBlocks.RED_SAFE_EMERGENCY_BUTTON.get(),
-                constructTestBlock(CreateBlocks.BRASS_VALVE_BUTTON::createUnregisteredInstance),
                 InfinityButtonsBlocks.OAK_LARGE_BUTTON.get(),
                 constructTestBlock(BopBlocks.GLOWSHROOM_BUTTON::createUnregisteredInstance)
         );
 
         assertInstanceOf(EmergencyButton.class, faceAttachedBlocks.get(0));
         assertInstanceOf(SafeEmergencyButton.class, faceAttachedBlocks.get(1));
-        assertInstanceOf(CreateMechanicalButton.class, faceAttachedBlocks.get(2));
-        assertInstanceOf(AbstractButton.class, faceAttachedBlocks.get(3));
+        assertInstanceOf(AbstractButton.class, faceAttachedBlocks.get(2));
 
         for (Block block : faceAttachedBlocks) {
             AttachedButtonBlock attached = assertInstanceOf(AttachedButtonBlock.class, block,

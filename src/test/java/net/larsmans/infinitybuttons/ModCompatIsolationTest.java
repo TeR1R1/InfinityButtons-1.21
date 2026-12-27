@@ -4,7 +4,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import net.larsmans.infinitybuttons.block.custom.LanternButton;
 import net.larsmans.infinitybuttons.block.custom.button.DecorativePropButton;
 import net.larsmans.infinitybuttons.block.custom.button.TrophyButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
@@ -23,9 +22,6 @@ import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBloc
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureCompat;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureItems;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureMechanismButton;
-import net.larsmans.infinitybuttons.compat.anotherfurniture.CurtainButton;
-import net.larsmans.infinitybuttons.compat.anotherfurniture.GrandfatherClockButton;
-import net.larsmans.infinitybuttons.compat.anotherfurniture.LampPullButton;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.ServiceBellButton;
 import net.larsmans.infinitybuttons.compat.bop.BopBlockEntities;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
@@ -33,19 +29,9 @@ import net.larsmans.infinitybuttons.compat.bop.BopCompat;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyAnimation;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
 import net.larsmans.infinitybuttons.compat.bop.BopItems;
-import net.larsmans.infinitybuttons.compat.chipped.ChippedBigLanternButton;
-import net.larsmans.infinitybuttons.compat.chipped.ChippedBlockEntities;
-import net.larsmans.infinitybuttons.compat.chipped.ChippedBlocks;
-import net.larsmans.infinitybuttons.compat.chipped.ChippedCompat;
-import net.larsmans.infinitybuttons.compat.chipped.ChippedItems;
-import net.larsmans.infinitybuttons.compat.chipped.ChippedWorkbenchAnimation;
-import net.larsmans.infinitybuttons.compat.chipped.ChippedWorkbenchButton;
-import net.larsmans.infinitybuttons.compat.create.CreateBlockEntities;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
 import net.larsmans.infinitybuttons.compat.create.CreateItems;
-import net.larsmans.infinitybuttons.compat.create.CreateMechanicalAnimation;
-import net.larsmans.infinitybuttons.compat.create.CreateMechanicalButton;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerAnimation;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlockEntities;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlocks;
@@ -102,15 +88,12 @@ import net.larsmans.infinitybuttons.compat.waystones.WaystonesRunicButton;
 import net.larsmans.infinitybuttons.BytecodeConstantPoolScanner.CompiledClass;
 import net.larsmans.infinitybuttons.BytecodeConstantPoolScanner.ConstantPoolSnapshot;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.state.properties.AttachFace;
-import net.minecraft.world.phys.shapes.VoxelShape;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -140,8 +123,8 @@ class ModCompatIsolationTest {
 
     @Test
     void testCompatRegistryCounts() {
-        assertEquals(33, CreateBlocks.BLOCKS.getEntries().size(), "Expected 33 Create compat blocks");
-        assertEquals(33, CreateItems.ITEMS.getEntries().size(), "Expected 33 Create compat items");
+        assertEquals(30, CreateBlocks.BLOCKS.getEntries().size(), "Expected 30 Create compat blocks");
+        assertEquals(30, CreateItems.ITEMS.getEntries().size(), "Expected 30 Create compat items");
         assertEquals(12, MyNethersDelightBlocks.BLOCKS.getEntries().size(), "Expected 12 My Nether's Delight compat blocks");
         assertEquals(10, MyNethersDelightItems.ITEMS.getEntries().size(), "Expected 10 My Nether's Delight compat items");
         assertEquals(38, BopBlocks.BLOCKS.getEntries().size(), "Expected 38 Biomes O' Plenty compat blocks");
@@ -159,15 +142,8 @@ class ModCompatIsolationTest {
         assertEquals("infinitybuttons:waystones_runic_button",
                 WaystonesBlockEntities.RUNIC_BUTTON.getId().toString(),
                 "Expected waystones_runic_button BlockEntityType ID");
-        assertEquals(9, ChippedBlocks.BLOCKS.getEntries().size(), "Expected 9 Chipped compat blocks");
-        assertEquals(9, ChippedItems.ITEMS.getEntries().size(), "Expected 9 Chipped compat items");
-        assertEquals(1, ChippedBlockEntities.BLOCK_ENTITIES.getEntries().size(),
-                "Expected 1 Chipped workbench button BlockEntityType");
-        assertEquals("infinitybuttons:chipped_workbench_button",
-                ChippedBlockEntities.WORKBENCH_BUTTON.getId().toString(),
-                "Expected chipped_workbench_button BlockEntityType ID");
-        assertEquals(4, AnotherFurnitureBlocks.BLOCKS.getEntries().size(), "Expected 4 Another Furniture compat blocks");
-        assertEquals(4, AnotherFurnitureItems.ITEMS.getEntries().size(), "Expected 4 Another Furniture compat items");
+        assertEquals(1, AnotherFurnitureBlocks.BLOCKS.getEntries().size(), "Expected 1 Another Furniture compat block");
+        assertEquals(1, AnotherFurnitureItems.ITEMS.getEntries().size(), "Expected 1 Another Furniture compat item");
         assertEquals(1, AnotherFurnitureBlockEntities.BLOCK_ENTITIES.getEntries().size(),
                 "Expected 1 Another Furniture mechanism button BlockEntityType");
         assertEquals("infinitybuttons:another_furniture_mechanism_button",
@@ -180,8 +156,8 @@ class ModCompatIsolationTest {
         assertEquals("infinitybuttons:deeperdarker_button",
                 DeeperDarkerBlockEntities.DEEPER_DARKER_BUTTON.getId().toString(),
                 "Expected deeperdarker_button BlockEntityType ID");
-        assertEquals(3, ExposureBlocks.BLOCKS.getEntries().size(), "Expected 3 Exposure compat blocks");
-        assertEquals(3, ExposureItems.ITEMS.getEntries().size(), "Expected 3 Exposure compat items");
+        assertEquals(1, ExposureBlocks.BLOCKS.getEntries().size(), "Expected 1 Exposure compat block");
+        assertEquals(1, ExposureItems.ITEMS.getEntries().size(), "Expected 1 Exposure compat item");
         assertEquals(1, ExposureBlockEntities.BLOCK_ENTITIES.getEntries().size(),
                 "Expected 1 Exposure optical button BlockEntityType");
         assertEquals("infinitybuttons:exposure_optical_button",
@@ -195,8 +171,8 @@ class ModCompatIsolationTest {
                 AetherBlockEntities.CELESTIAL_BUTTON.getId().toString(),
                 "Expected aether_celestial_button BlockEntityType ID");
         //? if neoforge {
-        assertEquals(23, TwilightForestBlocks.BLOCKS.getEntries().size(), "Expected 23 Twilight Forest compat blocks");
-        assertEquals(23, TwilightForestItems.ITEMS.getEntries().size(), "Expected 23 Twilight Forest compat items");
+        assertEquals(14, TwilightForestBlocks.BLOCKS.getEntries().size(), "Expected 14 Twilight Forest compat blocks");
+        assertEquals(14, TwilightForestItems.ITEMS.getEntries().size(), "Expected 14 Twilight Forest compat items");
         Set<String> tfPaths = blockPaths(TwilightForestBlocks.BLOCKS.getEntries());
         assertTrue(tfPaths.contains("twilight_mangrove_plank_secret_button"),
                 "Expected Twilight Forest mangrove secret button to use twilight_mangrove_* prefix");
@@ -326,20 +302,11 @@ class ModCompatIsolationTest {
                 "AnotherFurnitureMechanismButton must implement EntityBlock for smooth BER animations");
         assertEquals(AnotherFurnitureMechanismButton.class, ServiceBellButton.class.getSuperclass(),
                 "ServiceBellButton must directly extend AnotherFurnitureMechanismButton");
-        assertEquals(AnotherFurnitureMechanismButton.class, GrandfatherClockButton.class.getSuperclass(),
-                "GrandfatherClockButton must directly extend AnotherFurnitureMechanismButton");
-        assertEquals(AnotherFurnitureMechanismButton.class, LampPullButton.class.getSuperclass(),
-                "LampPullButton must directly extend AnotherFurnitureMechanismButton");
-        assertEquals(AnotherFurnitureMechanismButton.class, CurtainButton.class.getSuperclass(),
-                "CurtainButton must directly extend AnotherFurnitureMechanismButton");
 
         assertEquals(Set.of(
-                "service_bell_button",
-                "grandfather_clock_button",
-                "lamp_pull_button",
-                "curtain_button"
+                "service_bell_button"
         ), blockPaths(AnotherFurnitureBlocks.BLOCKS.getEntries()),
-                "Expected exact 4 curated Another Furniture mechanism blocks");
+                "Expected service_bell_button in Another Furniture compat");
 
         // Sound resolution must gracefully fall back when Another Furniture is absent
         assertEquals(
@@ -349,30 +316,6 @@ class ModCompatIsolationTest {
                         SoundEvents.EXPERIENCE_ORB_PICKUP
                 ),
                 "Service bell sound lookup must fall back when Another Furniture is absent"
-        );
-        assertEquals(
-                SoundEvents.WOOL_PLACE,
-                AnotherFurnitureMechanismButton.resolveAnotherFurnitureSound(
-                        CurtainButton.SOUND_CURTAIN_USE,
-                        SoundEvents.WOOL_PLACE
-                ),
-                "Curtain sound lookup must fall back when Another Furniture is absent"
-        );
-        assertEquals(
-                SoundEvents.WOODEN_BUTTON_CLICK_ON,
-                AnotherFurnitureMechanismButton.resolveAnotherFurnitureSound(
-                        GrandfatherClockButton.SOUND_CLOCK_LATCH,
-                        SoundEvents.WOODEN_BUTTON_CLICK_ON
-                ),
-                "Grandfather clock sound lookup must fall back when Another Furniture is absent"
-        );
-        assertEquals(
-                SoundEvents.LEVER_CLICK,
-                AnotherFurnitureMechanismButton.resolveAnotherFurnitureSound(
-                        LampPullButton.SOUND_LAMP_PULL,
-                        SoundEvents.LEVER_CLICK
-                ),
-                "Lamp pull sound lookup must fall back when Another Furniture is absent"
         );
         assertEquals(
                 SoundEvents.STONE_BUTTON_CLICK_ON,
@@ -404,30 +347,6 @@ class ModCompatIsolationTest {
         assertTrue(Math.abs(AnotherFurnitureAnimationCurves.evaluateServiceBellRingWobbleDeg(true, 0.75f))
                 > Math.abs(AnotherFurnitureAnimationCurves.evaluateServiceBellRingWobbleDeg(true, 25.0f)),
                 "Expected service bell wobble to decay over time");
-
-        // Grandfather clock: pendulum swings while active and settles to 0 on release; hand advances 30 deg
-        assertEquals(0.0f, AnotherFurnitureAnimationCurves.evaluateClockPendulumAngleDeg(true, 0.0f, 0.0f), 1.0e-4f);
-        assertTrue(Math.abs(AnotherFurnitureAnimationCurves.evaluateClockPendulumAngleDeg(true, 2.5f, 0.0f)) > 5.0f,
-                "Expected grandfather clock pendulum to swing appreciably when active");
-        assertEquals(0.0f, AnotherFurnitureAnimationCurves.evaluateClockPendulumAngleDeg(false, 0.0f, 14.0f), 1.0e-4f);
-        assertEquals(30.0f, AnotherFurnitureAnimationCurves.evaluateClockHandAdvanceDeg(true, 36.0f, 0.0f), 1.0e-4f);
-        assertEquals(0.0f, AnotherFurnitureAnimationCurves.evaluateClockHandAdvanceDeg(false, 0.0f, 14.0f), 1.0e-4f);
-
-        // Lamp pull: cord drops with spring overshoot, sways, and glow ramps up
-        assertEquals(0.0f, AnotherFurnitureAnimationCurves.evaluateLampPullDropPx(true, 0.0f, 0.0f), 1.0e-4f);
-        assertTrue(AnotherFurnitureAnimationCurves.evaluateLampPullDropPx(true, 4.2f, 0.0f) > 1.6f,
-                "Expected lamp pull cord to overshoot past 1.6px mid-pull");
-        assertEquals(0.0f, AnotherFurnitureAnimationCurves.evaluateLampPullDropPx(false, 0.0f, 12.0f), 1.0e-4f);
-        assertEquals(0.0f, AnotherFurnitureAnimationCurves.evaluateLampPullSwayDeg(false, 0.0f, 12.0f), 1.0e-4f);
-        assertTrue(AnotherFurnitureAnimationCurves.evaluateLampGlowIntensity(true, 6.0f, 0.0f) > 0.8f,
-                "Expected lamp glow intensity to ramp up when active");
-        assertEquals(0.0f, AnotherFurnitureAnimationCurves.evaluateLampGlowIntensity(false, 0.0f, 12.0f), 1.0e-4f);
-
-        // Curtain: gathers horizontally to 1.75px and settles back cleanly
-        assertEquals(0.0f, AnotherFurnitureAnimationCurves.evaluateCurtainGatherPx(true, 0.0f, 0.0f), 1.0e-4f);
-        assertEquals(1.75f, AnotherFurnitureAnimationCurves.evaluateCurtainGatherPx(true, 10.0f, 0.0f), 1.0e-4f);
-        assertEquals(0.0f, AnotherFurnitureAnimationCurves.evaluateCurtainGatherPx(false, 0.0f, 14.0f), 1.0e-4f);
-        assertEquals(0.0f, AnotherFurnitureAnimationCurves.evaluateCurtainSwayDeg(false, 0.0f, 14.0f), 1.0e-4f);
     }
 
     @Test
@@ -662,10 +581,8 @@ class ModCompatIsolationTest {
     void testExposureOpticalButtonsAndAnimationCurves() {
         Set<String> exposureBlocks = blockPaths(ExposureBlocks.BLOCKS.getEntries());
         assertEquals(Set.of(
-                "camera_shutter_button",
-                "lightroom_print_button",
-                "photograph_frame_secret_button"
-        ), exposureBlocks, "Expected exact 3 Exposure optical mechanism blocks");
+                "lightroom_print_button"
+        ), exposureBlocks, "Expected lightroom_print_button in Exposure compat");
 
         assertTrue(EntityBlock.class.isAssignableFrom(ExposureOpticalButton.class),
                 "ExposureOpticalButton must implement EntityBlock for smooth BER animations");
@@ -674,20 +591,11 @@ class ModCompatIsolationTest {
                 "ExposureOpticalButton must classify as CUTOUT");
 
         // Placement face constraints
-        for (AttachFace face : AttachFace.values()) {
-            assertTrue(ExposureOpticalButton.Variant.CAMERA_SHUTTER.supportsFace(face),
-                    "camera_shutter_button must support all 24 orientations including " + face);
-        }
         assertTrue(ExposureOpticalButton.Variant.LIGHTROOM_PRINT.supportsFace(AttachFace.FLOOR));
         assertFalse(ExposureOpticalButton.Variant.LIGHTROOM_PRINT.supportsFace(AttachFace.WALL));
         assertFalse(ExposureOpticalButton.Variant.LIGHTROOM_PRINT.supportsFace(AttachFace.CEILING));
-        assertTrue(ExposureOpticalButton.Variant.PHOTOGRAPH_FRAME_SECRET.supportsFace(AttachFace.WALL));
-        assertFalse(ExposureOpticalButton.Variant.PHOTOGRAPH_FRAME_SECRET.supportsFace(AttachFace.FLOOR));
-        assertFalse(ExposureOpticalButton.Variant.PHOTOGRAPH_FRAME_SECRET.supportsFace(AttachFace.CEILING));
 
-        // Flash light & darkroom light checks
-        assertEquals(0, ExposureOpticalButton.Variant.CAMERA_SHUTTER.restingLight());
-        assertEquals(15, ExposureOpticalButton.Variant.CAMERA_SHUTTER.pressedLight());
+        // Darkroom light checks
         assertTrue(ExposureOpticalButton.Variant.LIGHTROOM_PRINT.pressedLight()
                 > ExposureOpticalButton.Variant.LIGHTROOM_PRINT.restingLight());
 
@@ -696,41 +604,19 @@ class ModCompatIsolationTest {
         assertEquals(1.0f, ExposureOpticalAnimation.clamp01(1.5f), 1.0e-5f);
         assertEquals(0.0f, ExposureOpticalAnimation.easeOutCubic(0.0f), 1.0e-5f);
         assertEquals(1.0f, ExposureOpticalAnimation.easeOutCubic(1.0f), 1.0e-5f);
-        assertEquals(0.0f, ExposureOpticalAnimation.evaluateFlashPulse(0.0f), 1.0e-5f);
-        assertEquals(1.0f, ExposureOpticalAnimation.evaluateFlashPulse(ExposureOpticalAnimation.FLASH_PULSE_TICKS), 1.0e-5f);
 
         for (ExposureOpticalButton.Variant variant : ExposureOpticalButton.Variant.values()) {
             ExposureOpticalAnimation.OpticalPose rest =
-                    ExposureOpticalAnimation.solvePose(variant, 0.0f, 40.0f, 0.0f, false, 0.0f);
+                    ExposureOpticalAnimation.solvePose(variant, 0.0f, 40.0f, false, 0.0f);
             ExposureOpticalAnimation.OpticalPose active =
-                    ExposureOpticalAnimation.solvePose(variant, 1.0f, 3.0f, 5.0f, true, 0.0f);
+                    ExposureOpticalAnimation.solvePose(variant, 1.0f, 3.0f, true, 0.0f);
             assertFalse(rest.equals(active), "Expected active pose to differ from rest pose for " + variant);
         }
 
         // Runtime sound lookup must gracefully fall back to vanilla sounds when exposure is absent
         assertEquals(
-                SoundEvents.STONE_BUTTON_CLICK_ON,
-                ExposureSoundHelper.resolve(ExposureSoundHelper.SOUND_RELEASE_BUTTON_CLICK, SoundEvents.STONE_BUTTON_CLICK_ON)
-        );
-        assertEquals(
-                SoundEvents.PISTON_CONTRACT,
-                ExposureSoundHelper.resolve(ExposureSoundHelper.SOUND_SHUTTER_OPEN, SoundEvents.PISTON_CONTRACT)
-        );
-        assertEquals(
-                SoundEvents.STONE_BUTTON_CLICK_OFF,
-                ExposureSoundHelper.resolve(ExposureSoundHelper.SOUND_SHUTTER_CLOSE, SoundEvents.STONE_BUTTON_CLICK_OFF)
-        );
-        assertEquals(
-                SoundEvents.DISPENSER_DISPENSE,
-                ExposureSoundHelper.resolve(ExposureSoundHelper.SOUND_FILM_ADVANCE, SoundEvents.DISPENSER_DISPENSE)
-        );
-        assertEquals(
                 SoundEvents.WOODEN_BUTTON_CLICK_ON,
                 ExposureSoundHelper.resolve(ExposureSoundHelper.SOUND_LIGHTROOM_PRINT, SoundEvents.WOODEN_BUTTON_CLICK_ON)
-        );
-        assertEquals(
-                SoundEvents.ITEM_FRAME_ROTATE_ITEM,
-                ExposureSoundHelper.resolve(ExposureSoundHelper.SOUND_PHOTOGRAPH_FRAME_ROTATE, SoundEvents.ITEM_FRAME_ROTATE_ITEM)
         );
         assertEquals(
                 SoundEvents.STONE_BUTTON_CLICK_ON,
@@ -1024,103 +910,6 @@ class ModCompatIsolationTest {
     }
 
     @Test
-    void testChippedWorkbenchAndBigLanternButtons() throws IOException {
-        Set<String> chippedBlocks = blockPaths(ChippedBlocks.BLOCKS.getEntries());
-        assertEquals(Set.of(
-                "alchemy_bench_button",
-                "botanist_workbench_button",
-                "carpenters_table_button",
-                "glassblower_button",
-                "loom_table_button",
-                "mason_table_button",
-                "tinkering_table_button",
-                "big_lantern_button",
-                "big_soul_lantern_button"
-        ), chippedBlocks, "Expected exact 9 curated Chipped interactive blocks");
-
-        assertTrue(EntityBlock.class.isAssignableFrom(ChippedWorkbenchButton.class),
-                "ChippedWorkbenchButton must implement EntityBlock for smooth BER animations");
-        assertEquals(LanternButton.class, ChippedBigLanternButton.class.getSuperclass(),
-                "ChippedBigLanternButton must extend LanternButton");
-        assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT,
-                BlockRenderLayerHelper.classifyType(ChippedWorkbenchButton.class),
-                "ChippedWorkbenchButton must classify as CUTOUT");
-        assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT,
-                BlockRenderLayerHelper.classifyType(ChippedBigLanternButton.class),
-                "ChippedBigLanternButton must classify as CUTOUT");
-
-        assertEquals(0.0f, ChippedWorkbenchAnimation.clamp01(-0.5f), 1.0e-5f);
-        assertEquals(1.0f, ChippedWorkbenchAnimation.clamp01(1.5f), 1.0e-5f);
-        assertEquals(0.0f, ChippedWorkbenchAnimation.easeOutBack(0.0f), 1.0e-5f);
-        assertTrue(ChippedWorkbenchAnimation.easeOutBack(0.65f) > 1.0f,
-                "Expected easeOutBack to overshoot 1.0 for tactile spring feel");
-        assertEquals(1.0f, ChippedWorkbenchAnimation.easeOutBack(1.0f), 1.0e-5f);
-        assertEquals(0.0f, ChippedWorkbenchAnimation.easeInOutCubic(0.0f), 1.0e-5f);
-        assertEquals(0.5f, ChippedWorkbenchAnimation.easeInOutCubic(0.5f), 1.0e-5f);
-        assertEquals(1.0f, ChippedWorkbenchAnimation.easeInOutCubic(1.0f), 1.0e-5f);
-        assertEquals(0.0f, ChippedWorkbenchAnimation.dampedSpringImpulse(0.0f, 1.3f, 0.3f), 1.0e-5f);
-        assertTrue(Math.abs(ChippedWorkbenchAnimation.dampedSpringImpulse(1.2f, 1.3f, 0.3f))
-                > Math.abs(ChippedWorkbenchAnimation.dampedSpringImpulse(25.0f, 1.3f, 0.3f)),
-                "Expected dampedSpringImpulse to decay over time");
-
-        for (ChippedWorkbenchButton.WorkbenchType type : ChippedWorkbenchButton.WorkbenchType.values()) {
-            assertTrue(type.primaryPressSound() != null && type.primaryReleaseSound() != null,
-                    "Expected non-null primary sounds for " + type);
-            assertTrue(type.accentPressSound() != null && type.accentReleaseSound() != null,
-                    "Expected non-null layered accent sounds for " + type);
-            assertTrue(type.soundVolume() > 0.0f && type.accentVolume() > 0.0f,
-                    "Expected positive sound volumes for " + type);
-            ChippedWorkbenchAnimation.WorkbenchPose restPose =
-                    ChippedWorkbenchAnimation.solvePose(type, 0.0f, 100.0f, false);
-            ChippedWorkbenchAnimation.WorkbenchPose activePose =
-                    ChippedWorkbenchAnimation.solvePose(type, 0.75f, 2.5f, true);
-            assertFalse(restPose.equals(activePose),
-                    "Nonlinear animation pose should visibly differ between rest and active states for " + type);
-        }
-
-        assertEquals(
-                SoundEvents.WOODEN_BUTTON_CLICK_ON,
-                ChippedWorkbenchButton.resolveSoundEvent("not a valid id", SoundEvents.WOODEN_BUTTON_CLICK_ON),
-                "Invalid sound resource location must gracefully fall back"
-        );
-
-        Path repoRoot = findRepositoryRoot();
-        Path dataRoot = repoRoot.resolve("src/main/resources/data/infinitybuttons");
-        Path chippedTagDir = dataRoot.resolve("tags/item/chipped");
-        assertTrue(Files.isDirectory(chippedTagDir), "Expected optional #chipped:* tag directory");
-        List<String> tagFailures = new ArrayList<>();
-        try (Stream<Path> walk = Files.list(chippedTagDir)) {
-            List<Path> tagFiles = walk.filter(Files::isRegularFile).filter(p -> p.toString().endsWith(".json")).toList();
-            assertEquals(22, tagFiles.size(), "Expected 22 optional Chipped item tags");
-            for (Path tagFile : tagFiles) {
-                JsonObject obj = parseJsonObject(tagFile);
-                JsonArray values = obj.getAsJsonArray("values");
-                assertTrue(values != null && !values.isEmpty(), "Expected non-empty values in " + tagFile);
-                for (JsonElement elem : values) {
-                    if (!elem.isJsonObject()
-                            || !elem.getAsJsonObject().has("required")
-                            || elem.getAsJsonObject().get("required").getAsBoolean()) {
-                        tagFailures.add("Non-optional entry in " + tagFile);
-                    }
-                }
-            }
-        }
-        assertTrue(tagFailures.isEmpty(), () -> "Chipped tag failures:\n - " + String.join("\n - ", tagFailures));
-
-        Path chippedRecipeDir = dataRoot.resolve("recipe/chipped");
-        assertTrue(Files.isDirectory(chippedRecipeDir), "Expected Chipped tag-interop recipe directory");
-        List<String> recipeFailures = new ArrayList<>();
-        try (Stream<Path> walk = Files.list(chippedRecipeDir)) {
-            List<Path> recipeFiles = walk.filter(Files::isRegularFile).filter(p -> p.toString().endsWith(".json")).toList();
-            assertTrue(recipeFiles.size() >= 50, "Expected at least 50 Chipped tag-interop recipes, found " + recipeFiles.size());
-            for (Path recipeFile : recipeFiles) {
-                checkModLoadedCondition(recipeFile, ChippedCompat.CHIPPED_MOD_ID, recipeFailures);
-            }
-        }
-        assertTrue(recipeFailures.isEmpty(), () -> "Chipped interop recipe condition failures:\n - " + String.join("\n - ", recipeFailures));
-    }
-
-    @Test
     void testAllCompatDatapacksHaveModLoadedConditions() throws IOException {
         Path repoRoot = findRepositoryRoot();
         Path dataRoot = repoRoot.resolve("src/main/resources/data/infinitybuttons");
@@ -1133,7 +922,6 @@ class ModCompatIsolationTest {
         verifyDatapackConditions(dataRoot, itemPaths(FarmersDelightItems.ITEMS.getEntries()), FarmersDelightCompat.FARMERS_DELIGHT_MOD_ID, failures);
         verifyDatapackConditions(dataRoot, itemPaths(HandcraftedItems.ITEMS.getEntries()), HandcraftedCompat.HANDCRAFTED_MOD_ID, failures);
         verifyDatapackConditions(dataRoot, itemPaths(WaystonesItems.ITEMS.getEntries()), WaystonesCompat.WAYSTONES_MOD_ID, failures);
-        verifyDatapackConditions(dataRoot, itemPaths(ChippedItems.ITEMS.getEntries()), ChippedCompat.CHIPPED_MOD_ID, failures);
         verifyDatapackConditions(dataRoot, itemPaths(AnotherFurnitureItems.ITEMS.getEntries()), AnotherFurnitureCompat.ANOTHER_FURNITURE_MOD_ID, failures);
         verifyDatapackConditions(dataRoot, itemPaths(DeeperDarkerItems.ITEMS.getEntries()), DeeperDarkerCompat.DEEPER_DARKER_MOD_ID, failures);
         verifyDatapackConditions(dataRoot, itemPaths(ExposureItems.ITEMS.getEntries()), ExposureCompat.EXPOSURE_MOD_ID, failures);
@@ -1163,7 +951,6 @@ class ModCompatIsolationTest {
         allCompatBlocks.addAll(blockPaths(FarmersDelightBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(HandcraftedBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(WaystonesBlocks.BLOCKS.getEntries()));
-        allCompatBlocks.addAll(blockPaths(ChippedBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(AnotherFurnitureBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(DeeperDarkerBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(ExposureBlocks.BLOCKS.getEntries()));
@@ -1173,7 +960,7 @@ class ModCompatIsolationTest {
         //?} else {
         /*allCompatBlocks.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(177, allCompatBlocks.size(), "Expected 177 total compat blocks");
+        assertEquals(151, allCompatBlocks.size(), "Expected 151 total compat blocks");
 
         Set<String> allCompatItems = new TreeSet<>();
         allCompatItems.addAll(itemPaths(CreateItems.ITEMS.getEntries()));
@@ -1183,7 +970,6 @@ class ModCompatIsolationTest {
         allCompatItems.addAll(itemPaths(FarmersDelightItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(HandcraftedItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(WaystonesItems.ITEMS.getEntries()));
-        allCompatItems.addAll(itemPaths(ChippedItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(AnotherFurnitureItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(DeeperDarkerItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(ExposureItems.ITEMS.getEntries()));
@@ -1193,7 +979,7 @@ class ModCompatIsolationTest {
         //?} else {
         /*allCompatItems.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(174, allCompatItems.size(), "Expected 174 total compat items");
+        assertEquals(148, allCompatItems.size(), "Expected 148 total compat items");
 
         List<String> failures = new ArrayList<>();
 
@@ -1284,7 +1070,6 @@ class ModCompatIsolationTest {
         map.put("supplementaries", "supplementaries");
         map.put("twilightforest", "twilightforest");
         map.put("waystones", "waystones");
-        map.put("chipped", "chipped");
         map.put("anotherfurniture", "another_furniture");
         map.put("deeperdarker", "deeperdarker");
         map.put("exposure", "exposure");
@@ -1309,7 +1094,6 @@ class ModCompatIsolationTest {
         map.put("supplementaries", "Supplementaries");
         map.put("twilightforest", "Twilight Forest");
         map.put("waystones", "Waystones");
-        map.put("chipped", "Chipped");
         map.put("another_furniture", "Another Furniture");
         map.put("deeperdarker", "Deeper and Darker");
         map.put("exposure", "Exposure");
@@ -1337,8 +1121,8 @@ class ModCompatIsolationTest {
         Set<String> expectedFabricCompatIds = new TreeSet<>(expectedNeoForgeCompatIds);
         expectedFabricCompatIds.removeAll(NEOFORGE_ONLY_COMPAT_MOD_IDS);
 
-        assertEquals(20, expectedNeoForgeCompatIds.size(), "Expected 20 NeoForge optional compat mods");
-        assertEquals(18, expectedFabricCompatIds.size(), "Expected 18 Fabric optional compat mods");
+        assertEquals(19, expectedNeoForgeCompatIds.size(), "Expected 19 NeoForge optional compat mods");
+        assertEquals(17, expectedFabricCompatIds.size(), "Expected 17 Fabric optional compat mods");
 
         // 2. Verify src/main/templates/fabric.mod.json suggests block
         Path fabricModTemplate = repoRoot.resolve("src/main/templates/fabric.mod.json");
@@ -1502,7 +1286,6 @@ class ModCompatIsolationTest {
         map.put("earth/terrarium/handcrafted/", "net/larsmans/infinitybuttons/compat/handcrafted/");
         map.put("twilightforest/", "net/larsmans/infinitybuttons/compat/twilightforest/");
         map.put("net/blay09/mods/waystones/", "net/larsmans/infinitybuttons/compat/waystones/");
-        map.put("earth/terrarium/chipped/", "net/larsmans/infinitybuttons/compat/chipped/");
         map.put("com/starfish_studios/another_furniture/", "net/larsmans/infinitybuttons/compat/anotherfurniture/");
         map.put("com/kyanite/deeperdarker/", "net/larsmans/infinitybuttons/compat/deeperdarker/");
         map.put("io/github/mortuusars/exposure/", "net/larsmans/infinitybuttons/compat/exposure/");
@@ -1528,8 +1311,6 @@ class ModCompatIsolationTest {
                 () -> Class.forName("twilightforest.TwilightForestMod"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("net.blay09.mods.waystones.Waystones"));
-        assertThrows(ClassNotFoundException.class,
-                () -> Class.forName("earth.terrarium.chipped.Chipped"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("com.starfish_studios.another_furniture.AnotherFurniture"));
         assertThrows(ClassNotFoundException.class,
@@ -1620,19 +1401,6 @@ class ModCompatIsolationTest {
                 "Expected injected Waystones reference in always-loaded WaystonesCompat to be flagged");
         assertTrue(waystonesViolations.get(0).contains("net.larsmans.infinitybuttons.compat.waystones.WaystonesCompat"),
                 "Expected violation message to report WaystonesCompat, got: " + waystonesViolations);
-
-        CompiledClass leakingChippedCompat = new CompiledClass(
-                "net/larsmans/infinitybuttons/compat/chipped/ChippedCompat",
-                new ConstantPoolSnapshot(
-                        List.of("earth/terrarium/chipped/Chipped"),
-                        List.of("Learth/terrarium/chipped/Chipped;")
-                )
-        );
-        List<String> chippedViolations = findOptionalModViolations(List.of(leakingChippedCompat));
-        assertFalse(chippedViolations.isEmpty(),
-                "Expected injected Chipped reference in always-loaded ChippedCompat to be flagged");
-        assertTrue(chippedViolations.get(0).contains("net.larsmans.infinitybuttons.compat.chipped.ChippedCompat"),
-                "Expected violation message to report ChippedCompat, got: " + chippedViolations);
 
         CompiledClass leakingAnotherFurnitureCompat = new CompiledClass(
                 "net/larsmans/infinitybuttons/compat/anotherfurniture/AnotherFurnitureCompat",
@@ -1785,96 +1553,6 @@ class ModCompatIsolationTest {
                 "Expected missing neoforge:conditions to be reported as a failure");
         assertTrue(missingNeoForgeFailures.stream().anyMatch(msg -> msg.contains("neoforge:conditions")),
                 "Expected failure message to mention neoforge:conditions, got: " + missingNeoForgeFailures);
-    }
-
-    @Test
-    void testCreateMechanicalButtonsBehaviorAndSoundFallbacks() {
-        Set<String> createPaths = blockPaths(CreateBlocks.BLOCKS.getEntries());
-        assertTrue(createPaths.contains("brass_valve_button"), "Expected brass_valve_button in CreateBlocks");
-        assertTrue(createPaths.contains("copper_pressure_valve_button"), "Expected copper_pressure_valve_button in CreateBlocks");
-        assertTrue(createPaths.contains("andesite_mechanical_button"), "Expected andesite_mechanical_button in CreateBlocks");
-        assertTrue(createPaths.contains("cut_andesite_brick_secret_button"), "Expected existing Create secret buttons preserved");
-
-        assertEquals(60, CreateMechanicalButton.MechanismStyle.BRASS_VALVE.getPressTicks());
-        assertEquals(40, CreateMechanicalButton.MechanismStyle.COPPER_PRESSURE_VALVE.getPressTicks());
-        assertEquals(20, CreateMechanicalButton.MechanismStyle.ANDESITE_MECHANICAL.getPressTicks());
-        assertFalse(CreateMechanicalButton.MechanismStyle.BRASS_VALVE.isProjectileActivatable());
-        assertFalse(CreateMechanicalButton.MechanismStyle.COPPER_PRESSURE_VALVE.isProjectileActivatable());
-        assertTrue(CreateMechanicalButton.MechanismStyle.ANDESITE_MECHANICAL.isProjectileActivatable());
-
-        assertTrue(EntityBlock.class.isAssignableFrom(CreateMechanicalButton.class),
-                "CreateMechanicalButton must implement EntityBlock for smooth BER animations");
-        assertEquals(1, CreateBlockEntities.BLOCK_ENTITIES.getEntries().size(),
-                "Expected 1 Create mechanical button BlockEntityType");
-        assertEquals("infinitybuttons:create_mechanical_button",
-                CreateBlockEntities.MECHANICAL_BUTTON.getId().toString(),
-                "Expected create_mechanical_button BlockEntityType ID");
-
-        assertEquals(0.0f, CreateMechanicalAnimation.clamp01(-0.5f), 1.0e-5f);
-        assertEquals(1.0f, CreateMechanicalAnimation.clamp01(1.5f), 1.0e-5f);
-        assertEquals(0.0f, CreateMechanicalAnimation.easeOutCubic(0.0f), 1.0e-5f);
-        assertEquals(1.0f, CreateMechanicalAnimation.easeOutCubic(1.0f), 1.0e-5f);
-        assertEquals(0.0f, CreateMechanicalAnimation.easeOutBack(0.0f, 1.8f), 1.0e-5f);
-        assertTrue(CreateMechanicalAnimation.easeOutBack(0.62f, 1.8f) > 1.0f,
-                "Expected easeOutBack to overshoot past 1.0 for tactile mechanical feel");
-        assertEquals(1.0f, CreateMechanicalAnimation.easeOutBack(1.0f, 1.8f), 1.0e-5f);
-        assertTrue(Math.abs(CreateMechanicalAnimation.dampedSpringWave(1.5f, 1.2f, 0.25f))
-                > Math.abs(CreateMechanicalAnimation.dampedSpringWave(30.0f, 1.2f, 0.25f)),
-                "Expected dampedSpringWave to decay cleanly over time");
-
-        for (CreateMechanicalButton.MechanismStyle style : CreateMechanicalButton.MechanismStyle.values()) {
-            // Without Create installed, resolveCreateSound must cleanly return tuned vanilla fallbacks
-            assertEquals(
-                    style.getFallbackSound(true),
-                    CreateMechanicalButton.resolveCreateSound(style.getCreateSoundPath(true), style.getFallbackSound(true))
-            );
-            assertEquals(
-                    style.getFallbackSound(false),
-                    CreateMechanicalButton.resolveCreateSound(style.getCreateSoundPath(false), style.getFallbackSound(false))
-            );
-            assertEquals(
-                    style.getAccentFallbackSound(true),
-                    CreateMechanicalButton.resolveCreateSound(
-                            style.getAccentCreateSoundPath(true), style.getAccentFallbackSound(true)
-                    )
-            );
-            assertEquals(
-                    style.getAccentFallbackSound(false),
-                    CreateMechanicalButton.resolveCreateSound(
-                            style.getAccentCreateSoundPath(false), style.getAccentFallbackSound(false)
-                    )
-            );
-
-            CreateMechanicalAnimation.MechanicalPose restPose = CreateMechanicalAnimation.solvePose(
-                    style, false, 0.0f, 60.0f, style.getPressTicks()
-            );
-            CreateMechanicalAnimation.MechanicalPose midPressPose = CreateMechanicalAnimation.solvePose(
-                    style, true, 4.0f, 0.0f, style.getPressTicks()
-            );
-            assertTrue(midPressPose.plungePx() > restPose.plungePx(),
-                    "Expected mid-press plungePx > rest plungePx for " + style);
-            assertTrue(midPressPose.indicatorGlow() > restPose.indicatorGlow(),
-                    "Expected active indicatorGlow > rest indicatorGlow for " + style);
-
-            // Verify unpressed vs pressed shapes across all attach faces and horizontal directions
-            for (AttachFace face : AttachFace.values()) {
-                for (Direction facing : Direction.Plane.HORIZONTAL) {
-                    VoxelShape unpressedShape = CreateMechanicalButton.shapeFor(face, facing, false);
-                    VoxelShape pressedShape = CreateMechanicalButton.shapeFor(face, facing, true);
-                    assertFalse(unpressedShape.isEmpty(), "Expected non-empty unpressed shape for " + style + " " + face + " " + facing);
-                    assertFalse(pressedShape.isEmpty(), "Expected non-empty pressed shape for " + style + " " + face + " " + facing);
-                    assertFalse(
-                            unpressedShape.bounds().equals(pressedShape.bounds()),
-                            "Expected pressed shape to visually depress for " + style + " " + face + " " + facing
-                    );
-                }
-            }
-            assertFalse(
-                    CreateMechanicalButton.particleOrigin(BlockPos.ZERO, Direction.UP)
-                            .equals(CreateMechanicalButton.particleOrigin(BlockPos.ZERO, Direction.DOWN)),
-                    "Expected particle origin to track attach face normal"
-            );
-        }
     }
 
     private static List<String> findOptionalModViolations(List<CompiledClass> compiledClasses) {

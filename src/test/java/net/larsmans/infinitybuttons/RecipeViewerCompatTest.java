@@ -88,7 +88,7 @@ class RecipeViewerCompatTest {
                     .collect(Collectors.toSet());
         }
 
-        assertEquals(16, itemTagFiles.size(), "Expected 16 item tags in data/infinitybuttons/tags/item/");
+        assertEquals(15, itemTagFiles.size(), "Expected 15 item tags in data/infinitybuttons/tags/item/");
         assertEquals(itemTagFiles, emiModelFiles, "Every item tag must have a 1:1 matching EMI tag icon model");
 
         Path stoneLargeButtonsModel = emiModelsDir.resolve("stone_large_buttons.json");

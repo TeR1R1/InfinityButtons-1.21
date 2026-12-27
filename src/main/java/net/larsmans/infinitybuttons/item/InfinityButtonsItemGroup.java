@@ -20,7 +20,6 @@ import net.larsmans.infinitybuttons.block.custom.secretbutton.BookshelfSecretBut
 import net.larsmans.infinitybuttons.block.custom.secretbutton.PlankSecretButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureMechanismButton;
-import net.larsmans.infinitybuttons.compat.create.CreateMechanicalButton;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureOpticalButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesMechanismButton;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
@@ -83,8 +82,6 @@ public class InfinityButtonsItemGroup {
             return block instanceof WoodenButton ? "AA" : "AZ";
         } else if (block instanceof EmergencyButton || block instanceof SafeEmergencyButton) {
             return "C";
-        } else if (block instanceof CreateMechanicalButton) {
-            return "CA";
         } else if (block instanceof AbstractSecretButton) {
             if (block instanceof BookshelfSecretButton) {
                 return "DA";

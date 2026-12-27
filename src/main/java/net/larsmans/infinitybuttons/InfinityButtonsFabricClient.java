@@ -22,11 +22,6 @@ import net.larsmans.infinitybuttons.compat.anotherfurniture.client.AnotherFurnit
 import net.larsmans.infinitybuttons.compat.bop.BopBlockEntities;
 import net.larsmans.infinitybuttons.compat.bop.BopCompat;
 import net.larsmans.infinitybuttons.compat.bop.client.BopFantasyBlockEntityRenderer;
-import net.larsmans.infinitybuttons.compat.chipped.ChippedBlockEntities;
-import net.larsmans.infinitybuttons.compat.chipped.ChippedCompat;
-import net.larsmans.infinitybuttons.compat.chipped.client.ChippedWorkbenchBlockEntityRenderer;
-import net.larsmans.infinitybuttons.compat.create.CreateCompat;
-import net.larsmans.infinitybuttons.compat.create.client.CreateClientCompat;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlockEntities;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerCompat;
 import net.larsmans.infinitybuttons.compat.deeperdarker.client.DeeperDarkerBlockEntityRenderer;
@@ -99,9 +94,6 @@ public class InfinityButtonsFabricClient implements ClientModInitializer {
                     BopFantasyBlockEntityRenderer::new
             );
         }
-        if (IBServices.PLATFORM.isModLoaded(CreateCompat.CREATE_MOD_ID)) {
-            CreateClientCompat.registerBlockEntityRenderers();
-        }
         if (IBServices.PLATFORM.isModLoaded(FarmersDelightCompat.FARMERS_DELIGHT_MOD_ID)) {
             BlockEntityRenderers.register(
                     FarmersDelightBlockEntities.KITCHEN_BUTTON.get(),
@@ -115,12 +107,6 @@ public class InfinityButtonsFabricClient implements ClientModInitializer {
             BlockEntityRenderers.register(
                     WaystonesBlockEntities.RUNIC_BUTTON.get(),
                     WaystonesRunicBlockEntityRenderer::new
-            );
-        }
-        if (IBServices.PLATFORM.isModLoaded(ChippedCompat.CHIPPED_MOD_ID)) {
-            BlockEntityRenderers.register(
-                    ChippedBlockEntities.WORKBENCH_BUTTON.get(),
-                    ChippedWorkbenchBlockEntityRenderer::new
             );
         }
         if (IBServices.PLATFORM.isModLoaded(AnotherFurnitureCompat.ANOTHER_FURNITURE_MOD_ID)) {

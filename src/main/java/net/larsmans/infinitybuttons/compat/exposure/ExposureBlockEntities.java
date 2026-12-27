@@ -31,25 +31,19 @@ public final class ExposureBlockEntities {
         //? if fabric {
         /*return FabricBlockEntityTypeBuilder.create(
                 ExposureOpticalBlockEntity::new,
-                ExposureBlocks.CAMERA_SHUTTER_BUTTON.get(),
-                ExposureBlocks.LIGHTROOM_PRINT_BUTTON.get(),
-                ExposureBlocks.PHOTOGRAPH_FRAME_SECRET_BUTTON.get()
+                ExposureBlocks.LIGHTROOM_PRINT_BUTTON.get()
         ).build();
         *///?} elif >=1.21.4 {
         /*return new BlockEntityType<>(
                 ExposureOpticalBlockEntity::new,
                 Set.of(
-                        ExposureBlocks.CAMERA_SHUTTER_BUTTON.get(),
-                        ExposureBlocks.LIGHTROOM_PRINT_BUTTON.get(),
-                        ExposureBlocks.PHOTOGRAPH_FRAME_SECRET_BUTTON.get()
+                        ExposureBlocks.LIGHTROOM_PRINT_BUTTON.get()
                 )
         );
         *///?} else {
         return BlockEntityType.Builder.of(
                 ExposureOpticalBlockEntity::new,
-                ExposureBlocks.CAMERA_SHUTTER_BUTTON.get(),
-                ExposureBlocks.LIGHTROOM_PRINT_BUTTON.get(),
-                ExposureBlocks.PHOTOGRAPH_FRAME_SECRET_BUTTON.get()
+                ExposureBlocks.LIGHTROOM_PRINT_BUTTON.get()
         ).build(null);
         //?}
     }

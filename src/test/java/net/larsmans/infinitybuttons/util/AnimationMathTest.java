@@ -2,7 +2,6 @@ package net.larsmans.infinitybuttons.util;
 
 import net.larsmans.infinitybuttons.client.animation.EasingCurves;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyAnimation;
-import net.larsmans.infinitybuttons.compat.create.CreateMechanicalAnimation;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenAnimation;
 import net.larsmans.infinitybuttons.compat.supplementaries.MechanismAnimationCurves;
 import net.larsmans.infinitybuttons.compat.waystones.WaystonesRunicAnimation;
@@ -151,7 +150,6 @@ class AnimationMathTest {
         assertEquals(0.0f, BopFantasyAnimation.clamp01(Float.NaN), EPSILON);
         assertEquals(0.0f, WaystonesRunicAnimation.clamp01(Float.NaN), EPSILON);
         assertEquals(0.0f, FarmersDelightKitchenAnimation.clamp01(Float.NaN), EPSILON);
-        assertEquals(0.0f, CreateMechanicalAnimation.clamp01(Float.NaN), EPSILON);
         assertEquals(0.0f, MechanismAnimationCurves.clamp01(Float.NaN), EPSILON);
 
         float expectedZeroOvershoot = AnimationMath.easeOutCubic(0.5f);
@@ -159,12 +157,10 @@ class AnimationMathTest {
         assertEquals(expectedZeroOvershoot, BopFantasyAnimation.easeOutBack(0.5f, -2.0f), EPSILON);
         assertEquals(expectedZeroOvershoot, WaystonesRunicAnimation.easeOutBack(0.5f, -2.0f), EPSILON);
         assertEquals(expectedZeroOvershoot, FarmersDelightKitchenAnimation.easeOutBack(0.5f, -2.0f), EPSILON);
-        assertEquals(expectedZeroOvershoot, CreateMechanicalAnimation.easeOutBack(0.5f, -2.0f), EPSILON);
         assertEquals(expectedZeroOvershoot, MechanismAnimationCurves.easeOutBack(0.5f, -2.0f), EPSILON);
 
         assertEquals(0.0f, BopFantasyAnimation.dampedSpringImpulse(Float.NaN, 1.2f, 0.3f), EPSILON);
         assertEquals(0.0f, WaystonesRunicAnimation.dampedSpringImpulse(Float.NaN, 1.2f, 0.3f), EPSILON);
         assertEquals(0.0f, FarmersDelightKitchenAnimation.dampedSpringImpulse(Float.NaN, 1.2f, 0.3f), EPSILON);
-        assertEquals(0.0f, CreateMechanicalAnimation.dampedSpringWave(Float.NaN, 1.2f, 0.3f), EPSILON);
     }
 }

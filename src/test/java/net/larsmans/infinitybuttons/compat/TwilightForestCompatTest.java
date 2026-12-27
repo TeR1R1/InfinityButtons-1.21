@@ -2,7 +2,6 @@ package net.larsmans.infinitybuttons.compat;
 
 //? if neoforge {
 import net.larsmans.infinitybuttons.MinecraftTestBootstrapExtension;
-import net.larsmans.infinitybuttons.block.custom.button.TrophyButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
 import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationManager;
@@ -10,7 +9,6 @@ import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationObserv
 import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationRenderer;
 import net.larsmans.infinitybuttons.client.animation.EasingCurves;
 import net.larsmans.infinitybuttons.compat.twilightforest.CarminiteReactorButton;
-import net.larsmans.infinitybuttons.compat.twilightforest.TwilightBossTrophyButton;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightJarButton;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightSoundHelper;
@@ -24,7 +22,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import org.junit.jupiter.api.Test;
@@ -38,68 +35,25 @@ import static net.larsmans.infinitybuttons.TestBlockFactory.testBlockProperties;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MinecraftTestBootstrapExtension.class)
 class TwilightForestCompatTest {
 
     @Test
-    void testAllNineBossTrophyButtonsRegisteredAndConfigured() {
+    void testTwilightForestInteractiveBlocksRegistered() {
         Set<String> registeredPaths = new TreeSet<>();
         for (RegistryEntry<? extends Block> entry : TwilightForestBlocks.BLOCKS.getEntries()) {
             registeredPaths.add(entry.getId().getPath());
         }
 
-        Set<String> expectedNewBlocks = Set.of(
-                "naga_trophy_button",
-                "lich_trophy_button",
-                "minoshroom_trophy_button",
-                "hydra_trophy_button",
-                "knight_phantom_trophy_button",
-                "ur_ghast_trophy_button",
-                "alpha_yeti_trophy_button",
-                "snow_queen_trophy_button",
-                "quest_ram_trophy_button",
+        Set<String> expectedBlocks = Set.of(
                 "carminite_reactor_button",
                 "firefly_jar_button",
                 "cicada_jar_button"
         );
-        assertTrue(registeredPaths.containsAll(expectedNewBlocks),
-                "Expected all 12 new Twilight Forest interactive blocks to be registered, found: " + registeredPaths);
-
-        assertEquals(9, TwilightBossTrophyButton.BossTrophyType.values().length);
-        for (TwilightBossTrophyButton.BossTrophyType type : TwilightBossTrophyButton.BossTrophyType.values()) {
-            BlockBehaviour.Properties props = testBlockProperties(type.name().toLowerCase() + "_trophy_button")
-                    .noOcclusion()
-                    .strength(1.0f)
-                    .sound(SoundType.WOOD)
-                    .lightLevel(state -> state.getValue(TwilightBossTrophyButton.PRESSED) ? 7 : 0);
-            TwilightBossTrophyButton trophy = constructTestBlock(() -> new TwilightBossTrophyButton(props, type));
-
-            assertInstanceOf(TrophyButton.class, trophy);
-            assertEquals(type, trophy.getBossType());
-            assertEquals(20, trophy.getPressTicks());
-
-            BlockState idleState = trophy.defaultBlockState();
-            BlockState pressedState = idleState.setValue(TwilightBossTrophyButton.PRESSED, true);
-            assertFalse(idleState.getValue(TwilightBossTrophyButton.PRESSED));
-            assertEquals(0, idleState.getLightEmission(), "Idle boss trophy should emit light 0");
-            assertEquals(7, pressedState.getLightEmission(), "Pressed boss trophy should emit light 7");
-
-            assertEquals("twilightforest", type.soundId().getNamespace());
-            assertNotNull(type.particle());
-            assertNotNull(type.secondaryParticle());
-            assertNotNull(type.accentSound());
-            assertFalse(trophy instanceof EntityBlock,
-                    "Boss trophy button must use zero-BlockEntity client animation framework");
-            assertTrue(ClientButtonAnimationObserver.isTrackedAnimatedBlock(trophy),
-                    "Boss trophy button must be tracked by ClientButtonAnimationObserver");
-            assertEquals(type.fallbackSound(), type.resolvePressSound(),
-                    "Without twilightforest loaded, boss sound resolution must safely return vanilla fallback");
-            assertNull(BlockRenderLayerHelper.classify(trophy));
-        }
+        assertTrue(registeredPaths.containsAll(expectedBlocks),
+                "Expected Twilight Forest interactive blocks to be registered, found: " + registeredPaths);
     }
 
     @Test
@@ -185,10 +139,6 @@ class TwilightForestCompatTest {
     void testZeroBlockEntityArticulatedRendererNonlinearEasingAndAudioRandomization() {
         TwilightForestClientCompat.registerArticulatedRenderers();
 
-        TwilightBossTrophyButton naga = constructTestBlock(() -> new TwilightBossTrophyButton(
-                testBlockProperties("naga_trophy_button_anim"),
-                TwilightBossTrophyButton.BossTrophyType.NAGA
-        ));
         CarminiteReactorButton reactor = constructTestBlock(() -> new CarminiteReactorButton(
                 testBlockProperties("carminite_reactor_button_anim"),
                 () -> Blocks.REDSTONE_BLOCK
@@ -200,11 +150,6 @@ class TwilightForestCompatTest {
 
         assertInstanceOf(
                 TwilightMechanismArticulatedRenderer.class,
-                ClientButtonAnimationRenderer.findArticulatedRenderer(naga.defaultBlockState()),
-                "TwilightBossTrophyButton should resolve to TwilightMechanismArticulatedRenderer"
-        );
-        assertInstanceOf(
-                TwilightMechanismArticulatedRenderer.class,
                 ClientButtonAnimationRenderer.findArticulatedRenderer(reactor.defaultBlockState()),
                 "CarminiteReactorButton should resolve to TwilightMechanismArticulatedRenderer"
         );
@@ -214,32 +159,7 @@ class TwilightForestCompatTest {
                 "TwilightJarButton should resolve to TwilightMechanismArticulatedRenderer"
         );
 
-        // Boss Trophy pose: easeOutBack overshoot mid-press, upward tilt & tremor, clean rest on release
-        ClientButtonAnimationManager.AnimationEntry trophyPress = new ClientButtonAnimationManager.AnimationEntry(
-                "minecraft:overworld",
-                BlockPos.ZERO,
-                ClientButtonAnimationManager.AnimationKind.TROPHY_SPRING,
-                "IDLE",
-                "PRESSED",
-                0.0f,
-                1.0f,
-                0L,
-                ClientButtonAnimationObserver.TROPHY_PRESS_DURATION_TICKS,
-                0L,
-                EasingCurves.EasingType.EASE_OUT_BACK
-        );
         float midRaw = 0.55f;
-        float midBack = EasingCurves.easeOutBack(midRaw);
-        TwilightMechanismArticulatedRenderer.BossTrophyKinematicPose trophyMidPose =
-                TwilightMechanismArticulatedRenderer.computeBossTrophyPose(trophyPress, midBack, midBack, midRaw);
-        assertTrue(trophyMidPose.recoilOffset() > TwilightMechanismArticulatedRenderer.BOSS_MAX_WALL_RECOIL,
-                "Pressed boss trophy should overshoot wall recoil via easeOutBack");
-        assertTrue(trophyMidPose.tiltUpDegrees() > TwilightMechanismArticulatedRenderer.BOSS_MAX_TILT_UP_DEGREES,
-                "Pressed boss trophy should tilt upward with overshoot");
-        assertTrue(Math.abs(trophyMidPose.tremorYawDegrees()) > 0.1f,
-                "Pressed boss trophy should exhibit damped spring roar tremor");
-        assertTrue(trophyMidPose.scaleDepth() < 1.0f && trophyMidPose.scaleWidth() > 1.0f,
-                "Pressed boss trophy should apply volume-preserving squash-and-stretch");
 
         // Carminite Reactor pose: energy pulse scale > 1.0 and micro-tremor mid-press
         ClientButtonAnimationManager.AnimationEntry reactorPress = new ClientButtonAnimationManager.AnimationEntry(
