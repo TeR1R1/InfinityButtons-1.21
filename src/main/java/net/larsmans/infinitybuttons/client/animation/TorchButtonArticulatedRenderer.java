@@ -8,7 +8,6 @@ import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
 import net.larsmans.infinitybuttons.util.AnimationMath;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -71,13 +70,7 @@ public final class TorchButtonArticulatedRenderer implements ArticulatedButtonRe
         poseStack.pushPose();
         applyTorchTiltTransform(poseStack, state, isWallTorch, tiltDegrees);
 
-        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(
-                state,
-                poseStack,
-                context.bufferSource(),
-                context.packedLight(),
-                context.packedOverlay()
-        );
+        ClientButtonAnimationRenderer.renderAnimatedBlockState(context);
         poseStack.popPose();
     }
 

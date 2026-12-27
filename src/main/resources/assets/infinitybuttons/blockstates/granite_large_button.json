@@ -32,41 +32,41 @@
     },
     "pressed=false,face=ceiling,facing=north": {
       "model": "infinitybuttons:block/large_buttons/granite_large_button",
-      "x": 180
+      "x": 180,
+      "y": 180
     },
     "pressed=true,face=ceiling,facing=north": {
       "model": "infinitybuttons:block/large_buttons/granite_large_button_pressed",
-      "x": 180
+      "x": 180,
+      "y": 180
     },
     "pressed=false,face=ceiling,facing=east": {
       "model": "infinitybuttons:block/large_buttons/granite_large_button",
       "x": 180,
-      "y": 90
+      "y": 270
     },
     "pressed=true,face=ceiling,facing=east": {
       "model": "infinitybuttons:block/large_buttons/granite_large_button_pressed",
       "x": 180,
-      "y": 90
+      "y": 270
     },
     "pressed=false,face=ceiling,facing=south": {
       "model": "infinitybuttons:block/large_buttons/granite_large_button",
-      "x": 180,
-      "y": 180
+      "x": 180
     },
     "pressed=true,face=ceiling,facing=south": {
       "model": "infinitybuttons:block/large_buttons/granite_large_button_pressed",
-      "x": 180,
-      "y": 180
+      "x": 180
     },
     "pressed=false,face=ceiling,facing=west": {
       "model": "infinitybuttons:block/large_buttons/granite_large_button",
       "x": 180,
-      "y": 270
+      "y": 90
     },
     "pressed=true,face=ceiling,facing=west": {
       "model": "infinitybuttons:block/large_buttons/granite_large_button_pressed",
       "x": 180,
-      "y": 270
+      "y": 90
     },
     "pressed=false,face=wall,facing=north": {
       "model": "infinitybuttons:block/large_buttons/granite_large_button",

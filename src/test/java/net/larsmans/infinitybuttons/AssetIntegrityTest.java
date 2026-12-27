@@ -1639,6 +1639,130 @@ class AssetIntegrityTest {
         return JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
     }
 
+    @Test
+    void testAllFaceAttachedCeilingBlockstatesMatchVanillaRotation() throws IOException {
+        Path assetsRoot = resolveModAssetsRoot();
+        List<Path> blockstateFiles = listJsonFiles(assetsRoot.resolve("blockstates"));
+        Map<String, Integer> expectedCeilingY = Map.of(
+                "north", 180,
+                "east", 270,
+                "south", 0,
+                "west", 90
+        );
+
+        List<String> failures = new ArrayList<>();
+        int checkedEntries = 0;
+
+        for (Path file : blockstateFiles) {
+            String fileName = file.getFileName().toString();
+            JsonObject json = parseJsonObject(file);
+
+            if (json.has("variants")) {
+                JsonObject variants = json.getAsJsonObject("variants");
+                for (Map.Entry<String, JsonElement> entry : variants.entrySet()) {
+                    Map<String, String> props = parseVariantKeyProperties(entry.getKey());
+                    if (!"ceiling".equals(props.get("face")) || !props.containsKey("facing")) {
+                        continue;
+                    }
+                    String facing = props.get("facing");
+                    Integer expectedY = expectedCeilingY.get(facing);
+                    if (expectedY == null) {
+                        continue;
+                    }
+                    checkedEntries++;
+                    validateCeilingApplyRotation(fileName, "variants[" + entry.getKey() + "]",
+                            entry.getValue(), expectedY, failures);
+                }
+            }
+
+            if (json.has("multipart")) {
+                JsonArray parts = json.getAsJsonArray("multipart");
+                for (int i = 0; i < parts.size(); i++) {
+                    JsonObject part = parts.get(i).getAsJsonObject();
+                    if (!part.has("when") || !part.get("when").isJsonObject() || !part.has("apply")) {
+                        continue;
+                    }
+                    JsonObject when = part.getAsJsonObject("when");
+                    if (!when.has("face") || !"ceiling".equals(when.get("face").getAsString())
+                            || !when.has("facing") || !when.get("facing").isJsonPrimitive()) {
+                        continue;
+                    }
+                    String facing = when.get("facing").getAsString();
+                    Integer expectedY = expectedCeilingY.get(facing);
+                    if (expectedY == null) {
+                        continue;
+                    }
+                    checkedEntries++;
+                    validateCeilingApplyRotation(fileName, "multipart[" + i + "].apply",
+                            part.get("apply"), expectedY, failures);
+                }
+            }
+        }
+
+        assertTrue(checkedEntries > 0, "Expected ceiling-mounted button blockstate entries to validate");
+        assertTrue(failures.isEmpty(),
+                () -> "Ceiling blockstate rotation mismatches:\n - " + String.join("\n - ", failures));
+    }
+
+    @Test
+    void testLargeButtonInventoryTopFaceUvIsNotInverted() throws IOException {
+        Path modelFile = resolveModAssetsRoot().resolve("models/block/large_button_inventory.json");
+        JsonObject json = parseJsonObject(modelFile);
+        JsonArray elements = json.getAsJsonArray("elements");
+        assertFalse(elements == null || elements.isEmpty(), "Expected elements in large_button_inventory.json");
+        JsonArray upUv = elements.get(0).getAsJsonObject()
+                .getAsJsonObject("faces")
+                .getAsJsonObject("up")
+                .getAsJsonArray("uv");
+        assertTrue(upUv != null && upUv.size() == 4, "Expected 4-element UV array for up face");
+        double u1 = upUv.get(0).getAsDouble();
+        double v1 = upUv.get(1).getAsDouble();
+        double u2 = upUv.get(2).getAsDouble();
+        double v2 = upUv.get(3).getAsDouble();
+        assertTrue(u1 < u2 && v1 < v2,
+                () -> "Expected non-inverted top-face UV in large_button_inventory.json, got " + upUv);
+    }
+
+    private static Map<String, String> parseVariantKeyProperties(String variantKey) {
+        Map<String, String> props = new HashMap<>();
+        if (variantKey == null || variantKey.isEmpty()) {
+            return props;
+        }
+        for (String pair : variantKey.split(",")) {
+            int eq = pair.indexOf('=');
+            if (eq > 0 && eq < pair.length() - 1) {
+                props.put(pair.substring(0, eq), pair.substring(eq + 1));
+            }
+        }
+        return props;
+    }
+
+    private static void validateCeilingApplyRotation(
+            String fileName,
+            String context,
+            JsonElement applyElement,
+            int expectedY,
+            List<String> failures
+    ) {
+        if (applyElement.isJsonArray()) {
+            JsonArray array = applyElement.getAsJsonArray();
+            for (int i = 0; i < array.size(); i++) {
+                validateCeilingApplyRotation(fileName, context + "[" + i + "]", array.get(i), expectedY, failures);
+            }
+            return;
+        }
+        if (!applyElement.isJsonObject()) {
+            return;
+        }
+        JsonObject obj = applyElement.getAsJsonObject();
+        int actualX = obj.has("x") ? obj.get("x").getAsInt() : 0;
+        int actualY = obj.has("y") ? obj.get("y").getAsInt() : 0;
+        if (actualX != 180 || actualY != expectedY) {
+            failures.add(fileName + " " + context + " has (x=" + actualX + ", y=" + actualY
+                    + ") but vanilla ceiling rotation requires (x=180, y=" + expectedY + ")");
+        }
+    }
+
     private static Path resolveModAssetsRoot() {
         Path current = Path.of("").toAbsolutePath().normalize();
         while (current != null) {

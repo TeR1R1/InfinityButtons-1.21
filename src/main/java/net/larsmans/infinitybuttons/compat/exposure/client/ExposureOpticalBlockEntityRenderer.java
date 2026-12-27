@@ -183,23 +183,23 @@ public class ExposureOpticalBlockEntityRenderer implements BlockEntityRenderer<E
         }
     }
 
-    private static void applyFaceAndFacingTransform(PoseStack poseStack, AttachFace face, Direction facing) {
+    static void applyFaceAndFacingTransform(PoseStack poseStack, AttachFace face, Direction facing) {
         poseStack.translate(0.5f, 0.5f, 0.5f);
         poseStack.mulPose(Axis.YP.rotationDegrees(facingToYRot(facing)));
         switch (face) {
             case FLOOR -> {
             }
             case CEILING -> poseStack.mulPose(Axis.XP.rotationDegrees(180.0f));
-            case WALL -> poseStack.mulPose(Axis.XP.rotationDegrees(90.0f));
+            case WALL -> poseStack.mulPose(Axis.XP.rotationDegrees(-90.0f));
         }
         poseStack.translate(-0.5f, -0.5f, -0.5f);
     }
 
-    private static float facingToYRot(Direction facing) {
+    static float facingToYRot(Direction facing) {
         return switch (facing) {
+            case EAST -> -90.0f;
             case SOUTH -> 180.0f;
             case WEST -> 90.0f;
-            case EAST -> 270.0f;
             default -> 0.0f;
         };
     }

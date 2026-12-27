@@ -21,16 +21,21 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+//? if >=1.21.5 {
+/*import net.minecraft.client.renderer.block.ModelBlockRenderer;
+*///?}
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.phys.AABB;
@@ -156,7 +161,7 @@ public final class ClientButtonAnimationRenderer {
             return false;
         }
         ResourceKey<Level> dimension = resolveDimension(level);
-        return dimension != null && ClientButtonAnimationManager.INSTANCE.isAnimating(dimension, pos);
+        return dimension != null && ClientButtonAnimationManager.INSTANCE.onSectionCompilerCheck(dimension, pos);
     }
 
     @Nullable
@@ -190,10 +195,12 @@ public final class ClientButtonAnimationRenderer {
             if (!ClientButtonAnimationManager.dimensionKey(level.dimension()).equals(dimensionId)) {
                 return;
             }
-            int sectionX = SectionPos.blockToSectionCoord(pos.getX());
-            int sectionY = SectionPos.blockToSectionCoord(pos.getY());
-            int sectionZ = SectionPos.blockToSectionCoord(pos.getZ());
-            minecraft.levelRenderer.setSectionDirty(sectionX, sectionY, sectionZ);
+            // Use setBlocksDirty so LevelRenderer marks the section with playerChanged=true,
+            // enabling synchronous main-thread compilation in the same frame and eliminating async ghosting.
+            minecraft.levelRenderer.setBlocksDirty(
+                    pos.getX(), pos.getY(), pos.getZ(),
+                    pos.getX(), pos.getY(), pos.getZ()
+            );
         };
         if (minecraft.isSameThread()) {
             dirtyTask.run();
@@ -237,6 +244,85 @@ public final class ClientButtonAnimationRenderer {
             return RenderType.cutout();
         }
         return RenderType.solid();
+    }
+
+    /**
+     * Maps a chunk-layer {@link RenderType} ({@code solid}/{@code cutout}/{@code translucent})
+     * to the corresponding block-atlas {@link Sheets} {@link RenderType} for immediate dynamic rendering.
+     */
+    public static RenderType resolveBlockSheetRenderType(@Nullable RenderType layerRenderType) {
+        if (layerRenderType == RenderType.translucent()) {
+            return Sheets.translucentItemSheet();
+        }
+        if (layerRenderType == RenderType.cutout() || layerRenderType == RenderType.cutoutMipped()) {
+            return Sheets.cutoutBlockSheet();
+        }
+        return Sheets.solidBlockSheet();
+    }
+
+    /**
+     * Renders an articulated animated block state using its resolved block-atlas {@link RenderType}
+     * and live world-position {@code BlockColors} tint across 1.21.1 / 1.21.4 / 1.21.5 × NeoForge / Fabric.
+     */
+    public static void renderAnimatedBlockState(ArticulatedButtonRenderer.ArticulatedRenderContext context) {
+        renderAnimatedBlockState(
+                context.level(),
+                context.pos(),
+                context.state(),
+                context.poseStack(),
+                context.bufferSource(),
+                context.packedLight(),
+                context.packedOverlay(),
+                context.renderType()
+        );
+    }
+
+    @SuppressWarnings("checkstyle:ParameterNumber")
+    public static void renderAnimatedBlockState(
+            ClientLevel level,
+            BlockPos pos,
+            BlockState state,
+            PoseStack poseStack,
+            MultiBufferSource bufferSource,
+            int packedLight,
+            int packedOverlay,
+            @Nullable RenderType layerRenderType
+    ) {
+        if (state.getRenderShape() != RenderShape.MODEL) {
+            return;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        BlockRenderDispatcher blockRenderer = minecraft.getBlockRenderer();
+        int tint = minecraft.getBlockColors().getColor(state, level, pos, 0);
+        float red = (tint >> 16 & 255) / 255.0f;
+        float green = (tint >> 8 & 255) / 255.0f;
+        float blue = (tint & 255) / 255.0f;
+        RenderType sheetType = resolveBlockSheetRenderType(layerRenderType);
+        VertexConsumer consumer = bufferSource.getBuffer(sheetType);
+        //? if >=1.21.5 {
+        /*ModelBlockRenderer.renderModel(
+                poseStack.last(),
+                consumer,
+                blockRenderer.getBlockModel(state),
+                red,
+                green,
+                blue,
+                packedLight,
+                packedOverlay
+        );
+        *///?} else {
+        blockRenderer.getModelRenderer().renderModel(
+                poseStack.last(),
+                consumer,
+                state,
+                blockRenderer.getBlockModel(state),
+                red,
+                green,
+                blue,
+                packedLight,
+                packedOverlay
+        );
+        //?}
     }
 
     /**
@@ -318,6 +404,9 @@ public final class ClientButtonAnimationRenderer {
 
         for (ClientButtonAnimationManager.AnimationEntry entry : entries) {
             BlockPos pos = entry.pos();
+            if (!ClientButtonAnimationManager.INSTANCE.shouldRenderDynamicModel(level.dimension(), pos)) {
+                continue;
+            }
             Vec3 blockCenter = Vec3.atCenterOf(pos);
             if (SableCompat.distanceWithSubLevels(level, cameraPos, blockCenter) > MAX_RENDER_DISTANCE) {
                 continue;
@@ -330,8 +419,10 @@ public final class ClientButtonAnimationRenderer {
             }
 
             Vec3 projectedOrigin = SableCompat.projectOutOfSubLevel(level, Vec3.atLowerCornerOf(pos));
-            float eased = entry.easedProgress(gameTime, partialTick);
-            float interpolated = entry.interpolatedValue(gameTime, partialTick);
+            boolean pendingRestore = ClientButtonAnimationManager.INSTANCE.isPendingRestore(level.dimension(), pos);
+            float rawProgress = pendingRestore ? 1.0f : entry.rawProgress(gameTime, partialTick);
+            float eased = pendingRestore ? 1.0f : entry.easedProgress(gameTime, partialTick);
+            float interpolated = pendingRestore ? entry.targetValue() : entry.interpolatedValue(gameTime, partialTick);
             int packedLight = LevelRenderer.getLightColor(level, pos);
 
             poseStack.pushPose();
@@ -359,8 +450,9 @@ public final class ClientButtonAnimationRenderer {
                         renderType
                 ));
             } else {
-                float rawProgress = entry.rawProgress(gameTime, partialTick);
-                renderSimplePressButton(state, entry, eased, rawProgress, poseStack, bufferSource, packedLight);
+                renderSimplePressButton(
+                        level, pos, state, entry, eased, rawProgress, poseStack, bufferSource, packedLight, renderType
+                );
             }
 
             poseStack.popPose();
@@ -572,14 +664,18 @@ public final class ClientButtonAnimationRenderer {
         poseStack.translate(-transform.anchorX(), -transform.anchorY(), -transform.anchorZ());
     }
 
+    @SuppressWarnings("checkstyle:ParameterNumber")
     private static void renderSimplePressButton(
+            ClientLevel level,
+            BlockPos pos,
             BlockState state,
             ClientButtonAnimationManager.AnimationEntry entry,
             float easedProgress,
             float rawProgress,
             PoseStack poseStack,
             MultiBufferSource bufferSource,
-            int packedLight
+            int packedLight,
+            RenderType renderType
     ) {
         SurfaceAnchoredPressTransform transform =
                 computeSurfaceAnchoredPressTransform(state, entry, easedProgress, rawProgress);
@@ -587,12 +683,15 @@ public final class ClientButtonAnimationRenderer {
         poseStack.pushPose();
         applySurfaceAnchoredPressTransform(poseStack, transform);
 
-        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(
+        renderAnimatedBlockState(
+                level,
+                pos,
                 state,
                 poseStack,
                 bufferSource,
                 packedLight,
-                OverlayTexture.NO_OVERLAY
+                OverlayTexture.NO_OVERLAY,
+                renderType
         );
         poseStack.popPose();
     }

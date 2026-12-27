@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.larsmans.infinitybuttons.block.custom.button.DecorativePropButton;
 import net.larsmans.infinitybuttons.util.AnimationMath;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -112,13 +111,7 @@ public final class DecorativePropArticulatedRenderer implements ArticulatedButto
         poseStack.mulPose(Axis.YP.rotationDegrees(yRot));
         poseStack.translate(-0.5d, 0.0d, -0.5d);
 
-        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(
-                state,
-                poseStack,
-                context.bufferSource(),
-                context.packedLight(),
-                context.packedOverlay()
-        );
+        ClientButtonAnimationRenderer.renderAnimatedBlockState(context);
         poseStack.popPose();
     }
 }

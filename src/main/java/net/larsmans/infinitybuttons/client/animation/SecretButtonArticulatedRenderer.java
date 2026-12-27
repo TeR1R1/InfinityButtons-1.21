@@ -3,7 +3,6 @@ package net.larsmans.infinitybuttons.client.animation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -62,13 +61,7 @@ public final class SecretButtonArticulatedRenderer implements ArticulatedButtonR
                 inwardDir.getStepZ() * displacement
         );
 
-        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(
-                state,
-                poseStack,
-                context.bufferSource(),
-                context.packedLight(),
-                context.packedOverlay()
-        );
+        ClientButtonAnimationRenderer.renderAnimatedBlockState(context);
         poseStack.popPose();
     }
 }
