@@ -125,11 +125,11 @@ public class AnotherFurnitureMechanismBlockEntityRenderer
                 255, 255, 255, 255, packedLight, packedOverlay, true, false);
         poseStack.popPose();
 
-        // Plunging brass striker cap on top of dome
+        // Plunging brass striker cap seated into the dome crown (y1 = 4.5px) so release rebound never leaves a gap
         poseStack.pushPose();
         poseStack.translate(0.0f, -plungePx * PIXEL, 0.0f);
         renderBox(poseStack.last(), consumer, bellSprite,
-                6.5f, 5.0f, 6.5f, 9.5f, 7.0f, 9.5f,
+                6.5f, 4.5f, 6.5f, 9.5f, 7.0f, 9.5f,
                 5.0f, 0.0f, 11.0f, 4.0f,
                 255, 255, 255, 255, packedLight, packedOverlay, true, true);
         poseStack.popPose();

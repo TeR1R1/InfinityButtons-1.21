@@ -106,4 +106,140 @@ public final class AnimationMath {
         double base = 0.5 - 0.5 * Math.cos(phase);
         return clamp01((float) (base * base * (3.0 - 2.0 * base)));
     }
+
+    /**
+     * Axis-aligned bounding box in local block units ({@code 1.0 = 16px}) for pure-math
+     * geometric anti-clipping envelope evaluation.
+     */
+    public record LocalBox(
+            float minX,
+            float minY,
+            float minZ,
+            float maxX,
+            float maxY,
+            float maxZ
+    ) {
+        public static LocalBox fromPixels(
+                float minXPx,
+                float minYPx,
+                float minZPx,
+                float maxXPx,
+                float maxYPx,
+                float maxZPx
+        ) {
+            return new LocalBox(
+                    minXPx / 16.0f,
+                    minYPx / 16.0f,
+                    minZPx / 16.0f,
+                    maxXPx / 16.0f,
+                    maxYPx / 16.0f,
+                    maxZPx / 16.0f
+            );
+        }
+    }
+
+    /**
+     * Computes the conservative vertical lift (in block units) required so that a bottom-anchored
+     * footprint {@code [-halfExtentX, +halfExtentX] x [-halfExtentZ, +halfExtentZ]} scaled by
+     * {@code scaleXZ} and rotated by {@code rotXDeg} and {@code rotZDeg} never dips below {@code y = 0}.
+     * Valid regardless of whether X or Z rotation is applied outer in {@code PoseStack}.
+     */
+    public static float computeTiltLiftCompensation(
+            float halfExtentX,
+            float halfExtentZ,
+            float rotXDeg,
+            float rotZDeg,
+            float scaleXZ
+    ) {
+        float hx = Float.isFinite(halfExtentX) ? Math.max(0.0f, halfExtentX) : 0.0f;
+        float hz = Float.isFinite(halfExtentZ) ? Math.max(0.0f, halfExtentZ) : 0.0f;
+        float sx = Float.isFinite(scaleXZ) ? Math.max(0.0f, scaleXZ) : 1.0f;
+        double rx = Float.isFinite(rotXDeg) ? Math.toRadians(rotXDeg) : 0.0;
+        double rz = Float.isFinite(rotZDeg) ? Math.toRadians(rotZDeg) : 0.0;
+        return (float) (hx * sx * Math.abs(Math.sin(rz)) + hz * sx * Math.abs(Math.sin(rx)));
+    }
+
+    /**
+     * Evaluates all 8 corners of {@code box} under the transform
+     * {@code T(pivotX, 0, pivotZ) * RotX(rotXDeg) * RotZ(rotZDeg) * S(scaleXZ, scaleY, scaleXZ) * T(-pivotX, 0, -pivotZ)}
+     * (matching {@code PoseStack}: {@code mulPose(XP)} then {@code mulPose(ZP)} then {@code scale})
+     * and returns the minimum transformed Y coordinate in block units.
+     */
+    public static float computeMinTransformedYRotXZ(
+            LocalBox box,
+            float pivotX,
+            float pivotZ,
+            float rotXDeg,
+            float rotZDeg,
+            float scaleXZ,
+            float scaleY
+    ) {
+        return computeMinTransformedYInternal(box, pivotX, pivotZ, rotXDeg, rotZDeg, scaleXZ, scaleY, false);
+    }
+
+    /**
+     * Evaluates all 8 corners of {@code box} under the transform
+     * {@code T(pivotX, 0, pivotZ) * RotZ(rotZDeg) * RotX(rotXDeg) * S(scaleXZ, scaleY, scaleXZ) * T(-pivotX, 0, -pivotZ)}
+     * (matching {@code PoseStack}: {@code mulPose(ZP)} then {@code mulPose(XP)} then {@code scale})
+     * and returns the minimum transformed Y coordinate in block units.
+     */
+    public static float computeMinTransformedYRotZX(
+            LocalBox box,
+            float pivotX,
+            float pivotZ,
+            float rotXDeg,
+            float rotZDeg,
+            float scaleXZ,
+            float scaleY
+    ) {
+        return computeMinTransformedYInternal(box, pivotX, pivotZ, rotXDeg, rotZDeg, scaleXZ, scaleY, true);
+    }
+
+    @SuppressWarnings("checkstyle:ParameterNumber")
+    private static float computeMinTransformedYInternal(
+            LocalBox box,
+            float pivotX,
+            float pivotZ,
+            float rotXDeg,
+            float rotZDeg,
+            float scaleXZ,
+            float scaleY,
+            boolean rotZOuter
+    ) {
+        double rx = Float.isFinite(rotXDeg) ? Math.toRadians(rotXDeg) : 0.0;
+        double rz = Float.isFinite(rotZDeg) ? Math.toRadians(rotZDeg) : 0.0;
+        double cosX = Math.cos(rx);
+        double sinX = Math.sin(rx);
+        double cosZ = Math.cos(rz);
+        double sinZ = Math.sin(rz);
+        float sx = Float.isFinite(scaleXZ) ? scaleXZ : 1.0f;
+        float sy = Float.isFinite(scaleY) ? scaleY : 1.0f;
+
+        float[] xs = {box.minX(), box.maxX()};
+        float[] ys = {box.minY(), box.maxY()};
+        float[] zs = {box.minZ(), box.maxZ()};
+
+        float minY = Float.POSITIVE_INFINITY;
+        for (float x : xs) {
+            double lx = (x - pivotX) * sx;
+            for (float y : ys) {
+                double ly = y * sy;
+                for (float z : zs) {
+                    double lz = (z - pivotZ) * sx;
+                    double ty;
+                    if (rotZOuter) {
+                        double yAfterX = ly * cosX - lz * sinX;
+                        ty = lx * sinZ + yAfterX * cosZ;
+                    } else {
+                        double yAfterZ = lx * sinZ + ly * cosZ;
+                        ty = yAfterZ * cosX - lz * sinX;
+                    }
+                    if (ty < minY) {
+                        minY = (float) ty;
+                    }
+                }
+            }
+        }
+        return minY;
+    }
 }

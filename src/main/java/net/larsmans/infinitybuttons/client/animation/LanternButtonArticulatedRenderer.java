@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.larsmans.infinitybuttons.block.custom.LanternButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
+import net.larsmans.infinitybuttons.util.AnimationMath;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -73,11 +74,15 @@ public final class LanternButtonArticulatedRenderer implements ArticulatedButton
             poseStack.mulPose(Axis.XP.rotationDegrees(swingDegrees * 0.45f));
             poseStack.translate(-0.5d, -1.0d, -0.5d);
         } else {
-            // Standing lantern: surface-anchored settle around base (0.5, 0.0, 0.5) so base never sinks below y=0.
+            // Standing lantern: surface-anchored settle around base (0.5, liftY, 0.5) so base never sinks below y=0.
             float envelope = 1.0f - EasingCurves.clamp01(rawProgress);
             float scaleY = 1.0f - 0.08f * context.interpolatedValue() * envelope;
-            poseStack.translate(0.5d, 0.0d, 0.5d);
-            poseStack.mulPose(Axis.ZP.rotationDegrees(swingDegrees * 0.35f));
+            float standTiltDeg = swingDegrees * 0.35f;
+            float liftY = AnimationMath.computeTiltLiftCompensation(
+                    3.0f / 16.0f, 3.0f / 16.0f, 0.0f, standTiltDeg, 1.0f
+            );
+            poseStack.translate(0.5d, liftY, 0.5d);
+            poseStack.mulPose(Axis.ZP.rotationDegrees(standTiltDeg));
             poseStack.scale(1.0f, scaleY, 1.0f);
             poseStack.translate(-0.5d, 0.0d, -0.5d);
         }

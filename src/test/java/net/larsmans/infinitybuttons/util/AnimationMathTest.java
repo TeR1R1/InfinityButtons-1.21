@@ -163,4 +163,21 @@ class AnimationMathTest {
         assertEquals(0.0f, WaystonesRunicAnimation.dampedSpringImpulse(Float.NaN, 1.2f, 0.3f), EPSILON);
         assertEquals(0.0f, FarmersDelightKitchenAnimation.dampedSpringImpulse(Float.NaN, 1.2f, 0.3f), EPSILON);
     }
+
+    @Test
+    void testTiltLiftCompensationAndMinTransformedBoxYGuardsAndBounds() {
+        assertEquals(0.0f, AnimationMath.computeTiltLiftCompensation(0.5f, 0.5f, 0.0f, 0.0f, 1.0f), EPSILON);
+        assertEquals(0.0f, AnimationMath.computeTiltLiftCompensation(Float.NaN, -1.0f, 15.0f, 15.0f, 1.0f), EPSILON);
+        assertEquals(0.0f, AnimationMath.computeTiltLiftCompensation(0.5f, 0.5f, Float.NaN, Float.NaN, Float.NaN), EPSILON);
+
+        float lift = AnimationMath.computeTiltLiftCompensation(0.4375f, 0.4375f, 5.0f, 10.0f, 1.05f);
+        assertTrue(lift > 0.0f, "Non-zero tilt must require positive lift compensation");
+
+        AnimationMath.LocalBox box = AnimationMath.LocalBox.fromPixels(1.0f, 0.0f, 1.0f, 15.0f, 1.5f, 15.0f);
+        float minRotXZ = AnimationMath.computeMinTransformedYRotXZ(box, 0.5f, 0.5f, 5.0f, 10.0f, 1.05f, 1.0f);
+        float minRotZX = AnimationMath.computeMinTransformedYRotZX(box, 0.5f, 0.5f, 5.0f, 10.0f, 1.05f, 1.0f);
+        assertTrue(minRotXZ < 0.0f && minRotZX < 0.0f, "Tilted box around y=0 must dip negative before lift");
+        assertTrue(lift + minRotXZ >= -EPSILON, "Tilt lift must keep RotXZ minimum corner >= 0");
+        assertTrue(lift + minRotZX >= -EPSILON, "Tilt lift must keep RotZX minimum corner >= 0");
+    }
 }

@@ -1,0 +1,491 @@
+package net.larsmans.infinitybuttons;
+
+import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationManager;
+import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationObserver;
+import net.larsmans.infinitybuttons.client.animation.DecorativePropArticulatedRenderer;
+import net.larsmans.infinitybuttons.client.animation.EasingCurves;
+import net.larsmans.infinitybuttons.client.animation.LanternButtonArticulatedRenderer;
+import net.larsmans.infinitybuttons.client.animation.TorchButtonArticulatedRenderer;
+import net.larsmans.infinitybuttons.compat.aether.AetherCelestialAnimation;
+import net.larsmans.infinitybuttons.compat.aether.AetherCelestialButton;
+import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureAnimationCurves;
+import net.larsmans.infinitybuttons.compat.bop.BopFantasyAnimation;
+import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
+import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerAnimation;
+import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerButton;
+import net.larsmans.infinitybuttons.compat.exposure.ExposureOpticalAnimation;
+import net.larsmans.infinitybuttons.compat.exposure.ExposureOpticalButton;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenAnimation;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
+//? if neoforge {
+import net.larsmans.infinitybuttons.compat.twilightforest.client.TwilightMechanismArticulatedRenderer;
+//?}
+import net.larsmans.infinitybuttons.compat.waystones.WaystonesRunicAnimation;
+import net.larsmans.infinitybuttons.compat.waystones.WaystonesRunicButton;
+import net.larsmans.infinitybuttons.util.AnimationMath;
+import net.minecraft.core.BlockPos;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * Pure-JVM 3D vertex-envelope tests verifying that all retained compat and core button animations
+ * satisfy strict physical anti-clipping bounds (e.g. {@code minY >= -1e-5} for floor/tabletop blocks)
+ * across full press/release timelines.
+ */
+@ExtendWith(MinecraftTestBootstrapExtension.class)
+class AnimationAntiClippingEnvelopeTest {
+
+    private static final float EPSILON = 1.0e-5f;
+    private static final float PX = 1.0f / 16.0f;
+    private static final String OVERWORLD = "minecraft:overworld";
+
+    @Test
+    void testFarmersDelightCuttingBoardNeverClipsBelowTableAndEliminatesSidewaysRoll() {
+        AnimationMath.LocalBox boardBox = FarmersDelightKitchenAnimation.CUTTING_BOARD_BOUNDS;
+        for (boolean pressed : new boolean[]{true, false}) {
+            for (int pStep = 0; pStep <= 20; pStep++) {
+                float progress = pStep / 20.0f;
+                for (int tStep = 0; tStep <= 40; tStep++) {
+                    float phaseTicks = tStep;
+                    FarmersDelightKitchenAnimation.UtensilPose pose = FarmersDelightKitchenAnimation.solvePose(
+                            FarmersDelightKitchenButton.KitchenUtensilType.CUTTING_BOARD,
+                            progress,
+                            phaseTicks,
+                            pressed
+                    );
+                    assertTrue(pose.bodyOffsetY() >= -EPSILON,
+                            "Cutting board bodyOffsetY must never be negative: " + pose.bodyOffsetY());
+                    assertEquals(0.0f, pose.bodyRollDeg(), EPSILON,
+                            "Cutting board should not wobble sideways");
+
+                    Matrix4f matrix = new Matrix4f()
+                            .translate(0.5f, pose.bodyOffsetY(), 0.5f)
+                            .rotateZ((float) Math.toRadians(pose.bodyPitchDeg()))
+                            .rotateX((float) Math.toRadians(pose.bodyRollDeg()))
+                            .scale(pose.bodyScaleXZ(), pose.bodyScaleY(), pose.bodyScaleXZ())
+                            .translate(-0.5f, 0.0f, -0.5f);
+
+                    float minY = minTransformedY(matrix, boardBox);
+                    float maxY = maxTransformedY(matrix, boardBox);
+                    assertTrue(minY >= -EPSILON,
+                            "Cutting board clipped below y=0: minY=" + minY
+                                    + " at p=" + progress + ", t=" + phaseTicks + ", pressed=" + pressed);
+                    assertTrue(maxY <= 1.0f + EPSILON,
+                            "Cutting board exceeded unit render bounds maxY=1.0: " + maxY);
+                }
+            }
+        }
+    }
+
+    @Test
+    void testFarmersDelightSkilletPanAndLongHandleNeverClipBelowSurface() {
+        AnimationMath.LocalBox panBox = FarmersDelightKitchenAnimation.SKILLET_PAN_BOUNDS;
+        AnimationMath.LocalBox handleBox = FarmersDelightKitchenAnimation.SKILLET_HANDLE_BOUNDS;
+        float pivotZ = FarmersDelightKitchenAnimation.SKILLET_PIVOT_Z_BLOCKS;
+
+        for (boolean pressed : new boolean[]{true, false}) {
+            for (int pStep = 0; pStep <= 20; pStep++) {
+                float progress = pStep / 20.0f;
+                for (int tStep = 0; tStep <= 40; tStep++) {
+                    float phaseTicks = tStep;
+                    FarmersDelightKitchenAnimation.UtensilPose pose = FarmersDelightKitchenAnimation.solvePose(
+                            FarmersDelightKitchenButton.KitchenUtensilType.SKILLET,
+                            progress,
+                            phaseTicks,
+                            pressed
+                    );
+                    Matrix4f matrix = new Matrix4f()
+                            .translate(0.5f, pose.bodyOffsetY(), pivotZ)
+                            .rotateX((float) Math.toRadians(pose.bodyPitchDeg()))
+                            .rotateZ((float) Math.toRadians(pose.bodyRollDeg()))
+                            .scale(pose.bodyScaleXZ(), pose.bodyScaleY(), pose.bodyScaleXZ())
+                            .translate(-0.5f, 0.0f, -pivotZ);
+
+                    float minPanY = minTransformedY(matrix, panBox);
+                    float minHandleY = minTransformedY(matrix, handleBox);
+                    float maxY = Math.max(maxTransformedY(matrix, panBox), maxTransformedY(matrix, handleBox));
+
+                    assertTrue(minPanY >= -EPSILON,
+                            "Skillet pan clipped below y=0: minPanY=" + minPanY
+                                    + " at p=" + progress + ", t=" + phaseTicks + ", pressed=" + pressed);
+                    assertTrue(minHandleY >= -EPSILON,
+                            "Skillet long handle clipped below y=0: minHandleY=" + minHandleY
+                                    + " at p=" + progress + ", t=" + phaseTicks + ", pressed=" + pressed);
+                    assertTrue(maxY <= FarmersDelightKitchenAnimation.EXPANDED_RENDER_BOUNDS_MAX_Y + EPSILON,
+                            "Skillet exceeded expanded render bounds maxY: " + maxY);
+                }
+            }
+        }
+    }
+
+    @Test
+    void testFarmersDelightCookingPotBodyNeverClipsBelowSurface() {
+        AnimationMath.LocalBox potBody = AnimationMath.LocalBox.fromPixels(2.0f, 0.0f, 2.0f, 14.0f, 10.0f, 14.0f);
+        for (boolean pressed : new boolean[]{true, false}) {
+            for (int pStep = 0; pStep <= 20; pStep++) {
+                float progress = pStep / 20.0f;
+                for (int tStep = 0; tStep <= 40; tStep++) {
+                    float phaseTicks = tStep;
+                    FarmersDelightKitchenAnimation.UtensilPose pose = FarmersDelightKitchenAnimation.solvePose(
+                            FarmersDelightKitchenButton.KitchenUtensilType.COOKING_POT,
+                            progress,
+                            phaseTicks,
+                            pressed
+                    );
+                    Matrix4f matrix = new Matrix4f()
+                            .translate(0.5f, pose.bodyOffsetY(), 0.5f)
+                            .rotateZ((float) Math.toRadians(pose.bodyRollDeg()))
+                            .scale(pose.bodyScaleXZ(), pose.bodyScaleY(), pose.bodyScaleXZ())
+                            .translate(-0.5f, 0.0f, -0.5f);
+
+                    float minY = minTransformedY(matrix, potBody);
+                    assertTrue(minY >= -EPSILON,
+                            "Cooking pot body clipped below y=0: minY=" + minY
+                                    + " at p=" + progress + ", t=" + phaseTicks + ", pressed=" + pressed);
+                }
+            }
+        }
+    }
+
+    @Test
+    void testBopFantasyAllVariantsNeverClipMountingPlane() {
+        for (BopFantasyButton.Variant variant : BopFantasyButton.Variant.values()) {
+            for (boolean pressed : new boolean[]{true, false}) {
+                for (int pStep = 0; pStep <= 10; pStep++) {
+                    float progress = pStep / 10.0f;
+                    for (int tStep = 0; tStep <= 20; tStep += 2) {
+                        BopFantasyAnimation.FantasyButtonPose pose = BopFantasyAnimation.solvePose(
+                                variant, progress, tStep, tStep * 2.5f, pressed, pressed ? 0.0f : 0.5f
+                        );
+                        float liftY = BopFantasyAnimation.computeBaseLiftBlocks(pose);
+                        Matrix4f baseMatrix = new Matrix4f()
+                                .translate(0.5f, liftY, 0.5f)
+                                .rotateX((float) Math.toRadians(pose.tiltXDeg()))
+                                .rotateZ((float) Math.toRadians(pose.tiltZDeg()))
+                                .scale(pose.scaleXZ(), pose.scaleY(), pose.scaleXZ())
+                                .translate(-0.5f, 0.0f, -0.5f);
+
+                        AnimationMath.LocalBox baseBox = AnimationMath.LocalBox.fromPixels(
+                                4.0f, 0.0f, 4.0f, 12.0f, pose.buttonHeightPx(), 12.0f
+                        );
+                        assertTrue(minTransformedY(baseMatrix, baseBox) >= -EPSILON,
+                                "BoP base clipped y<0 for " + variant);
+
+                        Matrix4f overlayMatrix = new Matrix4f(baseMatrix)
+                                .translate(0.5f, 0.0f, 0.5f)
+                                .scale(pose.glowScale(), 1.0f, pose.glowScale())
+                                .translate(-0.5f, 0.0f, -0.5f);
+                        AnimationMath.LocalBox overlayBox = AnimationMath.LocalBox.fromPixels(
+                                3.92f, 0.02f, 3.92f, 12.08f, pose.buttonHeightPx() + 0.06f, 12.08f
+                        );
+                        assertTrue(minTransformedY(overlayMatrix, overlayBox) >= -EPSILON,
+                                "BoP overlay clipped y<0 for " + variant);
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    void testWaystonesRunicAllVariantsNeverClipMountingPlane() {
+        for (WaystonesRunicButton.Variant variant : WaystonesRunicButton.Variant.values()) {
+            for (boolean pressed : new boolean[]{true, false}) {
+                for (int pStep = 0; pStep <= 10; pStep++) {
+                    float progress = pStep / 10.0f;
+                    for (int tStep = 0; tStep <= 20; tStep += 2) {
+                        WaystonesRunicAnimation.RunicButtonPose pose = WaystonesRunicAnimation.solvePose(
+                                variant, progress, tStep, tStep * 2.5f, pressed, pressed ? 0.0f : 0.5f
+                        );
+                        float liftY = WaystonesRunicAnimation.computeBaseLiftBlocks(pose);
+                        Matrix4f baseMatrix = new Matrix4f()
+                                .translate(0.5f, liftY, 0.5f)
+                                .rotateX((float) Math.toRadians(pose.tiltXDeg()))
+                                .rotateZ((float) Math.toRadians(pose.tiltZDeg()))
+                                .scale(pose.scaleXZ(), pose.scaleY(), pose.scaleXZ())
+                                .translate(-0.5f, 0.0f, -0.5f);
+
+                        AnimationMath.LocalBox baseBox = AnimationMath.LocalBox.fromPixels(
+                                4.0f, 0.0f, 4.0f, 12.0f, pose.buttonHeightPx(), 12.0f
+                        );
+                        assertTrue(minTransformedY(baseMatrix, baseBox) >= -EPSILON,
+                                "Waystones base clipped y<0 for " + variant);
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    void testAetherCelestialAllVariantsAndMimicLidNeverClipMountingPlane() {
+        AnimationMath.LocalBox mimicLid = AnimationMath.LocalBox.fromPixels(4.0f, 2.2f, 4.0f, 12.0f, 3.8f, 12.0f);
+        AnimationMath.LocalBox mimicLatch = AnimationMath.LocalBox.fromPixels(7.2f, 1.8f, 3.6f, 8.8f, 3.1f, 4.1f);
+
+        for (AetherCelestialButton.Variant variant : AetherCelestialButton.Variant.values()) {
+            for (boolean pressed : new boolean[]{true, false}) {
+                for (int pStep = 0; pStep <= 10; pStep++) {
+                    float progress = pStep / 10.0f;
+                    for (int tStep = 0; tStep <= 20; tStep += 2) {
+                        AetherCelestialAnimation.AetherCelestialPose pose = AetherCelestialAnimation.solvePose(
+                                variant, progress, tStep, tStep * 2.0f, pressed, pressed ? 0.0f : 0.4f
+                        );
+                        float liftY = AetherCelestialAnimation.computeBaseLiftBlocks(pose);
+                        Matrix4f baseMatrix = new Matrix4f()
+                                .translate(0.5f, liftY, 0.5f)
+                                .rotateX((float) Math.toRadians(pose.tiltXDeg()))
+                                .rotateZ((float) Math.toRadians(pose.tiltZDeg()))
+                                .scale(pose.scaleXZ(), pose.scaleY(), pose.scaleXZ())
+                                .translate(-0.5f, 0.0f, -0.5f);
+
+                        AnimationMath.LocalBox baseBox = AnimationMath.LocalBox.fromPixels(
+                                4.0f, 0.0f, 4.0f, 12.0f, pose.buttonHeightPx(), 12.0f
+                        );
+                        assertTrue(minTransformedY(baseMatrix, baseBox) >= -EPSILON,
+                                "Aether base clipped y<0 for " + variant);
+
+                        if (variant == AetherCelestialButton.Variant.CHEST_MIMIC) {
+                            Matrix4f lidMatrix = new Matrix4f(baseMatrix)
+                                    .translate(0.5f, 2.2f * PX, 12.0f * PX)
+                                    .rotateX((float) Math.toRadians(pose.lidAngleDeg()))
+                                    .translate(-0.5f, -2.2f * PX, -12.0f * PX);
+                            assertTrue(minTransformedY(lidMatrix, mimicLid) >= -EPSILON,
+                                    "Aether mimic lid clipped y<0 at angle=" + pose.lidAngleDeg());
+                            assertTrue(minTransformedY(lidMatrix, mimicLatch) >= -EPSILON,
+                                    "Aether mimic latch clipped y<0 at angle=" + pose.lidAngleDeg());
+                            if (pose.lidAngleDeg() > 10.0f) {
+                                Vector3f frontEdge = new Vector3f(0.5f, 2.2f * PX, 4.0f * PX);
+                                lidMatrix.transformPosition(frontEdge);
+                                assertTrue(frontEdge.y > 2.2f * PX,
+                                        "Opened mimic lid front edge must lift upward, got y=" + frontEdge.y);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    void testDeeperDarkerAllVariantsNeverClipMountingPlane() {
+        for (DeeperDarkerButton.Variant variant : DeeperDarkerButton.Variant.values()) {
+            for (boolean pressed : new boolean[]{true, false}) {
+                for (int pStep = 0; pStep <= 10; pStep++) {
+                    float progress = pStep / 10.0f;
+                    for (int tStep = 0; tStep <= 20; tStep += 2) {
+                        DeeperDarkerAnimation.DeeperDarkerPose pose = DeeperDarkerAnimation.solvePose(
+                                variant, progress, tStep, tStep * 2.0f, pressed, pressed ? 0.0f : 0.4f
+                        );
+                        float liftY = DeeperDarkerAnimation.computeBaseLiftBlocks(variant, pose);
+                        Matrix4f baseMatrix = new Matrix4f()
+                                .translate(0.5f, liftY, 0.5f)
+                                .rotateX((float) Math.toRadians(pose.tiltXDeg()))
+                                .rotateZ((float) Math.toRadians(pose.tiltZDeg()))
+                                .scale(pose.scaleXZ(), pose.scaleY(), pose.scaleXZ())
+                                .translate(-0.5f, 0.0f, -0.5f);
+
+                        AnimationMath.LocalBox baseBox = variant == DeeperDarkerButton.Variant.ANCIENT_VASE
+                                ? AnimationMath.LocalBox.fromPixels(4.8f, 0.0f, 4.8f, 11.2f, 6.0f, 11.2f)
+                                : AnimationMath.LocalBox.fromPixels(4.0f, 0.0f, 4.0f, 12.0f, pose.buttonHeightPx(), 12.0f);
+                        assertTrue(minTransformedY(baseMatrix, baseBox) >= -EPSILON,
+                                "Deeper and Darker base clipped y<0 for " + variant);
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    void testAnotherFurnitureServiceBellAndExposureLightroomStayAboveFloorWithoutGaps() {
+        AnimationMath.LocalBox bellDome = AnimationMath.LocalBox.fromPixels(5.0f, 1.5f, 5.0f, 11.0f, 5.0f, 11.0f);
+        AnimationMath.LocalBox bellCap = AnimationMath.LocalBox.fromPixels(6.5f, 4.5f, 6.5f, 9.5f, 7.0f, 9.5f);
+        for (boolean pressed : new boolean[]{true, false}) {
+            for (int tick = 0; tick <= 30; tick++) {
+                float plungePx = AnotherFurnitureAnimationCurves.evaluateServiceBellPlungePx(pressed, tick, tick);
+                float wobbleDeg = AnotherFurnitureAnimationCurves.evaluateServiceBellRingWobbleDeg(pressed, tick);
+
+                Matrix4f domeMatrix = new Matrix4f()
+                        .translate(8.0f * PX, 2.0f * PX, 8.0f * PX)
+                        .rotateZ((float) Math.toRadians(wobbleDeg))
+                        .translate(-8.0f * PX, -2.0f * PX, -8.0f * PX);
+                assertTrue(minTransformedY(domeMatrix, bellDome) >= -EPSILON,
+                        "Service bell dome clipped y<0");
+
+                Matrix4f capMatrix = new Matrix4f().translate(0.0f, -plungePx * PX, 0.0f);
+                float capMinY = minTransformedY(capMatrix, bellCap);
+                assertTrue(capMinY >= -EPSILON, "Service bell striker cap clipped y<0");
+                assertTrue(capMinY <= 5.0f * PX + EPSILON,
+                        "Service bell striker cap detached above dome top: capMinY=" + capMinY);
+            }
+        }
+
+        for (ExposureOpticalButton.Variant variant : ExposureOpticalButton.Variant.values()) {
+            for (boolean pressed : new boolean[]{true, false}) {
+                for (int pStep = 0; pStep <= 20; pStep++) {
+                    float progress = pStep / 20.0f;
+                    ExposureOpticalAnimation.OpticalPose pose = ExposureOpticalAnimation.solvePose(
+                            variant, progress, 5.0f, pressed, 0.3f
+                    );
+                    float platenTop = Math.max(4.6f, 6.0f - pose.platenDepressPx());
+                    assertTrue(platenTop >= 4.6f - EPSILON,
+                            "Lightroom platen dipped into console housing");
+                }
+            }
+        }
+    }
+
+    //? if neoforge {
+    @Test
+    void testTwilightForestJarNeverClipsBelowSurfaceAcrossPressAndRelease() {
+        AnimationMath.LocalBox jarBox = AnimationMath.LocalBox.fromPixels(3.0f, 0.0f, 3.0f, 13.0f, 14.0f, 13.0f);
+        ClientButtonAnimationManager.AnimationEntry press = new ClientButtonAnimationManager.AnimationEntry(
+                OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.PRESS,
+                "UNPRESSED", "PRESSED", 0.0f, 1.0f, 0L,
+                ClientButtonAnimationObserver.SIMPLE_PRESS_DURATION_TICKS, 0L, EasingCurves.EasingType.EASE_OUT_CUBIC
+        );
+        ClientButtonAnimationManager.AnimationEntry release = new ClientButtonAnimationManager.AnimationEntry(
+                OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.PRESS,
+                "PRESSED", "UNPRESSED", 1.0f, 0.0f, 0L,
+                ClientButtonAnimationObserver.SIMPLE_RELEASE_DURATION_TICKS, 0L, EasingCurves.EasingType.EASE_OUT_BACK
+        );
+
+        for (ClientButtonAnimationManager.AnimationEntry entry : new ClientButtonAnimationManager.AnimationEntry[]{press, release}) {
+            for (int step = 0; step <= 40; step++) {
+                float raw = step / 40.0f;
+                float eased = entry == press ? EasingCurves.easeOutCubic(raw) : EasingCurves.easeOutBack(raw);
+                float interp = entry == press ? eased : 1.0f - eased;
+                TwilightMechanismArticulatedRenderer.JarKinematicPose pose =
+                        TwilightMechanismArticulatedRenderer.computeJarPose(entry, interp, eased, raw);
+
+                Matrix4f matrix = new Matrix4f()
+                        .translate(0.5f, pose.verticalOffset(), 0.5f)
+                        .rotateX((float) Math.toRadians(pose.wiggleXDegrees()))
+                        .rotateZ((float) Math.toRadians(pose.wiggleZDegrees()))
+                        .scale(pose.scaleXZ(), pose.scaleY(), pose.scaleXZ())
+                        .translate(-0.5f, 0.0f, -0.5f);
+                float minY = minTransformedY(matrix, jarBox);
+                assertTrue(minY >= -EPSILON,
+                        "Twilight jar clipped below y=0: minY=" + minY + " at raw=" + raw);
+            }
+        }
+    }
+    //?}
+
+    @Test
+    void testCoreArticulatedPropsLanternAndStandingTorchNeverClipFloor() {
+        AnimationMath.LocalBox fullWidthProp = AnimationMath.LocalBox.fromPixels(0.0f, 0.0f, 0.0f, 16.0f, 16.0f, 16.0f);
+        ClientButtonAnimationManager.AnimationEntry propPress = new ClientButtonAnimationManager.AnimationEntry(
+                OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.PROP_BOUNCE,
+                "IDLE", "PRESSED", 0.0f, 1.0f, 0L,
+                ClientButtonAnimationObserver.PROP_PRESS_DURATION_TICKS, 0L, EasingCurves.EasingType.EASE_OUT_BACK
+        );
+        ClientButtonAnimationManager.AnimationEntry propRelease = new ClientButtonAnimationManager.AnimationEntry(
+                OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.PROP_BOUNCE,
+                "PRESSED", "IDLE", 1.0f, 0.0f, 0L,
+                ClientButtonAnimationObserver.PROP_RELEASE_DURATION_TICKS, 0L, EasingCurves.EasingType.SPRING
+        );
+
+        for (ClientButtonAnimationManager.AnimationEntry entry : new ClientButtonAnimationManager.AnimationEntry[]{propPress, propRelease}) {
+            for (int step = 0; step <= 40; step++) {
+                float raw = step / 40.0f;
+                float eased = entry == propPress ? EasingCurves.easeOutBack(raw) : EasingCurves.spring(raw);
+                float interp = entry == propPress ? eased : 1.0f - eased;
+                DecorativePropArticulatedRenderer.PropPose pose =
+                        DecorativePropArticulatedRenderer.computePropPose(entry, interp, eased, raw);
+
+                Matrix4f matrix = new Matrix4f()
+                        .translate(0.5f, pose.verticalOffset(), 0.5f)
+                        .rotateX((float) Math.toRadians(pose.tiltXDegrees()))
+                        .rotateZ((float) Math.toRadians(pose.tiltZDegrees()))
+                        .scale(pose.scaleXZ(), pose.scaleY(), pose.scaleXZ())
+                        .translate(-0.5f, 0.0f, -0.5f);
+                assertTrue(minTransformedY(matrix, fullWidthProp) >= -EPSILON,
+                        "Decorative prop clipped below y=0 at raw=" + raw);
+            }
+        }
+
+        // Standing lantern [5, 0, 5] -> [11, 7, 11]
+        AnimationMath.LocalBox standingLantern = AnimationMath.LocalBox.fromPixels(5.0f, 0.0f, 5.0f, 11.0f, 7.0f, 11.0f);
+        ClientButtonAnimationManager.AnimationEntry lanternEntry = new ClientButtonAnimationManager.AnimationEntry(
+                OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.LANTERN_SWING,
+                "IDLE", "PRESSED", 0.0f, 1.0f, 0L, 14, 0L, EasingCurves.EasingType.SPRING
+        );
+        for (int step = 0; step <= 40; step++) {
+            float raw = step / 40.0f;
+            float eased = EasingCurves.spring(raw);
+            float swing = LanternButtonArticulatedRenderer.computeSwingAngleDegrees(lanternEntry, eased, raw);
+            float standTilt = swing * 0.35f;
+            float liftY = AnimationMath.computeTiltLiftCompensation(3.0f * PX, 3.0f * PX, 0.0f, standTilt, 1.0f);
+            float scaleY = 1.0f - 0.08f * eased * (1.0f - raw);
+            Matrix4f matrix = new Matrix4f()
+                    .translate(0.5f, liftY, 0.5f)
+                    .rotateZ((float) Math.toRadians(standTilt))
+                    .scale(1.0f, scaleY, 1.0f)
+                    .translate(-0.5f, 0.0f, -0.5f);
+            assertTrue(minTransformedY(matrix, standingLantern) >= -EPSILON,
+                    "Standing lantern clipped below y=0 at raw=" + raw);
+        }
+
+        // Standing torch [7, 0, 7] -> [9, 10, 9]
+        AnimationMath.LocalBox standingTorch = AnimationMath.LocalBox.fromPixels(7.0f, 0.0f, 7.0f, 9.0f, 10.0f, 9.0f);
+        ClientButtonAnimationManager.AnimationEntry torchEntry = new ClientButtonAnimationManager.AnimationEntry(
+                OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.TORCH_TILT,
+                "IDLE", "ACTIVE", 0.0f, 1.0f, 0L, 6, 0L, EasingCurves.EasingType.EASE_OUT_BACK
+        );
+        for (int step = 0; step <= 40; step++) {
+            float raw = step / 40.0f;
+            float eased = EasingCurves.easeOutBack(raw);
+            float tilt = TorchButtonArticulatedRenderer.computeTiltDegrees(torchEntry, eased, raw, false);
+            float liftY = AnimationMath.computeTiltLiftCompensation(1.0f * PX, 1.0f * PX, tilt, 0.0f, 1.0f);
+            Matrix4f matrix = new Matrix4f()
+                    .translate(0.5f, liftY, 0.5f)
+                    .rotateX((float) Math.toRadians(tilt))
+                    .translate(-0.5f, 0.0f, -0.5f);
+            assertTrue(minTransformedY(matrix, standingTorch) >= -EPSILON,
+                    "Standing torch clipped below y=0 at raw=" + raw);
+        }
+    }
+
+    private static float minTransformedY(Matrix4f matrix, AnimationMath.LocalBox box) {
+        float minY = Float.POSITIVE_INFINITY;
+        float[] xs = {box.minX(), box.maxX()};
+        float[] ys = {box.minY(), box.maxY()};
+        float[] zs = {box.minZ(), box.maxZ()};
+        Vector3f v = new Vector3f();
+        for (float x : xs) {
+            for (float y : ys) {
+                for (float z : zs) {
+                    v.set(x, y, z);
+                    matrix.transformPosition(v);
+                    if (v.y < minY) {
+                        minY = v.y;
+                    }
+                }
+            }
+        }
+        return minY;
+    }
+
+    private static float maxTransformedY(Matrix4f matrix, AnimationMath.LocalBox box) {
+        float maxY = Float.NEGATIVE_INFINITY;
+        float[] xs = {box.minX(), box.maxX()};
+        float[] ys = {box.minY(), box.maxY()};
+        float[] zs = {box.minZ(), box.maxZ()};
+        Vector3f v = new Vector3f();
+        for (float x : xs) {
+            for (float y : ys) {
+                for (float z : zs) {
+                    v.set(x, y, z);
+                    matrix.transformPosition(v);
+                    if (v.y > maxY) {
+                        maxY = v.y;
+                    }
+                }
+            }
+        }
+        return maxY;
+    }
+}
