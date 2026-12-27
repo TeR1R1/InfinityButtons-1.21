@@ -38,9 +38,20 @@ import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherPropButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherStoveSecretButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherTrophyButton;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
+import net.larsmans.infinitybuttons.compat.supplementaries.CrankButton;
+import net.larsmans.infinitybuttons.compat.supplementaries.FaucetButton;
+import net.larsmans.infinitybuttons.compat.supplementaries.HourglassButton;
+import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlockEntities;
+import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
+import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesMechanismBlockEntity;
+import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesMechanismButton;
 //? if neoforge {
+import net.larsmans.infinitybuttons.compat.twilightforest.CarminiteReactorButton;
+import net.larsmans.infinitybuttons.compat.twilightforest.TwilightBossTrophyButton;
+import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestCompat;
+import net.larsmans.infinitybuttons.compat.twilightforest.TwilightJarButton;
 //?}
 import net.larsmans.infinitybuttons.platform.IBServices;
 import net.larsmans.infinitybuttons.registry.IBRegistrationHelpers;
@@ -81,7 +92,11 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 //?}
 
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 //? if neoforge && <1.21.5 {
 @GameTestHolder(InfinityButtons.MOD_ID)
@@ -91,6 +106,8 @@ import java.util.List;
 /*@EventBusSubscriber(modid = InfinityButtons.MOD_ID)
 *///?}
 public final class CrossModCompatibilityGameTests {
+    public static final String EXPECTED_COMPAT_MODS_PROPERTY = "infinitybuttons.expectedCompatMods";
+
     //? if neoforge && >=1.21.5 {
     /*private static final List<GameTestRegistrarSupport.TestEntry> TESTS = List.of(
             GameTestRegistrarSupport.test(
@@ -120,6 +137,14 @@ public final class CrossModCompatibilityGameTests {
             GameTestRegistrarSupport.test(
                     "farmers_delight_kitchen_buttons_interact_signal_and_reset",
                     CrossModCompatibilityGameTests::farmersDelightKitchenButtonsInteractSignalAndReset
+            ),
+            GameTestRegistrarSupport.test(
+                    "supplementaries_mechanism_buttons_interact_signal_and_reset",
+                    CrossModCompatibilityGameTests::supplementariesMechanismButtonsInteractSignalAndReset
+            ),
+            GameTestRegistrarSupport.test(
+                    "twilight_forest_buttons_behavior_lighting_and_reset",
+                    CrossModCompatibilityGameTests::twilightForestButtonsBehaviorLightingAndReset
             )
     );
     *///?}
@@ -218,6 +243,9 @@ public final class CrossModCompatibilityGameTests {
     @GameTest(template = "empty")
     //?}
     public static void conditionalCompatBlocksAndRecipesMatchLoadedMods(GameTestHelper helper) {
+        if (!assertAllExpectedCompatModsLoaded(helper)) {
+            return;
+        }
         RecipeManager recipeManager = helper.getLevel().getServer().getRecipeManager();
 
         if (!verifyConditionalCompatEntry(
@@ -418,6 +446,9 @@ public final class CrossModCompatibilityGameTests {
             }
         }
 
+        if (!assertExpectedCompatModLoaded(helper, CreateCompat.CREATE_MOD_ID)) {
+            return;
+        }
         if (IBServices.PLATFORM.isModLoaded(CreateCompat.CREATE_MOD_ID)) {
             BlockPos buttonPos = new BlockPos(2, 2, 2);
             helper.setBlock(buttonPos.below(), Blocks.STONE.defaultBlockState());
@@ -506,44 +537,74 @@ public final class CrossModCompatibilityGameTests {
             return;
         }
 
-        // 4. If optional compat mod is loaded, verify full in-world placement, press, signal, and scheduled reset
-        BlockPos supportPos = new BlockPos(1, 1, 1);
-        BlockPos propPos = new BlockPos(1, 2, 1);
-        helper.setBlock(supportPos, Blocks.STONE);
-        ResourceLocation blazierId = ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "blazier_button");
-        ResourceLocation jamJarId = ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "berry_jam_jar_button");
-        Block targetBlock = null;
-        if (IBServices.PLATFORM.isModLoaded(MyNethersDelightCompat.MY_NETHERS_DELIGHT_MOD_ID)
-                && BuiltInRegistries.BLOCK.containsKey(blazierId)) {
-            targetBlock = IBRegistrationHelpers.blockById(blazierId);
-        } else if (IBServices.PLATFORM.isModLoaded(HandcraftedCompat.HANDCRAFTED_MOD_ID)
-                && BuiltInRegistries.BLOCK.containsKey(jamJarId)) {
-            targetBlock = IBRegistrationHelpers.blockById(jamJarId);
-        }
-
-        if (targetBlock instanceof AbstractHorizontalButton compatButton) {
-            helper.setBlock(propPos, compatButton.defaultBlockState().setValue(AbstractHorizontalButton.FACING, Direction.NORTH));
-            Player player = GameTestBlockSupport.makePlayer(helper, GameType.SURVIVAL);
-            InteractionResult res = GameTestBlockSupport.useWithoutItemOnFace(helper, propPos, player, Direction.UP);
-            if (!res.consumesAction()
-                    || !GameTestBlockSupport.checkProperty(helper, propPos, AbstractHorizontalButton.PRESSED, true,
-                            "Compat decorative button pressed")
-                    || !GameTestBlockSupport.checkSignal(helper, propPos, Direction.UP, 15, 15,
-                            "Compat decorative button signal")) {
-                return;
-            }
-            helper.runAfterDelay(compatButton.getPressTicks() + 1, () -> {
-                if (GameTestBlockSupport.checkProperty(helper, propPos, AbstractHorizontalButton.PRESSED, false,
-                        "Compat decorative button reset")
-                        && GameTestBlockSupport.checkSignal(helper, propPos, Direction.UP, 0, 0,
-                                "Compat decorative button signal reset")) {
-                    helper.succeed();
-                }
-            });
+        // 4. Verify expected compat mods are actually loaded and test My Nether's Delight and Handcrafted independently
+        if (!assertExpectedCompatModLoaded(helper, MyNethersDelightCompat.MY_NETHERS_DELIGHT_MOD_ID)
+                || !assertExpectedCompatModLoaded(helper, HandcraftedCompat.HANDCRAFTED_MOD_ID)) {
             return;
         }
 
-        helper.succeed();
+        List<PlacedImmersiveButton> placedButtons = new ArrayList<>();
+        ResourceLocation blazierId = ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "blazier_button");
+        if (IBServices.PLATFORM.isModLoaded(MyNethersDelightCompat.MY_NETHERS_DELIGHT_MOD_ID)) {
+            if (!BuiltInRegistries.BLOCK.containsKey(blazierId)) {
+                GameTestBlockSupport.fail(helper, "My Nether's Delight is loaded but blazier_button is not registered");
+                return;
+            }
+            Block block = IBRegistrationHelpers.blockById(blazierId);
+            if (!(block instanceof AbstractHorizontalButton mndButton)) {
+                GameTestBlockSupport.fail(helper, "Expected blazier_button to be an AbstractHorizontalButton");
+                return;
+            }
+            placedButtons.add(new PlacedImmersiveButton("blazier_button", new BlockPos(1, 2, 1), mndButton));
+        }
+
+        ResourceLocation jamJarId = ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "berry_jam_jar_button");
+        if (IBServices.PLATFORM.isModLoaded(HandcraftedCompat.HANDCRAFTED_MOD_ID)) {
+            if (!BuiltInRegistries.BLOCK.containsKey(jamJarId)) {
+                GameTestBlockSupport.fail(helper, "Handcrafted is loaded but berry_jam_jar_button is not registered");
+                return;
+            }
+            Block block = IBRegistrationHelpers.blockById(jamJarId);
+            if (!(block instanceof AbstractHorizontalButton handcraftedButton)) {
+                GameTestBlockSupport.fail(helper, "Expected berry_jam_jar_button to be an AbstractHorizontalButton");
+                return;
+            }
+            placedButtons.add(new PlacedImmersiveButton("berry_jam_jar_button", new BlockPos(3, 2, 1), handcraftedButton));
+        }
+
+        if (placedButtons.isEmpty()) {
+            helper.succeed();
+            return;
+        }
+
+        Player player = GameTestBlockSupport.makePlayer(helper, GameType.SURVIVAL);
+        int maxResetDelay = 0;
+        for (PlacedImmersiveButton entry : placedButtons) {
+            helper.setBlock(entry.pos().below(), Blocks.STONE);
+            helper.setBlock(entry.pos(), entry.button().defaultBlockState()
+                    .setValue(AbstractHorizontalButton.FACING, Direction.NORTH));
+            InteractionResult res = GameTestBlockSupport.useWithoutItemOnFace(helper, entry.pos(), player, Direction.UP);
+            if (!res.consumesAction()
+                    || !GameTestBlockSupport.checkProperty(helper, entry.pos(), AbstractHorizontalButton.PRESSED, true,
+                            entry.label() + " pressed")
+                    || !GameTestBlockSupport.checkSignal(helper, entry.pos(), Direction.UP, 15, 15,
+                            entry.label() + " signal")) {
+                return;
+            }
+            maxResetDelay = Math.max(maxResetDelay, entry.button().getPressTicks() + 1);
+        }
+
+        helper.runAfterDelay(maxResetDelay, () -> {
+            for (PlacedImmersiveButton entry : placedButtons) {
+                if (!GameTestBlockSupport.checkProperty(helper, entry.pos(), AbstractHorizontalButton.PRESSED, false,
+                        entry.label() + " reset")
+                        || !GameTestBlockSupport.checkSignal(helper, entry.pos(), Direction.UP, 0, 0,
+                                entry.label() + " signal reset")) {
+                    return;
+                }
+            }
+            helper.succeed();
+        });
     }
 
     //? if neoforge && <1.21.5 {
@@ -580,6 +641,9 @@ public final class CrossModCompatibilityGameTests {
             }
         }
 
+        if (!assertExpectedCompatModLoaded(helper, BopCompat.BOP_MOD_ID)) {
+            return;
+        }
         if (!IBServices.PLATFORM.isModLoaded(BopCompat.BOP_MOD_ID)) {
             helper.succeed();
             return;
@@ -680,6 +744,9 @@ public final class CrossModCompatibilityGameTests {
             }
         }
 
+        if (!assertExpectedCompatModLoaded(helper, FarmersDelightCompat.FARMERS_DELIGHT_MOD_ID)) {
+            return;
+        }
         if (!IBServices.PLATFORM.isModLoaded(FarmersDelightCompat.FARMERS_DELIGHT_MOD_ID)) {
             helper.succeed();
             return;
@@ -716,6 +783,285 @@ public final class CrossModCompatibilityGameTests {
             }
             helper.succeed();
         });
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty")
+    //?}
+    public static void supplementariesMechanismButtonsInteractSignalAndReset(GameTestHelper helper) {
+        if (SupplementariesBlockEntities.BLOCK_ENTITIES.getEntries().size() != 1) {
+            GameTestBlockSupport.fail(helper, "Expected 1 Supplementaries mechanism BlockEntityType, found "
+                    + SupplementariesBlockEntities.BLOCK_ENTITIES.getEntries().size());
+            return;
+        }
+        if (SupplementariesMechanismButton.resolveSupplementariesSound(
+                FaucetButton.SOUND_FAUCET_TURN, net.minecraft.sounds.SoundEvents.LEVER_CLICK) == null
+                || SupplementariesMechanismButton.resolveSupplementariesSound(
+                        CrankButton.SOUND_CRANK, net.minecraft.sounds.SoundEvents.STONE_BUTTON_CLICK_ON) == null
+                || SupplementariesMechanismButton.resolveSupplementariesSound(
+                        HourglassButton.SOUND_TURN, net.minecraft.sounds.SoundEvents.SAND_FALL) == null
+                || SupplementariesMechanismButton.resolveSupplementariesSound(
+                        HourglassButton.SOUND_TICK, net.minecraft.sounds.SoundEvents.STONE_BUTTON_CLICK_OFF) == null) {
+            GameTestBlockSupport.fail(helper, "Resolved null sound for Supplementaries mechanism button");
+            return;
+        }
+
+        if (!assertExpectedCompatModLoaded(helper, SupplementariesCompat.SUPPLEMENTARIES_MOD_ID)) {
+            return;
+        }
+        if (!IBServices.PLATFORM.isModLoaded(SupplementariesCompat.SUPPLEMENTARIES_MOD_ID)) {
+            helper.succeed();
+            return;
+        }
+
+        BlockPos faucetWallPos = new BlockPos(1, 2, 0);
+        BlockPos faucetPos = new BlockPos(1, 2, 1);
+        BlockPos crankWallPos = new BlockPos(3, 2, 0);
+        BlockPos crankPos = new BlockPos(3, 2, 1);
+        BlockPos hourglassSupportPos = new BlockPos(2, 1, 3);
+        BlockPos hourglassPos = new BlockPos(2, 2, 3);
+
+        helper.setBlock(faucetWallPos, Blocks.STONE);
+        helper.setBlock(crankWallPos, Blocks.STONE);
+        helper.setBlock(hourglassSupportPos, Blocks.STONE);
+
+        helper.setBlock(faucetPos, SupplementariesBlocks.FAUCET_BUTTON.get().defaultBlockState()
+                .setValue(AbstractHorizontalButton.FACING, Direction.SOUTH));
+        helper.setBlock(crankPos, SupplementariesBlocks.CRANK_BUTTON.get().defaultBlockState()
+                .setValue(AbstractHorizontalButton.FACING, Direction.SOUTH));
+        helper.setBlock(hourglassPos, SupplementariesBlocks.HOURGLASS_BUTTON.get().defaultBlockState()
+                .setValue(AbstractHorizontalButton.FACING, Direction.NORTH));
+
+        for (BlockPos pos : List.of(faucetPos, crankPos, hourglassPos)) {
+            if (!(helper.getLevel().getBlockEntity(helper.absolutePos(pos)) instanceof SupplementariesMechanismBlockEntity)) {
+                GameTestBlockSupport.fail(helper, "Expected SupplementariesMechanismBlockEntity at " + pos);
+                return;
+            }
+        }
+
+        Player player = GameTestBlockSupport.makePlayer(helper, GameType.SURVIVAL);
+        InteractionResult faucetRes = GameTestBlockSupport.useWithoutItemOnFace(helper, faucetPos, player, Direction.SOUTH);
+        InteractionResult crankRes = GameTestBlockSupport.useWithoutItemOnFace(helper, crankPos, player, Direction.SOUTH);
+        InteractionResult hourglassRes = GameTestBlockSupport.useWithoutItemOnFace(helper, hourglassPos, player, Direction.UP);
+
+        if (!faucetRes.consumesAction()
+                || !GameTestBlockSupport.checkProperty(helper, faucetPos, AbstractHorizontalButton.PRESSED, true, "FaucetButton pressed")
+                || !GameTestBlockSupport.checkSignal(helper, faucetPos, Direction.SOUTH, 15, 15, "FaucetButton active signal")) {
+            return;
+        }
+        if (!crankRes.consumesAction()
+                || !GameTestBlockSupport.checkProperty(helper, crankPos, AbstractHorizontalButton.PRESSED, true, "CrankButton pressed")
+                || !GameTestBlockSupport.checkSignal(helper, crankPos, Direction.SOUTH, 15, 15, "CrankButton active signal")) {
+            return;
+        }
+        if (!hourglassRes.consumesAction()
+                || !GameTestBlockSupport.checkProperty(helper, hourglassPos, AbstractHorizontalButton.PRESSED, true, "HourglassButton pressed")
+                || !GameTestBlockSupport.checkSignal(helper, hourglassPos, Direction.UP, 15, 15, "HourglassButton active signal")) {
+            return;
+        }
+
+        helper.runAtTickTime(27, () -> {
+            if (!GameTestBlockSupport.checkProperty(helper, crankPos, AbstractHorizontalButton.PRESSED, false, "CrankButton reset after 25t")
+                    || !GameTestBlockSupport.checkSignal(helper, crankPos, Direction.SOUTH, 0, 0, "CrankButton signal reset")
+                    || !GameTestBlockSupport.checkProperty(helper, faucetPos, AbstractHorizontalButton.PRESSED, true, "FaucetButton still active at 27t")
+                    || !GameTestBlockSupport.checkProperty(helper, hourglassPos, AbstractHorizontalButton.PRESSED, true, "HourglassButton still active at 27t")) {
+                return;
+            }
+        });
+        helper.runAtTickTime(32, () -> {
+            if (!GameTestBlockSupport.checkProperty(helper, faucetPos, AbstractHorizontalButton.PRESSED, false, "FaucetButton reset after 30t")
+                    || !GameTestBlockSupport.checkSignal(helper, faucetPos, Direction.SOUTH, 0, 0, "FaucetButton signal reset")
+                    || !GameTestBlockSupport.checkProperty(helper, hourglassPos, AbstractHorizontalButton.PRESSED, true, "HourglassButton still active at 32t")) {
+                return;
+            }
+        });
+        helper.runAtTickTime(42, () -> {
+            if (!GameTestBlockSupport.checkProperty(helper, hourglassPos, AbstractHorizontalButton.PRESSED, false, "HourglassButton reset after 40t")
+                    || !GameTestBlockSupport.checkSignal(helper, hourglassPos, Direction.UP, 0, 0, "HourglassButton signal reset")) {
+                return;
+            }
+            helper.succeed();
+        });
+    }
+
+    //? if neoforge {
+    //? if <1.21.5 {
+    @GameTest(template = "empty")
+    //?}
+    public static void twilightForestButtonsBehaviorLightingAndReset(GameTestHelper helper) {
+        if (TwilightBossTrophyButton.BossTrophyType.values().length != 9) {
+            GameTestBlockSupport.fail(helper, "Expected 9 Twilight Forest boss trophy types, found "
+                    + TwilightBossTrophyButton.BossTrophyType.values().length);
+            return;
+        }
+        for (TwilightBossTrophyButton.BossTrophyType bossType : TwilightBossTrophyButton.BossTrophyType.values()) {
+            if (bossType.resolvePressSound() == null) {
+                GameTestBlockSupport.fail(helper, "Resolved null press sound for TwilightBossTrophyButton " + bossType);
+                return;
+            }
+        }
+        for (TwilightJarButton.JarType jarType : TwilightJarButton.JarType.values()) {
+            if (jarType.pressedLight() <= jarType.idleLight()
+                    || jarType.resolvePressSound() == null
+                    || jarType.resolveReleaseSound() == null) {
+                GameTestBlockSupport.fail(helper, "Invalid light or sound configuration for TwilightJarButton " + jarType);
+                return;
+            }
+        }
+
+        if (!assertExpectedCompatModLoaded(helper, TwilightForestCompat.TWILIGHT_FOREST_MOD_ID)) {
+            return;
+        }
+        if (!IBServices.PLATFORM.isModLoaded(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID)) {
+            helper.succeed();
+            return;
+        }
+
+        BlockPos reactorPos = new BlockPos(1, 2, 1);
+        BlockPos nagaWallPos = new BlockPos(3, 2, 0);
+        BlockPos nagaPos = new BlockPos(3, 2, 1);
+        BlockPos fireflySupportPos = new BlockPos(1, 1, 3);
+        BlockPos fireflyPos = new BlockPos(1, 2, 3);
+        BlockPos cicadaSupportPos = new BlockPos(3, 1, 3);
+        BlockPos cicadaPos = new BlockPos(3, 2, 3);
+
+        helper.setBlock(nagaWallPos, Blocks.STONE);
+        helper.setBlock(fireflySupportPos, Blocks.STONE);
+        helper.setBlock(cicadaSupportPos, Blocks.STONE);
+
+        helper.setBlock(reactorPos, TwilightForestBlocks.CARMINITE_REACTOR_BUTTON.get().defaultBlockState()
+                .setValue(CarminiteReactorButton.FACING, Direction.NORTH));
+        helper.setBlock(nagaPos, TwilightForestBlocks.NAGA_TROPHY_BUTTON.get().defaultBlockState()
+                .setValue(TwilightBossTrophyButton.FACING, Direction.SOUTH));
+        helper.setBlock(fireflyPos, TwilightForestBlocks.FIREFLY_JAR_BUTTON.get().defaultBlockState()
+                .setValue(TwilightJarButton.FACING, Direction.NORTH));
+        helper.setBlock(cicadaPos, TwilightForestBlocks.CICADA_JAR_BUTTON.get().defaultBlockState()
+                .setValue(TwilightJarButton.FACING, Direction.NORTH));
+
+        if (helper.getBlockState(reactorPos).getLightEmission() != 4
+                || helper.getBlockState(nagaPos).getLightEmission() != 0
+                || helper.getBlockState(fireflyPos).getLightEmission() != 10
+                || helper.getBlockState(cicadaPos).getLightEmission() != 0) {
+            GameTestBlockSupport.fail(helper, "Unexpected idle light emission for Twilight Forest buttons");
+            return;
+        }
+
+        Player player = GameTestBlockSupport.makePlayer(helper, GameType.SURVIVAL);
+        InteractionResult reactorRes = GameTestBlockSupport.useWithoutItemOnFace(helper, reactorPos, player, Direction.NORTH);
+        InteractionResult nagaRes = GameTestBlockSupport.useWithoutItemOnFace(helper, nagaPos, player, Direction.SOUTH);
+        InteractionResult fireflyRes = GameTestBlockSupport.useWithoutItemOnFace(helper, fireflyPos, player, Direction.UP);
+        InteractionResult cicadaRes = GameTestBlockSupport.useWithoutItemOnFace(helper, cicadaPos, player, Direction.UP);
+
+        if (!reactorRes.consumesAction()
+                || !GameTestBlockSupport.checkProperty(helper, reactorPos, CarminiteReactorButton.PRESSED, true, "CarminiteReactorButton pressed")
+                || !GameTestBlockSupport.checkSignal(helper, reactorPos, Direction.NORTH, 15, 15, "CarminiteReactorButton active signal")
+                || helper.getBlockState(reactorPos).getLightEmission() != 13) {
+            if (helper.getBlockState(reactorPos).getLightEmission() != 13) {
+                GameTestBlockSupport.fail(helper, "Expected CarminiteReactorButton pressed light 13");
+            }
+            return;
+        }
+        if (!nagaRes.consumesAction()
+                || !GameTestBlockSupport.checkProperty(helper, nagaPos, TwilightBossTrophyButton.PRESSED, true, "NagaTrophyButton pressed")
+                || !GameTestBlockSupport.checkSignal(helper, nagaPos, Direction.SOUTH, 15, 15, "NagaTrophyButton active signal")
+                || helper.getBlockState(nagaPos).getLightEmission() != 7) {
+            if (helper.getBlockState(nagaPos).getLightEmission() != 7) {
+                GameTestBlockSupport.fail(helper, "Expected NagaTrophyButton pressed light 7");
+            }
+            return;
+        }
+        if (!fireflyRes.consumesAction()
+                || !GameTestBlockSupport.checkProperty(helper, fireflyPos, TwilightJarButton.PRESSED, true, "FireflyJarButton pressed")
+                || !GameTestBlockSupport.checkSignal(helper, fireflyPos, Direction.UP, 15, 15, "FireflyJarButton active signal")
+                || helper.getBlockState(fireflyPos).getLightEmission() != 15) {
+            if (helper.getBlockState(fireflyPos).getLightEmission() != 15) {
+                GameTestBlockSupport.fail(helper, "Expected FireflyJarButton pressed light 15");
+            }
+            return;
+        }
+        if (!cicadaRes.consumesAction()
+                || !GameTestBlockSupport.checkProperty(helper, cicadaPos, TwilightJarButton.PRESSED, true, "CicadaJarButton pressed")
+                || !GameTestBlockSupport.checkSignal(helper, cicadaPos, Direction.UP, 15, 15, "CicadaJarButton active signal")
+                || helper.getBlockState(cicadaPos).getLightEmission() != 6) {
+            if (helper.getBlockState(cicadaPos).getLightEmission() != 6) {
+                GameTestBlockSupport.fail(helper, "Expected CicadaJarButton pressed light 6");
+            }
+            return;
+        }
+
+        helper.runAtTickTime(22, () -> {
+            if (!GameTestBlockSupport.checkProperty(helper, nagaPos, TwilightBossTrophyButton.PRESSED, false, "NagaTrophyButton reset after 20t")
+                    || !GameTestBlockSupport.checkSignal(helper, nagaPos, Direction.SOUTH, 0, 0, "NagaTrophyButton signal reset")
+                    || helper.getBlockState(nagaPos).getLightEmission() != 0) {
+                if (helper.getBlockState(nagaPos).getLightEmission() != 0) {
+                    GameTestBlockSupport.fail(helper, "Expected NagaTrophyButton light reset to 0");
+                }
+                return;
+            }
+        });
+        helper.runAtTickTime(27, () -> {
+            if (!GameTestBlockSupport.checkProperty(helper, fireflyPos, TwilightJarButton.PRESSED, false, "FireflyJarButton reset after 25t")
+                    || !GameTestBlockSupport.checkSignal(helper, fireflyPos, Direction.UP, 0, 0, "FireflyJarButton signal reset")
+                    || !GameTestBlockSupport.checkProperty(helper, cicadaPos, TwilightJarButton.PRESSED, false, "CicadaJarButton reset after 25t")
+                    || !GameTestBlockSupport.checkSignal(helper, cicadaPos, Direction.UP, 0, 0, "CicadaJarButton signal reset")) {
+                return;
+            }
+            if (helper.getBlockState(fireflyPos).getLightEmission() != 10
+                    || helper.getBlockState(cicadaPos).getLightEmission() != 0) {
+                GameTestBlockSupport.fail(helper, "Expected TwilightJarButton light levels to reset to idle values");
+            }
+        });
+        helper.runAtTickTime(32, () -> {
+            if (!GameTestBlockSupport.checkProperty(helper, reactorPos, CarminiteReactorButton.PRESSED, false, "CarminiteReactorButton reset after 30t")
+                    || !GameTestBlockSupport.checkSignal(helper, reactorPos, Direction.NORTH, 0, 0, "CarminiteReactorButton signal reset")) {
+                return;
+            }
+            if (helper.getBlockState(reactorPos).getLightEmission() != 4) {
+                GameTestBlockSupport.fail(helper, "Expected CarminiteReactorButton light reset to 4");
+                return;
+            }
+            helper.succeed();
+        });
+    }
+    //?}
+
+    private static Set<String> getExpectedCompatMods() {
+        String raw = System.getProperty(EXPECTED_COMPAT_MODS_PROPERTY, "");
+        if (raw.isBlank()) {
+            return Set.of();
+        }
+        Set<String> expected = new LinkedHashSet<>();
+        for (String token : raw.split(",")) {
+            String trimmed = token.trim().toLowerCase(Locale.ROOT);
+            if (!trimmed.isEmpty()) {
+                expected.add(trimmed);
+            }
+        }
+        return expected;
+    }
+
+    private static boolean assertExpectedCompatModLoaded(GameTestHelper helper, String modId) {
+        if (getExpectedCompatMods().contains(modId.toLowerCase(Locale.ROOT))
+                && !IBServices.PLATFORM.isModLoaded(modId)) {
+            GameTestBlockSupport.fail(helper, "Expected compat mod '" + modId + "' (configured via -D"
+                    + EXPECTED_COMPAT_MODS_PROPERTY + ") to be loaded, but it is not loaded");
+            return false;
+        }
+        return true;
+    }
+
+    private static boolean assertAllExpectedCompatModsLoaded(GameTestHelper helper) {
+        for (String modId : getExpectedCompatMods()) {
+            if (!IBServices.PLATFORM.isModLoaded(modId)) {
+                GameTestBlockSupport.fail(helper, "Expected compat mod '" + modId + "' (configured via -D"
+                        + EXPECTED_COMPAT_MODS_PROPERTY + ") to be loaded, but it is not loaded");
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private record PlacedImmersiveButton(String label, BlockPos pos, AbstractHorizontalButton button) {
     }
 
     private static boolean verifyConditionalCompatEntry(

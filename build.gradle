@@ -121,6 +121,13 @@ repositories {
             includeGroup 'mcjty.theoneprobe'
         }
     }
+    maven {
+        name = 'CurseMaven'
+        url = 'https://cursemaven.com'
+        content {
+            includeGroup 'curse.maven'
+        }
+    }
 }
 
 base {
@@ -129,6 +136,160 @@ base {
 
 // Mojang ships Java 21 to end users in 1.21.1, so mods should target Java 21.
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+def jadeVersion = findProperty('jade_version')?.toString()?.trim()
+def sableCompanionVersion = findProperty('sable_companion_version')?.toString()?.trim()
+def emiVersion = findProperty('emi_version')?.toString()?.trim()
+def jeiVersion = findProperty('jei_version')?.toString()?.trim()
+def reiVersion = findProperty('rei_version')?.toString()?.trim()
+def wthitVersion = findProperty('wthit_version')?.toString()?.trim()
+def topVersion = findProperty('top_version')?.toString()?.trim()
+def createVersion = findProperty('create_version')?.toString()?.trim()
+def createRuntimeVersion = findProperty('create_runtime_version')?.toString()?.trim()
+def biomesOPlentyVersion = findProperty('biomesoplenty_version')?.toString()?.trim()
+def terraBlenderVersion = findProperty('terrablender_version')?.toString()?.trim()
+def glitchCoreVersion = findProperty('glitchcore_version')?.toString()?.trim()
+def supplementariesVersion = findProperty('supplementaries_version')?.toString()?.trim()
+def moonlightVersion = findProperty('moonlight_version')?.toString()?.trim()
+def farmersDelightVersion = findProperty('farmersdelight_version')?.toString()?.trim()
+def handcraftedVersion = findProperty('handcrafted_version')?.toString()?.trim()
+def resourcefulLibVersion = findProperty('resourceful_lib_version')?.toString()?.trim()
+def myNethersDelightVersion = findProperty('mynethersdelight_version')?.toString()?.trim()
+def twilightForestVersion = findProperty('twilightforest_version')?.toString()?.trim()
+
+// Opt-in multi-mod runtime testing via -PcompatRuntime=true, optional -PcompatRuntimeGroup=<group>,
+// and optional -PcompatRuntimeMods=<comma-separated mod keys or group names>.
+// Dependencies are attached strictly to localRuntime (NeoForge) or modLocalRuntime (Fabric) so production JARs
+// and published POMs are unaffected.
+def compatRuntimeEnabled = providers.gradleProperty('compatRuntime')
+        .map { it.trim().equalsIgnoreCase('true') }
+        .getOrElse(false)
+def compatRuntimeGroups = [
+        'utility'      : ['jade', 'jei', 'emi', 'rei', 'wthit', 'sable', 'top'],
+        'content-tech' : ['create', 'supplementaries'],
+        'content-world': ['biomesoplenty', 'twilightforest'],
+        'content-decor': ['farmersdelight', 'mynethersdelight', 'handcrafted'],
+]
+def compatRuntimeCatalog = isNeoForge ? [
+        jade            : [modId: 'jade', coords: jadeVersion ? ["maven.modrinth:jade:${jadeVersion}"] : []],
+        jei             : [modId: 'jei', coords: jeiVersion ? ["mezz.jei:jei-${mcVersion}-neoforge:${jeiVersion}"] : []],
+        emi             : [modId: 'emi', coords: emiVersion ? ["dev.emi:emi-neoforge:${emiVersion}"] : []],
+        rei             : [modId: 'roughlyenoughitems', coords: reiVersion ? ["me.shedaniel:RoughlyEnoughItems-neoforge:${reiVersion}"] : []],
+        wthit           : [modId: 'wthit', coords: wthitVersion ? ["mcp.mobius.waila:wthit:${wthitVersion}"] : []],
+        sable           : [modId: null, coords: sableCompanionVersion ? ["dev.ryanhcode.sable-companion:sable-companion-common-${mcVersion}:${sableCompanionVersion}"] : []],
+        top             : [modId: 'theoneprobe', coords: topVersion ? ["mcjty.theoneprobe:theoneprobe:${topVersion}"] : []],
+        create          : [modId: 'create', coords: createRuntimeVersion ? ["maven.modrinth:create:${createRuntimeVersion}"] : []],
+        biomesoplenty   : [modId: 'biomesoplenty', coords: (biomesOPlentyVersion && terraBlenderVersion && glitchCoreVersion) ? [
+                "maven.modrinth:biomes-o-plenty:${biomesOPlentyVersion}",
+                "maven.modrinth:terrablender:${terraBlenderVersion}",
+                "maven.modrinth:glitchcore:${glitchCoreVersion}",
+        ] : []],
+        supplementaries : [modId: 'supplementaries', coords: (supplementariesVersion && moonlightVersion) ? [
+                "maven.modrinth:supplementaries:${supplementariesVersion}",
+                "maven.modrinth:moonlight:${moonlightVersion}",
+        ] : []],
+        farmersdelight  : [modId: 'farmersdelight', coords: farmersDelightVersion ? ["maven.modrinth:farmers-delight:${farmersDelightVersion}"] : []],
+        handcrafted     : [modId: 'handcrafted', coords: (handcraftedVersion && resourcefulLibVersion) ? [
+                "maven.modrinth:handcrafted:${handcraftedVersion}",
+                "maven.modrinth:resourceful-lib:${resourcefulLibVersion}",
+        ] : []],
+        mynethersdelight: [modId: 'mynethersdelight', coords: (myNethersDelightVersion && farmersDelightVersion) ? [
+                "maven.modrinth:my-nethers-delight:${myNethersDelightVersion}",
+                "maven.modrinth:farmers-delight:${farmersDelightVersion}",
+        ] : []],
+        twilightforest  : [modId: 'twilightforest', coords: twilightForestVersion ? ["curse.maven:the-twilight-forest-227639:${twilightForestVersion}"] : []],
+] : [
+        jade            : [modId: 'jade', coords: jadeVersion ? ["maven.modrinth:jade:${jadeVersion}"] : []],
+        jei             : [modId: 'jei', coords: (jeiVersion && mcVersion != '1.21.4') ? ["mezz.jei:jei-${mcVersion}-fabric:${jeiVersion}"] : []],
+        emi             : [modId: 'emi', coords: emiVersion ? ["dev.emi:emi-fabric:${emiVersion}"] : []],
+        rei             : [modId: 'roughlyenoughitems', coords: reiVersion ? ["me.shedaniel:RoughlyEnoughItems-fabric:${reiVersion}"] : []],
+        wthit           : [modId: 'wthit', coords: wthitVersion ? ["mcp.mobius.waila:wthit:${wthitVersion}"] : []],
+        sable           : [modId: null, coords: sableCompanionVersion ? ["dev.ryanhcode.sable-companion:sable-companion-fabric-${mcVersion}:${sableCompanionVersion}"] : []],
+        top             : [modId: 'theoneprobe', coords: []],
+        create          : [modId: 'create', coords: []],
+        biomesoplenty   : [modId: 'biomesoplenty', coords: (biomesOPlentyVersion && terraBlenderVersion && glitchCoreVersion) ? [
+                "maven.modrinth:biomes-o-plenty:${biomesOPlentyVersion}",
+                "maven.modrinth:terrablender:${terraBlenderVersion}",
+                "maven.modrinth:glitchcore:${glitchCoreVersion}",
+        ] : [], extraLocalRuntimeCoords: (biomesOPlentyVersion && terraBlenderVersion && glitchCoreVersion) ? [
+                'net.jodah:typetools:0.6.3',
+                'com.electronwill.night-config:core:3.6.7',
+                'com.electronwill.night-config:toml:3.6.7',
+        ] : []],
+        supplementaries : [modId: 'supplementaries', coords: (supplementariesVersion && moonlightVersion) ? [
+                "maven.modrinth:supplementaries:${supplementariesVersion}",
+                "maven.modrinth:moonlight:${moonlightVersion}",
+        ] : []],
+        farmersdelight  : [modId: 'farmersdelight', coords: farmersDelightVersion ? ["maven.modrinth:farmers-delight-refabricated:${farmersDelightVersion}"] : []],
+        handcrafted     : [modId: 'handcrafted', coords: (handcraftedVersion && resourcefulLibVersion) ? [
+                "maven.modrinth:handcrafted:${handcraftedVersion}",
+                "maven.modrinth:resourceful-lib:${resourcefulLibVersion}",
+        ] : []],
+        mynethersdelight: [modId: 'mynethersdelight', coords: (myNethersDelightVersion && farmersDelightVersion) ? [
+                "maven.modrinth:my-nethers-delight-refabricated:${myNethersDelightVersion}",
+                "maven.modrinth:farmers-delight-refabricated:${farmersDelightVersion}",
+        ] : []],
+        twilightforest  : [modId: 'twilightforest', coords: []],
+]
+
+def attachedCompatMods = []
+def attachedCompatCoords = new LinkedHashSet<String>()
+def attachedExtraLocalRuntimeCoords = new LinkedHashSet<String>()
+def expectedCompatModIds = new LinkedHashSet<String>()
+
+if (compatRuntimeEnabled) {
+    def compatRuntimeModsRaw = providers.gradleProperty('compatRuntimeMods').orNull
+    def compatRuntimeGroupRaw = providers.gradleProperty('compatRuntimeGroup').orNull
+    def rawTokens = []
+    if (compatRuntimeModsRaw != null && !compatRuntimeModsRaw.trim().isEmpty()) {
+        rawTokens.addAll(compatRuntimeModsRaw.split(','))
+    } else if (compatRuntimeGroupRaw != null && !compatRuntimeGroupRaw.trim().isEmpty()) {
+        rawTokens.addAll(compatRuntimeGroupRaw.split(','))
+    } else {
+        rawTokens.add('utility')
+    }
+
+    def requestedCompatMods = []
+    rawTokens.collect { it.trim().toLowerCase(Locale.ROOT) }.findAll { !it.isEmpty() }.each { token ->
+        if (compatRuntimeGroups.containsKey(token)) {
+            requestedCompatMods.addAll(compatRuntimeGroups[token])
+        } else {
+            requestedCompatMods.add(token)
+        }
+    }
+    requestedCompatMods = requestedCompatMods.unique()
+
+    requestedCompatMods.each { modKey ->
+        if (!compatRuntimeCatalog.containsKey(modKey)) {
+            logger.warn("[compatRuntime] Skipping unsupported compat runtime mod '{}' for {}-{} (supported mods: {}; groups: {}).",
+                    modKey, mcVersion, loader, compatRuntimeCatalog.keySet().join(', '), compatRuntimeGroups.keySet().join(', '))
+            return
+        }
+        def entry = compatRuntimeCatalog[modKey]
+        def coords = entry.coords as List<String>
+        if (!coords || coords.isEmpty()) {
+            logger.warn("[compatRuntime] Skipping '{}' for {}-{}: no version property is configured for this target.",
+                    modKey, mcVersion, loader)
+            return
+        }
+        attachedCompatCoords.addAll(coords)
+        def extraCoords = entry.extraLocalRuntimeCoords as List<String>
+        if (extraCoords) {
+            attachedExtraLocalRuntimeCoords.addAll(extraCoords)
+        }
+        attachedCompatMods.add("${modKey} (${coords.join(' + ')})")
+        if (entry.modId) {
+            expectedCompatModIds.add(entry.modId as String)
+        }
+    }
+}
+
+def explicitExpectedCompatMods = providers.gradleProperty('expectedCompatMods')
+        .map { it.trim() }
+        .getOrElse('')
+def resolvedExpectedCompatMods = !explicitExpectedCompatMods.isEmpty()
+        ? explicitExpectedCompatMods
+        : (compatRuntimeEnabled ? expectedCompatModIds.join(',') : '')
 
 if (isNeoForge) {
     neoForge {
@@ -156,6 +317,9 @@ if (isNeoForge) {
             gameTestServer {
                 type = "gameTestServer"
                 systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+                if (!resolvedExpectedCompatMods.isEmpty()) {
+                    systemProperty 'infinitybuttons.expectedCompatMods', resolvedExpectedCompatMods
+                }
             }
 
             data {
@@ -221,6 +385,9 @@ if (isNeoForge) {
                 source sourceSets.gametest
                 vmArg '-Dfabric-api.gametest'
                 vmArg "-Dfabric-api.gametest.report-file=${gametestReportFile.get().asFile.absolutePath}"
+                if (!resolvedExpectedCompatMods.isEmpty()) {
+                    vmArg "-Dinfinitybuttons.expectedCompatMods=${resolvedExpectedCompatMods}"
+                }
                 runDir 'build/run/gametest'
             }
         }
@@ -267,15 +434,6 @@ dependencies {
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-
-    def jadeVersion = findProperty('jade_version')?.toString()?.trim()
-    def sableCompanionVersion = findProperty('sable_companion_version')?.toString()?.trim()
-    def emiVersion = findProperty('emi_version')?.toString()?.trim()
-    def jeiVersion = findProperty('jei_version')?.toString()?.trim()
-    def reiVersion = findProperty('rei_version')?.toString()?.trim()
-    def wthitVersion = findProperty('wthit_version')?.toString()?.trim()
-    def topVersion = findProperty('top_version')?.toString()?.trim()
-    def createVersion = findProperty('create_version')?.toString()?.trim()
 
     if (isNeoForge) {
         testImplementation "net.neoforged:testframework:${neo_version}"
@@ -352,56 +510,18 @@ dependencies {
         }
     }
 
-    // Opt-in multi-mod runtime testing via -PcompatRuntime=true and optional -PcompatRuntimeMods=jade,jei,emi,rei,wthit,sable.
-    // Dependencies are attached strictly to localRuntime (NeoForge) or modLocalRuntime (Fabric) so production JARs
-    // and published POMs are unaffected.
-    def compatRuntimeEnabled = providers.gradleProperty('compatRuntime')
-            .map { it.trim().equalsIgnoreCase('true') }
-            .getOrElse(false)
     if (compatRuntimeEnabled) {
         def compatRuntimeConfig = isNeoForge ? 'localRuntime' : 'modLocalRuntime'
-        def compatRuntimeCatalog = isNeoForge ? [
-                jade : jadeVersion ? "maven.modrinth:jade:${jadeVersion}" : null,
-                jei  : jeiVersion ? "mezz.jei:jei-${mcVersion}-neoforge:${jeiVersion}" : null,
-                emi  : emiVersion ? "dev.emi:emi-neoforge:${emiVersion}" : null,
-                rei  : reiVersion ? "me.shedaniel:RoughlyEnoughItems-neoforge:${reiVersion}" : null,
-                wthit: wthitVersion ? "mcp.mobius.waila:wthit:${wthitVersion}" : null,
-                sable: sableCompanionVersion ? "dev.ryanhcode.sable-companion:sable-companion-common-${mcVersion}:${sableCompanionVersion}" : null,
-        ] : [
-                jade : jadeVersion ? "maven.modrinth:jade:${jadeVersion}" : null,
-                jei  : (jeiVersion && mcVersion != '1.21.4') ? "mezz.jei:jei-${mcVersion}-fabric:${jeiVersion}" : null,
-                emi  : emiVersion ? "dev.emi:emi-fabric:${emiVersion}" : null,
-                rei  : reiVersion ? "me.shedaniel:RoughlyEnoughItems-fabric:${reiVersion}" : null,
-                wthit: wthitVersion ? "mcp.mobius.waila:wthit:${wthitVersion}" : null,
-                sable: sableCompanionVersion ? "dev.ryanhcode.sable-companion:sable-companion-fabric-${mcVersion}:${sableCompanionVersion}" : null,
-        ]
-        def compatRuntimeModsRaw = providers.gradleProperty('compatRuntimeMods').orNull
-        def requestedCompatMods = (compatRuntimeModsRaw != null && !compatRuntimeModsRaw.trim().isEmpty())
-                ? compatRuntimeModsRaw.split(',')
-                        .collect { it.trim().toLowerCase(Locale.ROOT) }
-                        .findAll { !it.isEmpty() }
-                        .unique()
-                : compatRuntimeCatalog.findAll { _, coord -> coord != null }.keySet() as List<String>
-
-        def attachedCompatMods = []
-        requestedCompatMods.each { modKey ->
-            if (!compatRuntimeCatalog.containsKey(modKey)) {
-                logger.warn("[compatRuntime] Skipping unsupported compat runtime mod '{}' for {}-{} (supported: {}).",
-                        modKey, mcVersion, loader, compatRuntimeCatalog.keySet().join(', '))
-                return
-            }
-            def coord = compatRuntimeCatalog[modKey]
-            if (!coord) {
-                logger.warn("[compatRuntime] Skipping '{}' for {}-{}: no version property is configured for this target.",
-                        modKey, mcVersion, loader)
-                return
-            }
+        attachedCompatCoords.each { coord ->
             add(compatRuntimeConfig, coord)
-            attachedCompatMods.add("${modKey} (${coord})")
         }
-        logger.lifecycle("[compatRuntime] {}-{}: attached {} compat mods: {}",
+        attachedExtraLocalRuntimeCoords.each { coord ->
+            add('localRuntime', coord)
+        }
+        logger.lifecycle("[compatRuntime] {}-{}: attached {} compat mods: {} (expectedCompatMods={})",
                 mcVersion, loader, compatRuntimeConfig,
-                attachedCompatMods.isEmpty() ? 'none' : attachedCompatMods.join(', '))
+                attachedCompatMods.isEmpty() ? 'none' : attachedCompatMods.join(', '),
+                resolvedExpectedCompatMods.isEmpty() ? 'none' : resolvedExpectedCompatMods)
     }
 }
 
