@@ -322,7 +322,7 @@ public final class ButtonFeedbackHelper {
         double speed = profile.particleSpeed(pressed);
         RandomSource random = level.getRandom();
 
-        Vec3 anchor = SableCompat.projectOutOfSubLevel(level, resolveParticleAnchor(level, pos, state));
+        Vec3 anchor = resolveParticleAnchor(level, pos, state);
         double spread = pressed ? 0.18 : 0.12;
         for (int i = 0; i < count; i++) {
             double x = anchor.x + (random.nextDouble() - 0.5) * spread * 2.0;
@@ -331,7 +331,7 @@ public final class ButtonFeedbackHelper {
             double vx = (random.nextDouble() - 0.5) * speed;
             double vy = random.nextDouble() * speed;
             double vz = (random.nextDouble() - 0.5) * speed;
-            level.addParticle(particle, x, y, z, vx, vy, vz);
+            SableCompat.addParticle(level, particle, x, y, z, vx, vy, vz);
         }
         return count;
     }
@@ -453,7 +453,7 @@ public final class ButtonFeedbackHelper {
             double x = pos.getX() + (double) x1 / 16.0 + random.nextFloat() * (double) x2 / 16.0;
             double y = pos.getY() + (double) y1 / 16.0 + random.nextFloat() * (double) y2 / 16.0;
             double z = pos.getZ() + (double) z1 / 16.0 + random.nextFloat() * (double) z2 / 16.0;
-            level.addParticle(particle, x, y, z, 0.0, 0.015, 0.0);
+            SableCompat.addParticle(level, particle, x, y, z, 0.0, 0.015, 0.0);
         }
         return count;
     }
@@ -482,7 +482,7 @@ public final class ButtonFeedbackHelper {
             double vx = (random.nextDouble() - 0.5) * 0.02;
             double vy = -0.02 - random.nextDouble() * 0.03;
             double vz = (random.nextDouble() - 0.5) * 0.02;
-            level.addParticle(particle, x, y, z, vx, vy, vz);
+            SableCompat.addParticle(level, particle, x, y, z, vx, vy, vz);
         }
         return count;
     }

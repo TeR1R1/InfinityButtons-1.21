@@ -1,6 +1,7 @@
 package net.larsmans.infinitybuttons.compat.farmersdelight;
 
 import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
+import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.Mth;
@@ -95,35 +96,35 @@ public class FarmersDelightKitchenBlockEntity extends BlockEntity {
         switch (type) {
             case CUTTING_BOARD -> {
                 if (pressed && random.nextInt(5) == 0) {
-                    level.addParticle(ParticleTypes.SMOKE, cx, pos.getY() + 0.16, cz, 0.0, 0.012, 0.0);
+                    SableCompat.addParticle(level, ParticleTypes.SMOKE, cx, pos.getY() + 0.16, cz, 0.0, 0.012, 0.0);
                 }
             }
             case SKILLET -> {
                 if (pressed) {
                     if (random.nextInt(2) == 0) {
-                        level.addParticle(ParticleTypes.SMOKE, cx, pos.getY() + 0.34, cz,
+                        SableCompat.addParticle(level, ParticleTypes.SMOKE, cx, pos.getY() + 0.34, cz,
                                 (random.nextDouble() - 0.5) * 0.01, 0.028, (random.nextDouble() - 0.5) * 0.01);
                     }
                     if (random.nextInt(4) == 0) {
-                        level.addParticle(ParticleTypes.SMALL_FLAME, cx, pos.getY() + 0.30, cz,
+                        SableCompat.addParticle(level, ParticleTypes.SMALL_FLAME, cx, pos.getY() + 0.30, cz,
                                 (random.nextDouble() - 0.5) * 0.015, 0.022, (random.nextDouble() - 0.5) * 0.015);
                     }
                 } else if (random.nextInt(3) == 0) {
-                    level.addParticle(ParticleTypes.SMOKE, cx, pos.getY() + 0.28, cz, 0.0, 0.018, 0.0);
+                    SableCompat.addParticle(level, ParticleTypes.SMOKE, cx, pos.getY() + 0.28, cz, 0.0, 0.018, 0.0);
                 }
             }
             case COOKING_POT -> {
                 if (pressed) {
                     if (random.nextInt(2) == 0) {
-                        level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, cx, pos.getY() + 0.86, cz,
+                        SableCompat.addParticle(level, ParticleTypes.CAMPFIRE_COSY_SMOKE, cx, pos.getY() + 0.86, cz,
                                 (random.nextDouble() - 0.5) * 0.008, 0.042, (random.nextDouble() - 0.5) * 0.008);
                     }
                     if (random.nextInt(4) == 0) {
-                        level.addParticle(ParticleTypes.CLOUD, cx, pos.getY() + 0.78, cz,
+                        SableCompat.addParticle(level, ParticleTypes.CLOUD, cx, pos.getY() + 0.78, cz,
                                 (random.nextDouble() - 0.5) * 0.015, 0.024, (random.nextDouble() - 0.5) * 0.015);
                     }
                 } else if (random.nextInt(3) == 0) {
-                    level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, cx, pos.getY() + 0.80, cz,
+                    SableCompat.addParticle(level, ParticleTypes.CAMPFIRE_COSY_SMOKE, cx, pos.getY() + 0.80, cz,
                             0.0, 0.026, 0.0);
                 }
             }

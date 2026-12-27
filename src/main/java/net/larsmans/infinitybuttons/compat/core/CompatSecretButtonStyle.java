@@ -36,18 +36,6 @@ public enum CompatSecretButtonStyle {
         return this.defaultFeedbackProfile;
     }
 
-    public Block create(BlockBehaviour.Properties properties, Block disguiseBlock) {
-        return create(properties, () -> disguiseBlock, null);
-    }
-
-    public Block create(
-            BlockBehaviour.Properties properties,
-            Block disguiseBlock,
-            @Nullable ButtonFeedbackProfile feedbackProfile
-    ) {
-        return create(properties, () -> disguiseBlock, feedbackProfile);
-    }
-
     public Block create(BlockBehaviour.Properties properties, Supplier<Block> disguiseBlockSupplier) {
         return create(properties, disguiseBlockSupplier, null);
     }

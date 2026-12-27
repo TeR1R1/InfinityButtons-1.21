@@ -70,44 +70,35 @@ public final class DisguiseHelper {
     }
 
     @Nullable
+    private static BlockState resolveHorizontalDisguiseState(BlockState originalState, @Nullable Block disguise) {
+        if (!isValidDisguiseBlock(disguise)) {
+            return null;
+        }
+        BlockState target = disguise.defaultBlockState();
+        if (target.hasProperty(HorizontalDirectionalBlock.FACING)
+                && originalState.hasProperty(HorizontalDirectionalBlock.FACING)) {
+            target = target.setValue(
+                    HorizontalDirectionalBlock.FACING,
+                    originalState.getValue(HorizontalDirectionalBlock.FACING)
+            );
+        }
+        return target;
+    }
+
+    @Nullable
     public static BlockState resolveDisguiseState(@Nullable BlockState originalState) {
         if (originalState == null) {
             return null;
         }
         Block block = originalState.getBlock();
         if (block instanceof AbstractSecretButton secretButton) {
-            Block disguise = secretButton.getJadeBlock();
-            return isValidDisguiseBlock(disguise) ? disguise.defaultBlockState() : null;
+            return resolveHorizontalDisguiseState(originalState, secretButton.getJadeBlock());
         }
         if (block instanceof SupplementariesMechanismButton mechanismButton) {
-            Block disguise = mechanismButton.getJadeBlock();
-            if (!isValidDisguiseBlock(disguise)) {
-                return null;
-            }
-            BlockState target = disguise.defaultBlockState();
-            if (target.hasProperty(HorizontalDirectionalBlock.FACING)
-                    && originalState.hasProperty(HorizontalDirectionalBlock.FACING)) {
-                target = target.setValue(
-                        HorizontalDirectionalBlock.FACING,
-                        originalState.getValue(HorizontalDirectionalBlock.FACING)
-                );
-            }
-            return target;
+            return resolveHorizontalDisguiseState(originalState, mechanismButton.getJadeBlock());
         }
         if (block instanceof FarmersDelightKitchenButton kitchenButton) {
-            Block disguise = kitchenButton.getJadeBlock();
-            if (!isValidDisguiseBlock(disguise)) {
-                return null;
-            }
-            BlockState target = disguise.defaultBlockState();
-            if (target.hasProperty(HorizontalDirectionalBlock.FACING)
-                    && originalState.hasProperty(HorizontalDirectionalBlock.FACING)) {
-                target = target.setValue(
-                        HorizontalDirectionalBlock.FACING,
-                        originalState.getValue(HorizontalDirectionalBlock.FACING)
-                );
-            }
-            return target;
+            return resolveHorizontalDisguiseState(originalState, kitchenButton.getJadeBlock());
         }
         if (block instanceof TorchButton torchButton) {
             Block disguise = torchButton.getJadeBlock();

@@ -1,7 +1,9 @@
 package net.larsmans.infinitybuttons.compat.supplementaries;
 
 import com.mojang.serialization.MapCodec;
+import net.larsmans.infinitybuttons.block.custom.AttachedButtonBlock;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
+import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -34,7 +36,7 @@ import java.util.function.Supplier;
  * emits shimmering redstone and golden particles, plays Supplementaries' turn/clock sounds
  * (with vanilla fallbacks), and outputs a 40-tick redstone timer pulse into the block below.
  */
-public class HourglassButton extends SupplementariesMechanismButton {
+public class HourglassButton extends SupplementariesMechanismButton implements AttachedButtonBlock {
 
     public static final String SOUND_TURN = "block.generic.turn";
     public static final String SOUND_TICK = "block.clock.tick_1";
@@ -95,8 +97,8 @@ public class HourglassButton extends SupplementariesMechanismButton {
         double centerX = pos.getX() + 0.5;
         double centerY = pos.getY() + 0.5;
         double centerZ = pos.getZ() + 0.5;
-        level.sendParticles(DustParticleOptions.REDSTONE, centerX, centerY, centerZ, 6, 0.14, 0.20, 0.14, 0.01);
-        level.sendParticles(ParticleTypes.END_ROD, centerX, centerY + 0.15, centerZ, 2, 0.08, 0.12, 0.08, 0.01);
+        SableCompat.sendParticles(level, DustParticleOptions.REDSTONE, centerX, centerY, centerZ, 6, 0.14, 0.20, 0.14, 0.01);
+        SableCompat.sendParticles(level, ParticleTypes.END_ROD, centerX, centerY + 0.15, centerZ, 2, 0.08, 0.12, 0.08, 0.01);
     }
 
     @Override
@@ -106,7 +108,8 @@ public class HourglassButton extends SupplementariesMechanismButton {
         double centerZ = pos.getZ() + 0.5;
         for (int i = 0; i < 6; i++) {
             double theta = (Math.PI * 2.0 * i) / 6.0;
-            level.addParticle(
+            SableCompat.addParticle(
+                    level,
                     DustParticleOptions.REDSTONE,
                     centerX + Math.cos(theta) * 0.16,
                     centerY + Math.sin(theta) * 0.14,
@@ -126,7 +129,7 @@ public class HourglassButton extends SupplementariesMechanismButton {
 
         if (activeTick == 6) {
             playLocalLayeredSound(level, pos, SoundEvents.AMETHYST_BLOCK_CHIME, 0.26f, 1.55f);
-            level.addParticle(ParticleTypes.END_ROD, centerX, pos.getY() + 0.72, centerZ, 0.0, 0.025, 0.0);
+            SableCompat.addParticle(level, ParticleTypes.END_ROD, centerX, pos.getY() + 0.72, centerZ, 0.0, 0.025, 0.0);
         } else if (activeTick == 20) {
             playLocalLayeredSound(
                     level,
@@ -140,7 +143,8 @@ public class HourglassButton extends SupplementariesMechanismButton {
         if (activeTick >= 8 && activeTick % 2 == 0) {
             double jitterX = (random.nextDouble() - 0.5) * 0.05;
             double jitterZ = (random.nextDouble() - 0.5) * 0.05;
-            level.addParticle(
+            SableCompat.addParticle(
+                    level,
                     DustParticleOptions.REDSTONE,
                     centerX + jitterX,
                     pos.getY() + 0.54,
@@ -152,7 +156,8 @@ public class HourglassButton extends SupplementariesMechanismButton {
         }
         if (activeTick >= 10 && activeTick % 9 == 0) {
             double angle = random.nextDouble() * Math.PI * 2.0;
-            level.addParticle(
+            SableCompat.addParticle(
+                    level,
                     ParticleTypes.END_ROD,
                     centerX + Math.cos(angle) * 0.14,
                     pos.getY() + 0.78,
@@ -172,7 +177,8 @@ public class HourglassButton extends SupplementariesMechanismButton {
         playLocalLayeredSound(level, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.24f, 1.65f);
         for (int i = 0; i < 5; i++) {
             double theta = (Math.PI * 2.0 * i) / 5.0;
-            level.addParticle(
+            SableCompat.addParticle(
+                    level,
                     ParticleTypes.END_ROD,
                     centerX + Math.cos(theta) * 0.12,
                     centerY,
@@ -190,7 +196,7 @@ public class HourglassButton extends SupplementariesMechanismButton {
             double x = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.10;
             double y = pos.getY() + 0.54 - random.nextDouble() * 0.22;
             double z = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.10;
-            level.addParticle(DustParticleOptions.REDSTONE, x, y, z, 0.0, -0.02, 0.0);
+            SableCompat.addParticle(level, DustParticleOptions.REDSTONE, x, y, z, 0.0, -0.02, 0.0);
         }
     }
 
@@ -203,6 +209,11 @@ public class HourglassButton extends SupplementariesMechanismButton {
     public void updateNeighbors(BlockState state, Level level, BlockPos pos) {
         level.updateNeighborsAt(pos, this);
         level.updateNeighborsAt(pos.below(), this);
+    }
+
+    @Override
+    public Direction getAttachmentDirection(BlockState state) {
+        return Direction.DOWN;
     }
 
     @Override

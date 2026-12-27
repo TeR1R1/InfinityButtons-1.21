@@ -52,7 +52,7 @@ import java.util.List;
 import static net.larsmans.infinitybuttons.InfinityButtonsUtil.checkChains;
 import static net.minecraft.world.level.block.LanternBlock.WATERLOGGED;
 
-public class LanternButton extends Block implements SimpleWaterloggedBlock, HoverTextBlock, MaterialFeedbackProvider {
+public class LanternButton extends Block implements SimpleWaterloggedBlock, HoverTextBlock, MaterialFeedbackProvider, AttachedButtonBlock {
     @Override
     public MapCodec<? extends Block> codec() {
         return simpleCodec(p -> new LanternButton(p, false));
@@ -275,6 +275,11 @@ public class LanternButton extends Block implements SimpleWaterloggedBlock, Hove
     @Override
     protected FluidState getFluidState(BlockState state) {
         return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+    }
+
+    @Override
+    public Direction getAttachmentDirection(BlockState state) {
+        return Direction.UP;
     }
 
     @Override

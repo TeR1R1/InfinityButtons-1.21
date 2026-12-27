@@ -2,6 +2,7 @@ package net.larsmans.infinitybuttons.block.custom.torch;
 
 import com.mojang.serialization.MapCodec;
 
+import net.larsmans.infinitybuttons.block.custom.AttachedButtonBlock;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackProvider;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
@@ -34,7 +35,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-public class RedstoneTorchButton extends TorchBlock implements MaterialFeedbackProvider {
+public class RedstoneTorchButton extends TorchBlock implements MaterialFeedbackProvider, AttachedButtonBlock {
     @Override
     public MapCodec<? extends TorchBlock> codec() {
         return simpleCodec(p -> new RedstoneTorchButton(p, false));
@@ -214,6 +215,11 @@ public class RedstoneTorchButton extends TorchBlock implements MaterialFeedbackP
             double f = (double) pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.2;
             level.addParticle(DustParticleOptions.REDSTONE, d, e, f, 0.0, 0.0, 0.0);
         }
+    }
+
+    @Override
+    public Direction getAttachmentDirection(BlockState state) {
+        return Direction.DOWN;
     }
 
     @Override

@@ -1,7 +1,9 @@
 package net.larsmans.infinitybuttons.compat.supplementaries;
 
 import com.mojang.serialization.MapCodec;
+import net.larsmans.infinitybuttons.block.custom.AttachedButtonBlock;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
+import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -31,7 +33,7 @@ import java.util.function.Supplier;
  * Turning the cross-valve rotates the handle, emits water splash and drip particles from the spout,
  * plays Supplementaries' faucet turn sound (with vanilla fallback), and pulses redstone for 30 ticks.
  */
-public class FaucetButton extends SupplementariesMechanismButton {
+public class FaucetButton extends SupplementariesMechanismButton implements AttachedButtonBlock {
 
     public static final String SOUND_FAUCET_TURN = "block.faucet.turn";
 
@@ -96,8 +98,8 @@ public class FaucetButton extends SupplementariesMechanismButton {
         double spoutX = pos.getX() + 0.5 + facing.getStepX() * 0.0625;
         double spoutY = pos.getY() + 0.31;
         double spoutZ = pos.getZ() + 0.5 + facing.getStepZ() * 0.0625;
-        level.sendParticles(ParticleTypes.SPLASH, spoutX, spoutY, spoutZ, 6, 0.08, 0.04, 0.08, 0.02);
-        level.sendParticles(ParticleTypes.DRIPPING_WATER, spoutX, spoutY - 0.04, spoutZ, 3, 0.04, 0.02, 0.04, 0.0);
+        SableCompat.sendParticles(level, ParticleTypes.SPLASH, spoutX, spoutY, spoutZ, 6, 0.08, 0.04, 0.08, 0.02);
+        SableCompat.sendParticles(level, ParticleTypes.DRIPPING_WATER, spoutX, spoutY - 0.04, spoutZ, 3, 0.04, 0.02, 0.04, 0.0);
     }
 
     @Override
@@ -110,7 +112,8 @@ public class FaucetButton extends SupplementariesMechanismButton {
         for (int i = 0; i < 6; i++) {
             double angle = (Math.PI * 2.0 * i) / 6.0 + random.nextDouble() * 0.4;
             double speed = 0.03 + random.nextDouble() * 0.035;
-            level.addParticle(
+            SableCompat.addParticle(
+                    level,
                     ParticleTypes.SPLASH,
                     spoutX,
                     spoutY,
@@ -132,7 +135,8 @@ public class FaucetButton extends SupplementariesMechanismButton {
 
         if (activeTick == 3) {
             playLocalLayeredSound(level, pos, SoundEvents.POINTED_DRIPSTONE_DRIP_WATER, 0.32f, 1.35f);
-            level.addParticle(
+            SableCompat.addParticle(
+                    level,
                     ParticleTypes.CLOUD,
                     spoutX,
                     spoutY - 0.02,
@@ -145,7 +149,8 @@ public class FaucetButton extends SupplementariesMechanismButton {
         if (activeTick % 2 == 0) {
             double spreadX = (random.nextDouble() - 0.5) * 0.06;
             double spreadZ = (random.nextDouble() - 0.5) * 0.06;
-            level.addParticle(
+            SableCompat.addParticle(
+                    level,
                     ParticleTypes.FALLING_WATER,
                     spoutX + spreadX,
                     spoutY - 0.02,
@@ -156,7 +161,8 @@ public class FaucetButton extends SupplementariesMechanismButton {
             );
         }
         if (activeTick % 5 == 0) {
-            level.addParticle(
+            SableCompat.addParticle(
+                    level,
                     ParticleTypes.SPLASH,
                     spoutX + (random.nextDouble() - 0.5) * 0.08,
                     spoutY - 0.14,
@@ -175,8 +181,8 @@ public class FaucetButton extends SupplementariesMechanismButton {
         double spoutY = pos.getY() + 0.29;
         double spoutZ = pos.getZ() + 0.5 + facing.getStepZ() * 0.0625;
         playLocalLayeredSound(level, pos, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, 0.25f, 1.45f);
-        level.addParticle(ParticleTypes.DRIPPING_WATER, spoutX, spoutY, spoutZ, 0.0, -0.04, 0.0);
-        level.addParticle(ParticleTypes.DRIPPING_WATER, spoutX, spoutY - 0.03, spoutZ, 0.0, -0.06, 0.0);
+        SableCompat.addParticle(level, ParticleTypes.DRIPPING_WATER, spoutX, spoutY, spoutZ, 0.0, -0.04, 0.0);
+        SableCompat.addParticle(level, ParticleTypes.DRIPPING_WATER, spoutX, spoutY - 0.03, spoutZ, 0.0, -0.06, 0.0);
     }
 
     @Override
@@ -186,8 +192,13 @@ public class FaucetButton extends SupplementariesMechanismButton {
             double spoutX = pos.getX() + 0.5 + facing.getStepX() * 0.0625 + (random.nextDouble() - 0.5) * 0.06;
             double spoutY = pos.getY() + 0.30;
             double spoutZ = pos.getZ() + 0.5 + facing.getStepZ() * 0.0625 + (random.nextDouble() - 0.5) * 0.06;
-            level.addParticle(ParticleTypes.DRIPPING_WATER, spoutX, spoutY, spoutZ, 0.0, -0.02, 0.0);
+            SableCompat.addParticle(level, ParticleTypes.DRIPPING_WATER, spoutX, spoutY, spoutZ, 0.0, -0.02, 0.0);
         }
+    }
+
+    @Override
+    public Direction getAttachmentDirection(BlockState state) {
+        return state.getValue(FACING).getOpposite();
     }
 
     @Override

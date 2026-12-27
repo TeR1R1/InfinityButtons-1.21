@@ -3,6 +3,7 @@ package net.larsmans.infinitybuttons.compat.mynethersdelight;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.larsmans.infinitybuttons.block.custom.button.TrophyButton;
+import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -107,16 +108,16 @@ public class NetherTrophyButton extends TrophyButton {
         switch (this.variant) {
             case ZOGLIN -> {
                 spawnTrophyHalo(level, ParticleTypes.SOUL_FIRE_FLAME, pos, facing, 0.24, 6, 0.015);
-                level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, cx, cy, cz, 5, 0.14, 0.12, 0.14, 0.02);
-                level.sendParticles(ParticleTypes.SMOKE, cx, cy + 0.08, cz, 4, 0.14, 0.12, 0.14, 0.012);
+                SableCompat.sendParticles(level, ParticleTypes.SOUL_FIRE_FLAME, cx, cy, cz, 5, 0.14, 0.12, 0.14, 0.02);
+                SableCompat.sendParticles(level, ParticleTypes.SMOKE, cx, cy + 0.08, cz, 4, 0.14, 0.12, 0.14, 0.012);
             }
             case SKOGLIN -> {
                 spawnTrophyHalo(level, ParticleTypes.WHITE_ASH, pos, facing, 0.25, 8, 0.015);
-                level.sendParticles(ParticleTypes.ASH, cx, cy, cz, 8, 0.18, 0.16, 0.18, 0.02);
+                SableCompat.sendParticles(level, ParticleTypes.ASH, cx, cy, cz, 8, 0.18, 0.16, 0.18, 0.02);
             }
             case GOLDEN -> {
                 spawnTrophyHalo(level, ParticleTypes.WAX_ON, pos, facing, 0.26, 6, 0.02);
-                level.sendParticles(ParticleTypes.FLAME, cx, cy + 0.05, cz, 4, 0.14, 0.12, 0.14, 0.018);
+                SableCompat.sendParticles(level, ParticleTypes.FLAME, cx, cy + 0.05, cz, 4, 0.14, 0.12, 0.14, 0.018);
             }
         }
     }
@@ -128,9 +129,9 @@ public class NetherTrophyButton extends TrophyButton {
         double cy = pos.getY() + 0.52;
         double cz = pos.getZ() + 0.5 + facing.getStepZ() * 0.18;
         switch (this.variant) {
-            case ZOGLIN -> level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, cx, cy, cz, 3, 0.1, 0.08, 0.1, 0.01);
-            case SKOGLIN -> level.sendParticles(ParticleTypes.WHITE_ASH, cx, cy, cz, 4, 0.12, 0.1, 0.12, 0.01);
-            case GOLDEN -> level.sendParticles(ParticleTypes.WAX_ON, cx, cy, cz, 3, 0.12, 0.1, 0.12, 0.012);
+            case ZOGLIN -> SableCompat.sendParticles(level, ParticleTypes.SOUL_FIRE_FLAME, cx, cy, cz, 3, 0.1, 0.08, 0.1, 0.01);
+            case SKOGLIN -> SableCompat.sendParticles(level, ParticleTypes.WHITE_ASH, cx, cy, cz, 4, 0.12, 0.1, 0.12, 0.01);
+            case GOLDEN -> SableCompat.sendParticles(level, ParticleTypes.WAX_ON, cx, cy, cz, 3, 0.12, 0.1, 0.12, 0.012);
         }
     }
 }

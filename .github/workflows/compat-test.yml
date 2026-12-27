@@ -13,17 +13,32 @@ on:
           - '1.21.1'
           - '1.21.4'
           - '1.21.5'
+      compat_group:
+        description: 'Target compat runtime group (or all)'
+        required: false
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - utility
+          - content-tech
+          - content-world
+          - content-decor
       compat_mods:
-        description: 'Comma-separated compat runtime mod IDs (leave empty for per-version defaults)'
+        description: 'Optional comma-separated compat runtime mod IDs (overrides compat_group when set)'
         required: false
         default: ''
         type: string
   pull_request:
     paths:
       - 'src/main/java/net/larsmans/infinitybuttons/compat/**'
+      - 'src/main/java/net/larsmans/infinitybuttons/InfinityButtons*.java'
+      - 'src/main/java/net/larsmans/infinitybuttons/mixin/**'
+      - 'src/gametest/**'
       - 'build.gradle'
       - 'versions/**/gradle.properties'
       - 'src/main/resources/data/**'
+      - '.github/workflows/compat-test.yml'
   schedule:
     - cron: '0 4 * * 1'
 
@@ -39,28 +54,71 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      mc_versions: ${{ steps.resolve.outputs.mc_versions }}
+      matrix_include: ${{ steps.resolve.outputs.matrix_include }}
     steps:
-      - name: Resolve target Minecraft versions
+      - name: Resolve compat test matrix
         id: resolve
         env:
           EVENT_NAME: ${{ github.event_name }}
           INPUT_MC_VERSION: ${{ inputs.mc_version }}
+          INPUT_COMPAT_GROUP: ${{ inputs.compat_group }}
+          INPUT_COMPAT_MODS: ${{ inputs.compat_mods }}
         run: |
-          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ -n "$INPUT_MC_VERSION" ] && [ "$INPUT_MC_VERSION" != "all" ]; then
-            case "$INPUT_MC_VERSION" in
-              1.21.1|1.21.4|1.21.5)
-                MC_VERSIONS="[\"$INPUT_MC_VERSION\"]"
-                ;;
-              *)
-                echo "::error::Unsupported mc_version: $INPUT_MC_VERSION"
-                exit 1
-                ;;
-            esac
-          else
-            MC_VERSIONS='["1.21.1","1.21.4","1.21.5"]'
-          fi
-          echo "mc_versions=$MC_VERSIONS" >> "$GITHUB_OUTPUT"
+          python3 - <<'PY'
+          import json
+          import os
+          import sys
+
+          event_name = os.environ.get("EVENT_NAME", "")
+          input_mc = os.environ.get("INPUT_MC_VERSION", "all").strip()
+          input_group = os.environ.get("INPUT_COMPAT_GROUP", "all").strip()
+          input_mods = os.environ.get("INPUT_COMPAT_MODS", "").strip()
+
+          if event_name == "workflow_dispatch" and input_mc and input_mc != "all":
+              if input_mc not in ("1.21.1", "1.21.4", "1.21.5"):
+                  print(f"::error::Unsupported mc_version: {input_mc}")
+                  sys.exit(1)
+              mc_versions = [input_mc]
+          else:
+              mc_versions = ["1.21.1", "1.21.4", "1.21.5"]
+
+          # Target/loader -> supported runtime groups with configured mods in versions/*/gradle.properties
+          supported_groups = {
+              ("1.21.1", "neoforge"): ["utility", "content-tech", "content-world", "content-decor"],
+              ("1.21.1", "fabric"): ["utility", "content-tech", "content-world", "content-decor"],
+              ("1.21.4", "neoforge"): ["utility", "content-world"],
+              ("1.21.4", "fabric"): ["utility", "content-world"],
+              ("1.21.5", "neoforge"): ["utility", "content-world"],
+              ("1.21.5", "fabric"): ["utility", "content-world"],
+          }
+
+          include = []
+          for mc in mc_versions:
+              for loader in ("neoforge", "fabric"):
+                  if event_name == "workflow_dispatch" and input_mods:
+                      include.append({
+                          "mc_version": mc,
+                          "loader": loader,
+                          "compat_group": "custom",
+                      })
+                      continue
+                  for group in supported_groups[(mc, loader)]:
+                      if event_name == "workflow_dispatch" and input_group and input_group != "all":
+                          if group != input_group:
+                              continue
+                      include.append({
+                          "mc_version": mc,
+                          "loader": loader,
+                          "compat_group": group,
+                      })
+
+          if not include:
+              print("::error::Resolved compat test matrix is empty.")
+              sys.exit(1)
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"matrix_include={json.dumps(include, separators=(',', ':'))}\n")
+          PY
 
   compat-gametest:
     needs: plan
@@ -69,10 +127,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mc_version: ${{ fromJson(needs.plan.outputs.mc_versions) }}
-        loader:
-          - neoforge
-          - fabric
+        include: ${{ fromJson(needs.plan.outputs.matrix_include) }}
 
     steps:
       - name: Checkout repository
@@ -89,13 +144,14 @@ jobs:
         with:
           cache-read-only: ${{ github.event_name == 'pull_request' }}
 
-      - name: Run multi-mod compat GameTests (${{ matrix.mc_version }}-${{ matrix.loader }})
+      - name: Run multi-mod compat GameTests (${{ matrix.mc_version }}-${{ matrix.loader }} [${{ matrix.compat_group }}])
         timeout-minutes: 10
         env:
           EVENT_NAME: ${{ github.event_name }}
           INPUT_COMPAT_MODS: ${{ inputs.compat_mods }}
           MC_VERSION: ${{ matrix.mc_version }}
           LOADER: ${{ matrix.loader }}
+          COMPAT_GROUP: ${{ matrix.compat_group }}
         run: |
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             COMPAT_MODS="${INPUT_COMPAT_MODS#"${INPUT_COMPAT_MODS%%[![:space:]]*}"}"
@@ -112,5 +168,17 @@ jobs:
           if [ -n "$COMPAT_MODS" ]; then
             ./gradlew ":${MC_VERSION}-${LOADER}:${GRADLE_TASK}" -PcompatRuntime=true -PcompatRuntimeMods="$COMPAT_MODS" --no-daemon
           else
-            ./gradlew ":${MC_VERSION}-${LOADER}:${GRADLE_TASK}" -PcompatRuntime=true --no-daemon
+            ./gradlew ":${MC_VERSION}-${LOADER}:${GRADLE_TASK}" -PcompatRuntime=true -PcompatRuntimeGroup="$COMPAT_GROUP" --no-daemon
           fi
+
+      - name: Upload compat GameTest diagnostics on failure (${{ matrix.mc_version }}-${{ matrix.loader }} [${{ matrix.compat_group }}])
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compat-gametest-diagnostics-${{ matrix.mc_version }}-${{ matrix.loader }}-${{ matrix.compat_group }}
+          path: |
+            versions/${{ matrix.mc_version }}-${{ matrix.loader }}/build/test-results/**
+            versions/${{ matrix.mc_version }}-${{ matrix.loader }}/build/run/gametest/logs/**
+            versions/${{ matrix.mc_version }}-${{ matrix.loader }}/runs/gameTestServer/logs/**
+            versions/${{ matrix.mc_version }}-${{ matrix.loader }}/run/logs/**
+          if-no-files-found: ignore

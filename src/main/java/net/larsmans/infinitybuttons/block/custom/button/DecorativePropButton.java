@@ -1,6 +1,8 @@
 package net.larsmans.infinitybuttons.block.custom.button;
 
+import net.larsmans.infinitybuttons.block.custom.AttachedButtonBlock;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
+import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,7 +30,7 @@ import org.jetbrains.annotations.Nullable;
  * (braziers, pots, jars, crockery, potted plants) that emit redstone signals,
  * multi-layered press/release particles, and 3-layer randomized thematic sounds.
  */
-public abstract class DecorativePropButton extends AbstractHorizontalButton {
+public abstract class DecorativePropButton extends AbstractHorizontalButton implements AttachedButtonBlock {
 
     public enum PropRenderLayer {
         SOLID,
@@ -89,6 +91,11 @@ public abstract class DecorativePropButton extends AbstractHorizontalButton {
     @Override
     public MaterialFeedbackType getMaterialFeedbackType() {
         return MaterialFeedbackType.STONE;
+    }
+
+    @Override
+    public Direction getAttachmentDirection(BlockState state) {
+        return Direction.DOWN;
     }
 
     @Override
@@ -155,7 +162,7 @@ public abstract class DecorativePropButton extends AbstractHorizontalButton {
             double angle = (2.0 * Math.PI * i) / points;
             double ox = Math.cos(angle) * radius;
             double oz = Math.sin(angle) * radius;
-            level.sendParticles(particle, cx + ox, cy, cz + oz, 1, 0.02, 0.02, 0.02, speed);
+            SableCompat.sendParticles(level, particle, cx + ox, cy, cz + oz, 1, 0.02, 0.02, 0.02, speed);
         }
     }
 

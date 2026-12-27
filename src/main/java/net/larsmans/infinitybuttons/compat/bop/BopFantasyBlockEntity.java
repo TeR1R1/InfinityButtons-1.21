@@ -1,6 +1,7 @@
 package net.larsmans.infinitybuttons.compat.bop;
 
 import net.larsmans.infinitybuttons.block.custom.button.AbstractButton;
+import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.Mth;
@@ -137,25 +138,26 @@ public class BopFantasyBlockEntity extends BlockEntity {
         switch (variant) {
             case GLOWSHROOM -> {
                 if (pressed && random.nextInt(3) == 0) {
-                    level.addParticle(ParticleTypes.GLOW, x, y, z,
+                    SableCompat.addParticle(level, ParticleTypes.GLOW, x, y, z,
                             nx * 0.03 + (random.nextDouble() - 0.5) * 0.025,
                             ny * 0.03 + 0.015,
                             nz * 0.03 + (random.nextDouble() - 0.5) * 0.025);
                 } else if (!pressed && random.nextInt(4) == 0) {
-                    level.addParticle(BopFantasyButton.GLOWSHROOM_CYAN_DUST, x, y, z,
+                    SableCompat.addParticle(level, BopFantasyButton.GLOWSHROOM_CYAN_DUST, x, y, z,
                             nx * 0.015, ny * 0.015 + 0.01, nz * 0.015);
                 }
             }
             case ROSE_QUARTZ -> {
                 if (pressed) {
                     if (random.nextInt(4) == 0) {
-                        level.addParticle(ParticleTypes.END_ROD, x, y, z,
+                        SableCompat.addParticle(level, ParticleTypes.END_ROD, x, y, z,
                                 nx * 0.025 + (random.nextDouble() - 0.5) * 0.02,
                                 ny * 0.025 + 0.01,
                                 nz * 0.025 + (random.nextDouble() - 0.5) * 0.02);
                     }
                     if (random.nextInt(3) == 0) {
-                        level.addParticle(
+                        SableCompat.addParticle(
+                                level,
                                 random.nextBoolean()
                                         ? BopFantasyButton.ROSE_QUARTZ_DUST
                                         : BopFantasyButton.ROSE_QUARTZ_PEARL_DUST,
@@ -163,14 +165,15 @@ public class BopFantasyBlockEntity extends BlockEntity {
                                 nx * 0.015, ny * 0.015 + 0.008, nz * 0.015);
                     }
                 } else if (random.nextInt(4) == 0) {
-                    level.addParticle(BopFantasyButton.ROSE_QUARTZ_PEARL_DUST, x, y, z,
+                    SableCompat.addParticle(level, BopFantasyButton.ROSE_QUARTZ_PEARL_DUST, x, y, z,
                             nx * 0.01, ny * 0.01, nz * 0.01);
                 }
             }
             case FLESH -> {
                 if (pressed) {
                     if (random.nextInt(3) == 0) {
-                        level.addParticle(
+                        SableCompat.addParticle(
+                                level,
                                 random.nextBoolean()
                                         ? BopFantasyButton.FLESH_BLOOD_DUST
                                         : BopFantasyButton.FLESH_DEEP_DUST,
@@ -178,34 +181,34 @@ public class BopFantasyBlockEntity extends BlockEntity {
                                 nx * 0.018, ny * 0.018 - 0.008, nz * 0.018);
                     }
                     if (random.nextInt(5) == 0) {
-                        level.addParticle(ParticleTypes.BUBBLE_POP, x, y, z,
+                        SableCompat.addParticle(level, ParticleTypes.BUBBLE_POP, x, y, z,
                                 nx * 0.02, ny * 0.02 + 0.01, nz * 0.02);
                     }
                 } else if (random.nextInt(4) == 0) {
-                    level.addParticle(ParticleTypes.CRIMSON_SPORE, x, y, z,
+                    SableCompat.addParticle(level, ParticleTypes.CRIMSON_SPORE, x, y, z,
                             nx * 0.01, ny * 0.01, nz * 0.01);
                 }
             }
             case BRIMSTONE_FUMAROLE -> {
                 if (pressed) {
                     if (random.nextInt(2) == 0) {
-                        level.addParticle(ParticleTypes.FLAME, x, y, z,
+                        SableCompat.addParticle(level, ParticleTypes.FLAME, x, y, z,
                                 nx * 0.045 + (random.nextDouble() - 0.5) * 0.015,
                                 ny * 0.045 + 0.015,
                                 nz * 0.045 + (random.nextDouble() - 0.5) * 0.015);
                     }
                     if (random.nextInt(2) == 0) {
-                        level.addParticle(ParticleTypes.SMOKE, x, y, z,
+                        SableCompat.addParticle(level, ParticleTypes.SMOKE, x, y, z,
                                 nx * 0.05 + (random.nextDouble() - 0.5) * 0.02,
                                 ny * 0.05 + 0.02,
                                 nz * 0.05 + (random.nextDouble() - 0.5) * 0.02);
                     }
                     if (random.nextInt(4) == 0) {
-                        level.addParticle(BopFantasyButton.BRIMSTONE_SULFUR_DUST, x, y, z,
+                        SableCompat.addParticle(level, BopFantasyButton.BRIMSTONE_SULFUR_DUST, x, y, z,
                                 nx * 0.03, ny * 0.03 + 0.01, nz * 0.03);
                     }
                 } else if (random.nextInt(3) == 0) {
-                    level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y, z,
+                    SableCompat.addParticle(level, ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y, z,
                             nx * 0.025, ny * 0.025 + 0.018, nz * 0.025);
                 }
             }

@@ -3,7 +3,7 @@ package net.larsmans.infinitybuttons.gametest;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 //? if fabric {
-/*import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+/*import net.larsmans.infinitybuttons.InfinityButtonsFabric;
 *///?}
 //? if neoforge {
 import net.larsmans.infinitybuttons.IBEvents;
@@ -170,7 +170,7 @@ public final class GameTestBlockSupport {
         try {
             BlockPos absPos = helper.absolutePos(relativePos);
             BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(absPos), Direction.UP, absPos, false);
-            return UseBlockCallback.EVENT.invoker().interact(player, helper.getLevel(), InteractionHand.MAIN_HAND, hit);
+            return InfinityButtonsFabric.onUseBlock(player, helper.getLevel(), InteractionHand.MAIN_HAND, hit);
         } finally {
             player.setShiftKeyDown(previous);
         }

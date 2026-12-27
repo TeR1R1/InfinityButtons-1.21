@@ -56,6 +56,11 @@ public class RedstoneWallTorchButton extends RedstoneTorchButton {
     }
 
     @Override
+    public Direction getAttachmentDirection(BlockState state) {
+        return state.getValue(FACING).getOpposite();
+    }
+
+    @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         Direction direction = state.getValue(FACING).getOpposite();
         return canSupportCenter(level, pos.relative(direction), state.getValue(FACING));
