@@ -51,22 +51,11 @@ import net.larsmans.infinitybuttons.compat.waystones.WaystonesBlocks;
 import net.larsmans.infinitybuttons.compat.waystones.WaystonesRunicButton;
 import net.larsmans.infinitybuttons.registry.IBRegistry;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
-import net.minecraft.core.MappedRegistry;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
-//? if >=1.21.4 {
-/*import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-*///?}
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.io.IOException;
-import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -78,7 +67,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
-import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -244,6 +232,25 @@ class BlockRenderLayerTest {
         assertTrue(BopFantasyButton.Variant.ROSE_QUARTZ.translucent());
         assertFalse(BopFantasyButton.Variant.FLESH.translucent());
         assertFalse(BopFantasyButton.Variant.BRIMSTONE_FUMAROLE.translucent());
+
+        for (BopFantasyButton.Variant variant : BopFantasyButton.Variant.values()) {
+            BopFantasyButton instance = TestBlockFactory.constructTestBlock(
+                    () -> new BopFantasyButton(BopFantasyButton.createProperties(variant), variant)
+            );
+            BlockRenderLayerHelper.RenderLayer expectedLayer = variant == BopFantasyButton.Variant.ROSE_QUARTZ
+                    ? BlockRenderLayerHelper.RenderLayer.TRANSLUCENT
+                    : BlockRenderLayerHelper.RenderLayer.CUTOUT;
+            assertEquals(
+                    expectedLayer,
+                    BlockRenderLayerHelper.classify(instance),
+                    () -> "Expected " + expectedLayer + " render layer for BopFantasyButton." + variant.name()
+            );
+            assertEquals(
+                    expectedLayer == BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                    BlockRenderLayerHelper.isCutoutBlock(instance),
+                    () -> "Unexpected isCutoutBlock result for BopFantasyButton." + variant.name()
+            );
+        }
 
         Set<String> bopPaths = new TreeSet<>();
         for (RegistryEntry<? extends Block> entry : BopBlocks.BLOCKS.getEntries()) {
@@ -502,7 +509,7 @@ class BlockRenderLayerTest {
         );
         assertEquals(6, handcraftedTrophies.size(), "Expected 6 Handcrafted trophy buttons");
         for (RegistryEntry<Block> entry : handcraftedTrophies) {
-            Block block = constructTestBlock(entry::createUnregisteredInstance);
+            Block block = TestBlockFactory.constructTestBlock(entry::createUnregisteredInstance);
             assertEquals(
                     BlockRenderLayerHelper.RenderLayer.CUTOUT,
                     BlockRenderLayerHelper.classify(block),
@@ -526,16 +533,16 @@ class BlockRenderLayerTest {
         );
         assertEquals(
                 BlockRenderLayerHelper.RenderLayer.CUTOUT,
-                BlockRenderLayerHelper.classify(constructTestBlock(HandcraftedBlocks.TERRACOTTA_CUP_BUTTON::createUnregisteredInstance))
+                BlockRenderLayerHelper.classify(TestBlockFactory.constructTestBlock(HandcraftedBlocks.TERRACOTTA_CUP_BUTTON::createUnregisteredInstance))
         );
         assertEquals(
                 BlockRenderLayerHelper.RenderLayer.CUTOUT,
-                BlockRenderLayerHelper.classify(constructTestBlock(HandcraftedBlocks.WHITE_PLATE_BUTTON::createUnregisteredInstance))
+                BlockRenderLayerHelper.classify(TestBlockFactory.constructTestBlock(HandcraftedBlocks.WHITE_PLATE_BUTTON::createUnregisteredInstance))
         );
 
         assertNull(BlockRenderLayerHelper.classifyType(HoglinTrophyButton.class));
         assertFalse(BlockRenderLayerHelper.isCutoutBlockType(HoglinTrophyButton.class));
-        assertNull(BlockRenderLayerHelper.classify(constructTestBlock(MyNethersDelightBlocks.HOGLIN_TROPHY_BUTTON::createUnregisteredInstance)));
+        assertNull(BlockRenderLayerHelper.classify(TestBlockFactory.constructTestBlock(MyNethersDelightBlocks.HOGLIN_TROPHY_BUTTON::createUnregisteredInstance)));
         assertNull(BlockRenderLayerHelper.classifyType(NetherTrophyButton.class));
         assertFalse(BlockRenderLayerHelper.isCutoutBlockType(NetherTrophyButton.class));
     }
@@ -620,7 +627,7 @@ class BlockRenderLayerTest {
             for (RegistryEntry<? extends Block> entry : registry.getEntries()) {
                 checkedRenderLayerBlocks += verifyBlockMatchesModelRenderType(
                         entry,
-                        constructCompatTestBlock(entry),
+                        TestBlockFactory.constructCompatTestBlock(entry),
                         blockstatesDir,
                         modelsDir,
                         failures
@@ -728,58 +735,6 @@ class BlockRenderLayerTest {
         JsonElement parentElement = modelJson.get("parent");
         if (parentElement != null && parentElement.isJsonPrimitive() && parentElement.getAsJsonPrimitive().isString()) {
             collectLocalModelRenderTypes(parentElement.getAsString(), modelsDir, visited, outRenderTypes);
-        }
-    }
-
-    private static Block constructCompatTestBlock(RegistryEntry<? extends Block> entry) {
-        if (entry == MyNethersDelightBlocks.POWDERY_WALL_TORCH_BUTTON
-                || entry == MyNethersDelightBlocks.POWDERY_WALL_TORCH_LEVER
-                || entry == AetherBlocks.AMBROSIUM_WALL_TORCH_BUTTON) {
-            boolean isLever = entry == MyNethersDelightBlocks.POWDERY_WALL_TORCH_LEVER;
-            return constructTestBlock(() -> new WallTorchButton(
-                    testBlockProperties(entry.getId().getPath()),
-                    ParticleTypes.FLAME,
-                    isLever,
-                    () -> Blocks.TORCH
-            ));
-        }
-        return constructTestBlock(entry::createUnregisteredInstance);
-    }
-
-    private static BlockBehaviour.Properties testBlockProperties(String name) {
-        BlockBehaviour.Properties props = BlockBehaviour.Properties.of();
-        //? if >=1.21.4 {
-        /*props.setId(ResourceKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, name)));
-        *///?}
-        return props;
-    }
-
-    private static <T extends Block> T constructTestBlock(Supplier<T> factory) {
-        if (!(BuiltInRegistries.BLOCK instanceof MappedRegistry<?> mappedRegistry)) {
-            return factory.get();
-        }
-        try {
-            Field frozenField = MappedRegistry.class.getDeclaredField("frozen");
-            frozenField.setAccessible(true);
-            boolean wasFrozen = frozenField.getBoolean(mappedRegistry);
-            if (!wasFrozen) {
-                return factory.get();
-            }
-            Field intrusiveField = MappedRegistry.class.getDeclaredField("unregisteredIntrusiveHolders");
-            intrusiveField.setAccessible(true);
-            frozenField.setBoolean(mappedRegistry, false);
-            try {
-                T block = factory.get();
-                Object holders = intrusiveField.get(mappedRegistry);
-                if (holders instanceof Map<?, ?> holderMap) {
-                    holderMap.remove(block);
-                }
-                return block;
-            } finally {
-                frozenField.setBoolean(mappedRegistry, true);
-            }
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("Failed to construct test block on frozen registry", e);
         }
     }
 
