@@ -15,9 +15,15 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+//? if neoforge {
+import net.minecraft.core.BlockPos;
+//?}
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.BlockState;
+//? if neoforge {
+import net.minecraft.world.phys.AABB;
+//?}
 //? if >=1.21.5 {
 /*import net.minecraft.world.phys.Vec3;
 *///?}
@@ -48,6 +54,39 @@ public class FarmersDelightKitchenBlockEntityRenderer implements BlockEntityRend
     private static ResourceLocation fdBlock(String path) {
         return ResourceLocation.fromNamespaceAndPath(FarmersDelightCompat.FARMERS_DELIGHT_MOD_ID, "block/" + path);
     }
+
+    //? if neoforge {
+    @Override
+    public AABB getRenderBoundingBox(FarmersDelightKitchenBlockEntity blockEntity) {
+        BlockPos pos = blockEntity.getBlockPos();
+        BlockState state = blockEntity.getBlockState();
+        FarmersDelightKitchenButton.KitchenUtensilType type =
+                state != null && state.getBlock() instanceof FarmersDelightKitchenButton kitchenButton
+                        ? kitchenButton.getUtensilType()
+                        : null;
+        FarmersDelightKitchenAnimation.RenderBounds bounds =
+                FarmersDelightKitchenAnimation.renderBoundsFor(type);
+        return new AABB(
+                pos.getX() + bounds.minX(),
+                pos.getY() + bounds.minY(),
+                pos.getZ() + bounds.minZ(),
+                pos.getX() + bounds.maxX(),
+                pos.getY() + bounds.maxY(),
+                pos.getZ() + bounds.maxZ()
+        );
+    }
+    //?}
+
+    //? if fabric {
+    /*@Override
+    public boolean shouldRenderOffScreen(FarmersDelightKitchenBlockEntity blockEntity) {
+        BlockState state = blockEntity.getBlockState();
+        if (state != null && state.getBlock() instanceof FarmersDelightKitchenButton kitchenButton) {
+            return FarmersDelightKitchenAnimation.needsExpandedRenderBounds(kitchenButton.getUtensilType());
+        }
+        return BlockEntityRenderer.super.shouldRenderOffScreen(blockEntity);
+    }
+    *///?}
 
     //? if >=1.21.5 {
     /*@Override
@@ -333,7 +372,7 @@ public class FarmersDelightKitchenBlockEntityRenderer implements BlockEntityRend
         // Articulated iron lid + knob hinged smoothly along the rim at [13.5, 10, 8]
         poseStack.pushPose();
         poseStack.translate(13.5f * PX, 10.0f * PX + pose.lidLiftBlocks(), 8.0f * PX);
-        poseStack.mulPose(Axis.ZP.rotationDegrees(pose.lidAngleDeg()));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(-pose.lidAngleDeg()));
         poseStack.translate(-13.5f * PX, -10.0f * PX, -8.0f * PX);
 
         // Lid plate [2.5, 10, 2.5] -> [13.5, 11, 13.5]
