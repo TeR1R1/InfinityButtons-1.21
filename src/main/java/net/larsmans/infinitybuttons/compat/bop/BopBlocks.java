@@ -73,7 +73,7 @@ public final class BopBlocks {
         RegistryEntry<Block> block = FACTORY.registerBlock(
                 blockId,
                 () -> CompatBlockFactory.secretProperties(MapColor.TERRACOTTA_YELLOW, SoundType.STONE, true, 1.5f, 6.0f),
-                props -> new ChiseledStoneBrickSecretButton(props, FACTORY.resolveModBlock("chiseled_brimstone_bricks"))
+                props -> new ChiseledStoneBrickSecretButton(props, FACTORY.lazyModBlock("chiseled_brimstone_bricks"))
         );
         FACTORY.registerBlockItem(blockId, block);
         return block;

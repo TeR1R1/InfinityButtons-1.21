@@ -119,7 +119,7 @@ public final class SupplementariesBlocks {
         RegistryEntry<Block> block = FACTORY.registerBlock(
                 blockId,
                 () -> CompatBlockFactory.secretProperties(mapColor, soundType, true, destroyTime, explosionResistance),
-                props -> style.create(props, FACTORY.resolveModBlock(upstreamBlockPath))
+                props -> style.create(props, FACTORY.lazyModBlock(upstreamBlockPath))
         );
         FACTORY.registerBlockItem(blockId, block);
         return block;

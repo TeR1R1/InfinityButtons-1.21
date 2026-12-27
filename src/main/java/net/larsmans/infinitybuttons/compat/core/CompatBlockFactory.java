@@ -11,12 +11,11 @@ import net.larsmans.infinitybuttons.platform.IBServices;
 import net.larsmans.infinitybuttons.registry.IBRegistrationHelpers;
 import net.larsmans.infinitybuttons.registry.IBRegistry;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 //? if >=1.21.4 {
 /*import net.minecraft.resources.ResourceKey;
-*///?}
 import net.minecraft.resources.ResourceLocation;
+*///?}
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -465,18 +464,6 @@ public final class CompatBlockFactory {
 
     public Supplier<Block> lazyModBlock(String blockPath) {
         return IBRegistrationHelpers.lazyBlockById(this.sourceModId, requireNonBlank(blockPath, "blockPath"));
-    }
-
-    public Block resolveModBlock(String blockPath) {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(
-                this.sourceModId,
-                requireNonBlank(blockPath, "blockPath")
-        );
-        //? if >=1.21.4 {
-        /*return BuiltInRegistries.BLOCK.getValue(id);
-        *///?} else {
-        return BuiltInRegistries.BLOCK.get(id);
-        //?}
     }
 
     public static BlockBehaviour.Properties smallButtonProperties(
