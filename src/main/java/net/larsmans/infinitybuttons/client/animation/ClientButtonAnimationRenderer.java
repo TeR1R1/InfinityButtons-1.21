@@ -242,7 +242,7 @@ public final class ClientButtonAnimationRenderer {
             return;
         }
 
-        VertexConsumer consumer = bufferSource.getBuffer(RenderType.debugFilledBox());
+        VertexConsumer consumer = null;
         for (ClientAlarmPulseManager.PulseEntry pulse : pulses) {
             BlockPos pos = pulse.pos();
             Vec3 blockCenter = Vec3.atCenterOf(pos);
@@ -252,6 +252,10 @@ public final class ClientButtonAnimationRenderer {
             float intensity = pulse.pulseIntensity(gameTime, partialTick);
             if (intensity <= 0.01f) {
                 continue;
+            }
+
+            if (consumer == null) {
+                consumer = bufferSource.getBuffer(RenderType.debugQuads());
             }
 
             BlockState state = level.getBlockState(pos);
@@ -289,7 +293,7 @@ public final class ClientButtonAnimationRenderer {
         }
     }
 
-    private static void emitColoredBox(
+    static void emitColoredBox(
             VertexConsumer consumer,
             Matrix4f matrix,
             float minX,
