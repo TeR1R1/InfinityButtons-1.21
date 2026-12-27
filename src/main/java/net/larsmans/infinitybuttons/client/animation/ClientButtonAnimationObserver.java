@@ -25,13 +25,13 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class ClientButtonAnimationObserver {
 
-    public static final int SIMPLE_PRESS_DURATION_TICKS = 4;
-    public static final int SIMPLE_RELEASE_DURATION_TICKS = 6;
+    public static final int SIMPLE_PRESS_DURATION_TICKS = 5;
+    public static final int SIMPLE_RELEASE_DURATION_TICKS = 8;
     public static final int COVER_OPEN_DURATION_TICKS = 8;
     public static final int COVER_CLOSE_DURATION_TICKS = 7;
     public static final int COVER_HINGE_DURATION_TICKS = COVER_OPEN_DURATION_TICKS;
-    public static final int SAFE_PRESS_DURATION_TICKS = 4;
-    public static final int SAFE_RELEASE_DURATION_TICKS = 5;
+    public static final int SAFE_PRESS_DURATION_TICKS = 5;
+    public static final int SAFE_RELEASE_DURATION_TICKS = 7;
     public static final int LANTERN_SWING_DURATION_TICKS = 14;
     public static final int TORCH_PRESS_DURATION_TICKS = 6;
     public static final int TORCH_RELEASE_DURATION_TICKS = 8;

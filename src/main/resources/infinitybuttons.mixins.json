@@ -8,7 +8,9 @@
     "MobMixin"
   ],
   "client": [
-    "client.ClientLevelAnimationMixin"
+    "client.ClientLevelAnimationMixin",
+    "client.RenderChunkRegionAccessor",
+    "client.SectionCompilerAnimationMixin"
   ],
   "injectors": {
     "defaultRequire": 1

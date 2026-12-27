@@ -2,11 +2,19 @@ package net.larsmans.infinitybuttons.client.animation;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.larsmans.infinitybuttons.block.custom.button.AbstractButton;
+import net.larsmans.infinitybuttons.block.custom.DoorbellButton;
+import net.larsmans.infinitybuttons.block.custom.LampButton;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
+import net.larsmans.infinitybuttons.block.custom.button.FallingButton;
+import net.larsmans.infinitybuttons.block.custom.button.WoodenButton;
+import net.larsmans.infinitybuttons.block.custom.consolebutton.ConsoleButton;
+import net.larsmans.infinitybuttons.block.custom.emergencybutton.EmergencyButton;
+import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
+import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
+import net.larsmans.infinitybuttons.mixin.client.RenderChunkRegionAccessor;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -16,8 +24,11 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -32,6 +43,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * World-stage client renderer for active button animations and emergency alarm glow pulses.
@@ -46,7 +58,58 @@ public final class ClientButtonAnimationRenderer {
     public static final float SIMPLE_BUTTON_PRESS_DISPLACEMENT = 1.0f / 16.0f;
     public static final float SIMPLE_BUTTON_SCALE_COMPRESSION = 0.06f;
 
+    public static final float MIN_SURFACE_AXIS_SCALE = 0.55f;
+    public static final float MAX_SURFACE_AXIS_SCALE = 1.60f;
+
+    public static final PressAnimationProfile WOOD_OR_SOFT_PROFILE = new PressAnimationProfile(0.45f, 0.38f, 0.035f);
+    public static final PressAnimationProfile STANDARD_RIGID_PROFILE = new PressAnimationProfile(0.40f, 0.34f, 0.025f);
+    public static final PressAnimationProfile CONSOLE_PROFILE = new PressAnimationProfile(0.38f, 0.32f, 0.02f);
+    public static final PressAnimationProfile DOORBELL_PROFILE = new PressAnimationProfile(0.36f, 0.32f, 0.02f);
+    public static final PressAnimationProfile LETTER_PROFILE = new PressAnimationProfile(0.40f, 0.34f, 0.025f);
+    public static final PressAnimationProfile EMERGENCY_PROFILE = new PressAnimationProfile(0.24f, 0.22f, 0.025f);
+    public static final PressAnimationProfile LAMP_PROFILE = new PressAnimationProfile(0.22f, 0.20f, 0.025f);
+
     private static final List<ArticulatedButtonRenderer> ARTICULATED_RENDERERS = new CopyOnWriteArrayList<>();
+    private static final AtomicBoolean CHUNK_SYNC_REGISTERED = new AtomicBoolean(false);
+
+    /**
+     * Category-tuned surface-anchored press and rebound parameters.
+     */
+    public record PressAnimationProfile(
+            float pressStartStretch,
+            float releaseStartCompression,
+            float lateralSquash
+    ) {
+    }
+
+    /**
+     * Pure mathematical surface-anchored scaling transform around {@code (anchorX, anchorY, anchorZ)}.
+     * Because all scaling pivots strictly on the mounting face with strictly positive axis scales,
+     * vertices resting on the support face stay locked in place and never float or clip into the support block.
+     */
+    public record SurfaceAnchoredPressTransform(
+            float anchorX,
+            float anchorY,
+            float anchorZ,
+            float scaleX,
+            float scaleY,
+            float scaleZ
+    ) {
+        public static final SurfaceAnchoredPressTransform IDENTITY =
+                new SurfaceAnchoredPressTransform(0.5f, 0.5f, 0.5f, 1.0f, 1.0f, 1.0f);
+
+        public float transformX(float x) {
+            return this.anchorX + (x - this.anchorX) * this.scaleX;
+        }
+
+        public float transformY(float y) {
+            return this.anchorY + (y - this.anchorY) * this.scaleY;
+        }
+
+        public float transformZ(float z) {
+            return this.anchorZ + (z - this.anchorZ) * this.scaleZ;
+        }
+    }
 
     static {
         registerArticulatedRenderer(new SafeEmergencyButtonArticulatedRenderer());
@@ -58,6 +121,86 @@ public final class ClientButtonAnimationRenderer {
     }
 
     private ClientButtonAnimationRenderer() {
+    }
+
+    /**
+     * Registers the client chunk-section dirtying listener on {@link ClientButtonAnimationManager#INSTANCE}
+     * exactly once so starting or finishing an animation immediately hides or restores the static chunk model.
+     */
+    public static void registerChunkSectionSync() {
+        if (CHUNK_SYNC_REGISTERED.compareAndSet(false, true)) {
+            ClientButtonAnimationManager.INSTANCE.addLifecycleListener(
+                    (dimensionId, pos, active) -> markSectionDirtyForAnimation(dimensionId, pos)
+            );
+        }
+    }
+
+    /**
+     * Returns {@code true} when static chunk-mesh baking should skip {@code state} at {@code pos}
+     * because an active dynamic animation is currently rendering it.
+     */
+    public static boolean shouldHideStaticBlockModel(
+            @Nullable BlockAndTintGetter level,
+            @Nullable BlockPos pos,
+            @Nullable BlockState state
+    ) {
+        if (pos == null || state == null) {
+            return false;
+        }
+        if (!ClientButtonAnimationManager.INSTANCE.hasAnyActiveAnimations()) {
+            return false;
+        }
+        if (!InfinityButtonsConfig.client().buttonAnimations()) {
+            return false;
+        }
+        if (!ClientButtonAnimationObserver.isTrackedAnimatedBlock(state.getBlock())) {
+            return false;
+        }
+        ResourceKey<Level> dimension = resolveDimension(level);
+        return dimension != null && ClientButtonAnimationManager.INSTANCE.isAnimating(dimension, pos);
+    }
+
+    @Nullable
+    private static ResourceKey<Level> resolveDimension(@Nullable BlockAndTintGetter level) {
+        if (level instanceof Level world) {
+            return world.dimension();
+        }
+        if (level instanceof RenderChunkRegionAccessor regionAccessor) {
+            Level regionLevel = regionAccessor.infinitybuttons$getLevel();
+            if (regionLevel != null) {
+                return regionLevel.dimension();
+            }
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft != null && minecraft.level != null) {
+            return minecraft.level.dimension();
+        }
+        return null;
+    }
+
+    private static void markSectionDirtyForAnimation(String dimensionId, BlockPos pos) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft == null) {
+            return;
+        }
+        Runnable dirtyTask = () -> {
+            ClientLevel level = minecraft.level;
+            if (level == null || minecraft.levelRenderer == null) {
+                return;
+            }
+            if (!ClientButtonAnimationManager.dimensionKey(level.dimension()).equals(dimensionId)) {
+                return;
+            }
+            int sectionX = SectionPos.blockToSectionCoord(pos.getX());
+            int sectionY = SectionPos.blockToSectionCoord(pos.getY());
+            int sectionZ = SectionPos.blockToSectionCoord(pos.getZ());
+            minecraft.levelRenderer.setSectionDirty(sectionX, sectionY, sectionZ);
+        };
+        if (minecraft.isSameThread()) {
+            dirtyTask.run();
+        } else {
+            minecraft.execute(dirtyTask);
+        }
     }
 
     public static void registerArticulatedRenderer(ArticulatedButtonRenderer renderer) {
@@ -221,7 +364,8 @@ public final class ClientButtonAnimationRenderer {
                         renderType
                 ));
             } else {
-                renderSimplePressButton(state, interpolated, poseStack, bufferSource, packedLight);
+                float rawProgress = entry.rawProgress(gameTime, partialTick);
+                renderSimplePressButton(state, entry, eased, rawProgress, poseStack, bufferSource, packedLight);
             }
 
             poseStack.popPose();
@@ -343,30 +487,106 @@ public final class ClientButtonAnimationRenderer {
         consumer.addVertex(matrix, x3, y3, z3).setColor(r, g, b, a);
     }
 
+    public static PressAnimationProfile resolvePressAnimationProfile(BlockState state) {
+        Block block = state.getBlock();
+        if (block instanceof EmergencyButton || block instanceof SafeEmergencyButton) {
+            return EMERGENCY_PROFILE;
+        }
+        if (block instanceof LampButton) {
+            return LAMP_PROFILE;
+        }
+        if (block instanceof ConsoleButton) {
+            return CONSOLE_PROFILE;
+        }
+        if (block instanceof DoorbellButton) {
+            return DOORBELL_PROFILE;
+        }
+        if (block instanceof LetterButton) {
+            return LETTER_PROFILE;
+        }
+        if (block instanceof WoodenButton || block instanceof FallingButton) {
+            return WOOD_OR_SOFT_PROFILE;
+        }
+        return STANDARD_RIGID_PROFILE;
+    }
+
+    /**
+     * Computes a surface-anchored scaling transform for simple press buttons.
+     * Pivots strictly on the mounting face ({@code y = 0} for {@code FLOOR}, {@code y = 1} for {@code CEILING},
+     * {@code 0} or {@code 1} along the wall normal for {@code WALL}) and settles cleanly to {@code (1, 1, 1)}
+     * at animation completion so the handoff back to static chunk rendering has zero pop or clipping.
+     */
+    public static SurfaceAnchoredPressTransform computeSurfaceAnchoredPressTransform(
+            BlockState state,
+            ClientButtonAnimationManager.AnimationEntry entry,
+            float easedProgress,
+            float rawProgress
+    ) {
+        return computeSurfaceAnchoredPressTransform(
+                resolvePressDirection(state),
+                resolvePressAnimationProfile(state),
+                entry,
+                easedProgress,
+                rawProgress
+        );
+    }
+
+    public static SurfaceAnchoredPressTransform computeSurfaceAnchoredPressTransform(
+            Direction pressDir,
+            PressAnimationProfile profile,
+            ClientButtonAnimationManager.AnimationEntry entry,
+            float easedProgress,
+            float rawProgress
+    ) {
+        float clampedRaw = EasingCurves.clamp01(rawProgress);
+        float remaining = 1.0f - easedProgress;
+        boolean pressing = entry.targetValue() >= entry.startValue();
+
+        float rawAxisScale = pressing
+                ? 1.0f + profile.pressStartStretch() * remaining
+                : 1.0f - profile.releaseStartCompression() * remaining;
+        float scaleAlongAxis = Math.max(MIN_SURFACE_AXIS_SCALE, Math.min(MAX_SURFACE_AXIS_SCALE, rawAxisScale));
+
+        float impactBell = (float) Math.sin(Math.PI * clampedRaw);
+        float rawLateralScale = pressing
+                ? 1.0f + profile.lateralSquash() * impactBell
+                : 1.0f - profile.lateralSquash() * 0.5f * impactBell;
+        float scaleLateral = Math.max(0.95f, Math.min(1.06f, rawLateralScale));
+
+        float anchorX = pressDir.getAxis() == Direction.Axis.X ? (pressDir.getStepX() > 0 ? 1.0f : 0.0f) : 0.5f;
+        float anchorY = pressDir.getAxis() == Direction.Axis.Y ? (pressDir.getStepY() > 0 ? 1.0f : 0.0f) : 0.5f;
+        float anchorZ = pressDir.getAxis() == Direction.Axis.Z ? (pressDir.getStepZ() > 0 ? 1.0f : 0.0f) : 0.5f;
+
+        float scaleX = pressDir.getAxis() == Direction.Axis.X ? scaleAlongAxis : scaleLateral;
+        float scaleY = pressDir.getAxis() == Direction.Axis.Y ? scaleAlongAxis : scaleLateral;
+        float scaleZ = pressDir.getAxis() == Direction.Axis.Z ? scaleAlongAxis : scaleLateral;
+
+        return new SurfaceAnchoredPressTransform(anchorX, anchorY, anchorZ, scaleX, scaleY, scaleZ);
+    }
+
+    public static void applySurfaceAnchoredPressTransform(
+            PoseStack poseStack,
+            SurfaceAnchoredPressTransform transform
+    ) {
+        poseStack.translate(transform.anchorX(), transform.anchorY(), transform.anchorZ());
+        poseStack.scale(transform.scaleX(), transform.scaleY(), transform.scaleZ());
+        poseStack.translate(-transform.anchorX(), -transform.anchorY(), -transform.anchorZ());
+    }
+
     private static void renderSimplePressButton(
             BlockState state,
-            float interpolatedValue,
+            ClientButtonAnimationManager.AnimationEntry entry,
+            float easedProgress,
+            float rawProgress,
             PoseStack poseStack,
             MultiBufferSource bufferSource,
             int packedLight
     ) {
-        Direction pressDir = resolvePressDirection(state);
-        float displacement = SIMPLE_BUTTON_PRESS_DISPLACEMENT * interpolatedValue;
-        float scaleAlongAxis = 1.0f - SIMPLE_BUTTON_SCALE_COMPRESSION * interpolatedValue;
+        SurfaceAnchoredPressTransform transform =
+                computeSurfaceAnchoredPressTransform(state, entry, easedProgress, rawProgress);
 
         poseStack.pushPose();
-        poseStack.translate(
-                pressDir.getStepX() * displacement,
-                pressDir.getStepY() * displacement,
-                pressDir.getStepZ() * displacement
-        );
-        poseStack.translate(0.5d, 0.5d, 0.5d);
-        poseStack.scale(
-                pressDir.getAxis() == Direction.Axis.X ? scaleAlongAxis : 1.0f,
-                pressDir.getAxis() == Direction.Axis.Y ? scaleAlongAxis : 1.0f,
-                pressDir.getAxis() == Direction.Axis.Z ? scaleAlongAxis : 1.0f
-        );
-        poseStack.translate(-0.5d, -0.5d, -0.5d);
+        applySurfaceAnchoredPressTransform(poseStack, transform);
 
         Minecraft.getInstance().getBlockRenderer().renderSingleBlock(
                 state,
@@ -378,9 +598,8 @@ public final class ClientButtonAnimationRenderer {
         poseStack.popPose();
     }
 
-    private static Direction resolvePressDirection(BlockState state) {
-        if (state.getBlock() instanceof AbstractButton
-                && state.hasProperty(FaceAttachedHorizontalDirectionalBlock.FACE)
+    public static Direction resolvePressDirection(BlockState state) {
+        if (state.hasProperty(FaceAttachedHorizontalDirectionalBlock.FACE)
                 && state.hasProperty(FaceAttachedHorizontalDirectionalBlock.FACING)) {
             AttachFace face = state.getValue(FaceAttachedHorizontalDirectionalBlock.FACE);
             Direction facing = state.getValue(FaceAttachedHorizontalDirectionalBlock.FACING);

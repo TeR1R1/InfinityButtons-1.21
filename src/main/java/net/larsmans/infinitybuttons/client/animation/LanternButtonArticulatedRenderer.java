@@ -67,14 +67,18 @@ public final class LanternButtonArticulatedRenderer implements ArticulatedButton
         poseStack.pushPose();
         if (hanging) {
             // Pivot around the top chain attachment point (0.5, 1.0, 0.5).
-            poseStack.translate(0.5d, 1.0d + pullOffset, 0.5d);
+            float envelope = 1.0f - EasingCurves.clamp01(rawProgress);
+            poseStack.translate(0.5d, 1.0d + pullOffset * envelope, 0.5d);
             poseStack.mulPose(Axis.ZP.rotationDegrees(swingDegrees));
             poseStack.mulPose(Axis.XP.rotationDegrees(swingDegrees * 0.45f));
             poseStack.translate(-0.5d, -1.0d, -0.5d);
         } else {
-            // Standing lantern: gentle press-down settle around base (0.5, 0.0, 0.5).
-            poseStack.translate(0.5d, pullOffset * 0.5d, 0.5d);
+            // Standing lantern: surface-anchored settle around base (0.5, 0.0, 0.5) so base never sinks below y=0.
+            float envelope = 1.0f - EasingCurves.clamp01(rawProgress);
+            float scaleY = 1.0f - 0.08f * context.interpolatedValue() * envelope;
+            poseStack.translate(0.5d, 0.0d, 0.5d);
             poseStack.mulPose(Axis.ZP.rotationDegrees(swingDegrees * 0.35f));
+            poseStack.scale(1.0f, scaleY, 1.0f);
             poseStack.translate(-0.5d, 0.0d, -0.5d);
         }
 
