@@ -1,0 +1,216 @@
+package net.larsmans.infinitybuttons.client.render;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+
+/**
+ * Pure-vanilla stateless utility for emitting pixel-coordinate voxel boxes and horizontal planes
+ * into a Blaze3D {@link VertexConsumer}. Directional face shading uses uniform
+ * {@code Math.round(channel * shade)} rounding across all callers.
+ */
+public final class PixelBoxRenderer {
+
+    private static final float PX = 1.0f / 16.0f;
+
+    private static final float SHADE_UP = 1.0f;
+    private static final float SHADE_DOWN = 0.5f;
+    private static final float SHADE_NORTH_SOUTH = 0.8f;
+    private static final float SHADE_EAST_WEST = 0.6f;
+
+    private PixelBoxRenderer() {
+    }
+
+    @SuppressWarnings("checkstyle:ParameterNumber")
+    public static void renderBox(
+            PoseStack poseStack,
+            VertexConsumer consumer,
+            float x1Px, float y1Px, float z1Px,
+            float x2Px, float y2Px, float z2Px,
+            TextureAtlasSprite upSprite, float upU1, float upV1, float upU2, float upV2,
+            TextureAtlasSprite downSprite, float dnU1, float dnV1, float dnU2, float dnV2,
+            TextureAtlasSprite northSprite, float nU1, float nV1, float nU2, float nV2,
+            TextureAtlasSprite southSprite, float sU1, float sV1, float sU2, float sV2,
+            TextureAtlasSprite westSprite, float wU1, float wV1, float wU2, float wV2,
+            TextureAtlasSprite eastSprite, float eU1, float eV1, float eU2, float eV2,
+            int r, int g, int b, int a,
+            int packedLight,
+            int packedOverlay,
+            boolean shadeFaces
+    ) {
+        float x1 = x1Px * PX;
+        float y1 = y1Px * PX;
+        float z1 = z1Px * PX;
+        float x2 = x2Px * PX;
+        float y2 = y2Px * PX;
+        float z2 = z2Px * PX;
+        PoseStack.Pose pose = poseStack.last();
+
+        float sUp = SHADE_UP;
+        float sDown = shadeFaces ? SHADE_DOWN : 1.0f;
+        float sNs = shadeFaces ? SHADE_NORTH_SOUTH : 1.0f;
+        float sEw = shadeFaces ? SHADE_EAST_WEST : 1.0f;
+
+        // Up (+Y)
+        emitQuad(pose, consumer, upSprite, upU1, upV1, upU2, upV2,
+                x1, y2, z1, x1, y2, z2, x2, y2, z2, x2, y2, z1,
+                0, 1, 0, r, g, b, a, sUp, packedLight, packedOverlay);
+        // Down (-Y)
+        emitQuad(pose, consumer, downSprite, dnU1, dnV1, dnU2, dnV2,
+                x1, y1, z2, x1, y1, z1, x2, y1, z1, x2, y1, z2,
+                0, -1, 0, r, g, b, a, sDown, packedLight, packedOverlay);
+        // North (-Z)
+        emitQuad(pose, consumer, northSprite, nU1, nV1, nU2, nV2,
+                x2, y2, z1, x2, y1, z1, x1, y1, z1, x1, y2, z1,
+                0, 0, -1, r, g, b, a, sNs, packedLight, packedOverlay);
+        // South (+Z)
+        emitQuad(pose, consumer, southSprite, sU1, sV1, sU2, sV2,
+                x1, y2, z2, x1, y1, z2, x2, y1, z2, x2, y2, z2,
+                0, 0, 1, r, g, b, a, sNs, packedLight, packedOverlay);
+        // West (-X)
+        emitQuad(pose, consumer, westSprite, wU1, wV1, wU2, wV2,
+                x1, y2, z1, x1, y1, z1, x1, y1, z2, x1, y2, z2,
+                -1, 0, 0, r, g, b, a, sEw, packedLight, packedOverlay);
+        // East (+X)
+        emitQuad(pose, consumer, eastSprite, eU1, eV1, eU2, eV2,
+                x2, y2, z2, x2, y1, z2, x2, y1, z1, x2, y2, z1,
+                1, 0, 0, r, g, b, a, sEw, packedLight, packedOverlay);
+    }
+
+    @SuppressWarnings("checkstyle:ParameterNumber")
+    public static void renderBox(
+            PoseStack poseStack,
+            VertexConsumer consumer,
+            float x1Px, float y1Px, float z1Px,
+            float x2Px, float y2Px, float z2Px,
+            TextureAtlasSprite upSprite, float upU1, float upV1, float upU2, float upV2,
+            TextureAtlasSprite downSprite, float dnU1, float dnV1, float dnU2, float dnV2,
+            TextureAtlasSprite northSprite, float nU1, float nV1, float nU2, float nV2,
+            TextureAtlasSprite southSprite, float sU1, float sV1, float sU2, float sV2,
+            TextureAtlasSprite westSprite, float wU1, float wV1, float wU2, float wV2,
+            TextureAtlasSprite eastSprite, float eU1, float eV1, float eU2, float eV2,
+            int packedLight,
+            int packedOverlay
+    ) {
+        renderBox(poseStack, consumer,
+                x1Px, y1Px, z1Px, x2Px, y2Px, z2Px,
+                upSprite, upU1, upV1, upU2, upV2,
+                downSprite, dnU1, dnV1, dnU2, dnV2,
+                northSprite, nU1, nV1, nU2, nV2,
+                southSprite, sU1, sV1, sU2, sV2,
+                westSprite, wU1, wV1, wU2, wV2,
+                eastSprite, eU1, eV1, eU2, eV2,
+                255, 255, 255, 255,
+                packedLight, packedOverlay, true);
+    }
+
+    @SuppressWarnings("checkstyle:ParameterNumber")
+    public static void renderBox(
+            PoseStack.Pose pose,
+            VertexConsumer consumer,
+            TextureAtlasSprite sprite,
+            float x1Px, float y1Px, float z1Px,
+            float x2Px, float y2Px, float z2Px,
+            float u1Px, float v1Px, float u2Px, float v2Px,
+            int r, int g, int b, int a,
+            int packedLight,
+            int packedOverlay,
+            boolean renderTop,
+            boolean renderBottom
+    ) {
+        float x1 = x1Px * PX;
+        float y1 = y1Px * PX;
+        float z1 = z1Px * PX;
+        float x2 = x2Px * PX;
+        float y2 = y2Px * PX;
+        float z2 = z2Px * PX;
+
+        // North (-Z)
+        emitQuad(pose, consumer, sprite, u1Px, v1Px, u2Px, v2Px,
+                x2, y2, z1, x2, y1, z1, x1, y1, z1, x1, y2, z1,
+                0.0f, 0.0f, -1.0f, r, g, b, a, 1.0f, packedLight, packedOverlay);
+        // South (+Z)
+        emitQuad(pose, consumer, sprite, u1Px, v1Px, u2Px, v2Px,
+                x1, y2, z2, x1, y1, z2, x2, y1, z2, x2, y2, z2,
+                0.0f, 0.0f, 1.0f, r, g, b, a, 1.0f, packedLight, packedOverlay);
+        // West (-X)
+        emitQuad(pose, consumer, sprite, u1Px, v1Px, u2Px, v2Px,
+                x1, y2, z1, x1, y1, z1, x1, y1, z2, x1, y2, z2,
+                -1.0f, 0.0f, 0.0f, r, g, b, a, 1.0f, packedLight, packedOverlay);
+        // East (+X)
+        emitQuad(pose, consumer, sprite, u1Px, v1Px, u2Px, v2Px,
+                x2, y2, z2, x2, y1, z2, x2, y1, z1, x2, y2, z1,
+                1.0f, 0.0f, 0.0f, r, g, b, a, 1.0f, packedLight, packedOverlay);
+
+        if (renderTop) {
+            // Up (+Y)
+            emitQuad(pose, consumer, sprite, u1Px, v1Px, u2Px, v2Px,
+                    x1, y2, z1, x1, y2, z2, x2, y2, z2, x2, y2, z1,
+                    0.0f, 1.0f, 0.0f, r, g, b, a, 1.0f, packedLight, packedOverlay);
+        }
+
+        if (renderBottom) {
+            // Down (-Y)
+            emitQuad(pose, consumer, sprite, u1Px, v1Px, u2Px, v2Px,
+                    x1, y1, z2, x1, y1, z1, x2, y1, z1, x2, y1, z2,
+                    0.0f, -1.0f, 0.0f, r, g, b, a, 1.0f, packedLight, packedOverlay);
+        }
+    }
+
+    @SuppressWarnings("checkstyle:ParameterNumber")
+    public static void renderHorizontalPlane(
+            PoseStack.Pose pose,
+            VertexConsumer consumer,
+            TextureAtlasSprite sprite,
+            float x1Px, float yPx, float z1Px,
+            float x2Px, float z2Px,
+            float u1Px, float v1Px, float u2Px, float v2Px,
+            int r, int g, int b, int a,
+            int packedLight,
+            int packedOverlay
+    ) {
+        float x1 = x1Px * PX;
+        float y = yPx * PX;
+        float z1 = z1Px * PX;
+        float x2 = x2Px * PX;
+        float z2 = z2Px * PX;
+
+        emitQuad(pose, consumer, sprite, u1Px, v1Px, u2Px, v2Px,
+                x1, y, z1, x1, y, z2, x2, y, z2, x2, y, z1,
+                0.0f, 1.0f, 0.0f, r, g, b, a, 1.0f, packedLight, packedOverlay);
+    }
+
+    @SuppressWarnings("checkstyle:ParameterNumber")
+    private static void emitQuad(
+            PoseStack.Pose pose,
+            VertexConsumer consumer,
+            TextureAtlasSprite sprite,
+            float u1Px, float v1Px, float u2Px, float v2Px,
+            float x1, float y1, float z1,
+            float x2, float y2, float z2,
+            float x3, float y3, float z3,
+            float x4, float y4, float z4,
+            float nx, float ny, float nz,
+            int r, int g, int b, int a,
+            float shade,
+            int packedLight,
+            int packedOverlay
+    ) {
+        float u1 = sprite.getU(u1Px * PX);
+        float v1 = sprite.getV(v1Px * PX);
+        float u2 = sprite.getU(u2Px * PX);
+        float v2 = sprite.getV(v2Px * PX);
+        int cr = Math.round(r * shade);
+        int cg = Math.round(g * shade);
+        int cb = Math.round(b * shade);
+
+        consumer.addVertex(pose, x1, y1, z1).setColor(cr, cg, cb, a).setUv(u1, v1)
+                .setOverlay(packedOverlay).setLight(packedLight).setNormal(pose, nx, ny, nz);
+        consumer.addVertex(pose, x2, y2, z2).setColor(cr, cg, cb, a).setUv(u1, v2)
+                .setOverlay(packedOverlay).setLight(packedLight).setNormal(pose, nx, ny, nz);
+        consumer.addVertex(pose, x3, y3, z3).setColor(cr, cg, cb, a).setUv(u2, v2)
+                .setOverlay(packedOverlay).setLight(packedLight).setNormal(pose, nx, ny, nz);
+        consumer.addVertex(pose, x4, y4, z4).setColor(cr, cg, cb, a).setUv(u2, v1)
+                .setOverlay(packedOverlay).setLight(packedLight).setNormal(pose, nx, ny, nz);
+    }
+}
