@@ -8,44 +8,20 @@ import com.google.gson.JsonParser;
 /*import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 *///?}
-import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
-import net.larsmans.infinitybuttons.compat.aether.AetherBlocks;
-import net.larsmans.infinitybuttons.compat.aether.AetherItems;
-import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlocks;
-import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureItems;
-import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
-import net.larsmans.infinitybuttons.compat.bop.BopItems;
-import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
-import net.larsmans.infinitybuttons.compat.create.CreateItems;
-import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlocks;
-import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerItems;
-import net.larsmans.infinitybuttons.compat.exposure.ExposureBlocks;
-import net.larsmans.infinitybuttons.compat.exposure.ExposureItems;
-import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
-import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightItems;
-import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
-import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedItems;
-import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
-import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightItems;
-import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
-import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesItems;
-//? if neoforge {
-import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
-import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestItems;
-//?}
-import net.larsmans.infinitybuttons.compat.waystones.WaystonesBlocks;
-import net.larsmans.infinitybuttons.compat.waystones.WaystonesItems;
-import net.larsmans.infinitybuttons.item.InfinityButtonsItems;
 import net.larsmans.infinitybuttons.particle.InfinityButtonsParticleTypes;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.larsmans.infinitybuttons.sounds.InfinityButtonsSounds;
 //? if >=1.21.5 {
 /*import net.minecraft.client.renderer.block.model.BlockModelDefinition;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
 *///?}
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.Property;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -53,18 +29,27 @@ import java.io.IOException;
 //? if >=1.21.4 {
 /*import java.io.InputStream;
 *///?}
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.function.Predicate;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -75,6 +60,12 @@ class AssetIntegrityTest {
 
     private static final String MOD_PREFIX = InfinityButtons.MOD_ID + ":";
     private static final Set<Integer> VALID_QUADRANTS = Set.of(0, 90, 180, 270);
+    private static final double MIN_ELEMENT_COORD = -16.0;
+    private static final double MAX_ELEMENT_COORD = 32.0;
+    private static final byte[] PNG_SIGNATURE = new byte[]{
+        (byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A
+    };
+    private static final Pattern RESOURCE_LOCATION_PATTERN = Pattern.compile("^([a-z0-9_.-]+:)?[a-z0-9/._-]+$");
     private static final Map<String, Set<String>> VANILLA_PARENT_TEXTURE_REQUIREMENTS = Map.of(
             "minecraft:block/button", Set.of("texture"),
             "minecraft:block/button_pressed", Set.of("texture"),
@@ -192,9 +183,13 @@ class AssetIntegrityTest {
         List<Path> blockstateFiles = listJsonFiles(assetsRoot.resolve("blockstates"));
         assertFalse(blockstateFiles.isEmpty(), "Expected blockstate JSON files");
 
+        Map<String, Block> registeredBlocks = TestBlockFactory.constructAllRegisteredBlocks();
+        assertFalse(registeredBlocks.isEmpty(), "Expected registered block instances");
+
         List<String> failures = new ArrayList<>();
         for (Path file : blockstateFiles) {
             String fileName = file.getFileName().toString();
+            String blockId = fileName.substring(0, fileName.length() - ".json".length());
             JsonObject json = parseJsonObject(file);
 
             if (json.has("variants")) {
@@ -216,11 +211,29 @@ class AssetIntegrityTest {
                 }
             }
 
+            Block registeredBlock = registeredBlocks.get(blockId);
+            if (registeredBlock != null) {
+                validateBlockstateAgainstStateDefinition(fileName, json, registeredBlock.getStateDefinition(), failures);
+            }
+
             //? if >=1.21.5 {
             /*DataResult<BlockModelDefinition> parsed = BlockModelDefinition.CODEC.parse(JsonOps.INSTANCE, json);
             if (parsed.error().isPresent()) {
                 failures.add(fileName + " failed Minecraft 1.21.5 BlockModelDefinition.CODEC: "
                         + parsed.error().get().message());
+            } else if (registeredBlock != null && parsed.result().isPresent()) {
+                StateDefinition<Block, BlockState> stateDefinition = registeredBlock.getStateDefinition();
+                try {
+                    Map<BlockState, BlockStateModel.UnbakedRoot> instantiated = parsed.result().get()
+                            .instantiate(stateDefinition, () -> fileName);
+                    if (!instantiated.keySet().containsAll(stateDefinition.getPossibleStates())) {
+                        failures.add(fileName + " BlockModelDefinition.instantiate did not cover all possible states for '"
+                                + blockId + "' (covered " + instantiated.size() + " of "
+                                + stateDefinition.getPossibleStates().size() + ")");
+                    }
+                } catch (RuntimeException e) {
+                    failures.add(fileName + " failed Minecraft 1.21.5 BlockModelDefinition.instantiate: " + e.getMessage());
+                }
             }
             *///?}
         }
@@ -229,8 +242,59 @@ class AssetIntegrityTest {
     }
 
     @Test
+    void testBlockstateStateDefinitionValidatorDetectsInvalidPropertiesValuesAndIncompleteCoverage() {
+        StateDefinition<Block, BlockState> oakButtonDef = Blocks.OAK_BUTTON.getStateDefinition();
+
+        JsonObject invalidVariantProp = JsonParser.parseString(
+                """
+                {
+                  "variants": {
+                    "face=floor,facing=north,powered=false,bogus=true": { "model": "minecraft:block/oak_button" }
+                  }
+                }
+                """
+        ).getAsJsonObject();
+        List<String> propFailures = new ArrayList<>();
+        validateBlockstateAgainstStateDefinition("test_prop.json", invalidVariantProp, oakButtonDef, propFailures);
+        assertTrue(propFailures.stream().anyMatch(msg -> msg.contains("unknown property 'bogus'")));
+        assertTrue(propFailures.stream().anyMatch(msg -> msg.contains("uncovered state(s)")));
+
+        JsonObject invalidVariantValue = JsonParser.parseString(
+                """
+                {
+                  "variants": {
+                    "face=floor,facing=up,powered=false": { "model": "minecraft:block/oak_button" }
+                  }
+                }
+                """
+        ).getAsJsonObject();
+        List<String> valueFailures = new ArrayList<>();
+        validateBlockstateAgainstStateDefinition("test_val.json", invalidVariantValue, oakButtonDef, valueFailures);
+        assertTrue(valueFailures.stream().anyMatch(msg -> msg.contains("invalid value 'up' for property 'facing'")));
+
+        JsonObject invalidMultipart = JsonParser.parseString(
+                """
+                {
+                  "multipart": [
+                    {
+                      "when": { "OR": [ { "face": "floor|invalid_face" }, { "nonexistent": "true" } ] },
+                      "apply": { "model": "minecraft:block/oak_button" }
+                    }
+                  ]
+                }
+                """
+        ).getAsJsonObject();
+        List<String> multipartFailures = new ArrayList<>();
+        validateBlockstateAgainstStateDefinition("test_mp.json", invalidMultipart, oakButtonDef, multipartFailures);
+        assertTrue(multipartFailures.stream().anyMatch(msg -> msg.contains("invalid value 'invalid_face' for property 'face'")));
+        assertTrue(multipartFailures.stream().anyMatch(msg -> msg.contains("unknown property 'nonexistent'")));
+        assertTrue(multipartFailures.stream().anyMatch(msg -> msg.contains("uncovered state(s)")));
+    }
+
+    @Test
     void testModelsHaveValidParentsTexturesAndCompleteVariableBindings() throws IOException {
         Path assetsRoot = resolveModAssetsRoot();
+        Path resourcesAssetsRoot = assetsRoot.getParent();
         Path modelsRoot = assetsRoot.resolve("models");
         Path texturesRoot = assetsRoot.resolve("textures");
         Map<String, JsonObject> allModels = loadAllModels(modelsRoot);
@@ -241,52 +305,7 @@ class AssetIntegrityTest {
         List<String> failures = new ArrayList<>();
 
         for (Map.Entry<String, JsonObject> entry : allModels.entrySet()) {
-            String modelKey = entry.getKey();
-            JsonObject model = entry.getValue();
-
-            if (model.has("parent")) {
-                String parent = model.get("parent").getAsString();
-                if (parent.startsWith(MOD_PREFIX)) {
-                    String parentPath = parent.substring(MOD_PREFIX.length());
-                    if (!allModels.containsKey(parentPath)) {
-                        failures.add(modelKey + ": missing parent model '" + parent + "'");
-                    }
-                }
-            }
-
-            if (model.has("textures")) {
-                JsonObject textures = model.getAsJsonObject("textures");
-                for (Map.Entry<String, JsonElement> texEntry : textures.entrySet()) {
-                    String texKey = texEntry.getKey();
-                    if (!texEntry.getValue().isJsonPrimitive() || !texEntry.getValue().getAsJsonPrimitive().isString()) {
-                        failures.add(modelKey + ": texture '" + texKey + "' is not a string");
-                        continue;
-                    }
-                    String texVal = texEntry.getValue().getAsString();
-                    if (texVal.startsWith("#")) {
-                        continue;
-                    }
-                    if (texVal.endsWith(".png")) {
-                        failures.add(modelKey + ": texture '" + texKey + "' must not end with .png (" + texVal + ")");
-                    }
-                    int colon = texVal.indexOf(':');
-                    if (colon <= 0) {
-                        failures.add(modelKey + ": texture '" + texKey + "' is missing explicit namespace (" + texVal + ")");
-                        continue;
-                    }
-                    String namespace = texVal.substring(0, colon);
-                    String path = texVal.substring(colon + 1);
-                    if (path.startsWith("blocks/") || path.startsWith("items/")) {
-                        failures.add(modelKey + ": texture '" + texKey + "' uses legacy plural prefix (" + texVal + ")");
-                    }
-                    if (KNOWN_INVALID_EXTERNAL_TEXTURES.contains(texVal)) {
-                        failures.add(modelKey + ": texture '" + texKey + "' uses known-invalid external path (" + texVal + ")");
-                    }
-                    if (InfinityButtons.MOD_ID.equals(namespace) && !allTextures.contains(path)) {
-                        failures.add(modelKey + ": missing mod texture '" + texVal + "' (key '" + texKey + "')");
-                    }
-                }
-            }
+            validateModelDefinition(entry.getKey(), entry.getValue(), allModels, allTextures, failures);
         }
 
         // Validate full parent chains and #var texture bindings for every concrete model (referenced by blockstates or under item/)
@@ -302,6 +321,39 @@ class AssetIntegrityTest {
 
         for (String modelKey : concreteModels) {
             validateModelChainBindings(modelKey, allModels, failures);
+        }
+
+        // Reachability check: every block/* model must be reachable from blockstates, item models, 1.21.4+ items/*.json, or EMI models
+        Set<String> reachableRoots = new TreeSet<>(concreteModels);
+        //? if >=1.21.4 {
+        /*ClassLoader classLoader = AssetIntegrityTest.class.getClassLoader();
+        for (String itemId : collectRegisteredItemPaths()) {
+            String resourcePath = "assets/" + InfinityButtons.MOD_ID + "/items/" + itemId + ".json";
+            try (InputStream stream = classLoader.getResourceAsStream(resourcePath)) {
+                if (stream != null) {
+                    JsonObject itemDef = JsonParser.parseString(new String(stream.readAllBytes(), StandardCharsets.UTF_8))
+                            .getAsJsonObject();
+                    collectModModelReferences(itemDef, reachableRoots);
+                }
+            }
+        }
+        *///?}
+        Path emiModelsDir = resourcesAssetsRoot.resolve("emi/models");
+        if (Files.isDirectory(emiModelsDir)) {
+            for (Path emiModel : listJsonFilesRecursive(emiModelsDir)) {
+                JsonObject emiJson = parseJsonObject(emiModel);
+                collectModModelReferences(emiJson, reachableRoots);
+                if (emiJson.has("parent") && emiJson.get("parent").isJsonPrimitive()
+                        && emiJson.get("parent").getAsJsonPrimitive().isString()) {
+                    String parent = emiJson.get("parent").getAsString();
+                    if (parent.startsWith(MOD_PREFIX)) {
+                        reachableRoots.add(parent.substring(MOD_PREFIX.length()));
+                    }
+                }
+            }
+        }
+        for (String orphan : findOrphanBlockModels(allModels, reachableRoots)) {
+            failures.add("Orphan block model not referenced by any blockstate, item, or EMI model: " + orphan);
         }
 
         assertTrue(failures.isEmpty(), () -> "Model/texture integrity failures:\n - " + String.join("\n - ", failures));
@@ -400,6 +452,135 @@ class AssetIntegrityTest {
     }
 
     @Test
+    void testModelValidatorDetectsBlacklistedParentNonNamespacedRenderTypeOutOfBoundsGeometryAndOrphans() {
+        Map<String, JsonObject> syntheticModels = new LinkedHashMap<>();
+        syntheticModels.put("block/bad_parent", JsonParser.parseString(
+                """
+                {
+                  "parent": "handcrafted:block/bear_trophy",
+                  "render_type": "cutout",
+                  "elements": [
+                    { "from": [-17, 0, 0], "to": [16, 33, 16] }
+                  ]
+                }
+                """
+        ).getAsJsonObject());
+        syntheticModels.put("block/template_parent", JsonParser.parseString(
+                """
+                {
+                  "render_type": "minecraft:cutout",
+                  "elements": [
+                    { "from": [-16, 0, 0], "to": [32, 16, 16] }
+                  ]
+                }
+                """
+        ).getAsJsonObject());
+        syntheticModels.put("block/used_child", JsonParser.parseString(
+                """
+                {
+                  "parent": "infinitybuttons:block/template_parent"
+                }
+                """
+        ).getAsJsonObject());
+        syntheticModels.put("block/orphan_model", JsonParser.parseString("{}").getAsJsonObject());
+
+        List<String> failures = new ArrayList<>();
+        validateModelDefinition("block/bad_parent", syntheticModels.get("block/bad_parent"), syntheticModels, Set.of(), failures);
+        validateModelDefinition("block/template_parent", syntheticModels.get("block/template_parent"), syntheticModels, Set.of(), failures);
+
+        assertTrue(failures.stream().anyMatch(msg -> msg.contains("known-invalid external parent")));
+        assertTrue(failures.stream().anyMatch(msg -> msg.contains("non-namespaced render_type")));
+        assertTrue(failures.stream().anyMatch(msg -> msg.contains("out of range [-16, 32]")));
+        assertFalse(failures.stream().anyMatch(msg -> msg.startsWith("block/template_parent:")));
+
+        List<String> orphans = findOrphanBlockModels(syntheticModels, Set.of("block/used_child"));
+        assertTrue(orphans.contains("block/orphan_model"));
+        assertFalse(orphans.contains("block/used_child"));
+        assertFalse(orphans.contains("block/template_parent"));
+    }
+
+    @Test
+    void testTexturesAndAnimationMcmetaAreValid() throws IOException {
+        Path texturesRoot = resolveModAssetsRoot().resolve("textures");
+        assertTrue(Files.isDirectory(texturesRoot), "Expected textures directory at " + texturesRoot);
+
+        List<String> failures = new ArrayList<>();
+        Map<String, int[]> pngDimensions = new TreeMap<>();
+
+        try (Stream<Path> stream = Files.walk(texturesRoot)) {
+            List<Path> pngFiles = stream.filter(Files::isRegularFile)
+                    .filter(p -> p.getFileName().toString().endsWith(".png"))
+                    .sorted()
+                    .toList();
+            assertFalse(pngFiles.isEmpty(), "Expected PNG texture files");
+            for (Path pngFile : pngFiles) {
+                String rel = texturesRoot.relativize(pngFile).toString().replace('\\', '/');
+                int[] dims = validatePngBytes(rel, Files.readAllBytes(pngFile), failures);
+                if (dims != null) {
+                    pngDimensions.put(rel, dims);
+                }
+            }
+        }
+
+        try (Stream<Path> stream = Files.walk(texturesRoot)) {
+            List<Path> mcmetaFiles = stream.filter(Files::isRegularFile)
+                    .filter(p -> p.getFileName().toString().endsWith(".png.mcmeta"))
+                    .sorted()
+                    .toList();
+            for (Path mcmetaFile : mcmetaFiles) {
+                String relMcmeta = texturesRoot.relativize(mcmetaFile).toString().replace('\\', '/');
+                String relPng = relMcmeta.substring(0, relMcmeta.length() - ".mcmeta".length());
+                int[] dims = pngDimensions.get(relPng);
+                if (dims == null) {
+                    failures.add(relMcmeta + ": missing or invalid corresponding PNG '" + relPng + "'");
+                    continue;
+                }
+                JsonElement parsed = JsonParser.parseString(Files.readString(mcmetaFile, StandardCharsets.UTF_8));
+                validateAnimationMcmeta(relMcmeta, parsed, dims[0], dims[1], failures);
+            }
+        }
+
+        assertTrue(failures.isEmpty(), () -> "Texture/mcmeta integrity failures:\n - " + String.join("\n - ", failures));
+    }
+
+    @Test
+    void testTextureAndMcmetaValidatorDetectsCorruptPngAndInvalidAnimationFrames() {
+        List<String> pngFailures = new ArrayList<>();
+        validatePngBytes("bad.png", new byte[]{0, 1, 2, 3}, pngFailures);
+        assertTrue(pngFailures.stream().anyMatch(msg -> msg.contains("invalid PNG header")));
+
+        byte[] zeroDimPng = new byte[24];
+        System.arraycopy(PNG_SIGNATURE, 0, zeroDimPng, 0, PNG_SIGNATURE.length);
+        zeroDimPng[12] = 'I';
+        zeroDimPng[13] = 'H';
+        zeroDimPng[14] = 'D';
+        zeroDimPng[15] = 'R';
+        List<String> dimFailures = new ArrayList<>();
+        validatePngBytes("zero.png", zeroDimPng, dimFailures);
+        assertTrue(dimFailures.stream().anyMatch(msg -> msg.contains("non-positive dimensions")));
+
+        List<String> mcmetaFailures = new ArrayList<>();
+        JsonElement badDivisibility = JsonParser.parseString(
+                """
+                { "animation": { "width": 12, "height": 12 } }
+                """
+        );
+        validateAnimationMcmeta("bad_div.png.mcmeta", badDivisibility, 16, 64, mcmetaFailures);
+        assertTrue(mcmetaFailures.stream().anyMatch(msg -> msg.contains("not divisible")));
+
+        List<String> frameFailures = new ArrayList<>();
+        JsonElement outOfBoundsFrames = JsonParser.parseString(
+                """
+                { "animation": { "frametime": 2, "frames": [0, 1, 4, { "index": -1, "time": 0 }] } }
+                """
+        );
+        validateAnimationMcmeta("bad_frames.png.mcmeta", outOfBoundsFrames, 16, 64, frameFailures);
+        assertTrue(frameFailures.stream().anyMatch(msg -> msg.contains("frame index 4 out of bounds")));
+        assertTrue(frameFailures.stream().anyMatch(msg -> msg.contains("frame index -1 out of bounds")));
+        assertTrue(frameFailures.stream().anyMatch(msg -> msg.contains("frame time must be >= 1")));
+    }
+
+    @Test
     void testParticlesAndEmiAssetsReferenceExistingResources() throws IOException {
         Path assetsRoot = resolveModAssetsRoot();
         Path resourcesAssetsRoot = assetsRoot.getParent();
@@ -466,7 +647,11 @@ class AssetIntegrityTest {
         Set<String> allOggFiles = listOggFiles(assetsRoot.resolve("sounds"));
         assertFalse(allOggFiles.isEmpty(), "Expected .ogg sound files under assets/infinitybuttons/sounds");
 
-        List<String> failures = validateSoundDefinitions(soundsJson, registeredSounds, allOggFiles);
+        Path baseLocalePath = assetsRoot.resolve("lang/en_us.json");
+        assertTrue(Files.isRegularFile(baseLocalePath), "Expected en_us.json at " + baseLocalePath);
+        Set<String> baseLocaleKeys = parseJsonObject(baseLocalePath).keySet();
+
+        List<String> failures = validateSoundDefinitions(soundsJson, registeredSounds, allOggFiles, baseLocaleKeys);
         assertTrue(failures.isEmpty(), () -> "Sound asset integrity failures:\n - " + String.join("\n - ", failures));
     }
 
@@ -476,12 +661,19 @@ class AssetIntegrityTest {
                 """
                 {
                   "custom_click": {
+                    "subtitle": "infinitybuttons.subtitle.custom_click",
                     "sounds": [
                       "infinitybuttons:click_a",
                       { "name": "infinitybuttons:sub/click_b", "volume": 0.8, "pitch": 1.1, "stream": false },
                       { "name": "infinitybuttons:indirect_event", "type": "event" },
+                      { "name": "minecraft:block.stone_button.click_on", "type": "event" },
                       "minecraft:block/stone_button/click",
                       { "name": "minecraft:random/click", "pitch": 0.9 }
+                    ]
+                  },
+                  "indirect_event": {
+                    "sounds": [
+                      "infinitybuttons:click_a"
                     ]
                   }
                 }
@@ -491,7 +683,8 @@ class AssetIntegrityTest {
         List<String> validFailures = validateSoundDefinitions(
                 validJson,
                 Set.of("custom_click"),
-                Set.of("click_a", "sub/click_b")
+                Set.of("click_a", "sub/click_b"),
+                Set.of("infinitybuttons.subtitle.custom_click")
         );
         assertTrue(validFailures.isEmpty(), () -> "Expected no validation errors, got: " + validFailures);
 
@@ -499,9 +692,12 @@ class AssetIntegrityTest {
                 """
                 {
                   "missing_ogg": {
+                    "subtitle": "infinitybuttons.subtitle.missing_key",
                     "sounds": [
                       "infinitybuttons:does_not_exist",
-                      { "name": "infinitybuttons:also_missing", "volume": 0.5 }
+                      { "name": "infinitybuttons:also_missing", "volume": 0.5 },
+                      { "name": "infinitybuttons:missing_event_target", "type": "event" },
+                      { "name": "BAD EVENT!", "type": "event" }
                     ]
                   },
                   "empty_sounds": {
@@ -514,12 +710,16 @@ class AssetIntegrityTest {
         List<String> invalidFailures = validateSoundDefinitions(
                 invalidJson,
                 Set.of("missing_ogg", "empty_sounds", "unlisted_sound"),
+                Set.of(),
                 Set.of()
         );
         assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("unlisted_sound")));
         assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("empty_sounds")));
         assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("does_not_exist")));
         assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("also_missing")));
+        assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("missing_event_target")));
+        assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("invalid event name")));
+        assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("infinitybuttons.subtitle.missing_key")));
     }
 
     private static void validateParticleTextures(
@@ -546,7 +746,8 @@ class AssetIntegrityTest {
     private static List<String> validateSoundDefinitions(
             JsonObject soundsJson,
             Set<String> registeredSounds,
-            Set<String> allOggFiles
+            Set<String> allOggFiles,
+            Set<String> baseLocaleKeys
     ) {
         List<String> failures = new ArrayList<>();
         for (String soundId : registeredSounds) {
@@ -567,6 +768,19 @@ class AssetIntegrityTest {
                 continue;
             }
             JsonObject def = entry.getValue().getAsJsonObject();
+            if (def.has("subtitle")) {
+                JsonElement subtitleElem = def.get("subtitle");
+                if (!subtitleElem.isJsonPrimitive() || !subtitleElem.getAsJsonPrimitive().isString()
+                        || subtitleElem.getAsString().isBlank()) {
+                    failures.add("sounds.json entry '" + soundKey + "' has invalid non-string or blank 'subtitle'");
+                } else {
+                    String subtitleKey = subtitleElem.getAsString();
+                    if (!baseLocaleKeys.contains(subtitleKey)) {
+                        failures.add("sounds.json entry '" + soundKey + "' references missing en_us.json subtitle key '"
+                                + subtitleKey + "'");
+                    }
+                }
+            }
             if (!def.has("sounds") || !def.get("sounds").isJsonArray()) {
                 failures.add("sounds.json entry '" + soundKey + "' is missing 'sounds' array");
                 continue;
@@ -575,22 +789,39 @@ class AssetIntegrityTest {
             for (int i = 0; i < soundsArray.size(); i++) {
                 JsonElement elem = soundsArray.get(i);
                 String soundRef;
+                boolean isEvent = false;
                 if (elem.isJsonPrimitive() && elem.getAsJsonPrimitive().isString()) {
                     soundRef = elem.getAsString();
                 } else if (elem.isJsonObject()) {
                     JsonObject obj = elem.getAsJsonObject();
                     if (obj.has("type") && obj.get("type").isJsonPrimitive()
                             && "event".equals(obj.get("type").getAsString())) {
-                        continue;
+                        isEvent = true;
                     }
                     if (!obj.has("name") || !obj.get("name").isJsonPrimitive()
-                            || !obj.get("name").getAsJsonPrimitive().isString()) {
-                        failures.add("sounds.json '" + soundKey + "'[" + i + "]: sound object missing string 'name'");
+                            || !obj.get("name").getAsJsonPrimitive().isString()
+                            || obj.get("name").getAsString().isBlank()) {
+                        failures.add("sounds.json '" + soundKey + "'[" + i + "]: sound object missing non-blank string 'name'");
                         continue;
                     }
                     soundRef = obj.get("name").getAsString();
                 } else {
                     failures.add("sounds.json '" + soundKey + "'[" + i + "]: expected string or object entry");
+                    continue;
+                }
+
+                if (isEvent) {
+                    if (!RESOURCE_LOCATION_PATTERN.matcher(soundRef).matches()) {
+                        failures.add("sounds.json '" + soundKey + "'[" + i + "]: invalid event name '" + soundRef + "'");
+                        continue;
+                    }
+                    if (soundRef.startsWith(MOD_PREFIX)) {
+                        String targetEvent = soundRef.substring(MOD_PREFIX.length());
+                        if (!soundsJson.has(targetEvent) && !registeredSounds.contains(targetEvent)) {
+                            failures.add("sounds.json '" + soundKey + "'[" + i + "]: event references missing internal sound event '"
+                                    + soundRef + "'");
+                        }
+                    }
                     continue;
                 }
 
@@ -604,6 +835,519 @@ class AssetIntegrityTest {
             }
         }
         return failures;
+    }
+
+    private static void validateModelDefinition(
+            String modelKey,
+            JsonObject model,
+            Map<String, JsonObject> allModels,
+            Set<String> allTextures,
+            List<String> failures
+    ) {
+        if (model.has("parent")) {
+            JsonElement parentElem = model.get("parent");
+            if (!parentElem.isJsonPrimitive() || !parentElem.getAsJsonPrimitive().isString()
+                    || parentElem.getAsString().isBlank()) {
+                failures.add(modelKey + ": 'parent' must be a non-blank string");
+            } else {
+                String parent = parentElem.getAsString();
+                if (parent.startsWith(MOD_PREFIX)) {
+                    String parentPath = parent.substring(MOD_PREFIX.length());
+                    if (!allModels.containsKey(parentPath)) {
+                        failures.add(modelKey + ": missing parent model '" + parent + "'");
+                    }
+                } else if (KNOWN_INVALID_EXTERNAL_MODELS.contains(parent)) {
+                    failures.add(modelKey + ": uses known-invalid external parent '" + parent + "'");
+                }
+            }
+        }
+
+        if (model.has("render_type")) {
+            JsonElement renderTypeElem = model.get("render_type");
+            if (!renderTypeElem.isJsonPrimitive() || !renderTypeElem.getAsJsonPrimitive().isString()) {
+                failures.add(modelKey + ": 'render_type' must be a string");
+            } else {
+                String renderType = renderTypeElem.getAsString();
+                int colon = renderType.indexOf(':');
+                if (colon <= 0 || colon >= renderType.length() - 1 || !RESOURCE_LOCATION_PATTERN.matcher(renderType).matches()) {
+                    failures.add(modelKey + ": non-namespaced render_type '" + renderType + "' (expected e.g. 'minecraft:cutout')");
+                }
+            }
+        }
+
+        if (model.has("elements")) {
+            JsonElement elementsElem = model.get("elements");
+            if (!elementsElem.isJsonArray()) {
+                failures.add(modelKey + ": 'elements' must be a JSON array");
+            } else {
+                JsonArray elements = elementsElem.getAsJsonArray();
+                for (int i = 0; i < elements.size(); i++) {
+                    JsonElement elem = elements.get(i);
+                    if (!elem.isJsonObject()) {
+                        failures.add(modelKey + ": elements[" + i + "] must be a JSON object");
+                        continue;
+                    }
+                    JsonObject elemObj = elem.getAsJsonObject();
+                    validateElementCoords(modelKey, i, "from", elemObj.get("from"), failures);
+                    validateElementCoords(modelKey, i, "to", elemObj.get("to"), failures);
+                }
+            }
+        }
+
+        if (model.has("textures")) {
+            JsonObject textures = model.getAsJsonObject("textures");
+            for (Map.Entry<String, JsonElement> texEntry : textures.entrySet()) {
+                String texKey = texEntry.getKey();
+                if (!texEntry.getValue().isJsonPrimitive() || !texEntry.getValue().getAsJsonPrimitive().isString()) {
+                    failures.add(modelKey + ": texture '" + texKey + "' is not a string");
+                    continue;
+                }
+                String texVal = texEntry.getValue().getAsString();
+                if (texVal.startsWith("#")) {
+                    continue;
+                }
+                if (texVal.endsWith(".png")) {
+                    failures.add(modelKey + ": texture '" + texKey + "' must not end with .png (" + texVal + ")");
+                }
+                int colon = texVal.indexOf(':');
+                if (colon <= 0) {
+                    failures.add(modelKey + ": texture '" + texKey + "' is missing explicit namespace (" + texVal + ")");
+                    continue;
+                }
+                String namespace = texVal.substring(0, colon);
+                String path = texVal.substring(colon + 1);
+                if (path.startsWith("blocks/") || path.startsWith("items/")) {
+                    failures.add(modelKey + ": texture '" + texKey + "' uses legacy plural prefix (" + texVal + ")");
+                }
+                if (KNOWN_INVALID_EXTERNAL_TEXTURES.contains(texVal)) {
+                    failures.add(modelKey + ": texture '" + texKey + "' uses known-invalid external path (" + texVal + ")");
+                }
+                if (InfinityButtons.MOD_ID.equals(namespace) && !allTextures.contains(path)) {
+                    failures.add(modelKey + ": missing mod texture '" + texVal + "' (key '" + texKey + "')");
+                }
+            }
+        }
+    }
+
+    private static void validateElementCoords(
+            String modelKey,
+            int elementIndex,
+            String fieldName,
+            JsonElement coordsElem,
+            List<String> failures
+    ) {
+        if (coordsElem == null) {
+            return;
+        }
+        if (!coordsElem.isJsonArray() || coordsElem.getAsJsonArray().size() != 3) {
+            failures.add(modelKey + ": elements[" + elementIndex + "]." + fieldName + " must be a 3-element array");
+            return;
+        }
+        JsonArray coords = coordsElem.getAsJsonArray();
+        for (int axis = 0; axis < 3; axis++) {
+            JsonElement c = coords.get(axis);
+            if (!c.isJsonPrimitive() || !c.getAsJsonPrimitive().isNumber()) {
+                failures.add(modelKey + ": elements[" + elementIndex + "]." + fieldName + "[" + axis + "] must be a number");
+                continue;
+            }
+            double val = c.getAsDouble();
+            if (val < MIN_ELEMENT_COORD || val > MAX_ELEMENT_COORD) {
+                failures.add(modelKey + ": elements[" + elementIndex + "]." + fieldName + "[" + axis + "]=" + val
+                        + " is out of range [-16, 32]");
+            }
+        }
+    }
+
+    private static List<String> findOrphanBlockModels(Map<String, JsonObject> allModels, Set<String> rootModelKeys) {
+        Set<String> reachable = new HashSet<>();
+        Deque<String> queue = new ArrayDeque<>(rootModelKeys);
+        while (!queue.isEmpty()) {
+            String current = queue.poll();
+            if (!reachable.add(current)) {
+                continue;
+            }
+            JsonObject model = allModels.get(current);
+            if (model != null && model.has("parent")
+                    && model.get("parent").isJsonPrimitive()
+                    && model.get("parent").getAsJsonPrimitive().isString()) {
+                String parent = model.get("parent").getAsString();
+                if (parent.startsWith(MOD_PREFIX)) {
+                    queue.add(parent.substring(MOD_PREFIX.length()));
+                }
+            }
+        }
+
+        List<String> orphans = new ArrayList<>();
+        for (String modelKey : allModels.keySet()) {
+            if (modelKey.startsWith("block/") && !reachable.contains(modelKey)) {
+                orphans.add(modelKey);
+            }
+        }
+        return orphans;
+    }
+
+    private static void validateBlockstateAgainstStateDefinition(
+            String fileName,
+            JsonObject json,
+            StateDefinition<Block, BlockState> stateDefinition,
+            List<String> failures
+    ) {
+        boolean hasVariants = json.has("variants");
+        boolean hasMultipart = json.has("multipart");
+        if (!hasVariants && !hasMultipart) {
+            failures.add(fileName + ": blockstate must define 'variants' or 'multipart'");
+            return;
+        }
+
+        List<BlockState> allStates = stateDefinition.getPossibleStates();
+        Set<BlockState> coveredStates = new HashSet<>();
+
+        if (hasVariants && json.get("variants").isJsonObject()) {
+            JsonObject variants = json.getAsJsonObject("variants");
+            for (String variantKey : variants.keySet()) {
+                Predicate<BlockState> predicate = parseVariantKeyPredicate(fileName, variantKey, stateDefinition, failures);
+                if (predicate != null) {
+                    for (BlockState state : allStates) {
+                        if (predicate.test(state)) {
+                            coveredStates.add(state);
+                        }
+                    }
+                }
+            }
+        }
+
+        if (hasMultipart && json.get("multipart").isJsonArray()) {
+            JsonArray parts = json.getAsJsonArray("multipart");
+            for (int i = 0; i < parts.size(); i++) {
+                JsonElement partElem = parts.get(i);
+                if (!partElem.isJsonObject()) {
+                    continue;
+                }
+                JsonObject part = partElem.getAsJsonObject();
+                Predicate<BlockState> predicate;
+                if (part.has("when")) {
+                    predicate = parseMultipartWhenPredicate(
+                            fileName,
+                            "multipart[" + i + "].when",
+                            part.get("when"),
+                            stateDefinition,
+                            failures
+                    );
+                } else {
+                    predicate = state -> true;
+                }
+                if (predicate != null) {
+                    for (BlockState state : allStates) {
+                        if (predicate.test(state)) {
+                            coveredStates.add(state);
+                        }
+                    }
+                }
+            }
+        }
+
+        if (coveredStates.size() < allStates.size()) {
+            List<String> uncovered = new ArrayList<>();
+            for (BlockState state : allStates) {
+                if (!coveredStates.contains(state)) {
+                    uncovered.add(state.toString());
+                    if (uncovered.size() >= 3) {
+                        break;
+                    }
+                }
+            }
+            int missingCount = allStates.size() - coveredStates.size();
+            failures.add(fileName + ": " + missingCount + " uncovered state(s) in StateDefinition (e.g. "
+                    + String.join(", ", uncovered) + ")");
+        }
+    }
+
+    private static Predicate<BlockState> parseVariantKeyPredicate(
+            String fileName,
+            String variantKey,
+            StateDefinition<Block, BlockState> stateDefinition,
+            List<String> failures
+    ) {
+        if (variantKey.isEmpty()) {
+            return state -> true;
+        }
+        String[] clauses = variantKey.split(",", -1);
+        List<Predicate<BlockState>> predicates = new ArrayList<>();
+        Set<String> seenProps = new HashSet<>();
+        boolean valid = true;
+
+        for (String clause : clauses) {
+            int eq = clause.indexOf('=');
+            if (eq <= 0 || eq >= clause.length() - 1 || clause.indexOf('=', eq + 1) != -1) {
+                failures.add(fileName + " variants[" + variantKey + "]: malformed property clause '" + clause + "'");
+                valid = false;
+                continue;
+            }
+            String propName = clause.substring(0, eq);
+            String valueStr = clause.substring(eq + 1);
+            if (!seenProps.add(propName)) {
+                failures.add(fileName + " variants[" + variantKey + "]: duplicate property '" + propName + "'");
+                valid = false;
+                continue;
+            }
+            Property<?> property = stateDefinition.getProperty(propName);
+            if (property == null) {
+                failures.add(fileName + " variants[" + variantKey + "]: unknown property '" + propName + "'");
+                valid = false;
+                continue;
+            }
+            Optional<?> parsedVal = property.getValue(valueStr);
+            if (parsedVal.isEmpty()) {
+                failures.add(fileName + " variants[" + variantKey + "]: invalid value '" + valueStr
+                        + "' for property '" + propName + "'");
+                valid = false;
+                continue;
+            }
+            Object expected = parsedVal.get();
+            predicates.add(state -> state.getValue(property).equals(expected));
+        }
+
+        if (!valid) {
+            return null;
+        }
+        return state -> {
+            for (Predicate<BlockState> p : predicates) {
+                if (!p.test(state)) {
+                    return false;
+                }
+            }
+            return true;
+        };
+    }
+
+    private static Predicate<BlockState> parseMultipartWhenPredicate(
+            String fileName,
+            String context,
+            JsonElement whenElem,
+            StateDefinition<Block, BlockState> stateDefinition,
+            List<String> failures
+    ) {
+        if (!whenElem.isJsonObject()) {
+            return null;
+        }
+        JsonObject when = whenElem.getAsJsonObject();
+        List<Predicate<BlockState>> clauses = new ArrayList<>();
+        boolean valid = true;
+
+        for (Map.Entry<String, JsonElement> entry : when.entrySet()) {
+            String key = entry.getKey();
+            JsonElement val = entry.getValue();
+            if ("AND".equals(key) || "OR".equals(key)) {
+                if (!val.isJsonArray()) {
+                    valid = false;
+                    continue;
+                }
+                JsonArray arr = val.getAsJsonArray();
+                List<Predicate<BlockState>> subPredicates = new ArrayList<>();
+                for (int i = 0; i < arr.size(); i++) {
+                    Predicate<BlockState> sub = parseMultipartWhenPredicate(
+                            fileName,
+                            context + "." + key + "[" + i + "]",
+                            arr.get(i),
+                            stateDefinition,
+                            failures
+                    );
+                    if (sub == null) {
+                        valid = false;
+                    } else {
+                        subPredicates.add(sub);
+                    }
+                }
+                if ("AND".equals(key)) {
+                    clauses.add(state -> {
+                        for (Predicate<BlockState> sub : subPredicates) {
+                            if (!sub.test(state)) {
+                                return false;
+                            }
+                        }
+                        return true;
+                    });
+                } else {
+                    clauses.add(state -> {
+                        for (Predicate<BlockState> sub : subPredicates) {
+                            if (sub.test(state)) {
+                                return true;
+                            }
+                        }
+                        return false;
+                    });
+                }
+            } else {
+                Property<?> property = stateDefinition.getProperty(key);
+                if (property == null) {
+                    failures.add(fileName + " " + context + "." + key + ": unknown property '" + key + "'");
+                    valid = false;
+                    continue;
+                }
+                if (!val.isJsonPrimitive() || !val.getAsJsonPrimitive().isString()) {
+                    valid = false;
+                    continue;
+                }
+                String rawValue = val.getAsString();
+                String[] tokens = rawValue.split("\\|", -1);
+                Set<Object> allowedValues = new LinkedHashSet<>();
+                for (String token : tokens) {
+                    Optional<?> parsedVal = property.getValue(token);
+                    if (parsedVal.isEmpty()) {
+                        failures.add(fileName + " " + context + "." + key + ": invalid value '" + token
+                                + "' for property '" + key + "'");
+                        valid = false;
+                    } else {
+                        allowedValues.add(parsedVal.get());
+                    }
+                }
+                clauses.add(state -> allowedValues.contains(state.getValue(property)));
+            }
+        }
+
+        if (!valid) {
+            return null;
+        }
+        return state -> {
+            for (Predicate<BlockState> clause : clauses) {
+                if (!clause.test(state)) {
+                    return false;
+                }
+            }
+            return true;
+        };
+    }
+
+    private static int[] validatePngBytes(String fileLabel, byte[] bytes, List<String> failures) {
+        if (bytes.length < 24 || !Arrays.equals(bytes, 0, 8, PNG_SIGNATURE, 0, 8)) {
+            failures.add(fileLabel + ": invalid PNG header signature");
+            return null;
+        }
+        if (bytes[12] != 'I' || bytes[13] != 'H' || bytes[14] != 'D' || bytes[15] != 'R') {
+            failures.add(fileLabel + ": missing IHDR chunk at byte offset 12");
+            return null;
+        }
+        int width = ByteBuffer.wrap(bytes, 16, 4).getInt();
+        int height = ByteBuffer.wrap(bytes, 20, 4).getInt();
+        if (width <= 0 || height <= 0) {
+            failures.add(fileLabel + ": non-positive dimensions (" + width + "x" + height + ")");
+            return null;
+        }
+        return new int[]{width, height};
+    }
+
+    private static void validateAnimationMcmeta(
+            String fileLabel,
+            JsonElement rootElem,
+            int imgWidth,
+            int imgHeight,
+            List<String> failures
+    ) {
+        if (!rootElem.isJsonObject()) {
+            failures.add(fileLabel + ": top-level mcmeta must be a JSON object");
+            return;
+        }
+        JsonObject root = rootElem.getAsJsonObject();
+        if (!root.has("animation")) {
+            return;
+        }
+        if (!root.get("animation").isJsonObject()) {
+            failures.add(fileLabel + ": 'animation' must be a JSON object");
+            return;
+        }
+        JsonObject anim = root.getAsJsonObject("animation");
+        if (anim.has("frametime")) {
+            Integer frametime = parsePositiveInt(anim.get("frametime"));
+            if (frametime == null) {
+                failures.add(fileLabel + ": animation.frametime must be an integer >= 1");
+            }
+        }
+
+        Integer declaredWidth = null;
+        Integer declaredHeight = null;
+        if (anim.has("width")) {
+            declaredWidth = parsePositiveInt(anim.get("width"));
+            if (declaredWidth == null) {
+                failures.add(fileLabel + ": animation.width must be an integer >= 1");
+                return;
+            }
+        }
+        if (anim.has("height")) {
+            declaredHeight = parsePositiveInt(anim.get("height"));
+            if (declaredHeight == null) {
+                failures.add(fileLabel + ": animation.height must be an integer >= 1");
+                return;
+            }
+        }
+
+        int frameWidth;
+        int frameHeight;
+        if (declaredWidth != null && declaredHeight != null) {
+            frameWidth = declaredWidth;
+            frameHeight = declaredHeight;
+        } else if (declaredWidth != null) {
+            frameWidth = declaredWidth;
+            frameHeight = imgHeight;
+        } else if (declaredHeight != null) {
+            frameWidth = imgWidth;
+            frameHeight = declaredHeight;
+        } else {
+            int square = Math.min(imgWidth, imgHeight);
+            frameWidth = square;
+            frameHeight = square;
+        }
+
+        if (imgWidth % frameWidth != 0 || imgHeight % frameHeight != 0) {
+            failures.add(fileLabel + ": texture size " + imgWidth + "x" + imgHeight
+                    + " is not divisible by frame size " + frameWidth + "x" + frameHeight);
+            return;
+        }
+
+        int frameCount = (imgWidth / frameWidth) * (imgHeight / frameHeight);
+        if (!anim.has("frames")) {
+            return;
+        }
+        if (!anim.get("frames").isJsonArray()) {
+            failures.add(fileLabel + ": animation.frames must be a JSON array");
+            return;
+        }
+        JsonArray frames = anim.getAsJsonArray("frames");
+        for (int i = 0; i < frames.size(); i++) {
+            JsonElement frameElem = frames.get(i);
+            if (frameElem.isJsonPrimitive() && frameElem.getAsJsonPrimitive().isNumber()) {
+                Integer idx = parseIntExact(frameElem);
+                if (idx == null || idx < 0 || idx >= frameCount) {
+                    failures.add(fileLabel + ": frames[" + i + "] frame index " + frameElem
+                            + " out of bounds [0, " + frameCount + ")");
+                }
+            } else if (frameElem.isJsonObject()) {
+                JsonObject frameObj = frameElem.getAsJsonObject();
+                Integer idx = frameObj.has("index") ? parseIntExact(frameObj.get("index")) : null;
+                if (idx == null || idx < 0 || idx >= frameCount) {
+                    failures.add(fileLabel + ": frames[" + i + "] frame index " + frameObj.get("index")
+                            + " out of bounds [0, " + frameCount + ")");
+                }
+                if (frameObj.has("time") && parsePositiveInt(frameObj.get("time")) == null) {
+                    failures.add(fileLabel + ": frames[" + i + "] frame time must be >= 1");
+                }
+            } else {
+                failures.add(fileLabel + ": frames[" + i + "] must be an integer or object");
+            }
+        }
+    }
+
+    private static Integer parsePositiveInt(JsonElement elem) {
+        Integer value = parseIntExact(elem);
+        return (value != null && value >= 1) ? value : null;
+    }
+
+    private static Integer parseIntExact(JsonElement elem) {
+        if (elem == null || !elem.isJsonPrimitive() || !elem.getAsJsonPrimitive().isNumber()) {
+            return null;
+        }
+        double d = elem.getAsDouble();
+        int i = elem.getAsInt();
+        return d == i ? i : null;
     }
 
     private static void validateApplyElement(
@@ -811,55 +1555,11 @@ class AssetIntegrityTest {
     }
 
     private static Set<String> collectRegisteredBlockPaths() {
-        Set<String> ids = new TreeSet<>();
-        addRegistryEntries(ids, InfinityButtonsBlocks.BLOCKS.getEntries());
-        addRegistryEntries(ids, AetherBlocks.BLOCKS.getEntries());
-        addRegistryEntries(ids, AnotherFurnitureBlocks.BLOCKS.getEntries());
-        addRegistryEntries(ids, BopBlocks.BLOCKS.getEntries());
-        addRegistryEntries(ids, CreateBlocks.BLOCKS.getEntries());
-        addRegistryEntries(ids, DeeperDarkerBlocks.BLOCKS.getEntries());
-        addRegistryEntries(ids, ExposureBlocks.BLOCKS.getEntries());
-        addRegistryEntries(ids, FarmersDelightBlocks.BLOCKS.getEntries());
-        addRegistryEntries(ids, HandcraftedBlocks.BLOCKS.getEntries());
-        addRegistryEntries(ids, MyNethersDelightBlocks.BLOCKS.getEntries());
-        addRegistryEntries(ids, SupplementariesBlocks.BLOCKS.getEntries());
-        addRegistryEntries(ids, WaystonesBlocks.BLOCKS.getEntries());
-        //? if neoforge {
-        addRegistryEntries(ids, TwilightForestBlocks.BLOCKS.getEntries());
-        //?}
-        return ids;
+        return TestBlockFactory.collectAllRegisteredBlockPaths();
     }
 
     private static Set<String> collectRegisteredItemPaths() {
-        Set<String> ids = new TreeSet<>();
-        addItemEntries(ids, InfinityButtonsItems.ITEMS.getEntries());
-        addItemEntries(ids, AetherItems.ITEMS.getEntries());
-        addItemEntries(ids, AnotherFurnitureItems.ITEMS.getEntries());
-        addItemEntries(ids, BopItems.ITEMS.getEntries());
-        addItemEntries(ids, CreateItems.ITEMS.getEntries());
-        addItemEntries(ids, DeeperDarkerItems.ITEMS.getEntries());
-        addItemEntries(ids, ExposureItems.ITEMS.getEntries());
-        addItemEntries(ids, FarmersDelightItems.ITEMS.getEntries());
-        addItemEntries(ids, HandcraftedItems.ITEMS.getEntries());
-        addItemEntries(ids, MyNethersDelightItems.ITEMS.getEntries());
-        addItemEntries(ids, SupplementariesItems.ITEMS.getEntries());
-        addItemEntries(ids, WaystonesItems.ITEMS.getEntries());
-        //? if neoforge {
-        addItemEntries(ids, TwilightForestItems.ITEMS.getEntries());
-        //?}
-        return ids;
-    }
-
-    private static void addRegistryEntries(Set<String> out, Iterable<? extends RegistryEntry<? extends Block>> entries) {
-        for (RegistryEntry<? extends Block> entry : entries) {
-            out.add(entry.getId().getPath());
-        }
-    }
-
-    private static void addItemEntries(Set<String> out, Iterable<? extends RegistryEntry<? extends Item>> entries) {
-        for (RegistryEntry<? extends Item> entry : entries) {
-            out.add(entry.getId().getPath());
-        }
+        return TestBlockFactory.collectAllRegisteredItemPaths();
     }
 
     private static Map<String, JsonObject> loadAllModels(Path modelsRoot) throws IOException {

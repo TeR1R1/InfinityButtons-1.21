@@ -100,8 +100,10 @@ public class BopFantasyBlockEntityRenderer extends AbstractCompatBlockEntityRend
         applyFaceAndFacingTransform(poseStack, face, facing);
 
         // Apply tactile squash-and-stretch and spring micro-tilt anchored at the button base center
+        // with geometric lift compensation so tilted corners never clip into the mounting surface.
+        float liftY = BopFantasyAnimation.computeBaseLiftBlocks(pose);
         poseStack.pushPose();
-        poseStack.translate(0.5f, 0.0f, 0.5f);
+        poseStack.translate(0.5f, liftY, 0.5f);
         poseStack.mulPose(Axis.XP.rotationDegrees(pose.tiltXDeg()));
         poseStack.mulPose(Axis.ZP.rotationDegrees(pose.tiltZDeg()));
         poseStack.scale(pose.scaleXZ(), pose.scaleY(), pose.scaleXZ());

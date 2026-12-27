@@ -10,8 +10,21 @@ import net.larsmans.infinitybuttons.util.AnimationMath;
 public final class BopFantasyAnimation {
 
     private static final float TWO_PI = (float) (Math.PI * 2.0);
+    /** Outer emissive overlay half-extent in block units ({@code 4.08 / 16}). */
+    public static final float OVERLAY_HALF_EXTENT_BLOCKS = 4.08f / 16.0f;
 
     private BopFantasyAnimation() {
+    }
+
+    /**
+     * Computes the vertical lift compensation (in block units) so the tilted button base and
+     * emissive overlay never dip below {@code y = 0} into the mounting surface.
+     */
+    public static float computeBaseLiftBlocks(FantasyButtonPose pose) {
+        float halfExtent = OVERLAY_HALF_EXTENT_BLOCKS * Math.max(1.0f, pose.glowScale());
+        return AnimationMath.computeTiltLiftCompensation(
+                halfExtent, halfExtent, pose.tiltXDeg(), pose.tiltZDeg(), pose.scaleXZ()
+        );
     }
 
     /**

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
+import net.larsmans.infinitybuttons.util.AnimationMath;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
@@ -69,7 +70,7 @@ public final class SafeEmergencyButtonArticulatedRenderer implements Articulated
         if (entry.kind() == ClientButtonAnimationManager.AnimationKind.COVER_HINGE) {
             float remaining = 1.0f - context.easedProgress();
             float directionSign = entry.targetValue() >= entry.startValue() ? 1.0f : -1.0f;
-            float settleAngleDegrees = directionSign * MAX_COVER_OPEN_DEGREES * 0.14f * remaining;
+            float settleAngleDegrees = directionSign * MAX_COVER_OPEN_DEGREES * 0.08f * remaining;
             applyCoverHingeTransform(poseStack, state, settleAngleDegrees);
         } else {
             ClientButtonAnimationRenderer.SurfaceAnchoredPressTransform pressTransform =
@@ -95,11 +96,15 @@ public final class SafeEmergencyButtonArticulatedRenderer implements Articulated
     private static void applyCoverHingeTransform(PoseStack poseStack, BlockState state, float settleAngleDegrees) {
         AttachFace face = state.getValue(FaceAttachedHorizontalDirectionalBlock.FACE);
         Direction facing = state.getValue(FaceAttachedHorizontalDirectionalBlock.FACING);
+        // Lift along the outward mounting normal so rotating the cover-hinged block never clips its base plate.
+        float normalLift = AnimationMath.computeTiltLiftCompensation(
+                0.0f, 10.0f / 16.0f, settleAngleDegrees, 0.0f, 1.0f
+        );
 
         // Pivot along the back edge of the protective cover relative to the mounting face,
         // settling cleanly to 0 degrees at animation completion.
         if (face == AttachFace.FLOOR) {
-            poseStack.translate(0.5d, 1.0d / 16.0d, 0.5d);
+            poseStack.translate(0.5d, 1.0d / 16.0d + normalLift, 0.5d);
             poseStack.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
             poseStack.translate(0.0d, 0.0d, -0.25d);
             poseStack.mulPose(Axis.XP.rotationDegrees(settleAngleDegrees));
@@ -107,7 +112,7 @@ public final class SafeEmergencyButtonArticulatedRenderer implements Articulated
             poseStack.mulPose(Axis.YP.rotationDegrees(facing.toYRot()));
             poseStack.translate(-0.5d, -1.0d / 16.0d, -0.5d);
         } else if (face == AttachFace.CEILING) {
-            poseStack.translate(0.5d, 15.0d / 16.0d, 0.5d);
+            poseStack.translate(0.5d, 15.0d / 16.0d - normalLift, 0.5d);
             poseStack.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
             poseStack.mulPose(Axis.XP.rotationDegrees(-settleAngleDegrees));
             poseStack.mulPose(Axis.YP.rotationDegrees(facing.toYRot()));
@@ -116,7 +121,11 @@ public final class SafeEmergencyButtonArticulatedRenderer implements Articulated
             Direction wallAnchor = facing.getOpposite();
             double pivotX = 0.5d + 0.4375d * wallAnchor.getStepX();
             double pivotZ = 0.5d + 0.4375d * wallAnchor.getStepZ();
-            poseStack.translate(pivotX, 0.5d, pivotZ);
+            poseStack.translate(
+                    pivotX + facing.getStepX() * normalLift,
+                    0.5d,
+                    pivotZ + facing.getStepZ() * normalLift
+            );
             poseStack.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
             poseStack.mulPose(Axis.XP.rotationDegrees(settleAngleDegrees));
             poseStack.mulPose(Axis.YP.rotationDegrees(facing.toYRot()));
