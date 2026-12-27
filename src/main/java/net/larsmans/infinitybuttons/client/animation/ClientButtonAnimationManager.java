@@ -6,7 +6,9 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
+import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Pure client-side animation state registry indexed by dimension and {@link BlockPos}.
@@ -18,6 +20,15 @@ public final class ClientButtonAnimationManager {
     public static final long DEFAULT_MAX_TIMEOUT_TICKS = 200L;
 
     public static final ClientButtonAnimationManager INSTANCE = new ClientButtonAnimationManager();
+
+    /**
+     * Listener notified whenever a block position transitions between static chunk rendering
+     * and active dynamic animation so the client can mark the affected chunk section dirty.
+     */
+    @FunctionalInterface
+    public interface AnimationLifecycleListener {
+        void onAnimationStateChanged(String dimensionId, BlockPos pos, boolean active);
+    }
 
     public enum AnimationKind {
         PRESS,
@@ -77,6 +88,8 @@ public final class ClientButtonAnimationManager {
     }
 
     private final ClientDimensionEntryRegistry<AnimationEntry> registry;
+    private final Map<AnimationLifecycleListener, ClientDimensionEntryRegistry.EntryLifecycleListener> listenerAdapters =
+            new ConcurrentHashMap<>();
 
     public ClientButtonAnimationManager() {
         this(DEFAULT_MAX_ENTRIES_PER_DIMENSION, DEFAULT_MAX_TIMEOUT_TICKS);
@@ -89,6 +102,28 @@ public final class ClientButtonAnimationManager {
                 (entry, currentTick, timeoutTicks) ->
                         entry.isCompleted(currentTick) || entry.isTimedOut(currentTick, timeoutTicks)
         );
+    }
+
+    public void addLifecycleListener(AnimationLifecycleListener listener) {
+        Objects.requireNonNull(listener, "listener");
+        ClientDimensionEntryRegistry.EntryLifecycleListener adapter = listener::onAnimationStateChanged;
+        if (this.listenerAdapters.putIfAbsent(listener, adapter) == null) {
+            this.registry.addLifecycleListener(adapter);
+        }
+    }
+
+    public void removeLifecycleListener(AnimationLifecycleListener listener) {
+        if (listener == null) {
+            return;
+        }
+        ClientDimensionEntryRegistry.EntryLifecycleListener adapter = this.listenerAdapters.remove(listener);
+        if (adapter != null) {
+            this.registry.removeLifecycleListener(adapter);
+        }
+    }
+
+    public boolean hasAnyActiveAnimations() {
+        return this.registry.hasAnyActiveEntries();
     }
 
     public static String dimensionKey(@Nullable ResourceKey<Level> dimension) {
@@ -164,6 +199,22 @@ public final class ClientButtonAnimationManager {
     @Nullable
     public AnimationEntry get(String dimensionId, BlockPos pos) {
         return this.registry.get(dimensionId, pos);
+    }
+
+    public boolean isAnimating(@Nullable ResourceKey<Level> dimension, @Nullable BlockPos pos) {
+        return this.registry.contains(dimension, pos);
+    }
+
+    public boolean isAnimating(@Nullable String dimensionId, @Nullable BlockPos pos) {
+        return this.registry.contains(dimensionId, pos);
+    }
+
+    public boolean hasActiveAnimationAt(@Nullable ResourceKey<Level> dimension, @Nullable BlockPos pos) {
+        return isAnimating(dimension, pos);
+    }
+
+    public boolean hasActiveAnimationAt(@Nullable String dimensionId, @Nullable BlockPos pos) {
+        return isAnimating(dimensionId, pos);
     }
 
     public boolean hasActiveAnimations(ResourceKey<Level> dimension) {

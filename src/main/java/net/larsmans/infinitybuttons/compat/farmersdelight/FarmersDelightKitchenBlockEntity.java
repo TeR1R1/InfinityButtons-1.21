@@ -9,6 +9,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -30,7 +31,11 @@ public class FarmersDelightKitchenBlockEntity extends BlockEntity {
     private int afterglowTicks;
 
     public FarmersDelightKitchenBlockEntity(BlockPos pos, BlockState state) {
-        super(FarmersDelightBlockEntities.KITCHEN_BUTTON.get(), pos, state);
+        this(FarmersDelightBlockEntities.KITCHEN_BUTTON.get(), pos, state);
+    }
+
+    FarmersDelightKitchenBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
         boolean initialPressed = state.hasProperty(AbstractHorizontalButton.PRESSED)
                 && state.getValue(AbstractHorizontalButton.PRESSED);
         this.lastPressed = initialPressed;

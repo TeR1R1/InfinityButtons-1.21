@@ -14,7 +14,6 @@ import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 //? if >=1.21.4 {
 /*import net.minecraft.core.registries.Registries;
 *///?}
@@ -71,16 +70,6 @@ import java.util.Objects;
 public class ExposureOpticalButton extends AbstractSmallButton implements HoverTextBlock, EntityBlock {
 
     public enum Variant {
-        CAMERA_SHUTTER(
-                "camera_shutter_button",
-                MapColor.COLOR_GRAY,
-                SoundType.METAL,
-                false,
-                24,
-                0,
-                15,
-                AttachFace.FLOOR
-        ),
         LIGHTROOM_PRINT(
                 "lightroom_print_button",
                 MapColor.WOOD,
@@ -90,16 +79,6 @@ public class ExposureOpticalButton extends AbstractSmallButton implements HoverT
                 3,
                 11,
                 AttachFace.FLOOR
-        ),
-        PHOTOGRAPH_FRAME_SECRET(
-                "photograph_frame_secret_button",
-                MapColor.WOOD,
-                SoundType.WOOD,
-                false,
-                30,
-                0,
-                0,
-                AttachFace.WALL
         );
 
         private final String blockId;
@@ -169,9 +148,7 @@ public class ExposureOpticalButton extends AbstractSmallButton implements HoverT
 
         public boolean supportsFace(AttachFace face) {
             return switch (this) {
-                case CAMERA_SHUTTER -> true;
                 case LIGHTROOM_PRINT -> face == AttachFace.FLOOR;
-                case PHOTOGRAPH_FRAME_SECRET -> face == AttachFace.WALL;
             };
         }
     }
@@ -179,19 +156,7 @@ public class ExposureOpticalButton extends AbstractSmallButton implements HoverT
     private static final VoxelShape LIGHTROOM_SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 6.0, 14.0);
     private static final VoxelShape LIGHTROOM_PRESSED_SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 5.0, 14.0);
 
-    private static final VoxelShape FRAME_NORTH_SHAPE = Block.box(2.0, 2.0, 14.0, 14.0, 14.0, 16.0);
-    private static final VoxelShape FRAME_SOUTH_SHAPE = Block.box(2.0, 2.0, 0.0, 14.0, 14.0, 2.0);
-    private static final VoxelShape FRAME_WEST_SHAPE = Block.box(14.0, 2.0, 2.0, 16.0, 14.0, 14.0);
-    private static final VoxelShape FRAME_EAST_SHAPE = Block.box(0.0, 2.0, 2.0, 2.0, 14.0, 14.0);
-
-    private static final VoxelShape FRAME_NORTH_PRESSED_SHAPE = Block.box(2.0, 2.0, 13.5, 14.0, 14.0, 16.0);
-    private static final VoxelShape FRAME_SOUTH_PRESSED_SHAPE = Block.box(2.0, 2.0, 0.0, 14.0, 14.0, 2.5);
-    private static final VoxelShape FRAME_WEST_PRESSED_SHAPE = Block.box(13.5, 2.0, 2.0, 16.0, 14.0, 14.0);
-    private static final VoxelShape FRAME_EAST_PRESSED_SHAPE = Block.box(0.0, 2.0, 2.0, 2.5, 14.0, 14.0);
-
-    static final DustParticleOptions FLASH_WHITE_DUST = createDustParticle(0xFFF6D6, 0.95f);
     static final DustParticleOptions DARKROOM_RED_DUST = createDustParticle(0xD92B2B, 0.85f);
-    static final DustParticleOptions FRAME_MOTE_DUST = createDustParticle(0xE8DEC8, 0.65f);
 
     private final Variant variant;
 
@@ -232,26 +197,10 @@ public class ExposureOpticalButton extends AbstractSmallButton implements HoverT
     @Override
     @Nullable
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        if (this.variant == Variant.CAMERA_SHUTTER) {
-            return super.getStateForPlacement(context);
-        }
-        if (this.variant == Variant.LIGHTROOM_PRINT) {
-            BlockState state = this.defaultBlockState()
-                    .setValue(FACE, AttachFace.FLOOR)
-                    .setValue(FACING, context.getHorizontalDirection().getOpposite());
-            return state.canSurvive(context.getLevel(), context.getClickedPos()) ? state : null;
-        }
-        for (Direction direction : context.getNearestLookingDirections()) {
-            if (direction.getAxis().isHorizontal()) {
-                BlockState state = this.defaultBlockState()
-                        .setValue(FACE, AttachFace.WALL)
-                        .setValue(FACING, direction.getOpposite());
-                if (state.canSurvive(context.getLevel(), context.getClickedPos())) {
-                    return state;
-                }
-            }
-        }
-        return null;
+        BlockState state = this.defaultBlockState()
+                .setValue(FACE, AttachFace.FLOOR)
+                .setValue(FACING, context.getHorizontalDirection().getOpposite());
+        return state.canSurvive(context.getLevel(), context.getClickedPos()) ? state : null;
     }
 
     @Override
@@ -262,16 +211,7 @@ public class ExposureOpticalButton extends AbstractSmallButton implements HoverT
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         boolean pressed = state.getValue(PRESSED);
-        return switch (this.variant) {
-            case CAMERA_SHUTTER -> super.getShape(state, level, pos, context);
-            case LIGHTROOM_PRINT -> pressed ? LIGHTROOM_PRESSED_SHAPE : LIGHTROOM_SHAPE;
-            case PHOTOGRAPH_FRAME_SECRET -> switch (state.getValue(FACING)) {
-                case SOUTH -> pressed ? FRAME_SOUTH_PRESSED_SHAPE : FRAME_SOUTH_SHAPE;
-                case WEST -> pressed ? FRAME_WEST_PRESSED_SHAPE : FRAME_WEST_SHAPE;
-                case EAST -> pressed ? FRAME_EAST_PRESSED_SHAPE : FRAME_EAST_SHAPE;
-                default -> pressed ? FRAME_NORTH_PRESSED_SHAPE : FRAME_NORTH_SHAPE;
-            };
-        };
+        return pressed ? LIGHTROOM_PRESSED_SHAPE : LIGHTROOM_SHAPE;
     }
 
     @Override
@@ -347,30 +287,14 @@ public class ExposureOpticalButton extends AbstractSmallButton implements HoverT
 
     @Override
     protected SoundEvent getClickSound(boolean pressed) {
-        return switch (this.variant) {
-            case CAMERA_SHUTTER -> pressed
-                    ? ExposureSoundHelper.resolve(
-                            ExposureSoundHelper.SOUND_RELEASE_BUTTON_CLICK,
-                            SoundEvents.STONE_BUTTON_CLICK_ON)
-                    : ExposureSoundHelper.resolve(
-                            ExposureSoundHelper.SOUND_SHUTTER_CLOSE,
-                            SoundEvents.STONE_BUTTON_CLICK_OFF);
-            case LIGHTROOM_PRINT -> ExposureSoundHelper.resolve(
-                    ExposureSoundHelper.SOUND_LIGHTROOM_PRINT,
-                    pressed ? SoundEvents.WOODEN_BUTTON_CLICK_ON : SoundEvents.WOODEN_BUTTON_CLICK_OFF);
-            case PHOTOGRAPH_FRAME_SECRET -> ExposureSoundHelper.resolve(
-                    ExposureSoundHelper.SOUND_PHOTOGRAPH_FRAME_ROTATE,
-                    SoundEvents.ITEM_FRAME_ROTATE_ITEM);
-        };
+        return ExposureSoundHelper.resolve(
+                ExposureSoundHelper.SOUND_LIGHTROOM_PRINT,
+                pressed ? SoundEvents.WOODEN_BUTTON_CLICK_ON : SoundEvents.WOODEN_BUTTON_CLICK_OFF);
     }
 
     @Override
     public MaterialFeedbackType getMaterialFeedbackType() {
-        return switch (this.variant) {
-            case CAMERA_SHUTTER -> MaterialFeedbackType.METAL;
-            case LIGHTROOM_PRINT -> MaterialFeedbackType.WOOD;
-            case PHOTOGRAPH_FRAME_SECRET -> MaterialFeedbackType.WOOD;
-        };
+        return MaterialFeedbackType.WOOD;
     }
 
     @Override
@@ -384,65 +308,26 @@ public class ExposureOpticalButton extends AbstractSmallButton implements HoverT
             return;
         }
         RandomSource random = level.getRandom();
-        switch (this.variant) {
-            case CAMERA_SHUTTER -> {
-                if (pressed) {
-                    SoundEvent shutterOpen = ExposureSoundHelper.resolve(
-                            ExposureSoundHelper.SOUND_SHUTTER_OPEN,
-                            SoundEvents.PISTON_CONTRACT);
-                    SoundEvent flashSound = ExposureSoundHelper.resolve(
-                            ExposureSoundHelper.SOUND_FLASH,
-                            SoundEvents.FIREWORK_ROCKET_TWINKLE);
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, shutterOpen,
-                            0.50f, ExposureSoundHelper.randomPitch(random, 1.08f, 0.10f));
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, flashSound,
-                            0.42f, ExposureSoundHelper.randomPitch(random, 1.15f, 0.12f));
-                } else {
-                    SoundEvent filmAdvance = ExposureSoundHelper.resolve(
-                            ExposureSoundHelper.SOUND_FILM_ADVANCE,
-                            SoundEvents.DISPENSER_DISPENSE);
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, filmAdvance,
-                            0.48f, ExposureSoundHelper.randomPitch(random, 1.02f, 0.10f));
-                }
-            }
-            case LIGHTROOM_PRINT -> {
-                if (pressed) {
-                    SoundEvent shutterOpen = ExposureSoundHelper.resolve(
-                            ExposureSoundHelper.SOUND_SHUTTER_OPEN,
-                            SoundEvents.LEVER_CLICK);
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, shutterOpen,
-                            0.36f, ExposureSoundHelper.randomPitch(random, 0.92f, 0.08f));
-                } else {
-                    SoundEvent filmAdvance = ExposureSoundHelper.resolve(
-                            ExposureSoundHelper.SOUND_FILM_ADVANCE,
-                            SoundEvents.WOODEN_PRESSURE_PLATE_CLICK_OFF);
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, filmAdvance,
-                            0.34f, ExposureSoundHelper.randomPitch(random, 0.90f, 0.08f));
-                }
-            }
-            case PHOTOGRAPH_FRAME_SECRET -> {
-                SoundEvent latchSound = pressed
-                        ? SoundEvents.WOODEN_BUTTON_CLICK_ON
-                        : SoundEvents.WOODEN_BUTTON_CLICK_OFF;
-                ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, latchSound,
-                        0.28f, ExposureSoundHelper.randomPitch(random, pressed ? 1.12f : 0.88f, 0.08f));
-            }
+        if (pressed) {
+            SoundEvent shutterOpen = ExposureSoundHelper.resolve(
+                    ExposureSoundHelper.SOUND_SHUTTER_OPEN,
+                    SoundEvents.LEVER_CLICK);
+            ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, shutterOpen,
+                    0.36f, ExposureSoundHelper.randomPitch(random, 0.92f, 0.08f));
+        } else {
+            SoundEvent filmAdvance = ExposureSoundHelper.resolve(
+                    ExposureSoundHelper.SOUND_FILM_ADVANCE,
+                    SoundEvents.WOODEN_PRESSURE_PLATE_CLICK_OFF);
+            ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, filmAdvance,
+                    0.34f, ExposureSoundHelper.randomPitch(random, 0.90f, 0.08f));
         }
     }
 
     @Override
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
         boolean enhanced = ButtonFeedbackHelper.shouldPlayEnhancedSounds(level);
-        float primaryVolume = switch (this.variant) {
-            case CAMERA_SHUTTER -> pressed ? 0.65f : 0.55f;
-            case LIGHTROOM_PRINT -> pressed ? 0.62f : 0.45f;
-            case PHOTOGRAPH_FRAME_SECRET -> pressed ? 0.58f : 0.46f;
-        };
-        float basePitch = switch (this.variant) {
-            case CAMERA_SHUTTER -> pressed ? 1.05f : 0.96f;
-            case LIGHTROOM_PRINT -> pressed ? 1.02f : 0.84f;
-            case PHOTOGRAPH_FRAME_SECRET -> pressed ? 1.08f : 0.92f;
-        };
+        float primaryVolume = pressed ? 0.62f : 0.45f;
+        float basePitch = pressed ? 1.02f : 0.84f;
         float primaryPitch = enhanced
                 ? ExposureSoundHelper.randomPitch(level.getRandom(), basePitch, 0.12f)
                 : basePitch;
@@ -460,48 +345,23 @@ public class ExposureOpticalButton extends AbstractSmallButton implements HoverT
             return;
         }
         boolean pressed = state.getValue(PRESSED);
-        if (!pressed && this.variant != Variant.LIGHTROOM_PRINT) {
-            return;
-        }
         int chance = pressed ? 2 : 6;
         if (random.nextInt(chance) != 0) {
             return;
         }
         double[] coords = surfacePoint(state, pos, random);
-        double[] normal = outwardNormal(state);
         double x = coords[0];
         double y = coords[1];
         double z = coords[2];
-        double nx = normal[0];
-        double ny = normal[1];
-        double nz = normal[2];
 
-        switch (this.variant) {
-            case CAMERA_SHUTTER -> SableCompat.addParticle(
-                    level,
-                    ParticleTypes.END_ROD,
-                    x, y, z,
-                    nx * 0.02 + (random.nextDouble() - 0.5) * 0.015,
-                    ny * 0.02 + 0.012,
-                    nz * 0.02 + (random.nextDouble() - 0.5) * 0.015
-            );
-            case LIGHTROOM_PRINT -> SableCompat.addParticle(
-                    level,
-                    DARKROOM_RED_DUST,
-                    x, y + 0.16, z,
-                    (random.nextDouble() - 0.5) * 0.01,
-                    0.012 + random.nextDouble() * 0.01,
-                    (random.nextDouble() - 0.5) * 0.01
-            );
-            case PHOTOGRAPH_FRAME_SECRET -> SableCompat.addParticle(
-                    level,
-                    FRAME_MOTE_DUST,
-                    x, y, z,
-                    nx * 0.012,
-                    -0.008,
-                    nz * 0.012
-            );
-        }
+        SableCompat.addParticle(
+                level,
+                DARKROOM_RED_DUST,
+                x, y + 0.16, z,
+                (random.nextDouble() - 0.5) * 0.01,
+                0.012 + random.nextDouble() * 0.01,
+                (random.nextDouble() - 0.5) * 0.01
+        );
     }
 
     @Override
@@ -522,65 +382,18 @@ public class ExposureOpticalButton extends AbstractSmallButton implements HoverT
         double cy = coords[1] + normal[1] * 0.06;
         double cz = coords[2] + normal[2] * 0.06;
 
-        switch (this.variant) {
-            case CAMERA_SHUTTER -> {
-                int endRodCount = ButtonFeedbackHelper.resolveScaledParticleCount(6);
-                for (int i = 0; i < endRodCount; i++) {
-                    SableCompat.addParticle(
-                            level,
-                            ParticleTypes.END_ROD,
-                            cx + (random.nextDouble() - 0.5) * 0.20,
-                            cy + (random.nextDouble() - 0.5) * 0.20,
-                            cz + (random.nextDouble() - 0.5) * 0.20,
-                            normal[0] * 0.06 + (random.nextDouble() - 0.5) * 0.05,
-                            normal[1] * 0.06 + (random.nextDouble() - 0.5) * 0.05,
-                            normal[2] * 0.06 + (random.nextDouble() - 0.5) * 0.05
-                    );
-                }
-                int flashCount = ButtonFeedbackHelper.resolveScaledParticleCount(4);
-                for (int i = 0; i < flashCount; i++) {
-                    SableCompat.addParticle(
-                            level,
-                            FLASH_WHITE_DUST,
-                            cx + (random.nextDouble() - 0.5) * 0.16,
-                            cy + (random.nextDouble() - 0.5) * 0.16,
-                            cz + (random.nextDouble() - 0.5) * 0.16,
-                            normal[0] * 0.03,
-                            normal[1] * 0.03 + 0.01,
-                            normal[2] * 0.03
-                    );
-                }
-            }
-            case LIGHTROOM_PRINT -> {
-                int dustCount = ButtonFeedbackHelper.resolveScaledParticleCount(6);
-                for (int i = 0; i < dustCount; i++) {
-                    SableCompat.addParticle(
-                            level,
-                            DARKROOM_RED_DUST,
-                            cx + (random.nextDouble() - 0.5) * 0.34,
-                            cy + 0.18,
-                            cz + (random.nextDouble() - 0.5) * 0.34,
-                            (random.nextDouble() - 0.5) * 0.015,
-                            0.018 + random.nextDouble() * 0.012,
-                            (random.nextDouble() - 0.5) * 0.015
-                    );
-                }
-            }
-            case PHOTOGRAPH_FRAME_SECRET -> {
-                int moteCount = ButtonFeedbackHelper.resolveScaledParticleCount(4);
-                for (int i = 0; i < moteCount; i++) {
-                    SableCompat.addParticle(
-                            level,
-                            FRAME_MOTE_DUST,
-                            cx + (random.nextDouble() - 0.5) * 0.28,
-                            cy + (random.nextDouble() - 0.5) * 0.28,
-                            cz + (random.nextDouble() - 0.5) * 0.28,
-                            normal[0] * 0.015,
-                            -0.01,
-                            normal[2] * 0.015
-                    );
-                }
-            }
+        int dustCount = ButtonFeedbackHelper.resolveScaledParticleCount(6);
+        for (int i = 0; i < dustCount; i++) {
+            SableCompat.addParticle(
+                    level,
+                    DARKROOM_RED_DUST,
+                    cx + (random.nextDouble() - 0.5) * 0.34,
+                    cy + 0.18,
+                    cz + (random.nextDouble() - 0.5) * 0.34,
+                    (random.nextDouble() - 0.5) * 0.015,
+                    0.018 + random.nextDouble() * 0.012,
+                    (random.nextDouble() - 0.5) * 0.015
+            );
         }
     }
 

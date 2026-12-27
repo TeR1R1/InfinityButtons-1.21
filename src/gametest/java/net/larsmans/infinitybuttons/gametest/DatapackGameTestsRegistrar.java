@@ -35,6 +35,22 @@ public final class DatapackGameTestsRegistrar {
             GameTestRegistrarSupport.test(
                     "doorbell_and_doorbell_button_press_grant_ding_dong_advancement",
                     DatapackRuntimeGameTests::doorbellAndDoorbellButtonPressGrantDingDongAdvancement
+            ),
+            GameTestRegistrarSupport.test(
+                    "button_inventory_pickup_grants_first_button_advancement",
+                    DatapackRuntimeGameTests::buttonInventoryPickupGrantsFirstButtonAdvancement
+            ),
+            GameTestRegistrarSupport.test(
+                    "letter_button_and_lever_placement_grant_letter_button_advancement",
+                    DatapackRuntimeGameTests::letterButtonAndLeverPlacementGrantLetterButtonAdvancement
+            ),
+            GameTestRegistrarSupport.test(
+                    "secret_button_placement_grants_secret_button_advancement",
+                    DatapackRuntimeGameTests::secretButtonPlacementGrantsSecretButtonAdvancement
+            ),
+            GameTestRegistrarSupport.test(
+                    "honey_bottle_on_waxed_copper_button_grants_sticky_advancement",
+                    DatapackRuntimeGameTests::honeyBottleOnWaxedCopperButtonGrantsStickyAdvancement
             )
     );
 

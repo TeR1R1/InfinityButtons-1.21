@@ -5,6 +5,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
@@ -13,6 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiFunction;
 
 /**
@@ -27,10 +29,20 @@ final class ClientDimensionEntryRegistry<E> {
         boolean isExpired(E entry, long currentTick, long maxTimeoutTicks);
     }
 
+    @FunctionalInterface
+    interface EntryLifecycleListener {
+        void onEntryStateChanged(String dimensionId, BlockPos pos, boolean active);
+    }
+
+    private record LifecycleEvent(String dimensionId, BlockPos pos, boolean active) {
+    }
+
     private final int maxEntriesPerDimension;
     private final long maxTimeoutTicks;
     private final EntryExpiryPredicate<E> expiryPredicate;
     private final Map<String, LinkedHashMap<BlockPos, E>> activeByDimension = new HashMap<>();
+    private final List<EntryLifecycleListener> lifecycleListeners = new CopyOnWriteArrayList<>();
+    private volatile boolean anyActive;
     @Nullable
     private String lastActiveDimensionId;
 
@@ -48,7 +60,20 @@ final class ClientDimensionEntryRegistry<E> {
         return dimension == null ? "minecraft:overworld" : dimension.location().toString();
     }
 
-    synchronized E upsert(
+    void addLifecycleListener(EntryLifecycleListener listener) {
+        Objects.requireNonNull(listener, "listener");
+        this.lifecycleListeners.add(listener);
+    }
+
+    void removeLifecycleListener(EntryLifecycleListener listener) {
+        this.lifecycleListeners.remove(listener);
+    }
+
+    boolean hasAnyActiveEntries() {
+        return this.anyActive;
+    }
+
+    E upsert(
             String dimensionId,
             BlockPos pos,
             BiFunction<BlockPos, @Nullable E, E> entryFactory
@@ -57,21 +82,40 @@ final class ClientDimensionEntryRegistry<E> {
         BlockPos immutablePos = Objects.requireNonNull(pos, "pos").immutable();
         Objects.requireNonNull(entryFactory, "entryFactory");
 
-        LinkedHashMap<BlockPos, E> entries =
-                this.activeByDimension.computeIfAbsent(dimensionId, ignored -> new LinkedHashMap<>());
+        List<LifecycleEvent> events = null;
+        E entry;
+        synchronized (this) {
+            LinkedHashMap<BlockPos, E> entries =
+                    this.activeByDimension.computeIfAbsent(dimensionId, ignored -> new LinkedHashMap<>());
 
-        E existing = entries.remove(immutablePos);
-        while (entries.size() >= this.maxEntriesPerDimension) {
-            Iterator<BlockPos> oldest = entries.keySet().iterator();
-            if (!oldest.hasNext()) {
-                break;
+            E existing = entries.remove(immutablePos);
+            while (entries.size() >= this.maxEntriesPerDimension) {
+                Iterator<BlockPos> oldest = entries.keySet().iterator();
+                if (!oldest.hasNext()) {
+                    break;
+                }
+                BlockPos evictedPos = oldest.next();
+                oldest.remove();
+                if (!this.lifecycleListeners.isEmpty()) {
+                    if (events == null) {
+                        events = new ArrayList<>(2);
+                    }
+                    events.add(new LifecycleEvent(dimensionId, evictedPos, false));
+                }
             }
-            oldest.next();
-            oldest.remove();
-        }
 
-        E entry = Objects.requireNonNull(entryFactory.apply(immutablePos, existing), "entry");
-        entries.put(immutablePos, entry);
+            entry = Objects.requireNonNull(entryFactory.apply(immutablePos, existing), "entry");
+            entries.put(immutablePos, entry);
+            this.anyActive = true;
+
+            if (existing == null && !this.lifecycleListeners.isEmpty()) {
+                if (events == null) {
+                    events = new ArrayList<>(1);
+                }
+                events.add(new LifecycleEvent(dimensionId, immutablePos, true));
+            }
+        }
+        dispatchLifecycleEvents(events);
         return entry;
     }
 
@@ -84,6 +128,21 @@ final class ClientDimensionEntryRegistry<E> {
     synchronized E get(String dimensionId, BlockPos pos) {
         LinkedHashMap<BlockPos, E> entries = this.activeByDimension.get(dimensionId);
         return entries == null ? null : entries.get(pos);
+    }
+
+    boolean contains(@Nullable ResourceKey<Level> dimension, @Nullable BlockPos pos) {
+        if (dimension == null || pos == null || !this.anyActive) {
+            return false;
+        }
+        return contains(dimensionKey(dimension), pos);
+    }
+
+    synchronized boolean contains(@Nullable String dimensionId, @Nullable BlockPos pos) {
+        if (dimensionId == null || pos == null || !this.anyActive) {
+            return false;
+        }
+        LinkedHashMap<BlockPos, E> entries = this.activeByDimension.get(dimensionId);
+        return entries != null && entries.containsKey(pos);
     }
 
     synchronized boolean hasActiveEntries(ResourceKey<Level> dimension) {
@@ -120,25 +179,29 @@ final class ClientDimensionEntryRegistry<E> {
         return List.copyOf(entries.values());
     }
 
-    synchronized void onActiveDimensionObserved(@Nullable ResourceKey<Level> currentDimension) {
+    void onActiveDimensionObserved(@Nullable ResourceKey<Level> currentDimension) {
         onActiveDimensionObserved(currentDimension == null ? null : dimensionKey(currentDimension));
     }
 
-    synchronized void onActiveDimensionObserved(@Nullable String currentDimensionId) {
-        if (Objects.equals(this.lastActiveDimensionId, currentDimensionId)) {
-            return;
+    void onActiveDimensionObserved(@Nullable String currentDimensionId) {
+        String previousToClear;
+        synchronized (this) {
+            if (Objects.equals(this.lastActiveDimensionId, currentDimensionId)) {
+                return;
+            }
+            previousToClear = this.lastActiveDimensionId;
+            this.lastActiveDimensionId = currentDimensionId;
         }
-        if (this.lastActiveDimensionId != null) {
-            clearDimension(this.lastActiveDimensionId);
+        if (previousToClear != null) {
+            clearDimension(previousToClear);
         }
-        this.lastActiveDimensionId = currentDimensionId;
     }
 
-    synchronized void tickActiveDimension(@Nullable ResourceKey<Level> currentDimension, long currentTick) {
+    void tickActiveDimension(@Nullable ResourceKey<Level> currentDimension, long currentTick) {
         tickActiveDimension(currentDimension == null ? null : dimensionKey(currentDimension), currentTick);
     }
 
-    synchronized void tickActiveDimension(@Nullable String currentDimensionId, long currentTick) {
+    void tickActiveDimension(@Nullable String currentDimensionId, long currentTick) {
         onActiveDimensionObserved(currentDimensionId);
         if (currentDimensionId != null) {
             tick(currentDimensionId, currentTick);
@@ -150,37 +213,64 @@ final class ClientDimensionEntryRegistry<E> {
         return this.lastActiveDimensionId;
     }
 
-    synchronized void tick(ResourceKey<Level> dimension, long currentTick) {
+    void tick(ResourceKey<Level> dimension, long currentTick) {
         tick(dimensionKey(dimension), currentTick);
     }
 
-    synchronized void tick(String dimensionId, long currentTick) {
-        LinkedHashMap<BlockPos, E> entries = this.activeByDimension.get(dimensionId);
-        if (entries == null || entries.isEmpty()) {
-            return;
+    void tick(String dimensionId, long currentTick) {
+        List<LifecycleEvent> events = null;
+        synchronized (this) {
+            LinkedHashMap<BlockPos, E> entries = this.activeByDimension.get(dimensionId);
+            if (entries == null || entries.isEmpty()) {
+                return;
+            }
+            Iterator<Map.Entry<BlockPos, E>> iterator = entries.entrySet().iterator();
+            while (iterator.hasNext()) {
+                Map.Entry<BlockPos, E> mapEntry = iterator.next();
+                if (this.expiryPredicate.isExpired(mapEntry.getValue(), currentTick, this.maxTimeoutTicks)) {
+                    iterator.remove();
+                    if (!this.lifecycleListeners.isEmpty()) {
+                        if (events == null) {
+                            events = new ArrayList<>();
+                        }
+                        events.add(new LifecycleEvent(dimensionId, mapEntry.getKey(), false));
+                    }
+                }
+            }
+            if (entries.isEmpty()) {
+                this.activeByDimension.remove(dimensionId);
+                updateAnyActiveFlagLocked();
+            }
         }
-        entries.values().removeIf(entry -> this.expiryPredicate.isExpired(entry, currentTick, this.maxTimeoutTicks));
-        if (entries.isEmpty()) {
-            this.activeByDimension.remove(dimensionId);
-        }
+        dispatchLifecycleEvents(events);
     }
 
-    synchronized void onBlockRemoved(ResourceKey<Level> dimension, BlockPos pos) {
+    void onBlockRemoved(ResourceKey<Level> dimension, BlockPos pos) {
         onBlockRemoved(dimensionKey(dimension), pos);
     }
 
-    synchronized void onBlockRemoved(String dimensionId, BlockPos pos) {
-        LinkedHashMap<BlockPos, E> entries = this.activeByDimension.get(dimensionId);
-        if (entries == null) {
-            return;
+    void onBlockRemoved(String dimensionId, BlockPos pos) {
+        LifecycleEvent event = null;
+        synchronized (this) {
+            LinkedHashMap<BlockPos, E> entries = this.activeByDimension.get(dimensionId);
+            if (entries == null) {
+                return;
+            }
+            E removed = entries.remove(pos);
+            if (entries.isEmpty()) {
+                this.activeByDimension.remove(dimensionId);
+                updateAnyActiveFlagLocked();
+            }
+            if (removed != null && !this.lifecycleListeners.isEmpty()) {
+                event = new LifecycleEvent(dimensionId, pos.immutable(), false);
+            }
         }
-        entries.remove(pos);
-        if (entries.isEmpty()) {
-            this.activeByDimension.remove(dimensionId);
+        if (event != null) {
+            dispatchLifecycleEvent(event);
         }
     }
 
-    synchronized void onChunkUnload(ResourceKey<Level> dimension, int chunkX, int chunkZ) {
+    void onChunkUnload(ResourceKey<Level> dimension, int chunkX, int chunkZ) {
         onChunkUnload(dimensionKey(dimension), chunkX, chunkZ);
     }
 
@@ -192,20 +282,73 @@ final class ClientDimensionEntryRegistry<E> {
         entries.keySet().removeIf(pos -> (pos.getX() >> 4) == chunkX && (pos.getZ() >> 4) == chunkZ);
         if (entries.isEmpty()) {
             this.activeByDimension.remove(dimensionId);
+            updateAnyActiveFlagLocked();
         }
     }
 
-    synchronized void clearDimension(ResourceKey<Level> dimension) {
+    void clearDimension(ResourceKey<Level> dimension) {
         clearDimension(dimensionKey(dimension));
     }
 
-    synchronized void clearDimension(String dimensionId) {
-        this.activeByDimension.remove(dimensionId);
+    void clearDimension(String dimensionId) {
+        List<LifecycleEvent> events = null;
+        synchronized (this) {
+            LinkedHashMap<BlockPos, E> removed = this.activeByDimension.remove(dimensionId);
+            if (removed != null && !removed.isEmpty()) {
+                updateAnyActiveFlagLocked();
+                if (!this.lifecycleListeners.isEmpty()) {
+                    events = new ArrayList<>(removed.size());
+                    for (BlockPos pos : removed.keySet()) {
+                        events.add(new LifecycleEvent(dimensionId, pos, false));
+                    }
+                }
+            }
+        }
+        dispatchLifecycleEvents(events);
     }
 
-    synchronized void clearAll() {
-        this.activeByDimension.clear();
-        this.lastActiveDimensionId = null;
+    void clearAll() {
+        List<LifecycleEvent> events = null;
+        synchronized (this) {
+            if (!this.activeByDimension.isEmpty() && !this.lifecycleListeners.isEmpty()) {
+                events = new ArrayList<>();
+                for (Map.Entry<String, LinkedHashMap<BlockPos, E>> dimEntry : this.activeByDimension.entrySet()) {
+                    String dimId = dimEntry.getKey();
+                    for (BlockPos pos : dimEntry.getValue().keySet()) {
+                        events.add(new LifecycleEvent(dimId, pos, false));
+                    }
+                }
+            }
+            this.activeByDimension.clear();
+            this.anyActive = false;
+            this.lastActiveDimensionId = null;
+        }
+        dispatchLifecycleEvents(events);
+    }
+
+    private void updateAnyActiveFlagLocked() {
+        for (LinkedHashMap<BlockPos, E> entries : this.activeByDimension.values()) {
+            if (!entries.isEmpty()) {
+                this.anyActive = true;
+                return;
+            }
+        }
+        this.anyActive = false;
+    }
+
+    private void dispatchLifecycleEvents(@Nullable List<LifecycleEvent> events) {
+        if (events == null || events.isEmpty()) {
+            return;
+        }
+        for (LifecycleEvent event : events) {
+            dispatchLifecycleEvent(event);
+        }
+    }
+
+    private void dispatchLifecycleEvent(LifecycleEvent event) {
+        for (EntryLifecycleListener listener : this.lifecycleListeners) {
+            listener.onEntryStateChanged(event.dimensionId(), event.pos(), event.active());
+        }
     }
 
     int getMaxEntriesPerDimension() {

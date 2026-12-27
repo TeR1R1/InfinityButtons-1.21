@@ -1,10 +1,12 @@
 package net.larsmans.infinitybuttons;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -24,10 +26,13 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@ExtendWith(MinecraftTestBootstrapExtension.class)
 class LocalizationParityTest {
 
     private static final String BASE_LOCALE_FILE = "en_us.json";
     private static final String ITEM_TAG_KEY_PREFIX = "tag.item.infinitybuttons.";
+    private static final String BLOCK_KEY_PREFIX = "block." + InfinityButtons.MOD_ID + ".";
+    private static final String ITEM_KEY_PREFIX = "item." + InfinityButtons.MOD_ID + ".";
 
     @Test
     void testAllLocaleFilesHaveKeyParityNonBlankValuesAndNoDuplicateKeys() throws IOException {
@@ -105,6 +110,107 @@ class LocalizationParityTest {
         assertTrue(missingTagKeys.isEmpty(),
                 () -> BASE_LOCALE_FILE + " is missing item tag translation key(s):\n - "
                         + String.join("\n - ", missingTagKeys));
+    }
+
+    @Test
+    void testBaseLocaleCoversRegisteredBlocksStandaloneItemsAndSoundSubtitles() throws IOException {
+        Path langDir = resolveLangDirectory();
+        List<String> parseFailures = new ArrayList<>();
+        ParsedLocale baseLocale = parseLocaleFile(langDir.resolve(BASE_LOCALE_FILE), parseFailures);
+        assertTrue(parseFailures.isEmpty(),
+                () -> "Failed to parse " + BASE_LOCALE_FILE + ":\n - " + String.join("\n - ", parseFailures));
+
+        Set<String> registeredBlocks = TestBlockFactory.collectAllRegisteredBlockPaths();
+        Set<String> registeredItems = TestBlockFactory.collectAllRegisteredItemPaths();
+        assertFalse(registeredBlocks.isEmpty(), "Expected registered blocks");
+        assertFalse(registeredItems.isEmpty(), "Expected registered items");
+
+        Path soundsJsonPath = langDir.getParent().resolve("sounds.json");
+        assertTrue(Files.isRegularFile(soundsJsonPath), "Expected sounds.json at " + soundsJsonPath);
+        Set<String> soundSubtitles = collectSoundSubtitleKeys(
+                JsonParser.parseString(Files.readString(soundsJsonPath, StandardCharsets.UTF_8)).getAsJsonObject()
+        );
+        assertFalse(soundSubtitles.isEmpty(), "Expected subtitle keys in sounds.json");
+
+        List<String> failures = validateBaseLocaleCoverage(
+                baseLocale.keys(),
+                registeredBlocks,
+                registeredItems,
+                soundSubtitles
+        );
+        assertTrue(failures.isEmpty(),
+                () -> BASE_LOCALE_FILE + " coverage failures:\n - " + String.join("\n - ", failures));
+    }
+
+    @Test
+    void testBaseLocaleCoverageValidatorDetectsMissingBlocksStandaloneItemsAndSubtitles() {
+        Set<String> baseKeys = Set.of(
+                "block.infinitybuttons.present_button",
+                "item.infinitybuttons.present_widget",
+                "infinitybuttons.subtitle.present"
+        );
+        List<String> validFailures = validateBaseLocaleCoverage(
+                baseKeys,
+                Set.of("present_button"),
+                Set.of("present_button", "present_widget"),
+                Set.of("infinitybuttons.subtitle.present")
+        );
+        assertTrue(validFailures.isEmpty(), () -> "Expected no coverage errors, got: " + validFailures);
+
+        List<String> invalidFailures = validateBaseLocaleCoverage(
+                baseKeys,
+                Set.of("present_button", "missing_button"),
+                Set.of("present_button", "present_widget", "missing_widget"),
+                Set.of("infinitybuttons.subtitle.present", "infinitybuttons.subtitle.missing")
+        );
+        assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("block.infinitybuttons.missing_button")));
+        assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("item.infinitybuttons.missing_widget")));
+        assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("infinitybuttons.subtitle.missing")));
+    }
+
+    static List<String> validateBaseLocaleCoverage(
+            Set<String> baseLocaleKeys,
+            Set<String> registeredBlocks,
+            Set<String> registeredItems,
+            Set<String> soundSubtitleKeys
+    ) {
+        List<String> failures = new ArrayList<>();
+        for (String blockId : new TreeSet<>(registeredBlocks)) {
+            String expectedKey = BLOCK_KEY_PREFIX + blockId;
+            if (!baseLocaleKeys.contains(expectedKey)) {
+                failures.add("Missing block translation key in " + BASE_LOCALE_FILE + ": " + expectedKey);
+            }
+        }
+        for (String itemId : new TreeSet<>(registeredItems)) {
+            if (registeredBlocks.contains(itemId)) {
+                continue;
+            }
+            String expectedKey = ITEM_KEY_PREFIX + itemId;
+            if (!baseLocaleKeys.contains(expectedKey)) {
+                failures.add("Missing standalone item translation key in " + BASE_LOCALE_FILE + ": " + expectedKey);
+            }
+        }
+        for (String subtitleKey : new TreeSet<>(soundSubtitleKeys)) {
+            if (!baseLocaleKeys.contains(subtitleKey)) {
+                failures.add("Missing sound subtitle translation key in " + BASE_LOCALE_FILE + ": " + subtitleKey);
+            }
+        }
+        return failures;
+    }
+
+    private static Set<String> collectSoundSubtitleKeys(JsonObject soundsJson) {
+        Set<String> subtitles = new TreeSet<>();
+        for (Map.Entry<String, JsonElement> entry : soundsJson.entrySet()) {
+            if (!entry.getValue().isJsonObject()) {
+                continue;
+            }
+            JsonObject def = entry.getValue().getAsJsonObject();
+            JsonElement subtitleElem = def.get("subtitle");
+            if (subtitleElem != null && subtitleElem.isJsonPrimitive() && subtitleElem.getAsJsonPrimitive().isString()) {
+                subtitles.add(subtitleElem.getAsString());
+            }
+        }
+        return subtitles;
     }
 
     static Path resolveLangDirectory() {

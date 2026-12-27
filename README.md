@@ -27,7 +27,6 @@ Optional soft-dependency integrations are included for:
 - **Supplementaries**
 - **Twilight Forest** (NeoForge only)
 - **Waystones**
-- **Chipped**
 - **Another Furniture**
 - **Deeper and Darker**
 - **Exposure**

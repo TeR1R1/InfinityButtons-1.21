@@ -14,12 +14,12 @@ import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfile;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfiles;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackProvider;
+import net.larsmans.infinitybuttons.compat.aether.AetherBlocks;
+import net.larsmans.infinitybuttons.compat.aether.AetherItems;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlocks;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureItems;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopItems;
-import net.larsmans.infinitybuttons.compat.chipped.ChippedBlocks;
-import net.larsmans.infinitybuttons.compat.chipped.ChippedItems;
 import net.larsmans.infinitybuttons.compat.core.CompatBlockFactory;
 import net.larsmans.infinitybuttons.compat.core.CompatDatapackConditions;
 import net.larsmans.infinitybuttons.compat.core.CompatMaterialKind;
@@ -27,6 +27,10 @@ import net.larsmans.infinitybuttons.compat.core.CompatMaterialSet;
 import net.larsmans.infinitybuttons.compat.core.CompatSecretButtonStyle;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateItems;
+import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlocks;
+import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerItems;
+import net.larsmans.infinitybuttons.compat.exposure.ExposureBlocks;
+import net.larsmans.infinitybuttons.compat.exposure.ExposureItems;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightItems;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
@@ -193,10 +197,7 @@ class CommonTagsAndCompatBaseTest {
                     "infinitybuttons:blue_glazed_medium_pot_button",
                     "infinitybuttons:terracotta_cup_button",
                     "infinitybuttons:white_plate_button",
-                    "infinitybuttons:service_bell_button",
-                    "infinitybuttons:grandfather_clock_button",
-                    "infinitybuttons:lamp_pull_button",
-                    "infinitybuttons:curtain_button"
+                    "infinitybuttons:service_bell_button"
             )) {
                 assertTrue(cButtons.contains(expected), "c:buttons (" + kind + ") missing " + expected);
             }
@@ -512,10 +513,16 @@ class CommonTagsAndCompatBaseTest {
         for (RegistryEntry<? extends Block> holder : WaystonesBlocks.BLOCKS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
-        for (RegistryEntry<? extends Block> holder : ChippedBlocks.BLOCKS.getEntries()) {
+        for (RegistryEntry<? extends Block> holder : AnotherFurnitureBlocks.BLOCKS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
-        for (RegistryEntry<? extends Block> holder : AnotherFurnitureBlocks.BLOCKS.getEntries()) {
+        for (RegistryEntry<? extends Block> holder : DeeperDarkerBlocks.BLOCKS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        for (RegistryEntry<? extends Block> holder : ExposureBlocks.BLOCKS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        for (RegistryEntry<? extends Block> holder : AetherBlocks.BLOCKS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
         //? if neoforge {
@@ -560,10 +567,16 @@ class CommonTagsAndCompatBaseTest {
         for (RegistryEntry<? extends Item> holder : WaystonesItems.ITEMS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
-        for (RegistryEntry<? extends Item> holder : ChippedItems.ITEMS.getEntries()) {
+        for (RegistryEntry<? extends Item> holder : AnotherFurnitureItems.ITEMS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
-        for (RegistryEntry<? extends Item> holder : AnotherFurnitureItems.ITEMS.getEntries()) {
+        for (RegistryEntry<? extends Item> holder : DeeperDarkerItems.ITEMS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        for (RegistryEntry<? extends Item> holder : ExposureItems.ITEMS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        for (RegistryEntry<? extends Item> holder : AetherItems.ITEMS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
         //? if neoforge {

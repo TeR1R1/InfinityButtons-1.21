@@ -7,9 +7,6 @@ import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureAnim
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureCompat;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureMechanismBlockEntity;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureMechanismButton;
-import net.larsmans.infinitybuttons.compat.anotherfurniture.CurtainButton;
-import net.larsmans.infinitybuttons.compat.anotherfurniture.GrandfatherClockButton;
-import net.larsmans.infinitybuttons.compat.anotherfurniture.LampPullButton;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.ServiceBellButton;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -28,29 +25,17 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Client-only {@link BlockEntityRenderer} for Another Furniture interactive mechanism buttons.
- * Renders smooth {@code partialTick}-interpolated animations for:
- * <ul>
- *   <li>{@link ServiceBellButton}: plunging brass service bell crown and cap with damped ring wobble.</li>
- *   <li>{@link GrandfatherClockButton}: damped swinging brass pendulum and advancing clock hand.</li>
- *   <li>{@link LampPullButton}: spring-rebounding pull-chain cord and glowing warm lampshade core.</li>
- *   <li>{@link CurtainButton}: smoothly gathering and swaying pleated curtain fabric panels.</li>
- * </ul>
+ * Renders smooth {@code partialTick}-interpolated animation for {@link ServiceBellButton}:
+ * plunging brass service bell crown and cap with damped ring wobble.
  */
 public class AnotherFurnitureMechanismBlockEntityRenderer
         implements BlockEntityRenderer<AnotherFurnitureMechanismBlockEntity> {
 
     private static final float PIXEL = 1.0f / 16.0f;
-    private static final int FULL_BRIGHT = 0x00F000F0;
 
     private static final ResourceLocation TEX_SERVICE_BELL = ResourceLocation.fromNamespaceAndPath(
             AnotherFurnitureCompat.ANOTHER_FURNITURE_MOD_ID, "block/service_bell"
     );
-    private static final ResourceLocation TEX_CLOCK_ANIMATED = ResourceLocation.fromNamespaceAndPath(
-            AnotherFurnitureCompat.ANOTHER_FURNITURE_MOD_ID, "block/grandfather_clock/animated"
-    );
-    private static final ResourceLocation TEX_GOLD = ResourceLocation.withDefaultNamespace("block/gold_block");
-    private static final ResourceLocation TEX_WOOL = ResourceLocation.withDefaultNamespace("block/white_wool");
-    private static final ResourceLocation TEX_GLOWSTONE = ResourceLocation.withDefaultNamespace("block/glowstone");
 
     public AnotherFurnitureMechanismBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -111,12 +96,6 @@ public class AnotherFurnitureMechanismBlockEntityRenderer
 
         if (block instanceof ServiceBellButton) {
             renderServiceBell(poseStack, cutoutConsumer, pressed, activeTicks, releaseTicks, packedLight, packedOverlay);
-        } else if (block instanceof GrandfatherClockButton) {
-            renderGrandfatherClockPendulum(poseStack, cutoutConsumer, pressed, activeTicks, releaseTicks, packedLight, packedOverlay);
-        } else if (block instanceof LampPullButton) {
-            renderLampPull(poseStack, cutoutConsumer, bufferSource, pressed, activeTicks, releaseTicks, packedLight, packedOverlay);
-        } else if (block instanceof CurtainButton) {
-            renderCurtainPanels(poseStack, cutoutConsumer, pressed, activeTicks, releaseTicks, packedLight, packedOverlay);
         }
 
         poseStack.popPose();
@@ -153,133 +132,6 @@ public class AnotherFurnitureMechanismBlockEntityRenderer
                 6.5f, 5.0f, 6.5f, 9.5f, 7.0f, 9.5f,
                 5.0f, 0.0f, 11.0f, 4.0f,
                 255, 255, 255, 255, packedLight, packedOverlay, true, true);
-        poseStack.popPose();
-    }
-
-    private static void renderGrandfatherClockPendulum(
-            PoseStack poseStack,
-            VertexConsumer consumer,
-            boolean pressed,
-            float activeTicks,
-            float releaseTicks,
-            int packedLight,
-            int packedOverlay
-    ) {
-        TextureAtlasSprite clockSprite = blockSprite(TEX_CLOCK_ANIMATED);
-        TextureAtlasSprite brassSprite = blockSprite(TEX_GOLD);
-        float pendulumAngle = AnotherFurnitureAnimationCurves.evaluateClockPendulumAngleDeg(pressed, activeTicks, releaseTicks);
-        float handAngle = AnotherFurnitureAnimationCurves.evaluateClockHandAdvanceDeg(pressed, activeTicks, releaseTicks);
-
-        // Swinging brass pendulum pivoted near top of lower cabinet window (8, 10, 4.5)
-        poseStack.pushPose();
-        poseStack.translate(8.0f * PIXEL, 10.0f * PIXEL, 4.5f * PIXEL);
-        poseStack.mulPose(Axis.ZP.rotationDegrees(pendulumAngle));
-        poseStack.translate(-8.0f * PIXEL, -10.0f * PIXEL, -4.5f * PIXEL);
-
-        // Pendulum rod
-        renderBox(poseStack.last(), consumer, brassSprite,
-                7.5f, 3.5f, 4.0f, 8.5f, 10.0f, 5.0f,
-                6.0f, 0.0f, 10.0f, 16.0f,
-                255, 240, 200, 255, packedLight, packedOverlay, false, false);
-        // Pendulum weight bob
-        renderBox(poseStack.last(), consumer, clockSprite,
-                6.5f, 1.5f, 3.5f, 9.5f, 4.0f, 5.5f,
-                0.0f, 0.0f, 16.0f, 16.0f,
-                255, 255, 255, 255, packedLight, packedOverlay, true, true);
-        poseStack.popPose();
-
-        // Subtle advancing clock hand on the upper dial face (8, 13, 2.3)
-        poseStack.pushPose();
-        poseStack.translate(8.0f * PIXEL, 13.0f * PIXEL, 2.3f * PIXEL);
-        poseStack.mulPose(Axis.ZP.rotationDegrees(-handAngle));
-        poseStack.translate(-8.0f * PIXEL, -13.0f * PIXEL, -2.3f * PIXEL);
-        renderBox(poseStack.last(), consumer, brassSprite,
-                7.6f, 13.0f, 1.8f, 8.4f, 15.2f, 2.4f,
-                4.0f, 4.0f, 12.0f, 12.0f,
-                60, 45, 30, 255, packedLight, packedOverlay, true, true);
-        poseStack.popPose();
-    }
-
-    private static void renderLampPull(
-            PoseStack poseStack,
-            VertexConsumer cutoutConsumer,
-            MultiBufferSource bufferSource,
-            boolean pressed,
-            float activeTicks,
-            float releaseTicks,
-            int packedLight,
-            int packedOverlay
-    ) {
-        TextureAtlasSprite goldSprite = blockSprite(TEX_GOLD);
-        float dropPx = AnotherFurnitureAnimationCurves.evaluateLampPullDropPx(pressed, activeTicks, releaseTicks);
-        float swayDeg = AnotherFurnitureAnimationCurves.evaluateLampPullSwayDeg(pressed, activeTicks, releaseTicks);
-        float glow = AnotherFurnitureAnimationCurves.evaluateLampGlowIntensity(pressed, activeTicks, releaseTicks);
-
-        // Hanging pull-chain cord pivoting beneath lampshade rim (10.5, 8.0, 5.5)
-        poseStack.pushPose();
-        poseStack.translate(10.5f * PIXEL, 8.0f * PIXEL, 5.5f * PIXEL);
-        poseStack.mulPose(Axis.ZP.rotationDegrees(swayDeg));
-        poseStack.translate(-10.5f * PIXEL, -8.0f * PIXEL, -5.5f * PIXEL);
-
-        float cordBottom = 4.6f - dropPx;
-        renderBox(poseStack.last(), cutoutConsumer, goldSprite,
-                10.2f, cordBottom, 5.2f, 10.8f, 8.0f, 5.8f,
-                6.0f, 0.0f, 10.0f, 16.0f,
-                255, 230, 160, 255, packedLight, packedOverlay, false, false);
-        // Brass pull bead at end of cord
-        renderBox(poseStack.last(), cutoutConsumer, goldSprite,
-                9.8f, cordBottom - 1.1f, 4.8f, 11.2f, cordBottom, 6.2f,
-                4.0f, 4.0f, 12.0f, 12.0f,
-                255, 225, 140, 255, packedLight, packedOverlay, true, true);
-        poseStack.popPose();
-
-        // Warm illuminated bulb glow inside shade when active
-        if (glow > 0.02f) {
-            TextureAtlasSprite glowSprite = blockSprite(TEX_GLOWSTONE);
-            VertexConsumer translucent = bufferSource.getBuffer(
-                    RenderType.entityTranslucent(TextureAtlas.LOCATION_BLOCKS)
-            );
-            int alpha = Math.min(235, Math.max(20, (int) (glow * 220.0f)));
-            renderBox(poseStack.last(), translucent, glowSprite,
-                    5.5f, 8.5f, 5.5f, 10.5f, 13.5f, 10.5f,
-                    0.0f, 0.0f, 16.0f, 16.0f,
-                    255, 235, 185, alpha, FULL_BRIGHT, packedOverlay, true, true);
-        }
-    }
-
-    private static void renderCurtainPanels(
-            PoseStack poseStack,
-            VertexConsumer consumer,
-            boolean pressed,
-            float activeTicks,
-            float releaseTicks,
-            int packedLight,
-            int packedOverlay
-    ) {
-        TextureAtlasSprite woolSprite = blockSprite(TEX_WOOL);
-        float gatherPx = AnotherFurnitureAnimationCurves.evaluateCurtainGatherPx(pressed, activeTicks, releaseTicks);
-        float swayDeg = AnotherFurnitureAnimationCurves.evaluateCurtainSwayDeg(pressed, activeTicks, releaseTicks);
-
-        // Left curtain panel gathered leftward & swaying gently from curtain rod (0..8 -> 0..8-gather)
-        poseStack.pushPose();
-        poseStack.translate(4.0f * PIXEL, 14.0f * PIXEL, 14.2f * PIXEL);
-        poseStack.mulPose(Axis.XP.rotationDegrees(swayDeg));
-        poseStack.translate(-4.0f * PIXEL, -14.0f * PIXEL, -14.2f * PIXEL);
-        renderBox(poseStack.last(), consumer, woolSprite,
-                0.5f, 1.0f, 13.4f, 7.6f - gatherPx, 14.0f, 15.0f,
-                0.0f, 0.0f, 16.0f, 16.0f,
-                248, 245, 240, 255, packedLight, packedOverlay, true, true);
-        poseStack.popPose();
-
-        // Right curtain panel gathered rightward & swaying gently from curtain rod (8+gather..15.5)
-        poseStack.pushPose();
-        poseStack.translate(12.0f * PIXEL, 14.0f * PIXEL, 14.2f * PIXEL);
-        poseStack.mulPose(Axis.XP.rotationDegrees(-swayDeg * 0.85f));
-        poseStack.translate(-12.0f * PIXEL, -14.0f * PIXEL, -14.2f * PIXEL);
-        renderBox(poseStack.last(), consumer, woolSprite,
-                8.4f + gatherPx, 1.0f, 13.4f, 15.5f, 14.0f, 15.0f,
-                0.0f, 0.0f, 16.0f, 16.0f,
-                248, 245, 240, 255, packedLight, packedOverlay, true, true);
         poseStack.popPose();
     }
 

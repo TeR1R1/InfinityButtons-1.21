@@ -374,15 +374,33 @@ public class NetworkPayloadGameTests {
             return;
         }
 
+        serverPlayer.setPos(absEmergencyPos.getX() + 0.5, absEmergencyPos.getY(), absEmergencyPos.getZ() + 0.5);
+        drainOutboundMessages(channel);
+        InfinityButtonsConfig.ServerConfig currentServerConfig = InfinityButtonsConfig.server();
         EmergencyButton.emergencySound(helper.getLevel(), absEmergencyPos);
         List<CustomPacketPayload> alarmPayloads = drainOutboundCustomPayloads(channel);
         AlarmPayload expectedAlarmPayload = new AlarmPayload(
                 absEmergencyPos,
-                InfinityButtonsConfig.server().alarmSoundType()
+                currentServerConfig.alarmSoundType()
         );
         if (alarmPayloads.size() != 1 || !expectedAlarmPayload.equals(alarmPayloads.get(0))) {
             fail(helper, "Expected single outbound " + expectedAlarmPayload + ", got " + alarmPayloads);
             return;
+        }
+        if (currentServerConfig.alarmSoundType() == AlarmEnum.RANGE) {
+            double outOfRangeOffset = InfinityButtonsConfig.alarmSoundRangeBlocks(currentServerConfig.alarmSoundRange()) + 16.0;
+            serverPlayer.setPos(
+                    absEmergencyPos.getX() + 0.5 + outOfRangeOffset,
+                    absEmergencyPos.getY(),
+                    absEmergencyPos.getZ() + 0.5
+            );
+            drainOutboundMessages(channel);
+            EmergencyButton.emergencySound(helper.getLevel(), absEmergencyPos);
+            List<CustomPacketPayload> outOfRangeAlarmPayloads = drainOutboundCustomPayloads(channel);
+            if (!outOfRangeAlarmPayloads.isEmpty()) {
+                fail(helper, "Expected no outbound AlarmPayload for out-of-range player in RANGE mode, got " + outOfRangeAlarmPayloads);
+                return;
+            }
         }
 
         IBNetwork.sendConfigSync(serverPlayer);

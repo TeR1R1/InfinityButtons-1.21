@@ -13,13 +13,9 @@ import java.util.Objects;
  */
 public final class ExposureSoundHelper {
 
-    public static final ResourceLocation SOUND_RELEASE_BUTTON_CLICK = exposureSoundId("item.camera.release_button_click");
     public static final ResourceLocation SOUND_SHUTTER_OPEN = exposureSoundId("item.camera.shutter_open");
-    public static final ResourceLocation SOUND_SHUTTER_CLOSE = exposureSoundId("item.camera.shutter_close");
-    public static final ResourceLocation SOUND_FLASH = exposureSoundId("item.camera.flash");
     public static final ResourceLocation SOUND_FILM_ADVANCE = exposureSoundId("item.camera.film_advance");
     public static final ResourceLocation SOUND_LIGHTROOM_PRINT = exposureSoundId("block.lightroom.print");
-    public static final ResourceLocation SOUND_PHOTOGRAPH_FRAME_ROTATE = exposureSoundId("item.photograph_frame.rotate_item");
 
     private ExposureSoundHelper() {
     }

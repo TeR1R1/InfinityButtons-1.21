@@ -5,13 +5,56 @@ package net.larsmans.infinitybuttons;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 *///?}
+import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
+import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
+import net.larsmans.infinitybuttons.compat.aether.AetherBlocks;
+import net.larsmans.infinitybuttons.compat.aether.AetherItems;
+import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlocks;
+import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureItems;
+import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
+import net.larsmans.infinitybuttons.compat.bop.BopItems;
+import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
+import net.larsmans.infinitybuttons.compat.create.CreateItems;
+import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlocks;
+import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerItems;
+import net.larsmans.infinitybuttons.compat.exposure.ExposureBlocks;
+import net.larsmans.infinitybuttons.compat.exposure.ExposureItems;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightItems;
+import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
+import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedItems;
+import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
+import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightItems;
+import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
+import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesItems;
+//? if neoforge {
+import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
+import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestItems;
+//?}
+import net.larsmans.infinitybuttons.compat.waystones.WaystonesBlocks;
+import net.larsmans.infinitybuttons.compat.waystones.WaystonesItems;
+import net.larsmans.infinitybuttons.item.InfinityButtonsItems;
+import net.larsmans.infinitybuttons.registry.IBRegistrationHelpers;
+import net.larsmans.infinitybuttons.registry.IBRegistry;
+import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.core.MappedRegistry;
+import net.minecraft.core.Registry;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
 import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Supplier;
 
 public final class TestBlockFactory {
@@ -20,7 +63,110 @@ public final class TestBlockFactory {
     }
 
     public static <T extends Block> T constructTestBlock(Supplier<T> factory) {
-        if (!(BuiltInRegistries.BLOCK instanceof MappedRegistry<?> mappedRegistry)) {
+        return constructOnRegistry(BuiltInRegistries.BLOCK, factory);
+    }
+
+    public static Block constructCompatTestBlock(RegistryEntry<? extends Block> entry) {
+        if (entry == MyNethersDelightBlocks.POWDERY_WALL_TORCH_BUTTON
+                || entry == MyNethersDelightBlocks.POWDERY_WALL_TORCH_LEVER
+                || entry == AetherBlocks.AMBROSIUM_WALL_TORCH_BUTTON) {
+            boolean isLever = entry == MyNethersDelightBlocks.POWDERY_WALL_TORCH_LEVER;
+            return constructTestBlock(() -> new WallTorchButton(
+                    testBlockProperties(entry.getId().getPath()),
+                    ParticleTypes.FLAME,
+                    isLever,
+                    () -> Blocks.TORCH
+            ));
+        }
+        return constructTestBlock(entry::createUnregisteredInstance);
+    }
+
+    public static List<IBRegistry<Block>> allCompatBlockRegistries() {
+        List<IBRegistry<Block>> registries = new ArrayList<>();
+        registries.add(AetherBlocks.BLOCKS);
+        registries.add(AnotherFurnitureBlocks.BLOCKS);
+        registries.add(BopBlocks.BLOCKS);
+        registries.add(CreateBlocks.BLOCKS);
+        registries.add(DeeperDarkerBlocks.BLOCKS);
+        registries.add(ExposureBlocks.BLOCKS);
+        registries.add(FarmersDelightBlocks.BLOCKS);
+        registries.add(HandcraftedBlocks.BLOCKS);
+        registries.add(MyNethersDelightBlocks.BLOCKS);
+        registries.add(SupplementariesBlocks.BLOCKS);
+        registries.add(WaystonesBlocks.BLOCKS);
+        //? if neoforge {
+        registries.add(TwilightForestBlocks.BLOCKS);
+        //?}
+        return registries;
+    }
+
+    public static List<IBRegistry<Item>> allCompatItemRegistries() {
+        List<IBRegistry<Item>> registries = new ArrayList<>();
+        registries.add(AetherItems.ITEMS);
+        registries.add(AnotherFurnitureItems.ITEMS);
+        registries.add(BopItems.ITEMS);
+        registries.add(CreateItems.ITEMS);
+        registries.add(DeeperDarkerItems.ITEMS);
+        registries.add(ExposureItems.ITEMS);
+        registries.add(FarmersDelightItems.ITEMS);
+        registries.add(HandcraftedItems.ITEMS);
+        registries.add(MyNethersDelightItems.ITEMS);
+        registries.add(SupplementariesItems.ITEMS);
+        registries.add(WaystonesItems.ITEMS);
+        //? if neoforge {
+        registries.add(TwilightForestItems.ITEMS);
+        //?}
+        return registries;
+    }
+
+    public static Set<String> collectAllRegisteredBlockPaths() {
+        Set<String> ids = new TreeSet<>();
+        for (RegistryEntry<? extends Block> entry : InfinityButtonsBlocks.BLOCKS.getEntries()) {
+            ids.add(entry.getId().getPath());
+        }
+        for (IBRegistry<Block> registry : allCompatBlockRegistries()) {
+            for (RegistryEntry<? extends Block> entry : registry.getEntries()) {
+                ids.add(entry.getId().getPath());
+            }
+        }
+        return ids;
+    }
+
+    public static Set<String> collectAllRegisteredItemPaths() {
+        Set<String> ids = new TreeSet<>();
+        for (RegistryEntry<? extends Item> entry : InfinityButtonsItems.ITEMS.getEntries()) {
+            ids.add(entry.getId().getPath());
+        }
+        for (IBRegistry<Item> registry : allCompatItemRegistries()) {
+            for (RegistryEntry<? extends Item> entry : registry.getEntries()) {
+                ids.add(entry.getId().getPath());
+            }
+        }
+        return ids;
+    }
+
+    public static Map<String, Block> constructAllRegisteredBlocks() {
+        Map<String, Block> blocks = new LinkedHashMap<>();
+        for (RegistryEntry<? extends Block> entry : InfinityButtonsBlocks.BLOCKS.getEntries()) {
+            blocks.put(entry.getId().getPath(), constructTestBlock(entry::get));
+        }
+        for (IBRegistry<Block> registry : allCompatBlockRegistries()) {
+            for (RegistryEntry<? extends Block> entry : registry.getEntries()) {
+                blocks.put(entry.getId().getPath(), constructCompatTestBlock(entry));
+            }
+        }
+        return blocks;
+    }
+
+    public static <T extends BlockEntity> BlockEntityType<T> constructTestBlockEntityType(Block... validBlocks) {
+        return constructOnRegistry(
+                BuiltInRegistries.BLOCK_ENTITY_TYPE,
+                () -> IBRegistrationHelpers.createBlockEntityType((pos, state) -> null, validBlocks)
+        );
+    }
+
+    private static <T> T constructOnRegistry(Registry<?> registry, Supplier<T> factory) {
+        if (!(registry instanceof MappedRegistry<?> mappedRegistry)) {
             return factory.get();
         }
         try {
@@ -34,17 +180,17 @@ public final class TestBlockFactory {
             intrusiveField.setAccessible(true);
             frozenField.setBoolean(mappedRegistry, false);
             try {
-                T block = factory.get();
+                T entry = factory.get();
                 Object holders = intrusiveField.get(mappedRegistry);
                 if (holders instanceof Map<?, ?> holderMap) {
-                    holderMap.remove(block);
+                    holderMap.remove(entry);
                 }
-                return block;
+                return entry;
             } finally {
                 frozenField.setBoolean(mappedRegistry, true);
             }
         } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("Failed to construct test block on frozen registry", e);
+            throw new IllegalStateException("Failed to construct test entry on frozen registry", e);
         }
     }
 

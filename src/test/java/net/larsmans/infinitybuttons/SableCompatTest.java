@@ -35,7 +35,8 @@ class SableCompatTest {
     private static final List<String> GUARDED_CORE_FILES = List.of(
             "src/main/java/net/larsmans/infinitybuttons/block/feedback/ButtonFeedbackHelper.java",
             "src/main/java/net/larsmans/infinitybuttons/block/custom/button/DecorativePropButton.java",
-            "src/main/java/net/larsmans/infinitybuttons/block/custom/button/TrophyButton.java"
+            "src/main/java/net/larsmans/infinitybuttons/block/custom/button/TrophyButton.java",
+            "src/main/java/net/larsmans/infinitybuttons/network/ClientPayloadHandler.java"
     );
 
     @Test

@@ -23,17 +23,10 @@ import net.larsmans.infinitybuttons.compat.aether.AetherBlocks;
 import net.larsmans.infinitybuttons.compat.aether.AetherCelestialButton;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlocks;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureMechanismButton;
-import net.larsmans.infinitybuttons.compat.anotherfurniture.CurtainButton;
-import net.larsmans.infinitybuttons.compat.anotherfurniture.GrandfatherClockButton;
-import net.larsmans.infinitybuttons.compat.anotherfurniture.LampPullButton;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.ServiceBellButton;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
-import net.larsmans.infinitybuttons.compat.chipped.ChippedBigLanternButton;
-import net.larsmans.infinitybuttons.compat.chipped.ChippedBlocks;
-import net.larsmans.infinitybuttons.compat.chipped.ChippedWorkbenchButton;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
-import net.larsmans.infinitybuttons.compat.create.CreateMechanicalButton;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlocks;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerButton;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureBlocks;
@@ -52,29 +45,17 @@ import net.larsmans.infinitybuttons.compat.supplementaries.HourglassButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesMechanismButton;
 //? if neoforge {
-import net.larsmans.infinitybuttons.compat.twilightforest.TwilightBossTrophyButton;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
 //?}
 import net.larsmans.infinitybuttons.compat.waystones.WaystonesBlocks;
 import net.larsmans.infinitybuttons.compat.waystones.WaystonesRunicButton;
 import net.larsmans.infinitybuttons.registry.IBRegistry;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
-import net.minecraft.core.MappedRegistry;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
-//? if >=1.21.4 {
-/*import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-*///?}
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.io.IOException;
-import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -86,7 +67,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
-import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -216,8 +196,6 @@ class BlockRenderLayerTest {
         assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT, BlockRenderLayerHelper.classifyType(RedstoneWallTorchButton.class));
         assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT, BlockRenderLayerHelper.classifyType(LanternButton.class));
         assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT, BlockRenderLayerHelper.classifyType(Doorbell.class));
-        assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT, BlockRenderLayerHelper.classifyType(CreateMechanicalButton.class));
-        assertTrue(BlockRenderLayerHelper.isCutoutBlockType(CreateMechanicalButton.class));
         assertEquals(BlockRenderLayerHelper.RenderLayer.TRANSLUCENT, BlockRenderLayerHelper.classifyType(SafeEmergencyButton.class));
         assertNull(BlockRenderLayerHelper.classifyType(HoglinTrophyButton.class));
         assertFalse(BlockRenderLayerHelper.isCutoutBlockType(HoglinTrophyButton.class));
@@ -254,6 +232,25 @@ class BlockRenderLayerTest {
         assertTrue(BopFantasyButton.Variant.ROSE_QUARTZ.translucent());
         assertFalse(BopFantasyButton.Variant.FLESH.translucent());
         assertFalse(BopFantasyButton.Variant.BRIMSTONE_FUMAROLE.translucent());
+
+        for (BopFantasyButton.Variant variant : BopFantasyButton.Variant.values()) {
+            BopFantasyButton instance = TestBlockFactory.constructTestBlock(
+                    () -> new BopFantasyButton(BopFantasyButton.createProperties(variant), variant)
+            );
+            BlockRenderLayerHelper.RenderLayer expectedLayer = variant == BopFantasyButton.Variant.ROSE_QUARTZ
+                    ? BlockRenderLayerHelper.RenderLayer.TRANSLUCENT
+                    : BlockRenderLayerHelper.RenderLayer.CUTOUT;
+            assertEquals(
+                    expectedLayer,
+                    BlockRenderLayerHelper.classify(instance),
+                    () -> "Expected " + expectedLayer + " render layer for BopFantasyButton." + variant.name()
+            );
+            assertEquals(
+                    expectedLayer == BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                    BlockRenderLayerHelper.isCutoutBlock(instance),
+                    () -> "Unexpected isCutoutBlock result for BopFantasyButton." + variant.name()
+            );
+        }
 
         Set<String> bopPaths = new TreeSet<>();
         for (RegistryEntry<? extends Block> entry : BopBlocks.BLOCKS.getEntries()) {
@@ -324,52 +321,19 @@ class BlockRenderLayerTest {
     }
 
     @Test
-    void testChippedWorkbenchAndBigLanternButtonsClassifyAsCutout() throws IOException {
-        assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT,
-                BlockRenderLayerHelper.classifyType(ChippedWorkbenchButton.class));
-        assertTrue(BlockRenderLayerHelper.isCutoutBlockType(ChippedWorkbenchButton.class));
-        assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT,
-                BlockRenderLayerHelper.classifyType(ChippedBigLanternButton.class));
-        assertTrue(BlockRenderLayerHelper.isCutoutBlockType(ChippedBigLanternButton.class));
-
-        assertEquals(9, ChippedBlocks.BLOCKS.getEntries().size());
-        Path chippedModelsDir = resolveSafeEmergencyButtonModelsDirectory().getParent().getParent().resolve("chipped");
-        assertTrue(Files.isDirectory(chippedModelsDir), "Expected chipped block models directory");
-        try (Stream<Path> stream = Files.list(chippedModelsDir)) {
-            List<Path> models = stream.filter(Files::isRegularFile).filter(p -> p.toString().endsWith(".json")).toList();
-            assertEquals(22, models.size(), "Expected 22 Chipped block models (14 workbench + 8 big lantern)");
-            for (Path model : models) {
-                JsonObject json = JsonParser.parseString(Files.readString(model, StandardCharsets.UTF_8))
-                        .getAsJsonObject();
-                assertEquals("minecraft:cutout", json.get("render_type").getAsString(),
-                        () -> "Expected minecraft:cutout render_type in " + model.getFileName());
-            }
-        }
-    }
-
-    @Test
     void testAnotherFurnitureMechanismButtonsClassifyAsCutout() throws IOException {
         assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT,
                 BlockRenderLayerHelper.classifyType(AnotherFurnitureMechanismButton.class));
         assertTrue(BlockRenderLayerHelper.isCutoutBlockType(AnotherFurnitureMechanismButton.class));
-        for (Class<? extends Block> cls : List.of(
-                ServiceBellButton.class,
-                GrandfatherClockButton.class,
-                LampPullButton.class,
-                CurtainButton.class
-        )) {
-            assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT, BlockRenderLayerHelper.classifyType(cls),
-                    () -> "Expected CUTOUT render layer for " + cls.getSimpleName());
-            assertTrue(BlockRenderLayerHelper.isCutoutBlockType(cls),
-                    () -> "Expected isCutoutBlockType=true for " + cls.getSimpleName());
-        }
+        assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT, BlockRenderLayerHelper.classifyType(ServiceBellButton.class));
+        assertTrue(BlockRenderLayerHelper.isCutoutBlockType(ServiceBellButton.class));
 
-        assertEquals(4, AnotherFurnitureBlocks.BLOCKS.getEntries().size());
+        assertEquals(1, AnotherFurnitureBlocks.BLOCKS.getEntries().size());
         Path afModelsDir = resolveSafeEmergencyButtonModelsDirectory().getParent().getParent().resolve("anotherfurniture");
         assertTrue(Files.isDirectory(afModelsDir), "Expected anotherfurniture block models directory");
         try (Stream<Path> stream = Files.list(afModelsDir)) {
             List<Path> models = stream.filter(Files::isRegularFile).filter(p -> p.toString().endsWith(".json")).toList();
-            assertEquals(8, models.size(), "Expected 8 Another Furniture block models (4 base + 4 full)");
+            assertEquals(2, models.size(), "Expected 2 Another Furniture block models (1 base + 1 full)");
             for (Path model : models) {
                 JsonObject json = JsonParser.parseString(Files.readString(model, StandardCharsets.UTF_8))
                         .getAsJsonObject();
@@ -423,22 +387,14 @@ class BlockRenderLayerTest {
             exposurePaths.add(entry.getId().getPath());
         }
         assertEquals(Set.of(
-                "camera_shutter_button",
-                "lightroom_print_button",
-                "photograph_frame_secret_button"
+                "lightroom_print_button"
         ), exposurePaths);
 
         Path exposureModelsDir = resolveSafeEmergencyButtonModelsDirectory().getParent().getParent().resolve("exposure");
         for (String model : List.of(
-                "camera_shutter_button.json",
-                "camera_shutter_button_pressed.json",
-                "camera_shutter_button_inventory.json",
                 "lightroom_print_button.json",
                 "lightroom_print_button_pressed.json",
-                "lightroom_print_button_inventory.json",
-                "photograph_frame_secret_button.json",
-                "photograph_frame_secret_button_pressed.json",
-                "photograph_frame_secret_button_inventory.json"
+                "lightroom_print_button_inventory.json"
         )) {
             JsonObject json = JsonParser.parseString(Files.readString(exposureModelsDir.resolve(model), StandardCharsets.UTF_8))
                     .getAsJsonObject();
@@ -553,7 +509,7 @@ class BlockRenderLayerTest {
         );
         assertEquals(6, handcraftedTrophies.size(), "Expected 6 Handcrafted trophy buttons");
         for (RegistryEntry<Block> entry : handcraftedTrophies) {
-            Block block = constructTestBlock(entry::createUnregisteredInstance);
+            Block block = TestBlockFactory.constructTestBlock(entry::createUnregisteredInstance);
             assertEquals(
                     BlockRenderLayerHelper.RenderLayer.CUTOUT,
                     BlockRenderLayerHelper.classify(block),
@@ -577,22 +533,18 @@ class BlockRenderLayerTest {
         );
         assertEquals(
                 BlockRenderLayerHelper.RenderLayer.CUTOUT,
-                BlockRenderLayerHelper.classify(constructTestBlock(HandcraftedBlocks.TERRACOTTA_CUP_BUTTON::createUnregisteredInstance))
+                BlockRenderLayerHelper.classify(TestBlockFactory.constructTestBlock(HandcraftedBlocks.TERRACOTTA_CUP_BUTTON::createUnregisteredInstance))
         );
         assertEquals(
                 BlockRenderLayerHelper.RenderLayer.CUTOUT,
-                BlockRenderLayerHelper.classify(constructTestBlock(HandcraftedBlocks.WHITE_PLATE_BUTTON::createUnregisteredInstance))
+                BlockRenderLayerHelper.classify(TestBlockFactory.constructTestBlock(HandcraftedBlocks.WHITE_PLATE_BUTTON::createUnregisteredInstance))
         );
 
         assertNull(BlockRenderLayerHelper.classifyType(HoglinTrophyButton.class));
         assertFalse(BlockRenderLayerHelper.isCutoutBlockType(HoglinTrophyButton.class));
-        assertNull(BlockRenderLayerHelper.classify(constructTestBlock(MyNethersDelightBlocks.HOGLIN_TROPHY_BUTTON::createUnregisteredInstance)));
+        assertNull(BlockRenderLayerHelper.classify(TestBlockFactory.constructTestBlock(MyNethersDelightBlocks.HOGLIN_TROPHY_BUTTON::createUnregisteredInstance)));
         assertNull(BlockRenderLayerHelper.classifyType(NetherTrophyButton.class));
         assertFalse(BlockRenderLayerHelper.isCutoutBlockType(NetherTrophyButton.class));
-        //? if neoforge {
-        assertNull(BlockRenderLayerHelper.classifyType(TwilightBossTrophyButton.class));
-        assertFalse(BlockRenderLayerHelper.isCutoutBlockType(TwilightBossTrophyButton.class));
-        //?}
     }
 
     @Test
@@ -651,7 +603,6 @@ class BlockRenderLayerTest {
         compatRegistries.add(SupplementariesBlocks.BLOCKS);
         compatRegistries.add(FarmersDelightBlocks.BLOCKS);
         compatRegistries.add(WaystonesBlocks.BLOCKS);
-        compatRegistries.add(ChippedBlocks.BLOCKS);
         compatRegistries.add(AnotherFurnitureBlocks.BLOCKS);
         compatRegistries.add(DeeperDarkerBlocks.BLOCKS);
         compatRegistries.add(ExposureBlocks.BLOCKS);
@@ -676,7 +627,7 @@ class BlockRenderLayerTest {
             for (RegistryEntry<? extends Block> entry : registry.getEntries()) {
                 checkedRenderLayerBlocks += verifyBlockMatchesModelRenderType(
                         entry,
-                        constructCompatTestBlock(entry),
+                        TestBlockFactory.constructCompatTestBlock(entry),
                         blockstatesDir,
                         modelsDir,
                         failures
@@ -685,8 +636,8 @@ class BlockRenderLayerTest {
         }
 
         assertTrue(
-                checkedRenderLayerBlocks >= 100,
-                "Expected at least 100 blocks declaring cutout/translucent models, found " + checkedRenderLayerBlocks
+                checkedRenderLayerBlocks >= 90,
+                "Expected at least 90 blocks declaring cutout/translucent models, found " + checkedRenderLayerBlocks
         );
         assertTrue(
                 failures.isEmpty(),
@@ -784,58 +735,6 @@ class BlockRenderLayerTest {
         JsonElement parentElement = modelJson.get("parent");
         if (parentElement != null && parentElement.isJsonPrimitive() && parentElement.getAsJsonPrimitive().isString()) {
             collectLocalModelRenderTypes(parentElement.getAsString(), modelsDir, visited, outRenderTypes);
-        }
-    }
-
-    private static Block constructCompatTestBlock(RegistryEntry<? extends Block> entry) {
-        if (entry == MyNethersDelightBlocks.POWDERY_WALL_TORCH_BUTTON
-                || entry == MyNethersDelightBlocks.POWDERY_WALL_TORCH_LEVER
-                || entry == AetherBlocks.AMBROSIUM_WALL_TORCH_BUTTON) {
-            boolean isLever = entry == MyNethersDelightBlocks.POWDERY_WALL_TORCH_LEVER;
-            return constructTestBlock(() -> new WallTorchButton(
-                    testBlockProperties(entry.getId().getPath()),
-                    ParticleTypes.FLAME,
-                    isLever,
-                    () -> Blocks.TORCH
-            ));
-        }
-        return constructTestBlock(entry::createUnregisteredInstance);
-    }
-
-    private static BlockBehaviour.Properties testBlockProperties(String name) {
-        BlockBehaviour.Properties props = BlockBehaviour.Properties.of();
-        //? if >=1.21.4 {
-        /*props.setId(ResourceKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, name)));
-        *///?}
-        return props;
-    }
-
-    private static <T extends Block> T constructTestBlock(Supplier<T> factory) {
-        if (!(BuiltInRegistries.BLOCK instanceof MappedRegistry<?> mappedRegistry)) {
-            return factory.get();
-        }
-        try {
-            Field frozenField = MappedRegistry.class.getDeclaredField("frozen");
-            frozenField.setAccessible(true);
-            boolean wasFrozen = frozenField.getBoolean(mappedRegistry);
-            if (!wasFrozen) {
-                return factory.get();
-            }
-            Field intrusiveField = MappedRegistry.class.getDeclaredField("unregisteredIntrusiveHolders");
-            intrusiveField.setAccessible(true);
-            frozenField.setBoolean(mappedRegistry, false);
-            try {
-                T block = factory.get();
-                Object holders = intrusiveField.get(mappedRegistry);
-                if (holders instanceof Map<?, ?> holderMap) {
-                    holderMap.remove(block);
-                }
-                return block;
-            } finally {
-                frozenField.setBoolean(mappedRegistry, true);
-            }
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("Failed to construct test block on frozen registry", e);
         }
     }
 

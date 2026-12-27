@@ -14,11 +14,6 @@ import net.larsmans.infinitybuttons.compat.anotherfurniture.client.AnotherFurnit
 import net.larsmans.infinitybuttons.compat.bop.BopBlockEntities;
 import net.larsmans.infinitybuttons.compat.bop.BopCompat;
 import net.larsmans.infinitybuttons.compat.bop.client.BopFantasyBlockEntityRenderer;
-import net.larsmans.infinitybuttons.compat.chipped.ChippedBlockEntities;
-import net.larsmans.infinitybuttons.compat.chipped.ChippedCompat;
-import net.larsmans.infinitybuttons.compat.chipped.client.ChippedWorkbenchBlockEntityRenderer;
-import net.larsmans.infinitybuttons.compat.create.CreateCompat;
-import net.larsmans.infinitybuttons.compat.create.client.CreateClientCompat;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlockEntities;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerCompat;
 import net.larsmans.infinitybuttons.compat.deeperdarker.client.DeeperDarkerBlockEntityRenderer;
@@ -63,6 +58,7 @@ public class InfinityButtonsClient {
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         ClientParticleHelper.registerParticleScaler();
+        ClientButtonAnimationRenderer.registerChunkSectionSync();
         event.enqueueWork(() -> {
             BlockRenderLayerHelper.forEachRenderLayerBlock(InfinityButtonsClient::setRenderLayer);
             if (IBServices.PLATFORM.isModLoaded(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID)) {
@@ -79,9 +75,6 @@ public class InfinityButtonsClient {
                     BopFantasyBlockEntityRenderer::new
             );
         }
-        if (IBServices.PLATFORM.isModLoaded(CreateCompat.CREATE_MOD_ID)) {
-            CreateClientCompat.registerBlockEntityRenderers(event);
-        }
         if (IBServices.PLATFORM.isModLoaded(FarmersDelightCompat.FARMERS_DELIGHT_MOD_ID)) {
             event.registerBlockEntityRenderer(
                     FarmersDelightBlockEntities.KITCHEN_BUTTON.get(),
@@ -95,12 +88,6 @@ public class InfinityButtonsClient {
             event.registerBlockEntityRenderer(
                     WaystonesBlockEntities.RUNIC_BUTTON.get(),
                     WaystonesRunicBlockEntityRenderer::new
-            );
-        }
-        if (IBServices.PLATFORM.isModLoaded(ChippedCompat.CHIPPED_MOD_ID)) {
-            event.registerBlockEntityRenderer(
-                    ChippedBlockEntities.WORKBENCH_BUTTON.get(),
-                    ChippedWorkbenchBlockEntityRenderer::new
             );
         }
         if (IBServices.PLATFORM.isModLoaded(AnotherFurnitureCompat.ANOTHER_FURNITURE_MOD_ID)) {

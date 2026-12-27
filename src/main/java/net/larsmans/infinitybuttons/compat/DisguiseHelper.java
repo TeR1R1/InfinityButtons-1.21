@@ -5,7 +5,6 @@ import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButt
 import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureMechanismButton;
-import net.larsmans.infinitybuttons.compat.chipped.ChippedWorkbenchButton;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesMechanismButton;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
@@ -56,7 +55,6 @@ public final class DisguiseHelper {
         if (block instanceof AbstractSecretButton
                 || block instanceof SupplementariesMechanismButton
                 || block instanceof FarmersDelightKitchenButton
-                || block instanceof ChippedWorkbenchButton
                 || block instanceof AnotherFurnitureMechanismButton) {
             return Category.SECRET_BUTTON;
         }
@@ -103,9 +101,6 @@ public final class DisguiseHelper {
         }
         if (block instanceof FarmersDelightKitchenButton kitchenButton) {
             return resolveHorizontalDisguiseState(originalState, kitchenButton.getJadeBlock());
-        }
-        if (block instanceof ChippedWorkbenchButton workbenchButton) {
-            return resolveHorizontalDisguiseState(originalState, workbenchButton.getJadeBlock());
         }
         if (block instanceof AnotherFurnitureMechanismButton furnitureButton) {
             return resolveHorizontalDisguiseState(originalState, furnitureButton.getJadeBlock());

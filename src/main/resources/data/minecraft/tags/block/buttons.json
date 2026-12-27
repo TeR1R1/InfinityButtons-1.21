@@ -42,10 +42,6 @@
     {
       "id": "infinitybuttons:black_sand_button",
       "required": false
-    },
-    {
-      "id": "#infinitybuttons:create_mechanical_buttons",
-      "required": false
     }
   ]
 }
