@@ -446,5 +446,13 @@
   "infinitybuttons.tooltip.service_bell_button": "호출벨을 눌러 20틱 동안 선명한 레드스톤 신호를 출력합니다.",
   "infinitybuttons.tooltip.grandfather_clock_button": "숨겨진 시계추를 흔들어 40틱 동안 비밀 레드스톤 신호를 출력합니다.",
   "infinitybuttons.tooltip.lamp_pull_button": "램프 줄을 당겨 불을 밝히고 30틱 동안 레드스톤 신호를 출력합니다.",
-  "infinitybuttons.tooltip.curtain_button": "커튼을 살짝 젖혀 뒤쪽 벽으로 30틱 동안 레드스톤 신호를 보냅니다."
+  "infinitybuttons.tooltip.curtain_button": "커튼을 살짝 젖혀 뒤쪽 벽으로 30틱 동안 레드스톤 신호를 보냅니다.",
+  "block.infinitybuttons.sculk_jaw_button": "스컬크 턱 버튼",
+  "block.infinitybuttons.sculk_transmitter_button": "스컬크 송신기 버튼",
+  "block.infinitybuttons.porous_sculk_gleam_button": "다공성 스컬크 광채 버튼",
+  "block.infinitybuttons.ancient_vase_button": "고대 꽃병 버튼",
+  "infinitybuttons.tooltip.sculk_jaw_button": "누르면 스컬크 턱이 맞물리며 스컬크 입자를 방출합니다",
+  "infinitybuttons.tooltip.sculk_transmitter_button": "누르거나 투사체에 맞으면 공명 음파 펄스와 스컬크 에너지를 방출합니다",
+  "infinitybuttons.tooltip.porous_sculk_gleam_button": "생물 발광 스컬크 빛으로 호흡하며 누르면 밝게 빛납니다",
+  "infinitybuttons.tooltip.ancient_vase_button": "고대 꽃병으로 위장한 비밀 버튼으로 누르면 흔들리며 스컬크 영혼을 방출합니다"
 }

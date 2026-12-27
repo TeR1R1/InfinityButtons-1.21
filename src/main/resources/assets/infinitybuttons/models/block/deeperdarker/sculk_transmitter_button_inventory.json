@@ -1,0 +1,7 @@
+{
+  "parent": "infinitybuttons:block/deeperdarker/sculk_button_cutout_inventory",
+  "textures": {
+    "top": "minecraft:block/sculk_shrieker_top",
+    "side": "deeperdarker:block/sculk_gleam"
+  }
+}

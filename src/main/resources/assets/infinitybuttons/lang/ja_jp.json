@@ -446,5 +446,13 @@
   "infinitybuttons.tooltip.service_bell_button": "フロントの呼び鈴を鳴らし、20ティックのレッドストーン信号を出します。",
   "infinitybuttons.tooltip.grandfather_clock_button": "隠された振り子を揺らし、40ティックの秘密のレッドストーン信号を出します。",
   "infinitybuttons.tooltip.lamp_pull_button": "ランプの紐を引いて明かりを灯し、30ティックのレッドストーン信号を出します。",
-  "infinitybuttons.tooltip.curtain_button": "カーテンを軽く動かして、背後の壁に30ティックのレッドストーン信号を送ります。"
+  "infinitybuttons.tooltip.curtain_button": "カーテンを軽く動かして、背後の壁に30ティックのレッドストーン信号を送ります。",
+  "block.infinitybuttons.sculk_jaw_button": "スカルクジョーボタン",
+  "block.infinitybuttons.sculk_transmitter_button": "スカルクトランスミッターボタン",
+  "block.infinitybuttons.porous_sculk_gleam_button": "多孔質スカルクグリームボタン",
+  "block.infinitybuttons.ancient_vase_button": "古代の壺ボタン",
+  "infinitybuttons.tooltip.sculk_jaw_button": "押すとスカルクの顎が噛み合い、スカルク粒子を放出します",
+  "infinitybuttons.tooltip.sculk_transmitter_button": "押すか発射物が当たると共鳴する音波パルスとスカルクエネルギーを放ちます",
+  "infinitybuttons.tooltip.porous_sculk_gleam_button": "深暗の生物発光で呼吸するように明滅し、押すと強く輝きます",
+  "infinitybuttons.tooltip.ancient_vase_button": "古代の壺に偽装した隠しボタン。押すと微振動しスカルクソウルを放出します"
 }

@@ -29,6 +29,8 @@ import net.larsmans.infinitybuttons.compat.chipped.ChippedBigLanternButton;
 import net.larsmans.infinitybuttons.compat.chipped.ChippedBlocks;
 import net.larsmans.infinitybuttons.compat.chipped.ChippedWorkbenchButton;
 import net.larsmans.infinitybuttons.compat.create.CreateMechanicalButton;
+import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlocks;
+import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerButton;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedPropButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.HoglinTrophyButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
@@ -343,6 +345,40 @@ class BlockRenderLayerTest {
                 assertEquals("minecraft:cutout", json.get("render_type").getAsString(),
                         () -> "Expected minecraft:cutout render_type in " + model.getFileName());
             }
+        }
+    }
+
+    @Test
+    void testDeeperDarkerButtonsClassifyAsCutout() throws IOException {
+        assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                BlockRenderLayerHelper.classifyType(DeeperDarkerButton.class));
+        assertTrue(BlockRenderLayerHelper.isCutoutBlockType(DeeperDarkerButton.class));
+
+        Set<String> ddPaths = new TreeSet<>();
+        for (RegistryEntry<? extends Block> entry : DeeperDarkerBlocks.BLOCKS.getEntries()) {
+            ddPaths.add(entry.getId().getPath());
+        }
+        assertEquals(Set.of(
+                "sculk_jaw_button",
+                "sculk_transmitter_button",
+                "porous_sculk_gleam_button",
+                "ancient_vase_button"
+        ), ddPaths);
+
+        Path ddModelsDir = resolveSafeEmergencyButtonModelsDirectory().getParent().getParent().resolve("deeperdarker");
+        assertTrue(Files.isDirectory(ddModelsDir), "Expected deeperdarker block models directory");
+        for (String template : List.of(
+                "sculk_button_cutout.json",
+                "sculk_button_cutout_pressed.json",
+                "sculk_button_cutout_inventory.json",
+                "ancient_vase_button_template.json",
+                "ancient_vase_button_pressed_template.json",
+                "ancient_vase_button_inventory_template.json"
+        )) {
+            JsonObject json = JsonParser.parseString(Files.readString(ddModelsDir.resolve(template), StandardCharsets.UTF_8))
+                    .getAsJsonObject();
+            assertEquals("minecraft:cutout", json.get("render_type").getAsString(),
+                    () -> "Expected minecraft:cutout render_type in " + template);
         }
     }
 

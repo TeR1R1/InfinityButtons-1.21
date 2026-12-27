@@ -1,0 +1,6 @@
+{
+  "parent": "infinitybuttons:block/deeperdarker/ancient_vase_button_template",
+  "textures": {
+    "vase": "deeperdarker:block/ancient_vase"
+  }
+}

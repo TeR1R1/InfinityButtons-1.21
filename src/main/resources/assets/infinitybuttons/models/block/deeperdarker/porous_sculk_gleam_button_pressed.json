@@ -1,0 +1,7 @@
+{
+  "parent": "infinitybuttons:block/deeperdarker/sculk_button_cutout_pressed",
+  "textures": {
+    "top": "deeperdarker:block/porous_sculk_gleam_6",
+    "side": "deeperdarker:block/porous_sculk_gleam_6"
+  }
+}
