@@ -1,5 +1,6 @@
 package net.larsmans.infinitybuttons.block.custom.button;
 
+import net.larsmans.infinitybuttons.block.custom.AttachedButtonBlock;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.minecraft.core.BlockPos;
@@ -28,7 +29,7 @@ import org.jetbrains.annotations.Nullable;
  * (braziers, pots, jars, crockery, potted plants) that emit redstone signals,
  * multi-layered press/release particles, and 3-layer randomized thematic sounds.
  */
-public abstract class DecorativePropButton extends AbstractHorizontalButton {
+public abstract class DecorativePropButton extends AbstractHorizontalButton implements AttachedButtonBlock {
 
     public enum PropRenderLayer {
         SOLID,
@@ -89,6 +90,11 @@ public abstract class DecorativePropButton extends AbstractHorizontalButton {
     @Override
     public MaterialFeedbackType getMaterialFeedbackType() {
         return MaterialFeedbackType.STONE;
+    }
+
+    @Override
+    public Direction getAttachmentDirection(BlockState state) {
+        return Direction.DOWN;
     }
 
     @Override

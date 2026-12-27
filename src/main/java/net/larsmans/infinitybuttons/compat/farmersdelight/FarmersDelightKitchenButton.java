@@ -2,6 +2,7 @@ package net.larsmans.infinitybuttons.compat.farmersdelight;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.larsmans.infinitybuttons.block.custom.AttachedButtonBlock;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
@@ -48,7 +49,7 @@ import java.util.function.Supplier;
  * nonlinear easing animations, multi-layered culinary particles (steam/embers/chop puffs),
  * and layered dynamic sound combos with graceful vanilla fallbacks.
  */
-public class FarmersDelightKitchenButton extends AbstractHorizontalButton implements EntityBlock {
+public class FarmersDelightKitchenButton extends AbstractHorizontalButton implements EntityBlock, AttachedButtonBlock {
 
     public static final MapCodec<FarmersDelightKitchenButton> CODEC = RecordCodecBuilder.mapCodec(instance ->
             instance.group(
@@ -485,6 +486,11 @@ public class FarmersDelightKitchenButton extends AbstractHorizontalButton implem
                 }
             }
         }
+    }
+
+    @Override
+    public Direction getAttachmentDirection(BlockState state) {
+        return Direction.DOWN;
     }
 
     @Override

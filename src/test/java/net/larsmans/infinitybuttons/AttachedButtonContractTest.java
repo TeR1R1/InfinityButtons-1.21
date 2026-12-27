@@ -1,0 +1,225 @@
+package net.larsmans.infinitybuttons;
+
+import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
+import net.larsmans.infinitybuttons.block.custom.AttachedButtonBlock;
+import net.larsmans.infinitybuttons.block.custom.LanternButton;
+import net.larsmans.infinitybuttons.block.custom.button.AbstractButton;
+import net.larsmans.infinitybuttons.block.custom.button.AbstractWallButton;
+import net.larsmans.infinitybuttons.block.custom.button.DecorativePropButton;
+import net.larsmans.infinitybuttons.block.custom.emergencybutton.EmergencyButton;
+import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
+import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
+import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
+import net.larsmans.infinitybuttons.block.custom.torch.RedstoneWallTorchButton;
+import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
+import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
+import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
+import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
+import net.larsmans.infinitybuttons.compat.create.CreateMechanicalButton;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
+import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
+import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
+import net.larsmans.infinitybuttons.compat.supplementaries.CrankButton;
+import net.larsmans.infinitybuttons.compat.supplementaries.FaucetButton;
+import net.larsmans.infinitybuttons.compat.supplementaries.HourglassButton;
+import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
+//? if neoforge {
+import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
+import net.larsmans.infinitybuttons.compat.twilightforest.TwilightJarButton;
+//?}
+import net.minecraft.core.Direction;
+import net.minecraft.core.MappedRegistry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+@ExtendWith(MinecraftTestBootstrapExtension.class)
+class AttachedButtonContractTest {
+
+    @Test
+    void testBottomAttachedButtonsReturnDown() {
+        List<Block> floorAttachedBlocks = List.of(
+                constructBlock(HandcraftedBlocks.TERRACOTTA_MEDIUM_POT_BUTTON::createUnregisteredInstance),
+                constructBlock(MyNethersDelightBlocks.BLAZIER_BUTTON::createUnregisteredInstance),
+                constructBlock(FarmersDelightBlocks.CUTTING_BOARD_BUTTON::createUnregisteredInstance),
+                constructBlock(FarmersDelightBlocks.SKILLET_BUTTON::createUnregisteredInstance),
+                constructBlock(FarmersDelightBlocks.COOKING_POT_BUTTON::createUnregisteredInstance),
+                constructBlock(SupplementariesBlocks.HOURGLASS_BUTTON::createUnregisteredInstance),
+                InfinityButtonsBlocks.TORCH_BUTTON.get(),
+                InfinityButtonsBlocks.REDSTONE_TORCH_BUTTON.get(),
+                constructBlock(MyNethersDelightBlocks.POWDERY_TORCH_BUTTON::createUnregisteredInstance)
+        );
+
+        assertInstanceOf(DecorativePropButton.class, floorAttachedBlocks.get(0));
+        assertInstanceOf(DecorativePropButton.class, floorAttachedBlocks.get(1));
+        assertInstanceOf(FarmersDelightKitchenButton.class, floorAttachedBlocks.get(2));
+        assertInstanceOf(HourglassButton.class, floorAttachedBlocks.get(5));
+        assertInstanceOf(TorchButton.class, floorAttachedBlocks.get(6));
+        assertInstanceOf(RedstoneTorchButton.class, floorAttachedBlocks.get(7));
+
+        for (Block block : floorAttachedBlocks) {
+            AttachedButtonBlock attached = assertInstanceOf(AttachedButtonBlock.class, block,
+                    block.getClass().getSimpleName() + " must implement AttachedButtonBlock");
+            assertEquals(Direction.DOWN, attached.getAttachmentDirection(block.defaultBlockState()),
+                    block.getClass().getSimpleName() + " must attach to Direction.DOWN");
+        }
+    }
+
+    @Test
+    void testWallAttachedButtonsReturnFacingOpposite() {
+        List<Block> wallAttachedBlocks = List.of(
+                constructBlock(SupplementariesBlocks.FAUCET_BUTTON::createUnregisteredInstance),
+                constructBlock(SupplementariesBlocks.CRANK_BUTTON::createUnregisteredInstance),
+                InfinityButtonsBlocks.DOORBELL_BUTTON.get(),
+                constructBlock(HandcraftedBlocks.BEAR_TROPHY_BUTTON::createUnregisteredInstance),
+                constructBlock(MyNethersDelightBlocks.HOGLIN_TROPHY_BUTTON::createUnregisteredInstance),
+                InfinityButtonsBlocks.WALL_TORCH_BUTTON.get(),
+                InfinityButtonsBlocks.REDSTONE_WALL_TORCH_BUTTON.get()
+        );
+
+        assertInstanceOf(FaucetButton.class, wallAttachedBlocks.get(0));
+        assertInstanceOf(CrankButton.class, wallAttachedBlocks.get(1));
+        assertInstanceOf(AbstractWallButton.class, wallAttachedBlocks.get(2));
+        assertInstanceOf(AbstractWallButton.class, wallAttachedBlocks.get(3));
+        assertInstanceOf(WallTorchButton.class, wallAttachedBlocks.get(5));
+        assertInstanceOf(RedstoneWallTorchButton.class, wallAttachedBlocks.get(6));
+
+        for (Block block : wallAttachedBlocks) {
+            AttachedButtonBlock attached = assertInstanceOf(AttachedButtonBlock.class, block,
+                    block.getClass().getSimpleName() + " must implement AttachedButtonBlock");
+            for (Direction facing : Direction.Plane.HORIZONTAL) {
+                BlockState state = block.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, facing);
+                assertEquals(facing.getOpposite(), attached.getAttachmentDirection(state),
+                        block.getClass().getSimpleName() + " facing " + facing + " must attach to " + facing.getOpposite());
+            }
+        }
+    }
+
+    @Test
+    void testCeilingAttachedLanternButtonReturnsUp() {
+        Block lantern = InfinityButtonsBlocks.LANTERN_BUTTON.get();
+        assertInstanceOf(LanternButton.class, lantern);
+        AttachedButtonBlock attached = assertInstanceOf(AttachedButtonBlock.class, lantern);
+        assertEquals(Direction.UP, attached.getAttachmentDirection(lantern.defaultBlockState()));
+    }
+
+    @Test
+    void testThreeWayFaceAttachedButtonsMatchAttachFaceProperty() {
+        List<Block> faceAttachedBlocks = List.of(
+                InfinityButtonsBlocks.RED_EMERGENCY_BUTTON.get(),
+                InfinityButtonsBlocks.RED_SAFE_EMERGENCY_BUTTON.get(),
+                constructBlock(CreateBlocks.BRASS_VALVE_BUTTON::createUnregisteredInstance),
+                InfinityButtonsBlocks.OAK_LARGE_BUTTON.get(),
+                constructBlock(BopBlocks.GLOWSHROOM_BUTTON::createUnregisteredInstance)
+        );
+
+        assertInstanceOf(EmergencyButton.class, faceAttachedBlocks.get(0));
+        assertInstanceOf(SafeEmergencyButton.class, faceAttachedBlocks.get(1));
+        assertInstanceOf(CreateMechanicalButton.class, faceAttachedBlocks.get(2));
+        assertInstanceOf(AbstractButton.class, faceAttachedBlocks.get(3));
+
+        for (Block block : faceAttachedBlocks) {
+            AttachedButtonBlock attached = assertInstanceOf(AttachedButtonBlock.class, block,
+                    block.getClass().getSimpleName() + " must implement AttachedButtonBlock");
+
+            BlockState floorState = block.defaultBlockState()
+                    .setValue(FaceAttachedHorizontalDirectionalBlock.FACE, AttachFace.FLOOR);
+            assertEquals(Direction.DOWN, attached.getAttachmentDirection(floorState));
+
+            BlockState ceilingState = block.defaultBlockState()
+                    .setValue(FaceAttachedHorizontalDirectionalBlock.FACE, AttachFace.CEILING);
+            assertEquals(Direction.UP, attached.getAttachmentDirection(ceilingState));
+
+            for (Direction facing : Direction.Plane.HORIZONTAL) {
+                BlockState wallState = block.defaultBlockState()
+                        .setValue(FaceAttachedHorizontalDirectionalBlock.FACE, AttachFace.WALL)
+                        .setValue(FaceAttachedHorizontalDirectionalBlock.FACING, facing);
+                assertEquals(facing.getOpposite(), attached.getAttachmentDirection(wallState),
+                        block.getClass().getSimpleName() + " wall state facing " + facing + " must attach to " + facing.getOpposite());
+            }
+        }
+    }
+
+    @Test
+    void testFreeStandingAndSecretBlocksDoNotImplementAttachedButtonBlock() {
+        Block secretBlock = InfinityButtonsBlocks.BOOKSHELF_SECRET_BUTTON.get();
+        assertInstanceOf(AbstractSecretButton.class, secretBlock);
+        assertFalse(secretBlock instanceof AttachedButtonBlock,
+                "AbstractSecretButton must not implement AttachedButtonBlock");
+
+        Block createSecretBlock = constructBlock(CreateBlocks.CUT_ANDESITE_BRICK_SECRET_BUTTON::createUnregisteredInstance);
+        assertInstanceOf(AbstractSecretButton.class, createSecretBlock);
+        assertFalse(createSecretBlock instanceof AttachedButtonBlock,
+                "Compat secret buttons must not implement AttachedButtonBlock");
+
+        //? if neoforge {
+        Block jarBlock = constructBlock(TwilightForestBlocks.FIREFLY_JAR_BUTTON::createUnregisteredInstance);
+        assertInstanceOf(TwilightJarButton.class, jarBlock);
+        assertFalse(jarBlock instanceof AttachedButtonBlock,
+                "Free-standing TwilightJarButton must not implement AttachedButtonBlock");
+        //?}
+    }
+
+    @Test
+    void testAttachedButtonBlockInterfaceIsPureVanilla() {
+        assertTrue(AttachedButtonBlock.class.isInterface(), "AttachedButtonBlock must be an interface");
+        for (Field field : AttachedButtonBlock.class.getDeclaredFields()) {
+            assertFalse(field.getType().getName().startsWith("com.simibubi.create."),
+                    "AttachedButtonBlock field must not reference Create: " + field);
+        }
+        for (Method method : AttachedButtonBlock.class.getDeclaredMethods()) {
+            assertFalse(method.getReturnType().getName().startsWith("com.simibubi.create."),
+                    "AttachedButtonBlock return type must not reference Create: " + method);
+            for (Class<?> paramType : method.getParameterTypes()) {
+                assertFalse(paramType.getName().startsWith("com.simibubi.create."),
+                        "AttachedButtonBlock parameter type must not reference Create: " + method);
+            }
+        }
+    }
+
+    private static <T extends Block> T constructBlock(Supplier<T> factory) {
+        if (!(BuiltInRegistries.BLOCK instanceof MappedRegistry<?> mappedRegistry)) {
+            return factory.get();
+        }
+        try {
+            Field frozenField = MappedRegistry.class.getDeclaredField("frozen");
+            frozenField.setAccessible(true);
+            boolean wasFrozen = frozenField.getBoolean(mappedRegistry);
+            if (!wasFrozen) {
+                return factory.get();
+            }
+            Field intrusiveField = MappedRegistry.class.getDeclaredField("unregisteredIntrusiveHolders");
+            intrusiveField.setAccessible(true);
+            frozenField.setBoolean(mappedRegistry, false);
+            try {
+                T block = factory.get();
+                Object holders = intrusiveField.get(mappedRegistry);
+                if (holders instanceof Map<?, ?> holderMap) {
+                    holderMap.remove(block);
+                }
+                return block;
+            } finally {
+                frozenField.setBoolean(mappedRegistry, true);
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Failed to construct test block on frozen registry", e);
+        }
+    }
+}

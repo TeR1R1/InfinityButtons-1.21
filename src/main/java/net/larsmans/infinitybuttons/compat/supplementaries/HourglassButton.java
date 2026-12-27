@@ -1,6 +1,7 @@
 package net.larsmans.infinitybuttons.compat.supplementaries;
 
 import com.mojang.serialization.MapCodec;
+import net.larsmans.infinitybuttons.block.custom.AttachedButtonBlock;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -34,7 +35,7 @@ import java.util.function.Supplier;
  * emits shimmering redstone and golden particles, plays Supplementaries' turn/clock sounds
  * (with vanilla fallbacks), and outputs a 40-tick redstone timer pulse into the block below.
  */
-public class HourglassButton extends SupplementariesMechanismButton {
+public class HourglassButton extends SupplementariesMechanismButton implements AttachedButtonBlock {
 
     public static final String SOUND_TURN = "block.generic.turn";
     public static final String SOUND_TICK = "block.clock.tick_1";
@@ -203,6 +204,11 @@ public class HourglassButton extends SupplementariesMechanismButton {
     public void updateNeighbors(BlockState state, Level level, BlockPos pos) {
         level.updateNeighborsAt(pos, this);
         level.updateNeighborsAt(pos.below(), this);
+    }
+
+    @Override
+    public Direction getAttachmentDirection(BlockState state) {
+        return Direction.DOWN;
     }
 
     @Override

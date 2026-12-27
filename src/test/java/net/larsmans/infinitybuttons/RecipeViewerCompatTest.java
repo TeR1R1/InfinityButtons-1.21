@@ -3,8 +3,35 @@ package net.larsmans.infinitybuttons;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
+import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
 import net.larsmans.infinitybuttons.compat.RecipeViewerInfoHelper;
+import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
+import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
+import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
+import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
+import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
+//? if neoforge {
+import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
+//?}
+import net.larsmans.infinitybuttons.registry.IBRegistrationHelpers;
+import net.minecraft.core.MappedRegistry;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+//? if >=1.21.4 {
+/*import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+*///?}
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -13,9 +40,12 @@ import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -25,6 +55,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@ExtendWith(MinecraftTestBootstrapExtension.class)
 class RecipeViewerCompatTest {
 
     private static Path resolveResourcesRoot() {
@@ -109,6 +140,184 @@ class RecipeViewerCompatTest {
                 assertFalse(localeJson.get(key).getAsString().isBlank(),
                         "Blank translation in " + localeFile + ": " + key);
             }
+        }
+    }
+
+    @Test
+    void testCollectBlocksMatchingFiltersNamespaceAndDeduplicatesItems() {
+        Block coreSecret = InfinityButtonsBlocks.BOOKSHELF_SECRET_BUTTON.get();
+        Block createSecret = constructBlock(CreateBlocks.CUT_ANDESITE_BRICK_SECRET_BUTTON::createUnregisteredInstance);
+        Block bopSecret = constructBlock(BopBlocks.BRIMSTONE_BRICK_SECRET_BUTTON::createUnregisteredInstance);
+        Block suppSecret = constructBlock(SupplementariesBlocks.CHECKER_BLOCK_SECRET_BUTTON::createUnregisteredInstance);
+        Block fdSecret = constructBlock(FarmersDelightBlocks.TATAMI_SECRET_BUTTON::createUnregisteredInstance);
+        Block fdKitchen = constructBlock(FarmersDelightBlocks.CUTTING_BOARD_BUTTON::createUnregisteredInstance);
+        Block handcraftedSecret = constructBlock(HandcraftedBlocks.OVEN_SECRET_BUTTON::createUnregisteredInstance);
+        Block mndSecret = constructBlock(MyNethersDelightBlocks.NETHER_STOVE_SECRET_BUTTON::createUnregisteredInstance);
+        Block foreignSecret = constructBlock(InfinityButtonsBlocks.OAK_PLANK_SECRET_BUTTON::createUnregisteredInstance);
+        Block airItemSecret = constructBlock(InfinityButtonsBlocks.BRICK_SECRET_BUTTON::createUnregisteredInstance);
+
+        Map<Block, ResourceLocation> ids = new LinkedHashMap<>();
+        Map<Block, Item> items = new LinkedHashMap<>();
+        ids.put(Blocks.STONE, ResourceLocation.withDefaultNamespace("stone"));
+        items.put(Blocks.STONE, Items.STONE);
+
+        ids.put(coreSecret, ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "bookshelf_secret_button"));
+        items.put(coreSecret, Items.BOOKSHELF);
+        ids.put(createSecret, CreateBlocks.CUT_ANDESITE_BRICK_SECRET_BUTTON.getId());
+        items.put(createSecret, Items.ANDESITE);
+        ids.put(bopSecret, BopBlocks.BRIMSTONE_BRICK_SECRET_BUTTON.getId());
+        items.put(bopSecret, Items.SPRUCE_PLANKS);
+        ids.put(suppSecret, SupplementariesBlocks.CHECKER_BLOCK_SECRET_BUTTON.getId());
+        items.put(suppSecret, Items.DEEPSLATE_TILES);
+        ids.put(fdSecret, FarmersDelightBlocks.TATAMI_SECRET_BUTTON.getId());
+        items.put(fdSecret, Items.HAY_BLOCK);
+        ids.put(fdKitchen, FarmersDelightBlocks.CUTTING_BOARD_BUTTON.getId());
+        items.put(fdKitchen, Items.OAK_SLAB);
+        ids.put(handcraftedSecret, HandcraftedBlocks.OVEN_SECRET_BUTTON.getId());
+        items.put(handcraftedSecret, Items.BRICKS);
+        ids.put(mndSecret, MyNethersDelightBlocks.NETHER_STOVE_SECRET_BUTTON.getId());
+        items.put(mndSecret, Items.NETHER_BRICKS);
+
+        //? if neoforge {
+        Block tfSecret = constructBlock(TwilightForestBlocks.MAZESTONE_BRICK_SECRET_BUTTON::createUnregisteredInstance);
+        ids.put(tfSecret, TwilightForestBlocks.MAZESTONE_BRICK_SECRET_BUTTON.getId());
+        items.put(tfSecret, Items.STONE_BRICKS);
+        //?}
+
+        ids.put(foreignSecret, ResourceLocation.fromNamespaceAndPath("other_mod", "oak_plank_secret_button"));
+        items.put(foreignSecret, Items.OAK_PLANKS);
+        ids.put(airItemSecret, ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "air_item_secret_button"));
+        items.put(airItemSecret, Items.AIR);
+
+        List<ItemStack> secretStacks = RecipeViewerInfoHelper.collectBlocksMatching(
+                ids.keySet(),
+                ids::get,
+                items::get,
+                RecipeViewerInfoHelper::isSecretButtonInfoBlock
+        );
+
+        //? if neoforge {
+        assertEquals(9, secretStacks.size(),
+                "Expected core + all 7 compat mods' secret/kitchen buttons, excluding foreign namespace and AIR items");
+        //?} else {
+        /*assertEquals(8, secretStacks.size(),
+                "Expected core + all 6 Fabric compat mods' secret/kitchen buttons, excluding foreign namespace and AIR items");
+        *///?}
+        List<Item> collectedItems = secretStacks.stream().map(ItemStack::getItem).toList();
+        assertFalse(collectedItems.contains(Items.OAK_PLANKS), "Foreign namespace block must be excluded");
+        assertFalse(collectedItems.contains(Items.AIR), "Items.AIR must be excluded");
+    }
+
+    @Test
+    void testTorchButtonsAutoDiscoveryAndDeduplicationIncludesPowderyTorches() {
+        Block standingTorch = InfinityButtonsBlocks.TORCH_BUTTON.get();
+        Block wallTorch = InfinityButtonsBlocks.WALL_TORCH_BUTTON.get();
+        Block standingLever = InfinityButtonsBlocks.TORCH_LEVER.get();
+        Block wallLever = InfinityButtonsBlocks.WALL_TORCH_LEVER.get();
+        Block standingSoul = InfinityButtonsBlocks.SOUL_TORCH_BUTTON.get();
+        Block wallSoul = InfinityButtonsBlocks.SOUL_WALL_TORCH_BUTTON.get();
+        Block standingSoulLever = InfinityButtonsBlocks.SOUL_TORCH_LEVER.get();
+        Block wallSoulLever = InfinityButtonsBlocks.SOUL_WALL_TORCH_LEVER.get();
+        Block standingRedstone = InfinityButtonsBlocks.REDSTONE_TORCH_BUTTON.get();
+        Block wallRedstone = InfinityButtonsBlocks.REDSTONE_WALL_TORCH_BUTTON.get();
+        Block standingRedstoneLever = InfinityButtonsBlocks.REDSTONE_TORCH_LEVER.get();
+        Block wallRedstoneLever = InfinityButtonsBlocks.REDSTONE_WALL_TORCH_LEVER.get();
+
+        Block powderyTorch = constructBlock(MyNethersDelightBlocks.POWDERY_TORCH_BUTTON::createUnregisteredInstance);
+        Block powderyWallTorch = constructBlock(
+                () -> new WallTorchButton(testTorchProperties("powdery_wall_torch_button"), ParticleTypes.FLAME, false)
+        );
+        Block powderyLever = constructBlock(MyNethersDelightBlocks.POWDERY_TORCH_LEVER::createUnregisteredInstance);
+        Block powderyWallLever = constructBlock(
+                () -> new WallTorchButton(testTorchProperties("powdery_wall_torch_lever"), ParticleTypes.FLAME, true)
+        );
+
+        Map<Block, ResourceLocation> ids = new LinkedHashMap<>();
+        Map<Block, Item> items = new LinkedHashMap<>();
+        registerTorchPair(ids, items, standingTorch, wallTorch, "torch_button", Items.TORCH);
+        registerTorchPair(ids, items, standingLever, wallLever, "torch_lever", Items.LEVER);
+        registerTorchPair(ids, items, standingSoul, wallSoul, "soul_torch_button", Items.SOUL_TORCH);
+        registerTorchPair(ids, items, standingSoulLever, wallSoulLever, "soul_torch_lever", Items.SOUL_LANTERN);
+        registerTorchPair(ids, items, standingRedstone, wallRedstone, "redstone_torch_button", Items.REDSTONE_TORCH);
+        registerTorchPair(ids, items, standingRedstoneLever, wallRedstoneLever, "redstone_torch_lever", Items.REDSTONE);
+        registerTorchPair(ids, items, powderyTorch, powderyWallTorch, "powdery_torch_button", Items.GUNPOWDER);
+        registerTorchPair(ids, items, powderyLever, powderyWallLever, "powdery_torch_lever", Items.BLAZE_POWDER);
+
+        List<ItemStack> torchStacks = RecipeViewerInfoHelper.collectBlocksMatching(
+                ids.keySet(),
+                ids::get,
+                items::get,
+                RecipeViewerInfoHelper::isTorchButtonInfoBlock
+        );
+
+        assertEquals(8, torchStacks.size(),
+                "16 standing/wall torch blocks (6 core + 2 powdery pairs) must deduplicate to 8 unique items");
+        List<Item> uniqueItems = new ArrayList<>();
+        for (ItemStack stack : torchStacks) {
+            assertFalse(uniqueItems.contains(stack.getItem()), "Duplicate torch item found: " + stack.getItem());
+            uniqueItems.add(stack.getItem());
+        }
+        assertTrue(uniqueItems.contains(Items.GUNPOWDER), "Expected powdery_torch_button to be included");
+        assertTrue(uniqueItems.contains(Items.BLAZE_POWDER), "Expected powdery_torch_lever to be included");
+
+        //? if neoforge {
+        RecipeViewerInfoHelper.InfoEntry torchEntry = RecipeViewerInfoHelper.getInfoEntries().stream()
+                .filter(entry -> "torch_buttons".equals(entry.id()))
+                .findFirst()
+                .orElseThrow();
+        assertEquals(6, torchEntry.stacks().size(),
+                "In NeoForge unit tests without My Nether's Delight, BuiltInRegistries scan must yield 6 unique core torch items");
+        //?}
+    }
+
+    private static void registerTorchPair(
+            Map<Block, ResourceLocation> ids,
+            Map<Block, Item> items,
+            Block standing,
+            Block wall,
+            String baseName,
+            Item sharedItem
+    ) {
+        ids.put(standing, ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, baseName));
+        items.put(standing, sharedItem);
+        ids.put(wall, ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "wall_" + baseName));
+        items.put(wall, sharedItem);
+    }
+
+    private static BlockBehaviour.Properties testTorchProperties(String path) {
+        BlockBehaviour.Properties props = IBRegistrationHelpers.torchProperties(14);
+        //? if >=1.21.4 {
+        /*props.setId(ResourceKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, path)));
+        *///?}
+        return props;
+    }
+
+    private static <T extends Block> T constructBlock(Supplier<T> factory) {
+        if (!(BuiltInRegistries.BLOCK instanceof MappedRegistry<?> mappedRegistry)) {
+            return factory.get();
+        }
+        try {
+            Field frozenField = MappedRegistry.class.getDeclaredField("frozen");
+            frozenField.setAccessible(true);
+            boolean wasFrozen = frozenField.getBoolean(mappedRegistry);
+            if (!wasFrozen) {
+                return factory.get();
+            }
+            Field intrusiveField = MappedRegistry.class.getDeclaredField("unregisteredIntrusiveHolders");
+            intrusiveField.setAccessible(true);
+            frozenField.setBoolean(mappedRegistry, false);
+            try {
+                T block = factory.get();
+                Object holders = intrusiveField.get(mappedRegistry);
+                if (holders instanceof Map<?, ?> holderMap) {
+                    holderMap.remove(block);
+                }
+                return block;
+            } finally {
+                frozenField.setBoolean(mappedRegistry, true);
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Failed to construct test block on frozen registry", e);
         }
     }
 
