@@ -52,14 +52,14 @@ public class HandcraftedPropButton extends DecorativePropButton {
                 Block.box(5, 0, 5, 11, 6, 11),
                 Block.box(5, 0, 5, 11, 5, 11),
                 15,
-                PropRenderLayer.SOLID
+                PropRenderLayer.CUTOUT
         ),
         WHITE_PLATE(
                 "white_plate",
                 Block.box(2, 0, 2, 14, 2, 14),
                 Block.box(2, 0, 2, 14, 1, 14),
                 12,
-                PropRenderLayer.SOLID
+                PropRenderLayer.CUTOUT
         );
 
         public static final StringRepresentable.EnumCodec<Style> CODEC = StringRepresentable.fromEnum(Style::values);

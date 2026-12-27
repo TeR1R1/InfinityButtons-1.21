@@ -6,6 +6,7 @@ import io.netty.handler.codec.DecoderException;
 import net.larsmans.infinitybuttons.InfinityButtons;
 import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButtonEnum;
 import net.larsmans.infinitybuttons.config.AlarmEnum;
+import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -18,7 +19,9 @@ import net.neoforged.neoforge.network.connection.ConnectionType;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NetworkPayloadCodecTest {
 
@@ -205,6 +208,44 @@ class NetworkPayloadCodecTest {
         assertEquals(1, clampedLow.alarmSoundRange());
         ConfigSyncPayload clampedHigh = new ConfigSyncPayload(AlarmEnum.RANGE, 100, true, false, false, false);
         assertEquals(32, clampedHigh.alarmSoundRange());
+    }
+
+    @Test
+    void testConfigSyncPayloadDefaultsNullAlarmTypeAndClampsBoundaries() {
+        ConfigSyncPayload nullAlarmLow = new ConfigSyncPayload(null, 0, true, false, true, false);
+        assertEquals(AlarmEnum.RANGE, nullAlarmLow.alarmSoundType());
+        assertEquals(InfinityButtonsConfig.MIN_ALARM_SOUND_RANGE, nullAlarmLow.alarmSoundRange());
+
+        ConfigSyncPayload minIntRange = new ConfigSyncPayload(null, Integer.MIN_VALUE, false, true, false, true);
+        assertEquals(AlarmEnum.RANGE, minIntRange.alarmSoundType());
+        assertEquals(InfinityButtonsConfig.MIN_ALARM_SOUND_RANGE, minIntRange.alarmSoundRange());
+
+        ConfigSyncPayload maxIntRange = new ConfigSyncPayload(AlarmEnum.GLOBAL, Integer.MAX_VALUE, true, true, true, true);
+        assertEquals(AlarmEnum.GLOBAL, maxIntRange.alarmSoundType());
+        assertEquals(InfinityButtonsConfig.MAX_ALARM_SOUND_RANGE, maxIntRange.alarmSoundRange());
+
+        ConfigSyncPayload exactMin = new ConfigSyncPayload(
+                AlarmEnum.RANGE, InfinityButtonsConfig.MIN_ALARM_SOUND_RANGE, true, false, false, false);
+        assertEquals(InfinityButtonsConfig.MIN_ALARM_SOUND_RANGE, exactMin.alarmSoundRange());
+
+        ConfigSyncPayload exactMax = new ConfigSyncPayload(
+                AlarmEnum.GLOBAL, InfinityButtonsConfig.MAX_ALARM_SOUND_RANGE, false, true, true, true);
+        assertEquals(InfinityButtonsConfig.MAX_ALARM_SOUND_RANGE, exactMax.alarmSoundRange());
+    }
+
+    @Test
+    void testClientPayloadHandlerHandleConfigSyncAppliesAndClearsSyncedConfig() {
+        ConfigSyncPayload payload = new ConfigSyncPayload(AlarmEnum.GLOBAL, 18, false, true, true, false);
+        InfinityButtonsConfig.clearSyncedServerConfig();
+        assertFalse(InfinityButtonsConfig.isServerSynced());
+        try {
+            ClientPayloadHandler.handleConfigSync(payload);
+            assertTrue(InfinityButtonsConfig.isServerSynced());
+            assertEquals(payload.toServerConfig(), InfinityButtonsConfig.effectiveServer());
+        } finally {
+            InfinityButtonsConfig.clearSyncedServerConfig();
+        }
+        assertFalse(InfinityButtonsConfig.isServerSynced());
     }
 
     @Test

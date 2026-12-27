@@ -5,7 +5,6 @@ import net.larsmans.infinitybuttons.registry.IBRegistrationHelpers;
 import net.larsmans.infinitybuttons.registry.IBRegistry;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 
 public final class MyNethersDelightItems {
@@ -61,6 +60,6 @@ public final class MyNethersDelightItems {
     }
 
     private static RegistryEntry<Item> registerBlockItem(String name, RegistryEntry<net.minecraft.world.level.block.Block> block) {
-        return ITEMS.register(name, () -> new BlockItem(block.get(), IBRegistrationHelpers.blockItemProperties(name)));
+        return IBRegistrationHelpers.registerBlockItem(ITEMS, name, block);
     }
 }

@@ -1,17 +1,11 @@
 package net.larsmans.infinitybuttons.compat.create;
 
-//? if fabric {
-/*import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
-*///?}
 import net.larsmans.infinitybuttons.InfinityButtons;
+import net.larsmans.infinitybuttons.registry.IBRegistrationHelpers;
 import net.larsmans.infinitybuttons.registry.IBRegistry;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-
-//? if neoforge && >=1.21.4 {
-/*import java.util.Set;
-*///?}
 
 /**
  * Conditional BlockEntityType registrations for Create mechanical interactive buttons.
@@ -28,29 +22,11 @@ public final class CreateBlockEntities {
     }
 
     private static BlockEntityType<CreateMechanicalBlockEntity> createMechanicalButtonType() {
-        //? if fabric {
-        /*return FabricBlockEntityTypeBuilder.create(
+        return IBRegistrationHelpers.createBlockEntityType(
                 CreateMechanicalBlockEntity::new,
                 CreateBlocks.BRASS_VALVE_BUTTON.get(),
                 CreateBlocks.COPPER_PRESSURE_VALVE_BUTTON.get(),
                 CreateBlocks.ANDESITE_MECHANICAL_BUTTON.get()
-        ).build();
-        *///?} elif >=1.21.4 {
-        /*return new BlockEntityType<>(
-                CreateMechanicalBlockEntity::new,
-                Set.of(
-                        CreateBlocks.BRASS_VALVE_BUTTON.get(),
-                        CreateBlocks.COPPER_PRESSURE_VALVE_BUTTON.get(),
-                        CreateBlocks.ANDESITE_MECHANICAL_BUTTON.get()
-                )
         );
-        *///?} else {
-        return BlockEntityType.Builder.of(
-                CreateMechanicalBlockEntity::new,
-                CreateBlocks.BRASS_VALVE_BUTTON.get(),
-                CreateBlocks.COPPER_PRESSURE_VALVE_BUTTON.get(),
-                CreateBlocks.ANDESITE_MECHANICAL_BUTTON.get()
-        ).build(null);
-        //?}
     }
 }

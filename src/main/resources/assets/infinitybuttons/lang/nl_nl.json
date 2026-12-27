@@ -247,6 +247,7 @@
   "block.infinitybuttons.redstone_wall_torch_button": "Redstonemuurfakkelknop",
   "block.infinitybuttons.redstone_wall_torch_lever": "Redstonemuurfakkelhendel",
   "tag.item.infinitybuttons.stone_large_buttons": "Stenen grote knoppen",
+  "tag.item.infinitybuttons.create_mechanical_buttons": "Create mechanische knoppen",
   "config.jade.plugin_infinitybuttons.hide_secret_buttons": "Verborgen knoppen verbergen",
   "config.jade.plugin_infinitybuttons.hide_torch_buttons": "Fakkelknoppen verbergen",
   "config.jade.plugin_infinitybuttons.hide_lantern_buttons": "Lantaarnknoppen verbergen",

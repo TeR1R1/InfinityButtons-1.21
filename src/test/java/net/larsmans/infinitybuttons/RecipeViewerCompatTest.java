@@ -16,13 +16,7 @@ import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
 //?}
 import net.larsmans.infinitybuttons.registry.IBRegistrationHelpers;
-import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
-//? if >=1.21.4 {
-/*import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
-*///?}
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -45,10 +39,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static net.larsmans.infinitybuttons.TestBlockFactory.constructTestBlock;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -146,15 +140,15 @@ class RecipeViewerCompatTest {
     @Test
     void testCollectBlocksMatchingFiltersNamespaceAndDeduplicatesItems() {
         Block coreSecret = InfinityButtonsBlocks.BOOKSHELF_SECRET_BUTTON.get();
-        Block createSecret = constructBlock(CreateBlocks.CUT_ANDESITE_BRICK_SECRET_BUTTON::createUnregisteredInstance);
-        Block bopSecret = constructBlock(BopBlocks.BRIMSTONE_BRICK_SECRET_BUTTON::createUnregisteredInstance);
-        Block suppSecret = constructBlock(SupplementariesBlocks.CHECKER_BLOCK_SECRET_BUTTON::createUnregisteredInstance);
-        Block fdSecret = constructBlock(FarmersDelightBlocks.TATAMI_SECRET_BUTTON::createUnregisteredInstance);
-        Block fdKitchen = constructBlock(FarmersDelightBlocks.CUTTING_BOARD_BUTTON::createUnregisteredInstance);
-        Block handcraftedSecret = constructBlock(HandcraftedBlocks.OVEN_SECRET_BUTTON::createUnregisteredInstance);
-        Block mndSecret = constructBlock(MyNethersDelightBlocks.NETHER_STOVE_SECRET_BUTTON::createUnregisteredInstance);
-        Block foreignSecret = constructBlock(InfinityButtonsBlocks.OAK_PLANK_SECRET_BUTTON::createUnregisteredInstance);
-        Block airItemSecret = constructBlock(InfinityButtonsBlocks.BRICK_SECRET_BUTTON::createUnregisteredInstance);
+        Block createSecret = constructTestBlock(CreateBlocks.CUT_ANDESITE_BRICK_SECRET_BUTTON::createUnregisteredInstance);
+        Block bopSecret = constructTestBlock(BopBlocks.BRIMSTONE_BRICK_SECRET_BUTTON::createUnregisteredInstance);
+        Block suppSecret = constructTestBlock(SupplementariesBlocks.CHECKER_BLOCK_SECRET_BUTTON::createUnregisteredInstance);
+        Block fdSecret = constructTestBlock(FarmersDelightBlocks.TATAMI_SECRET_BUTTON::createUnregisteredInstance);
+        Block fdKitchen = constructTestBlock(FarmersDelightBlocks.CUTTING_BOARD_BUTTON::createUnregisteredInstance);
+        Block handcraftedSecret = constructTestBlock(HandcraftedBlocks.OVEN_SECRET_BUTTON::createUnregisteredInstance);
+        Block mndSecret = constructTestBlock(MyNethersDelightBlocks.NETHER_STOVE_SECRET_BUTTON::createUnregisteredInstance);
+        Block foreignSecret = constructTestBlock(InfinityButtonsBlocks.OAK_PLANK_SECRET_BUTTON::createUnregisteredInstance);
+        Block airItemSecret = constructTestBlock(InfinityButtonsBlocks.BRICK_SECRET_BUTTON::createUnregisteredInstance);
 
         Map<Block, ResourceLocation> ids = new LinkedHashMap<>();
         Map<Block, Item> items = new LinkedHashMap<>();
@@ -179,7 +173,7 @@ class RecipeViewerCompatTest {
         items.put(mndSecret, Items.NETHER_BRICKS);
 
         //? if neoforge {
-        Block tfSecret = constructBlock(TwilightForestBlocks.MAZESTONE_BRICK_SECRET_BUTTON::createUnregisteredInstance);
+        Block tfSecret = constructTestBlock(TwilightForestBlocks.MAZESTONE_BRICK_SECRET_BUTTON::createUnregisteredInstance);
         ids.put(tfSecret, TwilightForestBlocks.MAZESTONE_BRICK_SECRET_BUTTON.getId());
         items.put(tfSecret, Items.STONE_BRICKS);
         //?}
@@ -223,12 +217,12 @@ class RecipeViewerCompatTest {
         Block standingRedstoneLever = InfinityButtonsBlocks.REDSTONE_TORCH_LEVER.get();
         Block wallRedstoneLever = InfinityButtonsBlocks.REDSTONE_WALL_TORCH_LEVER.get();
 
-        Block powderyTorch = constructBlock(MyNethersDelightBlocks.POWDERY_TORCH_BUTTON::createUnregisteredInstance);
-        Block powderyWallTorch = constructBlock(
+        Block powderyTorch = constructTestBlock(MyNethersDelightBlocks.POWDERY_TORCH_BUTTON::createUnregisteredInstance);
+        Block powderyWallTorch = constructTestBlock(
                 () -> new WallTorchButton(testTorchProperties("powdery_wall_torch_button"), ParticleTypes.FLAME, false)
         );
-        Block powderyLever = constructBlock(MyNethersDelightBlocks.POWDERY_TORCH_LEVER::createUnregisteredInstance);
-        Block powderyWallLever = constructBlock(
+        Block powderyLever = constructTestBlock(MyNethersDelightBlocks.POWDERY_TORCH_LEVER::createUnregisteredInstance);
+        Block powderyWallLever = constructTestBlock(
                 () -> new WallTorchButton(testTorchProperties("powdery_wall_torch_lever"), ParticleTypes.FLAME, true)
         );
 
@@ -285,40 +279,7 @@ class RecipeViewerCompatTest {
     }
 
     private static BlockBehaviour.Properties testTorchProperties(String path) {
-        BlockBehaviour.Properties props = IBRegistrationHelpers.torchProperties(14);
-        //? if >=1.21.4 {
-        /*props.setId(ResourceKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, path)));
-        *///?}
-        return props;
-    }
-
-    private static <T extends Block> T constructBlock(Supplier<T> factory) {
-        if (!(BuiltInRegistries.BLOCK instanceof MappedRegistry<?> mappedRegistry)) {
-            return factory.get();
-        }
-        try {
-            Field frozenField = MappedRegistry.class.getDeclaredField("frozen");
-            frozenField.setAccessible(true);
-            boolean wasFrozen = frozenField.getBoolean(mappedRegistry);
-            if (!wasFrozen) {
-                return factory.get();
-            }
-            Field intrusiveField = MappedRegistry.class.getDeclaredField("unregisteredIntrusiveHolders");
-            intrusiveField.setAccessible(true);
-            frozenField.setBoolean(mappedRegistry, false);
-            try {
-                T block = factory.get();
-                Object holders = intrusiveField.get(mappedRegistry);
-                if (holders instanceof Map<?, ?> holderMap) {
-                    holderMap.remove(block);
-                }
-                return block;
-            } finally {
-                frozenField.setBoolean(mappedRegistry, true);
-            }
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("Failed to construct test block on frozen registry", e);
-        }
+        return TestBlockFactory.withTestId(IBRegistrationHelpers.torchProperties(14), path);
     }
 
     @Test
