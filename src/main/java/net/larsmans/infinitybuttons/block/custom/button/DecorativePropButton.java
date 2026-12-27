@@ -2,6 +2,7 @@ package net.larsmans.infinitybuttons.block.custom.button;
 
 import net.larsmans.infinitybuttons.block.custom.AttachedButtonBlock;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
+import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -161,7 +162,7 @@ public abstract class DecorativePropButton extends AbstractHorizontalButton impl
             double angle = (2.0 * Math.PI * i) / points;
             double ox = Math.cos(angle) * radius;
             double oz = Math.sin(angle) * radius;
-            level.sendParticles(particle, cx + ox, cy, cz + oz, 1, 0.02, 0.02, 0.02, speed);
+            SableCompat.sendParticles(level, particle, cx + ox, cy, cz + oz, 1, 0.02, 0.02, 0.02, speed);
         }
     }
 

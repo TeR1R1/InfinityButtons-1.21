@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
+import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
 import net.larsmans.infinitybuttons.platform.IBServices;
@@ -305,10 +306,9 @@ public class CreateMechanicalButton extends AbstractButton implements HoverTextB
     }
 
     private static void playLocalSound(Level level, BlockPos pos, SoundEvent sound, float volume, float pitch) {
-        level.playLocalSound(
-                pos.getX() + 0.5,
-                pos.getY() + 0.5,
-                pos.getZ() + 0.5,
+        SableCompat.playLocalSound(
+                level,
+                pos,
                 sound,
                 SoundSource.BLOCKS,
                 volume,
@@ -351,21 +351,21 @@ public class CreateMechanicalButton extends AbstractButton implements HoverTextB
         if (level instanceof ServerLevel serverLevel) {
             switch (style) {
                 case BRASS_VALVE -> {
-                    serverLevel.sendParticles(ParticleTypes.ELECTRIC_SPARK, origin.x, origin.y, origin.z,
+                    SableCompat.sendParticles(serverLevel, ParticleTypes.ELECTRIC_SPARK, origin.x, origin.y, origin.z,
                             pressed ? 3 : 2, 0.12, 0.12, 0.12, 0.02);
-                    serverLevel.sendParticles(DustParticleOptions.REDSTONE, origin.x, origin.y, origin.z,
+                    SableCompat.sendParticles(serverLevel, DustParticleOptions.REDSTONE, origin.x, origin.y, origin.z,
                             pressed ? 3 : 2, 0.10, 0.10, 0.10, 0.01);
                 }
                 case COPPER_PRESSURE_VALVE -> {
-                    serverLevel.sendParticles(ParticleTypes.CLOUD, origin.x, origin.y, origin.z,
+                    SableCompat.sendParticles(serverLevel, ParticleTypes.CLOUD, origin.x, origin.y, origin.z,
                             pressed ? 2 : 5, 0.08, 0.08, 0.08, pressed ? 0.02 : 0.045);
-                    serverLevel.sendParticles(ParticleTypes.SMOKE, origin.x, origin.y, origin.z,
+                    SableCompat.sendParticles(serverLevel, ParticleTypes.SMOKE, origin.x, origin.y, origin.z,
                             pressed ? 2 : 3, 0.08, 0.08, 0.08, 0.02);
                 }
                 case ANDESITE_MECHANICAL -> {
-                    serverLevel.sendParticles(ParticleTypes.CRIT, origin.x, origin.y, origin.z,
+                    SableCompat.sendParticles(serverLevel, ParticleTypes.CRIT, origin.x, origin.y, origin.z,
                             pressed ? 3 : 2, 0.10, 0.10, 0.10, 0.03);
-                    serverLevel.sendParticles(DustParticleOptions.REDSTONE, origin.x, origin.y, origin.z,
+                    SableCompat.sendParticles(serverLevel, DustParticleOptions.REDSTONE, origin.x, origin.y, origin.z,
                             pressed ? 2 : 1, 0.10, 0.10, 0.10, 0.01);
                 }
             }
@@ -436,7 +436,8 @@ public class CreateMechanicalButton extends AbstractButton implements HoverTextB
         double jitterX = (random.nextDouble() - 0.5) * 0.015;
         double jitterY = (random.nextDouble() - 0.5) * 0.015;
         double jitterZ = (random.nextDouble() - 0.5) * 0.015;
-        level.addParticle(
+        SableCompat.addParticle(
+                level,
                 particle,
                 origin.x + ox,
                 origin.y + oy,
@@ -497,7 +498,7 @@ public class CreateMechanicalButton extends AbstractButton implements HoverTextB
                 tz = cos * tangentialSpeed;
             }
         }
-        level.addParticle(particle, origin.x + rx, origin.y + ry, origin.z + rz, tx, ty, tz);
+        SableCompat.addParticle(level, particle, origin.x + rx, origin.y + ry, origin.z + rz, tx, ty, tz);
     }
 
     public static Vec3 particleOrigin(BlockPos pos, Direction outward) {

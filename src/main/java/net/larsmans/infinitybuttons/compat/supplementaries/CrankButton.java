@@ -3,6 +3,7 @@ package net.larsmans.infinitybuttons.compat.supplementaries;
 import com.mojang.serialization.MapCodec;
 import net.larsmans.infinitybuttons.block.custom.AttachedButtonBlock;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
+import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -126,7 +127,7 @@ public class CrankButton extends SupplementariesMechanismButton implements Attac
         double hubX = pos.getX() + 0.5 - facing.getStepX() * 0.25;
         double hubY = pos.getY() + 0.5;
         double hubZ = pos.getZ() + 0.5 - facing.getStepZ() * 0.25;
-        level.sendParticles(DustParticleOptions.REDSTONE, hubX, hubY, hubZ, 6, 0.14, 0.14, 0.14, 0.01);
+        SableCompat.sendParticles(level, DustParticleOptions.REDSTONE, hubX, hubY, hubZ, 6, 0.14, 0.14, 0.14, 0.01);
     }
 
     @Override
@@ -143,7 +144,8 @@ public class CrankButton extends SupplementariesMechanismButton implements Attac
             double px = hubX + right.getStepX() * (-Math.sin(theta) * r);
             double py = hubY + Math.cos(theta) * r;
             double pz = hubZ + right.getStepZ() * (-Math.sin(theta) * r);
-            level.addParticle(
+            SableCompat.addParticle(
+                    level,
                     DustParticleOptions.REDSTONE,
                     px,
                     py,
@@ -165,7 +167,8 @@ public class CrankButton extends SupplementariesMechanismButton implements Attac
 
         if (activeTick == 4) {
             playLocalLayeredSound(level, pos, SoundEvents.TRIPWIRE_CLICK_ON, 0.26f, 1.45f);
-            level.addParticle(
+            SableCompat.addParticle(
+                    level,
                     ParticleTypes.SMOKE,
                     hubX,
                     hubY,
@@ -176,7 +179,8 @@ public class CrankButton extends SupplementariesMechanismButton implements Attac
             );
         }
         if (activeTick % 4 == 0) {
-            level.addParticle(
+            SableCompat.addParticle(
+                    level,
                     DustParticleOptions.REDSTONE,
                     hubX + (random.nextDouble() - 0.5) * 0.16,
                     hubY + (random.nextDouble() - 0.5) * 0.16,
@@ -195,7 +199,8 @@ public class CrankButton extends SupplementariesMechanismButton implements Attac
         double hubY = pos.getY() + 0.5;
         double hubZ = pos.getZ() + 0.5 - facing.getStepZ() * 0.22;
         playLocalLayeredSound(level, pos, SoundEvents.WOODEN_BUTTON_CLICK_OFF, 0.30f, 1.25f);
-        level.addParticle(
+        SableCompat.addParticle(
+                level,
                 ParticleTypes.SMOKE,
                 hubX,
                 hubY + 0.08,
@@ -213,7 +218,7 @@ public class CrankButton extends SupplementariesMechanismButton implements Attac
             double hubX = pos.getX() + 0.5 - facing.getStepX() * 0.25 + (random.nextDouble() - 0.5) * 0.18;
             double hubY = pos.getY() + 0.5 + (random.nextDouble() - 0.5) * 0.18;
             double hubZ = pos.getZ() + 0.5 - facing.getStepZ() * 0.25 + (random.nextDouble() - 0.5) * 0.18;
-            level.addParticle(DustParticleOptions.REDSTONE, hubX, hubY, hubZ, 0.0, 0.0, 0.0);
+            SableCompat.addParticle(level, DustParticleOptions.REDSTONE, hubX, hubY, hubZ, 0.0, 0.0, 0.0);
         }
     }
 

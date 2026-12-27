@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
+import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
@@ -261,14 +262,14 @@ public class TwilightJarButton extends AbstractHorizontalButton implements Simpl
                 double angle = progress * Math.PI * 3.0;
                 double radius = 0.22 * (1.0 - progress * 0.35);
                 double y = pos.getY() + 0.38 + progress * 0.65;
-                serverLevel.sendParticles(ParticleTypes.END_ROD,
+                SableCompat.sendParticles(serverLevel, ParticleTypes.END_ROD,
                         cx + Math.cos(angle) * radius, y, cz + Math.sin(angle) * radius,
                         1, 0.01, 0.01, 0.01, 0.015);
-                serverLevel.sendParticles(ParticleTypes.GLOW,
+                SableCompat.sendParticles(serverLevel, ParticleTypes.GLOW,
                         cx - Math.cos(angle) * radius, y, cz - Math.sin(angle) * radius,
                         1, 0.02, 0.02, 0.02, 0.02);
             }
-            serverLevel.sendParticles(ParticleTypes.WAX_ON, cx, pos.getY() + 0.72, cz, 4, 0.18, 0.16, 0.18, 0.02);
+            SableCompat.sendParticles(serverLevel, ParticleTypes.WAX_ON, cx, pos.getY() + 0.72, cz, 4, 0.18, 0.16, 0.18, 0.02);
         } else {
             // Expanding colorful musical note ring + acoustic shimmer
             int ringPoints = 6;
@@ -277,9 +278,9 @@ public class TwilightJarButton extends AbstractHorizontalButton implements Simpl
                 double x = cx + Math.cos(angle) * 0.26;
                 double z = cz + Math.sin(angle) * 0.26;
                 double noteColor = (i * 4.0) / 24.0;
-                serverLevel.sendParticles(ParticleTypes.NOTE, x, pos.getY() + 0.88, z, 0, noteColor, 0.0, 0.0, 1.0);
+                SableCompat.sendParticles(serverLevel, ParticleTypes.NOTE, x, pos.getY() + 0.88, z, 0, noteColor, 0.0, 0.0, 1.0);
             }
-            serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER, cx, pos.getY() + 0.65, cz, 6, 0.20, 0.18, 0.20, 0.02);
+            SableCompat.sendParticles(serverLevel, ParticleTypes.HAPPY_VILLAGER, cx, pos.getY() + 0.65, cz, 6, 0.20, 0.18, 0.20, 0.02);
         }
     }
 
@@ -325,13 +326,13 @@ public class TwilightJarButton extends AbstractHorizontalButton implements Simpl
                 double x = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.45;
                 double y = pos.getY() + 0.35 + random.nextDouble() * 0.45;
                 double z = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.45;
-                level.addParticle(pressed ? ParticleTypes.END_ROD : ParticleTypes.GLOW, x, y, z, 0.0, 0.015, 0.0);
+                SableCompat.addParticle(level, pressed ? ParticleTypes.END_ROD : ParticleTypes.GLOW, x, y, z, 0.0, 0.015, 0.0);
             }
         } else if (pressed && random.nextInt(2) == 0) {
             double x = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.35;
             double y = pos.getY() + 0.9;
             double z = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.35;
-            level.addParticle(ParticleTypes.NOTE, x, y, z, random.nextDouble(), 0.0, 0.0);
+            SableCompat.addParticle(level, ParticleTypes.NOTE, x, y, z, random.nextDouble(), 0.0, 0.0);
         }
     }
 }

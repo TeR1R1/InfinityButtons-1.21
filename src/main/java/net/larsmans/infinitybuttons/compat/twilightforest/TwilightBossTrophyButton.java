@@ -4,6 +4,7 @@ package net.larsmans.infinitybuttons.compat.twilightforest;
 import com.mojang.serialization.MapCodec;
 import net.larsmans.infinitybuttons.block.custom.button.TrophyButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
+import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -246,7 +247,8 @@ public class TwilightBossTrophyButton extends TrophyButton {
             double ox = facing.getAxis() == Direction.Axis.Z ? cos * radius : 0.0;
             double oz = facing.getAxis() == Direction.Axis.X ? cos * radius : 0.0;
             double oy = sin * radius;
-            serverLevel.sendParticles(
+            SableCompat.sendParticles(
+                    serverLevel,
                     this.bossType.particle(),
                     cx + ox,
                     cy + oy,
@@ -259,7 +261,7 @@ public class TwilightBossTrophyButton extends TrophyButton {
             );
         }
         // Secondary thematic sparkle core
-        serverLevel.sendParticles(this.bossType.secondaryParticle(), cx, cy, cz, 7, 0.18, 0.18, 0.18, 0.04);
+        SableCompat.sendParticles(serverLevel, this.bossType.secondaryParticle(), cx, cy, cz, 7, 0.18, 0.18, 0.18, 0.04);
     }
 
     @Override
@@ -302,7 +304,7 @@ public class TwilightBossTrophyButton extends TrophyButton {
         double x = pos.getX() + 0.5 + facing.getStepX() * 0.28 + (random.nextDouble() - 0.5) * 0.35;
         double y = pos.getY() + 0.5 + (random.nextDouble() - 0.5) * 0.35;
         double z = pos.getZ() + 0.5 + facing.getStepZ() * 0.28 + (random.nextDouble() - 0.5) * 0.35;
-        level.addParticle(this.bossType.secondaryParticle(), x, y, z, 0.0, 0.02, 0.0);
+        SableCompat.addParticle(level, this.bossType.secondaryParticle(), x, y, z, 0.0, 0.02, 0.0);
     }
 }
 //?}

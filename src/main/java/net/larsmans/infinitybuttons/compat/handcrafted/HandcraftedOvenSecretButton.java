@@ -3,6 +3,7 @@ package net.larsmans.infinitybuttons.compat.handcrafted;
 import com.mojang.serialization.MapCodec;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
+import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -49,9 +50,9 @@ public class HandcraftedOvenSecretButton extends AbstractSecretButton {
             double cx = pos.getX() + 0.5 + facing.getStepX() * 0.56;
             double cy = pos.getY() + 0.5;
             double cz = pos.getZ() + 0.5 + facing.getStepZ() * 0.56;
-            serverLevel.sendParticles(ParticleTypes.FLAME, cx, cy, cz, 6, 0.16, 0.14, 0.16, 0.022);
-            serverLevel.sendParticles(ParticleTypes.SMALL_FLAME, cx, cy + 0.04, cz, 4, 0.14, 0.1, 0.14, 0.015);
-            serverLevel.sendParticles(ParticleTypes.SMOKE, cx, cy + 0.12, cz, 5, 0.14, 0.12, 0.14, 0.015);
+            SableCompat.sendParticles(serverLevel, ParticleTypes.FLAME, cx, cy, cz, 6, 0.16, 0.14, 0.16, 0.022);
+            SableCompat.sendParticles(serverLevel, ParticleTypes.SMALL_FLAME, cx, cy + 0.04, cz, 4, 0.14, 0.1, 0.14, 0.015);
+            SableCompat.sendParticles(serverLevel, ParticleTypes.SMOKE, cx, cy + 0.12, cz, 5, 0.14, 0.12, 0.14, 0.015);
         }
     }
 
@@ -64,7 +65,7 @@ public class HandcraftedOvenSecretButton extends AbstractSecretButton {
             double cx = pos.getX() + 0.5 + facing.getStepX() * 0.54;
             double cy = pos.getY() + 0.54;
             double cz = pos.getZ() + 0.5 + facing.getStepZ() * 0.54;
-            level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, cx, cy, cz, 3, 0.1, 0.08, 0.1, 0.012);
+            SableCompat.sendParticles(level, ParticleTypes.CAMPFIRE_COSY_SMOKE, cx, cy, cz, 3, 0.1, 0.08, 0.1, 0.012);
         }
     }
 
