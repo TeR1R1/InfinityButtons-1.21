@@ -454,5 +454,11 @@
   "infinitybuttons.tooltip.sculk_jaw_button": "Schnappt beim Drücken mit Sculk-Kiefern zu und setzt Sculk-Energie frei",
   "infinitybuttons.tooltip.sculk_transmitter_button": "Sendet beim Drücken oder Projektil-Treffer einen resonanten Schallimpuls aus",
   "infinitybuttons.tooltip.porous_sculk_gleam_button": "Pulsiert mit biolumineszentem Sculk-Licht und leuchtet beim Drücken hell auf",
-  "infinitybuttons.tooltip.ancient_vase_button": "Getarnte antike Vase, die beim Drücken bebt und Sculk-Seelen freisetzt"
+  "infinitybuttons.tooltip.ancient_vase_button": "Getarnte antike Vase, die beim Drücken bebt und Sculk-Seelen freisetzt",
+  "block.infinitybuttons.camera_shutter_button": "Kameraauslöser-Knopf",
+  "block.infinitybuttons.lightroom_print_button": "Dunkelkammer-Druckknopf",
+  "block.infinitybuttons.photograph_frame_secret_button": "Fotorahmen-Geheimknopf",
+  "infinitybuttons.tooltip.camera_shutter_button": "Löst einen mechanischen Kameraverschluss mit kurzem Blitzimpuls und Filmtransport aus.",
+  "infinitybuttons.tooltip.lightroom_print_button": "Dunkelkammer-Tischschalter, der beim Drücken in warmem rotem Licht leuchtet.",
+  "infinitybuttons.tooltip.photograph_frame_secret_button": "Wandfotorahmen, der sich beim Drücken leicht neigt und verstecktes Redstone auslöst."
 }

@@ -454,5 +454,11 @@
   "infinitybuttons.tooltip.sculk_jaw_button": "按下时咬合幽匿巨颚并迸发幽匿粒子",
   "infinitybuttons.tooltip.sculk_transmitter_button": "按下或被弹射物击中时释放共振声波脉冲与幽匿充能",
   "infinitybuttons.tooltip.porous_sculk_gleam_button": "以深暗生物微光律动呼吸，按下时亮度显著跃升",
-  "infinitybuttons.tooltip.ancient_vase_button": "伪装为远古陶罐的暗钮，按下时轻震并释放幽匿灵魂"
+  "infinitybuttons.tooltip.ancient_vase_button": "伪装为远古陶罐的暗钮，按下时轻震并释放幽匿灵魂",
+  "block.infinitybuttons.camera_shutter_button": "相机快门按钮",
+  "block.infinitybuttons.lightroom_print_button": "暗房印相按钮",
+  "block.infinitybuttons.photograph_frame_secret_button": "相框暗钮",
+  "infinitybuttons.tooltip.camera_shutter_button": "按下触发机械快门声、瞬时闪光脉冲与过片复位。",
+  "infinitybuttons.tooltip.lightroom_print_button": "桌面暗房印相开关，按下时亮起暖红显影微光。",
+  "infinitybuttons.tooltip.photograph_frame_secret_button": "挂墙相框暗钮，按下时绕顶部挂钉微倾并触发隐藏红石。"
 }

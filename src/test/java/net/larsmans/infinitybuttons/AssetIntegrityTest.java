@@ -17,6 +17,8 @@ import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateItems;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlocks;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerItems;
+import net.larsmans.infinitybuttons.compat.exposure.ExposureBlocks;
+import net.larsmans.infinitybuttons.compat.exposure.ExposureItems;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightItems;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
@@ -720,6 +722,7 @@ class AssetIntegrityTest {
         addRegistryEntries(ids, BopBlocks.BLOCKS.getEntries());
         addRegistryEntries(ids, CreateBlocks.BLOCKS.getEntries());
         addRegistryEntries(ids, DeeperDarkerBlocks.BLOCKS.getEntries());
+        addRegistryEntries(ids, ExposureBlocks.BLOCKS.getEntries());
         addRegistryEntries(ids, FarmersDelightBlocks.BLOCKS.getEntries());
         addRegistryEntries(ids, HandcraftedBlocks.BLOCKS.getEntries());
         addRegistryEntries(ids, MyNethersDelightBlocks.BLOCKS.getEntries());
@@ -738,6 +741,7 @@ class AssetIntegrityTest {
         addItemEntries(ids, BopItems.ITEMS.getEntries());
         addItemEntries(ids, CreateItems.ITEMS.getEntries());
         addItemEntries(ids, DeeperDarkerItems.ITEMS.getEntries());
+        addItemEntries(ids, ExposureItems.ITEMS.getEntries());
         addItemEntries(ids, FarmersDelightItems.ITEMS.getEntries());
         addItemEntries(ids, HandcraftedItems.ITEMS.getEntries());
         addItemEntries(ids, MyNethersDelightItems.ITEMS.getEntries());

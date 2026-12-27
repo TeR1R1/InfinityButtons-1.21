@@ -31,6 +31,8 @@ import net.larsmans.infinitybuttons.compat.chipped.ChippedWorkbenchButton;
 import net.larsmans.infinitybuttons.compat.create.CreateMechanicalButton;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlocks;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerButton;
+import net.larsmans.infinitybuttons.compat.exposure.ExposureBlocks;
+import net.larsmans.infinitybuttons.compat.exposure.ExposureOpticalButton;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedPropButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.HoglinTrophyButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
@@ -379,6 +381,40 @@ class BlockRenderLayerTest {
                     .getAsJsonObject();
             assertEquals("minecraft:cutout", json.get("render_type").getAsString(),
                     () -> "Expected minecraft:cutout render_type in " + template);
+        }
+    }
+
+    @Test
+    void testExposureOpticalButtonsClassifyAsCutout() throws IOException {
+        assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT, BlockRenderLayerHelper.classifyType(ExposureOpticalButton.class));
+        assertTrue(BlockRenderLayerHelper.isCutoutBlockType(ExposureOpticalButton.class));
+
+        Set<String> exposurePaths = new TreeSet<>();
+        for (RegistryEntry<? extends Block> entry : ExposureBlocks.BLOCKS.getEntries()) {
+            exposurePaths.add(entry.getId().getPath());
+        }
+        assertEquals(Set.of(
+                "camera_shutter_button",
+                "lightroom_print_button",
+                "photograph_frame_secret_button"
+        ), exposurePaths);
+
+        Path exposureModelsDir = resolveSafeEmergencyButtonModelsDirectory().getParent().getParent().resolve("exposure");
+        for (String model : List.of(
+                "camera_shutter_button.json",
+                "camera_shutter_button_pressed.json",
+                "camera_shutter_button_inventory.json",
+                "lightroom_print_button.json",
+                "lightroom_print_button_pressed.json",
+                "lightroom_print_button_inventory.json",
+                "photograph_frame_secret_button.json",
+                "photograph_frame_secret_button_pressed.json",
+                "photograph_frame_secret_button_inventory.json"
+        )) {
+            JsonObject json = JsonParser.parseString(Files.readString(exposureModelsDir.resolve(model), StandardCharsets.UTF_8))
+                    .getAsJsonObject();
+            assertEquals("minecraft:cutout", json.get("render_type").getAsString(),
+                    () -> "Expected minecraft:cutout render_type in " + model);
         }
     }
 

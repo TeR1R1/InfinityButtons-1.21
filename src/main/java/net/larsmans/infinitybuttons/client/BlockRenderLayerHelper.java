@@ -26,6 +26,9 @@ import net.larsmans.infinitybuttons.compat.create.CreateMechanicalButton;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlocks;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerButton;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerCompat;
+import net.larsmans.infinitybuttons.compat.exposure.ExposureBlocks;
+import net.larsmans.infinitybuttons.compat.exposure.ExposureCompat;
+import net.larsmans.infinitybuttons.compat.exposure.ExposureOpticalButton;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
@@ -123,6 +126,7 @@ public final class BlockRenderLayerHelper {
                 || WaystonesRunicButton.class.isAssignableFrom(blockClass)
                 || AnotherFurnitureMechanismButton.class.isAssignableFrom(blockClass)
                 || DeeperDarkerButton.class.isAssignableFrom(blockClass)
+                || ExposureOpticalButton.class.isAssignableFrom(blockClass)
                 //? if neoforge {
                 || CarminiteReactorButton.class.isAssignableFrom(blockClass)
                 || TwilightJarButton.class.isAssignableFrom(blockClass)
@@ -161,6 +165,9 @@ public final class BlockRenderLayerHelper {
         }
         if (IBServices.PLATFORM.isModLoaded(DeeperDarkerCompat.DEEPER_DARKER_MOD_ID)) {
             registerEntries(DeeperDarkerBlocks.BLOCKS.getEntries(), registrar);
+        }
+        if (IBServices.PLATFORM.isModLoaded(ExposureCompat.EXPOSURE_MOD_ID)) {
+            registerEntries(ExposureBlocks.BLOCKS.getEntries(), registrar);
         }
         //? if neoforge {
         if (IBServices.PLATFORM.isModLoaded(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID)) {

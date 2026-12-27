@@ -454,5 +454,11 @@
   "infinitybuttons.tooltip.sculk_jaw_button": "Snaps its sculk jaws shut with a bite and bursts of sculk energy when pressed",
   "infinitybuttons.tooltip.sculk_transmitter_button": "Emits a resonant sonic pulse and sculk charge when pressed or struck by projectiles",
   "infinitybuttons.tooltip.porous_sculk_gleam_button": "Breathes with bioluminescent sculk light that flares brightly when pressed",
-  "infinitybuttons.tooltip.ancient_vase_button": "Disguised ancient relic vase that shudders and releases sculk souls when pressed"
+  "infinitybuttons.tooltip.ancient_vase_button": "Disguised ancient relic vase that shudders and releases sculk souls when pressed",
+  "block.infinitybuttons.camera_shutter_button": "Camera Shutter Button",
+  "block.infinitybuttons.lightroom_print_button": "Lightroom Print Button",
+  "block.infinitybuttons.photograph_frame_secret_button": "Photograph Frame Secret Button",
+  "infinitybuttons.tooltip.camera_shutter_button": "Snaps a mechanical camera shutter with a momentary flash pulse and film advance.",
+  "infinitybuttons.tooltip.lightroom_print_button": "Tabletop darkroom print switch that glows with warm red safelight when pressed.",
+  "infinitybuttons.tooltip.photograph_frame_secret_button": "Wall-hung photograph frame that subtly tilts around its nail to trigger hidden redstone."
 }

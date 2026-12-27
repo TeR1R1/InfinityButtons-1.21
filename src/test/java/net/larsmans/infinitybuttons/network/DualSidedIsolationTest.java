@@ -69,6 +69,8 @@ class DualSidedIsolationTest {
         "net.larsmans.infinitybuttons.compat.create.client.CreateClientCompat",
         "net.larsmans.infinitybuttons.compat.create.client.CreateMechanicalBlockEntityRenderer",
         "net.larsmans.infinitybuttons.compat.deeperdarker.client.DeeperDarkerBlockEntityRenderer",
+        "net.larsmans.infinitybuttons.compat.exposure.client.ExposureClientCompat",
+        "net.larsmans.infinitybuttons.compat.exposure.client.ExposureOpticalBlockEntityRenderer",
         "net.larsmans.infinitybuttons.compat.farmersdelight.client.FarmersDelightKitchenBlockEntityRenderer",
         "net.larsmans.infinitybuttons.compat.supplementaries.client.SupplementariesClientCompat",
         "net.larsmans.infinitybuttons.compat.supplementaries.client.SupplementariesMechanismBlockEntityRenderer",
@@ -122,7 +124,8 @@ class DualSidedIsolationTest {
                 "handcrafted",
                 "waystones",
                 "anotherfurniture",
-                "deeperdarker"
+                "deeperdarker",
+                "exposure"
         ));
         //? if neoforge {
         expectedCompatSubpackages.add("twilightforest");
@@ -185,6 +188,8 @@ class DualSidedIsolationTest {
                 "net/larsmans/infinitybuttons/compat/create/client/CreateClientCompat",
                 "net/larsmans/infinitybuttons/compat/create/client/CreateMechanicalBlockEntityRenderer",
                 "net/larsmans/infinitybuttons/compat/deeperdarker/client/DeeperDarkerBlockEntityRenderer",
+                "net/larsmans/infinitybuttons/compat/exposure/client/ExposureClientCompat",
+                "net/larsmans/infinitybuttons/compat/exposure/client/ExposureOpticalBlockEntityRenderer",
                 "net/larsmans/infinitybuttons/compat/supplementaries/client/SupplementariesClientCompat",
                 "net/larsmans/infinitybuttons/compat/supplementaries/client/SupplementariesMechanismBlockEntityRenderer",
                 "net/larsmans/infinitybuttons/compat/twilightforest/client/TwilightForestClientCompat",

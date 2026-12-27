@@ -454,5 +454,11 @@
   "infinitybuttons.tooltip.sculk_jaw_button": "Cierra sus mandíbulas de sculk de un mordisco y libera energía sculk al pulsarse",
   "infinitybuttons.tooltip.sculk_transmitter_button": "Emite un pulso sónico resonante al pulsarse o recibir proyectiles",
   "infinitybuttons.tooltip.porous_sculk_gleam_button": "Pulsa con luz bioluminiscente de sculk que brilla intensamente al pulsarse",
-  "infinitybuttons.tooltip.ancient_vase_button": "Vasija antigua camuflada que vibra y libera almas de sculk al pulsarse"
+  "infinitybuttons.tooltip.ancient_vase_button": "Vasija antigua camuflada que vibra y libera almas de sculk al pulsarse",
+  "block.infinitybuttons.camera_shutter_button": "Botón de obturador de cámara",
+  "block.infinitybuttons.lightroom_print_button": "Botón de cuarto oscuro",
+  "block.infinitybuttons.photograph_frame_secret_button": "Botón secreto de marco de fotos",
+  "infinitybuttons.tooltip.camera_shutter_button": "Dispara un obturador mecánico con un destello momentáneo y avance de película.",
+  "infinitybuttons.tooltip.lightroom_print_button": "Interruptor de mesa de cuarto oscuro que emite una cálida luz roja al pulsarlo.",
+  "infinitybuttons.tooltip.photograph_frame_secret_button": "Marco de fotos de pared que se inclina suavemente para activar redstone oculta."
 }
