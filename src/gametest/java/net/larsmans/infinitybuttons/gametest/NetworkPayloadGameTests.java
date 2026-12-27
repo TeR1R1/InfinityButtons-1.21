@@ -3,6 +3,7 @@ package net.larsmans.infinitybuttons.gametest;
 import com.mojang.authlib.GameProfile;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.embedded.EmbeddedChannel;
+import io.netty.util.ReferenceCountUtil;
 //? if neoforge && <1.21.5 {
 import net.larsmans.infinitybuttons.InfinityButtons;
 //?}
@@ -12,9 +13,11 @@ import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButton;
 import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButtonEnum;
 import net.larsmans.infinitybuttons.config.AlarmEnum;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
+import net.larsmans.infinitybuttons.network.AlarmPayload;
 import net.larsmans.infinitybuttons.network.ConfigSyncPayload;
 import net.larsmans.infinitybuttons.network.IBNetwork;
 import net.larsmans.infinitybuttons.network.LetterButtonSelectPayload;
+import net.larsmans.infinitybuttons.network.OpenLetterScreenPayload;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 //? if neoforge && <1.21.5 {
@@ -26,7 +29,15 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 //? if >=1.21.5 {
 /*import net.minecraft.network.chat.Component;
 *///?}
+//? if fabric {
+/*import net.fabricmc.fabric.impl.networking.RegistrationPayload;
+import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
+*///?}
+import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.protocol.game.ClientboundBundlePacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
@@ -40,6 +51,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ObserverBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.border.WorldBorder;
 //? if neoforge && <1.21.5 {
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -48,6 +60,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
 //?}
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 //? if neoforge && <1.21.5 {
@@ -259,6 +273,65 @@ public class NetworkPayloadGameTests {
     //? if neoforge && <1.21.5 {
     @GameTest(template = "empty")
     //?}
+    public static void letterButtonSelectRejectsDisallowedInteraction(GameTestHelper helper) {
+        BlockPos buttonPos = placeLetterButton(helper, new BlockPos(1, 2, 1));
+        BlockPos absPos = helper.absolutePos(buttonPos);
+        ServerLevel level = helper.getLevel();
+
+        ServerPlayer player = createRealServerPlayer(level, GameType.SURVIVAL);
+        player.setPos(absPos.getX() + 0.5, absPos.getY(), absPos.getZ() + 0.5);
+
+        WorldBorder border = level.getWorldBorder();
+        double originalCenterX = border.getCenterX();
+        double originalCenterZ = border.getCenterZ();
+        double originalSize = border.getSize();
+        try {
+            border.setCenter(absPos.getX() + 10_000.0, absPos.getZ() + 10_000.0);
+            border.setSize(16.0);
+
+            if (!level.isLoaded(absPos)) {
+                fail(helper, "Expected LetterButton chunk to remain loaded for mayInteract test");
+                return;
+            }
+            if (!LetterButton.canEdit(player)) {
+                fail(helper, "Expected survival player to satisfy LetterButton.canEdit");
+                return;
+            }
+            if (!player.canInteractWithBlock(absPos, 1.0)) {
+                fail(helper, "Expected positioned player to remain within block interaction reach");
+                return;
+            }
+            if (level.mayInteract(player, absPos)) {
+                fail(helper, "Expected level.mayInteract to return false outside shrunk WorldBorder");
+                return;
+            }
+
+            LetterButtonSelectPayload.handle(
+                    new LetterButtonSelectPayload(absPos, LetterButtonEnum.W),
+                    player
+            );
+
+            LetterButtonEnum actual = helper.getBlockState(buttonPos).getValue(LetterButton.CHARACTER);
+            if (actual != LetterButtonEnum.NONE) {
+                fail(helper, "Player failing level.mayInteract unexpectedly modified LetterButton to " + actual);
+                return;
+            }
+        } finally {
+            border.setCenter(originalCenterX, originalCenterZ);
+            border.setSize(originalSize);
+        }
+
+        if (!level.mayInteract(player, absPos)) {
+            fail(helper, "Expected WorldBorder restoration to re-enable level.mayInteract");
+            return;
+        }
+
+        helper.succeed();
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty")
+    //?}
     public static void serverPacketDispatchSmokeTest(GameTestHelper helper) {
         BlockPos letterPos = placeLetterButton(helper, new BlockPos(1, 2, 1));
         BlockPos emergencySupportPos = new BlockPos(3, 1, 1);
@@ -270,7 +343,9 @@ public class NetworkPayloadGameTests {
                         .setValue(EmergencyButton.FACE, AttachFace.FLOOR)
         );
 
-        ServerPlayer serverPlayer = createRealServerPlayer(helper.getLevel(), GameType.SURVIVAL);
+        TestPlayerSession session = createRealServerPlayerSession(helper.getLevel(), GameType.SURVIVAL);
+        ServerPlayer serverPlayer = session.player();
+        EmbeddedChannel channel = session.channel();
         //? if neoforge {
         for (ServerPlayer existing : helper.getLevel().players()) {
             NetworkRegistry.configureMockConnection(existing.connection.getConnection());
@@ -282,12 +357,41 @@ public class NetworkPayloadGameTests {
         BlockPos absLetterPos = helper.absolutePos(letterPos);
         BlockPos absEmergencyPos = helper.absolutePos(emergencyPos);
 
+        drainOutboundMessages(channel);
         letterButton.openScreen(absLetterPos, serverPlayer);
+        List<CustomPacketPayload> openScreenPayloads = drainOutboundCustomPayloads(channel);
+        OpenLetterScreenPayload expectedOpenPayload = new OpenLetterScreenPayload(absLetterPos);
+        if (openScreenPayloads.size() != 1 || !expectedOpenPayload.equals(openScreenPayloads.get(0))) {
+            fail(helper, "Expected single outbound " + expectedOpenPayload + ", got " + openScreenPayloads);
+            return;
+        }
+
         letterButton.openScreen(absLetterPos, armorStand);
         letterButton.openScreen(absLetterPos, null);
+        List<CustomPacketPayload> nonPlayerPayloads = drainOutboundCustomPayloads(channel);
+        if (!nonPlayerPayloads.isEmpty()) {
+            fail(helper, "Expected no outbound payloads for ArmorStand/null openScreen, got " + nonPlayerPayloads);
+            return;
+        }
 
         EmergencyButton.emergencySound(helper.getLevel(), absEmergencyPos);
+        List<CustomPacketPayload> alarmPayloads = drainOutboundCustomPayloads(channel);
+        AlarmPayload expectedAlarmPayload = new AlarmPayload(
+                absEmergencyPos,
+                InfinityButtonsConfig.server().alarmSoundType()
+        );
+        if (alarmPayloads.size() != 1 || !expectedAlarmPayload.equals(alarmPayloads.get(0))) {
+            fail(helper, "Expected single outbound " + expectedAlarmPayload + ", got " + alarmPayloads);
+            return;
+        }
+
         IBNetwork.sendConfigSync(serverPlayer);
+        List<CustomPacketPayload> configSyncPayloads = drainOutboundCustomPayloads(channel);
+        ConfigSyncPayload expectedConfigPayload = ConfigSyncPayload.fromServerConfig(InfinityButtonsConfig.server());
+        if (configSyncPayloads.size() != 1 || !expectedConfigPayload.equals(configSyncPayloads.get(0))) {
+            fail(helper, "Expected single outbound " + expectedConfigPayload + ", got " + configSyncPayloads);
+            return;
+        }
 
         // Verify ConfigSyncPayload codec round-trip and synced server config override lifecycle
         InfinityButtonsConfig.ServerConfig customConfig = new InfinityButtonsConfig.ServerConfig(
@@ -347,18 +451,70 @@ public class NetworkPayloadGameTests {
     }
 
     private static ServerPlayer createRealServerPlayer(ServerLevel level, GameType gameType) {
+        return createRealServerPlayerSession(level, gameType).player();
+    }
+
+    private static TestPlayerSession createRealServerPlayerSession(ServerLevel level, GameType gameType) {
         MinecraftServer server = level.getServer();
         GameProfile profile = new GameProfile(UUID.randomUUID(), "ib-net-test-player");
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(profile, false);
         ServerPlayer player = new TestServerPlayer(server, level, cookie.gameProfile(), cookie.clientInformation());
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
-        new EmbeddedChannel(connection);
+        EmbeddedChannel channel = new EmbeddedChannel(connection);
         //? if neoforge {
         NetworkRegistry.configureMockConnection(connection);
         //?}
         server.getPlayerList().placeNewPlayer(connection, player, cookie);
         player.setGameMode(gameType);
-        return player;
+        //? if fabric {
+        /*player.connection.handleCustomPayload(new ServerboundCustomPayloadPacket(new RegistrationPayload(
+                RegistrationPayload.REGISTER,
+                List.of(
+                        OpenLetterScreenPayload.TYPE.id(),
+                        AlarmPayload.TYPE.id(),
+                        ConfigSyncPayload.TYPE.id()
+                )
+        )));
+        *///?}
+        drainOutboundMessages(channel);
+        return new TestPlayerSession(player, channel);
+    }
+
+    private static void drainOutboundMessages(EmbeddedChannel channel) {
+        channel.runPendingTasks();
+        Object message;
+        while ((message = channel.outboundMessages().poll()) != null) {
+            ReferenceCountUtil.release(message);
+        }
+    }
+
+    private static List<CustomPacketPayload> drainOutboundCustomPayloads(EmbeddedChannel channel) {
+        channel.runPendingTasks();
+        List<CustomPacketPayload> payloads = new ArrayList<>();
+        Object message;
+        while ((message = channel.outboundMessages().poll()) != null) {
+            try {
+                collectCustomPayloads(message, payloads);
+            } finally {
+                ReferenceCountUtil.release(message);
+            }
+        }
+        return payloads;
+    }
+
+    private static void collectCustomPayloads(Object message, List<CustomPacketPayload> target) {
+        if (message instanceof ClientboundCustomPayloadPacket customPacket) {
+            target.add(customPacket.payload());
+            return;
+        }
+        if (message instanceof ClientboundBundlePacket bundlePacket) {
+            for (Packet<?> subPacket : bundlePacket.subPackets()) {
+                collectCustomPayloads(subPacket, target);
+            }
+        }
+    }
+
+    private record TestPlayerSession(ServerPlayer player, EmbeddedChannel channel) {
     }
 
     private static void fail(GameTestHelper helper, String message) {

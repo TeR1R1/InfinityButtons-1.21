@@ -1,5 +1,8 @@
 package net.larsmans.infinitybuttons.compat.farmersdelight;
 
+import net.larsmans.infinitybuttons.util.AnimationMath;
+import org.jetbrains.annotations.Nullable;
+
 /**
  * Pure-math nonlinear easing curves and articulated utensil pose solver for
  * Farmer's Delight interactive kitchen buttons. Kept free of client imports so
@@ -7,46 +10,96 @@ package net.larsmans.infinitybuttons.compat.farmersdelight;
  */
 public final class FarmersDelightKitchenAnimation {
 
-    private static final float DEFAULT_OVERSHOOT = 1.70158f;
+    /** Cooking pot lid hinge X coordinate in block pixels (east rim). */
+    public static final float COOKING_POT_LID_HINGE_X_PX = 13.5f;
+    /** Cooking pot lid hinge Y coordinate in block pixels (pot rim height). */
+    public static final float COOKING_POT_LID_HINGE_Y_PX = 10.0f;
+    /** Cooking pot lid western edge X coordinate in block pixels. */
+    public static final float COOKING_POT_LID_WEST_X_PX = 2.5f;
+    /** Cooking pot lid plate top Y coordinate in block pixels. */
+    public static final float COOKING_POT_LID_TOP_Y_PX = 11.0f;
+    /** Cooking pot rim height in block units ({@code 10 / 16}). */
+    public static final float COOKING_POT_RIM_Y_BLOCKS = COOKING_POT_LID_HINGE_Y_PX / 16.0f;
+
+    /** Horizontal render bounds expansion (in blocks) covering the 11-pixel protruding skillet handle in all 4 facings. */
+    public static final double EXPANDED_RENDER_BOUNDS_XZ_MARGIN = 0.75;
+    /** Vertical upper render bound (in blocks) covering the lifted and opened cooking pot lid at peak overshoot. */
+    public static final double EXPANDED_RENDER_BOUNDS_MAX_Y = 1.5;
+
+    private static final RenderBounds UNIT_RENDER_BOUNDS = new RenderBounds(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
+    private static final RenderBounds EXPANDED_RENDER_BOUNDS = new RenderBounds(
+            -EXPANDED_RENDER_BOUNDS_XZ_MARGIN,
+            0.0,
+            -EXPANDED_RENDER_BOUNDS_XZ_MARGIN,
+            1.0 + EXPANDED_RENDER_BOUNDS_XZ_MARGIN,
+            EXPANDED_RENDER_BOUNDS_MAX_Y,
+            1.0 + EXPANDED_RENDER_BOUNDS_XZ_MARGIN
+    );
 
     private FarmersDelightKitchenAnimation() {
+    }
+
+    /**
+     * Returns {@code true} if the given utensil renders geometry outside the standard {@code [0, 1]^3} block bounds
+     * (e.g. the skillet's protruding long handle or the cooking pot's hinged lid when open).
+     */
+    public static boolean needsExpandedRenderBounds(@Nullable FarmersDelightKitchenButton.KitchenUtensilType type) {
+        return type == FarmersDelightKitchenButton.KitchenUtensilType.SKILLET
+                || type == FarmersDelightKitchenButton.KitchenUtensilType.COOKING_POT;
+    }
+
+    /**
+     * Returns compact local render bounds (relative to the block's origin) for frustum culling.
+     * Falls back safely to the standard unit block bounds for {@code CUTTING_BOARD} or {@code null}.
+     */
+    public static RenderBounds renderBoundsFor(@Nullable FarmersDelightKitchenButton.KitchenUtensilType type) {
+        return needsExpandedRenderBounds(type) ? EXPANDED_RENDER_BOUNDS : UNIT_RENDER_BOUNDS;
+    }
+
+    /**
+     * Computes the transformed Y coordinate (in blocks) of a local cooking pot lid point {@code (localXPx, localYPx)}
+     * under the renderer's east-rim hinge transform: translate to {@code (13.5, 10 + lidLift)},
+     * rotate around {@code +Z} by {@code -lidAngleDeg}, and translate back.
+     */
+    public static float computeCookingPotLidPointYBlocks(float localXPx, float localYPx, UtensilPose pose) {
+        float dxBlocks = (localXPx - COOKING_POT_LID_HINGE_X_PX) / 16.0f;
+        float dyBlocks = (localYPx - COOKING_POT_LID_HINGE_Y_PX) / 16.0f;
+        double angleRad = Math.toRadians(-pose.lidAngleDeg());
+        double rotatedY = dxBlocks * Math.sin(angleRad) + dyBlocks * Math.cos(angleRad);
+        return COOKING_POT_RIM_Y_BLOCKS + pose.lidLiftBlocks() + (float) rotatedY;
+    }
+
+    /**
+     * Computes the transformed Y coordinate (in blocks) of the cooking pot lid's western bottom edge
+     * {@code (2.5, 10)} in pixels.
+     */
+    public static float computeCookingPotLidWestEdgeYBlocks(UtensilPose pose) {
+        return computeCookingPotLidPointYBlocks(COOKING_POT_LID_WEST_X_PX, COOKING_POT_LID_HINGE_Y_PX, pose);
     }
 
     /**
      * Clamps {@code t} into {@code [0, 1]}.
      */
     public static float clamp01(float t) {
-        if (t <= 0.0f) {
-            return 0.0f;
-        }
-        return Math.min(t, 1.0f);
+        return AnimationMath.clamp01(t);
     }
 
     /**
      * Nonlinear ease-out-back curve producing a lively tactile overshoot before settling at 1.
      */
     public static float easeOutBack(float t, float overshoot) {
-        float x = clamp01(t);
-        float c1 = Math.max(0.0f, overshoot);
-        float c3 = c1 + 1.0f;
-        float shifted = x - 1.0f;
-        return 1.0f + c3 * shifted * shifted * shifted + c1 * shifted * shifted;
+        return AnimationMath.easeOutBack(t, overshoot);
     }
 
     public static float easeOutBack(float t) {
-        return easeOutBack(t, DEFAULT_OVERSHOOT);
+        return AnimationMath.easeOutBack(t);
     }
 
     /**
      * Smooth cubic ease-in-out curve for organic release transitions.
      */
     public static float easeInOutCubic(float t) {
-        float x = clamp01(t);
-        if (x < 0.5f) {
-            return 4.0f * x * x * x;
-        }
-        float inv = -2.0f * x + 2.0f;
-        return 1.0f - (inv * inv * inv) * 0.5f;
+        return AnimationMath.easeInOutCubic(t);
     }
 
     /**
@@ -54,11 +107,7 @@ public final class FarmersDelightKitchenAnimation {
      * Starts at 0, peaks quickly, and smoothly rings out to 0 for settle bounces and pendulum sway.
      */
     public static float dampedSpringImpulse(float elapsedTicks, float frequency, float damping) {
-        if (elapsedTicks <= 0.0f) {
-            return 0.0f;
-        }
-        double decay = Math.exp(-damping * elapsedTicks);
-        return (float) (decay * Math.sin(frequency * elapsedTicks));
+        return AnimationMath.dampedSpringImpulse(elapsedTicks, frequency, damping);
     }
 
     /**
@@ -167,6 +216,24 @@ public final class FarmersDelightKitchenAnimation {
                 spoonRiseBlocks,
                 spoonTiltDeg
         );
+    }
+
+    /**
+     * Compact local render bounds relative to a block's origin {@code (0, 0, 0)} in block units.
+     */
+    public record RenderBounds(
+            double minX,
+            double minY,
+            double minZ,
+            double maxX,
+            double maxY,
+            double maxZ
+    ) {
+        public boolean containsPoint(double x, double y, double z) {
+            return x >= this.minX && x <= this.maxX
+                    && y >= this.minY && y <= this.maxY
+                    && z >= this.minZ && z <= this.maxZ;
+        }
     }
 
     /**

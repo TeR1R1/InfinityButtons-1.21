@@ -2,7 +2,7 @@ package net.larsmans.infinitybuttons.item;
 
 import net.larsmans.infinitybuttons.advancement.InfinityButtonsTriggers;
 //? if >=1.21.5 {
-/*import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
+/*import net.larsmans.infinitybuttons.registry.IBRegistrationHelpers;
 *///?}
 //? if >=1.21.4 {
 /*import net.minecraft.core.component.DataComponents;
@@ -33,8 +33,6 @@ import net.minecraft.world.level.block.Block;
 //? if >=1.21.5 {
 /*import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.Consumer;
 *///?}
 
@@ -69,11 +67,7 @@ public class SafeEmergencyButtonItem extends BlockItem implements Equipable {
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltipDisplay, tooltipAdder, flag);
-        if (this.getBlock() instanceof HoverTextBlock hoverTextBlock) {
-            List<Component> lines = new ArrayList<>();
-            hoverTextBlock.appendHoverText(stack, context, lines, flag);
-            lines.forEach(tooltipAdder);
-        }
+        IBRegistrationHelpers.appendBlockHoverText(this.getBlock(), stack, context, tooltipAdder, flag);
     }
     *///?} else {
     @Override

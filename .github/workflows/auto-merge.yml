@@ -25,9 +25,35 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+    env:
+      HAS_APP_CREDENTIALS: ${{ secrets.AUTO_MERGE_APP_ID != '' && secrets.AUTO_MERGE_APP_PRIVATE_KEY != '' }}
     steps:
+      - name: Generate GitHub App token
+        id: app-token
+        if: env.HAS_APP_CREDENTIALS == 'true'
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.AUTO_MERGE_APP_ID }}
+          private-key: ${{ secrets.AUTO_MERGE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-pull-requests: write
+
       - name: Enable squash auto-merge
         env:
-          GH_TOKEN: ${{ github.token }}
+          APP_TOKEN: ${{ steps.app-token.outputs.token }}
+          PAT_TOKEN: ${{ secrets.AUTO_MERGE_TOKEN }}
+          DEFAULT_TOKEN: ${{ github.token }}
           PR_URL: ${{ github.event.pull_request.html_url }}
-        run: gh pr merge --auto --squash "$PR_URL"
+        run: |
+          if [ -n "${APP_TOKEN}" ]; then
+            GH_TOKEN="${APP_TOKEN}"
+          elif [ -n "${PAT_TOKEN}" ]; then
+            GH_TOKEN="${PAT_TOKEN}"
+          else
+            echo "::warning::Dedicated auto-merge credentials (AUTO_MERGE_APP_ID/AUTO_MERGE_APP_PRIVATE_KEY or AUTO_MERGE_TOKEN) are not configured; falling back to github.token. Merges performed with github.token suppress post-merge main CI runs and Gradle cache refreshes. Configure repository secrets AUTO_MERGE_APP_ID and AUTO_MERGE_APP_PRIVATE_KEY (preferred) or AUTO_MERGE_TOKEN."
+            GH_TOKEN="${DEFAULT_TOKEN}"
+          fi
+          export GH_TOKEN
+          gh pr merge --auto --squash "${PR_URL}"

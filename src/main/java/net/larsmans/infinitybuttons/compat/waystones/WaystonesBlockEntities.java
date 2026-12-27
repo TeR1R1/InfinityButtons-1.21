@@ -1,17 +1,11 @@
 package net.larsmans.infinitybuttons.compat.waystones;
 
-//? if fabric {
-/*import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
-*///?}
 import net.larsmans.infinitybuttons.InfinityButtons;
+import net.larsmans.infinitybuttons.registry.IBRegistrationHelpers;
 import net.larsmans.infinitybuttons.registry.IBRegistry;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-
-//? if neoforge && >=1.21.4 {
-/*import java.util.Set;
-*///?}
 
 /**
  * Conditional BlockEntityType registrations for Waystones arcane runic buttons.
@@ -28,8 +22,7 @@ public final class WaystonesBlockEntities {
     }
 
     private static BlockEntityType<WaystonesRunicBlockEntity> createRunicButtonType() {
-        //? if fabric {
-        /*return FabricBlockEntityTypeBuilder.create(
+        return IBRegistrationHelpers.createBlockEntityType(
                 WaystonesRunicBlockEntity::new,
                 WaystonesBlocks.WAYSTONE_RUNIC_BUTTON.get(),
                 WaystonesBlocks.DEEPSLATE_WAYSTONE_RUNIC_BUTTON.get(),
@@ -38,31 +31,6 @@ public final class WaystonesBlockEntities {
                 WaystonesBlocks.WARP_PLATE_LOCK_BUTTON.get(),
                 WaystonesBlocks.SHARESTONE_RESONANCE_BUTTON.get(),
                 WaystonesBlocks.PORTSTONE_RESONANCE_BUTTON.get()
-        ).build();
-        *///?} elif >=1.21.4 {
-        /*return new BlockEntityType<>(
-                WaystonesRunicBlockEntity::new,
-                Set.of(
-                        WaystonesBlocks.WAYSTONE_RUNIC_BUTTON.get(),
-                        WaystonesBlocks.DEEPSLATE_WAYSTONE_RUNIC_BUTTON.get(),
-                        WaystonesBlocks.BLACKSTONE_WAYSTONE_RUNIC_BUTTON.get(),
-                        WaystonesBlocks.END_STONE_WAYSTONE_RUNIC_BUTTON.get(),
-                        WaystonesBlocks.WARP_PLATE_LOCK_BUTTON.get(),
-                        WaystonesBlocks.SHARESTONE_RESONANCE_BUTTON.get(),
-                        WaystonesBlocks.PORTSTONE_RESONANCE_BUTTON.get()
-                )
         );
-        *///?} else {
-        return BlockEntityType.Builder.of(
-                WaystonesRunicBlockEntity::new,
-                WaystonesBlocks.WAYSTONE_RUNIC_BUTTON.get(),
-                WaystonesBlocks.DEEPSLATE_WAYSTONE_RUNIC_BUTTON.get(),
-                WaystonesBlocks.BLACKSTONE_WAYSTONE_RUNIC_BUTTON.get(),
-                WaystonesBlocks.END_STONE_WAYSTONE_RUNIC_BUTTON.get(),
-                WaystonesBlocks.WARP_PLATE_LOCK_BUTTON.get(),
-                WaystonesBlocks.SHARESTONE_RESONANCE_BUTTON.get(),
-                WaystonesBlocks.PORTSTONE_RESONANCE_BUTTON.get()
-        ).build(null);
-        //?}
     }
 }

@@ -13,11 +13,25 @@ This mod supports **Minecraft 1.21.1, 1.21.4, and 1.21.5** on **NeoForge** and *
 
 Optional soft-dependency integrations are included for:
 - **Jade**
+- **WTHIT**
+- **The One Probe** (NeoForge 1.21.1 only)
 - **JEI**
 - **EMI**
+- **REI (Roughly Enough Items)**
 - **Sable Companion**
 - **Create**
 - **My Nether's Delight**
+- **Biomes O' Plenty**
+- **Farmer's Delight**
+- **Handcrafted**
+- **Supplementaries**
+- **Twilight Forest** (NeoForge only)
+- **Waystones**
+- **Chipped**
+- **Another Furniture**
+- **Deeper and Darker**
+- **Exposure**
+- **The Aether**
 
 ## Development
 To help us improve this mod, you can report any problems you encounter to our [issue tracker](https://github.com/TeR1R1/InfinityButtons-1.21/issues) in this repository.

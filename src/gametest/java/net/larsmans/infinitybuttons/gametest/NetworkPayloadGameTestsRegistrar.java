@@ -37,6 +37,10 @@ public final class NetworkPayloadGameTestsRegistrar {
                     NetworkPayloadGameTests::letterButtonSelectAllowsSurvivalAndCreativeAndNotifiesNeighbors
             ),
             GameTestRegistrarSupport.test(
+                    "letter_button_select_rejects_disallowed_interaction",
+                    NetworkPayloadGameTests::letterButtonSelectRejectsDisallowedInteraction
+            ),
+            GameTestRegistrarSupport.test(
                     "server_packet_dispatch_smoke_test",
                     NetworkPayloadGameTests::serverPacketDispatchSmokeTest
             )
