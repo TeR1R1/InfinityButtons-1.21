@@ -460,5 +460,16 @@
   "block.infinitybuttons.photograph_frame_secret_button": "Botón secreto de marco de fotos",
   "infinitybuttons.tooltip.camera_shutter_button": "Dispara un obturador mecánico con un destello momentáneo y avance de película.",
   "infinitybuttons.tooltip.lightroom_print_button": "Interruptor de mesa de cuarto oscuro que emite una cálida luz roja al pulsarlo.",
-  "infinitybuttons.tooltip.photograph_frame_secret_button": "Marco de fotos de pared que se inclina suavemente para activar redstone oculta."
+  "infinitybuttons.tooltip.photograph_frame_secret_button": "Marco de fotos de pared que se inclina suavemente para activar redstone oculta.",
+  "block.infinitybuttons.blue_aercloud_button": "Botón de Nube Azul",
+  "block.infinitybuttons.aether_altar_button": "Botón de Altar del Aether",
+  "block.infinitybuttons.chest_mimic_button": "Interruptor de Cofre Mímico",
+  "block.infinitybuttons.carved_stone_secret_button": "Botón Secreto de Piedra Tallada",
+  "block.infinitybuttons.angelic_stone_secret_button": "Botón Secreto de Piedra Angelical",
+  "block.infinitybuttons.hellfire_stone_secret_button": "Botón Secreto de Piedra de Fuego Infernal",
+  "block.infinitybuttons.ambrosium_torch_button": "Botón de Antorcha de Ambrosio",
+  "block.infinitybuttons.ambrosium_wall_torch_button": "Botón de Antorcha de Ambrosio de Pared",
+  "infinitybuttons.tooltip.blue_aercloud_button": "Se comprime con un rebote elástico de nube azul al pulsarlo.",
+  "infinitybuttons.tooltip.aether_altar_button": "Pulsa con resplandor celestial de ambrosio y polvo estelar al activarlo.",
+  "infinitybuttons.tooltip.chest_mimic_button": "Interruptor de trampa mímica que abre su tapa con rebote amortiguado."
 }

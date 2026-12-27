@@ -8,6 +8,8 @@ import net.larsmans.infinitybuttons.InfinityButtons;
 import net.larsmans.infinitybuttons.MinecraftTestBootstrapExtension;
 import net.larsmans.infinitybuttons.advancement.InfinityButtonsTriggers;
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
+import net.larsmans.infinitybuttons.compat.aether.AetherBlocks;
+import net.larsmans.infinitybuttons.compat.aether.AetherItems;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlocks;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureItems;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
@@ -890,6 +892,9 @@ class DatapackSemanticsTest {
         for (RegistryEntry<? extends Block> holder : ExposureBlocks.BLOCKS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
+        for (RegistryEntry<? extends Block> holder : AetherBlocks.BLOCKS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
         //? if neoforge {
         for (RegistryEntry<? extends Block> holder : TwilightForestBlocks.BLOCKS.getEntries()) {
             paths.add(holder.getId().getPath());
@@ -936,6 +941,9 @@ class DatapackSemanticsTest {
             paths.add(holder.getId().getPath());
         }
         for (RegistryEntry<? extends Item> holder : ExposureItems.ITEMS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        for (RegistryEntry<? extends Item> holder : AetherItems.ITEMS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
         //? if neoforge {
@@ -988,7 +996,8 @@ class DatapackSemanticsTest {
         Set<String> delegated = new TreeSet<>();
         List<String> blockSources = List.of(
                 "src/main/java/net/larsmans/infinitybuttons/block/InfinityButtonsBlocks.java",
-                "src/main/java/net/larsmans/infinitybuttons/compat/mynethersdelight/MyNethersDelightBlocks.java"
+                "src/main/java/net/larsmans/infinitybuttons/compat/mynethersdelight/MyNethersDelightBlocks.java",
+                "src/main/java/net/larsmans/infinitybuttons/compat/aether/AetherBlocks.java"
         );
         for (String relSource : blockSources) {
             Path blocksSource = repoRoot.resolve(relSource);

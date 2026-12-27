@@ -1,0 +1,7 @@
+{
+  "parent": "infinitybuttons:block/wall_torch_pressed",
+  "textures": {
+    "torch": "aether:block/utility/ambrosium_torch"
+  },
+  "render_type": "cutout"
+}

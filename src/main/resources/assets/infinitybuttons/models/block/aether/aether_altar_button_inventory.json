@@ -1,0 +1,7 @@
+{
+  "parent": "infinitybuttons:block/aether/celestial_button_cutout_inventory",
+  "textures": {
+    "top": "aether:block/utility/altar_top",
+    "side": "aether:block/utility/altar_side"
+  }
+}

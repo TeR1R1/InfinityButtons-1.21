@@ -11,6 +11,9 @@ import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyBu
 import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButton;
 import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
+import net.larsmans.infinitybuttons.compat.aether.AetherBlocks;
+import net.larsmans.infinitybuttons.compat.aether.AetherCelestialButton;
+import net.larsmans.infinitybuttons.compat.aether.AetherCompat;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlocks;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureCompat;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureMechanismButton;
@@ -88,6 +91,9 @@ public final class BlockRenderLayerHelper {
         if (block instanceof BopFantasyButton fantasyButton) {
             return fantasyButton.isTranslucent() ? RenderLayer.TRANSLUCENT : RenderLayer.CUTOUT;
         }
+        if (block instanceof AetherCelestialButton celestialButton) {
+            return celestialButton.isTranslucent() ? RenderLayer.TRANSLUCENT : RenderLayer.CUTOUT;
+        }
         return classifyType(block.getClass());
     }
 
@@ -127,6 +133,7 @@ public final class BlockRenderLayerHelper {
                 || AnotherFurnitureMechanismButton.class.isAssignableFrom(blockClass)
                 || DeeperDarkerButton.class.isAssignableFrom(blockClass)
                 || ExposureOpticalButton.class.isAssignableFrom(blockClass)
+                || AetherCelestialButton.class.isAssignableFrom(blockClass)
                 //? if neoforge {
                 || CarminiteReactorButton.class.isAssignableFrom(blockClass)
                 || TwilightJarButton.class.isAssignableFrom(blockClass)
@@ -168,6 +175,9 @@ public final class BlockRenderLayerHelper {
         }
         if (IBServices.PLATFORM.isModLoaded(ExposureCompat.EXPOSURE_MOD_ID)) {
             registerEntries(ExposureBlocks.BLOCKS.getEntries(), registrar);
+        }
+        if (IBServices.PLATFORM.isModLoaded(AetherCompat.AETHER_MOD_ID)) {
+            registerEntries(AetherBlocks.BLOCKS.getEntries(), registrar);
         }
         //? if neoforge {
         if (IBServices.PLATFORM.isModLoaded(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID)) {

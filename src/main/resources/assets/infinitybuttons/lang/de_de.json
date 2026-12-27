@@ -460,5 +460,16 @@
   "block.infinitybuttons.photograph_frame_secret_button": "Fotorahmen-Geheimknopf",
   "infinitybuttons.tooltip.camera_shutter_button": "Löst einen mechanischen Kameraverschluss mit kurzem Blitzimpuls und Filmtransport aus.",
   "infinitybuttons.tooltip.lightroom_print_button": "Dunkelkammer-Tischschalter, der beim Drücken in warmem rotem Licht leuchtet.",
-  "infinitybuttons.tooltip.photograph_frame_secret_button": "Wandfotorahmen, der sich beim Drücken leicht neigt und verstecktes Redstone auslöst."
+  "infinitybuttons.tooltip.photograph_frame_secret_button": "Wandfotorahmen, der sich beim Drücken leicht neigt und verstecktes Redstone auslöst.",
+  "block.infinitybuttons.blue_aercloud_button": "Blauer Aercloud-Knopf",
+  "block.infinitybuttons.aether_altar_button": "Aether-Altar-Knopf",
+  "block.infinitybuttons.chest_mimic_button": "Truhen-Mimik-Schalter",
+  "block.infinitybuttons.carved_stone_secret_button": "Geheimer Geschnitzter-Stein-Knopf",
+  "block.infinitybuttons.angelic_stone_secret_button": "Geheimer Engelsstein-Knopf",
+  "block.infinitybuttons.hellfire_stone_secret_button": "Geheimer Höllenfeuerstein-Knopf",
+  "block.infinitybuttons.ambrosium_torch_button": "Ambrosium-Fackelknopf",
+  "block.infinitybuttons.ambrosium_wall_torch_button": "Ambrosium-Wandfackelknopf",
+  "infinitybuttons.tooltip.blue_aercloud_button": "Federt beim Drücken elastisch wie eine Blaue Aercloud zurück.",
+  "infinitybuttons.tooltip.aether_altar_button": "Pulsiert beim Drücken mit himmlischem Ambrosium-Licht und Sternenstaub.",
+  "infinitybuttons.tooltip.chest_mimic_button": "Umschaltbarer Mimik-Fallenschalter, dessen Deckel gefedert aufspringt."
 }

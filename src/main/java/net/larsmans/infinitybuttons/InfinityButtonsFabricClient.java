@@ -14,6 +14,9 @@ import net.larsmans.infinitybuttons.client.ClientParticleHelper;
 import net.larsmans.infinitybuttons.client.animation.ClientAlarmPulseManager;
 import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationManager;
 import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationRenderer;
+import net.larsmans.infinitybuttons.compat.aether.AetherBlockEntities;
+import net.larsmans.infinitybuttons.compat.aether.AetherCompat;
+import net.larsmans.infinitybuttons.compat.aether.client.AetherCelestialBlockEntityRenderer;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureCompat;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.client.AnotherFurnitureClientCompat;
 import net.larsmans.infinitybuttons.compat.bop.BopBlockEntities;
@@ -130,6 +133,12 @@ public class InfinityButtonsFabricClient implements ClientModInitializer {
         }
         if (IBServices.PLATFORM.isModLoaded(ExposureCompat.EXPOSURE_MOD_ID)) {
             ExposureClientCompat.registerBlockEntityRenderers();
+        }
+        if (IBServices.PLATFORM.isModLoaded(AetherCompat.AETHER_MOD_ID)) {
+            BlockEntityRenderers.register(
+                    AetherBlockEntities.CELESTIAL_BUTTON.get(),
+                    AetherCelestialBlockEntityRenderer::new
+            );
         }
     }
 
