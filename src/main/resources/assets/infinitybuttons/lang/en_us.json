@@ -429,5 +429,14 @@
   "infinitybuttons.tooltip.end_stone_waystone_runic_button": "Emits a 30-tick arcane pulse with glowing runes and portal sparks",
   "infinitybuttons.tooltip.warp_plate_lock_button": "Toggleable arcane lock switch that rotates 90 degrees and holds power",
   "infinitybuttons.tooltip.sharestone_resonance_button": "Resonates for 40 ticks when pressed or struck by projectiles",
-  "infinitybuttons.tooltip.portstone_resonance_button": "Resonates for 40 ticks when pressed or struck by projectiles"
+  "infinitybuttons.tooltip.portstone_resonance_button": "Resonates for 40 ticks when pressed or struck by projectiles",
+  "block.infinitybuttons.alchemy_bench_button": "Alchemy Bench Secret Button",
+  "block.infinitybuttons.botanist_workbench_button": "Botanist's Workbench Secret Button",
+  "block.infinitybuttons.carpenters_table_button": "Carpenters Table Secret Button",
+  "block.infinitybuttons.glassblower_button": "Glassblower Secret Button",
+  "block.infinitybuttons.loom_table_button": "Loom Table Secret Button",
+  "block.infinitybuttons.mason_table_button": "Mason Table Secret Button",
+  "block.infinitybuttons.tinkering_table_button": "Tinkering Table Secret Button",
+  "block.infinitybuttons.big_lantern_button": "Big Lantern Button",
+  "block.infinitybuttons.big_soul_lantern_button": "Big Soul Lantern Button"
 }

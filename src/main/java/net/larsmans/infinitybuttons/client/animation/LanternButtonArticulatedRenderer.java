@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import net.larsmans.infinitybuttons.block.custom.LanternButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -61,12 +62,21 @@ public final class LanternButtonArticulatedRenderer implements ArticulatedButton
         float swingDegrees = computeSwingAngleDegrees(entry, context.easedProgress(), rawProgress);
         float pullOffset = computeVerticalPullOffset(context.interpolatedValue());
 
+        boolean hanging = !context.state().hasProperty(LanternBlock.HANGING)
+                || context.state().getValue(LanternBlock.HANGING);
         poseStack.pushPose();
-        // Pivot around the top chain attachment point (0.5, 1.0, 0.5).
-        poseStack.translate(0.5d, 1.0d + pullOffset, 0.5d);
-        poseStack.mulPose(Axis.ZP.rotationDegrees(swingDegrees));
-        poseStack.mulPose(Axis.XP.rotationDegrees(swingDegrees * 0.45f));
-        poseStack.translate(-0.5d, -1.0d, -0.5d);
+        if (hanging) {
+            // Pivot around the top chain attachment point (0.5, 1.0, 0.5).
+            poseStack.translate(0.5d, 1.0d + pullOffset, 0.5d);
+            poseStack.mulPose(Axis.ZP.rotationDegrees(swingDegrees));
+            poseStack.mulPose(Axis.XP.rotationDegrees(swingDegrees * 0.45f));
+            poseStack.translate(-0.5d, -1.0d, -0.5d);
+        } else {
+            // Standing lantern: gentle press-down settle around base (0.5, 0.0, 0.5).
+            poseStack.translate(0.5d, pullOffset * 0.5d, 0.5d);
+            poseStack.mulPose(Axis.ZP.rotationDegrees(swingDegrees * 0.35f));
+            poseStack.translate(-0.5d, 0.0d, -0.5d);
+        }
 
         Minecraft.getInstance().getBlockRenderer().renderSingleBlock(
                 context.state(),

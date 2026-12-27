@@ -429,5 +429,14 @@
   "infinitybuttons.tooltip.end_stone_waystone_runic_button": "按下时亮起奥术符文并迸发传送门粒子，输出 30 刻红石脉冲",
   "infinitybuttons.tooltip.warp_plate_lock_button": "可切换的跃迁板锁扣开关，旋转 90 度并持续输出红石信号",
   "infinitybuttons.tooltip.sharestone_resonance_button": "手动按下或被投射物命中时触发 40 刻奥术共鸣脉冲",
-  "infinitybuttons.tooltip.portstone_resonance_button": "手动按下或被投射物命中时触发 40 刻奥术共鸣脉冲"
+  "infinitybuttons.tooltip.portstone_resonance_button": "手动按下或被投射物命中时触发 40 刻奥术共鸣脉冲",
+  "block.infinitybuttons.alchemy_bench_button": "炼金台秘密按钮",
+  "block.infinitybuttons.botanist_workbench_button": "植物学家工作台秘密按钮",
+  "block.infinitybuttons.carpenters_table_button": "木匠台秘密按钮",
+  "block.infinitybuttons.glassblower_button": "吹玻璃机秘密按钮",
+  "block.infinitybuttons.loom_table_button": "织布台秘密按钮",
+  "block.infinitybuttons.mason_table_button": "石匠台秘密按钮",
+  "block.infinitybuttons.tinkering_table_button": "工匠台秘密按钮",
+  "block.infinitybuttons.big_lantern_button": "大灯笼按钮",
+  "block.infinitybuttons.big_soul_lantern_button": "大灵魂灯笼按钮"
 }

@@ -429,5 +429,14 @@
   "infinitybuttons.tooltip.end_stone_waystone_runic_button": "Geeft een arcane puls van 30 ticks met gloeiende runen en portaalvonken",
   "infinitybuttons.tooltip.warp_plate_lock_button": "Omschakelbare arcane slotschakelaar die 90 graden draait en stroom vasthoudt",
   "infinitybuttons.tooltip.sharestone_resonance_button": "Resoneert 40 ticks bij indrukken of geraakt worden door projectielen",
-  "infinitybuttons.tooltip.portstone_resonance_button": "Resoneert 40 ticks bij indrukken of geraakt worden door projectielen"
+  "infinitybuttons.tooltip.portstone_resonance_button": "Resoneert 40 ticks bij indrukken of geraakt worden door projectielen",
+  "block.infinitybuttons.alchemy_bench_button": "Geheime alchemiebankknop",
+  "block.infinitybuttons.botanist_workbench_button": "Geheime botanicuswerkbankknop",
+  "block.infinitybuttons.carpenters_table_button": "Geheime timmermanstafelknop",
+  "block.infinitybuttons.glassblower_button": "Geheime glasblazerknop",
+  "block.infinitybuttons.loom_table_button": "Geheime weeftafelknop",
+  "block.infinitybuttons.mason_table_button": "Geheime metselaarstafelknop",
+  "block.infinitybuttons.tinkering_table_button": "Geheime knutseltafelknop",
+  "block.infinitybuttons.big_lantern_button": "Grote lantaarnknop",
+  "block.infinitybuttons.big_soul_lantern_button": "Grote zielenlantaarnknop"
 }

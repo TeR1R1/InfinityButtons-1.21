@@ -4,6 +4,7 @@ import net.larsmans.infinitybuttons.block.custom.LanternButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
+import net.larsmans.infinitybuttons.compat.chipped.ChippedWorkbenchButton;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesMechanismButton;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
@@ -53,7 +54,8 @@ public final class DisguiseHelper {
     public static Category getCategory(@Nullable Block block) {
         if (block instanceof AbstractSecretButton
                 || block instanceof SupplementariesMechanismButton
-                || block instanceof FarmersDelightKitchenButton) {
+                || block instanceof FarmersDelightKitchenButton
+                || block instanceof ChippedWorkbenchButton) {
             return Category.SECRET_BUTTON;
         }
         if (block instanceof TorchButton || block instanceof RedstoneTorchButton) {
@@ -100,6 +102,9 @@ public final class DisguiseHelper {
         if (block instanceof FarmersDelightKitchenButton kitchenButton) {
             return resolveHorizontalDisguiseState(originalState, kitchenButton.getJadeBlock());
         }
+        if (block instanceof ChippedWorkbenchButton workbenchButton) {
+            return resolveHorizontalDisguiseState(originalState, workbenchButton.getJadeBlock());
+        }
         if (block instanceof TorchButton torchButton) {
             Block disguise = torchButton.getJadeBlock();
             return isValidDisguiseBlock(disguise) ? disguise.defaultBlockState() : null;
@@ -109,13 +114,15 @@ public final class DisguiseHelper {
             return isValidDisguiseBlock(disguise) ? disguise.defaultBlockState() : null;
         }
         if (block instanceof LanternButton lanternButton) {
-            Block disguise = lanternButton.jadeBlock;
+            Block disguise = lanternButton.getJadeBlock();
             if (!isValidDisguiseBlock(disguise)) {
                 return null;
             }
             BlockState target = disguise.defaultBlockState();
             if (target.hasProperty(LanternBlock.HANGING)) {
-                target = target.setValue(LanternBlock.HANGING, true);
+                boolean hanging = !originalState.hasProperty(LanternBlock.HANGING)
+                        || originalState.getValue(LanternBlock.HANGING);
+                target = target.setValue(LanternBlock.HANGING, hanging);
             }
             if (target.hasProperty(LanternBlock.WATERLOGGED) && originalState.hasProperty(LanternBlock.WATERLOGGED)) {
                 target = target.setValue(LanternBlock.WATERLOGGED, originalState.getValue(LanternBlock.WATERLOGGED));
