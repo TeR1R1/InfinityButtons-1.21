@@ -63,6 +63,7 @@ public class InfinityButtonsClient {
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         ClientParticleHelper.registerParticleScaler();
+        ClientButtonAnimationRenderer.registerChunkSectionSync();
         event.enqueueWork(() -> {
             BlockRenderLayerHelper.forEachRenderLayerBlock(InfinityButtonsClient::setRenderLayer);
             if (IBServices.PLATFORM.isModLoaded(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID)) {

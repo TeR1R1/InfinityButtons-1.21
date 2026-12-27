@@ -63,15 +63,23 @@ public final class SafeEmergencyButtonArticulatedRenderer implements Articulated
         PoseStack poseStack = context.poseStack();
         BlockState state = context.state();
         ClientButtonAnimationManager.AnimationEntry entry = context.entry();
-        float value = context.interpolatedValue();
+        float rawProgress = entry.rawProgress(context.level().getGameTime(), context.partialTick());
 
         poseStack.pushPose();
         if (entry.kind() == ClientButtonAnimationManager.AnimationKind.COVER_HINGE) {
-            float hingeDegrees = computeCoverHingeDegrees(entry, value);
-            applyCoverHingeTransform(poseStack, state, hingeDegrees);
+            float remaining = 1.0f - context.easedProgress();
+            float directionSign = entry.targetValue() >= entry.startValue() ? 1.0f : -1.0f;
+            float settleAngleDegrees = directionSign * MAX_COVER_OPEN_DEGREES * 0.14f * remaining;
+            applyCoverHingeTransform(poseStack, state, settleAngleDegrees);
         } else {
-            float pressOffset = computeButtonPressOffset(entry, value);
-            applyButtonPressTransform(poseStack, state, pressOffset);
+            ClientButtonAnimationRenderer.SurfaceAnchoredPressTransform pressTransform =
+                    ClientButtonAnimationRenderer.computeSurfaceAnchoredPressTransform(
+                            state,
+                            entry,
+                            context.easedProgress(),
+                            rawProgress
+                    );
+            ClientButtonAnimationRenderer.applySurfaceAnchoredPressTransform(poseStack, pressTransform);
         }
 
         Minecraft.getInstance().getBlockRenderer().renderSingleBlock(
@@ -84,46 +92,35 @@ public final class SafeEmergencyButtonArticulatedRenderer implements Articulated
         poseStack.popPose();
     }
 
-    private static void applyCoverHingeTransform(PoseStack poseStack, BlockState state, float hingeDegrees) {
+    private static void applyCoverHingeTransform(PoseStack poseStack, BlockState state, float settleAngleDegrees) {
         AttachFace face = state.getValue(FaceAttachedHorizontalDirectionalBlock.FACE);
         Direction facing = state.getValue(FaceAttachedHorizontalDirectionalBlock.FACING);
 
-        // Pivot along the back edge of the protective cover relative to the mounting face.
+        // Pivot along the back edge of the protective cover relative to the mounting face,
+        // settling cleanly to 0 degrees at animation completion.
         if (face == AttachFace.FLOOR) {
             poseStack.translate(0.5d, 1.0d / 16.0d, 0.5d);
             poseStack.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
             poseStack.translate(0.0d, 0.0d, -0.25d);
-            poseStack.mulPose(Axis.XP.rotationDegrees(hingeDegrees * 0.12f));
+            poseStack.mulPose(Axis.XP.rotationDegrees(settleAngleDegrees));
             poseStack.translate(0.0d, 0.0d, 0.25d);
             poseStack.mulPose(Axis.YP.rotationDegrees(facing.toYRot()));
             poseStack.translate(-0.5d, -1.0d / 16.0d, -0.5d);
         } else if (face == AttachFace.CEILING) {
             poseStack.translate(0.5d, 15.0d / 16.0d, 0.5d);
             poseStack.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
-            poseStack.mulPose(Axis.XP.rotationDegrees(-hingeDegrees * 0.12f));
+            poseStack.mulPose(Axis.XP.rotationDegrees(-settleAngleDegrees));
             poseStack.mulPose(Axis.YP.rotationDegrees(facing.toYRot()));
             poseStack.translate(-0.5d, -15.0d / 16.0d, -0.5d);
         } else {
-            poseStack.translate(0.5d, 0.5d, 0.5d);
+            Direction wallAnchor = facing.getOpposite();
+            double pivotX = 0.5d + 0.4375d * wallAnchor.getStepX();
+            double pivotZ = 0.5d + 0.4375d * wallAnchor.getStepZ();
+            poseStack.translate(pivotX, 0.5d, pivotZ);
             poseStack.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
-            poseStack.mulPose(Axis.XP.rotationDegrees(hingeDegrees * 0.12f));
+            poseStack.mulPose(Axis.XP.rotationDegrees(settleAngleDegrees));
             poseStack.mulPose(Axis.YP.rotationDegrees(facing.toYRot()));
-            poseStack.translate(-0.5d, -0.5d, -0.5d);
+            poseStack.translate(-pivotX, -0.5d, -pivotZ);
         }
-    }
-
-    private static void applyButtonPressTransform(PoseStack poseStack, BlockState state, float pressOffset) {
-        AttachFace face = state.getValue(FaceAttachedHorizontalDirectionalBlock.FACE);
-        Direction facing = state.getValue(FaceAttachedHorizontalDirectionalBlock.FACING);
-        Direction pressDir = switch (face) {
-            case FLOOR -> Direction.DOWN;
-            case CEILING -> Direction.UP;
-            case WALL -> facing.getOpposite();
-        };
-        poseStack.translate(
-                pressDir.getStepX() * pressOffset,
-                pressDir.getStepY() * pressOffset,
-                pressDir.getStepZ() * pressOffset
-        );
     }
 }

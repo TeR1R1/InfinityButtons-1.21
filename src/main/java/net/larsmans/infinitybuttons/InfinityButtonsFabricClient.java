@@ -71,6 +71,7 @@ public class InfinityButtonsFabricClient implements ClientModInitializer {
     }
 
     private static void registerAnimationLifecycle() {
+        ClientButtonAnimationRenderer.registerChunkSectionSync();
         ClientTickEvents.END_CLIENT_TICK.register(client ->
                 ClientButtonAnimationRenderer.onClientTick(client.level)
         );

@@ -1,7 +1,11 @@
 package net.larsmans.infinitybuttons.client.animation;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -418,6 +422,181 @@ class ClientButtonAnimationManagerTest {
             assertEquals(0, ClientButtonAnimationManager.INSTANCE.activeCount());
         } finally {
             ClientButtonAnimationManager.INSTANCE.clearAll();
+        }
+    }
+
+    @Test
+    void testExactCoordinateQueryAndLifecycleListenerCallbacks() {
+        ClientButtonAnimationManager manager = new ClientButtonAnimationManager(2, 200L);
+        List<String> events = new ArrayList<>();
+        ClientButtonAnimationManager.AnimationLifecycleListener listener =
+                (dim, pos, active) -> events.add(dim + "@" + pos.toShortString() + ":" + active);
+        manager.addLifecycleListener(listener);
+
+        BlockPos posA = new BlockPos(1, 64, 2);
+        BlockPos posB = new BlockPos(3, 64, 4);
+        BlockPos posC = new BlockPos(5, 64, 6);
+
+        assertFalse(manager.hasAnyActiveAnimations());
+        assertFalse(manager.isAnimating(OVERWORLD, posA));
+        assertFalse(manager.hasActiveAnimationAt(OVERWORLD, posA));
+
+        // Start animation at posA -> fires active=true
+        manager.startOrUpdate(
+                OVERWORLD, posA, ClientButtonAnimationManager.AnimationKind.PRESS,
+                "UNPRESSED", "PRESSED", 0.0f, 1.0f, 10L, 5, EasingCurves.EasingType.EASE_OUT_CUBIC
+        );
+        assertTrue(manager.hasAnyActiveAnimations());
+        assertTrue(manager.isAnimating(OVERWORLD, posA));
+        assertTrue(manager.hasActiveAnimationAt(OVERWORLD, posA));
+        assertFalse(manager.isAnimating(NETHER, posA));
+        assertFalse(manager.isAnimating(OVERWORLD, posB));
+        assertEquals(List.of(OVERWORLD + "@" + posA.toShortString() + ":true"), events);
+
+        // Retriggering posA while active does not emit duplicate active=true
+        manager.startOrUpdate(
+                OVERWORLD, posA, ClientButtonAnimationManager.AnimationKind.PRESS,
+                "PRESSED", "UNPRESSED", 1.0f, 0.0f, 12L, 8, EasingCurves.EasingType.EASE_OUT_BACK
+        );
+        assertEquals(1, events.size());
+
+        // Start posB, then posC -> evicts posA (active=false) and starts posC (active=true)
+        manager.startOrUpdate(
+                OVERWORLD, posB, ClientButtonAnimationManager.AnimationKind.PRESS,
+                "UNPRESSED", "PRESSED", 0.0f, 1.0f, 12L, 5, EasingCurves.EasingType.EASE_OUT_CUBIC
+        );
+        manager.startOrUpdate(
+                OVERWORLD, posC, ClientButtonAnimationManager.AnimationKind.PRESS,
+                "UNPRESSED", "PRESSED", 0.0f, 1.0f, 13L, 10, EasingCurves.EasingType.EASE_OUT_CUBIC
+        );
+        assertFalse(manager.isAnimating(OVERWORLD, posA));
+        assertTrue(manager.isAnimating(OVERWORLD, posB));
+        assertTrue(manager.isAnimating(OVERWORLD, posC));
+        assertTrue(events.contains(OVERWORLD + "@" + posA.toShortString() + ":false"));
+        assertTrue(events.contains(OVERWORLD + "@" + posC.toShortString() + ":true"));
+
+        // Tick to 17 completes posB (start 12 + duration 5) -> fires active=false for posB
+        events.clear();
+        manager.tick(OVERWORLD, 17L);
+        assertFalse(manager.isAnimating(OVERWORLD, posB));
+        assertTrue(manager.isAnimating(OVERWORLD, posC));
+        assertEquals(List.of(OVERWORLD + "@" + posB.toShortString() + ":false"), events);
+
+        // clearAll notifies remaining posC -> active=false and clears anyActive flag
+        events.clear();
+        manager.clearAll();
+        assertFalse(manager.hasAnyActiveAnimations());
+        assertFalse(manager.isAnimating(OVERWORLD, posC));
+        assertEquals(List.of(OVERWORLD + "@" + posC.toShortString() + ":false"), events);
+
+        manager.removeLifecycleListener(listener);
+    }
+
+    @Test
+    void testSurfaceAnchoredPressTransformNeverClipsSupportFaceAndSettlesCleanly() {
+        ClientButtonAnimationManager.AnimationEntry pressEntry = new ClientButtonAnimationManager.AnimationEntry(
+                OVERWORLD,
+                BlockPos.ZERO,
+                ClientButtonAnimationManager.AnimationKind.PRESS,
+                "UNPRESSED",
+                "PRESSED",
+                0.0f,
+                1.0f,
+                0L,
+                ClientButtonAnimationObserver.SIMPLE_PRESS_DURATION_TICKS,
+                0L,
+                EasingCurves.EasingType.EASE_OUT_CUBIC
+        );
+        ClientButtonAnimationManager.AnimationEntry releaseEntry = new ClientButtonAnimationManager.AnimationEntry(
+                OVERWORLD,
+                BlockPos.ZERO,
+                ClientButtonAnimationManager.AnimationKind.PRESS,
+                "PRESSED",
+                "UNPRESSED",
+                1.0f,
+                0.0f,
+                0L,
+                ClientButtonAnimationObserver.SIMPLE_RELEASE_DURATION_TICKS,
+                0L,
+                EasingCurves.EasingType.EASE_OUT_BACK
+        );
+
+        ClientButtonAnimationRenderer.PressAnimationProfile[] profiles = {
+            ClientButtonAnimationRenderer.WOOD_OR_SOFT_PROFILE,
+            ClientButtonAnimationRenderer.STANDARD_RIGID_PROFILE,
+            ClientButtonAnimationRenderer.CONSOLE_PROFILE,
+            ClientButtonAnimationRenderer.DOORBELL_PROFILE,
+            ClientButtonAnimationRenderer.LETTER_PROFILE,
+            ClientButtonAnimationRenderer.EMERGENCY_PROFILE,
+            ClientButtonAnimationRenderer.LAMP_PROFILE
+        };
+
+        for (ClientButtonAnimationRenderer.PressAnimationProfile profile : profiles) {
+            for (int step = 0; step <= 20; step++) {
+                float raw = step / 20.0f;
+                float pressEased = EasingCurves.easeOutCubic(raw);
+                float releaseEased = EasingCurves.easeOutBack(raw);
+
+                for (ClientButtonAnimationManager.AnimationEntry entry : List.of(pressEntry, releaseEntry)) {
+                    float eased = entry == pressEntry ? pressEased : releaseEased;
+
+                    // FLOOR (pressDir = DOWN, base at y=0, button extends into y > 0)
+                    ClientButtonAnimationRenderer.SurfaceAnchoredPressTransform floor =
+                            ClientButtonAnimationRenderer.computeSurfaceAnchoredPressTransform(
+                                    Direction.DOWN, profile, entry, eased, raw);
+                    assertEquals(0.0f, floor.transformY(0.0f), EPSILON,
+                            "FLOOR button base must stay welded to y=0");
+                    assertTrue(floor.transformY(0.125f) >= 0.0f,
+                            "FLOOR button top must never clip below y=0");
+
+                    // CEILING (pressDir = UP, base at y=1, button extends into y < 1)
+                    ClientButtonAnimationRenderer.SurfaceAnchoredPressTransform ceiling =
+                            ClientButtonAnimationRenderer.computeSurfaceAnchoredPressTransform(
+                                    Direction.UP, profile, entry, eased, raw);
+                    assertEquals(1.0f, ceiling.transformY(1.0f), EPSILON,
+                            "CEILING button base must stay welded to y=1");
+                    assertTrue(ceiling.transformY(0.875f) <= 1.0f,
+                            "CEILING button bottom must never clip above y=1");
+
+                    // WALL facing NORTH (pressDir = SOUTH, base at z=1, button extends into z < 1)
+                    ClientButtonAnimationRenderer.SurfaceAnchoredPressTransform wallNorth =
+                            ClientButtonAnimationRenderer.computeSurfaceAnchoredPressTransform(
+                                    Direction.SOUTH, profile, entry, eased, raw);
+                    assertEquals(1.0f, wallNorth.transformZ(1.0f), EPSILON);
+                    assertTrue(wallNorth.transformZ(0.875f) <= 1.0f);
+
+                    // WALL facing SOUTH (pressDir = NORTH, base at z=0, button extends into z > 0)
+                    ClientButtonAnimationRenderer.SurfaceAnchoredPressTransform wallSouth =
+                            ClientButtonAnimationRenderer.computeSurfaceAnchoredPressTransform(
+                                    Direction.NORTH, profile, entry, eased, raw);
+                    assertEquals(0.0f, wallSouth.transformZ(0.0f), EPSILON);
+                    assertTrue(wallSouth.transformZ(0.125f) >= 0.0f);
+
+                    // WALL facing WEST (pressDir = EAST, base at x=1, button extends into x < 1)
+                    ClientButtonAnimationRenderer.SurfaceAnchoredPressTransform wallWest =
+                            ClientButtonAnimationRenderer.computeSurfaceAnchoredPressTransform(
+                                    Direction.EAST, profile, entry, eased, raw);
+                    assertEquals(1.0f, wallWest.transformX(1.0f), EPSILON);
+                    assertTrue(wallWest.transformX(0.875f) <= 1.0f);
+
+                    // WALL facing EAST (pressDir = WEST, base at x=0, button extends into x > 0)
+                    ClientButtonAnimationRenderer.SurfaceAnchoredPressTransform wallEast =
+                            ClientButtonAnimationRenderer.computeSurfaceAnchoredPressTransform(
+                                    Direction.WEST, profile, entry, eased, raw);
+                    assertEquals(0.0f, wallEast.transformX(0.0f), EPSILON);
+                    assertTrue(wallEast.transformX(0.125f) >= 0.0f);
+                }
+            }
+
+            // At completion (raw = 1, eased = 1), transform must converge cleanly to (1, 1, 1) for zero-snap handoff
+            for (ClientButtonAnimationManager.AnimationEntry entry : List.of(pressEntry, releaseEntry)) {
+                ClientButtonAnimationRenderer.SurfaceAnchoredPressTransform endTransform =
+                        ClientButtonAnimationRenderer.computeSurfaceAnchoredPressTransform(
+                                Direction.DOWN, profile, entry, 1.0f, 1.0f);
+                assertEquals(1.0f, endTransform.scaleX(), EPSILON);
+                assertEquals(1.0f, endTransform.scaleY(), EPSILON);
+                assertEquals(1.0f, endTransform.scaleZ(), EPSILON);
+            }
         }
     }
 }
