@@ -574,19 +574,29 @@ class ModCompatIsolationTest {
         assertTrue(failures.isEmpty(), () -> "Compat asset/translation failures:\n - " + String.join("\n - ", failures));
     }
 
+    private static final String COMPAT_PACKAGE_PREFIX = "net/larsmans/infinitybuttons/compat/";
+
     private static final Map<String, String> OPTIONAL_MOD_INTERNAL_PREFIX_TO_COMPAT_PACKAGE = createOptionalModPackageMap();
 
-    private static final Set<String> ALWAYS_LOADED_COMPAT_ENTRY_CLASSES = Set.of(
+    private static final Set<String> ISOLATED_OPTIONAL_API_IMPL_CLASSES = Set.of(
+            "net/larsmans/infinitybuttons/compat/create/CreateContraptionCompat",
+            "net/larsmans/infinitybuttons/compat/sable/SableCompatImpl",
+            "net/larsmans/infinitybuttons/compat/top/InfinityButtonsTopPlugin",
+            "net/larsmans/infinitybuttons/compat/jade/InfinityButtonsJadePlugin",
+            "net/larsmans/infinitybuttons/compat/jei/InfinityButtonsJeiPlugin",
+            "net/larsmans/infinitybuttons/compat/emi/InfinityButtonsEmiPlugin",
+            "net/larsmans/infinitybuttons/compat/rei/InfinityButtonsReiPlugin",
+            "net/larsmans/infinitybuttons/compat/wthit/InfinityButtonsWthitCommonPlugin",
+            "net/larsmans/infinitybuttons/compat/wthit/InfinityButtonsWthitClientPlugin"
+    );
+
+    private static final Map<String, Set<String>> ISOLATED_IMPL_GUARDED_BRIDGES = Map.of(
             "net/larsmans/infinitybuttons/compat/create/CreateCompat",
-            "net/larsmans/infinitybuttons/compat/create/CreateBlocks",
-            "net/larsmans/infinitybuttons/compat/create/CreateItems",
-            "net/larsmans/infinitybuttons/compat/create/CreateBlockEntities",
-            "net/larsmans/infinitybuttons/compat/create/CreateMechanicalButton",
-            "net/larsmans/infinitybuttons/compat/create/CreateMechanicalBlockEntity",
-            "net/larsmans/infinitybuttons/compat/create/CreateMechanicalAnimation",
+            Set.of("net/larsmans/infinitybuttons/compat/create/CreateContraptionCompat"),
             "net/larsmans/infinitybuttons/compat/sable/SableCompat",
+            Set.of("net/larsmans/infinitybuttons/compat/sable/SableCompatImpl"),
             "net/larsmans/infinitybuttons/compat/top/TopCompat",
-            "net/larsmans/infinitybuttons/compat/jade/JadeDisguiseHelper"
+            Set.of("net/larsmans/infinitybuttons/compat/top/InfinityButtonsTopPlugin")
     );
 
     private static Map<String, String> createOptionalModPackageMap() {
@@ -649,21 +659,133 @@ class ModCompatIsolationTest {
         List<String> violations = findOptionalModViolations(compiledClasses);
         assertTrue(violations.isEmpty(),
                 () -> "Optional mod bytecode isolation violations:\n - " + String.join("\n - ", violations));
+
+        List<String> boundaryViolations = findIsolatedImplBoundaryViolations(compiledClasses);
+        assertTrue(boundaryViolations.isEmpty(),
+                () -> "Isolated optional API entry-boundary violations:\n - "
+                        + String.join("\n - ", boundaryViolations));
     }
 
     @Test
     void testBytecodeScannerDetectsInjectedOptionalModReference() {
-        CompiledClass leakingClass = new CompiledClass(
+        CompiledClass leakingEntry = new CompiledClass(
                 "net/larsmans/infinitybuttons/InfinityButtons",
                 new ConstantPoolSnapshot(
                         List.of("mezz/jei/api/IModPlugin"),
                         List.of("mezz/jei/api/IModPlugin")
                 )
         );
-        List<String> violations = findOptionalModViolations(List.of(leakingClass));
+        List<String> violations = findOptionalModViolations(List.of(leakingEntry));
         assertFalse(violations.isEmpty(), "Expected injected JEI reference outside compat/jei to be flagged");
         assertTrue(violations.get(0).contains("net.larsmans.infinitybuttons.InfinityButtons"),
                 "Expected violation message to report offending class name, got: " + violations);
+
+        CompiledClass leakingBopCompat = new CompiledClass(
+                "net/larsmans/infinitybuttons/compat/bop/BopCompat",
+                new ConstantPoolSnapshot(
+                        List.of("biomesoplenty/core/BiomesOPlenty"),
+                        List.of("biomesoplenty/core/BiomesOPlenty")
+                )
+        );
+        List<String> bopViolations = findOptionalModViolations(List.of(leakingBopCompat));
+        assertFalse(bopViolations.isEmpty(),
+                "Expected injected Biomes O' Plenty reference in always-loaded BopCompat to be flagged");
+        assertTrue(bopViolations.get(0).contains("net.larsmans.infinitybuttons.compat.bop.BopCompat"),
+                "Expected violation message to report BopCompat, got: " + bopViolations);
+
+        CompiledClass leakingSupplementariesClient = new CompiledClass(
+                "net/larsmans/infinitybuttons/compat/supplementaries/client/SupplementariesClientCompat",
+                new ConstantPoolSnapshot(
+                        List.of("net/mehvahdjukaar/supplementaries/Supplementaries"),
+                        List.of("Lnet/mehvahdjukaar/supplementaries/Supplementaries;")
+                )
+        );
+        List<String> suppViolations = findOptionalModViolations(List.of(leakingSupplementariesClient));
+        assertFalse(suppViolations.isEmpty(),
+                "Expected injected Supplementaries reference in always-loaded SupplementariesClientCompat to be flagged");
+        assertTrue(suppViolations.get(0).contains(
+                        "net.larsmans.infinitybuttons.compat.supplementaries.client.SupplementariesClientCompat"),
+                "Expected violation message to report SupplementariesClientCompat, got: " + suppViolations);
+
+        CompiledClass leakingWaystonesCompat = new CompiledClass(
+                "net/larsmans/infinitybuttons/compat/waystones/WaystonesCompat",
+                new ConstantPoolSnapshot(
+                        List.of("net/blay09/mods/waystones/Waystones"),
+                        List.of("Lnet/blay09/mods/waystones/Waystones;")
+                )
+        );
+        List<String> waystonesViolations = findOptionalModViolations(List.of(leakingWaystonesCompat));
+        assertFalse(waystonesViolations.isEmpty(),
+                "Expected injected Waystones reference in always-loaded WaystonesCompat to be flagged");
+        assertTrue(waystonesViolations.get(0).contains("net.larsmans.infinitybuttons.compat.waystones.WaystonesCompat"),
+                "Expected violation message to report WaystonesCompat, got: " + waystonesViolations);
+
+        CompiledClass allowedCreateImpl = new CompiledClass(
+                "net/larsmans/infinitybuttons/compat/create/CreateContraptionCompat",
+                new ConstantPoolSnapshot(
+                        List.of("com/simibubi/create/api/contraption/BlockMovementChecks"),
+                        List.of("Lcom/simibubi/create/api/contraption/BlockMovementChecks;")
+                )
+        );
+        assertTrue(findOptionalModViolations(List.of(allowedCreateImpl)).isEmpty(),
+                "Expected isolated CreateContraptionCompat referencing com/simibubi/create/ to remain allowed");
+
+        CompiledClass crossModCreateImpl = new CompiledClass(
+                "net/larsmans/infinitybuttons/compat/create/CreateContraptionCompat",
+                new ConstantPoolSnapshot(
+                        List.of("mezz/jei/api/IModPlugin"),
+                        List.of("Lmezz/jei/api/IModPlugin;")
+                )
+        );
+        assertFalse(findOptionalModViolations(List.of(crossModCreateImpl)).isEmpty(),
+                "Expected isolated CreateContraptionCompat referencing unrelated optional mod JEI to be flagged");
+    }
+
+    @Test
+    void testIsolatedImplBoundaryDetectsDirectReferenceFromNonCompatEntry() {
+        CompiledClass leakingMainEntry = new CompiledClass(
+                "net/larsmans/infinitybuttons/InfinityButtons",
+                new ConstantPoolSnapshot(
+                        List.of("net/larsmans/infinitybuttons/compat/create/CreateContraptionCompat"),
+                        List.of("()Lnet/larsmans/infinitybuttons/compat/create/CreateContraptionCompat;")
+                )
+        );
+        List<String> mainViolations = findIsolatedImplBoundaryViolations(List.of(leakingMainEntry));
+        assertFalse(mainViolations.isEmpty(),
+                "Expected direct reference from InfinityButtons to CreateContraptionCompat to be flagged");
+        assertTrue(mainViolations.get(0).contains("net.larsmans.infinitybuttons.InfinityButtons"),
+                "Expected boundary violation to report InfinityButtons, got: " + mainViolations);
+
+        CompiledClass leakingClientEntry = new CompiledClass(
+                "net/larsmans/infinitybuttons/InfinityButtonsClient",
+                new ConstantPoolSnapshot(
+                        List.of(),
+                        List.of("(Lnet/larsmans/infinitybuttons/compat/sable/SableCompatImpl;)V")
+                )
+        );
+        List<String> clientViolations = findIsolatedImplBoundaryViolations(List.of(leakingClientEntry));
+        assertFalse(clientViolations.isEmpty(),
+                "Expected direct descriptor reference from InfinityButtonsClient to SableCompatImpl to be flagged");
+
+        CompiledClass leakingCompatCaller = new CompiledClass(
+                "net/larsmans/infinitybuttons/compat/bop/BopCompat",
+                new ConstantPoolSnapshot(
+                        List.of("net/larsmans/infinitybuttons/compat/create/CreateContraptionCompat"),
+                        List.of("net/larsmans/infinitybuttons/compat/create/CreateContraptionCompat")
+                )
+        );
+        assertFalse(findIsolatedImplBoundaryViolations(List.of(leakingCompatCaller)).isEmpty(),
+                "Expected non-bridge compat class referencing CreateContraptionCompat to be flagged");
+
+        CompiledClass allowedBridge = new CompiledClass(
+                "net/larsmans/infinitybuttons/compat/create/CreateCompat",
+                new ConstantPoolSnapshot(
+                        List.of("net/larsmans/infinitybuttons/compat/create/CreateContraptionCompat"),
+                        List.of("net/larsmans/infinitybuttons/compat/create/CreateContraptionCompat")
+                )
+        );
+        assertTrue(findIsolatedImplBoundaryViolations(List.of(allowedBridge)).isEmpty(),
+                "Expected guarded CreateCompat bridge referencing CreateContraptionCompat to remain allowed");
     }
 
     @Test
@@ -794,13 +916,12 @@ class ModCompatIsolationTest {
         for (CompiledClass compiledClass : compiledClasses) {
             String internalName = compiledClass.internalName();
             String outerInternalName = compiledClass.outerInternalName();
-            boolean alwaysLoadedEntry = ALWAYS_LOADED_COMPAT_ENTRY_CLASSES.contains(outerInternalName);
+            boolean isolatedOptionalApiImpl = ISOLATED_OPTIONAL_API_IMPL_CLASSES.contains(outerInternalName);
 
             for (Map.Entry<String, String> entry : OPTIONAL_MOD_INTERNAL_PREFIX_TO_COMPAT_PACKAGE.entrySet()) {
                 String optionalModPrefix = entry.getKey();
                 String allowedCompatPackage = entry.getValue();
-                boolean inAllowedPackage = internalName.startsWith(allowedCompatPackage);
-                if (inAllowedPackage && !alwaysLoadedEntry) {
+                if (isolatedOptionalApiImpl && internalName.startsWith(allowedCompatPackage)) {
                     continue;
                 }
                 List<String> matches = compiledClass.constantPool().findPackageReferences(optionalModPrefix);
@@ -808,6 +929,34 @@ class ModCompatIsolationTest {
                     violations.add(compiledClass.binaryName() + " references optional mod '" + optionalModPrefix
                             + "' outside isolated compat implementation: " + matches);
                 }
+            }
+        }
+        return violations;
+    }
+
+    private static List<String> findIsolatedImplBoundaryViolations(List<CompiledClass> compiledClasses) {
+        List<String> violations = new ArrayList<>();
+        for (CompiledClass compiledClass : compiledClasses) {
+            String internalName = compiledClass.internalName();
+            String outerInternalName = compiledClass.outerInternalName();
+            if (ISOLATED_OPTIONAL_API_IMPL_CLASSES.contains(outerInternalName)) {
+                continue;
+            }
+            Set<String> allowedTargets = internalName.startsWith(COMPAT_PACKAGE_PREFIX)
+                    ? ISOLATED_IMPL_GUARDED_BRIDGES.getOrDefault(outerInternalName, Set.of())
+                    : Set.of();
+
+            Set<String> referencedOuterClasses = compiledClass.constantPool().findModOuterClassReferences();
+            List<String> disallowedRefs = new ArrayList<>();
+            for (String referenced : referencedOuterClasses) {
+                if (ISOLATED_OPTIONAL_API_IMPL_CLASSES.contains(referenced) && !allowedTargets.contains(referenced)) {
+                    disallowedRefs.add(referenced);
+                }
+            }
+            if (!disallowedRefs.isEmpty()) {
+                violations.add(compiledClass.binaryName()
+                        + " directly references isolated optional API implementation(s) without guarded bridge: "
+                        + disallowedRefs);
             }
         }
         return violations;
