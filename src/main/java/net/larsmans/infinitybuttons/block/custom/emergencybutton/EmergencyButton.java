@@ -157,11 +157,31 @@ public class EmergencyButton extends AbstractButton {
         return MaterialFeedbackType.REDSTONE;
     }
 
+    public static boolean shouldReceiveAlarm(
+            @Nullable Level level,
+            Vec3 playerPos,
+            BlockPos alarmPos,
+            InfinityButtonsConfig.ServerConfig serverConfig
+    ) {
+        if (playerPos == null || alarmPos == null || serverConfig == null) {
+            return false;
+        }
+        if (serverConfig.alarmSoundType() == AlarmEnum.GLOBAL) {
+            return true;
+        }
+        double rangeBlocks = InfinityButtonsConfig.alarmSoundRangeBlocks(serverConfig.alarmSoundRange());
+        double distance = SableCompat.distanceWithSubLevels(level, playerPos, Vec3.atCenterOf(alarmPos));
+        return distance <= rangeBlocks;
+    }
+
     public static void emergencySound(Level level, BlockPos pos) {
         if (!level.isClientSide && level instanceof ServerLevel serverLevel) {
-            AlarmPayload payload = new AlarmPayload(pos, InfinityButtonsConfig.server().alarmSoundType());
+            InfinityButtonsConfig.ServerConfig serverConfig = InfinityButtonsConfig.server();
+            AlarmPayload payload = new AlarmPayload(pos, serverConfig.alarmSoundType());
             for (ServerPlayer player : serverLevel.players()) {
-                IBServices.PLATFORM.sendToPlayer(player, payload);
+                if (shouldReceiveAlarm(serverLevel, player.position(), pos, serverConfig)) {
+                    IBServices.PLATFORM.sendToPlayer(player, payload);
+                }
             }
         }
     }

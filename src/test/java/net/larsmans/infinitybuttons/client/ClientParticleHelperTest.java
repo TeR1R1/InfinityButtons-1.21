@@ -141,4 +141,17 @@ class ClientParticleHelperTest {
         assertNotNull(ClientAlarmPulseManager.INSTANCE.get(Level.OVERWORLD, pos));
         assertTrue(minimalLevel.particles().isEmpty());
     }
+
+    @Test
+    void testTriggerAlarmVisualFeedbackSkipsUnloadedChunk() {
+        RecordingClientLevel level = RecordingClientLevel.create(Level.OVERWORLD, 500L, 19L);
+        level.setLoaded(false);
+        BlockPos pos = new BlockPos(128, 70, -256);
+
+        ClientParticleHelper.triggerAlarmVisualFeedback(level, pos);
+
+        assertEquals(0, ClientAlarmPulseManager.INSTANCE.activeCount());
+        assertNull(ClientAlarmPulseManager.INSTANCE.get(Level.OVERWORLD, pos));
+        assertTrue(level.particles().isEmpty());
+    }
 }
