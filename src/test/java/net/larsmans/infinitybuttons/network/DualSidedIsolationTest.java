@@ -64,8 +64,11 @@ class DualSidedIsolationTest {
         "net.larsmans.infinitybuttons.compat.twilightforest.client.TwilightMechanismArticulatedRenderer",
         //?}
         "net.larsmans.infinitybuttons.compat.bop.client.BopFantasyBlockEntityRenderer",
+        "net.larsmans.infinitybuttons.compat.create.client.CreateClientCompat",
         "net.larsmans.infinitybuttons.compat.create.client.CreateMechanicalBlockEntityRenderer",
         "net.larsmans.infinitybuttons.compat.farmersdelight.client.FarmersDelightKitchenBlockEntityRenderer",
+        "net.larsmans.infinitybuttons.compat.supplementaries.client.SupplementariesClientCompat",
+        "net.larsmans.infinitybuttons.compat.supplementaries.client.SupplementariesMechanismBlockEntityRenderer",
         "net.larsmans.infinitybuttons.compat.waystones.client.WaystonesRunicBlockEntityRenderer"
     };
 
@@ -100,22 +103,31 @@ class DualSidedIsolationTest {
 
         assertTrue(commonClassesScanned > 50,
                 "Expected full-package scan to check > 50 common classes, checked: " + commonClassesScanned);
-        assertTrue(scannedCompatSubpackages.containsAll(Set.of(
-                        "core",
-                        "jade",
-                        "jei",
-                        "rei",
-                        "wthit",
-                        "create",
-                        "mynethersdelight",
-                        "sable",
-                        "bop",
-                        "supplementaries",
-                        "farmersdelight",
-                        "handcrafted",
-                        "waystones"
-                )),
-                "Expected dynamic scan to cover compat subpackages, found: " + scannedCompatSubpackages);
+        Set<String> expectedCompatSubpackages = new TreeSet<>(Set.of(
+                "core",
+                "jade",
+                "jei",
+                "rei",
+                "wthit",
+                "top",
+                "create",
+                "mynethersdelight",
+                "sable",
+                "bop",
+                "supplementaries",
+                "farmersdelight",
+                "handcrafted",
+                "waystones"
+        ));
+        //? if neoforge {
+        expectedCompatSubpackages.add("twilightforest");
+        //?}
+        //? if <1.21.4 {
+        expectedCompatSubpackages.add("emi");
+        //?}
+        assertTrue(scannedCompatSubpackages.containsAll(expectedCompatSubpackages),
+                "Expected dynamic scan to cover compat subpackages " + expectedCompatSubpackages
+                        + ", found: " + scannedCompatSubpackages);
 
         assertTrue(
                 violations.isEmpty(),
@@ -162,7 +174,15 @@ class DualSidedIsolationTest {
                 "net/larsmans/infinitybuttons/client/particle/ButtonPressParticle",
                 "net/larsmans/infinitybuttons/client/particle/ButtonPressParticle$Provider",
                 "net/larsmans/infinitybuttons/client/render/ButtonOverlayRenderer",
-                "net/larsmans/infinitybuttons/client/render/ButtonOverlayRenderer$RenderState"
+                "net/larsmans/infinitybuttons/client/render/ButtonOverlayRenderer$RenderState",
+                "net/larsmans/infinitybuttons/compat/create/client/CreateClientCompat",
+                "net/larsmans/infinitybuttons/compat/create/client/CreateMechanicalBlockEntityRenderer",
+                "net/larsmans/infinitybuttons/compat/supplementaries/client/SupplementariesClientCompat",
+                "net/larsmans/infinitybuttons/compat/supplementaries/client/SupplementariesMechanismBlockEntityRenderer",
+                "net/larsmans/infinitybuttons/compat/twilightforest/client/TwilightForestClientCompat",
+                "net/larsmans/infinitybuttons/compat/twilightforest/client/TwilightMechanismArticulatedRenderer",
+                "net/larsmans/infinitybuttons/compat/waystones/client/WaystonesRunicBlockEntityRenderer",
+                "net/larsmans/infinitybuttons/compat/waystones/client/WaystonesRunicBlockEntityRenderer$1"
         );
         for (String internalName : expectedClientOnly) {
             assertTrue(
@@ -178,7 +198,9 @@ class DualSidedIsolationTest {
                 "net/larsmans/infinitybuttons/particle/ButtonPressParticle$Provider",
                 "net/larsmans/infinitybuttons/render/ButtonOverlayRenderer",
                 "net/larsmans/infinitybuttons/render/ButtonOverlayRenderer$RenderState",
-                "net/larsmans/infinitybuttons/block/feedback/ButtonFeedbackHelper"
+                "net/larsmans/infinitybuttons/block/feedback/ButtonFeedbackHelper",
+                "net/larsmans/infinitybuttons/compat/twilightforest/TwilightForestCompat",
+                "net/larsmans/infinitybuttons/compat/waystones/WaystonesCompat"
         );
         for (String internalName : expectedCommon) {
             assertFalse(

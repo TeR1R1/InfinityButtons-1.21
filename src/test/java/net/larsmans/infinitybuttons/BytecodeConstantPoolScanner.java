@@ -9,9 +9,12 @@ import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.Enumeration;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 import java.util.stream.Stream;
@@ -227,6 +230,80 @@ public final class BytecodeConstantPoolScanner {
                 }
             }
             return matches;
+        }
+
+        public Set<String> findModOuterClassReferences() {
+            return findOuterClassReferences(MOD_ROOT_PREFIX);
+        }
+
+        public Set<String> findOuterClassReferences(String internalPackagePrefix) {
+            String descriptorToken = "L" + internalPackagePrefix;
+            Set<String> matches = new TreeSet<>();
+            for (String className : classNames) {
+                collectOuterClassReferences(className, internalPackagePrefix, descriptorToken, matches);
+            }
+            for (String utf8 : utf8Entries) {
+                collectOuterClassReferences(utf8, internalPackagePrefix, descriptorToken, matches);
+            }
+            return Collections.unmodifiableSet(matches);
+        }
+
+        private static void collectOuterClassReferences(
+                String entry,
+                String internalPackagePrefix,
+                String descriptorToken,
+                Set<String> matches
+        ) {
+            if (entry.startsWith(internalPackagePrefix) && isBareInternalClassName(entry)) {
+                addNormalizedOuterClass(entry, matches);
+            }
+
+            int searchFrom = 0;
+            while (true) {
+                int tokenIndex = entry.indexOf(descriptorToken, searchFrom);
+                if (tokenIndex < 0) {
+                    break;
+                }
+                int start = tokenIndex + 1;
+                int end = start;
+                while (end < entry.length() && isInternalClassNameChar(entry.charAt(end))) {
+                    end++;
+                }
+                if (end > start) {
+                    addNormalizedOuterClass(entry.substring(start, end), matches);
+                }
+                searchFrom = Math.max(end, start + 1);
+            }
+        }
+
+        private static boolean isBareInternalClassName(String value) {
+            if (value.isEmpty() || value.endsWith("/")) {
+                return false;
+            }
+            for (int i = 0; i < value.length(); i++) {
+                if (!isInternalClassNameChar(value.charAt(i))) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private static boolean isInternalClassNameChar(char ch) {
+            return ch != ';'
+                    && ch != '<'
+                    && ch != '>'
+                    && ch != '('
+                    && ch != ')'
+                    && ch != '['
+                    && !Character.isWhitespace(ch);
+        }
+
+        private static void addNormalizedOuterClass(String internalName, Set<String> matches) {
+            int dollarIndex = internalName.indexOf('$');
+            String outerName = dollarIndex >= 0 ? internalName.substring(0, dollarIndex) : internalName;
+            if (!outerName.isEmpty() && !outerName.endsWith("/")) {
+                matches.add(outerName);
+            }
         }
 
         private static boolean matchesPackageReference(
