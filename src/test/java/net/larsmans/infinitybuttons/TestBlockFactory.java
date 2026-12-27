@@ -5,9 +5,13 @@ package net.larsmans.infinitybuttons;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 *///?}
+import net.larsmans.infinitybuttons.registry.IBRegistrationHelpers;
 import net.minecraft.core.MappedRegistry;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
 import java.lang.reflect.Field;
@@ -20,7 +24,18 @@ public final class TestBlockFactory {
     }
 
     public static <T extends Block> T constructTestBlock(Supplier<T> factory) {
-        if (!(BuiltInRegistries.BLOCK instanceof MappedRegistry<?> mappedRegistry)) {
+        return constructOnRegistry(BuiltInRegistries.BLOCK, factory);
+    }
+
+    public static <T extends BlockEntity> BlockEntityType<T> constructTestBlockEntityType(Block... validBlocks) {
+        return constructOnRegistry(
+                BuiltInRegistries.BLOCK_ENTITY_TYPE,
+                () -> IBRegistrationHelpers.createBlockEntityType((pos, state) -> null, validBlocks)
+        );
+    }
+
+    private static <T> T constructOnRegistry(Registry<?> registry, Supplier<T> factory) {
+        if (!(registry instanceof MappedRegistry<?> mappedRegistry)) {
             return factory.get();
         }
         try {
@@ -34,17 +49,17 @@ public final class TestBlockFactory {
             intrusiveField.setAccessible(true);
             frozenField.setBoolean(mappedRegistry, false);
             try {
-                T block = factory.get();
+                T entry = factory.get();
                 Object holders = intrusiveField.get(mappedRegistry);
                 if (holders instanceof Map<?, ?> holderMap) {
-                    holderMap.remove(block);
+                    holderMap.remove(entry);
                 }
-                return block;
+                return entry;
             } finally {
                 frozenField.setBoolean(mappedRegistry, true);
             }
         } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("Failed to construct test block on frozen registry", e);
+            throw new IllegalStateException("Failed to construct test entry on frozen registry", e);
         }
     }
 
