@@ -3,14 +3,13 @@ package net.larsmans.infinitybuttons.compat.mynethersdelight;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.larsmans.infinitybuttons.block.custom.button.TrophyButton;
-import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
@@ -100,7 +99,7 @@ public class NetherTrophyButton extends TrophyButton {
     }
 
     @Override
-    protected void spawnPressParticles(ServerLevel level, BlockPos pos, BlockState state) {
+    protected void spawnPressParticles(Level level, BlockPos pos, BlockState state) {
         Direction facing = state.getValue(FACING);
         double cx = pos.getX() + 0.5 + facing.getStepX() * 0.22;
         double cy = pos.getY() + 0.55;
@@ -108,30 +107,30 @@ public class NetherTrophyButton extends TrophyButton {
         switch (this.variant) {
             case ZOGLIN -> {
                 spawnTrophyHalo(level, ParticleTypes.SOUL_FIRE_FLAME, pos, facing, 0.24, 6, 0.015);
-                SableCompat.sendParticles(level, ParticleTypes.SOUL_FIRE_FLAME, cx, cy, cz, 5, 0.14, 0.12, 0.14, 0.02);
-                SableCompat.sendParticles(level, ParticleTypes.SMOKE, cx, cy + 0.08, cz, 4, 0.14, 0.12, 0.14, 0.012);
+                spawnTrophyBurst(level, ParticleTypes.SOUL_FIRE_FLAME, cx, cy, cz, 5, 0.14, 0.12, 0.14, 0.02);
+                spawnTrophyBurst(level, ParticleTypes.SMOKE, cx, cy + 0.08, cz, 4, 0.14, 0.12, 0.14, 0.012);
             }
             case SKOGLIN -> {
                 spawnTrophyHalo(level, ParticleTypes.WHITE_ASH, pos, facing, 0.25, 8, 0.015);
-                SableCompat.sendParticles(level, ParticleTypes.ASH, cx, cy, cz, 8, 0.18, 0.16, 0.18, 0.02);
+                spawnTrophyBurst(level, ParticleTypes.ASH, cx, cy, cz, 8, 0.18, 0.16, 0.18, 0.02);
             }
             case GOLDEN -> {
                 spawnTrophyHalo(level, ParticleTypes.WAX_ON, pos, facing, 0.26, 6, 0.02);
-                SableCompat.sendParticles(level, ParticleTypes.FLAME, cx, cy + 0.05, cz, 4, 0.14, 0.12, 0.14, 0.018);
+                spawnTrophyBurst(level, ParticleTypes.FLAME, cx, cy + 0.05, cz, 4, 0.14, 0.12, 0.14, 0.018);
             }
         }
     }
 
     @Override
-    protected void spawnReleaseParticles(ServerLevel level, BlockPos pos, BlockState state) {
+    protected void spawnReleaseParticles(Level level, BlockPos pos, BlockState state) {
         Direction facing = state.getValue(FACING);
         double cx = pos.getX() + 0.5 + facing.getStepX() * 0.18;
         double cy = pos.getY() + 0.52;
         double cz = pos.getZ() + 0.5 + facing.getStepZ() * 0.18;
         switch (this.variant) {
-            case ZOGLIN -> SableCompat.sendParticles(level, ParticleTypes.SOUL_FIRE_FLAME, cx, cy, cz, 3, 0.1, 0.08, 0.1, 0.01);
-            case SKOGLIN -> SableCompat.sendParticles(level, ParticleTypes.WHITE_ASH, cx, cy, cz, 4, 0.12, 0.1, 0.12, 0.01);
-            case GOLDEN -> SableCompat.sendParticles(level, ParticleTypes.WAX_ON, cx, cy, cz, 3, 0.12, 0.1, 0.12, 0.012);
+            case ZOGLIN -> spawnTrophyBurst(level, ParticleTypes.SOUL_FIRE_FLAME, cx, cy, cz, 3, 0.1, 0.08, 0.1, 0.01);
+            case SKOGLIN -> spawnTrophyBurst(level, ParticleTypes.WHITE_ASH, cx, cy, cz, 4, 0.12, 0.1, 0.12, 0.01);
+            case GOLDEN -> spawnTrophyBurst(level, ParticleTypes.WAX_ON, cx, cy, cz, 3, 0.12, 0.1, 0.12, 0.012);
         }
     }
 }

@@ -2,13 +2,13 @@ package net.larsmans.infinitybuttons.compat.supplementaries;
 
 import com.mojang.serialization.MapCodec;
 import net.larsmans.infinitybuttons.block.custom.AttachedButtonBlock;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
@@ -93,21 +93,19 @@ public class HourglassButton extends SupplementariesMechanismButton implements A
     }
 
     @Override
-    protected void spawnActivationParticles(ServerLevel level, BlockPos pos, BlockState state) {
-        double centerX = pos.getX() + 0.5;
-        double centerY = pos.getY() + 0.5;
-        double centerZ = pos.getZ() + 0.5;
-        SableCompat.sendParticles(level, DustParticleOptions.REDSTONE, centerX, centerY, centerZ, 6, 0.14, 0.20, 0.14, 0.01);
-        SableCompat.sendParticles(level, ParticleTypes.END_ROD, centerX, centerY + 0.15, centerZ, 2, 0.08, 0.12, 0.08, 0.01);
-    }
-
-    @Override
     protected void onClientPressStart(Level level, BlockPos pos, BlockState state) {
+        if (!ButtonFeedbackHelper.areInteractionParticlesEnabled()) {
+            return;
+        }
+        int count = ButtonFeedbackHelper.resolveScaledParticleCount(6);
+        if (count <= 0) {
+            return;
+        }
         double centerX = pos.getX() + 0.5;
         double centerY = pos.getY() + 0.52;
         double centerZ = pos.getZ() + 0.5;
-        for (int i = 0; i < 6; i++) {
-            double theta = (Math.PI * 2.0 * i) / 6.0;
+        for (int i = 0; i < count; i++) {
+            double theta = (Math.PI * 2.0 * i) / count;
             SableCompat.addParticle(
                     level,
                     DustParticleOptions.REDSTONE,
@@ -126,10 +124,14 @@ public class HourglassButton extends SupplementariesMechanismButton implements A
         RandomSource random = level.getRandom();
         double centerX = pos.getX() + 0.5;
         double centerZ = pos.getZ() + 0.5;
+        boolean spawnParticles = ButtonFeedbackHelper.areInteractionParticlesEnabled()
+                && ButtonFeedbackHelper.resolveScaledParticleCount(1) > 0;
 
         if (activeTick == 6) {
             playLocalLayeredSound(level, pos, SoundEvents.AMETHYST_BLOCK_CHIME, 0.26f, 1.55f);
-            SableCompat.addParticle(level, ParticleTypes.END_ROD, centerX, pos.getY() + 0.72, centerZ, 0.0, 0.025, 0.0);
+            if (spawnParticles) {
+                SableCompat.addParticle(level, ParticleTypes.END_ROD, centerX, pos.getY() + 0.72, centerZ, 0.0, 0.025, 0.0);
+            }
         } else if (activeTick == 20) {
             playLocalLayeredSound(
                     level,
@@ -140,7 +142,7 @@ public class HourglassButton extends SupplementariesMechanismButton implements A
             );
         }
 
-        if (activeTick >= 8 && activeTick % 2 == 0) {
+        if (spawnParticles && activeTick >= 8 && activeTick % 2 == 0) {
             double jitterX = (random.nextDouble() - 0.5) * 0.05;
             double jitterZ = (random.nextDouble() - 0.5) * 0.05;
             SableCompat.addParticle(
@@ -154,7 +156,7 @@ public class HourglassButton extends SupplementariesMechanismButton implements A
                     0.0
             );
         }
-        if (activeTick >= 10 && activeTick % 9 == 0) {
+        if (spawnParticles && activeTick >= 10 && activeTick % 9 == 0) {
             double angle = random.nextDouble() * Math.PI * 2.0;
             SableCompat.addParticle(
                     level,
@@ -171,12 +173,19 @@ public class HourglassButton extends SupplementariesMechanismButton implements A
 
     @Override
     protected void onClientReleaseStart(Level level, BlockPos pos, BlockState state) {
+        playLocalLayeredSound(level, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.24f, 1.65f);
+        if (!ButtonFeedbackHelper.areInteractionParticlesEnabled()) {
+            return;
+        }
+        int count = ButtonFeedbackHelper.resolveScaledParticleCount(5);
+        if (count <= 0) {
+            return;
+        }
         double centerX = pos.getX() + 0.5;
         double centerY = pos.getY() + 0.85;
         double centerZ = pos.getZ() + 0.5;
-        playLocalLayeredSound(level, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.24f, 1.65f);
-        for (int i = 0; i < 5; i++) {
-            double theta = (Math.PI * 2.0 * i) / 5.0;
+        for (int i = 0; i < count; i++) {
+            double theta = (Math.PI * 2.0 * i) / count;
             SableCompat.addParticle(
                     level,
                     ParticleTypes.END_ROD,

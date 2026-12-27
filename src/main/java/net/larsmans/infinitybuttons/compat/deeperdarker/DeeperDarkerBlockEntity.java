@@ -1,6 +1,7 @@
 package net.larsmans.infinitybuttons.compat.deeperdarker;
 
 import net.larsmans.infinitybuttons.block.custom.button.AbstractButton;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -97,7 +98,9 @@ public class DeeperDarkerBlockEntity extends BlockEntity {
             this.afterglowTicks--;
         }
 
-        if (level.isClientSide && (pressed || this.afterglowTicks > 0)) {
+        if (level.isClientSide && (pressed || this.afterglowTicks > 0)
+                && ButtonFeedbackHelper.areInteractionParticlesEnabled()
+                && ButtonFeedbackHelper.resolveScaledParticleCount(1) > 0) {
             spawnActiveAndAfterglowParticles(level, pos, state, variant, pressed);
         }
     }

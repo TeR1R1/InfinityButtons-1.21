@@ -13,10 +13,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionResult;
@@ -386,6 +384,24 @@ public class ChippedWorkbenchButton extends AbstractHorizontalButton implements 
     }
 
     @Override
+    protected void playAdditionalClientEnhancedSounds(LevelAccessor level, BlockPos pos, BlockState state, boolean pressed) {
+        MaterialFeedbackType materialType = this.getMaterialFeedbackType();
+        float pitchJitter = materialType.profile().pitchJitter();
+        SoundEvent accentSound = resolveAccentSound(pressed);
+        float accentBasePitch = pressed
+                ? this.workbenchType.accentPressPitch()
+                : this.workbenchType.accentReleasePitch();
+        ButtonFeedbackHelper.playLocalEnhancedSound(
+                level,
+                pos,
+                accentSound,
+                this.workbenchType.accentVolume(),
+                accentBasePitch,
+                pitchJitter * 0.8f
+        );
+    }
+
+    @Override
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
         MaterialFeedbackType materialType = this.getMaterialFeedbackType();
         float basePitch = pressed ? this.workbenchType.pressPitch() : this.workbenchType.releasePitch();
@@ -399,20 +415,7 @@ public class ChippedWorkbenchButton extends AbstractHorizontalButton implements 
                 basePitch,
                 pressed
         );
-
-        if (!ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
-            return;
-        }
-
-        RandomSource random = level.getRandom();
-        float pitchJitter = materialType.profile().pitchJitter();
-        SoundEvent accentSound = resolveAccentSound(pressed);
-        float accentBasePitch = pressed
-                ? this.workbenchType.accentPressPitch()
-                : this.workbenchType.accentReleasePitch();
-        float accentPitch = ButtonFeedbackHelper.computeRandomizedPitch(accentBasePitch, pitchJitter * 0.8f, random);
-        level.playSound(player, pos, accentSound, SoundSource.BLOCKS,
-                this.workbenchType.accentVolume(), accentPitch);
+        this.playAdditionalClientEnhancedSounds(level, pos, level.getBlockState(pos), pressed);
     }
 
     @Override
@@ -433,7 +436,9 @@ public class ChippedWorkbenchButton extends AbstractHorizontalButton implements 
         }
         this.powerOn(state, level, pos);
         this.playClickSound(player, level, pos, true);
-        this.spawnPressParticles(level, pos);
+        if (level.isClientSide) {
+            this.spawnPressParticles(level, pos);
+        }
         level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
         //? if >=1.21.4 {
         /*return InteractionResult.SUCCESS;
@@ -442,58 +447,39 @@ public class ChippedWorkbenchButton extends AbstractHorizontalButton implements 
         //?}
     }
 
+    @Override
+    protected void spawnAdditionalInteractionParticles(Level level, BlockPos pos, BlockState state, boolean pressed) {
+        if (pressed) {
+            this.spawnPressParticles(level, pos);
+        }
+    }
+
     private void spawnPressParticles(Level level, BlockPos pos) {
+        if (!level.isClientSide || !ButtonFeedbackHelper.areInteractionParticlesEnabled()) {
+            return;
+        }
+        int count = ButtonFeedbackHelper.resolveScaledParticleCount(4);
+        if (count <= 0) {
+            return;
+        }
         double cx = pos.getX() + 0.5;
         double topY = pos.getY() + 1.04;
         double cz = pos.getZ() + 0.5;
-        if (level instanceof ServerLevel serverLevel) {
+        RandomSource random = level.getRandom();
+        for (int i = 0; i < count; i++) {
+            double angle = (Math.PI * 2.0 * i) / count + random.nextDouble() * 0.4;
+            double px = cx + Math.cos(angle) * 0.22;
+            double pz = cz + Math.sin(angle) * 0.22;
+            double vx = Math.cos(angle) * 0.016;
+            double vz = Math.sin(angle) * 0.016;
             switch (this.workbenchType) {
-                case ALCHEMY_BENCH -> {
-                    SableCompat.sendParticles(serverLevel, ParticleTypes.WITCH, cx, topY, cz, 6, 0.24, 0.08, 0.24, 0.02);
-                    SableCompat.sendParticles(serverLevel, ParticleTypes.SMOKE, cx, topY, cz, 4, 0.20, 0.06, 0.20, 0.015);
-                }
-                case BOTANIST_WORKBENCH -> {
-                    SableCompat.sendParticles(serverLevel, ParticleTypes.HAPPY_VILLAGER, cx, topY + 0.05, cz, 6, 0.26, 0.10, 0.26, 0.02);
-                    SableCompat.sendParticles(serverLevel, ParticleTypes.COMPOSTER, cx, topY, cz, 4, 0.22, 0.06, 0.22, 0.015);
-                }
-                case CARPENTERS_TABLE -> {
-                    SableCompat.sendParticles(serverLevel, ParticleTypes.CRIT, cx, topY, cz, 6, 0.26, 0.08, 0.26, 0.025);
-                    SableCompat.sendParticles(serverLevel, ParticleTypes.POOF, cx, topY, cz, 3, 0.20, 0.04, 0.20, 0.012);
-                }
-                case GLASSBLOWER -> {
-                    SableCompat.sendParticles(serverLevel, ParticleTypes.FLAME, cx, topY, cz, 6, 0.22, 0.08, 0.22, 0.02);
-                    SableCompat.sendParticles(serverLevel, ParticleTypes.SMOKE, cx, topY + 0.04, cz, 5, 0.22, 0.08, 0.22, 0.018);
-                }
-                case LOOM_TABLE -> {
-                    SableCompat.sendParticles(serverLevel, ParticleTypes.POOF, cx, topY, cz, 5, 0.24, 0.06, 0.24, 0.016);
-                    SableCompat.sendParticles(serverLevel, ParticleTypes.CLOUD, cx, topY + 0.02, cz, 3, 0.20, 0.05, 0.20, 0.012);
-                }
-                case MASON_TABLE -> {
-                    SableCompat.sendParticles(serverLevel, ParticleTypes.SMOKE, cx, topY, cz, 6, 0.24, 0.06, 0.24, 0.018);
-                    SableCompat.sendParticles(serverLevel, ParticleTypes.CRIT, cx, topY + 0.02, cz, 4, 0.22, 0.06, 0.22, 0.022);
-                }
-                case TINKERING_TABLE -> {
-                    SableCompat.sendParticles(serverLevel, ParticleTypes.ELECTRIC_SPARK, cx, topY + 0.04, cz, 7, 0.24, 0.10, 0.24, 0.03);
-                    SableCompat.sendParticles(serverLevel, ParticleTypes.CRIT, cx, topY, cz, 4, 0.20, 0.06, 0.20, 0.02);
-                }
-            }
-        } else if (level.isClientSide && ButtonFeedbackHelper.areInteractionParticlesEnabled()) {
-            RandomSource random = level.getRandom();
-            for (int i = 0; i < 4; i++) {
-                double angle = (Math.PI * 2.0 * i) / 4.0 + random.nextDouble() * 0.4;
-                double px = cx + Math.cos(angle) * 0.22;
-                double pz = cz + Math.sin(angle) * 0.22;
-                double vx = Math.cos(angle) * 0.016;
-                double vz = Math.sin(angle) * 0.016;
-                switch (this.workbenchType) {
-                    case ALCHEMY_BENCH -> SableCompat.addParticle(level, ParticleTypes.WITCH, px, topY, pz, vx, 0.028, vz);
-                    case BOTANIST_WORKBENCH -> SableCompat.addParticle(level, ParticleTypes.HAPPY_VILLAGER, px, topY + 0.05, pz, 0.0, 0.026, 0.0);
-                    case CARPENTERS_TABLE -> SableCompat.addParticle(level, ParticleTypes.CRIT, px, topY, pz, vx, 0.024, vz);
-                    case GLASSBLOWER -> SableCompat.addParticle(level, ParticleTypes.FLAME, px, topY, pz, vx, 0.026, vz);
-                    case LOOM_TABLE -> SableCompat.addParticle(level, ParticleTypes.POOF, px, topY, pz, vx, 0.020, vz);
-                    case MASON_TABLE -> SableCompat.addParticle(level, ParticleTypes.SMOKE, px, topY, pz, vx, 0.022, vz);
-                    case TINKERING_TABLE -> SableCompat.addParticle(level, ParticleTypes.ELECTRIC_SPARK, px, topY + 0.04, pz, vx, 0.030, vz);
-                }
+                case ALCHEMY_BENCH -> SableCompat.addParticle(level, ParticleTypes.WITCH, px, topY, pz, vx, 0.028, vz);
+                case BOTANIST_WORKBENCH -> SableCompat.addParticle(level, ParticleTypes.HAPPY_VILLAGER, px, topY + 0.05, pz, 0.0, 0.026, 0.0);
+                case CARPENTERS_TABLE -> SableCompat.addParticle(level, ParticleTypes.CRIT, px, topY, pz, vx, 0.024, vz);
+                case GLASSBLOWER -> SableCompat.addParticle(level, ParticleTypes.FLAME, px, topY, pz, vx, 0.026, vz);
+                case LOOM_TABLE -> SableCompat.addParticle(level, ParticleTypes.POOF, px, topY, pz, vx, 0.020, vz);
+                case MASON_TABLE -> SableCompat.addParticle(level, ParticleTypes.SMOKE, px, topY, pz, vx, 0.022, vz);
+                case TINKERING_TABLE -> SableCompat.addParticle(level, ParticleTypes.ELECTRIC_SPARK, px, topY + 0.04, pz, vx, 0.030, vz);
             }
         }
     }

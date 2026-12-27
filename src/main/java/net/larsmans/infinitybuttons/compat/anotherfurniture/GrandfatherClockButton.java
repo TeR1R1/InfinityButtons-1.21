@@ -2,12 +2,12 @@ package net.larsmans.infinitybuttons.compat.anotherfurniture;
 
 import com.mojang.serialization.MapCodec;
 import net.larsmans.infinitybuttons.block.custom.AttachedButtonBlock;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
@@ -93,22 +93,20 @@ public class GrandfatherClockButton extends AnotherFurnitureMechanismButton impl
     }
 
     @Override
-    protected void spawnActivationParticles(ServerLevel level, BlockPos pos, BlockState state) {
-        double cx = pos.getX() + 0.5;
-        double cy = pos.getY() + 0.45;
-        double cz = pos.getZ() + 0.5;
-        SableCompat.sendParticles(level, ParticleTypes.WHITE_ASH, cx, cy, cz, 5, 0.16, 0.20, 0.16, 0.01);
-        SableCompat.sendParticles(level, ParticleTypes.END_ROD, cx, cy + 0.25, cz, 2, 0.08, 0.08, 0.08, 0.008);
-    }
-
-    @Override
     protected void onClientPressStart(Level level, BlockPos pos, BlockState state) {
+        if (!ButtonFeedbackHelper.areInteractionParticlesEnabled()) {
+            return;
+        }
+        int count = ButtonFeedbackHelper.resolveScaledParticleCount(4);
+        if (count <= 0) {
+            return;
+        }
         Direction facing = state.getValue(FACING);
         RandomSource random = level.getRandom();
         double cx = pos.getX() + 0.5 + facing.getStepX() * 0.25;
         double cy = pos.getY() + 0.42;
         double cz = pos.getZ() + 0.5 + facing.getStepZ() * 0.25;
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < count; i++) {
             SableCompat.addParticle(
                     level,
                     ParticleTypes.WHITE_ASH,
@@ -128,7 +126,9 @@ public class GrandfatherClockButton extends AnotherFurnitureMechanismButton impl
             float pitch = (activeTick == 20) ? 1.15f : 0.95f;
             playLocalLayeredSound(level, pos, SoundEvents.WOODEN_PRESSURE_PLATE_CLICK_ON, 0.22f, pitch);
         }
-        if (activeTick % 10 == 0) {
+        if (activeTick % 10 == 0
+                && ButtonFeedbackHelper.areInteractionParticlesEnabled()
+                && ButtonFeedbackHelper.resolveScaledParticleCount(1) > 0) {
             Direction facing = state.getValue(FACING);
             SableCompat.addParticle(
                     level,

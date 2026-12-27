@@ -2,12 +2,12 @@ package net.larsmans.infinitybuttons.compat.anotherfurniture;
 
 import com.mojang.serialization.MapCodec;
 import net.larsmans.infinitybuttons.block.custom.AttachedButtonBlock;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
@@ -91,22 +91,20 @@ public class LampPullButton extends AnotherFurnitureMechanismButton implements A
     }
 
     @Override
-    protected void spawnActivationParticles(ServerLevel level, BlockPos pos, BlockState state) {
-        double cx = pos.getX() + 0.5;
-        double cy = pos.getY() + 0.65;
-        double cz = pos.getZ() + 0.5;
-        SableCompat.sendParticles(level, ParticleTypes.END_ROD, cx, cy, cz, 4, 0.14, 0.10, 0.14, 0.012);
-        SableCompat.sendParticles(level, ParticleTypes.SMALL_FLAME, cx, cy - 0.08, cz, 2, 0.08, 0.04, 0.08, 0.008);
-    }
-
-    @Override
     protected void onClientPressStart(Level level, BlockPos pos, BlockState state) {
+        if (!ButtonFeedbackHelper.areInteractionParticlesEnabled()) {
+            return;
+        }
+        int count = ButtonFeedbackHelper.resolveScaledParticleCount(5);
+        if (count <= 0) {
+            return;
+        }
         RandomSource random = level.getRandom();
         double cx = pos.getX() + 0.5;
         double cy = pos.getY() + 0.68;
         double cz = pos.getZ() + 0.5;
-        for (int i = 0; i < 5; i++) {
-            double angle = (Math.PI * 2.0 * i) / 5.0 + random.nextDouble() * 0.25;
+        for (int i = 0; i < count; i++) {
+            double angle = (Math.PI * 2.0 * i) / count + random.nextDouble() * 0.25;
             SableCompat.addParticle(
                     level,
                     ParticleTypes.END_ROD,
@@ -125,7 +123,9 @@ public class LampPullButton extends AnotherFurnitureMechanismButton implements A
         if (activeTick == 3) {
             playLocalLayeredSound(level, pos, SoundEvents.CHAIN_STEP, 0.22f, 1.55f);
         }
-        if (activeTick % 7 == 0) {
+        if (activeTick % 7 == 0
+                && ButtonFeedbackHelper.areInteractionParticlesEnabled()
+                && ButtonFeedbackHelper.resolveScaledParticleCount(1) > 0) {
             RandomSource random = level.getRandom();
             double angle = random.nextDouble() * Math.PI * 2.0;
             SableCompat.addParticle(

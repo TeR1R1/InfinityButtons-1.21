@@ -14,6 +14,7 @@ import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 //? if >=1.21.4 {
 /*import net.minecraft.core.registries.Registries;
@@ -23,7 +24,6 @@ import net.minecraft.network.chat.Component;
 /*import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 *///?}
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -318,8 +318,9 @@ public class AetherCelestialButton extends AbstractSmallButton implements HoverT
             level.setBlock(pos, state.setValue(PRESSED, nowPressed), Block.UPDATE_ALL);
             this.updateNeighbors(state, level, pos);
             this.playClickSound(player, level, pos, nowPressed);
-            if (nowPressed) {
-                this.spawnActivationBurst(state, level, pos);
+            ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getFeedbackProfile(state), nowPressed, false);
+            if (level.isClientSide && nowPressed) {
+                this.spawnAdditionalInteractionParticles(level, pos, state, true);
             }
             level.gameEvent(player, nowPressed ? GameEvent.BLOCK_ACTIVATE : GameEvent.BLOCK_DEACTIVATE, pos);
             //? if >=1.21.4 {
@@ -329,18 +330,7 @@ public class AetherCelestialButton extends AbstractSmallButton implements HoverT
             //?}
         }
 
-        if (state.getValue(PRESSED)) {
-            return InteractionResult.CONSUME;
-        }
-        this.powerOn(state, level, pos);
-        this.playClickSound(player, level, pos, true);
-        this.spawnActivationBurst(state, level, pos);
-        level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
-        //? if >=1.21.4 {
-        /*return InteractionResult.SUCCESS;
-        *///?} else {
-        return InteractionResult.sidedSuccess(level.isClientSide);
-        //?}
+        return super.useWithoutItem(state, level, pos, player, hitResult);
     }
 
     @Override
@@ -394,6 +384,11 @@ public class AetherCelestialButton extends AbstractSmallButton implements HoverT
     }
 
     @Override
+    protected boolean shouldPlayDefaultSecondarySoundOnBlockEvent(BlockState state) {
+        return false;
+    }
+
+    @Override
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
         if (!ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
             level.playSound(
@@ -407,6 +402,11 @@ public class AetherCelestialButton extends AbstractSmallButton implements HoverT
             return;
         }
 
+        this.playAdditionalClientEnhancedSounds(level, pos, level.getBlockState(pos), pressed);
+    }
+
+    @Override
+    protected void playAdditionalClientEnhancedSounds(LevelAccessor level, BlockPos pos, BlockState state, boolean pressed) {
         float primaryVolume = switch (this.variant) {
             case BLUE_AERCLOUD -> pressed ? 0.68f : 0.44f;
             case AETHER_ALTAR -> pressed ? 0.65f : 0.46f;
@@ -417,29 +417,29 @@ public class AetherCelestialButton extends AbstractSmallButton implements HoverT
             case AETHER_ALTAR -> pressed ? 1.08f : 0.92f;
             case CHEST_MIMIC -> pressed ? 1.02f : 0.85f;
         };
-        level.playSound(player, pos, this.getClickSound(pressed), SoundSource.BLOCKS, primaryVolume, primaryPitch);
+        ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, this.getClickSound(pressed), primaryVolume, primaryPitch);
 
         switch (this.variant) {
             case BLUE_AERCLOUD -> {
                 if (pressed) {
-                    level.playSound(player, pos, SoundEvents.WIND_CHARGE_BURST.value(), SoundSource.BLOCKS, 0.28f, 1.38f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.WIND_CHARGE_BURST.value(), 0.28f, 1.38f);
                 } else {
-                    level.playSound(player, pos, SoundEvents.WOOL_STEP, SoundSource.BLOCKS, 0.28f, 1.15f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.WOOL_STEP, 0.28f, 1.15f);
                 }
             }
             case AETHER_ALTAR -> {
                 if (pressed) {
-                    level.playSound(player, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 0.42f, 1.28f);
-                    level.playSound(player, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.24f, 1.45f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.42f, 1.28f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.BEACON_ACTIVATE, 0.24f, 1.45f);
                 } else {
-                    level.playSound(player, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.30f, 1.05f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.AMETHYST_BLOCK_CHIME, 0.30f, 1.05f);
                 }
             }
             case CHEST_MIMIC -> {
                 if (pressed) {
-                    level.playSound(player, pos, SoundEvents.EVOKER_FANGS_ATTACK, SoundSource.BLOCKS, 0.34f, 1.22f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.EVOKER_FANGS_ATTACK, 0.34f, 1.22f);
                 } else {
-                    level.playSound(player, pos, SoundEvents.WOODEN_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.32f, 0.90f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.WOODEN_TRAPDOOR_CLOSE, 0.32f, 0.90f);
                 }
             }
         }
@@ -497,10 +497,15 @@ public class AetherCelestialButton extends AbstractSmallButton implements HoverT
         }
     }
 
-    private void spawnActivationBurst(BlockState state, Level level, BlockPos pos) {
-        if (!(level instanceof ServerLevel serverLevel)) {
+    @Override
+    protected void spawnAdditionalInteractionParticles(Level level, BlockPos pos, BlockState state, boolean pressed) {
+        if (!pressed || !level.isClientSide || !ButtonFeedbackHelper.areInteractionParticlesEnabled()) {
             return;
         }
+        this.spawnActivationBurst(state, level, pos);
+    }
+
+    private void spawnActivationBurst(BlockState state, Level level, BlockPos pos) {
         double[] coords = surfaceCenter(state, pos);
         double[] normal = outwardNormal(state);
         double x = coords[0] + normal[0] * 0.05;
@@ -509,18 +514,43 @@ public class AetherCelestialButton extends AbstractSmallButton implements HoverT
 
         switch (this.variant) {
             case BLUE_AERCLOUD -> {
-                SableCompat.sendParticles(serverLevel, ParticleTypes.CLOUD, x, y, z, 8, 0.22, 0.16, 0.22, 0.04);
-                SableCompat.sendParticles(serverLevel, AERCLOUD_MIST_DUST, x, y, z, 10, 0.20, 0.14, 0.20, 0.025);
+                spawnBurst(level, ParticleTypes.CLOUD, x, y, z, 8, 0.22, 0.16, 0.22, 0.04);
+                spawnBurst(level, AERCLOUD_MIST_DUST, x, y, z, 10, 0.20, 0.14, 0.20, 0.025);
             }
             case AETHER_ALTAR -> {
-                SableCompat.sendParticles(serverLevel, ParticleTypes.END_ROD, x, y, z, 10, 0.22, 0.20, 0.22, 0.045);
-                SableCompat.sendParticles(serverLevel, ParticleTypes.ENCHANT, x, y, z, 12, 0.26, 0.22, 0.26, 0.08);
-                SableCompat.sendParticles(serverLevel, ALTAR_GOLD_DUST, x, y, z, 8, 0.18, 0.16, 0.18, 0.03);
+                spawnBurst(level, ParticleTypes.END_ROD, x, y, z, 10, 0.22, 0.20, 0.22, 0.045);
+                spawnBurst(level, ParticleTypes.ENCHANT, x, y, z, 12, 0.26, 0.22, 0.26, 0.08);
+                spawnBurst(level, ALTAR_GOLD_DUST, x, y, z, 8, 0.18, 0.16, 0.18, 0.03);
             }
             case CHEST_MIMIC -> {
-                SableCompat.sendParticles(serverLevel, ParticleTypes.CRIT, x, y, z, 6, 0.18, 0.14, 0.18, 0.05);
-                SableCompat.sendParticles(serverLevel, MIMIC_SPARK_DUST, x, y, z, 8, 0.16, 0.14, 0.16, 0.025);
+                spawnBurst(level, ParticleTypes.CRIT, x, y, z, 6, 0.18, 0.14, 0.18, 0.05);
+                spawnBurst(level, MIMIC_SPARK_DUST, x, y, z, 8, 0.16, 0.14, 0.16, 0.025);
             }
+        }
+    }
+
+    private static void spawnBurst(
+            Level level,
+            ParticleOptions particle,
+            double cx,
+            double cy,
+            double cz,
+            int baseCount,
+            double dx,
+            double dy,
+            double dz,
+            double speed
+    ) {
+        int count = ButtonFeedbackHelper.resolveScaledParticleCount(baseCount);
+        RandomSource random = level.getRandom();
+        for (int i = 0; i < count; i++) {
+            double ox = (random.nextDouble() - 0.5) * 2.0 * dx;
+            double oy = (random.nextDouble() - 0.5) * 2.0 * dy;
+            double oz = (random.nextDouble() - 0.5) * 2.0 * dz;
+            double vx = (random.nextDouble() - 0.5) * 2.0 * speed;
+            double vy = (random.nextDouble() - 0.5) * 2.0 * speed;
+            double vz = (random.nextDouble() - 0.5) * 2.0 * speed;
+            SableCompat.addParticle(level, particle, cx + ox, cy + oy, cz + oz, vx, vy, vz);
         }
     }
 

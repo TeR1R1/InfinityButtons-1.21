@@ -389,12 +389,13 @@ class CoreMechanismAnimationAndVfxTest {
         assertSame(SoundEvents.STONE_BUTTON_CLICK_ON, disabledClientSounds.get(0));
         assertFalse(disabledClientSounds.contains(SoundEvents.LANTERN_HIT));
 
-        // Server side remains unaffected by client enhancedButtonSounds toggle
+        // Server side only broadcasts the primary click sound; enhanced layering is client-only
         List<SoundEvent> serverSounds = new ArrayList<>();
         LevelAccessor serverLevel = createSoundRecordingLevel(false, RandomSource.create(42L), serverSounds);
         playClickSound.invoke(lanternButton, null, serverLevel, BlockPos.ZERO, true);
-        assertEquals(3, serverSounds.size());
-        assertTrue(serverSounds.contains(SoundEvents.LANTERN_HIT));
+        assertEquals(1, serverSounds.size());
+        assertSame(SoundEvents.STONE_BUTTON_CLICK_ON, serverSounds.get(0));
+        assertFalse(serverSounds.contains(SoundEvents.LANTERN_HIT));
     }
 
     private static LevelAccessor createSoundRecordingLevel(

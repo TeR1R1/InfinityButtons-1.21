@@ -17,7 +17,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -38,7 +37,6 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
-import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -148,34 +146,6 @@ public class CreateMechanicalButton extends AbstractButton implements HoverTextB
         };
     }
 
-    @Override
-    public void powerOn(BlockState state, Level level, BlockPos pos) {
-        super.powerOn(state, level, pos);
-        if (level instanceof ServerLevel) {
-            spawnMechanicalParticles(state, level, pos, true);
-        }
-    }
-
-    @Override
-    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (!state.getValue(PRESSED)) {
-            return;
-        }
-        if (this.projectile) {
-            super.tick(state, level, pos, random);
-            BlockState afterState = level.getBlockState(pos);
-            if (afterState.is(this) && !afterState.getValue(PRESSED)) {
-                spawnMechanicalParticles(afterState, level, pos, false);
-            }
-            return;
-        }
-        level.setBlock(pos, state.setValue(PRESSED, false), Block.UPDATE_ALL);
-        this.updateNeighbors(state, level, pos);
-        this.playClickSound(null, level, pos, false);
-        spawnMechanicalParticles(state, level, pos, false);
-        level.gameEvent(null, GameEvent.BLOCK_DEACTIVATE, pos);
-    }
-
     /**
      * Client-side rising edge callback ({@code pressed: false -> true}) from {@link CreateMechanicalBlockEntity}.
      * Dispatches crisp velocity-vector mechanical bursts along the attach face normal and tangent.
@@ -208,7 +178,8 @@ public class CreateMechanicalButton extends AbstractButton implements HoverTextB
             }
         }
 
-        if (!ButtonFeedbackHelper.areInteractionParticlesEnabled()) {
+        if (!ButtonFeedbackHelper.areInteractionParticlesEnabled()
+                || ButtonFeedbackHelper.resolveScaledParticleCount(1) <= 0) {
             return;
         }
 
@@ -254,7 +225,8 @@ public class CreateMechanicalButton extends AbstractButton implements HoverTextB
      * Client-side post-release afterglow ticks for lingering steam wisps and cooling sparks.
      */
     protected void onClientAfterglowTick(Level level, BlockPos pos, BlockState state, int remainingTicks) {
-        if (!ButtonFeedbackHelper.areInteractionParticlesEnabled()) {
+        if (!ButtonFeedbackHelper.areInteractionParticlesEnabled()
+                || ButtonFeedbackHelper.resolveScaledParticleCount(1) <= 0) {
             return;
         }
         RandomSource random = level.getRandom();
@@ -276,6 +248,27 @@ public class CreateMechanicalButton extends AbstractButton implements HoverTextB
     }
 
     @Override
+    protected boolean shouldPlayDefaultSecondarySoundOnBlockEvent(BlockState state) {
+        return false;
+    }
+
+    @Override
+    protected void playAdditionalClientEnhancedSounds(LevelAccessor level, BlockPos pos, BlockState state, boolean pressed) {
+        SoundEvent accent = resolveCreateSound(
+                this.style.getAccentCreateSoundPath(pressed),
+                this.style.getAccentFallbackSound(pressed)
+        );
+        ButtonFeedbackHelper.playLocalEnhancedSound(
+                level,
+                pos,
+                accent,
+                this.style.getAccentVolume(pressed),
+                this.style.getAccentPitch(pressed),
+                0.06f
+        );
+    }
+
+    @Override
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
         RandomSource random = level.getRandom();
         boolean enhanced = ButtonFeedbackHelper.shouldPlayEnhancedSounds(level);
@@ -288,15 +281,7 @@ public class CreateMechanicalButton extends AbstractButton implements HoverTextB
         level.playSound(pressed ? player : null, pos, primary, SoundSource.BLOCKS, primaryVolume, primaryPitch);
 
         if (enhanced) {
-            SoundEvent accent = resolveCreateSound(
-                    this.style.getAccentCreateSoundPath(pressed),
-                    this.style.getAccentFallbackSound(pressed)
-            );
-            float accentVolume = this.style.getAccentVolume(pressed);
-            float accentPitch = ButtonFeedbackHelper.computeRandomizedPitch(
-                    this.style.getAccentPitch(pressed), 0.06f, random
-            );
-            level.playSound(pressed ? player : null, pos, accent, SoundSource.BLOCKS, accentVolume, accentPitch);
+            this.playAdditionalClientEnhancedSounds(level, pos, level.getBlockState(pos), pressed);
         }
     }
 
@@ -337,29 +322,7 @@ public class CreateMechanicalButton extends AbstractButton implements HoverTextB
             BlockPos pos,
             boolean pressed
     ) {
-        Vec3 origin = particleOrigin(pos, outward);
-        if (level instanceof ServerLevel serverLevel) {
-            switch (style) {
-                case BRASS_VALVE -> {
-                    SableCompat.sendParticles(serverLevel, ParticleTypes.ELECTRIC_SPARK, origin.x, origin.y, origin.z,
-                            pressed ? 3 : 2, 0.12, 0.12, 0.12, 0.02);
-                    SableCompat.sendParticles(serverLevel, DustParticleOptions.REDSTONE, origin.x, origin.y, origin.z,
-                            pressed ? 3 : 2, 0.10, 0.10, 0.10, 0.01);
-                }
-                case COPPER_PRESSURE_VALVE -> {
-                    SableCompat.sendParticles(serverLevel, ParticleTypes.CLOUD, origin.x, origin.y, origin.z,
-                            pressed ? 2 : 5, 0.08, 0.08, 0.08, pressed ? 0.02 : 0.045);
-                    SableCompat.sendParticles(serverLevel, ParticleTypes.SMOKE, origin.x, origin.y, origin.z,
-                            pressed ? 2 : 3, 0.08, 0.08, 0.08, 0.02);
-                }
-                case ANDESITE_MECHANICAL -> {
-                    SableCompat.sendParticles(serverLevel, ParticleTypes.CRIT, origin.x, origin.y, origin.z,
-                            pressed ? 3 : 2, 0.10, 0.10, 0.10, 0.03);
-                    SableCompat.sendParticles(serverLevel, DustParticleOptions.REDSTONE, origin.x, origin.y, origin.z,
-                            pressed ? 2 : 1, 0.10, 0.10, 0.10, 0.01);
-                }
-            }
-        } else if (ButtonFeedbackHelper.areInteractionParticlesEnabled()) {
+        if (level.isClientSide && ButtonFeedbackHelper.areInteractionParticlesEnabled()) {
             spawnLayeredClientBurst(style, outward, level, pos, pressed);
         }
     }
@@ -371,41 +334,52 @@ public class CreateMechanicalButton extends AbstractButton implements HoverTextB
             BlockPos pos,
             boolean pressed
     ) {
+        if (!ButtonFeedbackHelper.areInteractionParticlesEnabled()) {
+            return;
+        }
         RandomSource random = level.getRandom();
         switch (style) {
             case BRASS_VALVE -> {
-                int sparks = pressed ? 5 : 4;
+                int sparks = ButtonFeedbackHelper.resolveScaledParticleCount(pressed ? 5 : 4);
                 for (int i = 0; i < sparks; i++) {
                     spawnTangentialRingParticle(outward, level, pos, ParticleTypes.ELECTRIC_SPARK, 0.038, random);
                 }
-                spawnTangentialRingParticle(outward, level, pos,
-                        pressed ? ParticleTypes.WAX_ON : ParticleTypes.WAX_OFF, 0.024, random);
-                for (int i = 0; i < (pressed ? 3 : 2); i++) {
+                if (ButtonFeedbackHelper.resolveScaledParticleCount(1) > 0) {
+                    spawnTangentialRingParticle(outward, level, pos,
+                            pressed ? ParticleTypes.WAX_ON : ParticleTypes.WAX_OFF, 0.024, random);
+                }
+                int redstoneCount = ButtonFeedbackHelper.resolveScaledParticleCount(pressed ? 3 : 2);
+                for (int i = 0; i < redstoneCount; i++) {
                     spawnDirectionalClientParticle(outward, level, pos, DustParticleOptions.REDSTONE, 0.022, 0.15, random);
                 }
             }
             case COPPER_PRESSURE_VALVE -> {
-                int clouds = pressed ? 3 : 7;
+                int clouds = ButtonFeedbackHelper.resolveScaledParticleCount(pressed ? 3 : 7);
                 double cloudSpeed = pressed ? 0.042 : 0.082;
                 for (int i = 0; i < clouds; i++) {
                     spawnDirectionalClientParticle(outward, level, pos, ParticleTypes.CLOUD, cloudSpeed, 0.11, random);
                 }
-                int smokes = pressed ? 2 : 4;
+                int smokes = ButtonFeedbackHelper.resolveScaledParticleCount(pressed ? 2 : 4);
                 for (int i = 0; i < smokes; i++) {
                     spawnDirectionalClientParticle(outward, level, pos, ParticleTypes.SMOKE, 0.035, 0.12, random);
                 }
-                spawnDirectionalClientParticle(outward, level, pos,
-                        pressed ? ParticleTypes.WAX_ON : ParticleTypes.ELECTRIC_SPARK, 0.03, 0.14, random);
+                if (ButtonFeedbackHelper.resolveScaledParticleCount(1) > 0) {
+                    spawnDirectionalClientParticle(outward, level, pos,
+                            pressed ? ParticleTypes.WAX_ON : ParticleTypes.ELECTRIC_SPARK, 0.03, 0.14, random);
+                }
             }
             case ANDESITE_MECHANICAL -> {
-                int crits = pressed ? 5 : 3;
+                int crits = ButtonFeedbackHelper.resolveScaledParticleCount(pressed ? 5 : 3);
                 for (int i = 0; i < crits; i++) {
                     spawnTangentialRingParticle(outward, level, pos, ParticleTypes.CRIT, 0.045, random);
                 }
-                for (int i = 0; i < (pressed ? 3 : 2); i++) {
+                int redstoneCount = ButtonFeedbackHelper.resolveScaledParticleCount(pressed ? 3 : 2);
+                for (int i = 0; i < redstoneCount; i++) {
                     spawnDirectionalClientParticle(outward, level, pos, DustParticleOptions.REDSTONE, 0.028, 0.13, random);
                 }
-                spawnDirectionalClientParticle(outward, level, pos, ParticleTypes.ELECTRIC_SPARK, 0.03, 0.10, random);
+                if (ButtonFeedbackHelper.resolveScaledParticleCount(1) > 0) {
+                    spawnDirectionalClientParticle(outward, level, pos, ParticleTypes.ELECTRIC_SPARK, 0.03, 0.10, random);
+                }
             }
         }
     }

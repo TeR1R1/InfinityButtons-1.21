@@ -1,6 +1,7 @@
 package net.larsmans.infinitybuttons.compat.farmersdelight;
 
 import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -78,6 +79,8 @@ public class FarmersDelightKitchenBlockEntity extends BlockEntity {
         }
 
         if (level.isClientSide && (pressed || this.afterglowTicks > 0)
+                && ButtonFeedbackHelper.areInteractionParticlesEnabled()
+                && ButtonFeedbackHelper.resolveScaledParticleCount(1) > 0
                 && state.getBlock() instanceof FarmersDelightKitchenButton kitchenButton) {
             spawnAmbientParticles(level, pos, kitchenButton.getUtensilType(), pressed);
         }

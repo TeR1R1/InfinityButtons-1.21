@@ -2,13 +2,13 @@ package net.larsmans.infinitybuttons.compat.supplementaries;
 
 import com.mojang.serialization.MapCodec;
 import net.larsmans.infinitybuttons.block.custom.AttachedButtonBlock;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
@@ -122,23 +122,21 @@ public class CrankButton extends SupplementariesMechanismButton implements Attac
     }
 
     @Override
-    protected void spawnActivationParticles(ServerLevel level, BlockPos pos, BlockState state) {
-        Direction facing = state.getValue(FACING);
-        double hubX = pos.getX() + 0.5 - facing.getStepX() * 0.25;
-        double hubY = pos.getY() + 0.5;
-        double hubZ = pos.getZ() + 0.5 - facing.getStepZ() * 0.25;
-        SableCompat.sendParticles(level, DustParticleOptions.REDSTONE, hubX, hubY, hubZ, 6, 0.14, 0.14, 0.14, 0.01);
-    }
-
-    @Override
     protected void onClientPressStart(Level level, BlockPos pos, BlockState state) {
+        if (!ButtonFeedbackHelper.areInteractionParticlesEnabled()) {
+            return;
+        }
+        int count = ButtonFeedbackHelper.resolveScaledParticleCount(6);
+        if (count <= 0) {
+            return;
+        }
         Direction facing = state.getValue(FACING);
         Direction right = facing.getClockWise();
         double hubX = pos.getX() + 0.5 - facing.getStepX() * 0.22;
         double hubY = pos.getY() + 0.5;
         double hubZ = pos.getZ() + 0.5 - facing.getStepZ() * 0.22;
-        for (int i = 0; i < 6; i++) {
-            double frac = i / 5.0;
+        for (int i = 0; i < count; i++) {
+            double frac = count > 1 ? i / (double) (count - 1) : 0.5;
             double theta = frac * (Math.PI * 0.5);
             double r = 0.24;
             double px = hubX + right.getStepX() * (-Math.sin(theta) * r);
@@ -164,21 +162,25 @@ public class CrankButton extends SupplementariesMechanismButton implements Attac
         double hubX = pos.getX() + 0.5 - facing.getStepX() * 0.22;
         double hubY = pos.getY() + 0.5;
         double hubZ = pos.getZ() + 0.5 - facing.getStepZ() * 0.22;
+        boolean spawnParticles = ButtonFeedbackHelper.areInteractionParticlesEnabled()
+                && ButtonFeedbackHelper.resolveScaledParticleCount(1) > 0;
 
         if (activeTick == 4) {
             playLocalLayeredSound(level, pos, SoundEvents.TRIPWIRE_CLICK_ON, 0.26f, 1.45f);
-            SableCompat.addParticle(
-                    level,
-                    ParticleTypes.SMOKE,
-                    hubX,
-                    hubY,
-                    hubZ,
-                    facing.getStepX() * 0.02,
-                    0.015,
-                    facing.getStepZ() * 0.02
-            );
+            if (spawnParticles) {
+                SableCompat.addParticle(
+                        level,
+                        ParticleTypes.SMOKE,
+                        hubX,
+                        hubY,
+                        hubZ,
+                        facing.getStepX() * 0.02,
+                        0.015,
+                        facing.getStepZ() * 0.02
+                );
+            }
         }
-        if (activeTick % 4 == 0) {
+        if (spawnParticles && activeTick % 4 == 0) {
             SableCompat.addParticle(
                     level,
                     DustParticleOptions.REDSTONE,
@@ -194,11 +196,15 @@ public class CrankButton extends SupplementariesMechanismButton implements Attac
 
     @Override
     protected void onClientReleaseStart(Level level, BlockPos pos, BlockState state) {
+        playLocalLayeredSound(level, pos, SoundEvents.WOODEN_BUTTON_CLICK_OFF, 0.30f, 1.25f);
+        if (!ButtonFeedbackHelper.areInteractionParticlesEnabled()
+                || ButtonFeedbackHelper.resolveScaledParticleCount(1) <= 0) {
+            return;
+        }
         Direction facing = state.getValue(FACING);
         double hubX = pos.getX() + 0.5 - facing.getStepX() * 0.22;
         double hubY = pos.getY() + 0.5;
         double hubZ = pos.getZ() + 0.5 - facing.getStepZ() * 0.22;
-        playLocalLayeredSound(level, pos, SoundEvents.WOODEN_BUTTON_CLICK_OFF, 0.30f, 1.25f);
         SableCompat.addParticle(
                 level,
                 ParticleTypes.SMOKE,

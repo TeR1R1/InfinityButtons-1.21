@@ -2,12 +2,12 @@ package net.larsmans.infinitybuttons.compat.anotherfurniture;
 
 import com.mojang.serialization.MapCodec;
 import net.larsmans.infinitybuttons.block.custom.AttachedButtonBlock;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
@@ -97,23 +97,21 @@ public class ServiceBellButton extends AnotherFurnitureMechanismButton implement
     }
 
     @Override
-    protected void spawnActivationParticles(ServerLevel level, BlockPos pos, BlockState state) {
-        double cx = pos.getX() + 0.5;
-        double cy = pos.getY() + 0.52;
-        double cz = pos.getZ() + 0.5;
-        SableCompat.sendParticles(level, ParticleTypes.NOTE, cx, cy + 0.08, cz, 2, 0.08, 0.04, 0.08, 0.5);
-        SableCompat.sendParticles(level, ParticleTypes.END_ROD, cx, cy, cz, 3, 0.12, 0.05, 0.12, 0.015);
-    }
-
-    @Override
     protected void onClientPressStart(Level level, BlockPos pos, BlockState state) {
+        if (!ButtonFeedbackHelper.areInteractionParticlesEnabled()) {
+            return;
+        }
+        int count = ButtonFeedbackHelper.resolveScaledParticleCount(5);
+        if (count <= 0) {
+            return;
+        }
         RandomSource random = level.getRandom();
         double cx = pos.getX() + 0.5;
         double cy = pos.getY() + 0.52;
         double cz = pos.getZ() + 0.5;
         SableCompat.addParticle(level, ParticleTypes.NOTE, cx, cy + 0.10, cz, 0.5, 0.0, 0.0);
-        for (int i = 0; i < 5; i++) {
-            double angle = (Math.PI * 2.0 * i) / 5.0 + random.nextDouble() * 0.3;
+        for (int i = 0; i < count; i++) {
+            double angle = (Math.PI * 2.0 * i) / count + random.nextDouble() * 0.3;
             SableCompat.addParticle(
                     level,
                     ParticleTypes.WAX_ON,
@@ -131,7 +129,9 @@ public class ServiceBellButton extends AnotherFurnitureMechanismButton implement
     protected void onClientActiveTick(Level level, BlockPos pos, BlockState state, int activeTick) {
         if (activeTick == 2) {
             playLocalLayeredSound(level, pos, SoundEvents.AMETHYST_BLOCK_CHIME, 0.24f, 1.85f);
-        } else if (activeTick == 6) {
+        } else if (activeTick == 6
+                && ButtonFeedbackHelper.areInteractionParticlesEnabled()
+                && ButtonFeedbackHelper.resolveScaledParticleCount(1) > 0) {
             SableCompat.addParticle(level, ParticleTypes.NOTE, pos.getX() + 0.5, pos.getY() + 0.62, pos.getZ() + 0.5, 0.65, 0.0, 0.0);
         }
     }

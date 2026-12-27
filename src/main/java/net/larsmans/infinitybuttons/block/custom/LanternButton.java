@@ -15,7 +15,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -198,14 +197,18 @@ public class LanternButton extends Block implements SimpleWaterloggedBlock, Hove
 
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
         ButtonFeedbackHelper.playClickSound(player, level, pos, this.getMaterialFeedbackType(), this.getClickSound(pressed), pressed);
-        if (ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
-            float lanternPitch = ButtonFeedbackHelper.computeRandomizedPitch(
-                    pressed ? 1.05f : 0.90f,
-                    this.getMaterialFeedbackType().profile().pitchJitter(),
-                    level.getRandom()
-            );
-            level.playSound(player, pos, SoundEvents.LANTERN_HIT, SoundSource.BLOCKS, 0.16f, lanternPitch);
-        }
+        this.playLanternResonanceSound(level, pos, pressed);
+    }
+
+    private void playLanternResonanceSound(LevelAccessor level, BlockPos pos, boolean pressed) {
+        ButtonFeedbackHelper.playLocalEnhancedSound(
+                level,
+                pos,
+                SoundEvents.LANTERN_HIT,
+                0.16f,
+                pressed ? 1.05f : 0.90f,
+                this.getMaterialFeedbackType().profile().pitchJitter()
+        );
     }
 
     protected SoundEvent getClickSound(boolean pressed) {
@@ -238,6 +241,9 @@ public class LanternButton extends Block implements SimpleWaterloggedBlock, Hove
     @Override
     protected boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int param) {
         if (ButtonFeedbackHelper.handleBlockEvent(state, level, pos, this.getMaterialFeedbackType(), id)) {
+            if (level.isClientSide) {
+                this.playLanternResonanceSound(level, pos, id == ButtonFeedbackHelper.BLOCK_EVENT_PRESS);
+            }
             return true;
         }
         return super.triggerEvent(state, level, pos, id, param);

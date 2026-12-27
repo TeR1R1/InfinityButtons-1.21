@@ -11,7 +11,6 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -224,44 +223,15 @@ public class TwilightBossTrophyButton extends TrophyButton {
     }
 
     @Override
-    public void powerOn(BlockState state, Level level, BlockPos pos) {
-        super.powerOn(state, level, pos);
-        if (level instanceof ServerLevel serverLevel) {
-            spawnBossRingBurst(serverLevel, state, pos);
-        }
-    }
-
-    private void spawnBossRingBurst(ServerLevel serverLevel, BlockState state, BlockPos pos) {
+    protected void spawnPressParticles(Level level, BlockPos pos, BlockState state) {
         Direction facing = state.getValue(FACING);
         double cx = pos.getX() + 0.5 + facing.getStepX() * 0.28;
         double cy = pos.getY() + 0.54;
         double cz = pos.getZ() + 0.5 + facing.getStepZ() * 0.28;
-
         // Radial ring burst perpendicular to the wall-mounted trophy face
-        int ringPoints = 10;
-        double radius = 0.24;
-        for (int i = 0; i < ringPoints; i++) {
-            double angle = (Math.PI * 2.0 * i) / ringPoints;
-            double cos = Math.cos(angle);
-            double sin = Math.sin(angle);
-            double ox = facing.getAxis() == Direction.Axis.Z ? cos * radius : 0.0;
-            double oz = facing.getAxis() == Direction.Axis.X ? cos * radius : 0.0;
-            double oy = sin * radius;
-            SableCompat.sendParticles(
-                    serverLevel,
-                    this.bossType.particle(),
-                    cx + ox,
-                    cy + oy,
-                    cz + oz,
-                    1,
-                    0.02,
-                    0.02,
-                    0.02,
-                    0.025
-            );
-        }
+        spawnTrophyHalo(level, this.bossType.particle(), pos, facing, 0.24, 10, 0.025);
         // Secondary thematic sparkle core
-        SableCompat.sendParticles(serverLevel, this.bossType.secondaryParticle(), cx, cy, cz, 7, 0.18, 0.18, 0.18, 0.04);
+        spawnTrophyBurst(level, this.bossType.secondaryParticle(), cx, cy, cz, 7, 0.18, 0.18, 0.18, 0.04);
     }
 
     @Override
@@ -274,30 +244,39 @@ public class TwilightBossTrophyButton extends TrophyButton {
         RandomSource random = level.getRandom();
         boolean enhanced = ButtonFeedbackHelper.shouldPlayEnhancedSounds(level);
         if (pressed) {
-            // Layer 1: Crisp mechanical wooden plaque click
-            level.playSound(player, pos, SoundEvents.WOODEN_BUTTON_CLICK_ON, SoundSource.BLOCKS,
-                    0.36f, enhanced ? TwilightSoundHelper.randomPitch(random, 1.15f, 0.12f) : 1.15f);
-            // Layer 2: Signature Boss vocalization (registry-resolved with vanilla fallback)
+            // Signature Boss vocalization (registry-resolved with vanilla fallback)
             level.playSound(player, pos, this.getClickSound(true), SoundSource.BLOCKS,
                     0.72f, enhanced ? TwilightSoundHelper.randomPitch(random, this.bossType.pitch(), 0.14f) : this.bossType.pitch());
-            // Layer 3: Subtle thematic resonance accent
-            if (enhanced) {
-                level.playSound(player, pos, this.bossType.accentSound(), SoundSource.BLOCKS,
-                        0.26f, TwilightSoundHelper.randomPitch(random, this.bossType.accentPitch(), 0.12f));
-            }
         } else {
             level.playSound(player, pos, SoundEvents.WOODEN_BUTTON_CLICK_OFF, SoundSource.BLOCKS,
                     0.32f, enhanced ? TwilightSoundHelper.randomPitch(random, 0.88f, 0.10f) : 0.88f);
-            if (enhanced) {
-                level.playSound(player, pos, SoundEvents.WOODEN_PRESSURE_PLATE_CLICK_OFF, SoundSource.BLOCKS,
-                        0.20f, TwilightSoundHelper.randomPitch(random, 1.05f, 0.08f));
-            }
+        }
+        if (enhanced) {
+            this.playAdditionalClientEnhancedSounds(level, pos, level.getBlockState(pos), pressed);
+        }
+    }
+
+    @Override
+    protected void playAdditionalClientEnhancedSounds(LevelAccessor level, BlockPos pos, BlockState state, boolean pressed) {
+        RandomSource random = level.getRandom();
+        if (pressed) {
+            // Crisp mechanical wooden plaque click
+            ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.WOODEN_BUTTON_CLICK_ON,
+                    0.36f, TwilightSoundHelper.randomPitch(random, 1.15f, 0.12f));
+            // Subtle thematic resonance accent
+            ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, this.bossType.accentSound(),
+                    0.26f, TwilightSoundHelper.randomPitch(random, this.bossType.accentPitch(), 0.12f));
+        } else {
+            ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.WOODEN_PRESSURE_PLATE_CLICK_OFF,
+                    0.20f, TwilightSoundHelper.randomPitch(random, 1.05f, 0.08f));
         }
     }
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        if (!state.getValue(PRESSED)) {
+        if (!state.getValue(PRESSED)
+                || !ButtonFeedbackHelper.areInteractionParticlesEnabled()
+                || ButtonFeedbackHelper.resolveScaledParticleCount(1) <= 0) {
             return;
         }
         Direction facing = state.getValue(FACING);

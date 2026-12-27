@@ -114,8 +114,85 @@ public final class ButtonFeedbackHelper {
         return InfinityButtonsConfig.client().enhancedButtonSounds();
     }
 
-    public static boolean shouldPlayEnhancedSounds(LevelAccessor level) {
-        return !level.isClientSide() || areEnhancedButtonSoundsEnabled();
+    public static boolean shouldPlayEnhancedSounds(@Nullable LevelAccessor level) {
+        return level != null && level.isClientSide() && areEnhancedButtonSoundsEnabled();
+    }
+
+    /**
+     * Plays a client-only enhanced/secondary sound layer via {@link SableCompat#playLocalSound}
+     * when {@link #shouldPlayEnhancedSounds(LevelAccessor)} is enabled. Never broadcasts from the server.
+     */
+    public static void playLocalEnhancedSound(
+            @Nullable LevelAccessor level,
+            @Nullable BlockPos pos,
+            @Nullable SoundEvent sound,
+            float volume,
+            float pitch
+    ) {
+        if (level == null || pos == null || sound == null || !shouldPlayEnhancedSounds(level)) {
+            return;
+        }
+        float clampedPitch = Math.max(MIN_PITCH, pitch);
+        if (level instanceof Level world) {
+            SableCompat.playLocalSound(
+                    world,
+                    pos.getX() + 0.5,
+                    pos.getY() + 0.5,
+                    pos.getZ() + 0.5,
+                    sound,
+                    SoundSource.BLOCKS,
+                    volume,
+                    clampedPitch,
+                    false
+            );
+        } else {
+            level.playSound(null, pos, sound, SoundSource.BLOCKS, volume, clampedPitch);
+        }
+    }
+
+    public static void playLocalEnhancedSound(
+            @Nullable LevelAccessor level,
+            @Nullable BlockPos pos,
+            @Nullable SoundEvent sound,
+            float volume,
+            float basePitch,
+            float pitchJitter
+    ) {
+        if (level == null || pos == null || sound == null || !shouldPlayEnhancedSounds(level)) {
+            return;
+        }
+        float pitch = pitchJitter > 0.0f
+                ? computeRandomizedPitch(basePitch, pitchJitter, level.getRandom())
+                : basePitch;
+        playLocalEnhancedSound(level, pos, sound, volume, pitch);
+    }
+
+    public static void playSecondaryClickSound(
+            @Nullable LevelAccessor level,
+            @Nullable BlockPos pos,
+            @Nullable ButtonFeedbackProfile profile,
+            float referencePrimaryPitch
+    ) {
+        if (profile == null || !shouldPlayEnhancedSounds(level)) {
+            return;
+        }
+        SoundEvent secondarySound = profile.resolveSecondarySound();
+        float secondaryPitch = Math.max(MIN_PITCH, referencePrimaryPitch + profile.secondaryPitchOffset());
+        playLocalEnhancedSound(level, pos, secondarySound, profile.secondaryVolume(), secondaryPitch);
+    }
+
+    public static void playSecondaryClickSound(
+            @Nullable LevelAccessor level,
+            @Nullable BlockPos pos,
+            @Nullable ButtonFeedbackProfile profile,
+            boolean pressed
+    ) {
+        if (profile == null || !shouldPlayEnhancedSounds(level)) {
+            return;
+        }
+        float basePitch = pressed ? PRESS_BASE_PITCH : RELEASE_BASE_PITCH;
+        float referencePitch = computeRandomizedPitch(basePitch, profile.pitchJitter(), level.getRandom());
+        playSecondaryClickSound(level, pos, profile, referencePitch);
     }
 
     public static void playClickSound(
@@ -215,9 +292,7 @@ public final class ButtonFeedbackHelper {
         );
 
         if (shouldPlayEnhancedSounds(level)) {
-            SoundEvent secondarySound = profile.resolveSecondarySound();
-            float secondaryPitch = Math.max(MIN_PITCH, primaryPitch + profile.secondaryPitchOffset());
-            level.playSound(player, pos, secondarySound, SoundSource.BLOCKS, profile.secondaryVolume(), secondaryPitch);
+            playSecondaryClickSound(level, pos, profile, primaryPitch);
         }
     }
 
@@ -321,7 +396,8 @@ public final class ButtonFeedbackHelper {
 
     /**
      * Handles vanilla {@link Block#triggerEvent} callbacks on the client side to spawn material
-     * particles while respecting the client's {@code interactionParticles} configuration toggle.
+     * particles and play client-local enhanced secondary sounds while respecting the client's
+     * {@code interactionParticles} and {@code enhancedButtonSounds} configuration toggles.
      */
     public static boolean handleBlockEvent(
             BlockState state,
@@ -330,7 +406,7 @@ public final class ButtonFeedbackHelper {
             MaterialFeedbackType materialType,
             int eventId
     ) {
-        return handleBlockEvent(state, level, pos, materialType.profile(), eventId);
+        return handleBlockEvent(state, level, pos, materialType.profile(), eventId, true);
     }
 
     public static boolean handleBlockEvent(
@@ -340,11 +416,26 @@ public final class ButtonFeedbackHelper {
             ButtonFeedbackProfile profile,
             int eventId
     ) {
+        return handleBlockEvent(state, level, pos, profile, eventId, true);
+    }
+
+    public static boolean handleBlockEvent(
+            BlockState state,
+            Level level,
+            BlockPos pos,
+            ButtonFeedbackProfile profile,
+            int eventId,
+            boolean playSecondarySound
+    ) {
         if (eventId != BLOCK_EVENT_PRESS && eventId != BLOCK_EVENT_RELEASE) {
             return false;
         }
         if (level.isClientSide) {
-            spawnClientParticles(level, pos, state, profile, eventId == BLOCK_EVENT_PRESS);
+            boolean pressed = eventId == BLOCK_EVENT_PRESS;
+            spawnClientParticles(level, pos, state, profile, pressed);
+            if (playSecondarySound) {
+                playSecondaryClickSound(level, pos, profile, pressed);
+            }
         }
         return true;
     }

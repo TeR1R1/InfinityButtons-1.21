@@ -80,6 +80,7 @@ public class ChippedWorkbenchBlockEntity extends BlockEntity {
 
         if (level.isClientSide && (pressed || this.afterglowTicks > 0)
                 && ButtonFeedbackHelper.areInteractionParticlesEnabled()
+                && ButtonFeedbackHelper.resolveScaledParticleCount(1) > 0
                 && state.getBlock() instanceof ChippedWorkbenchButton workbenchButton) {
             spawnAmbientParticles(level, pos, workbenchButton.getWorkbenchType(), pressed);
         }

@@ -14,6 +14,7 @@ import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 //? if >=1.21.4 {
 /*import net.minecraft.core.registries.Registries;
@@ -23,12 +24,10 @@ import net.minecraft.network.chat.Component;
 /*import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 *///?}
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -47,9 +46,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
-import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
@@ -299,28 +296,6 @@ public class DeeperDarkerButton extends AbstractSmallButton implements HoverText
     }
 
     @Override
-    protected InteractionResult useWithoutItem(
-            BlockState state,
-            Level level,
-            BlockPos pos,
-            Player player,
-            BlockHitResult hitResult
-    ) {
-        if (state.getValue(PRESSED)) {
-            return InteractionResult.CONSUME;
-        }
-        this.powerOn(state, level, pos);
-        this.playClickSound(player, level, pos, true);
-        this.spawnActivationBurst(state, level, pos);
-        level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
-        //? if >=1.21.4 {
-        /*return InteractionResult.SUCCESS;
-        *///?} else {
-        return InteractionResult.sidedSuccess(level.isClientSide);
-        //?}
-    }
-
-    @Override
     public void powerOn(BlockState state, Level level, BlockPos pos) {
         level.setBlock(pos, state.setValue(PRESSED, true), Block.UPDATE_ALL);
         this.updateNeighbors(state, level, pos);
@@ -368,6 +343,11 @@ public class DeeperDarkerButton extends AbstractSmallButton implements HoverText
     }
 
     @Override
+    protected boolean shouldPlayDefaultSecondarySoundOnBlockEvent(BlockState state) {
+        return false;
+    }
+
+    @Override
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
         float primaryVolume = switch (this.variant) {
             case SCULK_JAW -> pressed ? 0.65f : 0.45f;
@@ -383,17 +363,20 @@ public class DeeperDarkerButton extends AbstractSmallButton implements HoverText
         };
         level.playSound(player, pos, this.getClickSound(pressed), SoundSource.BLOCKS, primaryVolume, primaryPitch);
 
-        if (!ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
-            return;
+        if (ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
+            this.playAdditionalClientEnhancedSounds(level, pos, level.getBlockState(pos), pressed);
         }
+    }
 
+    @Override
+    protected void playAdditionalClientEnhancedSounds(LevelAccessor level, BlockPos pos, BlockState state, boolean pressed) {
         switch (this.variant) {
             case SCULK_JAW -> {
                 if (pressed) {
-                    level.playSound(player, pos, SoundEvents.SCULK_CATALYST_BLOOM, SoundSource.BLOCKS, 0.42f, 1.15f);
-                    level.playSound(player, pos, SoundEvents.SCULK_CLICKING, SoundSource.BLOCKS, 0.35f, 0.75f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.SCULK_CATALYST_BLOOM, 0.42f, 1.15f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.SCULK_CLICKING, 0.35f, 0.75f);
                 } else {
-                    level.playSound(player, pos, SoundEvents.SCULK_BLOCK_STEP, SoundSource.BLOCKS, 0.30f, 0.85f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.SCULK_BLOCK_STEP, 0.30f, 0.85f);
                 }
             }
             case SCULK_TRANSMITTER -> {
@@ -402,18 +385,18 @@ public class DeeperDarkerButton extends AbstractSmallButton implements HoverText
                             DeeperDarkerSoundHelper.SOUND_SONIC_BOOM,
                             SoundEvents.WARDEN_SONIC_BOOM
                     );
-                    level.playSound(player, pos, sonicBoom, SoundSource.BLOCKS, 0.32f, 1.35f);
-                    level.playSound(player, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 0.40f, 1.25f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, sonicBoom, 0.32f, 1.35f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.40f, 1.25f);
                 } else {
-                    level.playSound(player, pos, SoundEvents.SCULK_CLICKING_STOP, SoundSource.BLOCKS, 0.32f, 1.05f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.SCULK_CLICKING_STOP, 0.32f, 1.05f);
                 }
             }
             case POROUS_SCULK_GLEAM -> {
                 if (pressed) {
-                    level.playSound(player, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.36f, 1.32f);
-                    level.playSound(player, pos, SoundEvents.SCULK_CATALYST_BLOOM, SoundSource.BLOCKS, 0.34f, 1.20f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.AMETHYST_BLOCK_CHIME, 0.36f, 1.32f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.SCULK_CATALYST_BLOOM, 0.34f, 1.20f);
                 } else {
-                    level.playSound(player, pos, SoundEvents.SHROOMLIGHT_STEP, SoundSource.BLOCKS, 0.28f, 0.92f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.SHROOMLIGHT_STEP, 0.28f, 0.92f);
                 }
             }
             case ANCIENT_VASE -> {
@@ -422,10 +405,10 @@ public class DeeperDarkerButton extends AbstractSmallButton implements HoverText
                             DeeperDarkerSoundHelper.SOUND_PORTAL_GROAN,
                             SoundEvents.SCULK_CATALYST_BLOOM
                     );
-                    level.playSound(player, pos, groan, SoundSource.BLOCKS, 0.26f, 1.35f);
-                    level.playSound(player, pos, SoundEvents.SCULK_BLOCK_CHARGE, SoundSource.BLOCKS, 0.34f, 1.10f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, groan, 0.26f, 1.35f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.SCULK_BLOCK_CHARGE, 0.34f, 1.10f);
                 } else {
-                    level.playSound(player, pos, SoundEvents.DECORATED_POT_STEP, SoundSource.BLOCKS, 0.28f, 0.88f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.DECORATED_POT_STEP, 0.28f, 0.88f);
                 }
             }
         }
@@ -433,6 +416,10 @@ public class DeeperDarkerButton extends AbstractSmallButton implements HoverText
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!ButtonFeedbackHelper.areInteractionParticlesEnabled()
+                || ButtonFeedbackHelper.resolveScaledParticleCount(1) <= 0) {
+            return;
+        }
         boolean pressed = state.getValue(PRESSED);
         int chance = pressed ? 2 : 5;
         if (random.nextInt(chance) != 0) {
@@ -493,10 +480,15 @@ public class DeeperDarkerButton extends AbstractSmallButton implements HoverText
         }
     }
 
-    private void spawnActivationBurst(BlockState state, Level level, BlockPos pos) {
-        if (!(level instanceof ServerLevel serverLevel)) {
+    @Override
+    protected void spawnAdditionalInteractionParticles(Level level, BlockPos pos, BlockState state, boolean pressed) {
+        if (!pressed || !level.isClientSide || !ButtonFeedbackHelper.areInteractionParticlesEnabled()) {
             return;
         }
+        this.spawnActivationBurst(state, level, pos);
+    }
+
+    private void spawnActivationBurst(BlockState state, Level level, BlockPos pos) {
         double[] coords = surfaceCenter(state, pos);
         double[] normal = outwardNormal(state);
         double x = coords[0] + normal[0] * 0.05;
@@ -505,24 +497,51 @@ public class DeeperDarkerButton extends AbstractSmallButton implements HoverText
 
         switch (this.variant) {
             case SCULK_JAW -> {
-                SableCompat.sendParticles(serverLevel, ParticleTypes.SCULK_SOUL, x, y, z, 6, 0.20, 0.16, 0.20, 0.035);
-                SableCompat.sendParticles(serverLevel, ParticleTypes.SCULK_CHARGE_POP, x, y, z, 10, 0.22, 0.18, 0.22, 0.045);
-                SableCompat.sendParticles(serverLevel, SCULK_CYAN_DUST, x, y, z, 8, 0.18, 0.14, 0.18, 0.025);
+                spawnBurst(level, ParticleTypes.SCULK_SOUL, x, y, z, 6, 0.20, 0.16, 0.20, 0.035);
+                spawnBurst(level, ParticleTypes.SCULK_CHARGE_POP, x, y, z, 10, 0.22, 0.18, 0.22, 0.045);
+                spawnBurst(level, SCULK_CYAN_DUST, x, y, z, 8, 0.18, 0.14, 0.18, 0.025);
             }
             case SCULK_TRANSMITTER -> {
-                SableCompat.sendParticles(serverLevel, ParticleTypes.SONIC_BOOM, x, y, z, 1, 0.0, 0.0, 0.0, 0.0);
-                SableCompat.sendParticles(serverLevel, ParticleTypes.SCULK_CHARGE_POP, x, y, z, 12, 0.26, 0.22, 0.26, 0.05);
-                SableCompat.sendParticles(serverLevel, SONIC_TEAL_DUST, x, y, z, 10, 0.24, 0.20, 0.24, 0.03);
+                if (ButtonFeedbackHelper.resolveScaledParticleCount(1) > 0) {
+                    SableCompat.addParticle(level, ParticleTypes.SONIC_BOOM, x, y, z, 0.0, 0.0, 0.0);
+                }
+                spawnBurst(level, ParticleTypes.SCULK_CHARGE_POP, x, y, z, 12, 0.26, 0.22, 0.26, 0.05);
+                spawnBurst(level, SONIC_TEAL_DUST, x, y, z, 10, 0.24, 0.20, 0.24, 0.03);
             }
             case POROUS_SCULK_GLEAM -> {
-                SableCompat.sendParticles(serverLevel, ParticleTypes.GLOW, x, y, z, 12, 0.22, 0.18, 0.22, 0.04);
-                SableCompat.sendParticles(serverLevel, GLEAM_LIME_DUST, x, y, z, 10, 0.20, 0.16, 0.20, 0.03);
-                SableCompat.sendParticles(serverLevel, ParticleTypes.SCULK_SOUL, x, y, z, 4, 0.16, 0.14, 0.16, 0.025);
+                spawnBurst(level, ParticleTypes.GLOW, x, y, z, 12, 0.22, 0.18, 0.22, 0.04);
+                spawnBurst(level, GLEAM_LIME_DUST, x, y, z, 10, 0.20, 0.16, 0.20, 0.03);
+                spawnBurst(level, ParticleTypes.SCULK_SOUL, x, y, z, 4, 0.16, 0.14, 0.16, 0.025);
             }
             case ANCIENT_VASE -> {
-                SableCompat.sendParticles(serverLevel, ParticleTypes.SCULK_SOUL, x, y + 0.18, z, 8, 0.18, 0.16, 0.18, 0.03);
-                SableCompat.sendParticles(serverLevel, VASE_SOUL_DUST, x, y + 0.14, z, 8, 0.16, 0.14, 0.16, 0.02);
+                spawnBurst(level, ParticleTypes.SCULK_SOUL, x, y + 0.18, z, 8, 0.18, 0.16, 0.18, 0.03);
+                spawnBurst(level, VASE_SOUL_DUST, x, y + 0.14, z, 8, 0.16, 0.14, 0.16, 0.02);
             }
+        }
+    }
+
+    private static void spawnBurst(
+            Level level,
+            ParticleOptions particle,
+            double cx,
+            double cy,
+            double cz,
+            int baseCount,
+            double dx,
+            double dy,
+            double dz,
+            double speed
+    ) {
+        int count = ButtonFeedbackHelper.resolveScaledParticleCount(baseCount);
+        RandomSource random = level.getRandom();
+        for (int i = 0; i < count; i++) {
+            double ox = (random.nextDouble() - 0.5) * 2.0 * dx;
+            double oy = (random.nextDouble() - 0.5) * 2.0 * dy;
+            double oz = (random.nextDouble() - 0.5) * 2.0 * dz;
+            double vx = (random.nextDouble() - 0.5) * 2.0 * speed;
+            double vy = (random.nextDouble() - 0.5) * 2.0 * speed;
+            double vz = (random.nextDouble() - 0.5) * 2.0 * speed;
+            SableCompat.addParticle(level, particle, cx + ox, cy + oy, cz + oz, vx, vy, vz);
         }
     }
 
