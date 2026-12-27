@@ -437,6 +437,42 @@ public final class FabricInfinityButtonsGameTests {
         DatapackRuntimeGameTests.doorbellAndDoorbellButtonPressGrantDingDongAdvancement(helper);
     }
 
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 100)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
+    //?}
+    public void buttonInventoryPickupGrantsFirstButtonAdvancement(GameTestHelper helper) {
+        DatapackRuntimeGameTests.buttonInventoryPickupGrantsFirstButtonAdvancement(helper);
+    }
+
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 100)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
+    //?}
+    public void letterButtonAndLeverPlacementGrantLetterButtonAdvancement(GameTestHelper helper) {
+        DatapackRuntimeGameTests.letterButtonAndLeverPlacementGrantLetterButtonAdvancement(helper);
+    }
+
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 100)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
+    //?}
+    public void secretButtonPlacementGrantsSecretButtonAdvancement(GameTestHelper helper) {
+        DatapackRuntimeGameTests.secretButtonPlacementGrantsSecretButtonAdvancement(helper);
+    }
+
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 100)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
+    //?}
+    public void honeyBottleOnWaxedCopperButtonGrantsStickyAdvancement(GameTestHelper helper) {
+        DatapackRuntimeGameTests.honeyBottleOnWaxedCopperButtonGrantsStickyAdvancement(helper);
+    }
+
     // Network Payloads
     //? if >=1.21.5 {
     /^@GameTest(maxTicks = 100)

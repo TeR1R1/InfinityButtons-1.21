@@ -1,5 +1,6 @@
 package net.larsmans.infinitybuttons.compat.farmersdelight;
 
+import net.larsmans.infinitybuttons.util.AnimationMath;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -8,8 +9,6 @@ import org.jetbrains.annotations.Nullable;
  * it can be verified directly in headless unit tests.
  */
 public final class FarmersDelightKitchenAnimation {
-
-    private static final float DEFAULT_OVERSHOOT = 1.70158f;
 
     /** Cooking pot lid hinge X coordinate in block pixels (east rim). */
     public static final float COOKING_POT_LID_HINGE_X_PX = 13.5f;
@@ -82,37 +81,25 @@ public final class FarmersDelightKitchenAnimation {
      * Clamps {@code t} into {@code [0, 1]}.
      */
     public static float clamp01(float t) {
-        if (t <= 0.0f) {
-            return 0.0f;
-        }
-        return Math.min(t, 1.0f);
+        return AnimationMath.clamp01(t);
     }
 
     /**
      * Nonlinear ease-out-back curve producing a lively tactile overshoot before settling at 1.
      */
     public static float easeOutBack(float t, float overshoot) {
-        float x = clamp01(t);
-        float c1 = Math.max(0.0f, overshoot);
-        float c3 = c1 + 1.0f;
-        float shifted = x - 1.0f;
-        return 1.0f + c3 * shifted * shifted * shifted + c1 * shifted * shifted;
+        return AnimationMath.easeOutBack(t, overshoot);
     }
 
     public static float easeOutBack(float t) {
-        return easeOutBack(t, DEFAULT_OVERSHOOT);
+        return AnimationMath.easeOutBack(t);
     }
 
     /**
      * Smooth cubic ease-in-out curve for organic release transitions.
      */
     public static float easeInOutCubic(float t) {
-        float x = clamp01(t);
-        if (x < 0.5f) {
-            return 4.0f * x * x * x;
-        }
-        float inv = -2.0f * x + 2.0f;
-        return 1.0f - (inv * inv * inv) * 0.5f;
+        return AnimationMath.easeInOutCubic(t);
     }
 
     /**
@@ -120,11 +107,7 @@ public final class FarmersDelightKitchenAnimation {
      * Starts at 0, peaks quickly, and smoothly rings out to 0 for settle bounces and pendulum sway.
      */
     public static float dampedSpringImpulse(float elapsedTicks, float frequency, float damping) {
-        if (elapsedTicks <= 0.0f) {
-            return 0.0f;
-        }
-        double decay = Math.exp(-damping * elapsedTicks);
-        return (float) (decay * Math.sin(frequency * elapsedTicks));
+        return AnimationMath.dampedSpringImpulse(elapsedTicks, frequency, damping);
     }
 
     /**

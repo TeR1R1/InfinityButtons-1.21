@@ -5,6 +5,7 @@ import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -256,6 +257,66 @@ public final class ButtonFeedbackHelper {
         } else if (!fromManualUse) {
             level.blockEvent(pos, block, pressed ? BLOCK_EVENT_PRESS : BLOCK_EVENT_RELEASE, 0);
         }
+    }
+
+    /**
+     * Immediately broadcasts interaction particles from the server via {@link SableCompat#sendParticles}
+     * without queuing a delayed {@link Level#blockEvent}. Intended for blocks destroyed in the same tick
+     * (such as {@code FallingButton}) where a queued block event would be silently dropped.
+     *
+     * @return the number of clients notified, or {@code 0} if any required argument is null or count is non-positive
+     */
+    public static int sendServerInteractionParticles(
+            @Nullable ServerLevel level,
+            @Nullable BlockPos pos,
+            @Nullable BlockState state,
+            @Nullable MaterialFeedbackType materialType,
+            boolean pressed
+    ) {
+        if (materialType == null) {
+            return 0;
+        }
+        return sendServerInteractionParticles(level, pos, state, materialType.profile(), pressed);
+    }
+
+    public static int sendServerInteractionParticles(
+            @Nullable ServerLevel level,
+            @Nullable BlockPos pos,
+            @Nullable BlockState state,
+            @Nullable ButtonFeedbackProfile profile,
+            boolean pressed
+    ) {
+        if (level == null || pos == null || state == null || profile == null) {
+            return 0;
+        }
+        int count = profile.particleCount(pressed);
+        if (count <= 0) {
+            return 0;
+        }
+        ParticleOptions particle = resolveEffectiveParticle(state, profile, pressed);
+        double speed = profile.particleSpeed(pressed);
+        Vec3 anchor = resolveParticleAnchor(level, pos, state);
+        double spread = pressed ? 0.18 : 0.12;
+        return SableCompat.sendParticles(level, particle, anchor, count, spread, spread * 0.5, spread, speed);
+    }
+
+    /**
+     * Immediately broadcasts falling debris particles from the server via {@link SableCompat#sendParticles}.
+     *
+     * @return the number of clients notified, or {@code 0} if any required argument is null or count is non-positive
+     */
+    public static int sendServerFallingDebrisParticles(
+            @Nullable ServerLevel level,
+            @Nullable BlockPos pos,
+            @Nullable BlockState state,
+            @Nullable ParticleOptions particle,
+            int count
+    ) {
+        if (level == null || pos == null || state == null || particle == null || count <= 0) {
+            return 0;
+        }
+        Vec3 anchor = resolveParticleAnchor(level, pos, state);
+        return SableCompat.sendParticles(level, particle, anchor.x, anchor.y - 0.04, anchor.z, count, 0.16, 0.04, 0.16, 0.03);
     }
 
     /**

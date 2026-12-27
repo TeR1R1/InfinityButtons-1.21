@@ -28,6 +28,14 @@
     {
       "id": "infinitybuttons:powdery_wall_torch_lever",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:ambrosium_torch_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:ambrosium_wall_torch_button",
+      "required": false
     }
   ]
 }

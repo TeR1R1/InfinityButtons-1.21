@@ -51,10 +51,12 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -71,6 +73,9 @@ class DatapackSemanticsTest {
     private static final String MOD_NAMESPACE = InfinityButtons.MOD_ID + ":";
     private static final String MOD_TAG_PREFIX = "#" + MOD_NAMESPACE;
     private static final String CONVENTION_TAG_PREFIX = "#c:";
+    private static final String CHIPPED_INTEROP_RECIPE_PREFIX = MOD_NAMESPACE + "chipped/";
+    private static final Set<String> BUILTIN_DATAPACK_NAMESPACES = Set.of("minecraft", InfinityButtons.MOD_ID, "c");
+    private static final Set<String> NON_CRAFTABLE_ITEMS = Set.of();
     private static final Pattern DELEGATED_LOOT_BLOCK_PATTERN = Pattern.compile(
             "registerBlock\\(\\s*\"([a-z0-9_]+)\"\\s*,[^;]*(?:wallTorchSettings|lootFrom|overrideLootTable|dropsLike)"
     );
@@ -459,9 +464,53 @@ class DatapackSemanticsTest {
     }
 
     @Test
+    void testConventionButtonsTagsCoverAllRegisteredBlocksAndItemsWithParityAndCompatOptional() throws IOException {
+        Path repoRoot = findRepositoryRoot();
+        List<Path> dataDirs = dataDirectories(repoRoot);
+        Set<String> registeredBlocks = registeredBlockPaths();
+        Set<String> registeredItems = registeredItemPaths();
+        Set<String> compatBlocks = registeredCompatBlockPaths();
+        Set<String> compatItems = registeredCompatItemPaths();
+
+        Map<String, JsonObject> blockTags = loadAllTagObjects(dataDirs, "block");
+        Map<String, JsonObject> itemTags = loadAllTagObjects(dataDirs, "item");
+
+        Set<String> expandedBlockButtons = expandTagModResources("c:buttons", blockTags, new LinkedHashSet<>());
+        Set<String> expandedItemButtons = expandTagModResources("c:buttons", itemTags, new LinkedHashSet<>());
+
+        Set<String> wallTorchBlocksWithoutItem = new TreeSet<>(registeredBlocks);
+        wallTorchBlocksWithoutItem.removeAll(registeredItems);
+        assertFalse(wallTorchBlocksWithoutItem.isEmpty(),
+                "Expected wall-torch block variants without independent items");
+
+        List<String> failures = new ArrayList<>();
+        validateConventionButtonsCoverageAndParity(
+                registeredBlocks,
+                registeredItems,
+                wallTorchBlocksWithoutItem,
+                expandedBlockButtons,
+                expandedItemButtons,
+                failures
+        );
+
+        for (Map.Entry<String, JsonObject> entry : blockTags.entrySet()) {
+            validateCompatTagEntriesAreOptional("block tag " + entry.getKey(), entry.getValue(), compatBlocks, failures);
+        }
+        for (Map.Entry<String, JsonObject> entry : itemTags.entrySet()) {
+            validateCompatTagEntriesAreOptional("item tag " + entry.getKey(), entry.getValue(), compatItems, failures);
+        }
+
+        assertTrue(failures.isEmpty(),
+                () -> "Convention #c:buttons coverage, parity, and compat optionality failures:\n - "
+                        + String.join("\n - ", failures));
+    }
+
+    @Test
     void testConditionalDatapacksHaveConsistentDualLoaderConditions() throws IOException {
         Path repoRoot = findRepositoryRoot();
         List<Path> dataDirs = dataDirectories(repoRoot);
+        Set<String> compatResources = new TreeSet<>(registeredCompatBlockPaths());
+        compatResources.addAll(registeredCompatItemPaths());
 
         List<Path> datapackFiles = new ArrayList<>();
         datapackFiles.addAll(collectJsonFiles(dataDirs, "infinitybuttons/recipe"));
@@ -473,7 +522,9 @@ class DatapackSemanticsTest {
         for (Path file : datapackFiles) {
             String rel = relativePath(repoRoot, file);
             JsonObject root = parseJsonObject(file);
-            if (!root.has("neoforge:conditions") && !root.has("fabric:load_conditions")) {
+            boolean requiresConditions = requiresDualLoaderConditions(rel, root, compatResources);
+            boolean declaresConditions = root.has("neoforge:conditions") || root.has("fabric:load_conditions");
+            if (!requiresConditions && !declaresConditions) {
                 continue;
             }
             conditionalFilesChecked++;
@@ -483,6 +534,42 @@ class DatapackSemanticsTest {
         assertTrue(conditionalFilesChecked > 0, "Expected conditional datapack files to be validated");
         assertTrue(failures.isEmpty(),
                 () -> "Dual-loader datapack condition consistency failures:\n - " + String.join("\n - ", failures));
+    }
+
+    @Test
+    void testCraftableItemsHaveRecipesAndRecipesAlignWithRecipeAdvancements() throws IOException {
+        Path repoRoot = findRepositoryRoot();
+        List<Path> dataDirs = dataDirectories(repoRoot);
+        Set<String> registeredItems = registeredItemPaths();
+
+        Map<String, JsonObject> modRecipes = new TreeMap<>();
+        for (Path file : collectJsonFiles(dataDirs, "infinitybuttons/recipe")) {
+            Path recipeRoot = findSubdirectoryRoot(dataDirs, file, "infinitybuttons/recipe");
+            String rel = recipeRoot.relativize(file).toString().replace('\\', '/');
+            modRecipes.put(MOD_NAMESPACE + stripJsonExtension(rel), parseJsonObject(file));
+        }
+        assertFalse(modRecipes.isEmpty(), "Expected mod recipe JSON files");
+
+        Map<String, JsonObject> recipeAdvancements = new TreeMap<>();
+        for (Path file : collectJsonFiles(dataDirs, "infinitybuttons/advancement/recipe")) {
+            Path advRoot = findSubdirectoryRoot(dataDirs, file, "infinitybuttons/advancement/recipe");
+            String rel = advRoot.relativize(file).toString().replace('\\', '/');
+            recipeAdvancements.put(stripJsonExtension(rel), parseJsonObject(file));
+        }
+        assertFalse(recipeAdvancements.isEmpty(), "Expected recipe advancement JSON files");
+
+        List<String> failures = new ArrayList<>();
+        validateRecipeCoverageAndAdvancementAlignment(
+                registeredItems,
+                NON_CRAFTABLE_ITEMS,
+                modRecipes,
+                recipeAdvancements,
+                failures
+        );
+
+        assertTrue(failures.isEmpty(),
+                () -> "Recipe coverage and recipe advancement alignment failures:\n - "
+                        + String.join("\n - ", failures));
     }
 
     @Test
@@ -544,58 +631,437 @@ class DatapackSemanticsTest {
         assertFalse(mismatchFailures.isEmpty(), "Expected mismatched dual-loader mod IDs to fail validation");
     }
 
+    @Test
+    void testNegativeFixturesForCoverageOptionalityCompatConditionsAndRecipeAlignment() {
+        // 1. #c:buttons missing registered block, missing item, and parity mismatch
+        List<String> coverageFailures = new ArrayList<>();
+        validateConventionButtonsCoverageAndParity(
+                Set.of("oak_large_button", "crank_button", "wall_torch_button"),
+                Set.of("oak_large_button", "crank_button"),
+                Set.of("wall_torch_button"),
+                Set.of("oak_large_button", "wall_torch_button"),
+                Set.of("oak_large_button", "extra_item_button"),
+                coverageFailures
+        );
+        assertTrue(coverageFailures.stream().anyMatch(msg -> msg.contains("crank_button") && msg.contains("block tag")),
+                "Expected missing block in #c:buttons to fail, got: " + coverageFailures);
+        assertTrue(coverageFailures.stream().anyMatch(msg -> msg.contains("crank_button") && msg.contains("item tag")),
+                "Expected missing item in #c:buttons to fail, got: " + coverageFailures);
+        assertTrue(coverageFailures.stream().anyMatch(msg -> msg.contains("extra_item_button")),
+                "Expected block/item parity mismatch to fail, got: " + coverageFailures);
+
+        // 2. Compat tag entry missing required: false (both bare string and required: true)
+        JsonObject nonOptionalCompatTag = JsonParser.parseString("""
+                {
+                  "replace": false,
+                  "values": [
+                    "infinitybuttons:crank_button",
+                    { "id": "infinitybuttons:faucet_button", "required": true }
+                  ]
+                }
+                """).getAsJsonObject();
+        List<String> optionalFailures = new ArrayList<>();
+        validateCompatTagEntriesAreOptional(
+                "block tag c:buttons",
+                nonOptionalCompatTag,
+                Set.of("crank_button", "faucet_button"),
+                optionalFailures
+        );
+        assertEquals(2, optionalFailures.size(),
+                "Expected both bare-string and required:true compat tag entries to fail, got: " + optionalFailures);
+
+        // 3. Compat datapack files completely omitting both loader condition arrays
+        JsonObject unconditionalCompatRecipe = JsonParser.parseString("""
+                {
+                  "type": "minecraft:crafting_shapeless",
+                  "ingredients": [{ "item": "supplementaries:crank" }],
+                  "result": { "id": "infinitybuttons:crank_button", "count": 1 }
+                }
+                """).getAsJsonObject();
+        assertTrue(requiresDualLoaderConditions(
+                        "src/main/resources/data/infinitybuttons/recipe/crank_button.json",
+                        unconditionalCompatRecipe,
+                        Set.of("crank_button")),
+                "Expected compat recipe without condition arrays to require dual-loader conditions");
+        List<String> missingBothConds = new ArrayList<>();
+        validateDualLoaderConditionConsistency(
+                "src/main/resources/data/infinitybuttons/recipe/crank_button.json",
+                unconditionalCompatRecipe,
+                missingBothConds
+        );
+        assertTrue(missingBothConds.stream().anyMatch(msg -> msg.contains("neoforge:conditions"))
+                        && missingBothConds.stream().anyMatch(msg -> msg.contains("fabric:load_conditions")),
+                "Expected missing both condition arrays to fail validation, got: " + missingBothConds);
+
+        JsonObject unconditionalExternalLoot = JsonParser.parseString("""
+                {
+                  "pools": [
+                    {
+                      "entries": [
+                        { "type": "minecraft:item", "name": "supplementaries:crank" }
+                      ]
+                    }
+                  ]
+                }
+                """).getAsJsonObject();
+        assertTrue(requiresDualLoaderConditions(
+                        "src/main/resources/data/infinitybuttons/loot_table/blocks/other.json",
+                        unconditionalExternalLoot,
+                        Set.of()),
+                "Expected datapack file referencing external mod namespace to require dual-loader conditions");
+
+        // 4. Missing recipe for craftable item, missing recipe advancement, and recipe/advancement condition mismatch
+        JsonObject compatRecipe = JsonParser.parseString("""
+                {
+                  "neoforge:conditions": [{ "type": "neoforge:mod_loaded", "modid": "create" }],
+                  "fabric:load_conditions": [{ "condition": "fabric:all_mods_loaded", "values": ["create"] }],
+                  "result": { "id": "infinitybuttons:andesite_button", "count": 1 }
+                }
+                """).getAsJsonObject();
+        JsonObject unadvRecipe = JsonParser.parseString("""
+                {
+                  "result": { "id": "infinitybuttons:oak_large_button", "count": 1 }
+                }
+                """).getAsJsonObject();
+        JsonObject mismatchedAdv = JsonParser.parseString("""
+                {
+                  "neoforge:conditions": [{ "type": "neoforge:mod_loaded", "modid": "supplementaries" }],
+                  "fabric:load_conditions": [{ "condition": "fabric:all_mods_loaded", "values": ["supplementaries"] }],
+                  "rewards": { "recipes": ["infinitybuttons:andesite_button"] }
+                }
+                """).getAsJsonObject();
+        List<String> alignmentFailures = new ArrayList<>();
+        validateRecipeCoverageAndAdvancementAlignment(
+                Set.of("andesite_button", "oak_large_button", "missing_recipe_button"),
+                Set.of(),
+                Map.of(
+                        "infinitybuttons:andesite_button", compatRecipe,
+                        "infinitybuttons:oak_large_button", unadvRecipe
+                ),
+                Map.of("redstone/andesite_button", mismatchedAdv),
+                alignmentFailures
+        );
+        assertTrue(alignmentFailures.stream().anyMatch(msg -> msg.contains("missing_recipe_button")),
+                "Expected craftable item without recipe to fail, got: " + alignmentFailures);
+        assertTrue(alignmentFailures.stream().anyMatch(msg -> msg.contains("infinitybuttons:oak_large_button")),
+                "Expected mod recipe without recipe advancement to fail, got: " + alignmentFailures);
+        assertTrue(alignmentFailures.stream().anyMatch(msg -> msg.contains("infinitybuttons:andesite_button")
+                        && msg.contains("condition")),
+                "Expected recipe/advancement dual-loader condition mismatch to fail, got: " + alignmentFailures);
+    }
+
     private static void validateDualLoaderConditionConsistency(String rel, JsonObject root, List<String> failures) {
-        Set<String> neoForgeMods = new TreeSet<>();
+        Set<String> neoForgeMods = extractNeoForgeModConditions(root);
         if (!root.has("neoforge:conditions") || !root.get("neoforge:conditions").isJsonArray()) {
-            failures.add("Missing neoforge:conditions array alongside fabric:load_conditions in " + rel);
-        } else {
-            for (JsonElement element : root.getAsJsonArray("neoforge:conditions")) {
-                if (!element.isJsonObject()) {
-                    continue;
-                }
-                JsonObject cond = element.getAsJsonObject();
-                if (cond.has("type")
-                        && cond.get("type").isJsonPrimitive()
-                        && "neoforge:mod_loaded".equals(cond.get("type").getAsString())
-                        && cond.has("modid")
-                        && cond.get("modid").isJsonPrimitive()) {
-                    neoForgeMods.add(cond.get("modid").getAsString());
-                }
-            }
-            if (neoForgeMods.isEmpty()) {
-                failures.add("No neoforge:mod_loaded entries found in neoforge:conditions of " + rel);
-            }
+            failures.add("Missing neoforge:conditions array in " + rel);
+        } else if (neoForgeMods.isEmpty()) {
+            failures.add("No neoforge:mod_loaded entries found in neoforge:conditions of " + rel);
         }
 
-        Set<String> fabricMods = new TreeSet<>();
+        Set<String> fabricMods = extractFabricModConditions(root);
         if (!root.has("fabric:load_conditions") || !root.get("fabric:load_conditions").isJsonArray()) {
-            failures.add("Missing fabric:load_conditions array alongside neoforge:conditions in " + rel);
-        } else {
-            for (JsonElement element : root.getAsJsonArray("fabric:load_conditions")) {
-                if (!element.isJsonObject()) {
-                    continue;
-                }
-                JsonObject cond = element.getAsJsonObject();
-                if (cond.has("condition")
-                        && cond.get("condition").isJsonPrimitive()
-                        && "fabric:all_mods_loaded".equals(cond.get("condition").getAsString())
-                        && cond.has("values")
-                        && cond.get("values").isJsonArray()) {
-                    for (JsonElement value : cond.getAsJsonArray("values")) {
-                        if (value.isJsonPrimitive()) {
-                            fabricMods.add(value.getAsString());
-                        }
-                    }
-                }
-            }
-            if (fabricMods.isEmpty()) {
-                failures.add("No fabric:all_mods_loaded entries found in fabric:load_conditions of " + rel);
-            }
+            failures.add("Missing fabric:load_conditions array in " + rel);
+        } else if (fabricMods.isEmpty()) {
+            failures.add("No fabric:all_mods_loaded entries found in fabric:load_conditions of " + rel);
         }
 
         if (!neoForgeMods.isEmpty() && !fabricMods.isEmpty() && !neoForgeMods.equals(fabricMods)) {
             failures.add("Mismatched dual-loader mod conditions in " + rel
                     + ": neoforge=" + neoForgeMods + ", fabric=" + fabricMods);
+        }
+    }
+
+    private static Set<String> extractNeoForgeModConditions(JsonObject root) {
+        Set<String> neoForgeMods = new TreeSet<>();
+        if (!root.has("neoforge:conditions") || !root.get("neoforge:conditions").isJsonArray()) {
+            return neoForgeMods;
+        }
+        for (JsonElement element : root.getAsJsonArray("neoforge:conditions")) {
+            if (!element.isJsonObject()) {
+                continue;
+            }
+            JsonObject cond = element.getAsJsonObject();
+            if (cond.has("type")
+                    && cond.get("type").isJsonPrimitive()
+                    && "neoforge:mod_loaded".equals(cond.get("type").getAsString())
+                    && cond.has("modid")
+                    && cond.get("modid").isJsonPrimitive()) {
+                neoForgeMods.add(cond.get("modid").getAsString());
+            }
+        }
+        return neoForgeMods;
+    }
+
+    private static Set<String> extractFabricModConditions(JsonObject root) {
+        Set<String> fabricMods = new TreeSet<>();
+        if (!root.has("fabric:load_conditions") || !root.get("fabric:load_conditions").isJsonArray()) {
+            return fabricMods;
+        }
+        for (JsonElement element : root.getAsJsonArray("fabric:load_conditions")) {
+            if (!element.isJsonObject()) {
+                continue;
+            }
+            JsonObject cond = element.getAsJsonObject();
+            if (cond.has("condition")
+                    && cond.get("condition").isJsonPrimitive()
+                    && "fabric:all_mods_loaded".equals(cond.get("condition").getAsString())
+                    && cond.has("values")
+                    && cond.get("values").isJsonArray()) {
+                for (JsonElement value : cond.getAsJsonArray("values")) {
+                    if (value.isJsonPrimitive()) {
+                        fabricMods.add(value.getAsString());
+                    }
+                }
+            }
+        }
+        return fabricMods;
+    }
+
+    private static boolean requiresDualLoaderConditions(String rel, JsonObject root, Set<String> compatResources) {
+        String fileName = Path.of(rel).getFileName().toString();
+        String stem = stripJsonExtension(fileName);
+        if (compatResources.contains(stem)) {
+            return true;
+        }
+        return containsCompatResourceOrExternalNamespace(root, compatResources);
+    }
+
+    private static boolean containsCompatResourceOrExternalNamespace(JsonElement node, Set<String> compatResources) {
+        if (node.isJsonObject()) {
+            for (Map.Entry<String, JsonElement> entry : node.getAsJsonObject().entrySet()) {
+                String key = entry.getKey();
+                if ("neoforge:conditions".equals(key) || "fabric:load_conditions".equals(key)) {
+                    continue;
+                }
+                if (containsCompatResourceOrExternalNamespace(entry.getValue(), compatResources)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        if (node.isJsonArray()) {
+            for (JsonElement child : node.getAsJsonArray()) {
+                if (containsCompatResourceOrExternalNamespace(child, compatResources)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        if (node.isJsonPrimitive() && node.getAsJsonPrimitive().isString()) {
+            String raw = node.getAsString();
+            String normalized = raw.startsWith("#") ? raw.substring(1) : raw;
+            int colon = normalized.indexOf(':');
+            if (colon > 0 && colon < normalized.length() - 1) {
+                String namespace = normalized.substring(0, colon);
+                String path = normalized.substring(colon + 1);
+                if (!BUILTIN_DATAPACK_NAMESPACES.contains(namespace)) {
+                    return true;
+                }
+                if (InfinityButtons.MOD_ID.equals(namespace) && compatResources.contains(path)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static void validateConventionButtonsCoverageAndParity(
+            Set<String> registeredBlocks,
+            Set<String> registeredItems,
+            Set<String> wallTorchBlocksWithoutItem,
+            Set<String> expandedBlockButtons,
+            Set<String> expandedItemButtons,
+            List<String> failures
+    ) {
+        for (String blockId : registeredBlocks) {
+            if (!expandedBlockButtons.contains(blockId)) {
+                failures.add("Registered block missing from #c:buttons block tag: " + MOD_NAMESPACE + blockId);
+            }
+        }
+        for (String itemId : registeredItems) {
+            if (!expandedItemButtons.contains(itemId)) {
+                failures.add("Registered item missing from #c:buttons item tag: " + MOD_NAMESPACE + itemId);
+            }
+        }
+
+        Set<String> nonWallBlockButtons = new TreeSet<>(expandedBlockButtons);
+        nonWallBlockButtons.removeAll(wallTorchBlocksWithoutItem);
+
+        Set<String> blockOnly = new TreeSet<>(nonWallBlockButtons);
+        blockOnly.removeAll(expandedItemButtons);
+        for (String id : blockOnly) {
+            failures.add("Parity mismatch: " + MOD_NAMESPACE + id
+                    + " is in #c:buttons block tag but missing from #c:buttons item tag");
+        }
+
+        Set<String> itemOnly = new TreeSet<>(expandedItemButtons);
+        itemOnly.removeAll(nonWallBlockButtons);
+        for (String id : itemOnly) {
+            failures.add("Parity mismatch: " + MOD_NAMESPACE + id
+                    + " is in #c:buttons item tag but missing from #c:buttons block tag");
+        }
+    }
+
+    private static void validateCompatTagEntriesAreOptional(
+            String context,
+            JsonObject root,
+            Set<String> compatResources,
+            List<String> failures
+    ) {
+        if (!root.has("values") || !root.get("values").isJsonArray()) {
+            return;
+        }
+        for (JsonElement element : root.getAsJsonArray("values")) {
+            if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isString()) {
+                String value = element.getAsString();
+                if (value.startsWith(MOD_NAMESPACE)) {
+                    String path = value.substring(MOD_NAMESPACE.length());
+                    if (compatResources.contains(path)) {
+                        failures.add("Compat entry '" + value + "' in " + context
+                                + " must be an object with \"required\": false");
+                    }
+                }
+            } else if (element.isJsonObject()) {
+                JsonObject obj = element.getAsJsonObject();
+                if (!obj.has("id") || !obj.get("id").isJsonPrimitive()) {
+                    continue;
+                }
+                String value = obj.get("id").getAsString();
+                if (value.startsWith(MOD_NAMESPACE)) {
+                    String path = value.substring(MOD_NAMESPACE.length());
+                    boolean isOptional = obj.has("required")
+                            && obj.get("required").isJsonPrimitive()
+                            && !obj.get("required").getAsBoolean();
+                    if (compatResources.contains(path) && !isOptional) {
+                        failures.add("Compat entry '" + value + "' in " + context
+                                + " must explicitly declare \"required\": false");
+                    }
+                }
+            }
+        }
+    }
+
+    private static Map<String, JsonObject> loadAllTagObjects(List<Path> dataDirs, String kind) throws IOException {
+        Map<String, JsonObject> tags = new LinkedHashMap<>();
+        for (String namespace : List.of("infinitybuttons", "minecraft", "c")) {
+            String subDir = namespace + "/tags/" + kind;
+            for (Path file : collectJsonFiles(dataDirs, subDir)) {
+                Path tagRoot = findSubdirectoryRoot(dataDirs, file, subDir);
+                String rel = tagRoot.relativize(file).toString().replace('\\', '/');
+                tags.put(namespace + ":" + stripJsonExtension(rel), parseJsonObject(file));
+            }
+        }
+        return tags;
+    }
+
+    private static Set<String> expandTagModResources(
+            String tagId,
+            Map<String, JsonObject> allTags,
+            Set<String> visited
+    ) {
+        Set<String> resolved = new TreeSet<>();
+        if (!visited.add(tagId)) {
+            return resolved;
+        }
+        JsonObject tag = allTags.get(tagId);
+        if (tag == null || !tag.has("values") || !tag.get("values").isJsonArray()) {
+            return resolved;
+        }
+        for (JsonElement element : tag.getAsJsonArray("values")) {
+            String value;
+            if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isString()) {
+                value = element.getAsString();
+            } else if (element.isJsonObject()
+                    && element.getAsJsonObject().has("id")
+                    && element.getAsJsonObject().get("id").isJsonPrimitive()) {
+                value = element.getAsJsonObject().get("id").getAsString();
+            } else {
+                continue;
+            }
+            if (value.startsWith("#")) {
+                resolved.addAll(expandTagModResources(value.substring(1), allTags, visited));
+            } else if (value.startsWith(MOD_NAMESPACE)) {
+                resolved.add(value.substring(MOD_NAMESPACE.length()));
+            }
+        }
+        return resolved;
+    }
+
+    private static void validateRecipeCoverageAndAdvancementAlignment(
+            Set<String> registeredItems,
+            Set<String> nonCraftableWhitelist,
+            Map<String, JsonObject> modRecipes,
+            Map<String, JsonObject> recipeAdvancements,
+            List<String> failures
+    ) {
+        Set<String> producedItems = new TreeSet<>();
+        for (Map.Entry<String, JsonObject> entry : modRecipes.entrySet()) {
+            JsonObject recipe = entry.getValue();
+            if (recipe.has("result") && recipe.get("result").isJsonObject()) {
+                JsonObject result = recipe.getAsJsonObject("result");
+                if (result.has("id") && result.get("id").isJsonPrimitive()) {
+                    String resultId = result.get("id").getAsString();
+                    if (resultId.startsWith(MOD_NAMESPACE)) {
+                        producedItems.add(resultId.substring(MOD_NAMESPACE.length()));
+                    }
+                }
+            }
+        }
+
+        for (String itemId : registeredItems) {
+            if (!nonCraftableWhitelist.contains(itemId) && !producedItems.contains(itemId)) {
+                failures.add("Craftable mod item missing a mod recipe: " + MOD_NAMESPACE + itemId);
+            }
+        }
+
+        Map<String, List<Map.Entry<String, JsonObject>>> advancementsByRecipe = new TreeMap<>();
+        for (Map.Entry<String, JsonObject> entry : recipeAdvancements.entrySet()) {
+            JsonObject adv = entry.getValue();
+            if (!adv.has("rewards") || !adv.get("rewards").isJsonObject()) {
+                continue;
+            }
+            JsonObject rewards = adv.getAsJsonObject("rewards");
+            if (!rewards.has("recipes") || !rewards.get("recipes").isJsonArray()) {
+                continue;
+            }
+            for (JsonElement element : rewards.getAsJsonArray("recipes")) {
+                if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isString()) {
+                    advancementsByRecipe
+                            .computeIfAbsent(element.getAsString(), ignored -> new ArrayList<>())
+                            .add(entry);
+                }
+            }
+        }
+
+        for (Map.Entry<String, JsonObject> entry : modRecipes.entrySet()) {
+            String recipeId = entry.getKey();
+            JsonObject recipeJson = entry.getValue();
+            List<Map.Entry<String, JsonObject>> matchedAdvs = advancementsByRecipe.getOrDefault(recipeId, List.of());
+
+            if (recipeId.startsWith(CHIPPED_INTEROP_RECIPE_PREFIX)) {
+                // Chipped tag-interop alternate recipes craft vanilla/core buttons using #infinitybuttons:chipped/*
+                // tags and reuse the existing vanilla/core recipe unlocks.
+                if (matchedAdvs.size() > 1) {
+                    failures.add("Chipped interop recipe " + recipeId + " mapped to multiple recipe advancements");
+                }
+            } else if (matchedAdvs.size() != 1) {
+                failures.add("Mod recipe " + recipeId + " expected exactly 1 recipe advancement, found "
+                        + matchedAdvs.size());
+                continue;
+            }
+
+            if (matchedAdvs.size() == 1) {
+                Map.Entry<String, JsonObject> advEntry = matchedAdvs.get(0);
+                Set<String> recipeNeoForge = extractNeoForgeModConditions(recipeJson);
+                Set<String> recipeFabric = extractFabricModConditions(recipeJson);
+                Set<String> advNeoForge = extractNeoForgeModConditions(advEntry.getValue());
+                Set<String> advFabric = extractFabricModConditions(advEntry.getValue());
+                if (!recipeNeoForge.equals(advNeoForge) || !recipeFabric.equals(advFabric)) {
+                    failures.add("Dual-loader condition mismatch between recipe " + recipeId
+                            + " (neoforge=" + recipeNeoForge + ", fabric=" + recipeFabric + ") and advancement "
+                            + advEntry.getKey() + " (neoforge=" + advNeoForge + ", fabric=" + advFabric + ")");
+                }
+            }
         }
     }
 
@@ -860,6 +1326,12 @@ class DatapackSemanticsTest {
         for (RegistryEntry<? extends Block> holder : InfinityButtonsBlocks.BLOCKS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
+        paths.addAll(registeredCompatBlockPaths());
+        return paths;
+    }
+
+    private static Set<String> registeredCompatBlockPaths() {
+        Set<String> paths = new TreeSet<>();
         for (RegistryEntry<? extends Block> holder : CreateBlocks.BLOCKS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
@@ -908,6 +1380,12 @@ class DatapackSemanticsTest {
         for (RegistryEntry<? extends Item> holder : InfinityButtonsItems.ITEMS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
+        paths.addAll(registeredCompatItemPaths());
+        return paths;
+    }
+
+    private static Set<String> registeredCompatItemPaths() {
+        Set<String> paths = new TreeSet<>();
         for (RegistryEntry<? extends Item> holder : CreateItems.ITEMS.getEntries()) {
             paths.add(holder.getId().getPath());
         }

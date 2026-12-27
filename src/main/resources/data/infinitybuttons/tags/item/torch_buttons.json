@@ -14,6 +14,10 @@
     {
       "id": "infinitybuttons:powdery_torch_lever",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:ambrosium_torch_button",
+      "required": false
     }
   ]
 }
