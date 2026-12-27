@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractButton;
+import net.larsmans.infinitybuttons.client.render.PixelBoxRenderer;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureCompat;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureOpticalAnimation;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureOpticalBlockEntity;
@@ -31,7 +32,6 @@ import java.util.function.Function;
  */
 public class ExposureOpticalBlockEntityRenderer implements BlockEntityRenderer<ExposureOpticalBlockEntity> {
 
-    private static final float PX = 1.0f / 16.0f;
     private static final double IDLE_ANIMATION_CULL_DIST_SQ = 32.0 * 32.0;
 
     // Exposure block textures (with vanilla fallbacks resolved cleanly by atlas)
@@ -41,26 +41,6 @@ public class ExposureOpticalBlockEntityRenderer implements BlockEntityRenderer<E
     private static final ResourceLocation LIGHTROOM_FRONT_PRINTING = exposureBlock("lightroom_front_printing");
     private static final ResourceLocation LIGHTROOM_SIDE = exposureBlock("lightroom_side");
     private static final ResourceLocation LIGHTROOM_BOTTOM = exposureBlock("lightroom_bottom");
-
-    private record BoxBounds(float x1, float y1, float z1, float x2, float y2, float z2) {
-    }
-
-    private record BoxColor(int r, int g, int b, int a, boolean shadeFaces) {
-        static final BoxColor WHITE_SHADED = new BoxColor(255, 255, 255, 255, true);
-    }
-
-    private record FaceSprites(
-            TextureAtlasSprite up,
-            TextureAtlasSprite down,
-            TextureAtlasSprite north,
-            TextureAtlasSprite south,
-            TextureAtlasSprite west,
-            TextureAtlasSprite east
-    ) {
-        static FaceSprites uniform(TextureAtlasSprite sprite) {
-            return new FaceSprites(sprite, sprite, sprite, sprite, sprite, sprite);
-        }
-    }
 
     public ExposureOpticalBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -158,7 +138,9 @@ public class ExposureOpticalBlockEntityRenderer implements BlockEntityRenderer<E
             int packedLight,
             int packedOverlay
     ) {
-        VertexConsumer cutout = bufferSource.getBuffer(RenderType.cutout());
+        VertexConsumer cutout = bufferSource.getBuffer(
+                RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS)
+        );
         TextureAtlasSprite topSprite = atlas.apply(pressed ? LIGHTROOM_TOP_PRINTING : LIGHTROOM_TOP);
         TextureAtlasSprite frontSprite = atlas.apply(pressed ? LIGHTROOM_FRONT_PRINTING : LIGHTROOM_FRONT);
         TextureAtlasSprite sideSprite = atlas.apply(LIGHTROOM_SIDE);
@@ -166,26 +148,38 @@ public class ExposureOpticalBlockEntityRenderer implements BlockEntityRenderer<E
 
         int housingLight = pressed ? LightTexture.FULL_BRIGHT : packedLight;
 
-        // Main tabletop lightroom console box
-        FaceSprites consoleSprites = new FaceSprites(
-                topSprite, bottomSprite, frontSprite, sideSprite, sideSprite, sideSprite
-        );
-        renderBox(poseStack, cutout, new BoxBounds(2.0f, 0.0f, 2.0f, 14.0f, 4.5f, 14.0f),
-                consoleSprites, BoxColor.WHITE_SHADED, housingLight, packedOverlay);
+        // Main tabletop lightroom console box [2, 0, 2] -> [14, 4.5, 14] with proportional per-face UVs
+        PixelBoxRenderer.renderBox(poseStack, cutout,
+                2.0f, 0.0f, 2.0f, 14.0f, 4.5f, 14.0f,
+                topSprite, 2.0f, 2.0f, 14.0f, 14.0f,
+                bottomSprite, 2.0f, 2.0f, 14.0f, 14.0f,
+                frontSprite, 2.0f, 11.5f, 14.0f, 16.0f,
+                sideSprite, 2.0f, 11.5f, 14.0f, 16.0f,
+                sideSprite, 2.0f, 11.5f, 14.0f, 16.0f,
+                sideSprite, 2.0f, 11.5f, 14.0f, 16.0f,
+                255, 255, 255, 255, housingLight, packedOverlay, true);
 
-        // Depressing top print platen
+        // Depressing top print platen [3.2, 4.5, 3.2] -> [12.8, platenTop, 12.8]
         float platenTop = Math.max(4.6f, 6.0f - pose.platenDepressPx());
-        renderBox(poseStack, cutout, new BoxBounds(3.2f, 4.5f, 3.2f, 12.8f, platenTop, 12.8f),
-                FaceSprites.uniform(topSprite), BoxColor.WHITE_SHADED, housingLight, packedOverlay);
+        float platenSideV1 = Math.max(0.0f, 16.0f - platenTop);
+        PixelBoxRenderer.BoxFaceUvs platenUvs = PixelBoxRenderer.BoxFaceUvs.sidesAndCaps(
+                new PixelBoxRenderer.FaceUv(3.2f, platenSideV1, 12.8f, 11.5f),
+                new PixelBoxRenderer.FaceUv(3.2f, 3.2f, 12.8f, 12.8f),
+                new PixelBoxRenderer.FaceUv(3.2f, 3.2f, 12.8f, 12.8f)
+        );
+        PixelBoxRenderer.renderBox(poseStack.last(), cutout, topSprite,
+                3.2f, 4.5f, 3.2f, 12.8f, platenTop, 12.8f,
+                platenUvs, 255, 255, 255, 255, housingLight, packedOverlay, true);
 
         // Warm darkroom red safelight glow overlay
         if (pose.safelightGlow() > 0.15f) {
-            VertexConsumer glow = bufferSource.getBuffer(RenderType.translucent());
+            VertexConsumer glow = bufferSource.getBuffer(
+                    RenderType.entityTranslucent(TextureAtlas.LOCATION_BLOCKS)
+            );
             int alpha = Math.max(20, Math.min(180, Math.round(pose.safelightGlow() * 170.0f)));
-            renderBox(poseStack, glow, new BoxBounds(3.0f, 4.4f, 3.0f, 13.0f, platenTop + 0.15f, 13.0f),
-                    FaceSprites.uniform(topSprite),
-                    new BoxColor(235, 58, 48, alpha, false),
-                    LightTexture.FULL_BRIGHT, packedOverlay);
+            PixelBoxRenderer.renderBox(poseStack.last(), glow, topSprite,
+                    3.0f, 4.4f, 3.0f, 13.0f, platenTop + 0.15f, 13.0f,
+                    platenUvs, 235, 58, 48, alpha, LightTexture.FULL_BRIGHT, packedOverlay, false);
         }
     }
 
@@ -208,80 +202,5 @@ public class ExposureOpticalBlockEntityRenderer implements BlockEntityRenderer<E
             case EAST -> 270.0f;
             default -> 0.0f;
         };
-    }
-
-    private static void renderBox(
-            PoseStack poseStack,
-            VertexConsumer consumer,
-            BoxBounds bounds,
-            FaceSprites sprites,
-            BoxColor color,
-            int packedLight,
-            int packedOverlay
-    ) {
-        float x1 = bounds.x1() * PX;
-        float y1 = bounds.y1() * PX;
-        float z1 = bounds.z1() * PX;
-        float x2 = bounds.x2() * PX;
-        float y2 = bounds.y2() * PX;
-        float z2 = bounds.z2() * PX;
-        PoseStack.Pose pose = poseStack.last();
-
-        float sDown = color.shadeFaces() ? 0.5f : 1.0f;
-        float sNs = color.shadeFaces() ? 0.8f : 1.0f;
-        float sEw = color.shadeFaces() ? 0.6f : 1.0f;
-
-        emitQuad(pose, consumer, sprites.up(),
-                new float[]{x1, y2, z1, x1, y2, z2, x2, y2, z2, x2, y2, z1},
-                new float[]{0, 1, 0}, color, 1.0f, packedLight, packedOverlay);
-        emitQuad(pose, consumer, sprites.down(),
-                new float[]{x1, y1, z2, x1, y1, z1, x2, y1, z1, x2, y1, z2},
-                new float[]{0, -1, 0}, color, sDown, packedLight, packedOverlay);
-        emitQuad(pose, consumer, sprites.north(),
-                new float[]{x2, y2, z1, x2, y1, z1, x1, y1, z1, x1, y2, z1},
-                new float[]{0, 0, -1}, color, sNs, packedLight, packedOverlay);
-        emitQuad(pose, consumer, sprites.south(),
-                new float[]{x1, y2, z2, x1, y1, z2, x2, y1, z2, x2, y2, z2},
-                new float[]{0, 0, 1}, color, sNs, packedLight, packedOverlay);
-        emitQuad(pose, consumer, sprites.west(),
-                new float[]{x1, y2, z1, x1, y1, z1, x1, y1, z2, x1, y2, z2},
-                new float[]{-1, 0, 0}, color, sEw, packedLight, packedOverlay);
-        emitQuad(pose, consumer, sprites.east(),
-                new float[]{x2, y2, z2, x2, y1, z2, x2, y1, z1, x2, y2, z1},
-                new float[]{1, 0, 0}, color, sEw, packedLight, packedOverlay);
-    }
-
-    @SuppressWarnings("checkstyle:ParameterNumber")
-    private static void emitQuad(
-            PoseStack.Pose pose,
-            VertexConsumer consumer,
-            TextureAtlasSprite sprite,
-            float[] corners,
-            float[] normal,
-            BoxColor color,
-            float shade,
-            int packedLight,
-            int packedOverlay
-    ) {
-        float u1 = sprite.getU0();
-        float v1 = sprite.getV0();
-        float u2 = sprite.getU1();
-        float v2 = sprite.getV1();
-        int cr = Math.round(color.r() * shade);
-        int cg = Math.round(color.g() * shade);
-        int cb = Math.round(color.b() * shade);
-        int a = color.a();
-        float nx = normal[0];
-        float ny = normal[1];
-        float nz = normal[2];
-
-        consumer.addVertex(pose, corners[0], corners[1], corners[2]).setColor(cr, cg, cb, a).setUv(u1, v1)
-                .setOverlay(packedOverlay).setLight(packedLight).setNormal(pose, nx, ny, nz);
-        consumer.addVertex(pose, corners[3], corners[4], corners[5]).setColor(cr, cg, cb, a).setUv(u1, v2)
-                .setOverlay(packedOverlay).setLight(packedLight).setNormal(pose, nx, ny, nz);
-        consumer.addVertex(pose, corners[6], corners[7], corners[8]).setColor(cr, cg, cb, a).setUv(u2, v2)
-                .setOverlay(packedOverlay).setLight(packedLight).setNormal(pose, nx, ny, nz);
-        consumer.addVertex(pose, corners[9], corners[10], corners[11]).setColor(cr, cg, cb, a).setUv(u2, v1)
-                .setOverlay(packedOverlay).setLight(packedLight).setNormal(pose, nx, ny, nz);
     }
 }

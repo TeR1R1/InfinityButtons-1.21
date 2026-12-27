@@ -1,8 +1,9 @@
 {
   "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
   "textures": {
     "0": "supplementaries:block/hourglass",
-    "sand": "supplementaries:block/hourglass_redstone",
+    "sand": "minecraft:block/red_sand",
     "particle": "supplementaries:block/hourglass"
   },
   "elements": [
@@ -66,12 +67,12 @@
       "from": [5.5, 9.25, 5.5],
       "to": [10.5, 13.5, 10.5],
       "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#sand"},
-        "east": {"uv": [0, 0, 16, 16], "texture": "#sand"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#sand"},
-        "west": {"uv": [0, 0, 16, 16], "texture": "#sand"},
-        "up": {"uv": [0, 0, 16, 16], "texture": "#sand"},
-        "down": {"uv": [0, 0, 16, 16], "texture": "#sand"}
+        "north": {"uv": [5.5, 11.75, 10.5, 16], "texture": "#sand"},
+        "east": {"uv": [5.5, 11.75, 10.5, 16], "texture": "#sand"},
+        "south": {"uv": [5.5, 11.75, 10.5, 16], "texture": "#sand"},
+        "west": {"uv": [5.5, 11.75, 10.5, 16], "texture": "#sand"},
+        "up": {"uv": [5.5, 5.5, 10.5, 10.5], "texture": "#sand"},
+        "down": {"uv": [5.5, 5.5, 10.5, 10.5], "texture": "#sand"}
       }
     }
   ]
