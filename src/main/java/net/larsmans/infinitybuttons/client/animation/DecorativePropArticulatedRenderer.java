@@ -3,6 +3,7 @@ package net.larsmans.infinitybuttons.client.animation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.larsmans.infinitybuttons.block.custom.button.DecorativePropButton;
+import net.larsmans.infinitybuttons.util.AnimationMath;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -20,6 +21,8 @@ public final class DecorativePropArticulatedRenderer implements ArticulatedButto
     public static final float MAX_RADIAL_BULGE = 0.065f;
     public static final float MAX_RELEASE_HOP = 0.45f / 16.0f;
     public static final float MAX_WOBBLE_DEGREES = 5.5f;
+    /** Worst-case prop base half-extent in block units (covers wide bowls/plates up to 16px). */
+    public static final float PROP_MAX_HALF_EXTENT_BLOCKS = 0.5f;
 
     /**
      * Pure mathematical kinematic pose for a bottom-anchored decorative prop.
@@ -62,14 +65,25 @@ public final class DecorativePropArticulatedRenderer implements ArticulatedButto
         float scaleY = 1.0f - MAX_VERTICAL_SQUASH * squashFactor + oscillation * 0.06f;
         float scaleXZ = 1.0f + MAX_RADIAL_BULGE * squashFactor - oscillation * 0.035f;
 
-        // Tiny upward hop only during release rebound (when startValue > targetValue)
+        // Tiny upward hop and damped tabletop wobble only during release rebound (startValue > targetValue);
+        // during press the prop stays flat and firmly planted at y = 0 with pure vertical squash-and-stretch.
         boolean releasing = entry.startValue() > entry.targetValue();
-        float hopBell = releasing ? (float) Math.sin(Math.PI * clampedRaw) * envelope : 0.0f;
-        float verticalOffset = Math.max(0.0f, hopBell * MAX_RELEASE_HOP + (releasing ? Math.max(0.0f, oscillation) * 0.25f / 16.0f : 0.0f));
+        float tiltXDegrees = releasing ? oscillation * MAX_WOBBLE_DEGREES : 0.0f;
+        float tiltZDegrees = releasing ? -oscillation * MAX_WOBBLE_DEGREES * 0.6f : 0.0f;
 
-        // Damped tabletop wobble around the base anchor
-        float tiltXDegrees = oscillation * MAX_WOBBLE_DEGREES;
-        float tiltZDegrees = -oscillation * MAX_WOBBLE_DEGREES * 0.6f;
+        float verticalOffset = 0.0f;
+        if (releasing) {
+            float hopBell = (float) Math.sin(Math.PI * clampedRaw) * envelope;
+            float releaseHop = hopBell * MAX_RELEASE_HOP + Math.max(0.0f, oscillation) * 0.25f / 16.0f;
+            float tiltLift = AnimationMath.computeTiltLiftCompensation(
+                    PROP_MAX_HALF_EXTENT_BLOCKS,
+                    PROP_MAX_HALF_EXTENT_BLOCKS,
+                    tiltXDegrees,
+                    tiltZDegrees,
+                    scaleXZ
+            );
+            verticalOffset = Math.max(tiltLift, Math.max(0.0f, releaseHop));
+        }
 
         return new PropPose(verticalOffset, scaleY, scaleXZ, tiltXDegrees, tiltZDegrees);
     }

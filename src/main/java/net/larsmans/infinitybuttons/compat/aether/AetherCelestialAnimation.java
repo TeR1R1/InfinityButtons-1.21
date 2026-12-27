@@ -1,5 +1,7 @@
 package net.larsmans.infinitybuttons.compat.aether;
 
+import net.larsmans.infinitybuttons.util.AnimationMath;
+
 /**
  * Pure-math nonlinear easing curves, elastic aercloud bounce, altar breathing pulse,
  * and chest mimic lid opening kinematics for The Aether celestial buttons.
@@ -9,8 +11,21 @@ public final class AetherCelestialAnimation {
 
     private static final float DEFAULT_OVERSHOOT = 1.70158f;
     private static final float TWO_PI = (float) (Math.PI * 2.0);
+    /** Base button footprint half-extent in block units ({@code 4 / 16}). */
+    public static final float BASE_HALF_EXTENT_BLOCKS = 4.0f / 16.0f;
 
     private AetherCelestialAnimation() {
+    }
+
+    /**
+     * Computes the vertical lift compensation (in block units) so the tilted celestial button base
+     * never dips below {@code y = 0} into the mounting surface.
+     */
+    public static float computeBaseLiftBlocks(AetherCelestialPose pose) {
+        return AnimationMath.computeTiltLiftCompensation(
+                BASE_HALF_EXTENT_BLOCKS, BASE_HALF_EXTENT_BLOCKS,
+                pose.tiltXDeg(), pose.tiltZDeg(), pose.scaleXZ()
+        );
     }
 
     /**

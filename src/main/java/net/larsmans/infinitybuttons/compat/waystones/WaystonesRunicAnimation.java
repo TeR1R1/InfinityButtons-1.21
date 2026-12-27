@@ -9,7 +9,21 @@ import net.larsmans.infinitybuttons.util.AnimationMath;
  */
 public final class WaystonesRunicAnimation {
 
+    /** Outer runic overlay half-extent in block units ({@code 4.08 / 16}). */
+    public static final float OVERLAY_HALF_EXTENT_BLOCKS = 4.08f / 16.0f;
+
     private WaystonesRunicAnimation() {
+    }
+
+    /**
+     * Computes the vertical lift compensation (in block units) so the tilted runic button base
+     * and glowing overlay never dip below {@code y = 0} into the mounting surface.
+     */
+    public static float computeBaseLiftBlocks(RunicButtonPose pose) {
+        float halfExtent = OVERLAY_HALF_EXTENT_BLOCKS * Math.max(1.0f, pose.glowScale());
+        return AnimationMath.computeTiltLiftCompensation(
+                halfExtent, halfExtent, pose.tiltXDeg(), pose.tiltZDeg(), pose.scaleXZ()
+        );
     }
 
     /**

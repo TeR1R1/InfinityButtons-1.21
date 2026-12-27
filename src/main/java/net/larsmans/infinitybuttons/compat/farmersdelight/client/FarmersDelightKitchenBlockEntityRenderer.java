@@ -281,9 +281,9 @@ public class FarmersDelightKitchenBlockEntityRenderer
         TextureAtlasSprite bottom = atlas.apply(COOKING_POT_BOTTOM_TEX);
         TextureAtlasSprite parts = atlas.apply(COOKING_POT_PARTS_TEX);
 
-        // Pot body + handles with subtle boiling squash & micro-tremor
+        // Pot body + handles with subtle boiling squash & lift-compensated micro-tremor
         poseStack.pushPose();
-        poseStack.translate(0.5f, 0.0f, 0.5f);
+        poseStack.translate(0.5f, pose.bodyOffsetY(), 0.5f);
         poseStack.mulPose(Axis.ZP.rotationDegrees(pose.bodyRollDeg()));
         poseStack.scale(pose.bodyScaleXZ(), pose.bodyScaleY(), pose.bodyScaleXZ());
         poseStack.translate(-0.5f, 0.0f, -0.5f);
