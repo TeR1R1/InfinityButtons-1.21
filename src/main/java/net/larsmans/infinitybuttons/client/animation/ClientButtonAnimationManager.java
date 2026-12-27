@@ -5,16 +5,10 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Pure client-side animation state registry indexed by dimension and {@link BlockPos}.
@@ -34,9 +28,6 @@ public final class ClientButtonAnimationManager {
     @FunctionalInterface
     public interface AnimationLifecycleListener {
         void onAnimationStateChanged(String dimensionId, BlockPos pos, boolean active);
-    }
-
-    private record LifecycleEvent(String dimensionId, BlockPos pos, boolean active) {
     }
 
     public enum AnimationKind {
@@ -96,38 +87,47 @@ public final class ClientButtonAnimationManager {
         }
     }
 
-    private final int maxEntriesPerDimension;
-    private final long maxTimeoutTicks;
-    private final Map<String, LinkedHashMap<BlockPos, AnimationEntry>> activeByDimension = new HashMap<>();
-    private final List<AnimationLifecycleListener> lifecycleListeners = new CopyOnWriteArrayList<>();
-    private volatile boolean anyActive;
-    @Nullable
-    private String lastActiveDimensionId;
+    private final ClientDimensionEntryRegistry<AnimationEntry> registry;
+    private final Map<AnimationLifecycleListener, ClientDimensionEntryRegistry.EntryLifecycleListener> listenerAdapters =
+            new ConcurrentHashMap<>();
 
     public ClientButtonAnimationManager() {
         this(DEFAULT_MAX_ENTRIES_PER_DIMENSION, DEFAULT_MAX_TIMEOUT_TICKS);
     }
 
     public ClientButtonAnimationManager(int maxEntriesPerDimension, long maxTimeoutTicks) {
-        this.maxEntriesPerDimension = Math.max(1, maxEntriesPerDimension);
-        this.maxTimeoutTicks = Math.max(1L, maxTimeoutTicks);
+        this.registry = new ClientDimensionEntryRegistry<>(
+                maxEntriesPerDimension,
+                maxTimeoutTicks,
+                (entry, currentTick, timeoutTicks) ->
+                        entry.isCompleted(currentTick) || entry.isTimedOut(currentTick, timeoutTicks)
+        );
     }
 
     public void addLifecycleListener(AnimationLifecycleListener listener) {
         Objects.requireNonNull(listener, "listener");
-        this.lifecycleListeners.add(listener);
+        ClientDimensionEntryRegistry.EntryLifecycleListener adapter = listener::onAnimationStateChanged;
+        if (this.listenerAdapters.putIfAbsent(listener, adapter) == null) {
+            this.registry.addLifecycleListener(adapter);
+        }
     }
 
     public void removeLifecycleListener(AnimationLifecycleListener listener) {
-        this.lifecycleListeners.remove(listener);
+        if (listener == null) {
+            return;
+        }
+        ClientDimensionEntryRegistry.EntryLifecycleListener adapter = this.listenerAdapters.remove(listener);
+        if (adapter != null) {
+            this.registry.removeLifecycleListener(adapter);
+        }
     }
 
     public boolean hasAnyActiveAnimations() {
-        return this.anyActive;
+        return this.registry.hasAnyActiveEntries();
     }
 
     public static String dimensionKey(@Nullable ResourceKey<Level> dimension) {
-        return dimension == null ? "minecraft:overworld" : dimension.location().toString();
+        return ClientDimensionEntryRegistry.dimensionKey(dimension);
     }
 
     public AnimationEntry startOrUpdate(
@@ -168,36 +168,14 @@ public final class ClientButtonAnimationManager {
             int durationTicks,
             EasingCurves.EasingType easingType
     ) {
-        Objects.requireNonNull(dimensionId, "dimensionId");
-        BlockPos immutablePos = Objects.requireNonNull(pos, "pos").immutable();
-        List<LifecycleEvent> events = null;
-        AnimationEntry entry;
-        synchronized (this) {
-            LinkedHashMap<BlockPos, AnimationEntry> dimensionEntries =
-                    this.activeByDimension.computeIfAbsent(dimensionId, ignored -> new LinkedHashMap<>());
-
+        return this.registry.upsert(dimensionId, pos, (immutablePos, existing) -> {
             float resolvedStartValue = defaultStartValue;
-            AnimationEntry existing = dimensionEntries.remove(immutablePos);
-            if (existing != null && existing.kind() == kind && !existing.isTimedOut(currentTick, this.maxTimeoutTicks)) {
+            if (existing != null
+                    && existing.kind() == kind
+                    && !existing.isTimedOut(currentTick, this.registry.getMaxTimeoutTicks())) {
                 resolvedStartValue = existing.interpolatedValue(currentTick, 0.0f);
             }
-
-            while (dimensionEntries.size() >= this.maxEntriesPerDimension) {
-                Iterator<BlockPos> oldest = dimensionEntries.keySet().iterator();
-                if (!oldest.hasNext()) {
-                    break;
-                }
-                BlockPos evictedPos = oldest.next();
-                oldest.remove();
-                if (!this.lifecycleListeners.isEmpty()) {
-                    if (events == null) {
-                        events = new ArrayList<>(2);
-                    }
-                    events.add(new LifecycleEvent(dimensionId, evictedPos, false));
-                }
-            }
-
-            entry = new AnimationEntry(
+            return new AnimationEntry(
                     dimensionId,
                     immutablePos,
                     kind,
@@ -210,44 +188,25 @@ public final class ClientButtonAnimationManager {
                     currentTick,
                     easingType
             );
-            dimensionEntries.put(immutablePos, entry);
-            this.anyActive = true;
-
-            if (existing == null && !this.lifecycleListeners.isEmpty()) {
-                if (events == null) {
-                    events = new ArrayList<>(1);
-                }
-                events.add(new LifecycleEvent(dimensionId, immutablePos, true));
-            }
-        }
-        dispatchLifecycleEvents(events);
-        return entry;
+        });
     }
 
     @Nullable
-    public synchronized AnimationEntry get(ResourceKey<Level> dimension, BlockPos pos) {
-        return get(dimensionKey(dimension), pos);
+    public AnimationEntry get(ResourceKey<Level> dimension, BlockPos pos) {
+        return this.registry.get(dimension, pos);
     }
 
     @Nullable
-    public synchronized AnimationEntry get(String dimensionId, BlockPos pos) {
-        LinkedHashMap<BlockPos, AnimationEntry> entries = this.activeByDimension.get(dimensionId);
-        return entries == null ? null : entries.get(pos);
+    public AnimationEntry get(String dimensionId, BlockPos pos) {
+        return this.registry.get(dimensionId, pos);
     }
 
     public boolean isAnimating(@Nullable ResourceKey<Level> dimension, @Nullable BlockPos pos) {
-        if (dimension == null || pos == null || !this.anyActive) {
-            return false;
-        }
-        return isAnimating(dimensionKey(dimension), pos);
+        return this.registry.contains(dimension, pos);
     }
 
-    public synchronized boolean isAnimating(@Nullable String dimensionId, @Nullable BlockPos pos) {
-        if (dimensionId == null || pos == null || !this.anyActive) {
-            return false;
-        }
-        LinkedHashMap<BlockPos, AnimationEntry> entries = this.activeByDimension.get(dimensionId);
-        return entries != null && entries.containsKey(pos);
+    public boolean isAnimating(@Nullable String dimensionId, @Nullable BlockPos pos) {
+        return this.registry.contains(dimensionId, pos);
     }
 
     public boolean hasActiveAnimationAt(@Nullable ResourceKey<Level> dimension, @Nullable BlockPos pos) {
@@ -258,38 +217,28 @@ public final class ClientButtonAnimationManager {
         return isAnimating(dimensionId, pos);
     }
 
-    public synchronized boolean hasActiveAnimations(ResourceKey<Level> dimension) {
-        return hasActiveAnimations(dimensionKey(dimension));
+    public boolean hasActiveAnimations(ResourceKey<Level> dimension) {
+        return this.registry.hasActiveEntries(dimension);
     }
 
-    public synchronized boolean hasActiveAnimations(String dimensionId) {
-        LinkedHashMap<BlockPos, AnimationEntry> entries = this.activeByDimension.get(dimensionId);
-        return entries != null && !entries.isEmpty();
+    public boolean hasActiveAnimations(String dimensionId) {
+        return this.registry.hasActiveEntries(dimensionId);
     }
 
-    public synchronized int activeCount() {
-        int total = 0;
-        for (LinkedHashMap<BlockPos, AnimationEntry> entries : this.activeByDimension.values()) {
-            total += entries.size();
-        }
-        return total;
+    public int activeCount() {
+        return this.registry.activeCount();
     }
 
-    public synchronized int activeCount(String dimensionId) {
-        LinkedHashMap<BlockPos, AnimationEntry> entries = this.activeByDimension.get(dimensionId);
-        return entries == null ? 0 : entries.size();
+    public int activeCount(String dimensionId) {
+        return this.registry.activeCount(dimensionId);
     }
 
-    public synchronized Collection<AnimationEntry> snapshotEntries(ResourceKey<Level> dimension) {
-        return snapshotEntries(dimensionKey(dimension));
+    public Collection<AnimationEntry> snapshotEntries(ResourceKey<Level> dimension) {
+        return this.registry.snapshotEntries(dimension);
     }
 
-    public synchronized Collection<AnimationEntry> snapshotEntries(String dimensionId) {
-        LinkedHashMap<BlockPos, AnimationEntry> entries = this.activeByDimension.get(dimensionId);
-        if (entries == null || entries.isEmpty()) {
-            return Collections.emptyList();
-        }
-        return List.copyOf(entries.values());
+    public Collection<AnimationEntry> snapshotEntries(String dimensionId) {
+        return this.registry.snapshotEntries(dimensionId);
     }
 
     /**
@@ -297,21 +246,11 @@ public final class ClientButtonAnimationManager {
      * previous dimension when switching dimensions or when leaving a world ({@code currentDimension == null}).
      */
     public void onActiveDimensionObserved(@Nullable ResourceKey<Level> currentDimension) {
-        onActiveDimensionObserved(currentDimension == null ? null : dimensionKey(currentDimension));
+        this.registry.onActiveDimensionObserved(currentDimension);
     }
 
     public void onActiveDimensionObserved(@Nullable String currentDimensionId) {
-        String previousToClear = null;
-        synchronized (this) {
-            if (Objects.equals(this.lastActiveDimensionId, currentDimensionId)) {
-                return;
-            }
-            previousToClear = this.lastActiveDimensionId;
-            this.lastActiveDimensionId = currentDimensionId;
-        }
-        if (previousToClear != null) {
-            clearDimension(previousToClear);
-        }
+        this.registry.onActiveDimensionObserved(currentDimensionId);
     }
 
     /**
@@ -319,168 +258,62 @@ public final class ClientButtonAnimationManager {
      * any previous dimension's entries on dimension transitions or when {@code currentDimension} becomes {@code null}.
      */
     public void tickActiveDimension(@Nullable ResourceKey<Level> currentDimension, long currentTick) {
-        tickActiveDimension(currentDimension == null ? null : dimensionKey(currentDimension), currentTick);
+        this.registry.tickActiveDimension(currentDimension, currentTick);
     }
 
     public void tickActiveDimension(@Nullable String currentDimensionId, long currentTick) {
-        onActiveDimensionObserved(currentDimensionId);
-        if (currentDimensionId != null) {
-            tick(currentDimensionId, currentTick);
-        }
+        this.registry.tickActiveDimension(currentDimensionId, currentTick);
     }
 
     @Nullable
-    public synchronized String getLastActiveDimensionId() {
-        return this.lastActiveDimensionId;
+    public String getLastActiveDimensionId() {
+        return this.registry.getLastActiveDimensionId();
     }
 
     /**
      * Advances animation lifecycle for the given dimension and automatically dequeues finished or timed-out entries.
      */
     public void tick(ResourceKey<Level> dimension, long currentTick) {
-        tick(dimensionKey(dimension), currentTick);
+        this.registry.tick(dimension, currentTick);
     }
 
     public void tick(String dimensionId, long currentTick) {
-        List<LifecycleEvent> events = null;
-        synchronized (this) {
-            LinkedHashMap<BlockPos, AnimationEntry> entries = this.activeByDimension.get(dimensionId);
-            if (entries == null || entries.isEmpty()) {
-                return;
-            }
-            Iterator<Map.Entry<BlockPos, AnimationEntry>> iterator = entries.entrySet().iterator();
-            while (iterator.hasNext()) {
-                Map.Entry<BlockPos, AnimationEntry> mapEntry = iterator.next();
-                AnimationEntry entry = mapEntry.getValue();
-                if (entry.isCompleted(currentTick) || entry.isTimedOut(currentTick, this.maxTimeoutTicks)) {
-                    iterator.remove();
-                    if (!this.lifecycleListeners.isEmpty()) {
-                        if (events == null) {
-                            events = new ArrayList<>();
-                        }
-                        events.add(new LifecycleEvent(dimensionId, mapEntry.getKey(), false));
-                    }
-                }
-            }
-            if (entries.isEmpty()) {
-                this.activeByDimension.remove(dimensionId);
-                updateAnyActiveFlagLocked();
-            }
-        }
-        dispatchLifecycleEvents(events);
+        this.registry.tick(dimensionId, currentTick);
     }
 
     public void onBlockRemoved(ResourceKey<Level> dimension, BlockPos pos) {
-        onBlockRemoved(dimensionKey(dimension), pos);
+        this.registry.onBlockRemoved(dimension, pos);
     }
 
     public void onBlockRemoved(String dimensionId, BlockPos pos) {
-        LifecycleEvent event = null;
-        synchronized (this) {
-            LinkedHashMap<BlockPos, AnimationEntry> entries = this.activeByDimension.get(dimensionId);
-            if (entries == null) {
-                return;
-            }
-            AnimationEntry removed = entries.remove(pos);
-            if (entries.isEmpty()) {
-                this.activeByDimension.remove(dimensionId);
-                updateAnyActiveFlagLocked();
-            }
-            if (removed != null && !this.lifecycleListeners.isEmpty()) {
-                event = new LifecycleEvent(dimensionId, removed.pos(), false);
-            }
-        }
-        if (event != null) {
-            dispatchLifecycleEvent(event);
-        }
+        this.registry.onBlockRemoved(dimensionId, pos);
     }
 
-    public synchronized void onChunkUnload(ResourceKey<Level> dimension, int chunkX, int chunkZ) {
-        onChunkUnload(dimensionKey(dimension), chunkX, chunkZ);
+    public void onChunkUnload(ResourceKey<Level> dimension, int chunkX, int chunkZ) {
+        this.registry.onChunkUnload(dimension, chunkX, chunkZ);
     }
 
-    public synchronized void onChunkUnload(String dimensionId, int chunkX, int chunkZ) {
-        LinkedHashMap<BlockPos, AnimationEntry> entries = this.activeByDimension.get(dimensionId);
-        if (entries == null || entries.isEmpty()) {
-            return;
-        }
-        entries.keySet().removeIf(pos -> (pos.getX() >> 4) == chunkX && (pos.getZ() >> 4) == chunkZ);
-        if (entries.isEmpty()) {
-            this.activeByDimension.remove(dimensionId);
-            updateAnyActiveFlagLocked();
-        }
+    public void onChunkUnload(String dimensionId, int chunkX, int chunkZ) {
+        this.registry.onChunkUnload(dimensionId, chunkX, chunkZ);
     }
 
     public void clearDimension(ResourceKey<Level> dimension) {
-        clearDimension(dimensionKey(dimension));
+        this.registry.clearDimension(dimension);
     }
 
     public void clearDimension(String dimensionId) {
-        List<LifecycleEvent> events = null;
-        synchronized (this) {
-            LinkedHashMap<BlockPos, AnimationEntry> removed = this.activeByDimension.remove(dimensionId);
-            if (removed != null && !removed.isEmpty()) {
-                updateAnyActiveFlagLocked();
-                if (!this.lifecycleListeners.isEmpty()) {
-                    events = new ArrayList<>(removed.size());
-                    for (BlockPos pos : removed.keySet()) {
-                        events.add(new LifecycleEvent(dimensionId, pos, false));
-                    }
-                }
-            }
-        }
-        dispatchLifecycleEvents(events);
+        this.registry.clearDimension(dimensionId);
     }
 
     public void clearAll() {
-        List<LifecycleEvent> events = null;
-        synchronized (this) {
-            if (!this.activeByDimension.isEmpty() && !this.lifecycleListeners.isEmpty()) {
-                events = new ArrayList<>();
-                for (Map.Entry<String, LinkedHashMap<BlockPos, AnimationEntry>> dimEntry : this.activeByDimension.entrySet()) {
-                    String dimId = dimEntry.getKey();
-                    for (BlockPos pos : dimEntry.getValue().keySet()) {
-                        events.add(new LifecycleEvent(dimId, pos, false));
-                    }
-                }
-            }
-            this.activeByDimension.clear();
-            this.anyActive = false;
-            this.lastActiveDimensionId = null;
-        }
-        dispatchLifecycleEvents(events);
-    }
-
-    private void updateAnyActiveFlagLocked() {
-        for (LinkedHashMap<BlockPos, AnimationEntry> entries : this.activeByDimension.values()) {
-            if (!entries.isEmpty()) {
-                this.anyActive = true;
-                return;
-            }
-        }
-        this.anyActive = false;
-    }
-
-    private void dispatchLifecycleEvents(@Nullable List<LifecycleEvent> events) {
-        if (events == null || events.isEmpty()) {
-            return;
-        }
-        for (LifecycleEvent event : events) {
-            dispatchLifecycleEvent(event);
-        }
-    }
-
-    private void dispatchLifecycleEvent(LifecycleEvent event) {
-        for (AnimationLifecycleListener listener : this.lifecycleListeners) {
-            listener.onAnimationStateChanged(event.dimensionId(), event.pos(), event.active());
-        }
+        this.registry.clearAll();
     }
 
     public int getMaxEntriesPerDimension() {
-        return this.maxEntriesPerDimension;
+        return this.registry.getMaxEntriesPerDimension();
     }
 
     public long getMaxTimeoutTicks() {
-        return this.maxTimeoutTicks;
+        return this.registry.getMaxTimeoutTicks();
     }
 }

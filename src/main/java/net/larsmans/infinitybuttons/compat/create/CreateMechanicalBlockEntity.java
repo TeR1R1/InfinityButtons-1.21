@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -24,7 +25,11 @@ public class CreateMechanicalBlockEntity extends BlockEntity {
     private int afterglowTicks;
 
     public CreateMechanicalBlockEntity(BlockPos pos, BlockState state) {
-        super(CreateBlockEntities.MECHANICAL_BUTTON.get(), pos, state);
+        this(CreateBlockEntities.MECHANICAL_BUTTON.get(), pos, state);
+    }
+
+    CreateMechanicalBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
         boolean initialPressed = state.hasProperty(CreateMechanicalButton.PRESSED)
                 && state.getValue(CreateMechanicalButton.PRESSED);
         this.lastPressed = initialPressed;

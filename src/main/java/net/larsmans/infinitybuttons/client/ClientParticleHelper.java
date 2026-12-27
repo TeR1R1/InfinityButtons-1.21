@@ -17,6 +17,8 @@ import net.minecraft.client.ParticleStatus;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.function.IntUnaryOperator;
+
 /**
  * Client-only helper for {@link ParticleStatus} degradation scaling and emergency alarm
  * visual feedback (red-light glow pulse + redstone/spark burst particles).
@@ -64,6 +66,18 @@ public final class ClientParticleHelper {
      * particles (gated by {@code interactionParticles} and scaled by {@link ParticleStatus}).
      */
     public static void triggerAlarmVisualFeedback(ClientLevel level, BlockPos pos) {
+        triggerAlarmVisualFeedback(level, pos, ClientParticleHelper::scaleParticleCount);
+    }
+
+    static void triggerAlarmVisualFeedback(ClientLevel level, BlockPos pos, ParticleStatus particleStatus) {
+        triggerAlarmVisualFeedback(level, pos, count -> scaleParticleCount(count, particleStatus));
+    }
+
+    private static void triggerAlarmVisualFeedback(
+            ClientLevel level,
+            BlockPos pos,
+            IntUnaryOperator particleCountScaler
+    ) {
         if (level == null || pos == null) {
             return;
         }
@@ -73,8 +87,8 @@ public final class ClientParticleHelper {
         if (!InfinityButtonsConfig.client().interactionParticles()) {
             return;
         }
-        int redstoneCount = scaleParticleCount(ALARM_REDSTONE_PARTICLE_COUNT);
-        int sparkCount = scaleParticleCount(ALARM_SPARK_PARTICLE_COUNT);
+        int redstoneCount = particleCountScaler.applyAsInt(ALARM_REDSTONE_PARTICLE_COUNT);
+        int sparkCount = particleCountScaler.applyAsInt(ALARM_SPARK_PARTICLE_COUNT);
         if (redstoneCount <= 0 && sparkCount <= 0) {
             return;
         }

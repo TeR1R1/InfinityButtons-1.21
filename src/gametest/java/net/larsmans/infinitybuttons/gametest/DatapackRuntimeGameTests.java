@@ -126,35 +126,32 @@ public class DatapackRuntimeGameTests {
         MinecraftServer server = helper.getLevel().getServer();
         RecipeManager recipeManager = server.getRecipeManager();
 
-        if (!verifyCraftingRecipe(helper, server, recipeManager,
-                ResourceLocation.withDefaultNamespace("oak_button"),
-                CraftingInput.of(1, 1, List.of(new ItemStack(Items.OAK_PLANKS))),
-                Items.OAK_BUTTON, 4)) {
-            return;
-        }
-        if (!verifyCraftingRecipe(helper, server, recipeManager,
-                ResourceLocation.withDefaultNamespace("stone_button"),
-                CraftingInput.of(1, 1, List.of(new ItemStack(Items.STONE))),
-                Items.STONE_BUTTON, 4)) {
-            return;
-        }
-        if (!verifyCraftingRecipe(helper, server, recipeManager,
-                ResourceLocation.withDefaultNamespace("cherry_button"),
-                CraftingInput.of(1, 1, List.of(new ItemStack(Items.CHERRY_PLANKS))),
-                Items.CHERRY_BUTTON, 4)) {
-            return;
-        }
-        if (!verifyCraftingRecipe(helper, server, recipeManager,
-                ResourceLocation.withDefaultNamespace("bamboo_button"),
-                CraftingInput.of(1, 1, List.of(new ItemStack(Items.BAMBOO_PLANKS))),
-                Items.BAMBOO_BUTTON, 4)) {
-            return;
-        }
-        if (!verifyCraftingRecipe(helper, server, recipeManager,
-                ResourceLocation.withDefaultNamespace("polished_blackstone_button"),
-                CraftingInput.of(1, 1, List.of(new ItemStack(Items.POLISHED_BLACKSTONE))),
-                Items.POLISHED_BLACKSTONE_BUTTON, 4)) {
-            return;
+        List<VanillaButtonOverrideExpectation> vanillaOverrides = List.of(
+                new VanillaButtonOverrideExpectation("oak_button", Items.OAK_PLANKS, Items.OAK_BUTTON),
+                new VanillaButtonOverrideExpectation("spruce_button", Items.SPRUCE_PLANKS, Items.SPRUCE_BUTTON),
+                new VanillaButtonOverrideExpectation("birch_button", Items.BIRCH_PLANKS, Items.BIRCH_BUTTON),
+                new VanillaButtonOverrideExpectation("jungle_button", Items.JUNGLE_PLANKS, Items.JUNGLE_BUTTON),
+                new VanillaButtonOverrideExpectation("acacia_button", Items.ACACIA_PLANKS, Items.ACACIA_BUTTON),
+                new VanillaButtonOverrideExpectation("dark_oak_button", Items.DARK_OAK_PLANKS, Items.DARK_OAK_BUTTON),
+                new VanillaButtonOverrideExpectation("mangrove_button", Items.MANGROVE_PLANKS, Items.MANGROVE_BUTTON),
+                new VanillaButtonOverrideExpectation("cherry_button", Items.CHERRY_PLANKS, Items.CHERRY_BUTTON),
+                new VanillaButtonOverrideExpectation("bamboo_button", Items.BAMBOO_PLANKS, Items.BAMBOO_BUTTON),
+                new VanillaButtonOverrideExpectation("crimson_button", Items.CRIMSON_PLANKS, Items.CRIMSON_BUTTON),
+                new VanillaButtonOverrideExpectation("warped_button", Items.WARPED_PLANKS, Items.WARPED_BUTTON),
+                new VanillaButtonOverrideExpectation("stone_button", Items.STONE, Items.STONE_BUTTON),
+                new VanillaButtonOverrideExpectation(
+                        "polished_blackstone_button",
+                        Items.POLISHED_BLACKSTONE,
+                        Items.POLISHED_BLACKSTONE_BUTTON
+                )
+        );
+        for (VanillaButtonOverrideExpectation override : vanillaOverrides) {
+            if (!verifyCraftingRecipe(helper, server, recipeManager,
+                    ResourceLocation.withDefaultNamespace(override.recipePath()),
+                    CraftingInput.of(1, 1, List.of(new ItemStack(override.ingredient()))),
+                    override.result(), 4)) {
+                return;
+            }
         }
         if (!verifyCraftingRecipe(helper, server, recipeManager,
                 ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "copper_button"),
@@ -358,6 +355,190 @@ public class DatapackRuntimeGameTests {
         }
 
         helper.succeed();
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty")
+    //?}
+    public static void buttonInventoryPickupGrantsFirstButtonAdvancement(GameTestHelper helper) {
+        ServerPlayer player = GameTestBlockSupport.makeSurvivalServerPlayer(helper);
+        ResourceLocation advancementId = ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "first_button");
+        AdvancementHolder advancement = helper.getLevel().getServer().getAdvancements().get(advancementId);
+        if (advancement == null) {
+            fail(helper, "Advancement not found: " + advancementId);
+            return;
+        }
+        if (player.getAdvancements().getOrStartProgress(advancement).isDone()) {
+            fail(helper, "Advancement " + advancementId + " should not be granted before receiving a button item");
+            return;
+        }
+
+        ItemStack stack = new ItemStack(InfinityButtonsBlocks.IRON_BUTTON.get());
+        if (!player.getInventory().add(stack)) {
+            fail(helper, "Failed to add IRON_BUTTON to mock player inventory");
+            return;
+        }
+        player.inventoryMenu.broadcastChanges();
+
+        if (!player.getAdvancements().getOrStartProgress(advancement).isDone()) {
+            fail(helper, "Expected adding IRON_BUTTON to inventory to grant advancement " + advancementId);
+            return;
+        }
+        helper.succeed();
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty")
+    //?}
+    public static void letterButtonAndLeverPlacementGrantLetterButtonAdvancement(GameTestHelper helper) {
+        ResourceLocation advancementId = ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "letter_button");
+        AdvancementHolder advancement = helper.getLevel().getServer().getAdvancements().get(advancementId);
+        if (advancement == null) {
+            fail(helper, "Advancement not found: " + advancementId);
+            return;
+        }
+
+        if (!verifyBlockPlacementGrantsAdvancement(
+                helper,
+                new BlockPos(1, 1, 1),
+                new BlockPos(1, 2, 1),
+                InfinityButtonsBlocks.LETTER_BUTTON.get(),
+                advancement,
+                advancementId,
+                "letter_button")) {
+            return;
+        }
+        if (!verifyBlockPlacementGrantsAdvancement(
+                helper,
+                new BlockPos(3, 1, 1),
+                new BlockPos(3, 2, 1),
+                InfinityButtonsBlocks.LETTER_LEVER.get(),
+                advancement,
+                advancementId,
+                "letter_lever")) {
+            return;
+        }
+
+        helper.succeed();
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty")
+    //?}
+    public static void secretButtonPlacementGrantsSecretButtonAdvancement(GameTestHelper helper) {
+        ResourceLocation advancementId = ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "secret_button");
+        AdvancementHolder advancement = helper.getLevel().getServer().getAdvancements().get(advancementId);
+        if (advancement == null) {
+            fail(helper, "Advancement not found: " + advancementId);
+            return;
+        }
+
+        if (!verifyBlockPlacementGrantsAdvancement(
+                helper,
+                new BlockPos(1, 1, 1),
+                new BlockPos(1, 2, 1),
+                InfinityButtonsBlocks.BOOKSHELF_SECRET_BUTTON.get(),
+                advancement,
+                advancementId,
+                "bookshelf_secret_button")) {
+            return;
+        }
+
+        helper.succeed();
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty")
+    //?}
+    public static void honeyBottleOnWaxedCopperButtonGrantsStickyAdvancement(GameTestHelper helper) {
+        BlockPos supportPos = new BlockPos(1, 1, 1);
+        BlockPos buttonPos = new BlockPos(1, 2, 1);
+        helper.setBlock(supportPos, Blocks.STONE);
+        helper.setBlock(buttonPos, InfinityButtonsBlocks.WAXED_COPPER_BUTTON.get().defaultBlockState());
+
+        ServerPlayer player = GameTestBlockSupport.makeSurvivalServerPlayer(helper);
+        BlockPos absPos = helper.absolutePos(buttonPos);
+        player.setPos(absPos.getX() + 0.5, absPos.getY(), absPos.getZ() + 2.5);
+
+        ResourceLocation advancementId = ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "sticky");
+        AdvancementHolder advancement = helper.getLevel().getServer().getAdvancements().get(advancementId);
+        if (advancement == null) {
+            fail(helper, "Advancement not found: " + advancementId);
+            return;
+        }
+        if (player.getAdvancements().getOrStartProgress(advancement).isDone()) {
+            fail(helper, "Advancement " + advancementId + " should not be granted before applying honey bottle");
+            return;
+        }
+
+        ItemStack honeyBottle = new ItemStack(Items.HONEY_BOTTLE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, honeyBottle);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(absPos), Direction.UP, absPos, false);
+        var result = player.gameMode.useItemOn(player, helper.getLevel(), honeyBottle, InteractionHand.MAIN_HAND, hit);
+
+        if (!result.consumesAction()) {
+            fail(helper, "Expected using HONEY_BOTTLE on WAXED_COPPER_BUTTON via ServerPlayerGameMode.useItemOn to consume action");
+            return;
+        }
+        if (!helper.getBlockState(buttonPos).is(InfinityButtonsBlocks.STICKY_COPPER_BUTTON.get())) {
+            fail(helper, "Expected WAXED_COPPER_BUTTON to become STICKY_COPPER_BUTTON after applying honey bottle");
+            return;
+        }
+        if (!player.getAdvancements().getOrStartProgress(advancement).isDone()) {
+            fail(helper, "Expected applying HONEY_BOTTLE to WAXED_COPPER_BUTTON to grant advancement " + advancementId);
+            return;
+        }
+
+        helper.succeed();
+    }
+
+    private static boolean verifyBlockPlacementGrantsAdvancement(
+            GameTestHelper helper,
+            BlockPos supportPos,
+            BlockPos targetPos,
+            Block expectedBlock,
+            AdvancementHolder advancement,
+            ResourceLocation advancementId,
+            String blockLabel
+    ) {
+        helper.setBlock(supportPos, Blocks.STONE);
+        helper.setBlock(targetPos, Blocks.AIR);
+
+        ServerPlayer player = GameTestBlockSupport.makeSurvivalServerPlayer(helper);
+        BlockPos absSupport = helper.absolutePos(supportPos);
+        player.setPos(absSupport.getX() + 0.5, absSupport.getY() + 1.0, absSupport.getZ() + 2.5);
+
+        if (player.getAdvancements().getOrStartProgress(advancement).isDone()) {
+            fail(helper, "Advancement " + advancementId + " should not be granted before placing " + blockLabel);
+            return false;
+        }
+
+        ItemStack stack = new ItemStack(expectedBlock);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        BlockHitResult hit = new BlockHitResult(
+                new Vec3(absSupport.getX() + 0.5, absSupport.getY() + 1.0, absSupport.getZ() + 0.5),
+                Direction.UP,
+                absSupport,
+                false
+        );
+        var result = player.gameMode.useItemOn(player, helper.getLevel(), stack, InteractionHand.MAIN_HAND, hit);
+        if (!result.consumesAction()) {
+            fail(helper, "Expected placing " + blockLabel + " via ServerPlayerGameMode.useItemOn to consume action");
+            return false;
+        }
+        if (!helper.getBlockState(targetPos).is(expectedBlock)) {
+            fail(helper, "Expected " + blockLabel + " to be placed at " + targetPos
+                    + ", got " + helper.getBlockState(targetPos).getBlock());
+            return false;
+        }
+        if (!player.getAdvancements().getOrStartProgress(advancement).isDone()) {
+            fail(helper, "Expected placing " + blockLabel + " to grant advancement " + advancementId);
+            return false;
+        }
+        return true;
+    }
+
+    private record VanillaButtonOverrideExpectation(String recipePath, Item ingredient, Item result) {
     }
 
     private static boolean verifyDoorbellPressGrantsAdvancement(

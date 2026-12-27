@@ -59,6 +59,8 @@ class DualSidedIsolationTest {
     private static final String[] CLIENT_ONLY_CLASSES = new String[]{
         "net.larsmans.infinitybuttons.network.ClientPayloadHandler",
         "net.larsmans.infinitybuttons.client.ClientTooltipHelper",
+        "net.larsmans.infinitybuttons.client.render.AbstractCompatBlockEntityRenderer",
+        "net.larsmans.infinitybuttons.client.render.PixelBoxRenderer",
         "net.larsmans.infinitybuttons.block.custom.letterbutton.gui.LetterButtonGui",
         //? if neoforge {
         "net.larsmans.infinitybuttons.compat.twilightforest.client.TwilightMechanismArticulatedRenderer",
@@ -183,6 +185,8 @@ class DualSidedIsolationTest {
                 "net/larsmans/infinitybuttons/client/animation/ClientButtonAnimationRenderer$1",
                 "net/larsmans/infinitybuttons/client/particle/ButtonPressParticle",
                 "net/larsmans/infinitybuttons/client/particle/ButtonPressParticle$Provider",
+                "net/larsmans/infinitybuttons/client/render/AbstractCompatBlockEntityRenderer",
+                "net/larsmans/infinitybuttons/client/render/PixelBoxRenderer",
                 "net/larsmans/infinitybuttons/client/render/ButtonOverlayRenderer",
                 "net/larsmans/infinitybuttons/client/render/ButtonOverlayRenderer$RenderState",
                 "net/larsmans/infinitybuttons/compat/aether/client/AetherCelestialBlockEntityRenderer",
