@@ -187,48 +187,6 @@ jobs:
             fi
           done < <(jq -r '.[] | "\(.mc_version)\t\(.loader)"' <<< "${TARGETS_JSON}")
 
-      - name: Run headless GameTests (1.21.1-neoforge)
-        timeout-minutes: 5
-        shell: bash
-        run: |
-          set -euo pipefail
-          ./gradlew :1.21.1-neoforge:runGameTestServer --no-daemon
-
-      - name: Run headless GameTests (1.21.4-neoforge)
-        timeout-minutes: 5
-        shell: bash
-        run: |
-          set -euo pipefail
-          ./gradlew :1.21.4-neoforge:runGameTestServer --no-daemon
-
-      - name: Run headless GameTests (1.21.5-neoforge)
-        timeout-minutes: 5
-        shell: bash
-        run: |
-          set -euo pipefail
-          ./gradlew :1.21.5-neoforge:runGameTestServer --no-daemon
-
-      - name: Run headless GameTests (1.21.1-fabric)
-        timeout-minutes: 5
-        shell: bash
-        run: |
-          set -euo pipefail
-          ./gradlew :1.21.1-fabric:runGametest --no-daemon
-
-      - name: Run headless GameTests (1.21.4-fabric)
-        timeout-minutes: 5
-        shell: bash
-        run: |
-          set -euo pipefail
-          ./gradlew :1.21.4-fabric:runGametest --no-daemon
-
-      - name: Run headless GameTests (1.21.5-fabric)
-        timeout-minutes: 5
-        shell: bash
-        run: |
-          set -euo pipefail
-          ./gradlew :1.21.5-fabric:runGametest --no-daemon
-
       - name: Generate SHA-256 checksums
         shell: bash
         env:
@@ -254,9 +212,72 @@ jobs:
             build/libs/${{ steps.verify_version.outputs.mod_id }}-${{ steps.verify_version.outputs.mod_version }}-*.jar.sha256
           if-no-files-found: error
 
+  gametest:
+    name: Run Headless GameTests (${{ matrix.target.mc_version }}-${{ matrix.target.loader }})
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ fromJson(needs.build.outputs.targets_json) }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+
+      - name: Run headless GameTests (${{ matrix.target.mc_version }}-${{ matrix.target.loader }})
+        timeout-minutes: 10
+        shell: bash
+        env:
+          MC_VERSION: ${{ matrix.target.mc_version }}
+          LOADER: ${{ matrix.target.loader }}
+        run: |
+          set -euo pipefail
+          TARGET="${MC_VERSION}-${LOADER}"
+          case "${LOADER}" in
+            neoforge)
+              TASK="runGameTestServer"
+              ;;
+            fabric)
+              TASK="runGametest"
+              ;;
+            *)
+              echo "::error::Unsupported loader '${LOADER}' for target '${TARGET}'."
+              exit 1
+              ;;
+          esac
+          chmod +x ./gradlew
+          ./gradlew ":${TARGET}:${TASK}" --no-daemon
+
+      - name: Upload GameTest diagnostics (${{ matrix.target.mc_version }}-${{ matrix.target.loader }})
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-gametest-diagnostics-${{ github.run_id }}-${{ matrix.target.mc_version }}-${{ matrix.target.loader }}
+          path: |
+            versions/${{ matrix.target.mc_version }}-${{ matrix.target.loader }}/build/test-results/**
+            versions/${{ matrix.target.mc_version }}-${{ matrix.target.loader }}/build/run/gametest/logs/**
+            versions/${{ matrix.target.mc_version }}-${{ matrix.target.loader }}/runs/gameTestServer/logs/**
+            versions/${{ matrix.target.mc_version }}-${{ matrix.target.loader }}/run/logs/**
+          if-no-files-found: ignore
+
   release:
     name: Attest and Publish GitHub Release
-    needs: build
+    needs: [build, gametest]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
