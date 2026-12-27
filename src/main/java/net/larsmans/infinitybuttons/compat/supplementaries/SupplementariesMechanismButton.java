@@ -10,7 +10,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -93,14 +92,6 @@ public abstract class SupplementariesMechanismButton extends AbstractHorizontalB
     }
 
     @Override
-    public void powerOn(BlockState state, Level level, BlockPos pos) {
-        super.powerOn(state, level, pos);
-        if (level instanceof ServerLevel serverLevel) {
-            this.spawnActivationParticles(serverLevel, pos, state.setValue(PRESSED, true));
-        }
-    }
-
-    @Override
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
         ButtonFeedbackHelper.playClickSound(
                 player,
@@ -164,13 +155,13 @@ public abstract class SupplementariesMechanismButton extends AbstractHorizontalB
         );
     }
 
-    protected abstract void spawnActivationParticles(ServerLevel level, BlockPos pos, BlockState state);
-
     protected abstract void spawnActiveAmbientParticles(Level level, BlockPos pos, BlockState state, RandomSource random);
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        if (state.getValue(PRESSED)) {
+        if (state.getValue(PRESSED)
+                && ButtonFeedbackHelper.areInteractionParticlesEnabled()
+                && ButtonFeedbackHelper.resolveScaledParticleCount(1) > 0) {
             this.spawnActiveAmbientParticles(level, pos, state, random);
         }
     }

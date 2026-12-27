@@ -106,6 +106,9 @@ public abstract class AbstractSecretButton extends AbstractHorizontalButton {
                 this.getClickBasePitch(state, pressed),
                 pressed
         );
+        if (ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
+            this.playAdditionalClientEnhancedSounds(level, pos, state, pressed);
+        }
     }
 
     protected final SoundEvent resolveSecretClickSound(boolean pressed, SoundEvent defaultSound) {

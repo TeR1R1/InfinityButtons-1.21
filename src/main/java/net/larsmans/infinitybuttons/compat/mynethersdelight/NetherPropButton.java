@@ -3,13 +3,12 @@ package net.larsmans.infinitybuttons.compat.mynethersdelight;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.larsmans.infinitybuttons.block.custom.button.DecorativePropButton;
-import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -129,35 +128,35 @@ public class NetherPropButton extends DecorativePropButton {
     }
 
     @Override
-    protected void spawnPressParticles(ServerLevel level, BlockPos pos, BlockState state) {
+    protected void spawnPressParticles(Level level, BlockPos pos, BlockState state) {
         double cx = pos.getX() + 0.5;
         double cy = pos.getY() + (this.style == Style.BLAZIER ? 0.45 : 0.5);
         double cz = pos.getZ() + 0.5;
         switch (this.style) {
             case BLAZIER -> {
                 spawnPropRing(level, ParticleTypes.FLAME, cx, pos.getY() + 0.25, cz, 0.34, 8, 0.02);
-                SableCompat.sendParticles(level, ParticleTypes.FLAME, cx, cy, cz, 8, 0.2, 0.18, 0.2, 0.03);
-                SableCompat.sendParticles(level, ParticleTypes.LAVA, cx, cy + 0.12, cz, 3, 0.14, 0.12, 0.14, 0.02);
-                SableCompat.sendParticles(level, ParticleTypes.SMOKE, cx, cy + 0.24, cz, 5, 0.16, 0.14, 0.16, 0.015);
+                spawnPropBurst(level, ParticleTypes.FLAME, cx, cy, cz, 8, 0.2, 0.18, 0.2, 0.03);
+                spawnPropBurst(level, ParticleTypes.LAVA, cx, cy + 0.12, cz, 3, 0.14, 0.12, 0.14, 0.02);
+                spawnPropBurst(level, ParticleTypes.SMOKE, cx, cy + 0.24, cz, 5, 0.16, 0.14, 0.16, 0.015);
             }
             case POTTED_BULLET_PEPPER -> {
                 spawnPropRing(level, ParticleTypes.SMALL_FLAME, cx, pos.getY() + 0.42, cz, 0.2, 6, 0.015);
-                SableCompat.sendParticles(level, ParticleTypes.SMALL_FLAME, cx, cy, cz, 4, 0.12, 0.12, 0.12, 0.015);
-                SableCompat.sendParticles(level, ParticleTypes.SMOKE, cx, cy + 0.08, cz, 4, 0.12, 0.1, 0.12, 0.01);
+                spawnPropBurst(level, ParticleTypes.SMALL_FLAME, cx, cy, cz, 4, 0.12, 0.12, 0.12, 0.015);
+                spawnPropBurst(level, ParticleTypes.SMOKE, cx, cy + 0.08, cz, 4, 0.12, 0.1, 0.12, 0.01);
             }
         }
     }
 
     @Override
-    protected void spawnReleaseParticles(ServerLevel level, BlockPos pos, BlockState state) {
+    protected void spawnReleaseParticles(Level level, BlockPos pos, BlockState state) {
         double cx = pos.getX() + 0.5;
         double cz = pos.getZ() + 0.5;
         switch (this.style) {
             case BLAZIER -> {
-                SableCompat.sendParticles(level, ParticleTypes.SMOKE, cx, pos.getY() + 0.55, cz, 6, 0.16, 0.14, 0.16, 0.018);
-                SableCompat.sendParticles(level, ParticleTypes.SMALL_FLAME, cx, pos.getY() + 0.35, cz, 3, 0.12, 0.08, 0.12, 0.01);
+                spawnPropBurst(level, ParticleTypes.SMOKE, cx, pos.getY() + 0.55, cz, 6, 0.16, 0.14, 0.16, 0.018);
+                spawnPropBurst(level, ParticleTypes.SMALL_FLAME, cx, pos.getY() + 0.35, cz, 3, 0.12, 0.08, 0.12, 0.01);
             }
-            case POTTED_BULLET_PEPPER -> SableCompat.sendParticles(level, ParticleTypes.SMOKE, cx, pos.getY() + 0.52, cz, 3, 0.08, 0.08, 0.08, 0.01);
+            case POTTED_BULLET_PEPPER -> spawnPropBurst(level, ParticleTypes.SMOKE, cx, pos.getY() + 0.52, cz, 3, 0.08, 0.08, 0.08, 0.01);
         }
     }
 }

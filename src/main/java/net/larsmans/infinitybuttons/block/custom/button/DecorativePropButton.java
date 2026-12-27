@@ -7,9 +7,7 @@ import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 //? if >=1.21.4 {
 /*import net.minecraft.world.level.ScheduledTickAccess;
@@ -112,23 +110,6 @@ public abstract class DecorativePropButton extends AbstractHorizontalButton impl
     }
 
     @Override
-    public void powerOn(BlockState state, Level level, BlockPos pos) {
-        super.powerOn(state, level, pos);
-        if (level instanceof ServerLevel serverLevel) {
-            this.spawnPressParticles(serverLevel, pos, state);
-        }
-    }
-
-    @Override
-    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        boolean wasPressed = state.getValue(PRESSED);
-        super.tick(state, level, pos, random);
-        if (wasPressed) {
-            this.spawnReleaseParticles(level, pos, state);
-        }
-    }
-
-    @Override
     public void updateNeighbors(BlockState state, Level level, BlockPos pos) {
         super.updateNeighbors(state, level, pos);
         level.updateNeighborsAt(pos.below(), this);
@@ -142,14 +123,57 @@ public abstract class DecorativePropButton extends AbstractHorizontalButton impl
         return 0;
     }
 
-    protected void spawnPressParticles(ServerLevel level, BlockPos pos, BlockState state) {
+    @Override
+    protected void spawnAdditionalInteractionParticles(Level level, BlockPos pos, BlockState state, boolean pressed) {
+        if (!ButtonFeedbackHelper.areInteractionParticlesEnabled()) {
+            return;
+        }
+        if (pressed) {
+            this.spawnPressParticles(level, pos, state);
+        } else {
+            this.spawnReleaseParticles(level, pos, state);
+        }
     }
 
-    protected void spawnReleaseParticles(ServerLevel level, BlockPos pos, BlockState state) {
+    protected void spawnPressParticles(Level level, BlockPos pos, BlockState state) {
+    }
+
+    protected void spawnReleaseParticles(Level level, BlockPos pos, BlockState state) {
+    }
+
+    protected static void spawnPropBurst(
+            Level level,
+            ParticleOptions particle,
+            double cx,
+            double cy,
+            double cz,
+            int count,
+            double dx,
+            double dy,
+            double dz,
+            double speed
+    ) {
+        if (!ButtonFeedbackHelper.areInteractionParticlesEnabled()) {
+            return;
+        }
+        int scaled = ButtonFeedbackHelper.resolveScaledParticleCount(count);
+        if (scaled <= 0) {
+            return;
+        }
+        RandomSource random = level.getRandom();
+        for (int i = 0; i < scaled; i++) {
+            double px = cx + (random.nextDouble() - 0.5) * 2.0 * dx;
+            double py = cy + (random.nextDouble() - 0.5) * 2.0 * dy;
+            double pz = cz + (random.nextDouble() - 0.5) * 2.0 * dz;
+            double vx = (random.nextDouble() - 0.5) * speed;
+            double vy = random.nextDouble() * speed;
+            double vz = (random.nextDouble() - 0.5) * speed;
+            SableCompat.addParticle(level, particle, px, py, pz, vx, vy, vz);
+        }
     }
 
     protected static void spawnPropRing(
-            ServerLevel level,
+            Level level,
             ParticleOptions particle,
             double cx,
             double cy,
@@ -158,11 +182,31 @@ public abstract class DecorativePropButton extends AbstractHorizontalButton impl
             int points,
             double speed
     ) {
-        for (int i = 0; i < points; i++) {
-            double angle = (2.0 * Math.PI * i) / points;
+        if (!ButtonFeedbackHelper.areInteractionParticlesEnabled()) {
+            return;
+        }
+        int scaled = ButtonFeedbackHelper.resolveScaledParticleCount(points);
+        if (scaled <= 0) {
+            return;
+        }
+        RandomSource random = level.getRandom();
+        for (int i = 0; i < scaled; i++) {
+            double angle = (2.0 * Math.PI * i) / scaled;
             double ox = Math.cos(angle) * radius;
             double oz = Math.sin(angle) * radius;
-            SableCompat.sendParticles(level, particle, cx + ox, cy, cz + oz, 1, 0.02, 0.02, 0.02, speed);
+            double vx = (random.nextDouble() - 0.5) * speed;
+            double vy = random.nextDouble() * speed;
+            double vz = (random.nextDouble() - 0.5) * speed;
+            SableCompat.addParticle(
+                    level,
+                    particle,
+                    cx + ox + (random.nextDouble() - 0.5) * 0.04,
+                    cy + (random.nextDouble() - 0.5) * 0.04,
+                    cz + oz + (random.nextDouble() - 0.5) * 0.04,
+                    vx,
+                    vy,
+                    vz
+            );
         }
     }
 
@@ -178,23 +222,21 @@ public abstract class DecorativePropButton extends AbstractHorizontalButton impl
                 this.getClickSoundPitch(pressed),
                 pressed
         );
-        if (ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
-            SoundEvent accent = this.getAccentSound(pressed);
-            if (accent != null) {
-                float accentPitch = ButtonFeedbackHelper.computeRandomizedPitch(
-                        this.getAccentSoundPitch(pressed),
-                        0.06f,
-                        level.getRandom()
-                );
-                level.playSound(
-                        player,
-                        pos,
-                        accent,
-                        SoundSource.BLOCKS,
-                        this.getAccentSoundVolume(pressed),
-                        accentPitch
-                );
-            }
+        this.playAdditionalClientEnhancedSounds(level, pos, level.getBlockState(pos), pressed);
+    }
+
+    @Override
+    protected void playAdditionalClientEnhancedSounds(LevelAccessor level, BlockPos pos, BlockState state, boolean pressed) {
+        SoundEvent accent = this.getAccentSound(pressed);
+        if (accent != null) {
+            ButtonFeedbackHelper.playLocalEnhancedSound(
+                    level,
+                    pos,
+                    accent,
+                    this.getAccentSoundVolume(pressed),
+                    this.getAccentSoundPitch(pressed),
+                    0.06f
+            );
         }
     }
 

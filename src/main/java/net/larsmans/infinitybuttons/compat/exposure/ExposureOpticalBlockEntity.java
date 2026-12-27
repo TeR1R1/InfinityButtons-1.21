@@ -79,6 +79,7 @@ public class ExposureOpticalBlockEntity extends BlockEntity {
         }
 
         if (level.isClientSide && ButtonFeedbackHelper.areInteractionParticlesEnabled()
+                && ButtonFeedbackHelper.resolveScaledParticleCount(1) > 0
                 && (pressed || this.afterglowTicks > 0)) {
             spawnActiveAndAfterglowParticles(level, pos, state, pressed);
         }

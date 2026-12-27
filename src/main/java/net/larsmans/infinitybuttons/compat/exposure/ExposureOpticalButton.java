@@ -14,7 +14,6 @@ import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 //? if >=1.21.4 {
 /*import net.minecraft.core.registries.Registries;
 *///?}
@@ -23,7 +22,6 @@ import net.minecraft.network.chat.Component;
 /*import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 *///?}
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -271,8 +269,6 @@ public class ExposureOpticalButton extends AbstractSmallButton implements HoverT
         this.playClickSound(player, level, pos, true);
         if (level.isClientSide) {
             this.spawnClientPressParticles(state, level, pos);
-        } else {
-            this.spawnActivationBurst(state, level, pos);
         }
         level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
         //? if >=1.21.4 {
@@ -302,6 +298,32 @@ public class ExposureOpticalButton extends AbstractSmallButton implements HoverT
     }
 
     @Override
+    protected boolean shouldPlayDefaultSecondarySoundOnBlockEvent(BlockState state) {
+        return false;
+    }
+
+    @Override
+    protected void playAdditionalClientEnhancedSounds(LevelAccessor level, BlockPos pos, BlockState state, boolean pressed) {
+        if (!ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
+            return;
+        }
+        RandomSource random = level.getRandom();
+        if (pressed) {
+            SoundEvent shutterOpen = ExposureSoundHelper.resolve(
+                    ExposureSoundHelper.SOUND_SHUTTER_OPEN,
+                    SoundEvents.LEVER_CLICK);
+            ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, shutterOpen,
+                    0.36f, ExposureSoundHelper.randomPitch(random, 0.92f, 0.08f));
+        } else {
+            SoundEvent filmAdvance = ExposureSoundHelper.resolve(
+                    ExposureSoundHelper.SOUND_FILM_ADVANCE,
+                    SoundEvents.WOODEN_PRESSURE_PLATE_CLICK_OFF);
+            ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, filmAdvance,
+                    0.34f, ExposureSoundHelper.randomPitch(random, 0.90f, 0.08f));
+        }
+    }
+
+    @Override
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
         boolean enhanced = ButtonFeedbackHelper.shouldPlayEnhancedSounds(level);
         float primaryVolume = pressed ? 0.62f : 0.45f;
@@ -311,29 +333,15 @@ public class ExposureOpticalButton extends AbstractSmallButton implements HoverT
                 : basePitch;
         level.playSound(player, pos, this.getClickSound(pressed), SoundSource.BLOCKS, primaryVolume, primaryPitch);
 
-        if (!enhanced) {
-            return;
-        }
-
-        RandomSource random = level.getRandom();
-        if (pressed) {
-            SoundEvent shutterOpen = ExposureSoundHelper.resolve(
-                    ExposureSoundHelper.SOUND_SHUTTER_OPEN,
-                    SoundEvents.LEVER_CLICK);
-            level.playSound(player, pos, shutterOpen, SoundSource.BLOCKS,
-                    0.36f, ExposureSoundHelper.randomPitch(random, 0.92f, 0.08f));
-        } else {
-            SoundEvent filmAdvance = ExposureSoundHelper.resolve(
-                    ExposureSoundHelper.SOUND_FILM_ADVANCE,
-                    SoundEvents.WOODEN_PRESSURE_PLATE_CLICK_OFF);
-            level.playSound(player, pos, filmAdvance, SoundSource.BLOCKS,
-                    0.34f, ExposureSoundHelper.randomPitch(random, 0.90f, 0.08f));
+        if (enhanced) {
+            this.playAdditionalClientEnhancedSounds(level, pos, this.defaultBlockState(), pressed);
         }
     }
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        if (!ButtonFeedbackHelper.areInteractionParticlesEnabled()) {
+        if (!ButtonFeedbackHelper.areInteractionParticlesEnabled()
+                || ButtonFeedbackHelper.resolveScaledParticleCount(1) <= 0) {
             return;
         }
         boolean pressed = state.getValue(PRESSED);
@@ -356,6 +364,13 @@ public class ExposureOpticalButton extends AbstractSmallButton implements HoverT
         );
     }
 
+    @Override
+    protected void spawnAdditionalInteractionParticles(Level level, BlockPos pos, BlockState state, boolean pressed) {
+        if (pressed) {
+            this.spawnClientPressParticles(state, level, pos);
+        }
+    }
+
     void spawnClientPressParticles(BlockState state, Level level, BlockPos pos) {
         if (!ButtonFeedbackHelper.areInteractionParticlesEnabled()) {
             return;
@@ -367,7 +382,8 @@ public class ExposureOpticalButton extends AbstractSmallButton implements HoverT
         double cy = coords[1] + normal[1] * 0.06;
         double cz = coords[2] + normal[2] * 0.06;
 
-        for (int i = 0; i < 6; i++) {
+        int dustCount = ButtonFeedbackHelper.resolveScaledParticleCount(6);
+        for (int i = 0; i < dustCount; i++) {
             SableCompat.addParticle(
                     level,
                     DARKROOM_RED_DUST,
@@ -379,20 +395,6 @@ public class ExposureOpticalButton extends AbstractSmallButton implements HoverT
                     (random.nextDouble() - 0.5) * 0.015
             );
         }
-    }
-
-    private void spawnActivationBurst(BlockState state, Level level, BlockPos pos) {
-        if (!(level instanceof ServerLevel serverLevel)) {
-            return;
-        }
-        double[] coords = surfaceCenter(state, pos);
-        double[] normal = outwardNormal(state);
-        double x = coords[0] + normal[0] * 0.06;
-        double y = coords[1] + normal[1] * 0.06;
-        double z = coords[2] + normal[2] * 0.06;
-
-        SableCompat.sendParticles(serverLevel, DARKROOM_RED_DUST, x, y + 0.18, z, 10, 0.24, 0.10, 0.24, 0.02);
-        SableCompat.sendParticles(serverLevel, ParticleTypes.GLOW, x, y + 0.22, z, 4, 0.18, 0.08, 0.18, 0.015);
     }
 
     @Override

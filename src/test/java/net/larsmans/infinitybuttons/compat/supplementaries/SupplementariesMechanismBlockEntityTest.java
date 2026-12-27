@@ -5,7 +5,6 @@ import net.larsmans.infinitybuttons.MinecraftTestBootstrapExtension;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.client.RecordingClientLevel;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
@@ -181,10 +180,6 @@ class SupplementariesMechanismBlockEntityTest {
         @Override
         protected SoundEvent getClickSound(boolean pressed) {
             return pressed ? SoundEvents.STONE_BUTTON_CLICK_ON : SoundEvents.STONE_BUTTON_CLICK_OFF;
-        }
-
-        @Override
-        protected void spawnActivationParticles(ServerLevel level, BlockPos pos, BlockState state) {
         }
 
         @Override

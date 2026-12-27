@@ -123,6 +123,7 @@ import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import static net.larsmans.infinitybuttons.TestBlockFactory.constructTestBlock;
 import static net.larsmans.infinitybuttons.TestBlockFactory.testBlockProperties;
@@ -528,7 +529,10 @@ class ButtonFeedbackTest {
                 SoundEvents.STONE_BUTTON_CLICK_ON,
                 true
         );
-        assertEquals(2, serverSounds.size(), "Server-side sound dispatch must remain unaffected by client enhancedButtonSounds toggle");
+        assertEquals(1, serverSounds.size(),
+                "Server-side sound dispatch must only broadcast the primary click sound");
+        assertSame(SoundEvents.STONE_BUTTON_CLICK_ON, serverSounds.get(0).sound());
+        assertEquals(ButtonFeedbackHelper.PRESS_BASE_PITCH, serverSounds.get(0).pitch(), 1e-6f);
 
         List<RecordedSound> serverProfileSounds = new ArrayList<>();
         LevelAccessor serverProfileLevel = createSoundRecordingLevel(false, RandomSource.create(42L), serverProfileSounds);
@@ -542,8 +546,10 @@ class ButtonFeedbackTest {
                 ButtonFeedbackHelper.PRESS_BASE_PITCH,
                 true
         );
-        assertEquals(2, serverProfileSounds.size(),
-                "Server-side ButtonFeedbackProfile sound dispatch must remain unaffected by client enhancedButtonSounds toggle");
+        assertEquals(1, serverProfileSounds.size(),
+                "Server-side ButtonFeedbackProfile sound dispatch must only broadcast the primary click sound");
+        assertSame(SoundEvents.COPPER_BULB_TURN_ON, serverProfileSounds.get(0).sound());
+        assertEquals(ButtonFeedbackHelper.PRESS_BASE_PITCH, serverProfileSounds.get(0).pitch(), 1e-6f);
     }
 
     @Test
@@ -724,17 +730,16 @@ class ButtonFeedbackTest {
                 List<RecordedSound> serverSounds = new ArrayList<>();
                 LevelAccessor serverLevel = createSoundRecordingLevel(false, RandomSource.create(42L), serverSounds);
                 playClickSound.invoke(button, null, serverLevel, BlockPos.ZERO, pressed);
-                int expectedServerCount = expectedBopEnhancedSoundCount(variant, pressed);
                 assertEquals(
-                        expectedServerCount,
+                        1,
                         serverSounds.size(),
-                        () -> "Expected " + expectedServerCount + " sounds on server regardless of client toggle for "
+                        () -> "Expected only 1 primary click sound on server for "
                                 + variant + " pressed=" + pressed
                 );
                 assertSame(
                         expectedPrimary,
                         serverSounds.get(0).sound(),
-                        () -> "Expected primary click sound first on server for " + variant + " pressed=" + pressed
+                        () -> "Expected primary click sound on server for " + variant + " pressed=" + pressed
                 );
             }
         }
@@ -830,17 +835,16 @@ class ButtonFeedbackTest {
                 List<RecordedSound> serverSounds = new ArrayList<>();
                 LevelAccessor serverLevel = createSoundRecordingLevel(false, RandomSource.create(42L), serverSounds);
                 playClickSound.invoke(button, null, serverLevel, BlockPos.ZERO, pressed);
-                int expectedServerCount = expectedWaystonesEnhancedSoundCount(variant, pressed);
                 assertEquals(
-                        expectedServerCount,
+                        1,
                         serverSounds.size(),
-                        () -> "Expected " + expectedServerCount + " sounds on server regardless of client toggle for "
+                        () -> "Expected only 1 primary click sound on server for "
                                 + variant + " pressed=" + pressed
                 );
                 assertSame(
                         expectedPrimary,
                         serverSounds.get(0).sound(),
-                        () -> "Expected primary click sound first on server for " + variant + " pressed=" + pressed
+                        () -> "Expected primary click sound on server for " + variant + " pressed=" + pressed
                 );
             }
         }
@@ -938,17 +942,16 @@ class ButtonFeedbackTest {
                 List<RecordedSound> serverSounds = new ArrayList<>();
                 LevelAccessor serverLevel = createSoundRecordingLevel(false, RandomSource.create(42L), serverSounds);
                 playClickSound.invoke(button, null, serverLevel, BlockPos.ZERO, pressed);
-                int expectedServerCount = expectedAetherEnhancedSoundCount(variant, pressed);
                 assertEquals(
-                        expectedServerCount,
+                        1,
                         serverSounds.size(),
-                        () -> "Expected " + expectedServerCount + " sounds on server regardless of client toggle for "
+                        () -> "Expected only 1 base click sound on server for "
                                 + variant + " pressed=" + pressed
                 );
                 assertSame(
-                        expectedPrimary,
+                        expectedBase,
                         serverSounds.get(0).sound(),
-                        () -> "Expected primary click sound first on server for " + variant + " pressed=" + pressed
+                        () -> "Expected vanilla base click sound on server for " + variant + " pressed=" + pressed
                 );
             }
         }
@@ -1043,17 +1046,16 @@ class ButtonFeedbackTest {
                 List<RecordedSound> serverSounds = new ArrayList<>();
                 LevelAccessor serverLevel = createSoundRecordingLevel(false, RandomSource.create(42L), serverSounds);
                 playClickSound.invoke(button, null, serverLevel, BlockPos.ZERO, pressed);
-                int expectedServerCount = expectedDeeperDarkerEnhancedSoundCount(variant, pressed);
                 assertEquals(
-                        expectedServerCount,
+                        1,
                         serverSounds.size(),
-                        () -> "Expected " + expectedServerCount + " sounds on server regardless of client toggle for "
+                        () -> "Expected only 1 primary click sound on server for "
                                 + variant + " pressed=" + pressed
                 );
                 assertSame(
                         expectedPrimary,
                         serverSounds.get(0).sound(),
-                        () -> "Expected primary click sound first on server for " + variant + " pressed=" + pressed
+                        () -> "Expected primary click sound on server for " + variant + " pressed=" + pressed
                 );
             }
         }
@@ -1149,17 +1151,16 @@ class ButtonFeedbackTest {
                 List<RecordedSound> serverSounds = new ArrayList<>();
                 LevelAccessor serverLevel = createSoundRecordingLevel(false, RandomSource.create(42L), serverSounds);
                 playClickSound.invoke(button, null, serverLevel, BlockPos.ZERO, pressed);
-                int expectedServerCount = expectedExposureEnhancedSoundCount(variant, pressed);
                 assertEquals(
-                        expectedServerCount,
+                        1,
                         serverSounds.size(),
-                        () -> "Expected " + expectedServerCount + " sounds on server regardless of client toggle for "
+                        () -> "Expected only 1 primary click sound on server for "
                                 + variant + " pressed=" + pressed
                 );
                 assertSame(
                         expectedPrimary,
                         serverSounds.get(0).sound(),
-                        () -> "Expected primary click sound first on server for " + variant + " pressed=" + pressed
+                        () -> "Expected primary click sound on server for " + variant + " pressed=" + pressed
                 );
             }
 
@@ -1648,6 +1649,110 @@ class ButtonFeedbackTest {
         assertEquals(0, ButtonFeedbackHelper.sendServerFallingDebrisParticles(null, BlockPos.ZERO, gravelState, null, 8));
         assertEquals(0, ButtonFeedbackHelper.sendServerFallingDebrisParticles(null, BlockPos.ZERO, gravelState, ParticleTypes.ASH, 0));
         assertEquals(0, ButtonFeedbackHelper.sendServerFallingDebrisParticles(null, BlockPos.ZERO, gravelState, ParticleTypes.ASH, -3));
+    }
+
+    @Test
+    void testShouldPlayEnhancedSoundsIsClientOnlyAndConfigGated(@TempDir Path tempDir) throws Exception {
+        LevelAccessor clientLevel = createSoundRecordingLevel(true, RandomSource.create(1L), new ArrayList<>());
+        LevelAccessor serverLevel = createSoundRecordingLevel(false, RandomSource.create(1L), new ArrayList<>());
+
+        assertFalse(ButtonFeedbackHelper.shouldPlayEnhancedSounds(null));
+        assertTrue(ButtonFeedbackHelper.shouldPlayEnhancedSounds(clientLevel));
+        assertFalse(ButtonFeedbackHelper.shouldPlayEnhancedSounds(serverLevel));
+
+        InfinityButtonsConfig.saveClient(
+                tempDir,
+                new InfinityButtonsConfig.ClientConfig(false, true, true, true, true, false)
+        );
+        InfinityButtonsConfig.loadClient(tempDir);
+
+        assertFalse(ButtonFeedbackHelper.shouldPlayEnhancedSounds(clientLevel));
+        assertFalse(ButtonFeedbackHelper.shouldPlayEnhancedSounds(serverLevel));
+    }
+
+    @Test
+    void testHandleBlockEventDispatchesSecondarySoundLocallyOnlyWhenClientAndEnabled(@TempDir Path tempDir) throws Exception {
+        Level level = createLocalSoundRecordingLevel();
+        Class<?> unsafeClass = Class.forName("sun.misc.Unsafe");
+        Field theUnsafeField = unsafeClass.getDeclaredField("theUnsafe");
+        theUnsafeField.setAccessible(true);
+        Object unsafe = theUnsafeField.get(null);
+        Method objectFieldOffset = unsafeClass.getMethod("objectFieldOffset", Field.class);
+        Method putBoolean = unsafeClass.getMethod("putBoolean", Object.class, long.class, boolean.class);
+        Method putObject = unsafeClass.getMethod("putObject", Object.class, long.class, Object.class);
+
+        long isClientSideOffset = (long) objectFieldOffset.invoke(unsafe, Level.class.getField("isClientSide"));
+        long randomOffset = (long) objectFieldOffset.invoke(unsafe, Level.class.getField("random"));
+        putBoolean.invoke(unsafe, level, isClientSideOffset, true);
+        putObject.invoke(unsafe, level, randomOffset, RandomSource.create(77L));
+
+        BlockState stoneState = Blocks.STONE.defaultBlockState();
+        BlockPos pos = new BlockPos(2, 70, -5);
+
+        // Disable particles so handleBlockEvent exercises local secondary sound without touching addParticle
+        InfinityButtonsConfig.saveClient(
+                tempDir,
+                new InfinityButtonsConfig.ClientConfig(false, true, true, true, false, true)
+        );
+        InfinityButtonsConfig.loadClient(tempDir);
+
+        RECORDED_LOCAL_SOUNDS.clear();
+        assertTrue(ButtonFeedbackHelper.handleBlockEvent(
+                stoneState, level, pos, MaterialFeedbackType.STONE.profile(), ButtonFeedbackHelper.BLOCK_EVENT_PRESS, true));
+        assertEquals(1, RECORDED_LOCAL_SOUNDS.size(),
+                "Expected client blockEvent with enhancedButtonSounds=true to play 1 local secondary sound");
+        assertSame(MaterialFeedbackType.STONE.profile().resolveSecondarySound(), RECORDED_LOCAL_SOUNDS.get(0).sound());
+
+        // playSecondarySound=false suppresses default secondary sound
+        RECORDED_LOCAL_SOUNDS.clear();
+        assertTrue(ButtonFeedbackHelper.handleBlockEvent(
+                stoneState, level, pos, MaterialFeedbackType.STONE.profile(), ButtonFeedbackHelper.BLOCK_EVENT_RELEASE, false));
+        assertTrue(RECORDED_LOCAL_SOUNDS.isEmpty(),
+                "Expected playSecondarySound=false to suppress default secondary sound in handleBlockEvent");
+
+        // enhancedButtonSounds=false suppresses local secondary sound
+        InfinityButtonsConfig.saveClient(
+                tempDir,
+                new InfinityButtonsConfig.ClientConfig(false, true, true, true, false, false)
+        );
+        InfinityButtonsConfig.loadClient(tempDir);
+        RECORDED_LOCAL_SOUNDS.clear();
+        assertTrue(ButtonFeedbackHelper.handleBlockEvent(
+                stoneState, level, pos, MaterialFeedbackType.STONE.profile(), ButtonFeedbackHelper.BLOCK_EVENT_PRESS, true));
+        assertTrue(RECORDED_LOCAL_SOUNDS.isEmpty(),
+                "Expected enhancedButtonSounds=false to suppress local secondary sound in handleBlockEvent");
+
+        // Server-side handleBlockEvent still recognizes the event IDs without playing local sounds
+        putBoolean.invoke(unsafe, level, isClientSideOffset, false);
+        InfinityButtonsConfig.resetDefaults();
+        RECORDED_LOCAL_SOUNDS.clear();
+        assertTrue(ButtonFeedbackHelper.handleBlockEvent(
+                stoneState, level, pos, MaterialFeedbackType.STONE.profile(), ButtonFeedbackHelper.BLOCK_EVENT_PRESS, true));
+        assertTrue(RECORDED_LOCAL_SOUNDS.isEmpty(),
+                "Server-side handleBlockEvent must never play local sounds");
+
+        // Unrelated event ID returns false
+        assertFalse(ButtonFeedbackHelper.handleBlockEvent(
+                stoneState, level, pos, MaterialFeedbackType.STONE.profile(), 42, true));
+    }
+
+    @Test
+    void testNoServerSideParticleBroadcastOutsideButtonFeedbackHelper() throws IOException {
+        Path mainJavaRoot = findRepositoryRoot().resolve("src/main/java");
+        List<String> offendingFiles = new ArrayList<>();
+        try (Stream<Path> paths = Files.walk(mainJavaRoot)) {
+            for (Path path : paths.filter(p -> p.toString().endsWith(".java")).toList()) {
+                String content = Files.readString(path, StandardCharsets.UTF_8);
+                if (content.contains("SableCompat.sendParticles")
+                        && !path.getFileName().toString().equals("ButtonFeedbackHelper.java")) {
+                    offendingFiles.add(mainJavaRoot.relativize(path).toString());
+                }
+            }
+        }
+        assertTrue(
+                offendingFiles.isEmpty(),
+                () -> "Only ButtonFeedbackHelper may call SableCompat.sendParticles (for FallingButton), found: " + offendingFiles
+        );
     }
 
     private static void assertValidProfile(ButtonFeedbackProfile profile, String label) {
