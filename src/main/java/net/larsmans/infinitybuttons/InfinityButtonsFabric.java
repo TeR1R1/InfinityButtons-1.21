@@ -13,6 +13,7 @@ import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedCompat;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightCompat;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
+import net.larsmans.infinitybuttons.compat.waystones.WaystonesCompat;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.item.InfinityButtonsItemGroup;
 import net.larsmans.infinitybuttons.item.InfinityButtonsItems;
@@ -52,6 +53,9 @@ public class InfinityButtonsFabric implements ModInitializer {
         }
         if (IBServices.PLATFORM.isModLoaded(HandcraftedCompat.HANDCRAFTED_MOD_ID)) {
             HandcraftedCompat.register();
+        }
+        if (IBServices.PLATFORM.isModLoaded(WaystonesCompat.WAYSTONES_MOD_ID)) {
+            WaystonesCompat.register();
         }
         InfinityButtonsSounds.SOUNDS.register();
         InfinityButtonsParticleTypes.PARTICLES.register();

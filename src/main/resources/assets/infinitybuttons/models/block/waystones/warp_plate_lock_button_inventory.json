@@ -1,0 +1,9 @@
+{
+  "parent": "infinitybuttons:block/waystones/warp_plate_lock_inventory",
+  "textures": {
+    "side": "waystones:block/warp_plate",
+    "top": "waystones:block/warp_plate",
+    "overlay": "waystones:block/warp_plate_runes",
+    "lock": "waystones:block/warp_plate_lock"
+  }
+}

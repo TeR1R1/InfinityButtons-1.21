@@ -54,6 +54,34 @@
     {
       "id": "infinitybuttons:brimstone_fumarole_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:waystone_runic_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:deepslate_waystone_runic_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:blackstone_waystone_runic_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:end_stone_waystone_runic_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:warp_plate_lock_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:sharestone_resonance_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:portstone_resonance_button",
+      "required": false
     }
   ]
 }

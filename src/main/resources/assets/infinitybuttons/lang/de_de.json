@@ -415,5 +415,19 @@
   "block.infinitybuttons.andesite_mechanical_button": "Andesit-Mechanikknopf",
   "infinitybuttons.tooltip.brass_valve_button": "Dreht ein Messing-Handrad für einen langen 3-Sekunden-Impuls",
   "infinitybuttons.tooltip.copper_pressure_valve_button": "Lässt unter Druck Dampf ab und hält ein 2-Sekunden-Redstone-Signal",
-  "infinitybuttons.tooltip.andesite_mechanical_button": "Zahnradgetriebener Industrieknopf, auch durch Pfeile auslösbar"
+  "infinitybuttons.tooltip.andesite_mechanical_button": "Zahnradgetriebener Industrieknopf, auch durch Pfeile auslösbar",
+  "block.infinitybuttons.waystone_runic_button": "Wegstein-Runenknopf",
+  "block.infinitybuttons.deepslate_waystone_runic_button": "Tiefenschiefer-Wegstein-Runenknopf",
+  "block.infinitybuttons.blackstone_waystone_runic_button": "Schwarzstein-Wegstein-Runenknopf",
+  "block.infinitybuttons.end_stone_waystone_runic_button": "Endstein-Wegstein-Runenknopf",
+  "block.infinitybuttons.warp_plate_lock_button": "Warpplatten-Riegelschalter",
+  "block.infinitybuttons.sharestone_resonance_button": "Teilstein-Resonanzknopf",
+  "block.infinitybuttons.portstone_resonance_button": "Portstein-Resonanzknopf",
+  "infinitybuttons.tooltip.waystone_runic_button": "Sendet einen 30-Tick-Arkanimpuls mit leuchtenden Runen und Portalfunken",
+  "infinitybuttons.tooltip.deepslate_waystone_runic_button": "Sendet einen 30-Tick-Arkanimpuls mit leuchtenden Runen und Portalfunken",
+  "infinitybuttons.tooltip.blackstone_waystone_runic_button": "Sendet einen 30-Tick-Arkanimpuls mit leuchtenden Runen und Portalfunken",
+  "infinitybuttons.tooltip.end_stone_waystone_runic_button": "Sendet einen 30-Tick-Arkanimpuls mit leuchtenden Runen und Portalfunken",
+  "infinitybuttons.tooltip.warp_plate_lock_button": "Umschaltbarer Arkanriegel, der sich um 90 Grad dreht und das Signal hält",
+  "infinitybuttons.tooltip.sharestone_resonance_button": "Resoniert 40 Ticks lang bei Druck oder Projektil-Treffern",
+  "infinitybuttons.tooltip.portstone_resonance_button": "Resoniert 40 Ticks lang bei Druck oder Projektil-Treffern"
 }

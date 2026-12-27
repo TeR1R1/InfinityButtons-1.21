@@ -28,6 +28,8 @@ import net.larsmans.infinitybuttons.compat.supplementaries.CrankButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.FaucetButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.HourglassButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesMechanismButton;
+import net.larsmans.infinitybuttons.compat.waystones.WaystonesBlocks;
+import net.larsmans.infinitybuttons.compat.waystones.WaystonesRunicButton;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.world.level.block.Block;
 import org.junit.jupiter.api.Test;
@@ -242,6 +244,40 @@ class BlockRenderLayerTest {
                     .getAsJsonObject();
             assertEquals("minecraft:translucent", json.get("render_type").getAsString(),
                     () -> "Expected minecraft:translucent render_type in " + template);
+        }
+    }
+
+    @Test
+    void testWaystonesRunicButtonsClassifyAsCutout() throws IOException {
+        assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                BlockRenderLayerHelper.classifyType(WaystonesRunicButton.class));
+        assertTrue(BlockRenderLayerHelper.isCutoutBlockType(WaystonesRunicButton.class));
+
+        Set<String> waystonesPaths = new TreeSet<>();
+        for (RegistryEntry<? extends Block> entry : WaystonesBlocks.BLOCKS.getEntries()) {
+            waystonesPaths.add(entry.getId().getPath());
+        }
+        assertTrue(waystonesPaths.containsAll(Set.of(
+                "waystone_runic_button",
+                "deepslate_waystone_runic_button",
+                "blackstone_waystone_runic_button",
+                "end_stone_waystone_runic_button",
+                "warp_plate_lock_button",
+                "sharestone_resonance_button",
+                "portstone_resonance_button"
+        )));
+
+        Path wsModelsDir = resolveSafeEmergencyButtonModelsDirectory().getParent().getParent().resolve("waystones");
+        for (String template : List.of(
+                "runic_button_cutout.json",
+                "runic_button_cutout_pressed.json",
+                "runic_button_cutout_inventory.json",
+                "warp_plate_lock_inventory.json"
+        )) {
+            JsonObject json = JsonParser.parseString(Files.readString(wsModelsDir.resolve(template), StandardCharsets.UTF_8))
+                    .getAsJsonObject();
+            assertEquals("minecraft:cutout", json.get("render_type").getAsString(),
+                    () -> "Expected minecraft:cutout render_type in " + template);
         }
     }
 

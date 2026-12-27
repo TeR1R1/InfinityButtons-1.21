@@ -415,5 +415,19 @@
   "block.infinitybuttons.andesite_mechanical_button": "Andesiet Mechanische Knop",
   "infinitybuttons.tooltip.brass_valve_button": "Draait een messing handwiel voor een lange mechanische puls van 3 seconden",
   "infinitybuttons.tooltip.copper_pressure_valve_button": "Laat stoom onder druk ontsnappen tijdens een redstone-puls van 2 seconden",
-  "infinitybuttons.tooltip.andesite_mechanical_button": "Tandwielaangedreven industriële knop die ook met pijlen werkt"
+  "infinitybuttons.tooltip.andesite_mechanical_button": "Tandwielaangedreven industriële knop die ook met pijlen werkt",
+  "block.infinitybuttons.waystone_runic_button": "Waystone-runeknop",
+  "block.infinitybuttons.deepslate_waystone_runic_button": "Deepslate Waystone-runeknop",
+  "block.infinitybuttons.blackstone_waystone_runic_button": "Zwartsteen Waystone-runeknop",
+  "block.infinitybuttons.end_stone_waystone_runic_button": "Endsteen Waystone-runeknop",
+  "block.infinitybuttons.warp_plate_lock_button": "Warpplaat-slotschakelaar",
+  "block.infinitybuttons.sharestone_resonance_button": "Deelsteen-resonantieknop",
+  "block.infinitybuttons.portstone_resonance_button": "Portsteen-resonantieknop",
+  "infinitybuttons.tooltip.waystone_runic_button": "Geeft een arcane puls van 30 ticks met gloeiende runen en portaalvonken",
+  "infinitybuttons.tooltip.deepslate_waystone_runic_button": "Geeft een arcane puls van 30 ticks met gloeiende runen en portaalvonken",
+  "infinitybuttons.tooltip.blackstone_waystone_runic_button": "Geeft een arcane puls van 30 ticks met gloeiende runen en portaalvonken",
+  "infinitybuttons.tooltip.end_stone_waystone_runic_button": "Geeft een arcane puls van 30 ticks met gloeiende runen en portaalvonken",
+  "infinitybuttons.tooltip.warp_plate_lock_button": "Omschakelbare arcane slotschakelaar die 90 graden draait en stroom vasthoudt",
+  "infinitybuttons.tooltip.sharestone_resonance_button": "Resoneert 40 ticks bij indrukken of geraakt worden door projectielen",
+  "infinitybuttons.tooltip.portstone_resonance_button": "Resoneert 40 ticks bij indrukken of geraakt worden door projectielen"
 }

@@ -24,6 +24,9 @@ import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
 import net.larsmans.infinitybuttons.compat.farmersdelight.client.FarmersDelightKitchenBlockEntityRenderer;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
 import net.larsmans.infinitybuttons.compat.supplementaries.client.SupplementariesClientCompat;
+import net.larsmans.infinitybuttons.compat.waystones.WaystonesBlockEntities;
+import net.larsmans.infinitybuttons.compat.waystones.WaystonesCompat;
+import net.larsmans.infinitybuttons.compat.waystones.client.WaystonesRunicBlockEntityRenderer;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.network.AlarmPayload;
 import net.larsmans.infinitybuttons.network.ClientPayloadHandler;
@@ -93,6 +96,12 @@ public class InfinityButtonsFabricClient implements ClientModInitializer {
         }
         if (IBServices.PLATFORM.isModLoaded(SupplementariesCompat.SUPPLEMENTARIES_MOD_ID)) {
             SupplementariesClientCompat.registerBlockEntityRenderers();
+        }
+        if (IBServices.PLATFORM.isModLoaded(WaystonesCompat.WAYSTONES_MOD_ID)) {
+            BlockEntityRenderers.register(
+                    WaystonesBlockEntities.RUNIC_BUTTON.get(),
+                    WaystonesRunicBlockEntityRenderer::new
+            );
         }
     }
 

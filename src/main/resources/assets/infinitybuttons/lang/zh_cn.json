@@ -415,5 +415,19 @@
   "block.infinitybuttons.andesite_mechanical_button": "安山合金机械按钮",
   "infinitybuttons.tooltip.brass_valve_button": "旋转黄铜手轮，输出持续 3 秒的机械红石脉冲",
   "infinitybuttons.tooltip.copper_pressure_valve_button": "按下时增压并喷射蒸汽，输出持续 2 秒的红石脉冲",
-  "infinitybuttons.tooltip.andesite_mechanical_button": "齿轮驱动的工业机械按钮，亦可由箭矢触发"
+  "infinitybuttons.tooltip.andesite_mechanical_button": "齿轮驱动的工业机械按钮，亦可由箭矢触发",
+  "block.infinitybuttons.waystone_runic_button": "传送碑符文按钮",
+  "block.infinitybuttons.deepslate_waystone_runic_button": "深板岩传送碑符文按钮",
+  "block.infinitybuttons.blackstone_waystone_runic_button": "黑石传送碑符文按钮",
+  "block.infinitybuttons.end_stone_waystone_runic_button": "末地石传送碑符文按钮",
+  "block.infinitybuttons.warp_plate_lock_button": "跃迁板锁扣开关",
+  "block.infinitybuttons.sharestone_resonance_button": "共享石共鸣按钮",
+  "block.infinitybuttons.portstone_resonance_button": "单向传送石共鸣按钮",
+  "infinitybuttons.tooltip.waystone_runic_button": "按下时亮起奥术符文并迸发传送门粒子，输出 30 刻红石脉冲",
+  "infinitybuttons.tooltip.deepslate_waystone_runic_button": "按下时亮起奥术符文并迸发传送门粒子，输出 30 刻红石脉冲",
+  "infinitybuttons.tooltip.blackstone_waystone_runic_button": "按下时亮起奥术符文并迸发传送门粒子，输出 30 刻红石脉冲",
+  "infinitybuttons.tooltip.end_stone_waystone_runic_button": "按下时亮起奥术符文并迸发传送门粒子，输出 30 刻红石脉冲",
+  "infinitybuttons.tooltip.warp_plate_lock_button": "可切换的跃迁板锁扣开关，旋转 90 度并持续输出红石信号",
+  "infinitybuttons.tooltip.sharestone_resonance_button": "手动按下或被投射物命中时触发 40 刻奥术共鸣脉冲",
+  "infinitybuttons.tooltip.portstone_resonance_button": "手动按下或被投射物命中时触发 40 刻奥术共鸣脉冲"
 }
