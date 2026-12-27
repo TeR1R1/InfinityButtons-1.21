@@ -44,7 +44,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Verify tag matches gradle.properties and discover targets
         id: verify_version
@@ -159,13 +159,13 @@ jobs:
           echo "Verified tag '${TAG_NAME}' (prerelease=${IS_PRERELEASE}, publish_curseforge=${PUBLISH_CURSEFORGE}) against mod_version '${MOD_VERSION}' for targets: ${TARGETS_JSON}"
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Build all Stonecutter target JARs
         shell: bash
@@ -204,7 +204,7 @@ jobs:
           done < <(jq -r '.[] | "\(.mc_version)\t\(.loader)"' <<< "${TARGETS_JSON}")
 
       - name: Upload release artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: infinitybuttons-release-${{ github.run_id }}
           path: |
@@ -226,16 +226,16 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
         with:
           cache-read-only: true
 
@@ -265,7 +265,7 @@ jobs:
 
       - name: Upload GameTest diagnostics (${{ matrix.target.mc_version }}-${{ matrix.target.loader }})
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-gametest-diagnostics-${{ github.run_id }}-${{ matrix.target.mc_version }}-${{ matrix.target.loader }}
           path: |
@@ -287,7 +287,7 @@ jobs:
 
     steps:
       - name: Download release artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: infinitybuttons-release-${{ github.run_id }}
           path: release-assets
@@ -359,7 +359,7 @@ jobs:
 
     steps:
       - name: Download release artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: infinitybuttons-release-${{ github.run_id }}
           path: release-assets
