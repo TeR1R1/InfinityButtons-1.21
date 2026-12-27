@@ -29,7 +29,6 @@ public final class ClientButtonAnimationObserver {
     public static final int SIMPLE_RELEASE_DURATION_TICKS = 8;
     public static final int COVER_OPEN_DURATION_TICKS = 8;
     public static final int COVER_CLOSE_DURATION_TICKS = 7;
-    public static final int COVER_HINGE_DURATION_TICKS = COVER_OPEN_DURATION_TICKS;
     public static final int SAFE_PRESS_DURATION_TICKS = 5;
     public static final int SAFE_RELEASE_DURATION_TICKS = 7;
     public static final int LANTERN_SWING_DURATION_TICKS = 14;
@@ -165,7 +164,7 @@ public final class ClientButtonAnimationObserver {
                 || RedstoneTorchButton.class.isAssignableFrom(blockClass);
     }
 
-    public static EasingCurves.EasingType resolveSafeCoverHingeEasing(SEBStateEnum from, SEBStateEnum to) {
+    public static EasingCurves.EasingType resolveSafeCoverHingeEasing(SEBStateEnum to) {
         boolean opening = to != SEBStateEnum.CLOSED;
         return opening ? EasingCurves.EasingType.EASE_OUT_BACK : EasingCurves.EasingType.EASE_OUT_CUBIC;
     }
@@ -219,7 +218,7 @@ public final class ClientButtonAnimationObserver {
                     opening ? 1.0f : 0.0f,
                     currentTick,
                     opening ? COVER_OPEN_DURATION_TICKS : COVER_CLOSE_DURATION_TICKS,
-                    resolveSafeCoverHingeEasing(from, to)
+                    resolveSafeCoverHingeEasing(to)
             );
         } else {
             boolean pressing = to == SEBStateEnum.PRESSED;

@@ -308,12 +308,4 @@ public final class ClientButtonAnimationManager {
     public void clearAll() {
         this.registry.clearAll();
     }
-
-    public int getMaxEntriesPerDimension() {
-        return this.registry.getMaxEntriesPerDimension();
-    }
-
-    public long getMaxTimeoutTicks() {
-        return this.registry.getMaxTimeoutTicks();
-    }
 }

@@ -130,7 +130,7 @@ public final class FarmersDelightKitchenAnimation {
         float eased = pressed ? easeOutBack(p, 1.95f) : easeInOutCubic(p);
 
         return switch (type) {
-            case CUTTING_BOARD -> solveCuttingBoardPose(p, eased, t, pressed);
+            case CUTTING_BOARD -> solveCuttingBoardPose(eased, t, pressed);
             case SKILLET -> solveSkilletPose(p, eased, t, pressed);
             case COOKING_POT -> solveCookingPotPose(p, eased, t, pressed);
         };
@@ -152,7 +152,7 @@ public final class FarmersDelightKitchenAnimation {
 
     private static final float LIFT_SAFETY_EPSILON = 1.0e-4f;
 
-    private static UtensilPose solveCuttingBoardPose(float p, float eased, float t, boolean pressed) {
+    private static UtensilPose solveCuttingBoardPose(float eased, float t, boolean pressed) {
         // Crisp wooden chopping-board kick: clean upward micro-hop + restrained handle-side tilt,
         // zero negative sink, zero awkward sideways roll, and exact geometric lift compensation so
         // all 8 board corners strictly stay at y >= 0 throughout press and release.
