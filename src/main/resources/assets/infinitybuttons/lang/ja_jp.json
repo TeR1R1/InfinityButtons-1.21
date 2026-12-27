@@ -438,5 +438,13 @@
   "block.infinitybuttons.mason_table_button": "石工台の隠しボタン",
   "block.infinitybuttons.tinkering_table_button": "細工台の隠しボタン",
   "block.infinitybuttons.big_lantern_button": "大きなランタンボタン",
-  "block.infinitybuttons.big_soul_lantern_button": "大きな魂のランタンボタン"
+  "block.infinitybuttons.big_soul_lantern_button": "大きな魂のランタンボタン",
+  "block.infinitybuttons.service_bell_button": "呼び鈴ボタン",
+  "block.infinitybuttons.grandfather_clock_button": "柱時計の隠しボタン",
+  "block.infinitybuttons.lamp_pull_button": "テーブルランプの引き紐スイッチ",
+  "block.infinitybuttons.curtain_button": "カーテンの隠しボタン",
+  "infinitybuttons.tooltip.service_bell_button": "フロントの呼び鈴を鳴らし、20ティックのレッドストーン信号を出します。",
+  "infinitybuttons.tooltip.grandfather_clock_button": "隠された振り子を揺らし、40ティックの秘密のレッドストーン信号を出します。",
+  "infinitybuttons.tooltip.lamp_pull_button": "ランプの紐を引いて明かりを灯し、30ティックのレッドストーン信号を出します。",
+  "infinitybuttons.tooltip.curtain_button": "カーテンを軽く動かして、背後の壁に30ティックのレッドストーン信号を送ります。"
 }

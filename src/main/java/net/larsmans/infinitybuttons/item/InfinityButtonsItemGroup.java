@@ -19,6 +19,7 @@ import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButt
 import net.larsmans.infinitybuttons.block.custom.secretbutton.BookshelfSecretButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.PlankSecretButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
+import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureMechanismButton;
 import net.larsmans.infinitybuttons.compat.create.CreateMechanicalButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesMechanismButton;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
@@ -94,7 +95,8 @@ public class InfinityButtonsItemGroup {
                 return "DZ";
             }
         } else if (block instanceof DoorbellButton || block instanceof LampButton || block instanceof LetterButton
-                || block instanceof SupplementariesMechanismButton) {
+                || block instanceof SupplementariesMechanismButton
+                || block instanceof AnotherFurnitureMechanismButton) {
             return "E";
         } else if (block instanceof LanternButton) {
             return "F";

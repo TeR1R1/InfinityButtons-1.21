@@ -10,6 +10,8 @@ import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfile;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfiles;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackProvider;
+import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlocks;
+import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureItems;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopItems;
 import net.larsmans.infinitybuttons.compat.chipped.ChippedBlocks;
@@ -194,7 +196,11 @@ class CommonTagsAndCompatBaseTest {
                     "infinitybuttons:golden_medium_pot_button",
                     "infinitybuttons:blue_glazed_medium_pot_button",
                     "infinitybuttons:terracotta_cup_button",
-                    "infinitybuttons:white_plate_button"
+                    "infinitybuttons:white_plate_button",
+                    "infinitybuttons:service_bell_button",
+                    "infinitybuttons:grandfather_clock_button",
+                    "infinitybuttons:lamp_pull_button",
+                    "infinitybuttons:curtain_button"
             )) {
                 assertTrue(cButtons.contains(expected), "c:buttons (" + kind + ") missing " + expected);
             }
@@ -543,6 +549,9 @@ class CommonTagsAndCompatBaseTest {
         for (RegistryEntry<? extends Block> holder : ChippedBlocks.BLOCKS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
+        for (RegistryEntry<? extends Block> holder : AnotherFurnitureBlocks.BLOCKS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
         //? if neoforge {
         for (RegistryEntry<? extends Block> holder : TwilightForestBlocks.BLOCKS.getEntries()) {
             paths.add(holder.getId().getPath());
@@ -586,6 +595,9 @@ class CommonTagsAndCompatBaseTest {
             paths.add(holder.getId().getPath());
         }
         for (RegistryEntry<? extends Item> holder : ChippedItems.ITEMS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        for (RegistryEntry<? extends Item> holder : AnotherFurnitureItems.ITEMS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
         //? if neoforge {

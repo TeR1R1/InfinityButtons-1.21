@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,pressed=false": {
+      "model": "infinitybuttons:block/anotherfurniture/service_bell_button_base"
+    },
+    "facing=east,pressed=false": {
+      "model": "infinitybuttons:block/anotherfurniture/service_bell_button_base",
+      "y": 90
+    },
+    "facing=south,pressed=false": {
+      "model": "infinitybuttons:block/anotherfurniture/service_bell_button_base",
+      "y": 180
+    },
+    "facing=west,pressed=false": {
+      "model": "infinitybuttons:block/anotherfurniture/service_bell_button_base",
+      "y": 270
+    },
+    "facing=north,pressed=true": {
+      "model": "infinitybuttons:block/anotherfurniture/service_bell_button_base"
+    },
+    "facing=east,pressed=true": {
+      "model": "infinitybuttons:block/anotherfurniture/service_bell_button_base",
+      "y": 90
+    },
+    "facing=south,pressed=true": {
+      "model": "infinitybuttons:block/anotherfurniture/service_bell_button_base",
+      "y": 180
+    },
+    "facing=west,pressed=true": {
+      "model": "infinitybuttons:block/anotherfurniture/service_bell_button_base",
+      "y": 270
+    }
+  }
+}
