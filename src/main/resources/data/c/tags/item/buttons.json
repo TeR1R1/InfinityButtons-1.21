@@ -76,42 +76,6 @@
       "required": false
     },
     {
-      "id": "infinitybuttons:naga_trophy_button",
-      "required": false
-    },
-    {
-      "id": "infinitybuttons:lich_trophy_button",
-      "required": false
-    },
-    {
-      "id": "infinitybuttons:minoshroom_trophy_button",
-      "required": false
-    },
-    {
-      "id": "infinitybuttons:hydra_trophy_button",
-      "required": false
-    },
-    {
-      "id": "infinitybuttons:knight_phantom_trophy_button",
-      "required": false
-    },
-    {
-      "id": "infinitybuttons:ur_ghast_trophy_button",
-      "required": false
-    },
-    {
-      "id": "infinitybuttons:alpha_yeti_trophy_button",
-      "required": false
-    },
-    {
-      "id": "infinitybuttons:snow_queen_trophy_button",
-      "required": false
-    },
-    {
-      "id": "infinitybuttons:quest_ram_trophy_button",
-      "required": false
-    },
-    {
       "id": "infinitybuttons:carminite_reactor_button",
       "required": false
     },
@@ -180,59 +144,7 @@
       "required": false
     },
     {
-      "id": "#infinitybuttons:create_mechanical_buttons",
-      "required": false
-    },
-    {
-      "id": "infinitybuttons:alchemy_bench_button",
-      "required": false
-    },
-    {
-      "id": "infinitybuttons:botanist_workbench_button",
-      "required": false
-    },
-    {
-      "id": "infinitybuttons:carpenters_table_button",
-      "required": false
-    },
-    {
-      "id": "infinitybuttons:glassblower_button",
-      "required": false
-    },
-    {
-      "id": "infinitybuttons:loom_table_button",
-      "required": false
-    },
-    {
-      "id": "infinitybuttons:mason_table_button",
-      "required": false
-    },
-    {
-      "id": "infinitybuttons:tinkering_table_button",
-      "required": false
-    },
-    {
-      "id": "infinitybuttons:big_lantern_button",
-      "required": false
-    },
-    {
-      "id": "infinitybuttons:big_soul_lantern_button",
-      "required": false
-    },
-    {
       "id": "infinitybuttons:service_bell_button",
-      "required": false
-    },
-    {
-      "id": "infinitybuttons:grandfather_clock_button",
-      "required": false
-    },
-    {
-      "id": "infinitybuttons:lamp_pull_button",
-      "required": false
-    },
-    {
-      "id": "infinitybuttons:curtain_button",
       "required": false
     }
   ]

@@ -20,12 +20,8 @@ import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureMech
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopCompat;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
-import net.larsmans.infinitybuttons.compat.chipped.ChippedBlocks;
-import net.larsmans.infinitybuttons.compat.chipped.ChippedCompat;
-import net.larsmans.infinitybuttons.compat.chipped.ChippedWorkbenchButton;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
-import net.larsmans.infinitybuttons.compat.create.CreateMechanicalButton;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlocks;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerButton;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerCompat;
@@ -125,11 +121,9 @@ public final class BlockRenderLayerHelper {
                 || TorchButton.class.isAssignableFrom(blockClass)
                 || RedstoneTorchButton.class.isAssignableFrom(blockClass)
                 || DoorbellButton.class.isAssignableFrom(blockClass)
-                || CreateMechanicalButton.class.isAssignableFrom(blockClass)
                 || BopFantasyButton.class.isAssignableFrom(blockClass)
                 || SupplementariesMechanismButton.class.isAssignableFrom(blockClass)
                 || FarmersDelightKitchenButton.class.isAssignableFrom(blockClass)
-                || ChippedWorkbenchButton.class.isAssignableFrom(blockClass)
                 || WaystonesRunicButton.class.isAssignableFrom(blockClass)
                 || AnotherFurnitureMechanismButton.class.isAssignableFrom(blockClass)
                 || DeeperDarkerButton.class.isAssignableFrom(blockClass)
@@ -165,9 +159,6 @@ public final class BlockRenderLayerHelper {
         }
         if (IBServices.PLATFORM.isModLoaded(WaystonesCompat.WAYSTONES_MOD_ID)) {
             registerEntries(WaystonesBlocks.BLOCKS.getEntries(), registrar);
-        }
-        if (IBServices.PLATFORM.isModLoaded(ChippedCompat.CHIPPED_MOD_ID)) {
-            registerEntries(ChippedBlocks.BLOCKS.getEntries(), registrar);
         }
         if (IBServices.PLATFORM.isModLoaded(AnotherFurnitureCompat.ANOTHER_FURNITURE_MOD_ID)) {
             registerEntries(AnotherFurnitureBlocks.BLOCKS.getEntries(), registrar);

@@ -10,8 +10,6 @@ import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBloc
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureItems;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopItems;
-import net.larsmans.infinitybuttons.compat.chipped.ChippedBlocks;
-import net.larsmans.infinitybuttons.compat.chipped.ChippedItems;
 import net.larsmans.infinitybuttons.compat.core.CompatBlockFactory;
 import net.larsmans.infinitybuttons.compat.core.CompatMaterialSet;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
@@ -97,11 +95,7 @@ class HoverTextBlockItemBridgeTest {
             // Supplementaries: 3 SupplementariesMechanismButton
             "faucet_button",
             "crank_button",
-            "hourglass_button",
-            // Create: 3 CreateMechanicalButton
-            "brass_valve_button",
-            "copper_pressure_valve_button",
-            "andesite_mechanical_button"
+            "hourglass_button"
     );
 
     @Test
@@ -199,7 +193,6 @@ class HoverTextBlockItemBridgeTest {
                 new RegistryPair("farmersdelight", FarmersDelightBlocks.BLOCKS, FarmersDelightItems.ITEMS),
                 new RegistryPair("handcrafted", HandcraftedBlocks.BLOCKS, HandcraftedItems.ITEMS),
                 new RegistryPair("waystones", WaystonesBlocks.BLOCKS, WaystonesItems.ITEMS),
-                new RegistryPair("chipped", ChippedBlocks.BLOCKS, ChippedItems.ITEMS),
                 new RegistryPair("anotherfurniture", AnotherFurnitureBlocks.BLOCKS, AnotherFurnitureItems.ITEMS),
                 new RegistryPair("deeperdarker", DeeperDarkerBlocks.BLOCKS, DeeperDarkerItems.ITEMS),
                 new RegistryPair("exposure", ExposureBlocks.BLOCKS, ExposureItems.ITEMS),

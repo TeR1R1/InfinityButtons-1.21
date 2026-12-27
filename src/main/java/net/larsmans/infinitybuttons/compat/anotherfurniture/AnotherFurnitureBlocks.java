@@ -22,25 +22,6 @@ public final class AnotherFurnitureBlocks {
             props -> new ServiceBellButton(props, FACTORY.lazyModBlock("service_bell"))
     );
 
-    public static final RegistryEntry<Block> GRANDFATHER_CLOCK_BUTTON = registerMechanism(
-            "grandfather_clock_button",
-            () -> CompatBlockFactory.secretProperties(MapColor.WOOD, SoundType.WOOD, false, 2.0f, 3.0f),
-            props -> new GrandfatherClockButton(props, FACTORY.lazyModBlock("oak_grandfather_clock"))
-    );
-
-    public static final RegistryEntry<Block> LAMP_PULL_BUTTON = registerMechanism(
-            "lamp_pull_button",
-            () -> CompatBlockFactory.secretProperties(MapColor.WOOL, SoundType.WOOD, false, 0.8f, 2.0f)
-                    .lightLevel(state -> state.getValue(AnotherFurnitureMechanismButton.PRESSED) ? 14 : 4),
-            props -> new LampPullButton(props, FACTORY.lazyModBlock("white_lamp"))
-    );
-
-    public static final RegistryEntry<Block> CURTAIN_BUTTON = registerMechanism(
-            "curtain_button",
-            () -> CompatBlockFactory.secretProperties(MapColor.WOOL, SoundType.WOOL, false, 0.8f, 1.0f),
-            props -> new CurtainButton(props, FACTORY.lazyModBlock("white_curtain"))
-    );
-
     private AnotherFurnitureBlocks() {
     }
 

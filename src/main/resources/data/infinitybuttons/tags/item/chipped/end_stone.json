@@ -1,9 +1,0 @@
-{
-  "replace": false,
-  "values": [
-    {
-      "id": "#chipped:end_stone",
-      "required": false
-    }
-  ]
-}

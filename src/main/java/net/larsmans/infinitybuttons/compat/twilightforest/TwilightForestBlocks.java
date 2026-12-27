@@ -57,53 +57,6 @@ public final class TwilightForestBlocks {
             6.0f
     );
 
-    // 9 Twilight Forest Boss Trophy interactive buttons
-    public static final RegistryEntry<Block> NAGA_TROPHY_BUTTON = registerBossTrophy(
-            "naga_trophy_button",
-            TwilightBossTrophyButton.BossTrophyType.NAGA,
-            MapColor.COLOR_GREEN
-    );
-    public static final RegistryEntry<Block> LICH_TROPHY_BUTTON = registerBossTrophy(
-            "lich_trophy_button",
-            TwilightBossTrophyButton.BossTrophyType.LICH,
-            MapColor.GOLD
-    );
-    public static final RegistryEntry<Block> MINOSHROOM_TROPHY_BUTTON = registerBossTrophy(
-            "minoshroom_trophy_button",
-            TwilightBossTrophyButton.BossTrophyType.MINOSHROOM,
-            MapColor.COLOR_RED
-    );
-    public static final RegistryEntry<Block> HYDRA_TROPHY_BUTTON = registerBossTrophy(
-            "hydra_trophy_button",
-            TwilightBossTrophyButton.BossTrophyType.HYDRA,
-            MapColor.COLOR_CYAN
-    );
-    public static final RegistryEntry<Block> KNIGHT_PHANTOM_TROPHY_BUTTON = registerBossTrophy(
-            "knight_phantom_trophy_button",
-            TwilightBossTrophyButton.BossTrophyType.KNIGHT_PHANTOM,
-            MapColor.METAL
-    );
-    public static final RegistryEntry<Block> UR_GHAST_TROPHY_BUTTON = registerBossTrophy(
-            "ur_ghast_trophy_button",
-            TwilightBossTrophyButton.BossTrophyType.UR_GHAST,
-            MapColor.CRIMSON_NYLIUM
-    );
-    public static final RegistryEntry<Block> ALPHA_YETI_TROPHY_BUTTON = registerBossTrophy(
-            "alpha_yeti_trophy_button",
-            TwilightBossTrophyButton.BossTrophyType.ALPHA_YETI,
-            MapColor.SNOW
-    );
-    public static final RegistryEntry<Block> SNOW_QUEEN_TROPHY_BUTTON = registerBossTrophy(
-            "snow_queen_trophy_button",
-            TwilightBossTrophyButton.BossTrophyType.SNOW_QUEEN,
-            MapColor.ICE
-    );
-    public static final RegistryEntry<Block> QUEST_RAM_TROPHY_BUTTON = registerBossTrophy(
-            "quest_ram_trophy_button",
-            TwilightBossTrophyButton.BossTrophyType.QUEST_RAM,
-            MapColor.WOOL
-    );
-
     // 3 Twilight Forest fantasy redstone mechanism buttons
     public static final RegistryEntry<Block> CARMINITE_REACTOR_BUTTON = registerCarminiteReactor();
     public static final RegistryEntry<Block> FIREFLY_JAR_BUTTON = registerJarButton(
@@ -135,25 +88,6 @@ public final class TwilightForestBlocks {
                 blockId,
                 () -> CompatBlockFactory.secretProperties(mapColor, SoundType.STONE, true, destroyTime, explosionResistance),
                 props -> CompatSecretButtonStyle.BIG_BRICK.create(props, FACTORY.lazyModBlock(upstreamBlockPath))
-        );
-        FACTORY.registerBlockItem(blockId, block);
-        return block;
-    }
-
-    private static RegistryEntry<Block> registerBossTrophy(
-            String blockId,
-            TwilightBossTrophyButton.BossTrophyType bossType,
-            MapColor mapColor
-    ) {
-        RegistryEntry<Block> block = FACTORY.registerBlock(
-                blockId,
-                () -> BlockBehaviour.Properties.of()
-                        .mapColor(mapColor)
-                        .noOcclusion()
-                        .strength(1.0f)
-                        .sound(SoundType.WOOD)
-                        .lightLevel(state -> state.getValue(TwilightBossTrophyButton.PRESSED) ? 7 : 0),
-                props -> new TwilightBossTrophyButton(props, bossType)
         );
         FACTORY.registerBlockItem(blockId, block);
         return block;

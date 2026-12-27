@@ -47,9 +47,6 @@ import net.larsmans.infinitybuttons.compat.aether.AetherBlocks;
 import net.larsmans.infinitybuttons.compat.aether.AetherCelestialButton;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlocks;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureMechanismButton;
-import net.larsmans.infinitybuttons.compat.anotherfurniture.CurtainButton;
-import net.larsmans.infinitybuttons.compat.anotherfurniture.GrandfatherClockButton;
-import net.larsmans.infinitybuttons.compat.anotherfurniture.LampPullButton;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.ServiceBellButton;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
@@ -243,10 +240,7 @@ class ButtonFeedbackTest {
                 CrankButton.class,
                 FaucetButton.class,
                 HourglassButton.class,
-                ServiceBellButton.class,
-                GrandfatherClockButton.class,
-                LampPullButton.class,
-                CurtainButton.class
+                ServiceBellButton.class
         );
         assertTrue(allConcreteInteractiveClasses.size() >= 35, "Expected at least 35 concrete interactive block classes");
         for (Class<? extends Block> blockClass : allConcreteInteractiveClasses) {
@@ -1009,8 +1003,7 @@ class ButtonFeedbackTest {
 
     private static int expectedExposureEnhancedSoundCount(ExposureOpticalButton.Variant variant, boolean pressed) {
         return switch (variant) {
-            case CAMERA_SHUTTER -> pressed ? 3 : 2;
-            case LIGHTROOM_PRINT, PHOTOGRAPH_FRAME_SECRET -> 2;
+            case LIGHTROOM_PRINT -> 2;
         };
     }
 

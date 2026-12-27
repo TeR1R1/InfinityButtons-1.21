@@ -42,7 +42,7 @@ public class AnotherFurnitureMechanismBlockEntity extends BlockEntity {
             blockEntity.initialized = true;
             blockEntity.lastPressed = pressed;
             if (pressed) {
-                blockEntity.activeTicks = AnotherFurnitureAnimationCurves.CURTAIN_SLIDE_DURATION;
+                blockEntity.activeTicks = AnotherFurnitureAnimationCurves.SERVICE_BELL_PRESS_DURATION;
                 blockEntity.prevActiveTicks = blockEntity.activeTicks;
                 blockEntity.releaseTicks = SETTLED_RELEASE_TICKS;
                 blockEntity.prevReleaseTicks = SETTLED_RELEASE_TICKS;
