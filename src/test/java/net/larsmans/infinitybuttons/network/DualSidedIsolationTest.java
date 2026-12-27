@@ -68,6 +68,7 @@ class DualSidedIsolationTest {
         "net.larsmans.infinitybuttons.compat.bop.client.BopFantasyBlockEntityRenderer",
         "net.larsmans.infinitybuttons.compat.create.client.CreateClientCompat",
         "net.larsmans.infinitybuttons.compat.create.client.CreateMechanicalBlockEntityRenderer",
+        "net.larsmans.infinitybuttons.compat.deeperdarker.client.DeeperDarkerBlockEntityRenderer",
         "net.larsmans.infinitybuttons.compat.farmersdelight.client.FarmersDelightKitchenBlockEntityRenderer",
         "net.larsmans.infinitybuttons.compat.supplementaries.client.SupplementariesClientCompat",
         "net.larsmans.infinitybuttons.compat.supplementaries.client.SupplementariesMechanismBlockEntityRenderer",
@@ -120,7 +121,8 @@ class DualSidedIsolationTest {
                 "farmersdelight",
                 "handcrafted",
                 "waystones",
-                "anotherfurniture"
+                "anotherfurniture",
+                "deeperdarker"
         ));
         //? if neoforge {
         expectedCompatSubpackages.add("twilightforest");
@@ -182,6 +184,7 @@ class DualSidedIsolationTest {
                 "net/larsmans/infinitybuttons/compat/anotherfurniture/client/AnotherFurnitureMechanismBlockEntityRenderer",
                 "net/larsmans/infinitybuttons/compat/create/client/CreateClientCompat",
                 "net/larsmans/infinitybuttons/compat/create/client/CreateMechanicalBlockEntityRenderer",
+                "net/larsmans/infinitybuttons/compat/deeperdarker/client/DeeperDarkerBlockEntityRenderer",
                 "net/larsmans/infinitybuttons/compat/supplementaries/client/SupplementariesClientCompat",
                 "net/larsmans/infinitybuttons/compat/supplementaries/client/SupplementariesMechanismBlockEntityRenderer",
                 "net/larsmans/infinitybuttons/compat/twilightforest/client/TwilightForestClientCompat",
@@ -206,7 +209,8 @@ class DualSidedIsolationTest {
                 "net/larsmans/infinitybuttons/block/feedback/ButtonFeedbackHelper",
                 "net/larsmans/infinitybuttons/compat/twilightforest/TwilightForestCompat",
                 "net/larsmans/infinitybuttons/compat/waystones/WaystonesCompat",
-                "net/larsmans/infinitybuttons/compat/anotherfurniture/AnotherFurnitureCompat"
+                "net/larsmans/infinitybuttons/compat/anotherfurniture/AnotherFurnitureCompat",
+                "net/larsmans/infinitybuttons/compat/deeperdarker/DeeperDarkerCompat"
         );
         for (String internalName : expectedCommon) {
             assertFalse(

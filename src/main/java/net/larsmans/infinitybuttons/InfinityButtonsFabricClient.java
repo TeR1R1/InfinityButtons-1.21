@@ -24,6 +24,9 @@ import net.larsmans.infinitybuttons.compat.chipped.ChippedCompat;
 import net.larsmans.infinitybuttons.compat.chipped.client.ChippedWorkbenchBlockEntityRenderer;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
 import net.larsmans.infinitybuttons.compat.create.client.CreateClientCompat;
+import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlockEntities;
+import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerCompat;
+import net.larsmans.infinitybuttons.compat.deeperdarker.client.DeeperDarkerBlockEntityRenderer;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlockEntities;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
 import net.larsmans.infinitybuttons.compat.farmersdelight.client.FarmersDelightKitchenBlockEntityRenderer;
@@ -116,6 +119,12 @@ public class InfinityButtonsFabricClient implements ClientModInitializer {
         }
         if (IBServices.PLATFORM.isModLoaded(AnotherFurnitureCompat.ANOTHER_FURNITURE_MOD_ID)) {
             AnotherFurnitureClientCompat.registerBlockEntityRenderers();
+        }
+        if (IBServices.PLATFORM.isModLoaded(DeeperDarkerCompat.DEEPER_DARKER_MOD_ID)) {
+            BlockEntityRenderers.register(
+                    DeeperDarkerBlockEntities.DEEPER_DARKER_BUTTON.get(),
+                    DeeperDarkerBlockEntityRenderer::new
+            );
         }
     }
 

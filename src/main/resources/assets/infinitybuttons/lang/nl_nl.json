@@ -446,5 +446,13 @@
   "infinitybuttons.tooltip.service_bell_button": "Bel de receptiebel voor een heldere 20-tick redstone-puls.",
   "infinitybuttons.tooltip.grandfather_clock_button": "Slinger de verborgen slinger voor een geheime 40-tick redstone-puls.",
   "infinitybuttons.tooltip.lamp_pull_button": "Trek aan het lampsnoer voor warm licht en een 30-tick redstone-puls.",
-  "infinitybuttons.tooltip.curtain_button": "Schuif het gordijn opzij om een 30-tick redstone-puls naar de muur te sturen."
+  "infinitybuttons.tooltip.curtain_button": "Schuif het gordijn opzij om een 30-tick redstone-puls naar de muur te sturen.",
+  "block.infinitybuttons.sculk_jaw_button": "Sculkkaakknop",
+  "block.infinitybuttons.sculk_transmitter_button": "Sculkzenderknop",
+  "block.infinitybuttons.porous_sculk_gleam_button": "Poreuze sculkglansknop",
+  "block.infinitybuttons.ancient_vase_button": "Oude vaasknop",
+  "infinitybuttons.tooltip.sculk_jaw_button": "Klapt de sculkkaken dicht met een beet en sculkenergie wanneer ingedrukt",
+  "infinitybuttons.tooltip.sculk_transmitter_button": "Zendt een resonante sonische puls uit wanneer ingedrukt of geraakt door projectielen",
+  "infinitybuttons.tooltip.porous_sculk_gleam_button": "Ademt met bioluminescent sculklicht dat fel oplicht wanneer ingedrukt",
+  "infinitybuttons.tooltip.ancient_vase_button": "Vermomde oude vaas die trilt en sculkzielen vrijlaat wanneer ingedrukt"
 }

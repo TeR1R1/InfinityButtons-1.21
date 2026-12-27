@@ -39,6 +39,13 @@ import net.larsmans.infinitybuttons.compat.create.CreateCompat;
 import net.larsmans.infinitybuttons.compat.create.CreateItems;
 import net.larsmans.infinitybuttons.compat.create.CreateMechanicalAnimation;
 import net.larsmans.infinitybuttons.compat.create.CreateMechanicalButton;
+import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerAnimation;
+import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlockEntities;
+import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlocks;
+import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerButton;
+import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerCompat;
+import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerItems;
+import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerSoundHelper;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlockEntities;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
@@ -84,6 +91,7 @@ import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -176,6 +184,13 @@ class ModCompatIsolationTest {
         assertEquals("infinitybuttons:another_furniture_mechanism_button",
                 AnotherFurnitureBlockEntities.MECHANISM_BUTTON.getId().toString(),
                 "Expected another_furniture_mechanism_button BlockEntityType ID");
+        assertEquals(4, DeeperDarkerBlocks.BLOCKS.getEntries().size(), "Expected 4 Deeper and Darker compat blocks");
+        assertEquals(4, DeeperDarkerItems.ITEMS.getEntries().size(), "Expected 4 Deeper and Darker compat items");
+        assertEquals(1, DeeperDarkerBlockEntities.BLOCK_ENTITIES.getEntries().size(),
+                "Expected 1 Deeper and Darker button BlockEntityType");
+        assertEquals("infinitybuttons:deeperdarker_button",
+                DeeperDarkerBlockEntities.DEEPER_DARKER_BUTTON.getId().toString(),
+                "Expected deeperdarker_button BlockEntityType ID");
         //? if neoforge {
         assertEquals(23, TwilightForestBlocks.BLOCKS.getEntries().size(), "Expected 23 Twilight Forest compat blocks");
         assertEquals(23, TwilightForestItems.ITEMS.getEntries().size(), "Expected 23 Twilight Forest compat items");
@@ -525,6 +540,122 @@ class ModCompatIsolationTest {
     }
 
     @Test
+    void testDeeperDarkerButtonsBlockEntitySoundFallbackAndAnimation() {
+        assertTrue(EntityBlock.class.isAssignableFrom(DeeperDarkerButton.class),
+                "DeeperDarkerButton must implement EntityBlock for smooth BER animations");
+        assertEquals(1, DeeperDarkerBlockEntities.BLOCK_ENTITIES.getEntries().size(),
+                "Expected 1 Deeper and Darker button BlockEntityType");
+        assertEquals("infinitybuttons:deeperdarker_button",
+                DeeperDarkerBlockEntities.DEEPER_DARKER_BUTTON.getId().toString(),
+                "Expected deeperdarker_button BlockEntityType ID");
+        assertEquals(Set.of(
+                "sculk_jaw_button",
+                "sculk_transmitter_button",
+                "porous_sculk_gleam_button",
+                "ancient_vase_button"
+        ), blockPaths(DeeperDarkerBlocks.BLOCKS.getEntries()),
+                "Expected exact 4 curated Deeper and Darker interactive mechanism blocks");
+
+        assertTrue(DeeperDarkerButton.Variant.SCULK_TRANSMITTER.projectile(),
+                "Sculk transmitter button must be projectile-activatable");
+        assertEquals(25, DeeperDarkerButton.Variant.SCULK_JAW.pressTicks());
+        assertEquals(30, DeeperDarkerButton.Variant.SCULK_TRANSMITTER.pressTicks());
+        assertEquals(40, DeeperDarkerButton.Variant.POROUS_SCULK_GLEAM.pressTicks());
+        assertEquals(20, DeeperDarkerButton.Variant.ANCIENT_VASE.pressTicks());
+
+        // Animation math boundary checks and NaN safety
+        assertEquals(0.0f, DeeperDarkerAnimation.clamp01(-0.5f), 1.0e-5f);
+        assertEquals(0.0f, DeeperDarkerAnimation.clamp01(Float.NaN), 1.0e-5f);
+        assertEquals(1.0f, DeeperDarkerAnimation.clamp01(1.5f), 1.0e-5f);
+        assertEquals(0.0f, DeeperDarkerAnimation.easeOutBack(0.0f), 1.0e-5f);
+        assertTrue(DeeperDarkerAnimation.easeOutBack(0.65f) > 1.0f,
+                "Expected easeOutBack to overshoot past 1.0");
+        assertEquals(1.0f, DeeperDarkerAnimation.easeOutBack(1.0f), 1.0e-5f);
+        assertEquals(0.0f, DeeperDarkerAnimation.easeOutCubic(0.0f), 1.0e-5f);
+        assertEquals(1.0f, DeeperDarkerAnimation.easeOutCubic(1.0f), 1.0e-5f);
+        assertEquals(0.0f, DeeperDarkerAnimation.easeInOutCubic(0.0f), 1.0e-5f);
+        assertEquals(0.5f, DeeperDarkerAnimation.easeInOutCubic(0.5f), 1.0e-5f);
+        assertEquals(1.0f, DeeperDarkerAnimation.easeInOutCubic(1.0f), 1.0e-5f);
+        assertTrue(DeeperDarkerAnimation.dampedSpringImpulse(1.0f, 1.85f, 0.32f) > 0.0f,
+                "Expected dampedSpringImpulse to oscillate cleanly");
+        assertTrue(Math.abs(DeeperDarkerAnimation.dampedSpringImpulse(40.0f, 1.85f, 0.32f)) < 1.0e-4f,
+                "Expected dampedSpringImpulse to decay to near zero");
+
+        for (float t = 0.0f; t <= 60.0f; t += 5.0f) {
+            float breath = DeeperDarkerAnimation.breathingWave(t, 56.0f);
+            float pulse = DeeperDarkerAnimation.sonicPulseWave(t, 6.0f);
+            assertTrue(breath >= 0.0f && breath <= 1.0f, "breathingWave out of [0,1]: " + breath);
+            assertTrue(pulse >= 0.0f && pulse <= 1.0f, "sonicPulseWave out of [0,1]: " + pulse);
+            int frame = DeeperDarkerAnimation.gleamFrameIndex(breath, t / 60.0f);
+            assertTrue(frame >= 0 && frame <= 6, "gleamFrameIndex out of [0,6]: " + frame);
+        }
+
+        for (DeeperDarkerButton.Variant variant : DeeperDarkerButton.Variant.values()) {
+            assertTrue(variant.pressedLight() > variant.restingLight(),
+                    "Expected pressedLight > restingLight for " + variant);
+            DeeperDarkerAnimation.DeeperDarkerPose restPose =
+                    DeeperDarkerAnimation.solvePose(variant, 0.0f, 40.0f, 10.0f, false, 0.0f);
+            DeeperDarkerAnimation.DeeperDarkerPose midPose =
+                    DeeperDarkerAnimation.solvePose(variant, 0.5f, 4.0f, 10.0f, true, 0.5f);
+            DeeperDarkerAnimation.DeeperDarkerPose pressedPose =
+                    DeeperDarkerAnimation.solvePose(variant, 1.0f, 40.0f, 10.0f, true, 0.0f);
+            for (DeeperDarkerAnimation.DeeperDarkerPose pose : List.of(
+                    restPose, midPose, pressedPose, DeeperDarkerAnimation.DeeperDarkerPose.restFor(variant))) {
+                assertTrue(Float.isFinite(pose.buttonHeightPx()) && pose.buttonHeightPx() > 0.0f);
+                assertTrue(Float.isFinite(pose.scaleXZ()) && pose.scaleXZ() > 0.5f);
+                assertTrue(Float.isFinite(pose.scaleY()) && pose.scaleY() > 0.5f);
+                assertTrue(Float.isFinite(pose.tiltXDeg()) && Float.isFinite(pose.tiltZDeg()));
+                assertTrue(Float.isFinite(pose.glowAlpha()) && pose.glowAlpha() >= 0.0f && pose.glowAlpha() <= 1.0f);
+                assertTrue(Float.isFinite(pose.glowScale()) && pose.glowScale() > 0.0f);
+                assertTrue(Float.isFinite(pose.accentLiftPx()) && Float.isFinite(pose.accentSpinDeg()));
+                assertTrue(pose.gleamFrame() >= 0 && pose.gleamFrame() <= 6);
+            }
+            assertTrue(restPose.buttonHeightPx() > pressedPose.buttonHeightPx(),
+                    "Expected pressed height < rest height for " + variant);
+            assertTrue(pressedPose.glowAlpha() > restPose.glowAlpha(),
+                    "Expected pressed glowAlpha > rest glowAlpha for " + variant);
+        }
+
+        // Runtime sound lookup must gracefully fall back to vanilla sounds when deeperdarker is absent
+        assertEquals(
+                SoundEvents.EVOKER_FANGS_ATTACK,
+                DeeperDarkerSoundHelper.resolve(DeeperDarkerSoundHelper.SOUND_SNAPPER_BITE, SoundEvents.EVOKER_FANGS_ATTACK),
+                "Snapper bite sound lookup must fall back when deeperdarker is absent"
+        );
+        assertEquals(
+                SoundEvents.SCULK_CLICKING,
+                DeeperDarkerSoundHelper.resolve(DeeperDarkerSoundHelper.SOUND_TRANSMITTER_LINK, SoundEvents.SCULK_CLICKING),
+                "Transmitter link sound lookup must fall back when deeperdarker is absent"
+        );
+        assertEquals(
+                SoundEvents.WARDEN_SONIC_BOOM,
+                DeeperDarkerSoundHelper.resolve(DeeperDarkerSoundHelper.SOUND_SONIC_BOOM, SoundEvents.WARDEN_SONIC_BOOM),
+                "Sonic boom sound lookup must fall back when deeperdarker is absent"
+        );
+        assertEquals(
+                SoundEvents.DECORATED_POT_HIT,
+                DeeperDarkerSoundHelper.resolve(DeeperDarkerSoundHelper.SOUND_VASE_HIT, SoundEvents.DECORATED_POT_HIT),
+                "Vase hit sound lookup must fall back when deeperdarker is absent"
+        );
+        assertEquals(
+                SoundEvents.SCULK_CLICKING,
+                DeeperDarkerSoundHelper.resolvePath("not a valid id!", SoundEvents.SCULK_CLICKING),
+                "Invalid sound path must gracefully fall back"
+        );
+        assertEquals(
+                SoundEvents.SCULK_CLICKING,
+                DeeperDarkerSoundHelper.resolvePath("", SoundEvents.SCULK_CLICKING),
+                "Blank sound path must gracefully fall back"
+        );
+
+        RandomSource random = RandomSource.create(2026L);
+        for (int i = 0; i < 32; i++) {
+            float pitch = DeeperDarkerSoundHelper.randomPitch(random, 1.0f, 0.2f);
+            assertTrue(pitch >= 0.5f && pitch <= 2.0f, "randomPitch out of bounds [0.5, 2.0]: " + pitch);
+        }
+    }
+
+    @Test
     void testFarmersDelightKitchenButtonsAndBackwardsCompatibility() {
         Set<String> fdBlocks = blockPaths(FarmersDelightBlocks.BLOCKS.getEntries());
         assertTrue(fdBlocks.contains("tatami_secret_button"), "Existing tatami_secret_button must remain registered");
@@ -709,6 +840,7 @@ class ModCompatIsolationTest {
         verifyDatapackConditions(dataRoot, itemPaths(WaystonesItems.ITEMS.getEntries()), WaystonesCompat.WAYSTONES_MOD_ID, failures);
         verifyDatapackConditions(dataRoot, itemPaths(ChippedItems.ITEMS.getEntries()), ChippedCompat.CHIPPED_MOD_ID, failures);
         verifyDatapackConditions(dataRoot, itemPaths(AnotherFurnitureItems.ITEMS.getEntries()), AnotherFurnitureCompat.ANOTHER_FURNITURE_MOD_ID, failures);
+        verifyDatapackConditions(dataRoot, itemPaths(DeeperDarkerItems.ITEMS.getEntries()), DeeperDarkerCompat.DEEPER_DARKER_MOD_ID, failures);
         //? if neoforge {
         verifyDatapackConditions(dataRoot, itemPaths(TwilightForestItems.ITEMS.getEntries()), TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, failures);
         //?} else {
@@ -736,12 +868,13 @@ class ModCompatIsolationTest {
         allCompatBlocks.addAll(blockPaths(WaystonesBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(ChippedBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(AnotherFurnitureBlocks.BLOCKS.getEntries()));
+        allCompatBlocks.addAll(blockPaths(DeeperDarkerBlocks.BLOCKS.getEntries()));
         //? if neoforge {
         allCompatBlocks.addAll(blockPaths(TwilightForestBlocks.BLOCKS.getEntries()));
         //?} else {
         /*allCompatBlocks.addAll(NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(162, allCompatBlocks.size(), "Expected 162 total compat blocks");
+        assertEquals(166, allCompatBlocks.size(), "Expected 166 total compat blocks");
 
         Set<String> allCompatItems = new TreeSet<>();
         allCompatItems.addAll(itemPaths(CreateItems.ITEMS.getEntries()));
@@ -753,12 +886,13 @@ class ModCompatIsolationTest {
         allCompatItems.addAll(itemPaths(WaystonesItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(ChippedItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(AnotherFurnitureItems.ITEMS.getEntries()));
+        allCompatItems.addAll(itemPaths(DeeperDarkerItems.ITEMS.getEntries()));
         //? if neoforge {
         allCompatItems.addAll(itemPaths(TwilightForestItems.ITEMS.getEntries()));
         //?} else {
         /*allCompatItems.addAll(NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(160, allCompatItems.size(), "Expected 160 total compat items");
+        assertEquals(164, allCompatItems.size(), "Expected 164 total compat items");
 
         List<String> failures = new ArrayList<>();
 
@@ -865,6 +999,7 @@ class ModCompatIsolationTest {
         map.put("net/blay09/mods/waystones/", "net/larsmans/infinitybuttons/compat/waystones/");
         map.put("earth/terrarium/chipped/", "net/larsmans/infinitybuttons/compat/chipped/");
         map.put("com/starfish_studios/another_furniture/", "net/larsmans/infinitybuttons/compat/anotherfurniture/");
+        map.put("com/kyanite/deeperdarker/", "net/larsmans/infinitybuttons/compat/deeperdarker/");
         return Map.copyOf(map);
     }
 
@@ -890,6 +1025,8 @@ class ModCompatIsolationTest {
                 () -> Class.forName("earth.terrarium.chipped.Chipped"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("com.starfish_studios.another_furniture.AnotherFurniture"));
+        assertThrows(ClassNotFoundException.class,
+                () -> Class.forName("com.kyanite.deeperdarker.DeeperAndDarker"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("snownee.jade.api.IWailaPlugin"));
         assertThrows(ClassNotFoundException.class,
@@ -998,6 +1135,19 @@ class ModCompatIsolationTest {
                 "Expected injected Another Furniture reference in always-loaded AnotherFurnitureCompat to be flagged");
         assertTrue(afViolations.get(0).contains("net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureCompat"),
                 "Expected violation message to report AnotherFurnitureCompat, got: " + afViolations);
+
+        CompiledClass leakingDeeperDarkerCompat = new CompiledClass(
+                "net/larsmans/infinitybuttons/compat/deeperdarker/DeeperDarkerCompat",
+                new ConstantPoolSnapshot(
+                        List.of("com/kyanite/deeperdarker/DeeperAndDarker"),
+                        List.of("Lcom/kyanite/deeperdarker/DeeperAndDarker;")
+                )
+        );
+        List<String> ddViolations = findOptionalModViolations(List.of(leakingDeeperDarkerCompat));
+        assertFalse(ddViolations.isEmpty(),
+                "Expected injected Deeper and Darker reference in always-loaded DeeperDarkerCompat to be flagged");
+        assertTrue(ddViolations.get(0).contains("net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerCompat"),
+                "Expected violation message to report DeeperDarkerCompat, got: " + ddViolations);
 
         CompiledClass allowedCreateImpl = new CompiledClass(
                 "net/larsmans/infinitybuttons/compat/create/CreateContraptionCompat",

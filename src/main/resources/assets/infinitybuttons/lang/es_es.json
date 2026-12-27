@@ -446,5 +446,13 @@
   "infinitybuttons.tooltip.service_bell_button": "Toca el timbre de recepción para emitir un pulso de redstone de 20 ticks.",
   "infinitybuttons.tooltip.grandfather_clock_button": "Mueve el péndulo oculto para emitir un pulso secreto de redstone de 40 ticks.",
   "infinitybuttons.tooltip.lamp_pull_button": "Tira del cordón de la lámpara para iluminar y emitir un pulso de redstone de 30 ticks.",
-  "infinitybuttons.tooltip.curtain_button": "Aparta la cortina para emitir un pulso de redstone de 30 ticks hacia la pared."
+  "infinitybuttons.tooltip.curtain_button": "Aparta la cortina para emitir un pulso de redstone de 30 ticks hacia la pared.",
+  "block.infinitybuttons.sculk_jaw_button": "Botón de mandíbula de sculk",
+  "block.infinitybuttons.sculk_transmitter_button": "Botón transmisor de sculk",
+  "block.infinitybuttons.porous_sculk_gleam_button": "Botón de brillo de sculk poroso",
+  "block.infinitybuttons.ancient_vase_button": "Botón de vasija antigua",
+  "infinitybuttons.tooltip.sculk_jaw_button": "Cierra sus mandíbulas de sculk de un mordisco y libera energía sculk al pulsarse",
+  "infinitybuttons.tooltip.sculk_transmitter_button": "Emite un pulso sónico resonante al pulsarse o recibir proyectiles",
+  "infinitybuttons.tooltip.porous_sculk_gleam_button": "Pulsa con luz bioluminiscente de sculk que brilla intensamente al pulsarse",
+  "infinitybuttons.tooltip.ancient_vase_button": "Vasija antigua camuflada que vibra y libera almas de sculk al pulsarse"
 }

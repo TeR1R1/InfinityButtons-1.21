@@ -446,5 +446,13 @@
   "infinitybuttons.tooltip.service_bell_button": "轻拍前台服务铃，发出清脆铃声并输出 20 刻红石脉冲。",
   "infinitybuttons.tooltip.grandfather_clock_button": "拨动隐藏的落地钟钟摆，输出 40 刻隐蔽红石脉冲。",
   "infinitybuttons.tooltip.lamp_pull_button": "拉动台灯拉绳点亮暖光，并输出 30 刻红石脉冲。",
-  "infinitybuttons.tooltip.curtain_button": "轻拨墙面窗帘，向后方墙体输出 30 刻红石脉冲。"
+  "infinitybuttons.tooltip.curtain_button": "轻拨墙面窗帘，向后方墙体输出 30 刻红石脉冲。",
+  "block.infinitybuttons.sculk_jaw_button": "幽匿颚按钮",
+  "block.infinitybuttons.sculk_transmitter_button": "幽匿发射器按钮",
+  "block.infinitybuttons.porous_sculk_gleam_button": "多孔幽匿微光按钮",
+  "block.infinitybuttons.ancient_vase_button": "远古陶罐暗钮",
+  "infinitybuttons.tooltip.sculk_jaw_button": "按下时咬合幽匿巨颚并迸发幽匿粒子",
+  "infinitybuttons.tooltip.sculk_transmitter_button": "按下或被弹射物击中时释放共振声波脉冲与幽匿充能",
+  "infinitybuttons.tooltip.porous_sculk_gleam_button": "以深暗生物微光律动呼吸，按下时亮度显著跃升",
+  "infinitybuttons.tooltip.ancient_vase_button": "伪装为远古陶罐的暗钮，按下时轻震并释放幽匿灵魂"
 }

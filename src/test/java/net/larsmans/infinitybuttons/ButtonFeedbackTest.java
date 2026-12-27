@@ -52,6 +52,7 @@ import net.larsmans.infinitybuttons.compat.anotherfurniture.ServiceBellButton;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
+import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerButton;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
@@ -233,6 +234,7 @@ class ButtonFeedbackTest {
                 TorchButton.class,
                 WallTorchButton.class,
                 BopFantasyButton.class,
+                DeeperDarkerButton.class,
                 FarmersDelightKitchenButton.class,
                 HandcraftedOvenSecretButton.class,
                 HandcraftedPropButton.class,
@@ -691,6 +693,109 @@ class ButtonFeedbackTest {
             case WAYSTONE, DEEPSLATE_WAYSTONE, BLACKSTONE_WAYSTONE, END_STONE_WAYSTONE -> pressed ? 3 : 2;
             case WARP_PLATE_LOCK -> 3;
             case SHARESTONE, PORTSTONE -> pressed ? 3 : 2;
+        };
+    }
+
+    @Test
+    void testDeeperDarkerButtonRespectsEnhancedButtonSoundsToggle(@TempDir Path tempDir) throws Exception {
+        assertTrue(ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled(), "enhancedButtonSounds should default to true");
+
+        Method playClickSound = DeeperDarkerButton.class.getDeclaredMethod(
+                "playClickSound",
+                Player.class,
+                LevelAccessor.class,
+                BlockPos.class,
+                boolean.class
+        );
+        playClickSound.setAccessible(true);
+        Method getClickSound = DeeperDarkerButton.class.getDeclaredMethod("getClickSound", boolean.class);
+        getClickSound.setAccessible(true);
+
+        List<DeeperDarkerButton> buttons = new ArrayList<>();
+        for (DeeperDarkerButton.Variant variant : DeeperDarkerButton.Variant.values()) {
+            buttons.add(constructTestBlock(
+                    () -> new DeeperDarkerButton(DeeperDarkerButton.createProperties(variant), variant)
+            ));
+        }
+
+        // 1. Client with enhancedButtonSounds=true: primary + sculk/sonic overlay sounds
+        for (DeeperDarkerButton button : buttons) {
+            DeeperDarkerButton.Variant variant = button.getVariant();
+            for (boolean pressed : new boolean[]{true, false}) {
+                List<RecordedSound> sounds = new ArrayList<>();
+                LevelAccessor clientLevel = createSoundRecordingLevel(true, RandomSource.create(42L), sounds);
+                playClickSound.invoke(button, null, clientLevel, BlockPos.ZERO, pressed);
+
+                int expectedCount = expectedDeeperDarkerEnhancedSoundCount(variant, pressed);
+                assertEquals(
+                        expectedCount,
+                        sounds.size(),
+                        () -> "Expected " + expectedCount + " sounds on client (enhanced=true) for "
+                                + variant + " pressed=" + pressed
+                );
+                SoundEvent expectedPrimary = (SoundEvent) getClickSound.invoke(button, pressed);
+                assertSame(
+                        expectedPrimary,
+                        sounds.get(0).sound(),
+                        () -> "Expected primary click sound first for " + variant + " pressed=" + pressed
+                );
+            }
+        }
+
+        // Disable enhancedButtonSounds in client config
+        InfinityButtonsConfig.saveClient(
+                tempDir,
+                new InfinityButtonsConfig.ClientConfig(false, true, true, true, true, false)
+        );
+        InfinityButtonsConfig.loadClient(tempDir);
+        assertFalse(ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled(),
+                "enhancedButtonSounds should be false after loading disabled config");
+
+        // 2. Client with enhancedButtonSounds=false: only 1 primary sound per variant
+        // 3. Server with client enhancedButtonSounds=false: full layered sounds unaffected
+        for (DeeperDarkerButton button : buttons) {
+            DeeperDarkerButton.Variant variant = button.getVariant();
+            for (boolean pressed : new boolean[]{true, false}) {
+                SoundEvent expectedPrimary = (SoundEvent) getClickSound.invoke(button, pressed);
+
+                List<RecordedSound> disabledClientSounds = new ArrayList<>();
+                LevelAccessor disabledClientLevel = createSoundRecordingLevel(true, RandomSource.create(42L), disabledClientSounds);
+                playClickSound.invoke(button, null, disabledClientLevel, BlockPos.ZERO, pressed);
+                assertEquals(
+                        1,
+                        disabledClientSounds.size(),
+                        () -> "Expected only 1 primary sound on client (enhanced=false) for "
+                                + variant + " pressed=" + pressed
+                );
+                assertSame(
+                        expectedPrimary,
+                        disabledClientSounds.get(0).sound(),
+                        () -> "Expected primary click sound on client (enhanced=false) for "
+                                + variant + " pressed=" + pressed
+                );
+
+                List<RecordedSound> serverSounds = new ArrayList<>();
+                LevelAccessor serverLevel = createSoundRecordingLevel(false, RandomSource.create(42L), serverSounds);
+                playClickSound.invoke(button, null, serverLevel, BlockPos.ZERO, pressed);
+                int expectedServerCount = expectedDeeperDarkerEnhancedSoundCount(variant, pressed);
+                assertEquals(
+                        expectedServerCount,
+                        serverSounds.size(),
+                        () -> "Expected " + expectedServerCount + " sounds on server regardless of client toggle for "
+                                + variant + " pressed=" + pressed
+                );
+                assertSame(
+                        expectedPrimary,
+                        serverSounds.get(0).sound(),
+                        () -> "Expected primary click sound first on server for " + variant + " pressed=" + pressed
+                );
+            }
+        }
+    }
+
+    private static int expectedDeeperDarkerEnhancedSoundCount(DeeperDarkerButton.Variant variant, boolean pressed) {
+        return switch (variant) {
+            case SCULK_JAW, SCULK_TRANSMITTER, POROUS_SCULK_GLEAM, ANCIENT_VASE -> pressed ? 3 : 2;
         };
     }
 

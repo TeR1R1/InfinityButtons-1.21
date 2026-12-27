@@ -446,5 +446,13 @@
   "infinitybuttons.tooltip.service_bell_button": "Klingelt die Rezeptionsklingel für einen klaren 20-Tick-Redstone-Impuls.",
   "infinitybuttons.tooltip.grandfather_clock_button": "Schwingt das versteckte Pendel für einen geheimen 40-Tick-Redstone-Impuls.",
   "infinitybuttons.tooltip.lamp_pull_button": "Zieht an der Lampenschnur für warmes Licht und einen 30-Tick-Redstone-Impuls.",
-  "infinitybuttons.tooltip.curtain_button": "Schiebt den Vorhang leicht beiseite und sendet einen 30-Tick-Impuls in die Wand."
+  "infinitybuttons.tooltip.curtain_button": "Schiebt den Vorhang leicht beiseite und sendet einen 30-Tick-Impuls in die Wand.",
+  "block.infinitybuttons.sculk_jaw_button": "Sculk-Kiefer-Knopf",
+  "block.infinitybuttons.sculk_transmitter_button": "Sculk-Sender-Knopf",
+  "block.infinitybuttons.porous_sculk_gleam_button": "Poröser Sculk-Glanz-Knopf",
+  "block.infinitybuttons.ancient_vase_button": "Antike Vasen-Knopf",
+  "infinitybuttons.tooltip.sculk_jaw_button": "Schnappt beim Drücken mit Sculk-Kiefern zu und setzt Sculk-Energie frei",
+  "infinitybuttons.tooltip.sculk_transmitter_button": "Sendet beim Drücken oder Projektil-Treffer einen resonanten Schallimpuls aus",
+  "infinitybuttons.tooltip.porous_sculk_gleam_button": "Pulsiert mit biolumineszentem Sculk-Licht und leuchtet beim Drücken hell auf",
+  "infinitybuttons.tooltip.ancient_vase_button": "Getarnte antike Vase, die beim Drücken bebt und Sculk-Seelen freisetzt"
 }

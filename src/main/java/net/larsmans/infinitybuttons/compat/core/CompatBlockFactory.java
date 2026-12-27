@@ -1,6 +1,9 @@
 package net.larsmans.infinitybuttons.compat.core;
 
 import net.larsmans.infinitybuttons.InfinityButtons;
+//? if >=1.21.5 {
+/*import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
+*///?}
 import net.larsmans.infinitybuttons.block.custom.button.ArrowButton;
 import net.larsmans.infinitybuttons.block.custom.button.StoneButton;
 import net.larsmans.infinitybuttons.block.custom.button.WoodenButton;
@@ -12,12 +15,20 @@ import net.larsmans.infinitybuttons.registry.IBRegistrationHelpers;
 import net.larsmans.infinitybuttons.registry.IBRegistry;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.core.registries.Registries;
+//? if >=1.21.5 {
+/*import net.minecraft.network.chat.Component;
+*///?}
 //? if >=1.21.4 {
 /*import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 *///?}
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+//? if >=1.21.5 {
+/*import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
+*///?}
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -27,7 +38,14 @@ import net.neoforged.bus.api.IEventBus;
 //?}
 import org.jetbrains.annotations.Nullable;
 
+//? if >=1.21.5 {
+/*import java.util.ArrayList;
+import java.util.List;
+*///?}
 import java.util.Objects;
+//? if >=1.21.5 {
+/*import java.util.function.Consumer;
+*///?}
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -459,7 +477,30 @@ public final class CompatBlockFactory {
     public RegistryEntry<Item> registerBlockItem(String name, RegistryEntry<? extends Block> block) {
         String itemName = requireNonBlank(name, "name");
         Objects.requireNonNull(block, "block");
-        return this.itemRegistry.register(itemName, () -> new BlockItem(block.get(), blockItemProperties(itemName)));
+        return this.itemRegistry.register(itemName, () -> {
+            Block resolvedBlock = block.get();
+            Item.Properties props = blockItemProperties(itemName);
+            //? if >=1.21.5 {
+            /*if (resolvedBlock instanceof HoverTextBlock hoverTextBlock) {
+                return new BlockItem(resolvedBlock, props) {
+                    @Override
+                    public void appendHoverText(
+                            ItemStack stack,
+                            Item.TooltipContext context,
+                            TooltipDisplay tooltipDisplay,
+                            Consumer<Component> tooltipAdder,
+                            TooltipFlag flag
+                    ) {
+                        super.appendHoverText(stack, context, tooltipDisplay, tooltipAdder, flag);
+                        List<Component> lines = new ArrayList<>();
+                        hoverTextBlock.appendHoverText(stack, context, lines, flag);
+                        lines.forEach(tooltipAdder);
+                    }
+                };
+            }
+            *///?}
+            return new BlockItem(resolvedBlock, props);
+        });
     }
 
     public Supplier<Block> lazyModBlock(String blockPath) {
