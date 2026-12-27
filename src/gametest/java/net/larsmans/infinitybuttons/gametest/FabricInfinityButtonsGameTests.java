@@ -497,6 +497,15 @@ public final class FabricInfinityButtonsGameTests {
     ^///?} else {
     @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
     //?}
+    public void letterButtonSelectRejectsDisallowedInteraction(GameTestHelper helper) {
+        NetworkPayloadGameTests.letterButtonSelectRejectsDisallowedInteraction(helper);
+    }
+
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 100)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
+    //?}
     public void serverPacketDispatchSmokeTest(GameTestHelper helper) {
         NetworkPayloadGameTests.serverPacketDispatchSmokeTest(helper);
     }

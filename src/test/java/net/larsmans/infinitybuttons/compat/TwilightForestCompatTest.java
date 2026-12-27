@@ -1,9 +1,6 @@
 package net.larsmans.infinitybuttons.compat;
 
 //? if neoforge {
-//? if >=1.21.4 {
-/*import net.larsmans.infinitybuttons.InfinityButtons;
-*///?}
 import net.larsmans.infinitybuttons.MinecraftTestBootstrapExtension;
 import net.larsmans.infinitybuttons.block.custom.button.TrophyButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
@@ -21,12 +18,6 @@ import net.larsmans.infinitybuttons.compat.twilightforest.client.TwilightForestC
 import net.larsmans.infinitybuttons.compat.twilightforest.client.TwilightMechanismArticulatedRenderer;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.MappedRegistry;
-import net.minecraft.core.registries.BuiltInRegistries;
-//? if >=1.21.4 {
-/*import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
-*///?}
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
@@ -39,12 +30,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-import java.lang.reflect.Field;
-import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
-import java.util.function.Supplier;
 
+import static net.larsmans.infinitybuttons.TestBlockFactory.constructTestBlock;
+import static net.larsmans.infinitybuttons.TestBlockFactory.testBlockProperties;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -86,7 +76,7 @@ class TwilightForestCompatTest {
                     .strength(1.0f)
                     .sound(SoundType.WOOD)
                     .lightLevel(state -> state.getValue(TwilightBossTrophyButton.PRESSED) ? 7 : 0);
-            TwilightBossTrophyButton trophy = constructBlock(() -> new TwilightBossTrophyButton(props, type));
+            TwilightBossTrophyButton trophy = constructTestBlock(() -> new TwilightBossTrophyButton(props, type));
 
             assertInstanceOf(TrophyButton.class, trophy);
             assertEquals(type, trophy.getBossType());
@@ -117,7 +107,7 @@ class TwilightForestCompatTest {
         BlockBehaviour.Properties props = testBlockProperties("carminite_reactor_button")
                 .strength(1.5f, 6.0f)
                 .lightLevel(state -> state.getValue(CarminiteReactorButton.PRESSED) ? 13 : 4);
-        CarminiteReactorButton reactor = constructBlock(
+        CarminiteReactorButton reactor = constructTestBlock(
                 () -> new CarminiteReactorButton(props, () -> Blocks.REDSTONE_BLOCK)
         );
 
@@ -142,13 +132,13 @@ class TwilightForestCompatTest {
 
     @Test
     void testFireflyAndCicadaJarButtonsPropertiesLightAndRenderLayer() {
-        TwilightJarButton fireflyJar = constructBlock(() -> new TwilightJarButton(
+        TwilightJarButton fireflyJar = constructTestBlock(() -> new TwilightJarButton(
                 testBlockProperties("firefly_jar_button")
                         .noOcclusion()
                         .lightLevel(TwilightJarButton.JarType.FIREFLY::lightForState),
                 TwilightJarButton.JarType.FIREFLY
         ));
-        TwilightJarButton cicadaJar = constructBlock(() -> new TwilightJarButton(
+        TwilightJarButton cicadaJar = constructTestBlock(() -> new TwilightJarButton(
                 testBlockProperties("cicada_jar_button")
                         .noOcclusion()
                         .lightLevel(TwilightJarButton.JarType.CICADA::lightForState),
@@ -195,15 +185,15 @@ class TwilightForestCompatTest {
     void testZeroBlockEntityArticulatedRendererNonlinearEasingAndAudioRandomization() {
         TwilightForestClientCompat.registerArticulatedRenderers();
 
-        TwilightBossTrophyButton naga = constructBlock(() -> new TwilightBossTrophyButton(
+        TwilightBossTrophyButton naga = constructTestBlock(() -> new TwilightBossTrophyButton(
                 testBlockProperties("naga_trophy_button_anim"),
                 TwilightBossTrophyButton.BossTrophyType.NAGA
         ));
-        CarminiteReactorButton reactor = constructBlock(() -> new CarminiteReactorButton(
+        CarminiteReactorButton reactor = constructTestBlock(() -> new CarminiteReactorButton(
                 testBlockProperties("carminite_reactor_button_anim"),
                 () -> Blocks.REDSTONE_BLOCK
         ));
-        TwilightJarButton fireflyJar = constructBlock(() -> new TwilightJarButton(
+        TwilightJarButton fireflyJar = constructTestBlock(() -> new TwilightJarButton(
                 testBlockProperties("firefly_jar_button_anim"),
                 TwilightJarButton.JarType.FIREFLY
         ));
@@ -306,44 +296,6 @@ class TwilightForestCompatTest {
         for (int i = 0; i < 32; i++) {
             float pitch = TwilightSoundHelper.randomPitch(random, 1.0f, 0.14f);
             assertTrue(pitch >= 0.92f && pitch <= 1.08f, "Randomized pitch out of expected spread: " + pitch);
-        }
-    }
-
-    private static BlockBehaviour.Properties testBlockProperties(String name) {
-        BlockBehaviour.Properties props = BlockBehaviour.Properties.of();
-        //? if >=1.21.4 {
-        /*props.setId(ResourceKey.create(Registries.BLOCK,
-                ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, name)));
-        *///?}
-        return props;
-    }
-
-    private static <T extends Block> T constructBlock(Supplier<T> factory) {
-        if (!(BuiltInRegistries.BLOCK instanceof MappedRegistry<?> mappedRegistry)) {
-            return factory.get();
-        }
-        try {
-            Field frozenField = MappedRegistry.class.getDeclaredField("frozen");
-            frozenField.setAccessible(true);
-            boolean wasFrozen = frozenField.getBoolean(mappedRegistry);
-            if (!wasFrozen) {
-                return factory.get();
-            }
-            Field intrusiveField = MappedRegistry.class.getDeclaredField("unregisteredIntrusiveHolders");
-            intrusiveField.setAccessible(true);
-            frozenField.setBoolean(mappedRegistry, false);
-            try {
-                T block = factory.get();
-                Object holders = intrusiveField.get(mappedRegistry);
-                if (holders instanceof Map<?, ?> holderMap) {
-                    holderMap.remove(block);
-                }
-                return block;
-            } finally {
-                frozenField.setBoolean(mappedRegistry, true);
-            }
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("Failed to construct test block on frozen registry", e);
         }
     }
 }
