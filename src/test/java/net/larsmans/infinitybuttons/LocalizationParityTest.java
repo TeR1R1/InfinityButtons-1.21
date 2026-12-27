@@ -27,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class LocalizationParityTest {
 
     private static final String BASE_LOCALE_FILE = "en_us.json";
+    private static final String ITEM_TAG_KEY_PREFIX = "tag.item.infinitybuttons.";
 
     @Test
     void testAllLocaleFilesHaveKeyParityNonBlankValuesAndNoDuplicateKeys() throws IOException {
@@ -76,21 +77,63 @@ class LocalizationParityTest {
         assertTrue(failures.isEmpty(), () -> "Localization parity failures:\n - " + String.join("\n - ", failures));
     }
 
+    @Test
+    void testAllItemTagsHaveTranslationKeysInBaseLocale() throws IOException {
+        Path langDir = resolveLangDirectory();
+        Path itemTagsDir = resolveItemTagsDirectory();
+        List<Path> itemTagFiles = listJsonFiles(itemTagsDir);
+
+        assertFalse(itemTagFiles.isEmpty(), "Expected item tag files under " + itemTagsDir);
+
+        List<String> parseFailures = new ArrayList<>();
+        ParsedLocale baseLocale = parseLocaleFile(langDir.resolve(BASE_LOCALE_FILE), parseFailures);
+        assertTrue(parseFailures.isEmpty(),
+                () -> "Failed to parse " + BASE_LOCALE_FILE + ":\n - " + String.join("\n - ", parseFailures));
+
+        Set<String> baseKeys = baseLocale.keys();
+        List<String> missingTagKeys = new ArrayList<>();
+
+        for (Path tagFile : itemTagFiles) {
+            String fileName = tagFile.getFileName().toString();
+            String tagName = fileName.substring(0, fileName.length() - ".json".length());
+            String expectedKey = ITEM_TAG_KEY_PREFIX + tagName;
+            if (!baseKeys.contains(expectedKey)) {
+                missingTagKeys.add(expectedKey + " (from " + fileName + ")");
+            }
+        }
+
+        assertTrue(missingTagKeys.isEmpty(),
+                () -> BASE_LOCALE_FILE + " is missing item tag translation key(s):\n - "
+                        + String.join("\n - ", missingTagKeys));
+    }
+
     static Path resolveLangDirectory() {
+        return resolveResourceDirectory("src/main/resources/assets/infinitybuttons/lang");
+    }
+
+    static Path resolveItemTagsDirectory() {
+        return resolveResourceDirectory("src/main/resources/data/infinitybuttons/tags/item");
+    }
+
+    private static Path resolveResourceDirectory(String relativePath) {
         Path current = Path.of("").toAbsolutePath().normalize();
         while (current != null) {
-            Path candidate = current.resolve("src/main/resources/assets/infinitybuttons/lang");
+            Path candidate = current.resolve(relativePath);
             if (Files.isDirectory(candidate)) {
                 return candidate;
             }
             current = current.getParent();
         }
-        throw new IllegalStateException("Could not locate src/main/resources/assets/infinitybuttons/lang from "
+        throw new IllegalStateException("Could not locate " + relativePath + " from "
                 + Path.of("").toAbsolutePath());
     }
 
     static List<Path> listLocaleFiles(Path langDir) throws IOException {
-        try (Stream<Path> stream = Files.list(langDir)) {
+        return listJsonFiles(langDir);
+    }
+
+    private static List<Path> listJsonFiles(Path dir) throws IOException {
+        try (Stream<Path> stream = Files.list(dir)) {
             return stream
                     .filter(Files::isRegularFile)
                     .filter(path -> path.getFileName().toString().endsWith(".json"))

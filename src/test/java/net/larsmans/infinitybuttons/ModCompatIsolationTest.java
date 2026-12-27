@@ -963,6 +963,86 @@ class ModCompatIsolationTest {
     }
 
     @Test
+    void testFarmersDelightCookingPotLidGeometryAndRenderBounds() {
+        float rimY = FarmersDelightKitchenAnimation.COOKING_POT_RIM_Y_BLOCKS;
+        assertEquals(10.0f / 16.0f, rimY, 1.0e-6f, "Expected cooking pot rim at y = 10/16");
+
+        // At rest, lid sits flush on the pot rim (y = 10/16) with zero angle
+        FarmersDelightKitchenAnimation.UtensilPose restPose = FarmersDelightKitchenAnimation.solvePose(
+                FarmersDelightKitchenButton.KitchenUtensilType.COOKING_POT, 0.0f, 100.0f, false);
+        assertEquals(0.0f, restPose.lidAngleDeg(), 1.0e-5f);
+        assertEquals(rimY, FarmersDelightKitchenAnimation.computeCookingPotLidWestEdgeYBlocks(restPose), 1.0e-5f,
+                "Resting cooking pot lid west edge should sit at rim height y = 10/16");
+
+        // When open (including easeOutBack overshoot and steam rattle), lidAngleDeg remains positive
+        // and the negated Z-axis hinge transform raises the west edge strictly above rim y = 10/16
+        FarmersDelightKitchenAnimation.RenderBounds potBounds =
+                FarmersDelightKitchenAnimation.renderBoundsFor(
+                        FarmersDelightKitchenButton.KitchenUtensilType.COOKING_POT);
+        float maxLidTopY = 0.0f;
+        for (float progress : new float[]{0.25f, 0.5f, 0.65f, 0.85f, 1.0f}) {
+            for (float phase : new float[]{0.5f, 1.2f, 2.5f, 4.0f, 10.0f}) {
+                FarmersDelightKitchenAnimation.UtensilPose openPose = FarmersDelightKitchenAnimation.solvePose(
+                        FarmersDelightKitchenButton.KitchenUtensilType.COOKING_POT, progress, phase, true);
+                assertTrue(openPose.lidAngleDeg() > 0.0f,
+                        "Expected positive lidAngleDeg while cooking pot is pressed");
+                float westBottomY = FarmersDelightKitchenAnimation.computeCookingPotLidWestEdgeYBlocks(openPose);
+                float westTopY = FarmersDelightKitchenAnimation.computeCookingPotLidPointYBlocks(
+                        FarmersDelightKitchenAnimation.COOKING_POT_LID_WEST_X_PX,
+                        FarmersDelightKitchenAnimation.COOKING_POT_LID_TOP_Y_PX,
+                        openPose
+                );
+                assertTrue(westBottomY > rimY,
+                        "Opened cooking pot lid west edge must lift above rim y = 10/16, got " + westBottomY);
+                assertTrue(westTopY <= potBounds.maxY(),
+                        "Opened cooking pot lid top vertex must stay inside render bounds maxY="
+                                + potBounds.maxY() + ", got " + westTopY);
+                maxLidTopY = Math.max(maxLidTopY, westTopY);
+            }
+        }
+        assertTrue(maxLidTopY > 1.0f,
+                "Expected peak opened cooking pot lid to extend above single-block height (y = 1.0)");
+
+        // Frustum culling bounds: expanded for SKILLET and COOKING_POT, unit-block fallback for CUTTING_BOARD / null
+        assertTrue(FarmersDelightKitchenAnimation.needsExpandedRenderBounds(
+                FarmersDelightKitchenButton.KitchenUtensilType.SKILLET));
+        assertTrue(FarmersDelightKitchenAnimation.needsExpandedRenderBounds(
+                FarmersDelightKitchenButton.KitchenUtensilType.COOKING_POT));
+        assertFalse(FarmersDelightKitchenAnimation.needsExpandedRenderBounds(
+                FarmersDelightKitchenButton.KitchenUtensilType.CUTTING_BOARD));
+        assertFalse(FarmersDelightKitchenAnimation.needsExpandedRenderBounds(null));
+
+        FarmersDelightKitchenAnimation.RenderBounds skilletBounds =
+                FarmersDelightKitchenAnimation.renderBoundsFor(
+                        FarmersDelightKitchenButton.KitchenUtensilType.SKILLET);
+        assertEquals(potBounds, skilletBounds);
+
+        // Skillet long handle spans [7, 1, 15] -> [9, 3, 27] px in north-facing local coords.
+        // Verify all 4 horizontal facings (NORTH=0°, EAST=-90°, SOUTH=180°, WEST=+90° around (0.5, 0.5))
+        // remain completely inside skilletBounds.
+        double handleTipLocalZ = 27.0 / 16.0;
+        double handleTipLocalY = 3.0 / 16.0;
+        double[][] fourWayHandleTips = new double[][]{
+            {0.5, handleTipLocalY, handleTipLocalZ},           // NORTH (+Z = 27/16)
+            {1.0 - handleTipLocalZ, handleTipLocalY, 0.5},     // EAST  (-X = -11/16)
+            {0.5, handleTipLocalY, 1.0 - handleTipLocalZ},     // SOUTH (-Z = -11/16)
+            {handleTipLocalZ, handleTipLocalY, 0.5}            // WEST  (+X = 27/16)
+        };
+        for (double[] tip : fourWayHandleTips) {
+            assertTrue(skilletBounds.containsPoint(tip[0], tip[1], tip[2]),
+                    "Skillet render bounds must contain handle tip at ("
+                            + tip[0] + ", " + tip[1] + ", " + tip[2] + ")");
+        }
+
+        // CUTTING_BOARD and null safely fall back to compact unit block [0, 0, 0] -> [1, 1, 1]
+        FarmersDelightKitchenAnimation.RenderBounds unitBounds =
+                new FarmersDelightKitchenAnimation.RenderBounds(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
+        assertEquals(unitBounds, FarmersDelightKitchenAnimation.renderBoundsFor(
+                FarmersDelightKitchenButton.KitchenUtensilType.CUTTING_BOARD));
+        assertEquals(unitBounds, FarmersDelightKitchenAnimation.renderBoundsFor(null));
+    }
+
+    @Test
     void testChippedWorkbenchAndBigLanternButtons() throws IOException {
         Set<String> chippedBlocks = blockPaths(ChippedBlocks.BLOCKS.getEntries());
         assertEquals(Set.of(

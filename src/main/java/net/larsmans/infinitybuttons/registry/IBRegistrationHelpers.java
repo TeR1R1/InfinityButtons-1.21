@@ -1,11 +1,15 @@
 package net.larsmans.infinitybuttons.registry;
 
+//? if fabric {
+/*import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
+*///?}
 //? if >=1.21.4 {
 /*import net.larsmans.infinitybuttons.InfinityButtons;
 *///?}
 //? if >=1.21.5 {
 /*import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
 *///?}
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 //? if >=1.21.4 {
@@ -26,6 +30,8 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.StandingAndWallBlockItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -34,6 +40,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.List;
 *///?}
 import java.util.Objects;
+//? if neoforge && >=1.21.4 {
+/*import java.util.Set;
+*///?}
 //? if >=1.21.5 {
 /*import java.util.function.Consumer;
 *///?}
@@ -175,6 +184,22 @@ public final class IBRegistrationHelpers {
         /*return registry.register(name, () -> new StandingAndWallBlockItem(standing.get(), wall.get(), Direction.DOWN, blockItemProperties(name)));
         *///?} else {
         return registry.register(name, () -> new StandingAndWallBlockItem(standing.get(), wall.get(), blockItemProperties(name), Direction.DOWN));
+        //?}
+    }
+
+    @FunctionalInterface
+    public interface BlockEntityFactory<T extends BlockEntity> {
+        T create(BlockPos pos, BlockState state);
+    }
+
+    public static <T extends BlockEntity> BlockEntityType<T> createBlockEntityType(
+            BlockEntityFactory<T> factory, Block... validBlocks) {
+        //? if fabric {
+        /*return FabricBlockEntityTypeBuilder.create(factory::create, validBlocks).build();
+        *///?} elif >=1.21.4 {
+        /*return new BlockEntityType<>(factory::create, Set.of(validBlocks));
+        *///?} else {
+        return BlockEntityType.Builder.of(factory::create, validBlocks).build(null);
         //?}
     }
 }
