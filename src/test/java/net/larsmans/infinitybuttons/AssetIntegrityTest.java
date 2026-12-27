@@ -25,6 +25,8 @@ import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesItems;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestItems;
 //?}
+import net.larsmans.infinitybuttons.compat.waystones.WaystonesBlocks;
+import net.larsmans.infinitybuttons.compat.waystones.WaystonesItems;
 import net.larsmans.infinitybuttons.item.InfinityButtonsItems;
 import net.larsmans.infinitybuttons.particle.InfinityButtonsParticleTypes;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
@@ -716,6 +718,7 @@ class AssetIntegrityTest {
         addRegistryEntries(ids, HandcraftedBlocks.BLOCKS.getEntries());
         addRegistryEntries(ids, MyNethersDelightBlocks.BLOCKS.getEntries());
         addRegistryEntries(ids, SupplementariesBlocks.BLOCKS.getEntries());
+        addRegistryEntries(ids, WaystonesBlocks.BLOCKS.getEntries());
         //? if neoforge {
         addRegistryEntries(ids, TwilightForestBlocks.BLOCKS.getEntries());
         //?}
@@ -731,6 +734,7 @@ class AssetIntegrityTest {
         addItemEntries(ids, HandcraftedItems.ITEMS.getEntries());
         addItemEntries(ids, MyNethersDelightItems.ITEMS.getEntries());
         addItemEntries(ids, SupplementariesItems.ITEMS.getEntries());
+        addItemEntries(ids, WaystonesItems.ITEMS.getEntries());
         //? if neoforge {
         addItemEntries(ids, TwilightForestItems.ITEMS.getEntries());
         //?}

@@ -65,6 +65,8 @@ import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesMechan
 //? if neoforge {
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
 //?}
+import net.larsmans.infinitybuttons.compat.waystones.WaystonesBlocks;
+import net.larsmans.infinitybuttons.compat.waystones.WaystonesRunicButton;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.registry.IBRegistry;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
@@ -532,6 +534,111 @@ class ButtonFeedbackTest {
         };
     }
 
+    @Test
+    void testWaystonesRunicButtonRespectsEnhancedButtonSoundsToggle(@TempDir Path tempDir) throws Exception {
+        assertTrue(ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled(), "enhancedButtonSounds should default to true");
+
+        Method playClickSound = WaystonesRunicButton.class.getDeclaredMethod(
+                "playClickSound",
+                Player.class,
+                LevelAccessor.class,
+                BlockPos.class,
+                boolean.class
+        );
+        playClickSound.setAccessible(true);
+        Method getClickSound = WaystonesRunicButton.class.getDeclaredMethod("getClickSound", boolean.class);
+        getClickSound.setAccessible(true);
+
+        List<WaystonesRunicButton> buttons = new ArrayList<>();
+        for (WaystonesRunicButton.Variant variant : WaystonesRunicButton.Variant.values()) {
+            buttons.add(constructTestBlock(
+                    () -> new WaystonesRunicButton(WaystonesRunicButton.createProperties(variant), variant)
+            ));
+        }
+
+        // 1. Client with enhancedButtonSounds=true: primary + arcane resonance sounds
+        for (WaystonesRunicButton button : buttons) {
+            WaystonesRunicButton.Variant variant = button.getVariant();
+            for (boolean pressed : new boolean[]{true, false}) {
+                List<RecordedSound> sounds = new ArrayList<>();
+                LevelAccessor clientLevel = createSoundRecordingLevel(true, RandomSource.create(42L), sounds);
+                playClickSound.invoke(button, null, clientLevel, BlockPos.ZERO, pressed);
+
+                int expectedCount = expectedWaystonesEnhancedSoundCount(variant, pressed);
+                assertEquals(
+                        expectedCount,
+                        sounds.size(),
+                        () -> "Expected " + expectedCount + " sounds on client (enhanced=true) for "
+                                + variant + " pressed=" + pressed
+                );
+                SoundEvent expectedPrimary = (SoundEvent) getClickSound.invoke(button, pressed);
+                assertSame(
+                        expectedPrimary,
+                        sounds.get(0).sound(),
+                        () -> "Expected primary click sound first for " + variant + " pressed=" + pressed
+                );
+            }
+        }
+
+        // Disable enhancedButtonSounds in client config
+        InfinityButtonsConfig.saveClient(
+                tempDir,
+                new InfinityButtonsConfig.ClientConfig(false, true, true, true, true, false)
+        );
+        InfinityButtonsConfig.loadClient(tempDir);
+        assertFalse(ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled(),
+                "enhancedButtonSounds should be false after loading disabled config");
+
+        // 2. Client with enhancedButtonSounds=false: only 1 primary sound per variant
+        // 3. Server with client enhancedButtonSounds=false: full layered sounds unaffected
+        for (WaystonesRunicButton button : buttons) {
+            WaystonesRunicButton.Variant variant = button.getVariant();
+            for (boolean pressed : new boolean[]{true, false}) {
+                SoundEvent expectedPrimary = (SoundEvent) getClickSound.invoke(button, pressed);
+
+                List<RecordedSound> disabledClientSounds = new ArrayList<>();
+                LevelAccessor disabledClientLevel = createSoundRecordingLevel(true, RandomSource.create(42L), disabledClientSounds);
+                playClickSound.invoke(button, null, disabledClientLevel, BlockPos.ZERO, pressed);
+                assertEquals(
+                        1,
+                        disabledClientSounds.size(),
+                        () -> "Expected only 1 primary sound on client (enhanced=false) for "
+                                + variant + " pressed=" + pressed
+                );
+                assertSame(
+                        expectedPrimary,
+                        disabledClientSounds.get(0).sound(),
+                        () -> "Expected primary click sound on client (enhanced=false) for "
+                                + variant + " pressed=" + pressed
+                );
+
+                List<RecordedSound> serverSounds = new ArrayList<>();
+                LevelAccessor serverLevel = createSoundRecordingLevel(false, RandomSource.create(42L), serverSounds);
+                playClickSound.invoke(button, null, serverLevel, BlockPos.ZERO, pressed);
+                int expectedServerCount = expectedWaystonesEnhancedSoundCount(variant, pressed);
+                assertEquals(
+                        expectedServerCount,
+                        serverSounds.size(),
+                        () -> "Expected " + expectedServerCount + " sounds on server regardless of client toggle for "
+                                + variant + " pressed=" + pressed
+                );
+                assertSame(
+                        expectedPrimary,
+                        serverSounds.get(0).sound(),
+                        () -> "Expected primary click sound first on server for " + variant + " pressed=" + pressed
+                );
+            }
+        }
+    }
+
+    private static int expectedWaystonesEnhancedSoundCount(WaystonesRunicButton.Variant variant, boolean pressed) {
+        return switch (variant) {
+            case WAYSTONE, DEEPSLATE_WAYSTONE, BLACKSTONE_WAYSTONE, END_STONE_WAYSTONE -> pressed ? 3 : 2;
+            case WARP_PLATE_LOCK -> 3;
+            case SHARESTONE, PORTSTONE -> pressed ? 3 : 2;
+        };
+    }
+
     private record RecordedSound(SoundEvent sound, float volume, float pitch) {
     }
 
@@ -932,6 +1039,7 @@ class ButtonFeedbackTest {
         compatRegistries.add(SupplementariesBlocks.BLOCKS);
         compatRegistries.add(FarmersDelightBlocks.BLOCKS);
         compatRegistries.add(HandcraftedBlocks.BLOCKS);
+        compatRegistries.add(WaystonesBlocks.BLOCKS);
         //? if neoforge {
         compatRegistries.add(TwilightForestBlocks.BLOCKS);
         //?}

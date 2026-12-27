@@ -54,6 +54,12 @@ import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestCompat;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestItems;
 //?}
+import net.larsmans.infinitybuttons.compat.waystones.WaystonesBlockEntities;
+import net.larsmans.infinitybuttons.compat.waystones.WaystonesBlocks;
+import net.larsmans.infinitybuttons.compat.waystones.WaystonesCompat;
+import net.larsmans.infinitybuttons.compat.waystones.WaystonesItems;
+import net.larsmans.infinitybuttons.compat.waystones.WaystonesRunicAnimation;
+import net.larsmans.infinitybuttons.compat.waystones.WaystonesRunicButton;
 import net.larsmans.infinitybuttons.BytecodeConstantPoolScanner.CompiledClass;
 import net.larsmans.infinitybuttons.BytecodeConstantPoolScanner.ConstantPoolSnapshot;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
@@ -131,6 +137,13 @@ class ModCompatIsolationTest {
         assertEquals(12, FarmersDelightItems.ITEMS.getEntries().size(), "Expected 12 Farmer's Delight compat items");
         assertEquals(14, HandcraftedBlocks.BLOCKS.getEntries().size(), "Expected 14 Handcrafted compat blocks");
         assertEquals(14, HandcraftedItems.ITEMS.getEntries().size(), "Expected 14 Handcrafted compat items");
+        assertEquals(7, WaystonesBlocks.BLOCKS.getEntries().size(), "Expected 7 Waystones compat blocks");
+        assertEquals(7, WaystonesItems.ITEMS.getEntries().size(), "Expected 7 Waystones compat items");
+        assertEquals(1, WaystonesBlockEntities.BLOCK_ENTITIES.getEntries().size(),
+                "Expected 1 Waystones runic button BlockEntityType");
+        assertEquals("infinitybuttons:waystones_runic_button",
+                WaystonesBlockEntities.RUNIC_BUTTON.getId().toString(),
+                "Expected waystones_runic_button BlockEntityType ID");
         //? if neoforge {
         assertEquals(23, TwilightForestBlocks.BLOCKS.getEntries().size(), "Expected 23 Twilight Forest compat blocks");
         assertEquals(23, TwilightForestItems.ITEMS.getEntries().size(), "Expected 23 Twilight Forest compat items");
@@ -300,6 +313,74 @@ class ModCompatIsolationTest {
     }
 
     @Test
+    void testWaystonesRunicButtonsBlockEntityAndNonlinearAnimation() {
+        assertTrue(EntityBlock.class.isAssignableFrom(WaystonesRunicButton.class),
+                "WaystonesRunicButton must implement EntityBlock for smooth BER animations");
+        assertEquals(1, WaystonesBlockEntities.BLOCK_ENTITIES.getEntries().size(),
+                "Expected 1 Waystones runic button BlockEntityType");
+        assertEquals("infinitybuttons:waystones_runic_button",
+                WaystonesBlockEntities.RUNIC_BUTTON.getId().toString(),
+                "Expected waystones_runic_button BlockEntityType ID");
+
+        assertEquals(0.0f, WaystonesRunicAnimation.clamp01(-0.5f), 1.0e-5f);
+        assertEquals(1.0f, WaystonesRunicAnimation.clamp01(1.5f), 1.0e-5f);
+        assertEquals(0.0f, WaystonesRunicAnimation.easeOutBack(0.0f), 1.0e-5f);
+        assertTrue(WaystonesRunicAnimation.easeOutBack(0.65f) > 1.0f,
+                "Expected easeOutBack to overshoot past 1.0");
+        assertEquals(1.0f, WaystonesRunicAnimation.easeOutBack(1.0f), 1.0e-5f);
+        assertEquals(0.0f, WaystonesRunicAnimation.easeInOutCubic(0.0f), 1.0e-5f);
+        assertEquals(0.5f, WaystonesRunicAnimation.easeInOutCubic(0.5f), 1.0e-5f);
+        assertEquals(1.0f, WaystonesRunicAnimation.easeInOutCubic(1.0f), 1.0e-5f);
+        assertTrue(WaystonesRunicAnimation.dampedSpringImpulse(1.2f, 1.5f, 0.35f) > 0.0f,
+                "Expected dampedSpringImpulse to oscillate cleanly");
+        assertTrue(Math.abs(WaystonesRunicAnimation.dampedSpringImpulse(40.0f, 1.5f, 0.35f)) < 1.0e-4f,
+                "Expected dampedSpringImpulse to decay to near zero");
+
+        for (float t = 0.0f; t <= 60.0f; t += 5.0f) {
+            float breath = WaystonesRunicAnimation.breathingWave(t, 56.0f);
+            assertTrue(breath >= 0.0f && breath <= 1.0f, "breathingWave out of [0,1]: " + breath);
+        }
+
+        assertTrue(WaystonesRunicButton.Variant.WARP_PLATE_LOCK.toggleable(),
+                "Warp plate lock switch must be toggleable");
+        assertTrue(WaystonesRunicButton.Variant.SHARESTONE.projectile(),
+                "Sharestone resonance button must be projectile-activatable");
+        assertTrue(WaystonesRunicButton.Variant.PORTSTONE.projectile(),
+                "Portstone resonance button must be projectile-activatable");
+        assertEquals(40, WaystonesRunicButton.Variant.SHARESTONE.pressTicks());
+        assertEquals(40, WaystonesRunicButton.Variant.PORTSTONE.pressTicks());
+        assertEquals(30, WaystonesRunicButton.Variant.WAYSTONE.pressTicks());
+
+        for (WaystonesRunicButton.Variant variant : WaystonesRunicButton.Variant.values()) {
+            assertTrue(variant.pressedLight() > variant.restingLight(),
+                    "Expected pressedLight > restingLight for " + variant);
+            WaystonesRunicAnimation.RunicButtonPose restPose =
+                    WaystonesRunicAnimation.solvePose(variant, 0.0f, 40.0f, 10.0f, false, 0.0f);
+            WaystonesRunicAnimation.RunicButtonPose pressedPose =
+                    WaystonesRunicAnimation.solvePose(variant, 1.0f, 40.0f, 10.0f, true, 0.0f);
+            assertTrue(restPose.buttonHeightPx() > pressedPose.buttonHeightPx(),
+                    "Expected pressed height < rest height for " + variant);
+            assertTrue(pressedPose.glowAlpha() > restPose.glowAlpha(),
+                    "Expected pressed glowAlpha > rest glowAlpha for " + variant);
+            assertTrue(restPose.scaleXZ() > 0.5f && restPose.scaleY() > 0.5f,
+                    "Expected positive rest scale for " + variant);
+        }
+
+        WaystonesRunicAnimation.RunicButtonPose lockRest = WaystonesRunicAnimation.solvePose(
+                WaystonesRunicButton.Variant.WARP_PLATE_LOCK, 0.0f, 40.0f, 0.0f, false, 0.0f
+        );
+        WaystonesRunicAnimation.RunicButtonPose lockEngaged = WaystonesRunicAnimation.solvePose(
+                WaystonesRunicButton.Variant.WARP_PLATE_LOCK, 1.0f, 40.0f, 0.0f, true, 0.0f
+        );
+        assertEquals(0.0f, lockRest.accentSpinDeg(), 0.01f,
+                "Expected warp plate lock to rest at 0 degrees");
+        assertEquals(90.0f, lockEngaged.accentSpinDeg(), 0.01f,
+                "Expected warp plate lock to rotate 90 degrees when engaged");
+        assertTrue(lockEngaged.accentLiftPx() > lockRest.accentLiftPx(),
+                "Expected warp plate lock to lift slightly when engaged");
+    }
+
+    @Test
     void testFarmersDelightKitchenButtonsAndBackwardsCompatibility() {
         Set<String> fdBlocks = blockPaths(FarmersDelightBlocks.BLOCKS.getEntries());
         assertTrue(fdBlocks.contains("tatami_secret_button"), "Existing tatami_secret_button must remain registered");
@@ -384,6 +465,7 @@ class ModCompatIsolationTest {
         verifyDatapackConditions(dataRoot, itemPaths(SupplementariesItems.ITEMS.getEntries()), SupplementariesCompat.SUPPLEMENTARIES_MOD_ID, failures);
         verifyDatapackConditions(dataRoot, itemPaths(FarmersDelightItems.ITEMS.getEntries()), FarmersDelightCompat.FARMERS_DELIGHT_MOD_ID, failures);
         verifyDatapackConditions(dataRoot, itemPaths(HandcraftedItems.ITEMS.getEntries()), HandcraftedCompat.HANDCRAFTED_MOD_ID, failures);
+        verifyDatapackConditions(dataRoot, itemPaths(WaystonesItems.ITEMS.getEntries()), WaystonesCompat.WAYSTONES_MOD_ID, failures);
         //? if neoforge {
         verifyDatapackConditions(dataRoot, itemPaths(TwilightForestItems.ITEMS.getEntries()), TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, failures);
         //?} else {
@@ -408,12 +490,13 @@ class ModCompatIsolationTest {
         allCompatBlocks.addAll(blockPaths(SupplementariesBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(FarmersDelightBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(HandcraftedBlocks.BLOCKS.getEntries()));
+        allCompatBlocks.addAll(blockPaths(WaystonesBlocks.BLOCKS.getEntries()));
         //? if neoforge {
         allCompatBlocks.addAll(blockPaths(TwilightForestBlocks.BLOCKS.getEntries()));
         //?} else {
         /*allCompatBlocks.addAll(NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(142, allCompatBlocks.size(), "Expected 142 total compat blocks");
+        assertEquals(149, allCompatBlocks.size(), "Expected 149 total compat blocks");
 
         Set<String> allCompatItems = new TreeSet<>();
         allCompatItems.addAll(itemPaths(CreateItems.ITEMS.getEntries()));
@@ -422,12 +505,13 @@ class ModCompatIsolationTest {
         allCompatItems.addAll(itemPaths(SupplementariesItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(FarmersDelightItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(HandcraftedItems.ITEMS.getEntries()));
+        allCompatItems.addAll(itemPaths(WaystonesItems.ITEMS.getEntries()));
         //? if neoforge {
         allCompatItems.addAll(itemPaths(TwilightForestItems.ITEMS.getEntries()));
         //?} else {
         /*allCompatItems.addAll(NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(140, allCompatItems.size(), "Expected 140 total compat items");
+        assertEquals(147, allCompatItems.size(), "Expected 147 total compat items");
 
         List<String> failures = new ArrayList<>();
 
@@ -521,6 +605,7 @@ class ModCompatIsolationTest {
         map.put("vectorwing/farmersdelight/", "net/larsmans/infinitybuttons/compat/farmersdelight/");
         map.put("earth/terrarium/handcrafted/", "net/larsmans/infinitybuttons/compat/handcrafted/");
         map.put("twilightforest/", "net/larsmans/infinitybuttons/compat/twilightforest/");
+        map.put("net/blay09/mods/waystones/", "net/larsmans/infinitybuttons/compat/waystones/");
         return Map.copyOf(map);
     }
 
@@ -540,6 +625,8 @@ class ModCompatIsolationTest {
                 () -> Class.forName("earth.terrarium.handcrafted.Handcrafted"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("twilightforest.TwilightForestMod"));
+        assertThrows(ClassNotFoundException.class,
+                () -> Class.forName("net.blay09.mods.waystones.Waystones"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("snownee.jade.api.IWailaPlugin"));
         assertThrows(ClassNotFoundException.class,

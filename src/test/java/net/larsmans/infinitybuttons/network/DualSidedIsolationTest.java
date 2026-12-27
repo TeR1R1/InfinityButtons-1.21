@@ -65,7 +65,8 @@ class DualSidedIsolationTest {
         //?}
         "net.larsmans.infinitybuttons.compat.bop.client.BopFantasyBlockEntityRenderer",
         "net.larsmans.infinitybuttons.compat.create.client.CreateMechanicalBlockEntityRenderer",
-        "net.larsmans.infinitybuttons.compat.farmersdelight.client.FarmersDelightKitchenBlockEntityRenderer"
+        "net.larsmans.infinitybuttons.compat.farmersdelight.client.FarmersDelightKitchenBlockEntityRenderer",
+        "net.larsmans.infinitybuttons.compat.waystones.client.WaystonesRunicBlockEntityRenderer"
     };
 
     @Test
@@ -111,7 +112,8 @@ class DualSidedIsolationTest {
                         "bop",
                         "supplementaries",
                         "farmersdelight",
-                        "handcrafted"
+                        "handcrafted",
+                        "waystones"
                 )),
                 "Expected dynamic scan to cover compat subpackages, found: " + scannedCompatSubpackages);
 

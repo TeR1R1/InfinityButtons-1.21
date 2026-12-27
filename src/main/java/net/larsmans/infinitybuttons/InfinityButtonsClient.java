@@ -18,6 +18,9 @@ import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat
 import net.larsmans.infinitybuttons.compat.supplementaries.client.SupplementariesClientCompat;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestCompat;
 import net.larsmans.infinitybuttons.compat.twilightforest.client.TwilightForestClientCompat;
+import net.larsmans.infinitybuttons.compat.waystones.WaystonesBlockEntities;
+import net.larsmans.infinitybuttons.compat.waystones.WaystonesCompat;
+import net.larsmans.infinitybuttons.compat.waystones.client.WaystonesRunicBlockEntityRenderer;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.particle.DiamondSparkleParticle;
 import net.larsmans.infinitybuttons.particle.InfinityButtonsParticleTypes;
@@ -74,6 +77,12 @@ public class InfinityButtonsClient {
         }
         if (IBServices.PLATFORM.isModLoaded(SupplementariesCompat.SUPPLEMENTARIES_MOD_ID)) {
             SupplementariesClientCompat.registerBlockEntityRenderers(event);
+        }
+        if (IBServices.PLATFORM.isModLoaded(WaystonesCompat.WAYSTONES_MOD_ID)) {
+            event.registerBlockEntityRenderer(
+                    WaystonesBlockEntities.RUNIC_BUTTON.get(),
+                    WaystonesRunicBlockEntityRenderer::new
+            );
         }
     }
 

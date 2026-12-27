@@ -415,5 +415,19 @@
   "block.infinitybuttons.andesite_mechanical_button": "安山岩の機械ボタン",
   "infinitybuttons.tooltip.brass_valve_button": "真鍮ハンドルを回し、3秒間の長い機械レッドストーンパルスを出力します",
   "infinitybuttons.tooltip.copper_pressure_valve_button": "蒸気を噴出しながら2秒間のレッドストーンパルスを保持します",
-  "infinitybuttons.tooltip.andesite_mechanical_button": "歯車駆動の工業ボタン。矢でも作動します"
+  "infinitybuttons.tooltip.andesite_mechanical_button": "歯車駆動の工業ボタン。矢でも作動します",
+  "block.infinitybuttons.waystone_runic_button": "ウェイストーンのルーンボタン",
+  "block.infinitybuttons.deepslate_waystone_runic_button": "深層岩ウェイストーンのルーンボタン",
+  "block.infinitybuttons.blackstone_waystone_runic_button": "ブラックストーンウェイストーンのルーンボタン",
+  "block.infinitybuttons.end_stone_waystone_runic_button": "エンドストーンウェイストーンのルーンボタン",
+  "block.infinitybuttons.warp_plate_lock_button": "ワーププレートロックスイッチ",
+  "block.infinitybuttons.sharestone_resonance_button": "シェアストーンの共鳴ボタン",
+  "block.infinitybuttons.portstone_resonance_button": "ポートストーンの共鳴ボタン",
+  "infinitybuttons.tooltip.waystone_runic_button": "押すとルーンが輝きポータル粒子と共に30ティックの信号を出す",
+  "infinitybuttons.tooltip.deepslate_waystone_runic_button": "押すとルーンが輝きポータル粒子と共に30ティックの信号を出す",
+  "infinitybuttons.tooltip.blackstone_waystone_runic_button": "押すとルーンが輝きポータル粒子と共に30ティックの信号を出す",
+  "infinitybuttons.tooltip.end_stone_waystone_runic_button": "押すとルーンが輝きポータル粒子と共に30ティックの信号を出す",
+  "infinitybuttons.tooltip.warp_plate_lock_button": "90度回転して出力を維持するトグル式の秘術ロックスイッチ",
+  "infinitybuttons.tooltip.sharestone_resonance_button": "押すか発射物が当たると40ティック共鳴する",
+  "infinitybuttons.tooltip.portstone_resonance_button": "押すか発射物が当たると40ティック共鳴する"
 }

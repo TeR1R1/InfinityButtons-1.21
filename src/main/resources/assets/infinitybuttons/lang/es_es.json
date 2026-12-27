@@ -415,5 +415,19 @@
   "block.infinitybuttons.andesite_mechanical_button": "Botón mecánico de andesita",
   "infinitybuttons.tooltip.brass_valve_button": "Gira un volante de latón para emitir un pulso mecánico de 3 segundos",
   "infinitybuttons.tooltip.copper_pressure_valve_button": "Libera vapor a presión mientras mantiene un pulso de redstone de 2 segundos",
-  "infinitybuttons.tooltip.andesite_mechanical_button": "Botón industrial con engranaje que también puede activarse con flechas"
+  "infinitybuttons.tooltip.andesite_mechanical_button": "Botón industrial con engranaje que también puede activarse con flechas",
+  "block.infinitybuttons.waystone_runic_button": "Botón rúnico de piedra de camino",
+  "block.infinitybuttons.deepslate_waystone_runic_button": "Botón rúnico de piedra de camino de pizarra profunda",
+  "block.infinitybuttons.blackstone_waystone_runic_button": "Botón rúnico de piedra de camino de piedra negra",
+  "block.infinitybuttons.end_stone_waystone_runic_button": "Botón rúnico de piedra de camino del End",
+  "block.infinitybuttons.warp_plate_lock_button": "Interruptor de cierre de placa de teletransporte",
+  "block.infinitybuttons.sharestone_resonance_button": "Botón de resonancia de piedra compartida",
+  "block.infinitybuttons.portstone_resonance_button": "Botón de resonancia de piedra de portal",
+  "infinitybuttons.tooltip.waystone_runic_button": "Emite un pulso arcano de 30 ticks con runas brillantes y chispas de portal",
+  "infinitybuttons.tooltip.deepslate_waystone_runic_button": "Emite un pulso arcano de 30 ticks con runas brillantes y chispas de portal",
+  "infinitybuttons.tooltip.blackstone_waystone_runic_button": "Emite un pulso arcano de 30 ticks con runas brillantes y chispas de portal",
+  "infinitybuttons.tooltip.end_stone_waystone_runic_button": "Emite un pulso arcano de 30 ticks con runas brillantes y chispas de portal",
+  "infinitybuttons.tooltip.warp_plate_lock_button": "Interruptor arcano conmutable que gira 90 grados y mantiene la señal",
+  "infinitybuttons.tooltip.sharestone_resonance_button": "Resuena durante 40 ticks al pulsarse o ser golpeado por proyectiles",
+  "infinitybuttons.tooltip.portstone_resonance_button": "Resuena durante 40 ticks al pulsarse o ser golpeado por proyectiles"
 }

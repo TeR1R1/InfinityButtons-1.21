@@ -1,0 +1,8 @@
+{
+  "parent": "infinitybuttons:block/waystones/runic_button_cutout",
+  "textures": {
+    "side": "waystones:block/blackstone_waystone",
+    "top": "waystones:block/blackstone_waystone",
+    "overlay": "waystones:block/waystone_runes"
+  }
+}

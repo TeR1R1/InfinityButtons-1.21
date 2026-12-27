@@ -415,5 +415,19 @@
   "block.infinitybuttons.andesite_mechanical_button": "안산암 기계식 버튼",
   "infinitybuttons.tooltip.brass_valve_button": "황동 핸들을 돌려 3초 동안 긴 기계식 레드스톤 펄스를 출력합니다",
   "infinitybuttons.tooltip.copper_pressure_valve_button": "증기를 분출하며 2초 동안 레드스톤 펄스를 유지합니다",
-  "infinitybuttons.tooltip.andesite_mechanical_button": "톱니바퀴 구동 산업용 버튼으로 화살로도 작동할 수 있습니다"
+  "infinitybuttons.tooltip.andesite_mechanical_button": "톱니바퀴 구동 산업용 버튼으로 화살로도 작동할 수 있습니다",
+  "block.infinitybuttons.waystone_runic_button": "웨이스트론 룬 버튼",
+  "block.infinitybuttons.deepslate_waystone_runic_button": "심층암 웨이스트론 룬 버튼",
+  "block.infinitybuttons.blackstone_waystone_runic_button": "흑암 웨이스트론 룬 버튼",
+  "block.infinitybuttons.end_stone_waystone_runic_button": "엔드 돌 웨이스트론 룬 버튼",
+  "block.infinitybuttons.warp_plate_lock_button": "워프 판 잠금 스위치",
+  "block.infinitybuttons.sharestone_resonance_button": "공유석 공명 버튼",
+  "block.infinitybuttons.portstone_resonance_button": "포트스톤 공명 버튼",
+  "infinitybuttons.tooltip.waystone_runic_button": "누르면 룬이 빛나며 포털 불꽃과 함께 30틱 신호를 출력합니다",
+  "infinitybuttons.tooltip.deepslate_waystone_runic_button": "누르면 룬이 빛나며 포털 불꽃과 함께 30틱 신호를 출력합니다",
+  "infinitybuttons.tooltip.blackstone_waystone_runic_button": "누르면 룬이 빛나며 포털 불꽃과 함께 30틱 신호를 출력합니다",
+  "infinitybuttons.tooltip.end_stone_waystone_runic_button": "누르면 룬이 빛나며 포털 불꽃과 함께 30틱 신호를 출력합니다",
+  "infinitybuttons.tooltip.warp_plate_lock_button": "90도 회전하며 신호를 유지하는 토글식 비전 잠금 스위치입니다",
+  "infinitybuttons.tooltip.sharestone_resonance_button": "누르거나 투사체에 맞으면 40틱 동안 공명합니다",
+  "infinitybuttons.tooltip.portstone_resonance_button": "누르거나 투사체에 맞으면 40틱 동안 공명합니다"
 }

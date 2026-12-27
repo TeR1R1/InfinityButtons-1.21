@@ -415,5 +415,19 @@
   "block.infinitybuttons.andesite_mechanical_button": "Andesite Mechanical Button",
   "infinitybuttons.tooltip.brass_valve_button": "Turns a brass handwheel for a long 3-second mechanical pulse",
   "infinitybuttons.tooltip.copper_pressure_valve_button": "Vents pressurized steam while holding a 2-second redstone pulse",
-  "infinitybuttons.tooltip.andesite_mechanical_button": "Gear-driven industrial button that can also be triggered by arrows"
+  "infinitybuttons.tooltip.andesite_mechanical_button": "Gear-driven industrial button that can also be triggered by arrows",
+  "block.infinitybuttons.waystone_runic_button": "Waystone Runic Button",
+  "block.infinitybuttons.deepslate_waystone_runic_button": "Deepslate Waystone Runic Button",
+  "block.infinitybuttons.blackstone_waystone_runic_button": "Blackstone Waystone Runic Button",
+  "block.infinitybuttons.end_stone_waystone_runic_button": "End Stone Waystone Runic Button",
+  "block.infinitybuttons.warp_plate_lock_button": "Warp Plate Lock Switch",
+  "block.infinitybuttons.sharestone_resonance_button": "Sharestone Resonance Button",
+  "block.infinitybuttons.portstone_resonance_button": "Portstone Resonance Button",
+  "infinitybuttons.tooltip.waystone_runic_button": "Emits a 30-tick arcane pulse with glowing runes and portal sparks",
+  "infinitybuttons.tooltip.deepslate_waystone_runic_button": "Emits a 30-tick arcane pulse with glowing runes and portal sparks",
+  "infinitybuttons.tooltip.blackstone_waystone_runic_button": "Emits a 30-tick arcane pulse with glowing runes and portal sparks",
+  "infinitybuttons.tooltip.end_stone_waystone_runic_button": "Emits a 30-tick arcane pulse with glowing runes and portal sparks",
+  "infinitybuttons.tooltip.warp_plate_lock_button": "Toggleable arcane lock switch that rotates 90 degrees and holds power",
+  "infinitybuttons.tooltip.sharestone_resonance_button": "Resonates for 40 ticks when pressed or struck by projectiles",
+  "infinitybuttons.tooltip.portstone_resonance_button": "Resonates for 40 ticks when pressed or struck by projectiles"
 }
