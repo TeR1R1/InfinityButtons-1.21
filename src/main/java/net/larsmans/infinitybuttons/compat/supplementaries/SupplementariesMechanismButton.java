@@ -3,6 +3,7 @@ package net.larsmans.infinitybuttons.compat.supplementaries;
 import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
+import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
 import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.core.BlockPos;
@@ -152,10 +153,9 @@ public abstract class SupplementariesMechanismButton extends AbstractHorizontalB
         if (!ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled()) {
             return;
         }
-        level.playLocalSound(
-                pos.getX() + 0.5,
-                pos.getY() + 0.5,
-                pos.getZ() + 0.5,
+        SableCompat.playLocalSound(
+                level,
+                pos,
                 sound,
                 SoundSource.BLOCKS,
                 volume,

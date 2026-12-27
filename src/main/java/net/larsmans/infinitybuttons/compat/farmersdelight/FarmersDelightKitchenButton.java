@@ -6,6 +6,7 @@ import net.larsmans.infinitybuttons.block.custom.AttachedButtonBlock;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
+import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.larsmans.infinitybuttons.registry.IBRegistrationHelpers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -422,19 +423,19 @@ public class FarmersDelightKitchenButton extends AbstractHorizontalButton implem
         if (level instanceof ServerLevel serverLevel) {
             switch (this.utensilType) {
                 case CUTTING_BOARD -> {
-                    serverLevel.sendParticles(ParticleTypes.SMOKE, cx, pos.getY() + 0.14, cz, 5, 0.24, 0.04, 0.24, 0.014);
-                    serverLevel.sendParticles(ParticleTypes.CRIT, cx, pos.getY() + 0.18, cz, 4, 0.20, 0.06, 0.20, 0.025);
-                    serverLevel.sendParticles(ParticleTypes.POOF, cx, pos.getY() + 0.13, cz, 2, 0.18, 0.02, 0.18, 0.01);
+                    SableCompat.sendParticles(serverLevel, ParticleTypes.SMOKE, cx, pos.getY() + 0.14, cz, 5, 0.24, 0.04, 0.24, 0.014);
+                    SableCompat.sendParticles(serverLevel, ParticleTypes.CRIT, cx, pos.getY() + 0.18, cz, 4, 0.20, 0.06, 0.20, 0.025);
+                    SableCompat.sendParticles(serverLevel, ParticleTypes.POOF, cx, pos.getY() + 0.13, cz, 2, 0.18, 0.02, 0.18, 0.01);
                 }
                 case SKILLET -> {
-                    serverLevel.sendParticles(ParticleTypes.SMOKE, cx, pos.getY() + 0.34, cz, 8, 0.24, 0.07, 0.24, 0.02);
-                    serverLevel.sendParticles(ParticleTypes.SMALL_FLAME, cx, pos.getY() + 0.30, cz, 5, 0.20, 0.06, 0.20, 0.018);
-                    serverLevel.sendParticles(ParticleTypes.POOF, cx, pos.getY() + 0.32, cz, 3, 0.16, 0.05, 0.16, 0.012);
+                    SableCompat.sendParticles(serverLevel, ParticleTypes.SMOKE, cx, pos.getY() + 0.34, cz, 8, 0.24, 0.07, 0.24, 0.02);
+                    SableCompat.sendParticles(serverLevel, ParticleTypes.SMALL_FLAME, cx, pos.getY() + 0.30, cz, 5, 0.20, 0.06, 0.20, 0.018);
+                    SableCompat.sendParticles(serverLevel, ParticleTypes.POOF, cx, pos.getY() + 0.32, cz, 3, 0.16, 0.05, 0.16, 0.012);
                 }
                 case COOKING_POT -> {
-                    serverLevel.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, cx, pos.getY() + 0.88, cz, 5, 0.14, 0.08, 0.14, 0.028);
-                    serverLevel.sendParticles(ParticleTypes.CLOUD, cx, pos.getY() + 0.80, cz, 6, 0.20, 0.06, 0.20, 0.022);
-                    serverLevel.sendParticles(ParticleTypes.SPLASH, cx, pos.getY() + 0.76, cz, 4, 0.16, 0.05, 0.16, 0.04);
+                    SableCompat.sendParticles(serverLevel, ParticleTypes.CAMPFIRE_COSY_SMOKE, cx, pos.getY() + 0.88, cz, 5, 0.14, 0.08, 0.14, 0.028);
+                    SableCompat.sendParticles(serverLevel, ParticleTypes.CLOUD, cx, pos.getY() + 0.80, cz, 6, 0.20, 0.06, 0.20, 0.022);
+                    SableCompat.sendParticles(serverLevel, ParticleTypes.SPLASH, cx, pos.getY() + 0.76, cz, 4, 0.16, 0.05, 0.16, 0.04);
                 }
             }
         } else if (level.isClientSide && ButtonFeedbackHelper.areInteractionParticlesEnabled()) {
@@ -443,7 +444,8 @@ public class FarmersDelightKitchenButton extends AbstractHorizontalButton implem
                 case CUTTING_BOARD -> {
                     for (int i = 0; i < 4; i++) {
                         double angle = (Math.PI * 2.0 * i) / 4.0 + random.nextDouble() * 0.4;
-                        level.addParticle(
+                        SableCompat.addParticle(
+                                level,
                                 ParticleTypes.SMOKE,
                                 cx + Math.cos(angle) * 0.22,
                                 pos.getY() + 0.14,
@@ -454,7 +456,8 @@ public class FarmersDelightKitchenButton extends AbstractHorizontalButton implem
                 }
                 case SKILLET -> {
                     for (int i = 0; i < 5; i++) {
-                        level.addParticle(
+                        SableCompat.addParticle(
+                                level,
                                 ParticleTypes.SMOKE,
                                 cx + (random.nextDouble() - 0.5) * 0.38,
                                 pos.getY() + 0.32,
@@ -463,7 +466,8 @@ public class FarmersDelightKitchenButton extends AbstractHorizontalButton implem
                         );
                     }
                     for (int i = 0; i < 2; i++) {
-                        level.addParticle(
+                        SableCompat.addParticle(
+                                level,
                                 ParticleTypes.SMALL_FLAME,
                                 cx + (random.nextDouble() - 0.5) * 0.28,
                                 pos.getY() + 0.30,
@@ -475,7 +479,8 @@ public class FarmersDelightKitchenButton extends AbstractHorizontalButton implem
                 case COOKING_POT -> {
                     for (int i = 0; i < 4; i++) {
                         double angle = (Math.PI * 2.0 * i) / 4.0 + random.nextDouble() * 0.5;
-                        level.addParticle(
+                        SableCompat.addParticle(
+                                level,
                                 ParticleTypes.CAMPFIRE_COSY_SMOKE,
                                 cx + Math.cos(angle) * 0.14,
                                 pos.getY() + 0.86,

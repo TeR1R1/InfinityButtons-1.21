@@ -1,6 +1,7 @@
 package net.larsmans.infinitybuttons.block.custom.button;
 
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
+import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfile;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.minecraft.core.BlockPos;
@@ -200,7 +201,7 @@ public abstract class TrophyButton extends AbstractWallButton {
             double vertical = Math.sin(angle) * radius * 0.85;
             double px = cx + (alongZ ? tangent : 0.0);
             double pz = cz + (alongZ ? 0.0 : tangent);
-            level.sendParticles(particle, px, cy + vertical, pz, 1, 0.02, 0.02, 0.02, speed);
+            SableCompat.sendParticles(level, particle, px, cy + vertical, pz, 1, 0.02, 0.02, 0.02, speed);
         }
     }
 

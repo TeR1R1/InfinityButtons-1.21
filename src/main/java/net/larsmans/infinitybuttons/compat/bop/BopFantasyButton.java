@@ -9,6 +9,7 @@ import net.larsmans.infinitybuttons.block.custom.button.AbstractSmallButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
+import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -423,7 +424,8 @@ public class BopFantasyButton extends AbstractSmallButton implements HoverTextBl
 
         switch (this.variant) {
             case GLOWSHROOM -> {
-                level.addParticle(
+                SableCompat.addParticle(
+                        level,
                         pressed ? ParticleTypes.GLOW : ParticleTypes.SPORE_BLOSSOM_AIR,
                         x, y, z,
                         nx * 0.02 + (random.nextDouble() - 0.5) * 0.02,
@@ -431,7 +433,8 @@ public class BopFantasyButton extends AbstractSmallButton implements HoverTextBl
                         nz * 0.02 + (random.nextDouble() - 0.5) * 0.02
                 );
                 if (random.nextInt(3) == 0) {
-                    level.addParticle(
+                    SableCompat.addParticle(
+                            level,
                             pressed ? GLOWSHROOM_BRIGHT_DUST : GLOWSHROOM_CYAN_DUST,
                             x, y, z,
                             nx * 0.012, ny * 0.012 + 0.01, nz * 0.012
@@ -439,7 +442,8 @@ public class BopFantasyButton extends AbstractSmallButton implements HoverTextBl
                 }
             }
             case ROSE_QUARTZ -> {
-                level.addParticle(
+                SableCompat.addParticle(
+                        level,
                         pressed ? ParticleTypes.END_ROD : ROSE_QUARTZ_DUST,
                         x, y, z,
                         nx * 0.018 + (random.nextDouble() - 0.5) * 0.014,
@@ -447,11 +451,12 @@ public class BopFantasyButton extends AbstractSmallButton implements HoverTextBl
                         nz * 0.018 + (random.nextDouble() - 0.5) * 0.014
                 );
                 if (random.nextInt(3) == 0) {
-                    level.addParticle(ROSE_QUARTZ_PEARL_DUST, x, y, z, nx * 0.01, ny * 0.01, nz * 0.01);
+                    SableCompat.addParticle(level, ROSE_QUARTZ_PEARL_DUST, x, y, z, nx * 0.01, ny * 0.01, nz * 0.01);
                 }
             }
             case FLESH -> {
-                level.addParticle(
+                SableCompat.addParticle(
+                        level,
                         pressed && random.nextBoolean() ? ParticleTypes.BUBBLE_POP : FLESH_BLOOD_DUST,
                         x, y, z,
                         nx * 0.012,
@@ -459,11 +464,12 @@ public class BopFantasyButton extends AbstractSmallButton implements HoverTextBl
                         nz * 0.012
                 );
                 if (random.nextInt(4) == 0) {
-                    level.addParticle(FLESH_DEEP_DUST, x, y, z, nx * 0.008, -0.012, nz * 0.008);
+                    SableCompat.addParticle(level, FLESH_DEEP_DUST, x, y, z, nx * 0.008, -0.012, nz * 0.008);
                 }
             }
             case BRIMSTONE_FUMAROLE -> {
-                level.addParticle(
+                SableCompat.addParticle(
+                        level,
                         ParticleTypes.SMOKE,
                         x, y, z,
                         nx * 0.028 + (random.nextDouble() - 0.5) * 0.014,
@@ -471,7 +477,8 @@ public class BopFantasyButton extends AbstractSmallButton implements HoverTextBl
                         nz * 0.028 + (random.nextDouble() - 0.5) * 0.014
                 );
                 if (pressed || random.nextInt(3) == 0) {
-                    level.addParticle(
+                    SableCompat.addParticle(
+                            level,
                             pressed ? ParticleTypes.FLAME : ParticleTypes.SMALL_FLAME,
                             x, y, z,
                             nx * 0.02 + (random.nextDouble() - 0.5) * 0.01,
@@ -480,7 +487,7 @@ public class BopFantasyButton extends AbstractSmallButton implements HoverTextBl
                     );
                 }
                 if (random.nextInt(4) == 0) {
-                    level.addParticle(BRIMSTONE_SULFUR_DUST, x, y, z, nx * 0.015, ny * 0.015 + 0.01, nz * 0.015);
+                    SableCompat.addParticle(level, BRIMSTONE_SULFUR_DUST, x, y, z, nx * 0.015, ny * 0.015 + 0.01, nz * 0.015);
                 }
             }
         }
@@ -498,27 +505,27 @@ public class BopFantasyButton extends AbstractSmallButton implements HoverTextBl
 
         switch (this.variant) {
             case GLOWSHROOM -> {
-                serverLevel.sendParticles(ParticleTypes.GLOW, x, y, z, 12, 0.22, 0.18, 0.22, 0.045);
-                serverLevel.sendParticles(ParticleTypes.SPORE_BLOSSOM_AIR, x, y, z, 8, 0.26, 0.22, 0.26, 0.025);
-                serverLevel.sendParticles(GLOWSHROOM_BRIGHT_DUST, x, y, z, 10, 0.20, 0.16, 0.20, 0.03);
+                SableCompat.sendParticles(serverLevel, ParticleTypes.GLOW, x, y, z, 12, 0.22, 0.18, 0.22, 0.045);
+                SableCompat.sendParticles(serverLevel, ParticleTypes.SPORE_BLOSSOM_AIR, x, y, z, 8, 0.26, 0.22, 0.26, 0.025);
+                SableCompat.sendParticles(serverLevel, GLOWSHROOM_BRIGHT_DUST, x, y, z, 10, 0.20, 0.16, 0.20, 0.03);
             }
             case ROSE_QUARTZ -> {
-                serverLevel.sendParticles(ParticleTypes.END_ROD, x, y, z, 10, 0.20, 0.20, 0.20, 0.055);
-                serverLevel.sendParticles(ROSE_QUARTZ_DUST, x, y, z, 12, 0.24, 0.20, 0.24, 0.025);
-                serverLevel.sendParticles(ROSE_QUARTZ_PEARL_DUST, x, y, z, 8, 0.18, 0.16, 0.18, 0.03);
+                SableCompat.sendParticles(serverLevel, ParticleTypes.END_ROD, x, y, z, 10, 0.20, 0.20, 0.20, 0.055);
+                SableCompat.sendParticles(serverLevel, ROSE_QUARTZ_DUST, x, y, z, 12, 0.24, 0.20, 0.24, 0.025);
+                SableCompat.sendParticles(serverLevel, ROSE_QUARTZ_PEARL_DUST, x, y, z, 8, 0.18, 0.16, 0.18, 0.03);
             }
             case FLESH -> {
-                serverLevel.sendParticles(FLESH_BLOOD_DUST, x, y, z, 12, 0.22, 0.18, 0.22, 0.035);
-                serverLevel.sendParticles(FLESH_DEEP_DUST, x, y, z, 8, 0.20, 0.15, 0.20, 0.025);
-                serverLevel.sendParticles(ParticleTypes.CRIMSON_SPORE, x, y, z, 7, 0.24, 0.18, 0.24, 0.022);
-                serverLevel.sendParticles(ParticleTypes.BUBBLE_POP, x, y, z, 6, 0.16, 0.14, 0.16, 0.035);
+                SableCompat.sendParticles(serverLevel, FLESH_BLOOD_DUST, x, y, z, 12, 0.22, 0.18, 0.22, 0.035);
+                SableCompat.sendParticles(serverLevel, FLESH_DEEP_DUST, x, y, z, 8, 0.20, 0.15, 0.20, 0.025);
+                SableCompat.sendParticles(serverLevel, ParticleTypes.CRIMSON_SPORE, x, y, z, 7, 0.24, 0.18, 0.24, 0.022);
+                SableCompat.sendParticles(serverLevel, ParticleTypes.BUBBLE_POP, x, y, z, 6, 0.16, 0.14, 0.16, 0.035);
             }
             case BRIMSTONE_FUMAROLE -> {
-                serverLevel.sendParticles(ParticleTypes.FLAME, x, y, z, 10, 0.18, 0.15, 0.18, 0.05);
-                serverLevel.sendParticles(ParticleTypes.SMALL_FLAME, x, y, z, 8, 0.20, 0.16, 0.20, 0.04);
-                serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE, x, y, z, 6, 0.16, 0.20, 0.16, 0.035);
-                serverLevel.sendParticles(ParticleTypes.LAVA, x, y, z, 4, 0.12, 0.12, 0.12, 0.025);
-                serverLevel.sendParticles(BRIMSTONE_SULFUR_DUST, x, y, z, 8, 0.20, 0.16, 0.20, 0.03);
+                SableCompat.sendParticles(serverLevel, ParticleTypes.FLAME, x, y, z, 10, 0.18, 0.15, 0.18, 0.05);
+                SableCompat.sendParticles(serverLevel, ParticleTypes.SMALL_FLAME, x, y, z, 8, 0.20, 0.16, 0.20, 0.04);
+                SableCompat.sendParticles(serverLevel, ParticleTypes.LARGE_SMOKE, x, y, z, 6, 0.16, 0.20, 0.16, 0.035);
+                SableCompat.sendParticles(serverLevel, ParticleTypes.LAVA, x, y, z, 4, 0.12, 0.12, 0.12, 0.025);
+                SableCompat.sendParticles(serverLevel, BRIMSTONE_SULFUR_DUST, x, y, z, 8, 0.20, 0.16, 0.20, 0.03);
             }
         }
     }
@@ -528,8 +535,8 @@ public class BopFantasyButton extends AbstractSmallButton implements HoverTextBl
             return;
         }
         double[] coords = surfaceCenter(state, pos);
-        serverLevel.sendParticles(ROSE_QUARTZ_PEARL_DUST, coords[0], coords[1], coords[2], 7, 0.18, 0.16, 0.18, 0.02);
-        serverLevel.sendParticles(ROSE_QUARTZ_DUST, coords[0], coords[1], coords[2], 5, 0.16, 0.14, 0.16, 0.015);
+        SableCompat.sendParticles(serverLevel, ROSE_QUARTZ_PEARL_DUST, coords[0], coords[1], coords[2], 7, 0.18, 0.16, 0.18, 0.02);
+        SableCompat.sendParticles(serverLevel, ROSE_QUARTZ_DUST, coords[0], coords[1], coords[2], 5, 0.16, 0.14, 0.16, 0.015);
     }
 
     @Override

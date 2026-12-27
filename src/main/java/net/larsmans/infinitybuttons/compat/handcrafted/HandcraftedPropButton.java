@@ -3,6 +3,7 @@ package net.larsmans.infinitybuttons.compat.handcrafted;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.larsmans.infinitybuttons.block.custom.button.DecorativePropButton;
+import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -196,27 +197,27 @@ public class HandcraftedPropButton extends DecorativePropButton {
         switch (this.style) {
             case BERRY_JAM_JAR -> {
                 spawnPropRing(level, ParticleTypes.HAPPY_VILLAGER, cx, pos.getY() + 0.45, cz, 0.24, 6, 0.02);
-                level.sendParticles(ParticleTypes.HAPPY_VILLAGER, cx, cy, cz, 4, 0.14, 0.12, 0.14, 0.02);
+                SableCompat.sendParticles(level, ParticleTypes.HAPPY_VILLAGER, cx, cy, cz, 4, 0.14, 0.12, 0.14, 0.02);
             }
             case GOLDEN_MEDIUM_POT -> {
                 spawnPropRing(level, ParticleTypes.WAX_ON, cx, pos.getY() + 0.72, cz, 0.28, 6, 0.02);
-                level.sendParticles(ParticleTypes.WAX_ON, cx, cy + 0.25, cz, 5, 0.16, 0.16, 0.16, 0.02);
+                SableCompat.sendParticles(level, ParticleTypes.WAX_ON, cx, cy + 0.25, cz, 5, 0.16, 0.16, 0.16, 0.02);
             }
             case TERRACOTTA_MEDIUM_POT -> {
                 spawnPropRing(level, ParticleTypes.CLOUD, cx, pos.getY() + 0.72, cz, 0.26, 6, 0.012);
-                level.sendParticles(ParticleTypes.CLOUD, cx, cy + 0.25, cz, 3, 0.14, 0.1, 0.14, 0.01);
+                SableCompat.sendParticles(level, ParticleTypes.CLOUD, cx, cy + 0.25, cz, 3, 0.14, 0.1, 0.14, 0.01);
             }
             case BLUE_GLAZED_MEDIUM_POT -> {
                 spawnPropRing(level, ParticleTypes.ENCHANT, cx, pos.getY() + 0.72, cz, 0.28, 6, 0.04);
-                level.sendParticles(ParticleTypes.ENCHANT, cx, cy + 0.25, cz, 6, 0.16, 0.14, 0.16, 0.04);
+                SableCompat.sendParticles(level, ParticleTypes.ENCHANT, cx, cy + 0.25, cz, 6, 0.16, 0.14, 0.16, 0.04);
             }
             case TERRACOTTA_CUP -> {
                 spawnPropRing(level, ParticleTypes.CLOUD, cx, pos.getY() + 0.38, cz, 0.18, 5, 0.008);
-                level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, cx, cy, cz, 3, 0.06, 0.08, 0.06, 0.01);
+                SableCompat.sendParticles(level, ParticleTypes.CAMPFIRE_COSY_SMOKE, cx, cy, cz, 3, 0.06, 0.08, 0.06, 0.01);
             }
             case WHITE_PLATE -> {
                 spawnPropRing(level, ParticleTypes.CRIT, cx, pos.getY() + 0.16, cz, 0.3, 6, 0.015);
-                level.sendParticles(ParticleTypes.CRIT, cx, cy, cz, 3, 0.16, 0.04, 0.16, 0.015);
+                SableCompat.sendParticles(level, ParticleTypes.CRIT, cx, cy, cz, 3, 0.16, 0.04, 0.16, 0.015);
             }
         }
     }
@@ -226,11 +227,11 @@ public class HandcraftedPropButton extends DecorativePropButton {
         double cx = pos.getX() + 0.5;
         double cz = pos.getZ() + 0.5;
         switch (this.style) {
-            case BERRY_JAM_JAR -> level.sendParticles(ParticleTypes.HAPPY_VILLAGER, cx, pos.getY() + 0.5, cz, 2, 0.12, 0.08, 0.12, 0.01);
-            case GOLDEN_MEDIUM_POT -> level.sendParticles(ParticleTypes.WAX_ON, cx, pos.getY() + 0.78, cz, 3, 0.14, 0.1, 0.14, 0.012);
-            case BLUE_GLAZED_MEDIUM_POT -> level.sendParticles(ParticleTypes.ENCHANT, cx, pos.getY() + 0.78, cz, 3, 0.14, 0.1, 0.14, 0.025);
-            case TERRACOTTA_CUP -> level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, cx, pos.getY() + 0.45, cz, 2, 0.05, 0.06, 0.05, 0.008);
-            case TERRACOTTA_MEDIUM_POT, WHITE_PLATE -> level.sendParticles(ParticleTypes.CLOUD, cx, pos.getY() + 0.3, cz, 2, 0.12, 0.06, 0.12, 0.008);
+            case BERRY_JAM_JAR -> SableCompat.sendParticles(level, ParticleTypes.HAPPY_VILLAGER, cx, pos.getY() + 0.5, cz, 2, 0.12, 0.08, 0.12, 0.01);
+            case GOLDEN_MEDIUM_POT -> SableCompat.sendParticles(level, ParticleTypes.WAX_ON, cx, pos.getY() + 0.78, cz, 3, 0.14, 0.1, 0.14, 0.012);
+            case BLUE_GLAZED_MEDIUM_POT -> SableCompat.sendParticles(level, ParticleTypes.ENCHANT, cx, pos.getY() + 0.78, cz, 3, 0.14, 0.1, 0.14, 0.025);
+            case TERRACOTTA_CUP -> SableCompat.sendParticles(level, ParticleTypes.CAMPFIRE_COSY_SMOKE, cx, pos.getY() + 0.45, cz, 2, 0.05, 0.06, 0.05, 0.008);
+            case TERRACOTTA_MEDIUM_POT, WHITE_PLATE -> SableCompat.sendParticles(level, ParticleTypes.CLOUD, cx, pos.getY() + 0.3, cz, 2, 0.12, 0.06, 0.12, 0.008);
         }
     }
 }

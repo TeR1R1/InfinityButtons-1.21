@@ -4,6 +4,7 @@ package net.larsmans.infinitybuttons.compat.twilightforest;
 import com.mojang.serialization.MapCodec;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
+import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -96,12 +97,12 @@ public class CarminiteReactorButton extends AbstractSecretButton {
             double ox = facing.getAxis() == Direction.Axis.Z ? Math.cos(angle) * radius : 0.0;
             double oz = facing.getAxis() == Direction.Axis.X ? Math.cos(angle) * radius : 0.0;
             double oy = Math.sin(angle) * radius;
-            serverLevel.sendParticles(DustParticleOptions.REDSTONE, cx + ox, cy + oy, cz + oz, 1, 0.02, 0.02, 0.02, 0.02);
+            SableCompat.sendParticles(serverLevel, DustParticleOptions.REDSTONE, cx + ox, cy + oy, cz + oz, 1, 0.02, 0.02, 0.02, 0.02);
         }
         // Portal vortex + bright energy core spark
-        serverLevel.sendParticles(ParticleTypes.PORTAL, pos.getX() + 0.5, cy, pos.getZ() + 0.5, 12, 0.32, 0.32, 0.32, 0.16);
-        serverLevel.sendParticles(ParticleTypes.REVERSE_PORTAL, cx, cy, cz, 6, 0.18, 0.18, 0.18, 0.04);
-        serverLevel.sendParticles(ParticleTypes.END_ROD, cx, cy, cz, 4, 0.12, 0.12, 0.12, 0.03);
+        SableCompat.sendParticles(serverLevel, ParticleTypes.PORTAL, pos.getX() + 0.5, cy, pos.getZ() + 0.5, 12, 0.32, 0.32, 0.32, 0.16);
+        SableCompat.sendParticles(serverLevel, ParticleTypes.REVERSE_PORTAL, cx, cy, cz, 6, 0.18, 0.18, 0.18, 0.04);
+        SableCompat.sendParticles(serverLevel, ParticleTypes.END_ROD, cx, cy, cz, 4, 0.12, 0.12, 0.12, 0.03);
     }
 
     @Override
@@ -147,9 +148,9 @@ public class CarminiteReactorButton extends AbstractSecretButton {
         double x = pos.getX() + 0.5 + facing.getStepX() * 0.56 + (random.nextDouble() - 0.5) * 0.5;
         double y = pos.getY() + 0.5 + (random.nextDouble() - 0.5) * 0.5;
         double z = pos.getZ() + 0.5 + facing.getStepZ() * 0.56 + (random.nextDouble() - 0.5) * 0.5;
-        level.addParticle(DustParticleOptions.REDSTONE, x, y, z, 0.0, 0.01, 0.0);
+        SableCompat.addParticle(level, DustParticleOptions.REDSTONE, x, y, z, 0.0, 0.01, 0.0);
         if (pressed) {
-            level.addParticle(ParticleTypes.PORTAL, x, y, z, 0.0, 0.04, 0.0);
+            SableCompat.addParticle(level, ParticleTypes.PORTAL, x, y, z, 0.0, 0.04, 0.0);
         }
     }
 }
