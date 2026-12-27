@@ -4,8 +4,12 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+//? if fabric {
+/*import net.larsmans.infinitybuttons.CompatTestIds;
+*///?}
 import net.larsmans.infinitybuttons.InfinityButtons;
 import net.larsmans.infinitybuttons.MinecraftTestBootstrapExtension;
+import net.larsmans.infinitybuttons.TestBlockFactory;
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfile;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfiles;
@@ -40,13 +44,6 @@ import net.larsmans.infinitybuttons.compat.waystones.WaystonesItems;
 import net.larsmans.infinitybuttons.item.InfinityButtonsItems;
 import net.larsmans.infinitybuttons.platform.IBPlatform;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
-import net.minecraft.core.MappedRegistry;
-import net.minecraft.core.registries.BuiltInRegistries;
-//? if >=1.21.4 {
-/*import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-*///?}
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -61,7 +58,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.io.IOException;
-import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -74,9 +70,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.Supplier;
 import java.util.stream.Stream;
 
+import static net.larsmans.infinitybuttons.TestBlockFactory.constructTestBlock;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -412,40 +408,10 @@ class CommonTagsAndCompatBaseTest {
     }
 
     private static BlockBehaviour.Properties testSecretProperties(String name, MapColor mapColor, SoundType soundType) {
-        BlockBehaviour.Properties props = CompatBlockFactory.secretProperties(mapColor, soundType, false, 1.0f, 1.0f);
-        //? if >=1.21.4 {
-        /*props.setId(ResourceKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, name)));
-        *///?}
-        return props;
-    }
-
-    private static <T extends Block> T constructTestBlock(Supplier<T> factory) {
-        if (!(BuiltInRegistries.BLOCK instanceof MappedRegistry<?> mappedRegistry)) {
-            return factory.get();
-        }
-        try {
-            Field frozenField = MappedRegistry.class.getDeclaredField("frozen");
-            frozenField.setAccessible(true);
-            boolean wasFrozen = frozenField.getBoolean(mappedRegistry);
-            if (!wasFrozen) {
-                return factory.get();
-            }
-            Field intrusiveField = MappedRegistry.class.getDeclaredField("unregisteredIntrusiveHolders");
-            intrusiveField.setAccessible(true);
-            frozenField.setBoolean(mappedRegistry, false);
-            try {
-                T block = factory.get();
-                Object holders = intrusiveField.get(mappedRegistry);
-                if (holders instanceof Map<?, ?> holderMap) {
-                    holderMap.remove(block);
-                }
-                return block;
-            } finally {
-                frozenField.setBoolean(mappedRegistry, true);
-            }
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("Failed to construct test block on frozen registry", e);
-        }
+        return TestBlockFactory.withTestId(
+                CompatBlockFactory.secretProperties(mapColor, soundType, false, 1.0f, 1.0f),
+                name
+        );
     }
 
     private static void validateConventionTagFile(
@@ -557,7 +523,7 @@ class CommonTagsAndCompatBaseTest {
             paths.add(holder.getId().getPath());
         }
         //?} else {
-        /*paths.addAll(NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
+        /*paths.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
         return paths;
     }
@@ -605,38 +571,10 @@ class CommonTagsAndCompatBaseTest {
             paths.add(holder.getId().getPath());
         }
         //?} else {
-        /*paths.addAll(NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
+        /*paths.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
         return paths;
     }
-
-    //? if fabric {
-    /*private static final Set<String> NEOFORGE_ONLY_TWILIGHT_FOREST_IDS = Set.of(
-            "twilight_oak_plank_secret_button",
-            "canopy_plank_secret_button",
-            "twilight_mangrove_plank_secret_button",
-            "dark_plank_secret_button",
-            "time_plank_secret_button",
-            "transformation_plank_secret_button",
-            "mining_plank_secret_button",
-            "sorting_plank_secret_button",
-            "mazestone_brick_secret_button",
-            "underbrick_secret_button",
-            "castle_brick_secret_button",
-            "naga_trophy_button",
-            "lich_trophy_button",
-            "minoshroom_trophy_button",
-            "hydra_trophy_button",
-            "knight_phantom_trophy_button",
-            "ur_ghast_trophy_button",
-            "alpha_yeti_trophy_button",
-            "snow_queen_trophy_button",
-            "quest_ram_trophy_button",
-            "carminite_reactor_button",
-            "firefly_jar_button",
-            "cicada_jar_button"
-    );
-    *///?}
 
     private static Set<String> collectTagIds(Path dataRoot, String kind) throws IOException {
         Set<String> tagIds = new TreeSet<>();

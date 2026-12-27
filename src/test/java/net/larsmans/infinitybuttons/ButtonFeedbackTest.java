@@ -82,14 +82,7 @@ import net.larsmans.infinitybuttons.registry.IBRegistry;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
-//? if >=1.21.4 {
-/*import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-*///?}
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -101,7 +94,6 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.WeatheringCopper;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -124,10 +116,10 @@ import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.function.Supplier;
 
+import static net.larsmans.infinitybuttons.TestBlockFactory.constructTestBlock;
+import static net.larsmans.infinitybuttons.TestBlockFactory.testBlockProperties;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -1496,43 +1488,6 @@ class ButtonFeedbackTest {
         assertEquals(0, ButtonFeedbackHelper.sendServerFallingDebrisParticles(null, BlockPos.ZERO, gravelState, null, 8));
         assertEquals(0, ButtonFeedbackHelper.sendServerFallingDebrisParticles(null, BlockPos.ZERO, gravelState, ParticleTypes.ASH, 0));
         assertEquals(0, ButtonFeedbackHelper.sendServerFallingDebrisParticles(null, BlockPos.ZERO, gravelState, ParticleTypes.ASH, -3));
-    }
-
-    private static BlockBehaviour.Properties testBlockProperties(String name) {
-        BlockBehaviour.Properties props = BlockBehaviour.Properties.of();
-        //? if >=1.21.4 {
-        /*props.setId(ResourceKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, name)));
-        *///?}
-        return props;
-    }
-
-    private static <T extends Block> T constructTestBlock(Supplier<T> factory) {
-        if (!(BuiltInRegistries.BLOCK instanceof MappedRegistry<?> mappedRegistry)) {
-            return factory.get();
-        }
-        try {
-            Field frozenField = MappedRegistry.class.getDeclaredField("frozen");
-            frozenField.setAccessible(true);
-            boolean wasFrozen = frozenField.getBoolean(mappedRegistry);
-            if (!wasFrozen) {
-                return factory.get();
-            }
-            Field intrusiveField = MappedRegistry.class.getDeclaredField("unregisteredIntrusiveHolders");
-            intrusiveField.setAccessible(true);
-            frozenField.setBoolean(mappedRegistry, false);
-            try {
-                T block = factory.get();
-                Object holders = intrusiveField.get(mappedRegistry);
-                if (holders instanceof Map<?, ?> holderMap) {
-                    holderMap.remove(block);
-                }
-                return block;
-            } finally {
-                frozenField.setBoolean(mappedRegistry, true);
-            }
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("Failed to construct test block on frozen registry", e);
-        }
     }
 
     private static void assertValidProfile(ButtonFeedbackProfile profile, String label) {

@@ -2,9 +2,6 @@ package net.larsmans.infinitybuttons.compat;
 
 import net.larsmans.infinitybuttons.BytecodeConstantPoolScanner;
 import net.larsmans.infinitybuttons.BytecodeConstantPoolScanner.ConstantPoolSnapshot;
-//? if >=1.21.4 {
-/*import net.larsmans.infinitybuttons.InfinityButtons;
-*///?}
 import net.larsmans.infinitybuttons.MinecraftTestBootstrapExtension;
 import net.larsmans.infinitybuttons.block.custom.button.DecorativePropButton;
 import net.larsmans.infinitybuttons.block.custom.button.TrophyButton;
@@ -17,13 +14,6 @@ import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherStoveSecretBut
 import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherTrophyButton;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.MappedRegistry;
-import net.minecraft.core.registries.BuiltInRegistries;
-//? if >=1.21.4 {
-/*import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-*///?}
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
@@ -31,7 +21,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -39,15 +28,14 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
-import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.function.Supplier;
 
+import static net.larsmans.infinitybuttons.TestBlockFactory.constructTestBlock;
+import static net.larsmans.infinitybuttons.TestBlockFactory.testBlockProperties;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -416,42 +404,5 @@ class TrophyAndDecorEnhancedSoundConfigTest {
                     throw new UnsupportedOperationException("Unexpected LevelAccessor call: " + name);
                 }
         );
-    }
-
-    private static <T extends Block> T constructTestBlock(Supplier<T> factory) {
-        if (!(BuiltInRegistries.BLOCK instanceof MappedRegistry<?> mappedRegistry)) {
-            return factory.get();
-        }
-        try {
-            Field frozenField = MappedRegistry.class.getDeclaredField("frozen");
-            frozenField.setAccessible(true);
-            boolean wasFrozen = frozenField.getBoolean(mappedRegistry);
-            if (!wasFrozen) {
-                return factory.get();
-            }
-            Field intrusiveField = MappedRegistry.class.getDeclaredField("unregisteredIntrusiveHolders");
-            intrusiveField.setAccessible(true);
-            frozenField.setBoolean(mappedRegistry, false);
-            try {
-                T block = factory.get();
-                Object holders = intrusiveField.get(mappedRegistry);
-                if (holders instanceof Map<?, ?> holderMap) {
-                    holderMap.remove(block);
-                }
-                return block;
-            } finally {
-                frozenField.setBoolean(mappedRegistry, true);
-            }
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("Failed to construct test block on frozen registry", e);
-        }
-    }
-
-    private static BlockBehaviour.Properties testBlockProperties(String name) {
-        BlockBehaviour.Properties props = BlockBehaviour.Properties.of();
-        //? if >=1.21.4 {
-        /*props.setId(ResourceKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, name)));
-        *///?}
-        return props;
     }
 }

@@ -50,12 +50,14 @@ Run these commands from the repository root before opening or updating a pull re
   ```bash
   actionlint
   ```
-- **Opt-in multi-mod compatibility GameTests (NeoForge targets)** (attaches optional third-party compat mod JARs strictly to `localRuntime` without affecting production JARs or published dependencies; omit `-PcompatRuntimeMods` to use all server-safe compat mods configured for the active MC version):
+- **Opt-in multi-mod compatibility GameTests (NeoForge & Fabric targets)** (attaches optional third-party compat mod JARs strictly to `localRuntime` on NeoForge or `modLocalRuntime` on Fabric without affecting production JARs or published dependencies; use `-PcompatRuntimeTarget=<target1,target2>` to explicitly scope attachment to specific Stonecutter subprojects—when omitted, scope is automatically inferred from subproject prefixes in the requested Gradle task names, falling back to all subprojects for root aggregate tasks; use `-PcompatRuntimeGroup=<group>` with `utility`, `content-tech`, `content-world`, or `content-decor`, or `-PcompatRuntimeMods=<mod1,mod2>` to override the default `utility` group):
   ```bash
-  ./gradlew :1.21.1-neoforge:runGameTestServer -PcompatRuntime=true --no-daemon
+  ./gradlew :1.21.1-neoforge:runGameTestServer -PcompatRuntime=true -PcompatRuntimeGroup=utility --no-daemon
+  ./gradlew :1.21.1-fabric:runGametest -PcompatRuntime=true -PcompatRuntimeGroup=utility --no-daemon
+  ./gradlew :1.21.5-neoforge:runGameTestServer -PcompatRuntime=true -PcompatRuntimeGroup=utility -PcompatRuntimeTarget=1.21.5-neoforge --no-daemon
+  ./gradlew :1.21.5-fabric:runGametest -PcompatRuntime=true -PcompatRuntimeGroup=content-world -PcompatRuntimeTarget=1.21.5-fabric --no-daemon
   ./gradlew :1.21.1-neoforge:runGameTestServer -PcompatRuntime=true -PcompatRuntimeMods=jade,jei --no-daemon
-  ./gradlew :1.21.4-neoforge:runGameTestServer -PcompatRuntime=true -PcompatRuntimeMods=jade,jei --no-daemon
-  ./gradlew :1.21.5-neoforge:runGameTestServer -PcompatRuntime=true -PcompatRuntimeMods=jade,jei --no-daemon
+  ./gradlew :1.21.1-fabric:runGametest -PcompatRuntime=true -PcompatRuntimeMods=jade,jei --no-daemon
   ```
 
 ## Source Layout & Build Output

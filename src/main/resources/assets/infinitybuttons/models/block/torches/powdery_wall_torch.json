@@ -3,5 +3,5 @@
   "textures": {
     "torch": "mynethersdelight:block/powdery_torch"
   },
-  "render_type": "cutout"
+  "render_type": "minecraft:cutout"
 }

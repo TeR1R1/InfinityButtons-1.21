@@ -157,13 +157,40 @@ def resourcefulLibVersion = findProperty('resourceful_lib_version')?.toString()?
 def myNethersDelightVersion = findProperty('mynethersdelight_version')?.toString()?.trim()
 def twilightForestVersion = findProperty('twilightforest_version')?.toString()?.trim()
 
-// Opt-in multi-mod runtime testing via -PcompatRuntime=true, optional -PcompatRuntimeGroup=<group>,
-// and optional -PcompatRuntimeMods=<comma-separated mod keys or group names>.
+// Opt-in multi-mod runtime testing via -PcompatRuntime=true, optional -PcompatRuntimeTarget=<target1,target2>,
+// optional -PcompatRuntimeGroup=<group>, and optional -PcompatRuntimeMods=<comma-separated mod keys or group names>.
+// When -PcompatRuntimeTarget is omitted, target scope is inferred from explicit subproject prefixes in
+// gradle.startParameter.taskNames (falling back to all subprojects for root aggregate tasks).
 // Dependencies are attached strictly to localRuntime (NeoForge) or modLocalRuntime (Fabric) so production JARs
 // and published POMs are unaffected.
-def compatRuntimeEnabled = providers.gradleProperty('compatRuntime')
+def compatRuntimeRequested = providers.gradleProperty('compatRuntime')
         .map { it.trim().equalsIgnoreCase('true') }
         .getOrElse(false)
+def compatRuntimeTargetRaw = providers.gradleProperty('compatRuntimeTarget').orNull
+def compatRuntimeInScope = true
+if (compatRuntimeRequested) {
+    def explicitCompatTargets = compatRuntimeTargetRaw != null
+            ? (compatRuntimeTargetRaw.split(',')
+                    .collect { it.trim().replaceFirst('^:+', '') }
+                    .findAll { !it.isEmpty() } as Set<String>)
+            : Collections.emptySet()
+    if (!explicitCompatTargets.isEmpty()) {
+        compatRuntimeInScope = explicitCompatTargets.contains(project.name)
+    } else {
+        def inferredCompatTargets = new LinkedHashSet<String>()
+        gradle.startParameter.taskNames.each { taskName ->
+            def normalized = taskName.startsWith(':') ? taskName.substring(1) : taskName
+            int colonIndex = normalized.indexOf(':')
+            if (colonIndex > 0) {
+                inferredCompatTargets.add(normalized.substring(0, colonIndex))
+            }
+        }
+        if (!inferredCompatTargets.isEmpty()) {
+            compatRuntimeInScope = inferredCompatTargets.contains(project.name)
+        }
+    }
+}
+def compatRuntimeEnabled = compatRuntimeRequested && compatRuntimeInScope
 def compatRuntimeGroups = [
         'utility'      : ['jade', 'jei', 'emi', 'rei', 'wthit', 'sable', 'top'],
         'content-tech' : ['create', 'supplementaries'],
@@ -287,9 +314,9 @@ if (compatRuntimeEnabled) {
 def explicitExpectedCompatMods = providers.gradleProperty('expectedCompatMods')
         .map { it.trim() }
         .getOrElse('')
-def resolvedExpectedCompatMods = !explicitExpectedCompatMods.isEmpty()
-        ? explicitExpectedCompatMods
-        : (compatRuntimeEnabled ? expectedCompatModIds.join(',') : '')
+def resolvedExpectedCompatMods = compatRuntimeEnabled
+        ? (!explicitExpectedCompatMods.isEmpty() ? explicitExpectedCompatMods : expectedCompatModIds.join(','))
+        : (compatRuntimeRequested ? '' : explicitExpectedCompatMods)
 
 if (isNeoForge) {
     neoForge {
