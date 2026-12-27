@@ -12,6 +12,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -128,6 +129,18 @@ class SupplementariesMechanismBlockEntityTest {
         );
         SupplementariesMechanismBlockEntity.clientTick(level, pos, Blocks.STONE.defaultBlockState(), be);
         assertFalse(be.isAnimationInitialized());
+    }
+
+    @Test
+    void testHourglassButtonUsesInvisibleRenderShapeForSeamlessFlip() {
+        HourglassButton hourglass = constructTestBlock(
+                () -> new HourglassButton(testBlockProperties("test_hourglass_button"), () -> Blocks.GLASS)
+        );
+        assertEquals(
+                RenderShape.INVISIBLE,
+                hourglass.defaultBlockState().getRenderShape(),
+                "HourglassButton must use RenderShape.INVISIBLE so the BER renders the entire flipping assembly seamlessly"
+        );
     }
 
     private static final class TrackingMechanismButton extends SupplementariesMechanismButton {

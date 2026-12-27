@@ -110,6 +110,7 @@ class AssetIntegrityTest {
             "supplementaries:block/blackstone_tile",
             "supplementaries:block/checker_block",
             "supplementaries:block/brittlestone_bricks",
+            "supplementaries:block/hourglass_redstone",
             "handcrafted:block/stackable_book",
             "handcrafted:item/bear_trophy",
             "handcrafted:item/blaze_trophy",
@@ -304,6 +305,98 @@ class AssetIntegrityTest {
         }
 
         assertTrue(failures.isEmpty(), () -> "Model/texture integrity failures:\n - " + String.join("\n - ", failures));
+    }
+
+    @Test
+    void testCompatBlockModelsHaveValidThreeDimensionalGeometryAndUvRanges() throws IOException {
+        Path blockModelsRoot = resolveModAssetsRoot().resolve("models/block");
+        List<String> compatSubdirs = List.of(
+                "aether",
+                "anotherfurniture",
+                "bop",
+                "deeperdarker",
+                "exposure",
+                "farmersdelight",
+                "handcrafted",
+                "mynethersdelight",
+                "supplementaries",
+                "twilightforest",
+                "waystones"
+        );
+        // Upstream Blockbench cutout/translucent sprite planes (crossed plant planes, cloth flaps, cup handle, trophy sprites)
+        Set<String> allowedSpritePlaneModels = Set.of(
+                "handcrafted/props/berry_jam_jar_pressed.json",
+                "handcrafted/props/terracotta_cup_pressed.json",
+                "handcrafted/trophies/blaze_trophy_pressed.json",
+                "handcrafted/trophies/goat_trophy_pressed.json",
+                "mynethersdelight/potted_bullet_pepper_pressed.json"
+        );
+
+        List<String> failures = new ArrayList<>();
+        int checkedModels = 0;
+
+        for (String subdir : compatSubdirs) {
+            Path dir = blockModelsRoot.resolve(subdir);
+            if (!Files.isDirectory(dir)) {
+                continue;
+            }
+            for (Path modelFile : listJsonFilesRecursive(dir)) {
+                checkedModels++;
+                String rel = blockModelsRoot.relativize(modelFile).toString().replace('\\', '/');
+                JsonObject json = parseJsonObject(modelFile);
+                if (!json.has("elements") || !json.get("elements").isJsonArray()) {
+                    continue;
+                }
+                JsonArray elements = json.getAsJsonArray("elements");
+                for (int i = 0; i < elements.size(); i++) {
+                    JsonObject elem = elements.get(i).getAsJsonObject();
+                    JsonArray from = elem.getAsJsonArray("from");
+                    JsonArray to = elem.getAsJsonArray("to");
+                    if (from == null || to == null || from.size() != 3 || to.size() != 3) {
+                        failures.add(rel + " elem[" + i + "]: missing 3D from/to bounds");
+                        continue;
+                    }
+                    int zeroAxes = 0;
+                    for (int axis = 0; axis < 3; axis++) {
+                        float delta = to.get(axis).getAsFloat() - from.get(axis).getAsFloat();
+                        if (delta < 0.0f) {
+                            failures.add(rel + " elem[" + i + "]: inverted axis " + axis + " (delta=" + delta + ")");
+                        } else if (delta == 0.0f) {
+                            zeroAxes++;
+                        }
+                    }
+                    if (zeroAxes > 1) {
+                        failures.add(rel + " elem[" + i + "]: degenerate line/point element (zeroAxes=" + zeroAxes + ")");
+                    } else if (zeroAxes == 1 && !allowedSpritePlaneModels.contains(rel)) {
+                        failures.add(rel + " elem[" + i + "]: unexpected 0-thickness flat plane element");
+                    }
+
+                    if (elem.has("faces") && elem.get("faces").isJsonObject()) {
+                        for (Map.Entry<String, JsonElement> faceEntry : elem.getAsJsonObject("faces").entrySet()) {
+                            JsonObject faceObj = faceEntry.getValue().getAsJsonObject();
+                            if (!faceObj.has("uv")) {
+                                continue;
+                            }
+                            JsonArray uv = faceObj.getAsJsonArray("uv");
+                            if (uv.size() != 4) {
+                                failures.add(rel + " elem[" + i + "]." + faceEntry.getKey() + ": UV must have 4 entries");
+                                continue;
+                            }
+                            for (int u = 0; u < 4; u++) {
+                                float val = uv.get(u).getAsFloat();
+                                if (val < 0.0f || val > 16.0f) {
+                                    failures.add(rel + " elem[" + i + "]." + faceEntry.getKey()
+                                            + ": UV coordinate out of [0, 16] range (" + val + ")");
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        assertTrue(checkedModels > 0, "Expected compat block models to be validated");
+        assertTrue(failures.isEmpty(), () -> "Compat model geometry/UV failures:\n - " + String.join("\n - ", failures));
     }
 
     @Test
