@@ -53,68 +53,48 @@ public class TwilightJarButton extends AbstractHorizontalButton implements Simpl
 
     public enum JarType {
         FIREFLY(
-                "firefly_jar",
                 TwilightSoundHelper.tfSoundId("block.twilightforest.jar.wiggle"),
                 SoundEvents.AMETHYST_BLOCK_CHIME,
                 TwilightSoundHelper.tfSoundId("block.twilightforest.jar.lid_swap"),
                 SoundEvents.WOODEN_BUTTON_CLICK_OFF,
-                ParticleTypes.END_ROD,
-                ParticleTypes.GLOW,
                 10,
                 15,
                 1.15f
         ),
         CICADA(
-                "cicada_jar",
                 TwilightSoundHelper.tfSoundId("block.twilightforest.cicada"),
                 SoundEvents.NOTE_BLOCK_CHIME.value(),
                 TwilightSoundHelper.tfSoundId("block.twilightforest.jar.lid_swap"),
                 SoundEvents.WOODEN_BUTTON_CLICK_OFF,
-                ParticleTypes.NOTE,
-                ParticleTypes.HAPPY_VILLAGER,
                 0,
                 6,
                 1.0f
         );
 
-        private final String upstreamItemPath;
         private final ResourceLocation pressSoundId;
         private final SoundEvent pressFallbackSound;
         private final ResourceLocation releaseSoundId;
         private final SoundEvent releaseFallbackSound;
-        private final ParticleOptions burstParticle;
-        private final ParticleOptions ambientParticle;
         private final int idleLight;
         private final int pressedLight;
         private final float pressPitch;
 
-        @SuppressWarnings("checkstyle:ParameterNumber")
         JarType(
-                String upstreamItemPath,
                 ResourceLocation pressSoundId,
                 SoundEvent pressFallbackSound,
                 ResourceLocation releaseSoundId,
                 SoundEvent releaseFallbackSound,
-                ParticleOptions burstParticle,
-                ParticleOptions ambientParticle,
                 int idleLight,
                 int pressedLight,
                 float pressPitch
         ) {
-            this.upstreamItemPath = upstreamItemPath;
             this.pressSoundId = pressSoundId;
             this.pressFallbackSound = pressFallbackSound;
             this.releaseSoundId = releaseSoundId;
             this.releaseFallbackSound = releaseFallbackSound;
-            this.burstParticle = burstParticle;
-            this.ambientParticle = ambientParticle;
             this.idleLight = idleLight;
             this.pressedLight = pressedLight;
             this.pressPitch = pressPitch;
-        }
-
-        public String upstreamItemPath() {
-            return this.upstreamItemPath;
         }
 
         public ResourceLocation pressSoundId() {
@@ -143,14 +123,6 @@ public class TwilightJarButton extends AbstractHorizontalButton implements Simpl
 
         public SoundEvent resolveReleaseSound() {
             return TwilightSoundHelper.resolve(this.releaseSoundId, this.releaseFallbackSound);
-        }
-
-        public ParticleOptions burstParticle() {
-            return this.burstParticle;
-        }
-
-        public ParticleOptions ambientParticle() {
-            return this.ambientParticle;
         }
 
         public float pressPitch() {

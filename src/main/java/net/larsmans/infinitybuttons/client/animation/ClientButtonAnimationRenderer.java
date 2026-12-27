@@ -54,7 +54,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class ClientButtonAnimationRenderer {
 
     public static final double MAX_RENDER_DISTANCE = 64.0d;
-    public static final double MAX_RENDER_DISTANCE_SQ = MAX_RENDER_DISTANCE * MAX_RENDER_DISTANCE;
     public static final float SIMPLE_BUTTON_PRESS_DISPLACEMENT = 1.0f / 16.0f;
     public static final float SIMPLE_BUTTON_SCALE_COMPRESSION = 0.06f;
 
@@ -215,10 +214,6 @@ public final class ClientButtonAnimationRenderer {
             }
         }
         ARTICULATED_RENDERERS.add(0, nonNull);
-    }
-
-    public static List<ArticulatedButtonRenderer> getArticulatedRenderers() {
-        return List.copyOf(ARTICULATED_RENDERERS);
     }
 
     @Nullable

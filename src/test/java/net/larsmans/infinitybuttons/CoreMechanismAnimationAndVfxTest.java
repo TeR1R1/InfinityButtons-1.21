@@ -128,11 +128,11 @@ class CoreMechanismAnimationAndVfxTest {
     void testSafeEmergencyButtonCoverHingeEasingUsesBackOnOpenAndCubicOnClose() {
         assertEquals(
                 EasingCurves.EasingType.EASE_OUT_BACK,
-                ClientButtonAnimationObserver.resolveSafeCoverHingeEasing(SEBStateEnum.CLOSED, SEBStateEnum.OPEN)
+                ClientButtonAnimationObserver.resolveSafeCoverHingeEasing(SEBStateEnum.OPEN)
         );
         assertEquals(
                 EasingCurves.EasingType.EASE_OUT_CUBIC,
-                ClientButtonAnimationObserver.resolveSafeCoverHingeEasing(SEBStateEnum.OPEN, SEBStateEnum.CLOSED)
+                ClientButtonAnimationObserver.resolveSafeCoverHingeEasing(SEBStateEnum.CLOSED)
         );
     }
 
