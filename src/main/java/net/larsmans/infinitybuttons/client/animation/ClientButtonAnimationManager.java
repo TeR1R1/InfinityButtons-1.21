@@ -481,6 +481,19 @@ public final class ClientButtonAnimationManager {
 
     public void onChunkUnload(String dimensionId, int chunkX, int chunkZ) {
         this.registry.onChunkUnload(dimensionId, chunkX, chunkZ);
+        Map<BlockPos, ChunkSyncRecord> dimMap = this.chunkSyncStates.get(dimensionId);
+        if (dimMap != null) {
+            dimMap.keySet().removeIf(pos -> {
+                if ((pos.getX() >> 4) == chunkX && (pos.getZ() >> 4) == chunkZ) {
+                    this.restoreNotifiedKeys.remove(syncKey(dimensionId, pos));
+                    return true;
+                }
+                return false;
+            });
+            if (dimMap.isEmpty()) {
+                this.chunkSyncStates.remove(dimensionId, dimMap);
+            }
+        }
     }
 
     public void clearDimension(ResourceKey<Level> dimension) {
