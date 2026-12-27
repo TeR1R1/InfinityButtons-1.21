@@ -1479,6 +1479,25 @@ class ButtonFeedbackTest {
         assertSame(ButtonFeedbackProfiles.SECRET_CRYSTAL, ((MaterialFeedbackProvider) constructTestBlock(CreateBlocks.SMALL_ROSE_QUARTZ_TILE_SECRET_BUTTON::createUnregisteredInstance)).getFeedbackProfile());
     }
 
+    @Test
+    void testServerParticleBroadcastHelpersHandleNullArgumentsAndNonPositiveCountsSafely() {
+        BlockState gravelState = Blocks.GRAVEL.defaultBlockState();
+
+        assertEquals(0, ButtonFeedbackHelper.sendServerInteractionParticles(null, BlockPos.ZERO, gravelState, ButtonFeedbackProfiles.FALLING_GRAVEL, false));
+        assertEquals(0, ButtonFeedbackHelper.sendServerInteractionParticles(null, null, gravelState, ButtonFeedbackProfiles.FALLING_GRAVEL, false));
+        assertEquals(0, ButtonFeedbackHelper.sendServerInteractionParticles(null, BlockPos.ZERO, null, ButtonFeedbackProfiles.FALLING_GRAVEL, false));
+        assertEquals(0, ButtonFeedbackHelper.sendServerInteractionParticles(null, BlockPos.ZERO, gravelState, (ButtonFeedbackProfile) null, false));
+        assertEquals(0, ButtonFeedbackHelper.sendServerInteractionParticles(null, BlockPos.ZERO, gravelState, (MaterialFeedbackType) null, true));
+        assertEquals(0, ButtonFeedbackHelper.sendServerInteractionParticles(null, BlockPos.ZERO, gravelState, MaterialFeedbackType.STONE, false));
+
+        assertEquals(0, ButtonFeedbackHelper.sendServerFallingDebrisParticles(null, BlockPos.ZERO, gravelState, ParticleTypes.ASH, 8));
+        assertEquals(0, ButtonFeedbackHelper.sendServerFallingDebrisParticles(null, null, gravelState, ParticleTypes.ASH, 8));
+        assertEquals(0, ButtonFeedbackHelper.sendServerFallingDebrisParticles(null, BlockPos.ZERO, null, ParticleTypes.ASH, 8));
+        assertEquals(0, ButtonFeedbackHelper.sendServerFallingDebrisParticles(null, BlockPos.ZERO, gravelState, null, 8));
+        assertEquals(0, ButtonFeedbackHelper.sendServerFallingDebrisParticles(null, BlockPos.ZERO, gravelState, ParticleTypes.ASH, 0));
+        assertEquals(0, ButtonFeedbackHelper.sendServerFallingDebrisParticles(null, BlockPos.ZERO, gravelState, ParticleTypes.ASH, -3));
+    }
+
     private static BlockBehaviour.Properties testBlockProperties(String name) {
         BlockBehaviour.Properties props = BlockBehaviour.Properties.of();
         //? if >=1.21.4 {

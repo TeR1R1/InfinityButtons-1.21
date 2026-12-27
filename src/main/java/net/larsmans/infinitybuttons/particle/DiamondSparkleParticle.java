@@ -20,15 +20,24 @@ public class DiamondSparkleParticle extends TextureSheetParticle {
     @Override
     public void tick() {
         super.tick();
-        float fadeInAge = getLifetime() * 0.2f;
-        float fadeOutAge = getLifetime() * 0.6f;
-        if (age <= fadeInAge) {
-            setAlpha(age / fadeInAge);
-        } else if (age >= fadeOutAge) {
-            setAlpha(1 - (age - fadeOutAge) / fadeOutAge);
-        } else {
-            setAlpha(1);
+        setAlpha(computeAlpha(this.age, this.getLifetime()));
+    }
+
+    public static float computeAlpha(int age, int lifetime) {
+        if (lifetime <= 0 || age <= 0 || age >= lifetime) {
+            return 0.0f;
         }
+        float fadeInAge = lifetime * 0.2f;
+        float fadeOutAge = lifetime * 0.6f;
+        float rawAlpha;
+        if (age <= fadeInAge) {
+            rawAlpha = age / fadeInAge;
+        } else if (age >= fadeOutAge) {
+            rawAlpha = 1.0f - (age - fadeOutAge) / (lifetime - fadeOutAge);
+        } else {
+            rawAlpha = 1.0f;
+        }
+        return Math.max(0.0f, Math.min(1.0f, rawAlpha));
     }
 
     @Override
