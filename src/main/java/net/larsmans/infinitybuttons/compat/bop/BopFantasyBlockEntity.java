@@ -8,6 +8,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -31,7 +32,11 @@ public class BopFantasyBlockEntity extends BlockEntity {
     private int afterglowTicks;
 
     public BopFantasyBlockEntity(BlockPos pos, BlockState state) {
-        super(BopBlockEntities.FANTASY_BUTTON.get(), pos, state);
+        this(BopBlockEntities.FANTASY_BUTTON.get(), pos, state);
+    }
+
+    BopFantasyBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
         boolean initialPressed = state.hasProperty(AbstractButton.PRESSED)
                 && state.getValue(AbstractButton.PRESSED);
         this.lastPressed = initialPressed;

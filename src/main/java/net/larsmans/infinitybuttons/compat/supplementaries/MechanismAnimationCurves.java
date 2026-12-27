@@ -1,5 +1,7 @@
 package net.larsmans.infinitybuttons.compat.supplementaries;
 
+import net.larsmans.infinitybuttons.util.AnimationMath;
+
 /**
  * Pure-math nonlinear easing and animation curve evaluator for Supplementaries
  * decorative mechanism buttons. Kept strictly in common code with zero client-only
@@ -7,7 +9,7 @@ package net.larsmans.infinitybuttons.compat.supplementaries;
  */
 public final class MechanismAnimationCurves {
 
-    public static final float DEFAULT_BACK_OVERSHOOT = 1.70158f;
+    public static final float DEFAULT_BACK_OVERSHOOT = AnimationMath.DEFAULT_BACK_OVERSHOOT;
     public static final float FAUCET_PRESS_DURATION = 9.0f;
     public static final float FAUCET_RELEASE_DURATION = 12.0f;
     public static final float CRANK_PRESS_DURATION = 10.0f;
@@ -19,19 +21,14 @@ public final class MechanismAnimationCurves {
     }
 
     public static float clamp01(float t) {
-        if (t <= 0.0f) {
-            return 0.0f;
-        }
-        return Math.min(t, 1.0f);
+        return AnimationMath.clamp01(t);
     }
 
     /**
      * Smooth damped deceleration curve: {@code 1 - (1 - t)^3}.
      */
     public static float easeOutCubic(float t) {
-        float x = clamp01(t);
-        float inv = 1.0f - x;
-        return 1.0f - inv * inv * inv;
+        return AnimationMath.easeOutCubic(t);
     }
 
     /**
@@ -46,10 +43,7 @@ public final class MechanismAnimationCurves {
      * Springy overshoot curve ({@code easeOutBack}) for tactile mechanical detents.
      */
     public static float easeOutBack(float t, float overshoot) {
-        float x = clamp01(t);
-        float c3 = overshoot + 1.0f;
-        float xm1 = x - 1.0f;
-        return 1.0f + c3 * xm1 * xm1 * xm1 + overshoot * xm1 * xm1;
+        return AnimationMath.easeOutBack(t, overshoot);
     }
 
     /**

@@ -20,6 +20,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.function.IntUnaryOperator;
+
 /**
  * Client-only helper for {@link ParticleStatus} degradation scaling and emergency alarm
  * visual feedback (red-light glow pulse + redstone/spark burst particles).
@@ -72,6 +74,18 @@ public final class ClientParticleHelper {
      * particles (gated by {@code interactionParticles} and scaled by {@link ParticleStatus}).
      */
     public static void triggerAlarmVisualFeedback(ClientLevel level, BlockPos pos) {
+        triggerAlarmVisualFeedback(level, pos, ClientParticleHelper::scaleParticleCount);
+    }
+
+    static void triggerAlarmVisualFeedback(ClientLevel level, BlockPos pos, ParticleStatus particleStatus) {
+        triggerAlarmVisualFeedback(level, pos, count -> scaleParticleCount(count, particleStatus));
+    }
+
+    private static void triggerAlarmVisualFeedback(
+            ClientLevel level,
+            BlockPos pos,
+            IntUnaryOperator particleCountScaler
+    ) {
         if (level == null || pos == null || !level.isLoaded(pos)) {
             return;
         }
@@ -83,7 +97,8 @@ public final class ClientParticleHelper {
                 SableCompat.projectBlockPos(level, pos),
                 level.getRandom(),
                 ClientAlarmPulseManager.INSTANCE,
-                level::addParticle
+                level::addParticle,
+                particleCountScaler
         );
     }
 
@@ -97,7 +112,31 @@ public final class ClientParticleHelper {
             ClientAlarmPulseManager pulseManager,
             ParticleSpawner particleSpawner
     ) {
-        if (!chunkLoaded || dimension == null || pos == null || pulseManager == null) {
+        triggerAlarmVisualFeedback(
+                chunkLoaded,
+                dimension,
+                pos,
+                gameTime,
+                projectedCenter,
+                random,
+                pulseManager,
+                particleSpawner,
+                ClientParticleHelper::scaleParticleCount
+        );
+    }
+
+    private static void triggerAlarmVisualFeedback(
+            boolean chunkLoaded,
+            ResourceKey<Level> dimension,
+            BlockPos pos,
+            long gameTime,
+            Vec3 projectedCenter,
+            RandomSource random,
+            ClientAlarmPulseManager pulseManager,
+            ParticleSpawner particleSpawner,
+            IntUnaryOperator particleCountScaler
+    ) {
+        if (!chunkLoaded || dimension == null || pos == null || pulseManager == null || particleCountScaler == null) {
             return;
         }
         if (InfinityButtonsConfig.client().buttonAnimations()) {
@@ -109,8 +148,8 @@ public final class ClientParticleHelper {
                 || particleSpawner == null) {
             return;
         }
-        int redstoneCount = scaleParticleCount(ALARM_REDSTONE_PARTICLE_COUNT);
-        int sparkCount = scaleParticleCount(ALARM_SPARK_PARTICLE_COUNT);
+        int redstoneCount = particleCountScaler.applyAsInt(ALARM_REDSTONE_PARTICLE_COUNT);
+        int sparkCount = particleCountScaler.applyAsInt(ALARM_SPARK_PARTICLE_COUNT);
         if (redstoneCount <= 0 && sparkCount <= 0) {
             return;
         }

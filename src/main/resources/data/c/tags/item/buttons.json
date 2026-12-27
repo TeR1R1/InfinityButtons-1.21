@@ -234,6 +234,54 @@
     {
       "id": "infinitybuttons:curtain_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:crank_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:faucet_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:hourglass_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:ancient_vase_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:porous_sculk_gleam_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:sculk_jaw_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:sculk_transmitter_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:camera_shutter_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:lightroom_print_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:aether_altar_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:blue_aercloud_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:chest_mimic_button",
+      "required": false
     }
   ]
 }
