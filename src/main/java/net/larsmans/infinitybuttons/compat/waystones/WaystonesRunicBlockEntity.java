@@ -1,14 +1,12 @@
 package net.larsmans.infinitybuttons.compat.waystones;
 
 import net.larsmans.infinitybuttons.block.custom.button.AbstractButton;
-import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
+import net.larsmans.infinitybuttons.compat.core.AbstractAnimatedCompatBlockEntity;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -17,115 +15,54 @@ import net.minecraft.world.level.block.state.BlockState;
  * and post-release afterglow particles for Waystones arcane runic buttons.
  * Strictly free of client-only imports for dedicated-server safety.
  */
-public class WaystonesRunicBlockEntity extends BlockEntity {
+public class WaystonesRunicBlockEntity extends AbstractAnimatedCompatBlockEntity {
 
     private static final int RELEASE_AFTERGLOW_TICKS = 18;
 
-    private float prevAnimProgress;
-    private float animProgress;
-    private float prevPhaseTicks;
-    private float phaseTicks;
-    private float prevAmbientTicks;
-    private float ambientTicks;
-    private boolean lastPressed;
-    private int prevAfterglowTicks;
-    private int afterglowTicks;
-
     public WaystonesRunicBlockEntity(BlockPos pos, BlockState state) {
-        super(WaystonesBlockEntities.RUNIC_BUTTON.get(), pos, state);
-        boolean initialPressed = state.hasProperty(AbstractButton.PRESSED)
-                && state.getValue(AbstractButton.PRESSED);
-        this.lastPressed = initialPressed;
-        this.animProgress = initialPressed ? 1.0f : 0.0f;
-        this.prevAnimProgress = this.animProgress;
-        this.phaseTicks = 40.0f;
-        this.prevPhaseTicks = 40.0f;
         // Phase-offset ambient breathing cycle by BlockPos hash so adjacent runic buttons breathe out of lockstep
-        float seedOffset = Math.abs((pos.getX() * 19 + pos.getY() * 11 + pos.getZ() * 23) % 64);
-        this.ambientTicks = seedOffset;
-        this.prevAmbientTicks = seedOffset;
+        super(
+                WaystonesBlockEntities.RUNIC_BUTTON.get(),
+                pos,
+                state,
+                AbstractButton.PRESSED,
+                RELEASE_AFTERGLOW_TICKS,
+                Math.abs((pos.getX() * 19 + pos.getY() * 11 + pos.getZ() * 23) % 64)
+        );
     }
 
-    public static void clientTick(
-            Level level,
-            BlockPos pos,
-            BlockState state,
-            WaystonesRunicBlockEntity blockEntity
-    ) {
-        blockEntity.tickAnimation(level, pos, state);
-    }
-
-    private void tickAnimation(Level level, BlockPos pos, BlockState state) {
-        this.prevAnimProgress = this.animProgress;
-        this.prevPhaseTicks = this.phaseTicks;
-        this.prevAmbientTicks = this.ambientTicks;
-        this.prevAfterglowTicks = this.afterglowTicks;
-
-        this.ambientTicks += 1.0f;
-        if (this.ambientTicks > 72000.0f) {
-            this.ambientTicks -= 72000.0f;
-            this.prevAmbientTicks -= 72000.0f;
-        }
-
-        boolean pressed = state.hasProperty(AbstractButton.PRESSED)
-                && state.getValue(AbstractButton.PRESSED);
-        if (pressed != this.lastPressed) {
-            this.lastPressed = pressed;
-            this.phaseTicks = 0.0f;
-            this.prevPhaseTicks = 0.0f;
-            if (!pressed) {
-                this.afterglowTicks = RELEASE_AFTERGLOW_TICKS;
-            }
-        } else {
-            this.phaseTicks = Math.min(this.phaseTicks + 1.0f, 1200.0f);
-        }
-
-        WaystonesRunicButton.Variant variant = state.getBlock() instanceof WaystonesRunicButton runicButton
+    private static WaystonesRunicButton.Variant resolveVariant(BlockState state) {
+        return state.getBlock() instanceof WaystonesRunicButton runicButton
                 ? runicButton.getVariant()
                 : WaystonesRunicButton.Variant.WAYSTONE;
-
-        float target = pressed ? 1.0f : 0.0f;
-        float step = pressed ? pressSpeed(variant) : releaseSpeed(variant);
-        if (this.animProgress < target) {
-            this.animProgress = Math.min(target, this.animProgress + step);
-        } else if (this.animProgress > target) {
-            this.animProgress = Math.max(target, this.animProgress - step);
-        }
-
-        if (this.afterglowTicks > 0) {
-            this.afterglowTicks--;
-        }
-
-        if (level.isClientSide && (pressed || this.afterglowTicks > 0)
-                && ButtonFeedbackHelper.areInteractionParticlesEnabled()
-                && ButtonFeedbackHelper.resolveScaledParticleCount(1) > 0) {
-            spawnActiveAndAfterglowParticles(level, pos, state, variant, pressed);
-        }
     }
 
-    private static float pressSpeed(WaystonesRunicButton.Variant variant) {
-        return switch (variant) {
+    @Override
+    protected float getPressSpeed(BlockState state) {
+        return switch (resolveVariant(state)) {
             case WAYSTONE, DEEPSLATE_WAYSTONE, BLACKSTONE_WAYSTONE, END_STONE_WAYSTONE -> 0.36f;
             case WARP_PLATE_LOCK -> 0.24f;
             case SHARESTONE, PORTSTONE -> 0.40f;
         };
     }
 
-    private static float releaseSpeed(WaystonesRunicButton.Variant variant) {
-        return switch (variant) {
+    @Override
+    protected float getReleaseSpeed(BlockState state) {
+        return switch (resolveVariant(state)) {
             case WAYSTONE, DEEPSLATE_WAYSTONE, BLACKSTONE_WAYSTONE, END_STONE_WAYSTONE -> 0.20f;
             case WARP_PLATE_LOCK -> 0.22f;
             case SHARESTONE, PORTSTONE -> 0.24f;
         };
     }
 
-    private void spawnActiveAndAfterglowParticles(
+    @Override
+    protected void spawnActiveAndAfterglowParticles(
             Level level,
             BlockPos pos,
             BlockState state,
-            WaystonesRunicButton.Variant variant,
             boolean pressed
     ) {
+        WaystonesRunicButton.Variant variant = resolveVariant(state);
         RandomSource random = level.getRandom();
         double[] point = WaystonesRunicButton.surfacePoint(state, pos, random);
         double[] normal = WaystonesRunicButton.outwardNormal(state);
@@ -200,26 +137,5 @@ public class WaystonesRunicBlockEntity extends BlockEntity {
                 }
             }
         }
-    }
-
-    public float getInterpolatedProgress(float partialTick) {
-        return Mth.lerp(partialTick, this.prevAnimProgress, this.animProgress);
-    }
-
-    public float getInterpolatedPhaseTicks(float partialTick) {
-        return Mth.lerp(partialTick, this.prevPhaseTicks, this.phaseTicks);
-    }
-
-    public float getInterpolatedAmbientTicks(float partialTick) {
-        return Mth.lerp(partialTick, this.prevAmbientTicks, this.ambientTicks);
-    }
-
-    public float getAfterglowFactor(float partialTick) {
-        float lerped = Mth.lerp(partialTick, (float) this.prevAfterglowTicks, (float) this.afterglowTicks);
-        return WaystonesRunicAnimation.clamp01(lerped / (float) RELEASE_AFTERGLOW_TICKS);
-    }
-
-    public boolean isPressedState() {
-        return this.lastPressed;
     }
 }

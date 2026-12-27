@@ -1,63 +1,37 @@
 package net.larsmans.infinitybuttons.compat.exposure;
 
 import com.mojang.serialization.MapCodec;
-//? if >=1.21.4 {
-/*import net.larsmans.infinitybuttons.InfinityButtons;
-*///?}
-import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
-import net.larsmans.infinitybuttons.block.custom.button.AbstractSmallButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
-import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
+import net.larsmans.infinitybuttons.compat.core.AbstractAnimatedCompatBlockEntity;
+import net.larsmans.infinitybuttons.compat.core.AbstractAnimatedCompatButton;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
-import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
-//? if >=1.21.4 {
-/*import net.minecraft.core.registries.Registries;
-*///?}
-import net.minecraft.network.chat.Component;
-//? if >=1.21.4 {
-/*import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-*///?}
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
-import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
-import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
-//? if <1.21.4 {
-import org.joml.Vector3f;
-//?}
 
-import java.util.List;
 import java.util.Objects;
 
 /**
@@ -67,7 +41,7 @@ import java.util.Objects;
  * {@link ButtonFeedbackHelper#areInteractionParticlesEnabled()} gating, and Sable-projected
  * particle/sound feedback.
  */
-public class ExposureOpticalButton extends AbstractSmallButton implements HoverTextBlock, EntityBlock {
+public class ExposureOpticalButton extends AbstractAnimatedCompatButton {
 
     public enum Variant {
         LIGHTROOM_PRINT(
@@ -156,6 +130,10 @@ public class ExposureOpticalButton extends AbstractSmallButton implements HoverT
     private static final VoxelShape LIGHTROOM_SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 6.0, 14.0);
     private static final VoxelShape LIGHTROOM_PRESSED_SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 5.0, 14.0);
 
+    static final double VERTICAL_SURFACE_OFFSET = 0.20;
+    static final double WALL_SURFACE_OFFSET = 0.18;
+    static final double SURFACE_JITTER = 0.42;
+
     static final DustParticleOptions DARKROOM_RED_DUST = createDustParticle(0xD92B2B, 0.85f);
 
     private final Variant variant;
@@ -171,27 +149,27 @@ public class ExposureOpticalButton extends AbstractSmallButton implements HoverT
 
     public static BlockBehaviour.Properties createProperties(Variant variant) {
         Objects.requireNonNull(variant, "variant");
-        BlockBehaviour.Properties props = BlockBehaviour.Properties.of()
-                .mapColor(variant.mapColor())
-                .strength(0.5f)
-                .noCollission()
-                .noOcclusion()
-                .sound(variant.soundType())
-                .lightLevel(state -> variant.lightLevel(state.getValue(PRESSED)));
-        if (variant.requiresTool()) {
-            props.requiresCorrectToolForDrops();
-        }
-        //? if >=1.21.4 {
-        /*props.setId(ResourceKey.create(
-                Registries.BLOCK,
-                ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, variant.blockId())
-        ));
-        *///?}
-        return props;
+        return createAnimatedProperties(
+                variant.blockId(),
+                variant.mapColor(),
+                variant.soundType(),
+                variant.requiresTool(),
+                state -> variant.lightLevel(state.getValue(PRESSED))
+        );
     }
 
     public Variant getVariant() {
         return this.variant;
+    }
+
+    @Override
+    protected BlockEntityType<? extends AbstractAnimatedCompatBlockEntity> getAnimatedBlockEntityType() {
+        return ExposureBlockEntities.OPTICAL_BUTTON.get();
+    }
+
+    @Override
+    protected String getTooltipKey() {
+        return this.variant.blockId();
     }
 
     @Override
@@ -221,30 +199,6 @@ public class ExposureOpticalButton extends AbstractSmallButton implements HoverT
     }
 
     @Override
-    @Nullable
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(
-            Level level,
-            BlockState state,
-            BlockEntityType<T> blockEntityType
-    ) {
-        if (!level.isClientSide) {
-            return null;
-        }
-        if (blockEntityType == ExposureBlockEntities.OPTICAL_BUTTON.get()) {
-            @SuppressWarnings("unchecked")
-            BlockEntityTicker<T> ticker = (BlockEntityTicker<T>)
-                    (BlockEntityTicker<ExposureOpticalBlockEntity>) ExposureOpticalBlockEntity::clientTick;
-            return ticker;
-        }
-        return null;
-    }
-
-    @Override
-    protected RenderShape getRenderShape(BlockState state) {
-        return RenderShape.INVISIBLE;
-    }
-
-    @Override
     public MapCodec<? extends FaceAttachedHorizontalDirectionalBlock> codec() {
         return simpleCodec(p -> new ExposureOpticalButton(p, this.variant));
     }
@@ -252,37 +206,6 @@ public class ExposureOpticalButton extends AbstractSmallButton implements HoverT
     @Override
     public int getPressTicks() {
         return this.variant.pressTicks();
-    }
-
-    @Override
-    protected InteractionResult useWithoutItem(
-            BlockState state,
-            Level level,
-            BlockPos pos,
-            Player player,
-            BlockHitResult hitResult
-    ) {
-        if (state.getValue(PRESSED)) {
-            return InteractionResult.CONSUME;
-        }
-        this.powerOn(state, level, pos);
-        this.playClickSound(player, level, pos, true);
-        if (level.isClientSide) {
-            this.spawnClientPressParticles(state, level, pos);
-        }
-        level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
-        //? if >=1.21.4 {
-        /*return InteractionResult.SUCCESS;
-        *///?} else {
-        return InteractionResult.sidedSuccess(level.isClientSide);
-        //?}
-    }
-
-    @Override
-    public void powerOn(BlockState state, Level level, BlockPos pos) {
-        level.setBlock(pos, state.setValue(PRESSED, true), Block.UPDATE_ALL);
-        this.updateNeighbors(state, level, pos);
-        level.scheduleTick(pos, this, this.getPressTicks());
     }
 
     @Override
@@ -295,11 +218,6 @@ public class ExposureOpticalButton extends AbstractSmallButton implements HoverT
     @Override
     public MaterialFeedbackType getMaterialFeedbackType() {
         return MaterialFeedbackType.WOOD;
-    }
-
-    @Override
-    protected boolean shouldPlayDefaultSecondarySoundOnBlockEvent(BlockState state) {
-        return false;
     }
 
     @Override
@@ -349,7 +267,7 @@ public class ExposureOpticalButton extends AbstractSmallButton implements HoverT
         if (random.nextInt(chance) != 0) {
             return;
         }
-        double[] coords = surfacePoint(state, pos, random);
+        double[] coords = surfacePoint(state, pos, random, VERTICAL_SURFACE_OFFSET, WALL_SURFACE_OFFSET, SURFACE_JITTER);
         double x = coords[0];
         double y = coords[1];
         double z = coords[2];
@@ -365,10 +283,8 @@ public class ExposureOpticalButton extends AbstractSmallButton implements HoverT
     }
 
     @Override
-    protected void spawnAdditionalInteractionParticles(Level level, BlockPos pos, BlockState state, boolean pressed) {
-        if (pressed) {
-            this.spawnClientPressParticles(state, level, pos);
-        }
+    protected void spawnActivationBurst(BlockState state, Level level, BlockPos pos) {
+        this.spawnClientPressParticles(state, level, pos);
     }
 
     void spawnClientPressParticles(BlockState state, Level level, BlockPos pos) {
@@ -376,7 +292,7 @@ public class ExposureOpticalButton extends AbstractSmallButton implements HoverT
             return;
         }
         RandomSource random = level.getRandom();
-        double[] coords = surfaceCenter(state, pos);
+        double[] coords = surfaceCenter(state, pos, VERTICAL_SURFACE_OFFSET, WALL_SURFACE_OFFSET);
         double[] normal = outwardNormal(state);
         double cx = coords[0] + normal[0] * 0.06;
         double cy = coords[1] + normal[1] * 0.06;
@@ -395,79 +311,5 @@ public class ExposureOpticalButton extends AbstractSmallButton implements HoverT
                     (random.nextDouble() - 0.5) * 0.015
             );
         }
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        if (IBServices.PLATFORM.isClient()) {
-            ClientTooltipHelper.tooltip(tooltip, this.variant.blockId());
-        }
-    }
-
-    static double[] surfaceCenter(BlockState state, BlockPos pos) {
-        AttachFace face = state.getValue(FACE);
-        Direction facing = state.getValue(FACING);
-        double x = pos.getX() + 0.5;
-        double y = pos.getY() + 0.5;
-        double z = pos.getZ() + 0.5;
-        switch (face) {
-            case FLOOR -> y = pos.getY() + 0.20;
-            case CEILING -> y = pos.getY() + 0.80;
-            case WALL -> {
-                switch (facing) {
-                    case NORTH -> z = pos.getZ() + 0.82;
-                    case SOUTH -> z = pos.getZ() + 0.18;
-                    case WEST -> x = pos.getX() + 0.82;
-                    case EAST -> x = pos.getX() + 0.18;
-                    default -> {
-                    }
-                }
-            }
-        }
-        return new double[]{x, y, z};
-    }
-
-    static double[] outwardNormal(BlockState state) {
-        AttachFace face = state.getValue(FACE);
-        if (face == AttachFace.FLOOR) {
-            return new double[]{0.0, 1.0, 0.0};
-        }
-        if (face == AttachFace.CEILING) {
-            return new double[]{0.0, -1.0, 0.0};
-        }
-        Direction facing = state.getValue(FACING);
-        return new double[]{facing.getStepX(), 0.0, facing.getStepZ()};
-    }
-
-    static double[] surfacePoint(BlockState state, BlockPos pos, RandomSource random) {
-        double[] center = surfaceCenter(state, pos);
-        AttachFace face = state.getValue(FACE);
-        double jitterA = (random.nextDouble() - 0.5) * 0.42;
-        double jitterB = (random.nextDouble() - 0.5) * 0.42;
-        if (face == AttachFace.WALL) {
-            Direction facing = state.getValue(FACING);
-            if (facing == Direction.NORTH || facing == Direction.SOUTH) {
-                center[0] += jitterA;
-                center[1] += jitterB;
-            } else {
-                center[2] += jitterA;
-                center[1] += jitterB;
-            }
-        } else {
-            center[0] += jitterA;
-            center[2] += jitterB;
-        }
-        return center;
-    }
-
-    private static DustParticleOptions createDustParticle(int rgb, float scale) {
-        //? if >=1.21.4 {
-        /*return new DustParticleOptions(rgb, scale);
-        *///?} else {
-        float r = ((rgb >> 16) & 0xFF) / 255.0f;
-        float g = ((rgb >> 8) & 0xFF) / 255.0f;
-        float b = (rgb & 0xFF) / 255.0f;
-        return new DustParticleOptions(new Vector3f(r, g, b), scale);
-        //?}
     }
 }

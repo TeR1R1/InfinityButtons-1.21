@@ -1,14 +1,12 @@
 package net.larsmans.infinitybuttons.compat.bop;
 
 import net.larsmans.infinitybuttons.block.custom.button.AbstractButton;
-import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
+import net.larsmans.infinitybuttons.compat.core.AbstractAnimatedCompatBlockEntity;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -18,98 +16,35 @@ import net.minecraft.world.level.block.state.BlockState;
  * ambient/afterglow particles for Biomes O' Plenty fantasy biome buttons.
  * Strictly free of client-only imports for dedicated-server safety.
  */
-public class BopFantasyBlockEntity extends BlockEntity {
+public class BopFantasyBlockEntity extends AbstractAnimatedCompatBlockEntity {
 
     private static final int RELEASE_AFTERGLOW_TICKS = 16;
-
-    private float prevAnimProgress;
-    private float animProgress;
-    private float prevPhaseTicks;
-    private float phaseTicks;
-    private float prevAmbientTicks;
-    private float ambientTicks;
-    private boolean lastPressed;
-    private int prevAfterglowTicks;
-    private int afterglowTicks;
 
     public BopFantasyBlockEntity(BlockPos pos, BlockState state) {
         this(BopBlockEntities.FANTASY_BUTTON.get(), pos, state);
     }
 
     BopFantasyBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
-        super(type, pos, state);
-        boolean initialPressed = state.hasProperty(AbstractButton.PRESSED)
-                && state.getValue(AbstractButton.PRESSED);
-        this.lastPressed = initialPressed;
-        this.animProgress = initialPressed ? 1.0f : 0.0f;
-        this.prevAnimProgress = this.animProgress;
-        this.phaseTicks = 40.0f;
-        this.prevPhaseTicks = 40.0f;
         // Phase-offset ambient cycle by BlockPos hash so adjacent buttons breathe organically out of lockstep
-        float seedOffset = Math.abs((pos.getX() * 13 + pos.getY() * 7 + pos.getZ() * 17) % 60);
-        this.ambientTicks = seedOffset;
-        this.prevAmbientTicks = seedOffset;
+        super(
+                type,
+                pos,
+                state,
+                AbstractButton.PRESSED,
+                RELEASE_AFTERGLOW_TICKS,
+                Math.abs((pos.getX() * 13 + pos.getY() * 7 + pos.getZ() * 17) % 60)
+        );
     }
 
-    public static void clientTick(
-            Level level,
-            BlockPos pos,
-            BlockState state,
-            BopFantasyBlockEntity blockEntity
-    ) {
-        blockEntity.tickAnimation(level, pos, state);
-    }
-
-    private void tickAnimation(Level level, BlockPos pos, BlockState state) {
-        this.prevAnimProgress = this.animProgress;
-        this.prevPhaseTicks = this.phaseTicks;
-        this.prevAmbientTicks = this.ambientTicks;
-        this.prevAfterglowTicks = this.afterglowTicks;
-
-        this.ambientTicks += 1.0f;
-        if (this.ambientTicks > 72000.0f) {
-            this.ambientTicks -= 72000.0f;
-            this.prevAmbientTicks -= 72000.0f;
-        }
-
-        boolean pressed = state.hasProperty(AbstractButton.PRESSED)
-                && state.getValue(AbstractButton.PRESSED);
-        if (pressed != this.lastPressed) {
-            this.lastPressed = pressed;
-            this.phaseTicks = 0.0f;
-            this.prevPhaseTicks = 0.0f;
-            if (!pressed) {
-                this.afterglowTicks = RELEASE_AFTERGLOW_TICKS;
-            }
-        } else {
-            this.phaseTicks = Math.min(this.phaseTicks + 1.0f, 1200.0f);
-        }
-
-        BopFantasyButton.Variant variant = state.getBlock() instanceof BopFantasyButton fantasyButton
+    private static BopFantasyButton.Variant resolveVariant(BlockState state) {
+        return state.getBlock() instanceof BopFantasyButton fantasyButton
                 ? fantasyButton.getVariant()
                 : BopFantasyButton.Variant.GLOWSHROOM;
-
-        float target = pressed ? 1.0f : 0.0f;
-        float step = pressed ? pressSpeed(variant) : releaseSpeed(variant);
-        if (this.animProgress < target) {
-            this.animProgress = Math.min(target, this.animProgress + step);
-        } else if (this.animProgress > target) {
-            this.animProgress = Math.max(target, this.animProgress - step);
-        }
-
-        if (this.afterglowTicks > 0) {
-            this.afterglowTicks--;
-        }
-
-        if (level.isClientSide && (pressed || this.afterglowTicks > 0)
-                && ButtonFeedbackHelper.areInteractionParticlesEnabled()
-                && ButtonFeedbackHelper.resolveScaledParticleCount(1) > 0) {
-            spawnActiveAndAfterglowParticles(level, pos, state, variant, pressed);
-        }
     }
 
-    private static float pressSpeed(BopFantasyButton.Variant variant) {
-        return switch (variant) {
+    @Override
+    protected float getPressSpeed(BlockState state) {
+        return switch (resolveVariant(state)) {
             case GLOWSHROOM -> 0.34f;
             case ROSE_QUARTZ -> 0.42f;
             case FLESH -> 0.22f;
@@ -117,8 +52,9 @@ public class BopFantasyBlockEntity extends BlockEntity {
         };
     }
 
-    private static float releaseSpeed(BopFantasyButton.Variant variant) {
-        return switch (variant) {
+    @Override
+    protected float getReleaseSpeed(BlockState state) {
+        return switch (resolveVariant(state)) {
             case GLOWSHROOM -> 0.18f;
             case ROSE_QUARTZ -> 0.26f;
             case FLESH -> 0.11f;
@@ -126,13 +62,14 @@ public class BopFantasyBlockEntity extends BlockEntity {
         };
     }
 
-    private void spawnActiveAndAfterglowParticles(
+    @Override
+    protected void spawnActiveAndAfterglowParticles(
             Level level,
             BlockPos pos,
             BlockState state,
-            BopFantasyButton.Variant variant,
             boolean pressed
     ) {
+        BopFantasyButton.Variant variant = resolveVariant(state);
         RandomSource random = level.getRandom();
         double[] point = BopFantasyButton.surfacePoint(state, pos, random);
         double[] normal = BopFantasyButton.outwardNormal(state);
@@ -221,26 +158,5 @@ public class BopFantasyBlockEntity extends BlockEntity {
                 }
             }
         }
-    }
-
-    public float getInterpolatedProgress(float partialTick) {
-        return Mth.lerp(partialTick, this.prevAnimProgress, this.animProgress);
-    }
-
-    public float getInterpolatedPhaseTicks(float partialTick) {
-        return Mth.lerp(partialTick, this.prevPhaseTicks, this.phaseTicks);
-    }
-
-    public float getInterpolatedAmbientTicks(float partialTick) {
-        return Mth.lerp(partialTick, this.prevAmbientTicks, this.ambientTicks);
-    }
-
-    public float getAfterglowFactor(float partialTick) {
-        float lerped = Mth.lerp(partialTick, (float) this.prevAfterglowTicks, (float) this.afterglowTicks);
-        return BopFantasyAnimation.clamp01(lerped / (float) RELEASE_AFTERGLOW_TICKS);
-    }
-
-    public boolean isPressedState() {
-        return this.lastPressed;
     }
 }

@@ -1,47 +1,27 @@
 package net.larsmans.infinitybuttons.compat.deeperdarker;
 
 import com.mojang.serialization.MapCodec;
-//? if >=1.21.4 {
-/*import net.larsmans.infinitybuttons.InfinityButtons;
-*///?}
-import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
-import net.larsmans.infinitybuttons.block.custom.button.AbstractSmallButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
-import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
+import net.larsmans.infinitybuttons.compat.core.AbstractAnimatedCompatBlockEntity;
+import net.larsmans.infinitybuttons.compat.core.AbstractAnimatedCompatButton;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
-import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-//? if >=1.21.4 {
-/*import net.minecraft.core.registries.Registries;
-*///?}
-import net.minecraft.network.chat.Component;
-//? if >=1.21.4 {
-/*import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-*///?}
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
-import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -50,11 +30,7 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
-//? if <1.21.4 {
-import org.joml.Vector3f;
-//?}
 
-import java.util.List;
 import java.util.Objects;
 
 /**
@@ -63,7 +39,7 @@ import java.util.Objects;
  * {@link ButtonFeedbackHelper#shouldPlayEnhancedSounds(LevelAccessor)} gating, and
  * Sable-projected particle feedback.
  */
-public class DeeperDarkerButton extends AbstractSmallButton implements HoverTextBlock, EntityBlock {
+public class DeeperDarkerButton extends AbstractAnimatedCompatButton {
 
     public enum Variant {
         SCULK_JAW(
@@ -197,6 +173,9 @@ public class DeeperDarkerButton extends AbstractSmallButton implements HoverText
     private static final VoxelShape VASE_EAST_SHAPE = Block.box(0.0, 4.5, 4.5, 8.0, 11.5, 11.5);
     private static final VoxelShape VASE_EAST_PRESSED_SHAPE = Block.box(0.0, 4.5, 4.5, 7.0, 11.5, 11.5);
 
+    static final double SURFACE_OFFSET = 0.20;
+    static final double SURFACE_JITTER = 0.42;
+
     static final DustParticleOptions SCULK_CYAN_DUST = createDustParticle(0x16B8B8, 0.78f);
     static final DustParticleOptions SONIC_TEAL_DUST = createDustParticle(0x2BF0E0, 0.92f);
     static final DustParticleOptions GLEAM_LIME_DUST = createDustParticle(0xA4F57A, 0.80f);
@@ -211,27 +190,27 @@ public class DeeperDarkerButton extends AbstractSmallButton implements HoverText
 
     public static BlockBehaviour.Properties createProperties(Variant variant) {
         Objects.requireNonNull(variant, "variant");
-        BlockBehaviour.Properties props = BlockBehaviour.Properties.of()
-                .mapColor(variant.mapColor())
-                .strength(0.5f)
-                .noCollission()
-                .noOcclusion()
-                .sound(variant.soundType())
-                .lightLevel(state -> variant.lightLevel(state.getValue(PRESSED)));
-        if (variant.requiresTool()) {
-            props.requiresCorrectToolForDrops();
-        }
-        //? if >=1.21.4 {
-        /*props.setId(ResourceKey.create(
-                Registries.BLOCK,
-                ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, variant.blockId())
-        ));
-        *///?}
-        return props;
+        return createAnimatedProperties(
+                variant.blockId(),
+                variant.mapColor(),
+                variant.soundType(),
+                variant.requiresTool(),
+                state -> variant.lightLevel(state.getValue(PRESSED))
+        );
     }
 
     public Variant getVariant() {
         return this.variant;
+    }
+
+    @Override
+    protected BlockEntityType<? extends AbstractAnimatedCompatBlockEntity> getAnimatedBlockEntityType() {
+        return DeeperDarkerBlockEntities.DEEPER_DARKER_BUTTON.get();
+    }
+
+    @Override
+    protected String getTooltipKey() {
+        return this.variant.blockId();
     }
 
     @Override
@@ -262,30 +241,6 @@ public class DeeperDarkerButton extends AbstractSmallButton implements HoverText
     }
 
     @Override
-    @Nullable
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(
-            Level level,
-            BlockState state,
-            BlockEntityType<T> blockEntityType
-    ) {
-        if (!level.isClientSide) {
-            return null;
-        }
-        if (blockEntityType == DeeperDarkerBlockEntities.DEEPER_DARKER_BUTTON.get()) {
-            @SuppressWarnings("unchecked")
-            BlockEntityTicker<T> ticker = (BlockEntityTicker<T>)
-                    (BlockEntityTicker<DeeperDarkerBlockEntity>) DeeperDarkerBlockEntity::clientTick;
-            return ticker;
-        }
-        return null;
-    }
-
-    @Override
-    protected RenderShape getRenderShape(BlockState state) {
-        return RenderShape.INVISIBLE;
-    }
-
-    @Override
     public MapCodec<? extends FaceAttachedHorizontalDirectionalBlock> codec() {
         return simpleCodec(p -> new DeeperDarkerButton(p, this.variant));
     }
@@ -293,13 +248,6 @@ public class DeeperDarkerButton extends AbstractSmallButton implements HoverText
     @Override
     public int getPressTicks() {
         return this.variant.pressTicks();
-    }
-
-    @Override
-    public void powerOn(BlockState state, Level level, BlockPos pos) {
-        level.setBlock(pos, state.setValue(PRESSED, true), Block.UPDATE_ALL);
-        this.updateNeighbors(state, level, pos);
-        level.scheduleTick(pos, this, this.getPressTicks());
     }
 
     @Override
@@ -340,11 +288,6 @@ public class DeeperDarkerButton extends AbstractSmallButton implements HoverText
             case POROUS_SCULK_GLEAM -> MaterialFeedbackType.CRYSTAL;
             case ANCIENT_VASE -> MaterialFeedbackType.STONE;
         };
-    }
-
-    @Override
-    protected boolean shouldPlayDefaultSecondarySoundOnBlockEvent(BlockState state) {
-        return false;
     }
 
     @Override
@@ -425,7 +368,7 @@ public class DeeperDarkerButton extends AbstractSmallButton implements HoverText
         if (random.nextInt(chance) != 0) {
             return;
         }
-        double[] coords = surfacePoint(state, pos, random);
+        double[] coords = surfacePoint(state, pos, random, SURFACE_OFFSET, SURFACE_OFFSET, SURFACE_JITTER);
         double[] normal = outwardNormal(state);
         double x = coords[0];
         double y = coords[1];
@@ -481,15 +424,8 @@ public class DeeperDarkerButton extends AbstractSmallButton implements HoverText
     }
 
     @Override
-    protected void spawnAdditionalInteractionParticles(Level level, BlockPos pos, BlockState state, boolean pressed) {
-        if (!pressed || !level.isClientSide || !ButtonFeedbackHelper.areInteractionParticlesEnabled()) {
-            return;
-        }
-        this.spawnActivationBurst(state, level, pos);
-    }
-
-    private void spawnActivationBurst(BlockState state, Level level, BlockPos pos) {
-        double[] coords = surfaceCenter(state, pos);
+    protected void spawnActivationBurst(BlockState state, Level level, BlockPos pos) {
+        double[] coords = surfaceCenter(state, pos, SURFACE_OFFSET, SURFACE_OFFSET);
         double[] normal = outwardNormal(state);
         double x = coords[0] + normal[0] * 0.05;
         double y = coords[1] + normal[1] * 0.05;
@@ -518,104 +454,5 @@ public class DeeperDarkerButton extends AbstractSmallButton implements HoverText
                 spawnBurst(level, VASE_SOUL_DUST, x, y + 0.14, z, 8, 0.16, 0.14, 0.16, 0.02);
             }
         }
-    }
-
-    private static void spawnBurst(
-            Level level,
-            ParticleOptions particle,
-            double cx,
-            double cy,
-            double cz,
-            int baseCount,
-            double dx,
-            double dy,
-            double dz,
-            double speed
-    ) {
-        int count = ButtonFeedbackHelper.resolveScaledParticleCount(baseCount);
-        RandomSource random = level.getRandom();
-        for (int i = 0; i < count; i++) {
-            double ox = (random.nextDouble() - 0.5) * 2.0 * dx;
-            double oy = (random.nextDouble() - 0.5) * 2.0 * dy;
-            double oz = (random.nextDouble() - 0.5) * 2.0 * dz;
-            double vx = (random.nextDouble() - 0.5) * 2.0 * speed;
-            double vy = (random.nextDouble() - 0.5) * 2.0 * speed;
-            double vz = (random.nextDouble() - 0.5) * 2.0 * speed;
-            SableCompat.addParticle(level, particle, cx + ox, cy + oy, cz + oz, vx, vy, vz);
-        }
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        if (IBServices.PLATFORM.isClient()) {
-            ClientTooltipHelper.tooltip(tooltip, this.variant.blockId());
-        }
-    }
-
-    private static double[] surfaceCenter(BlockState state, BlockPos pos) {
-        AttachFace face = state.getValue(FACE);
-        Direction facing = state.getValue(FACING);
-        double x = pos.getX() + 0.5;
-        double y = pos.getY() + 0.5;
-        double z = pos.getZ() + 0.5;
-        switch (face) {
-            case FLOOR -> y = pos.getY() + 0.20;
-            case CEILING -> y = pos.getY() + 0.80;
-            case WALL -> {
-                switch (facing) {
-                    case NORTH -> z = pos.getZ() + 0.80;
-                    case SOUTH -> z = pos.getZ() + 0.20;
-                    case WEST -> x = pos.getX() + 0.80;
-                    case EAST -> x = pos.getX() + 0.20;
-                    default -> {
-                    }
-                }
-            }
-        }
-        return new double[]{x, y, z};
-    }
-
-    static double[] outwardNormal(BlockState state) {
-        AttachFace face = state.getValue(FACE);
-        if (face == AttachFace.FLOOR) {
-            return new double[]{0.0, 1.0, 0.0};
-        }
-        if (face == AttachFace.CEILING) {
-            return new double[]{0.0, -1.0, 0.0};
-        }
-        Direction facing = state.getValue(FACING);
-        return new double[]{facing.getStepX(), 0.0, facing.getStepZ()};
-    }
-
-    static double[] surfacePoint(BlockState state, BlockPos pos, RandomSource random) {
-        double[] center = surfaceCenter(state, pos);
-        AttachFace face = state.getValue(FACE);
-        double jitterA = (random.nextDouble() - 0.5) * 0.42;
-        double jitterB = (random.nextDouble() - 0.5) * 0.42;
-        if (face == AttachFace.WALL) {
-            Direction facing = state.getValue(FACING);
-            if (facing == Direction.NORTH || facing == Direction.SOUTH) {
-                center[0] += jitterA;
-                center[1] += jitterB;
-            } else {
-                center[2] += jitterA;
-                center[1] += jitterB;
-            }
-        } else {
-            center[0] += jitterA;
-            center[2] += jitterB;
-        }
-        return center;
-    }
-
-    private static DustParticleOptions createDustParticle(int rgb, float scale) {
-        //? if >=1.21.4 {
-        /*return new DustParticleOptions(rgb, scale);
-        *///?} else {
-        float r = ((rgb >> 16) & 0xFF) / 255.0f;
-        float g = ((rgb >> 8) & 0xFF) / 255.0f;
-        float b = (rgb & 0xFF) / 255.0f;
-        return new DustParticleOptions(new Vector3f(r, g, b), scale);
-        //?}
     }
 }
