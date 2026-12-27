@@ -20,12 +20,7 @@ public final class TwilightSoundHelper {
     public static SoundEvent resolve(ResourceLocation soundId, SoundEvent fallback) {
         Objects.requireNonNull(soundId, "soundId");
         Objects.requireNonNull(fallback, "fallback");
-        //? if >=1.21.4 {
-        /*SoundEvent resolved = BuiltInRegistries.SOUND_EVENT.getValue(soundId);
-        *///?} else {
-        SoundEvent resolved = BuiltInRegistries.SOUND_EVENT.get(soundId);
-        //?}
-        return resolved != null ? resolved : fallback;
+        return BuiltInRegistries.SOUND_EVENT.getOptional(soundId).orElse(fallback);
     }
 
     public static ResourceLocation tfSoundId(String path) {

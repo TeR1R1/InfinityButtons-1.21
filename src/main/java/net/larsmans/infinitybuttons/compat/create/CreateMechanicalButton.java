@@ -323,17 +323,7 @@ public class CreateMechanicalButton extends AbstractButton implements HoverTextB
      */
     public static SoundEvent resolveCreateSound(String createSoundPath, SoundEvent fallback) {
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(CreateCompat.CREATE_MOD_ID, createSoundPath);
-        if (BuiltInRegistries.SOUND_EVENT.containsKey(id)) {
-            //? if >=1.21.4 {
-            /*SoundEvent found = BuiltInRegistries.SOUND_EVENT.getValue(id);
-            *///?} else {
-            SoundEvent found = BuiltInRegistries.SOUND_EVENT.get(id);
-            //?}
-            if (found != null) {
-                return found;
-            }
-        }
-        return fallback;
+        return BuiltInRegistries.SOUND_EVENT.getOptional(id).orElse(fallback);
     }
 
     public void spawnMechanicalParticles(BlockState state, Level level, BlockPos pos, boolean pressed) {

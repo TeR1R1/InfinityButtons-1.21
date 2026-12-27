@@ -184,11 +184,6 @@ public abstract class SupplementariesMechanismButton extends AbstractHorizontalB
 
     public static SoundEvent resolveSupplementariesSound(String soundPath, SoundEvent fallback) {
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(SupplementariesCompat.SUPPLEMENTARIES_MOD_ID, soundPath);
-        //? if >=1.21.4 {
-        /*SoundEvent sound = BuiltInRegistries.SOUND_EVENT.getValue(id);
-        *///?} else {
-        SoundEvent sound = BuiltInRegistries.SOUND_EVENT.get(id);
-        //?}
-        return sound != null ? sound : fallback;
+        return BuiltInRegistries.SOUND_EVENT.getOptional(id).orElse(fallback);
     }
 }
