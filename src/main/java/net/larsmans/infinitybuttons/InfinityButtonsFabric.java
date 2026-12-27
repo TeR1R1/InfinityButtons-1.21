@@ -20,8 +20,12 @@ import net.larsmans.infinitybuttons.network.IBNetwork;
 import net.larsmans.infinitybuttons.particle.InfinityButtonsParticleTypes;
 import net.larsmans.infinitybuttons.platform.IBServices;
 import net.larsmans.infinitybuttons.sounds.InfinityButtonsSounds;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 
 import java.nio.file.Path;
 
@@ -73,19 +77,26 @@ public class InfinityButtonsFabric implements ModInitializer {
                 IBNetwork.sendConfigSync(handler.player)
         );
 
-        UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> {
-            if (player.isSpectator() || !player.isShiftKeyDown()) {
-                return InteractionResult.PASS;
-            }
-            if (IBEvents.shouldBypassCrouchClickOverride(player.getItemInHand(hand))) {
-                return InteractionResult.PASS;
-            }
-            BlockState state = world.getBlockState(hitResult.getBlockPos());
-            if (InfinityButtonsUtil.crouchClickOverrides(state.getBlock())) {
-                return state.useWithoutItem(world, player, hitResult);
-            }
+        UseBlockCallback.EVENT.register(InfinityButtonsFabric::onUseBlock);
+    }
+
+    public static InteractionResult onUseBlock(
+            Player player,
+            Level world,
+            InteractionHand hand,
+            BlockHitResult hitResult
+    ) {
+        if (player.isSpectator() || !player.isShiftKeyDown()) {
             return InteractionResult.PASS;
-        });
+        }
+        if (IBEvents.shouldBypassCrouchClickOverride(player.getItemInHand(hand))) {
+            return InteractionResult.PASS;
+        }
+        BlockState state = world.getBlockState(hitResult.getBlockPos());
+        if (InfinityButtonsUtil.crouchClickOverrides(state.getBlock())) {
+            return state.useWithoutItem(world, player, hitResult);
+        }
+        return InteractionResult.PASS;
     }
 }
 *///?}
