@@ -1,17 +1,17 @@
 package net.larsmans.infinitybuttons.compat;
 
+import net.larsmans.infinitybuttons.InfinityButtons;
 import net.larsmans.infinitybuttons.InfinityButtonsUtil;
-import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
 import net.larsmans.infinitybuttons.block.custom.LanternButton;
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
 import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
-import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
-import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
+import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
+import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
-import net.larsmans.infinitybuttons.item.InfinityButtonsItems;
 import net.larsmans.infinitybuttons.platform.IBServices;
-import net.larsmans.infinitybuttons.registry.RegistryEntry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -19,7 +19,10 @@ import net.minecraft.world.level.block.Block;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 public final class RecipeViewerInfoHelper {
@@ -80,8 +83,7 @@ public final class RecipeViewerInfoHelper {
                 collectBlocksMatching(block -> block instanceof SafeEmergencyButton),
                 INFO_SAFE_EMERGENCY_BUTTONS);
         addIfNonEmpty(entries, "secret_buttons",
-                collectBlocksMatching(block -> block instanceof AbstractSecretButton
-                        || block instanceof FarmersDelightKitchenButton),
+                collectBlocksMatching(RecipeViewerInfoHelper::isSecretButtonInfoBlock),
                 INFO_SECRET_BUTTONS);
         addIfNonEmpty(entries, "letter_buttons",
                 collectBlocksMatching(block -> block instanceof LetterButton),
@@ -90,16 +92,17 @@ public final class RecipeViewerInfoHelper {
                 collectBlocksMatching(block -> block instanceof LanternButton),
                 INFO_LANTERN_BUTTONS);
         addIfNonEmpty(entries, "torch_buttons",
-                List.of(
-                        new ItemStack(InfinityButtonsItems.TORCH_BUTTON.get()),
-                        new ItemStack(InfinityButtonsItems.TORCH_LEVER.get()),
-                        new ItemStack(InfinityButtonsItems.SOUL_TORCH_BUTTON.get()),
-                        new ItemStack(InfinityButtonsItems.SOUL_TORCH_LEVER.get()),
-                        new ItemStack(InfinityButtonsItems.REDSTONE_TORCH_BUTTON.get()),
-                        new ItemStack(InfinityButtonsItems.REDSTONE_TORCH_LEVER.get())
-                ),
+                collectBlocksMatching(RecipeViewerInfoHelper::isTorchButtonInfoBlock),
                 INFO_TORCH_BUTTONS);
         return List.copyOf(entries);
+    }
+
+    public static boolean isSecretButtonInfoBlock(Block block) {
+        return block instanceof AbstractSecretButton || block instanceof FarmersDelightKitchenButton;
+    }
+
+    public static boolean isTorchButtonInfoBlock(Block block) {
+        return block instanceof TorchButton || block instanceof RedstoneTorchButton;
     }
 
     private static void addIfNonEmpty(List<InfoEntry> entries, String id, List<ItemStack> stacks, String translationKey) {
@@ -120,27 +123,26 @@ public final class RecipeViewerInfoHelper {
     }
 
     private static List<ItemStack> collectBlocksMatching(Predicate<Block> predicate) {
-        List<ItemStack> stacks = new ArrayList<>();
-        collectEntriesMatching(InfinityButtonsBlocks.BLOCKS.getEntries(), predicate, stacks);
-        if (IBServices.PLATFORM.isModLoaded(FarmersDelightCompat.FARMERS_DELIGHT_MOD_ID)) {
-            collectEntriesMatching(FarmersDelightBlocks.BLOCKS.getEntries(), predicate, stacks);
-        }
-        return List.copyOf(stacks);
+        return collectBlocksMatching(BuiltInRegistries.BLOCK, BuiltInRegistries.BLOCK::getKey, Block::asItem, predicate);
     }
 
-    private static void collectEntriesMatching(
-            Iterable<? extends RegistryEntry<? extends Block>> entries,
-            Predicate<Block> predicate,
-            List<ItemStack> stacks
+    public static List<ItemStack> collectBlocksMatching(
+            Iterable<? extends Block> blocks,
+            Function<Block, ResourceLocation> keyResolver,
+            Function<Block, Item> itemResolver,
+            Predicate<Block> predicate
     ) {
-        for (RegistryEntry<? extends Block> holder : entries) {
-            Block block = holder.get();
-            if (predicate.test(block)) {
-                Item item = block.asItem();
-                if (item != Items.AIR) {
+        List<ItemStack> stacks = new ArrayList<>();
+        Set<Item> seenItems = new LinkedHashSet<>();
+        for (Block block : blocks) {
+            ResourceLocation id = keyResolver.apply(block);
+            if (id != null && InfinityButtons.MOD_ID.equals(id.getNamespace()) && predicate.test(block)) {
+                Item item = itemResolver.apply(block);
+                if (item != null && item != Items.AIR && seenItems.add(item)) {
                     stacks.add(new ItemStack(item));
                 }
             }
         }
+        return List.copyOf(stacks);
     }
 }

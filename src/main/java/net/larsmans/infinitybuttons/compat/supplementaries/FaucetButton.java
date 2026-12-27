@@ -1,6 +1,7 @@
 package net.larsmans.infinitybuttons.compat.supplementaries;
 
 import com.mojang.serialization.MapCodec;
+import net.larsmans.infinitybuttons.block.custom.AttachedButtonBlock;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -31,7 +32,7 @@ import java.util.function.Supplier;
  * Turning the cross-valve rotates the handle, emits water splash and drip particles from the spout,
  * plays Supplementaries' faucet turn sound (with vanilla fallback), and pulses redstone for 30 ticks.
  */
-public class FaucetButton extends SupplementariesMechanismButton {
+public class FaucetButton extends SupplementariesMechanismButton implements AttachedButtonBlock {
 
     public static final String SOUND_FAUCET_TURN = "block.faucet.turn";
 
@@ -188,6 +189,11 @@ public class FaucetButton extends SupplementariesMechanismButton {
             double spoutZ = pos.getZ() + 0.5 + facing.getStepZ() * 0.0625 + (random.nextDouble() - 0.5) * 0.06;
             level.addParticle(ParticleTypes.DRIPPING_WATER, spoutX, spoutY, spoutZ, 0.0, -0.02, 0.0);
         }
+    }
+
+    @Override
+    public Direction getAttachmentDirection(BlockState state) {
+        return state.getValue(FACING).getOpposite();
     }
 
     @Override

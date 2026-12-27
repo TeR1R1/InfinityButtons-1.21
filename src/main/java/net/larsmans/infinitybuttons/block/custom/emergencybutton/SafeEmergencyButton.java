@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 
 import net.larsmans.infinitybuttons.InfinityButtonsUtil;
 import net.larsmans.infinitybuttons.advancement.InfinityButtonsTriggers;
+import net.larsmans.infinitybuttons.block.custom.AttachedButtonBlock;
 import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackProvider;
@@ -41,7 +42,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public class SafeEmergencyButton extends FaceAttachedHorizontalDirectionalBlock implements HoverTextBlock, MaterialFeedbackProvider {
+public class SafeEmergencyButton extends FaceAttachedHorizontalDirectionalBlock implements HoverTextBlock, MaterialFeedbackProvider, AttachedButtonBlock {
     @Override
     public MapCodec<? extends FaceAttachedHorizontalDirectionalBlock> codec() {
         return simpleCodec(SafeEmergencyButton::new);
@@ -77,6 +78,11 @@ public class SafeEmergencyButton extends FaceAttachedHorizontalDirectionalBlock 
     public SafeEmergencyButton(Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(STATE, SEBStateEnum.CLOSED).setValue(FACE, AttachFace.FLOOR));
+    }
+
+    @Override
+    public Direction getAttachmentDirection(BlockState state) {
+        return getConnectedDirection(state).getOpposite();
     }
 
     @Override

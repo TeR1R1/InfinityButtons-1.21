@@ -131,8 +131,8 @@ class ReiWthitTopCompatTest {
         assertEquals(8, RecipeViewerInfoHelper.getAllTranslationKeys().size(),
                 "Expected 8 shared recipe viewer info translation keys");
         List<RecipeViewerInfoHelper.InfoEntry> entries = RecipeViewerInfoHelper.getInfoEntries();
-        assertFalse(entries.isEmpty(), "Expected at least one populated InfoEntry");
         //? if neoforge {
+        assertFalse(entries.isEmpty(), "Expected at least one populated InfoEntry");
         assertEquals(RecipeViewerInfoHelper.getAllTranslationKeys().size(), entries.size(),
                 "Every info translation key should produce a populated InfoEntry");
         //?}

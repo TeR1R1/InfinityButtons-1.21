@@ -1,5 +1,6 @@
 package net.larsmans.infinitybuttons.block.custom.button;
 
+import net.larsmans.infinitybuttons.block.custom.AttachedButtonBlock;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackProvider;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
@@ -30,7 +31,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public abstract class AbstractButton extends FaceAttachedHorizontalDirectionalBlock implements MaterialFeedbackProvider {
+public abstract class AbstractButton extends FaceAttachedHorizontalDirectionalBlock implements MaterialFeedbackProvider, AttachedButtonBlock {
     public static final BooleanProperty PRESSED = BooleanProperty.create("pressed");
 
     protected final boolean projectile;
@@ -198,6 +199,11 @@ public abstract class AbstractButton extends FaceAttachedHorizontalDirectionalBl
     public void updateNeighbors(BlockState state, Level level, BlockPos pos) {
         level.updateNeighborsAt(pos, this);
         level.updateNeighborsAt(pos.relative(getConnectedDirection(state).getOpposite()), this);
+    }
+
+    @Override
+    public Direction getAttachmentDirection(BlockState state) {
+        return getConnectedDirection(state).getOpposite();
     }
 
     @Override

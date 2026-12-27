@@ -1,5 +1,6 @@
 package net.larsmans.infinitybuttons.block.custom.button;
 
+import net.larsmans.infinitybuttons.block.custom.AttachedButtonBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -8,10 +9,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-public abstract class AbstractWallButton extends AbstractHorizontalButton {
+public abstract class AbstractWallButton extends AbstractHorizontalButton implements AttachedButtonBlock {
     protected AbstractWallButton(Properties properties, VoxelShape north, VoxelShape east, VoxelShape south, VoxelShape west,
                                  VoxelShape northPressed, VoxelShape eastPressed, VoxelShape southPressed, VoxelShape westPressed) {
         super(properties, north, east, south, west, northPressed, eastPressed, southPressed, westPressed);
+    }
+
+    @Override
+    public Direction getAttachmentDirection(BlockState state) {
+        return state.getValue(FACING).getOpposite();
     }
 
     @Override

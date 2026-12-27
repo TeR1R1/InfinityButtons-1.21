@@ -1,6 +1,7 @@
 package net.larsmans.infinitybuttons.compat.supplementaries;
 
 import com.mojang.serialization.MapCodec;
+import net.larsmans.infinitybuttons.block.custom.AttachedButtonBlock;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -33,7 +34,7 @@ import java.util.function.Supplier;
  * Activating rotates the wooden crank handle 90 degrees, emits redstone mechanical sparks,
  * plays Supplementaries' crank sound (with vanilla fallback), and pulses redstone for 25 ticks.
  */
-public class CrankButton extends SupplementariesMechanismButton {
+public class CrankButton extends SupplementariesMechanismButton implements AttachedButtonBlock {
 
     public static final String SOUND_CRANK = "block.crank";
 
@@ -214,6 +215,11 @@ public class CrankButton extends SupplementariesMechanismButton {
             double hubZ = pos.getZ() + 0.5 - facing.getStepZ() * 0.25 + (random.nextDouble() - 0.5) * 0.18;
             level.addParticle(DustParticleOptions.REDSTONE, hubX, hubY, hubZ, 0.0, 0.0, 0.0);
         }
+    }
+
+    @Override
+    public Direction getAttachmentDirection(BlockState state) {
+        return state.getValue(FACING).getOpposite();
     }
 
     @Override

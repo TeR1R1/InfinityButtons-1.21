@@ -2,6 +2,7 @@ package net.larsmans.infinitybuttons.block.custom.torch;
 
 import com.mojang.serialization.MapCodec;
 
+import net.larsmans.infinitybuttons.block.custom.AttachedButtonBlock;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
@@ -36,7 +37,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Supplier;
 
-public class TorchButton extends AbstractHorizontalButton {
+public class TorchButton extends AbstractHorizontalButton implements AttachedButtonBlock {
     @Override
     public MapCodec<? extends HorizontalDirectionalBlock> codec() {
         return simpleCodec(p -> new TorchButton(p, ParticleTypes.FLAME, false));
@@ -139,6 +140,11 @@ public class TorchButton extends AbstractHorizontalButton {
         return state;
     }
     //?}
+
+    @Override
+    public Direction getAttachmentDirection(BlockState state) {
+        return Direction.DOWN;
+    }
 
     @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
