@@ -247,6 +247,7 @@
   "block.infinitybuttons.redstone_wall_torch_button": "Redstone Wall Torch Button",
   "block.infinitybuttons.redstone_wall_torch_lever": "Redstone Wall Torch Lever",
   "tag.item.infinitybuttons.stone_large_buttons": "Stone Large Buttons",
+  "tag.item.infinitybuttons.create_mechanical_buttons": "Create Mechanical Buttons",
   "config.jade.plugin_infinitybuttons.hide_secret_buttons": "Hide Secret Buttons",
   "config.jade.plugin_infinitybuttons.hide_torch_buttons": "Hide Torch Buttons",
   "config.jade.plugin_infinitybuttons.hide_lantern_buttons": "Hide Lantern Buttons",

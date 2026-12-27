@@ -1,17 +1,11 @@
 package net.larsmans.infinitybuttons.compat.farmersdelight;
 
-//? if fabric {
-/*import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
-*///?}
 import net.larsmans.infinitybuttons.InfinityButtons;
+import net.larsmans.infinitybuttons.registry.IBRegistrationHelpers;
 import net.larsmans.infinitybuttons.registry.IBRegistry;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-
-//? if neoforge && >=1.21.4 {
-/*import java.util.Set;
-*///?}
 
 /**
  * Conditional BlockEntityType registrations for Farmer's Delight interactive kitchenware buttons.
@@ -28,29 +22,11 @@ public final class FarmersDelightBlockEntities {
     }
 
     private static BlockEntityType<FarmersDelightKitchenBlockEntity> createKitchenButtonType() {
-        //? if fabric {
-        /*return FabricBlockEntityTypeBuilder.create(
+        return IBRegistrationHelpers.createBlockEntityType(
                 FarmersDelightKitchenBlockEntity::new,
                 FarmersDelightBlocks.CUTTING_BOARD_BUTTON.get(),
                 FarmersDelightBlocks.SKILLET_BUTTON.get(),
                 FarmersDelightBlocks.COOKING_POT_BUTTON.get()
-        ).build();
-        *///?} elif >=1.21.4 {
-        /*return new BlockEntityType<>(
-                FarmersDelightKitchenBlockEntity::new,
-                Set.of(
-                        FarmersDelightBlocks.CUTTING_BOARD_BUTTON.get(),
-                        FarmersDelightBlocks.SKILLET_BUTTON.get(),
-                        FarmersDelightBlocks.COOKING_POT_BUTTON.get()
-                )
         );
-        *///?} else {
-        return BlockEntityType.Builder.of(
-                FarmersDelightKitchenBlockEntity::new,
-                FarmersDelightBlocks.CUTTING_BOARD_BUTTON.get(),
-                FarmersDelightBlocks.SKILLET_BUTTON.get(),
-                FarmersDelightBlocks.COOKING_POT_BUTTON.get()
-        ).build(null);
-        //?}
     }
 }

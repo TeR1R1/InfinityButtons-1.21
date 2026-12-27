@@ -125,43 +125,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MinecraftTestBootstrapExtension.class)
 class ModCompatIsolationTest {
-
-    //? if fabric {
-    /*private static final Set<String> NEOFORGE_ONLY_TWILIGHT_FOREST_IDS = Set.of(
-            "twilight_oak_plank_secret_button",
-            "canopy_plank_secret_button",
-            "twilight_mangrove_plank_secret_button",
-            "dark_plank_secret_button",
-            "time_plank_secret_button",
-            "transformation_plank_secret_button",
-            "mining_plank_secret_button",
-            "sorting_plank_secret_button",
-            "mazestone_brick_secret_button",
-            "underbrick_secret_button",
-            "castle_brick_secret_button",
-            "naga_trophy_button",
-            "lich_trophy_button",
-            "minoshroom_trophy_button",
-            "hydra_trophy_button",
-            "knight_phantom_trophy_button",
-            "ur_ghast_trophy_button",
-            "alpha_yeti_trophy_button",
-            "snow_queen_trophy_button",
-            "quest_ram_trophy_button",
-            "carminite_reactor_button",
-            "firefly_jar_button",
-            "cicada_jar_button"
-    );
-    *///?}
 
     @Test
     void testCompatRegistryCounts() {
@@ -958,8 +933,94 @@ class ModCompatIsolationTest {
                 FarmersDelightKitchenButton.resolveSoundEvent("not a valid id", SoundEvents.WOODEN_BUTTON_CLICK_ON),
                 "Invalid sound resource location must gracefully fall back"
         );
-        assertEquals(DisguiseHelper.Category.SECRET_BUTTON,
-                DisguiseHelper.getCategory(null) == null ? DisguiseHelper.Category.SECRET_BUTTON : null);
+        FarmersDelightKitchenButton kitchenButton = TestBlockFactory.constructTestBlock(() ->
+                new FarmersDelightKitchenButton(
+                        TestBlockFactory.testBlockProperties("fd_cooking_pot_disguise_test"),
+                        FarmersDelightKitchenButton.KitchenUtensilType.COOKING_POT
+                )
+        );
+        assertEquals(DisguiseHelper.Category.SECRET_BUTTON, DisguiseHelper.getCategory(kitchenButton));
+        assertNull(DisguiseHelper.getCategory(null));
+    }
+
+    @Test
+    void testFarmersDelightCookingPotLidGeometryAndRenderBounds() {
+        float rimY = FarmersDelightKitchenAnimation.COOKING_POT_RIM_Y_BLOCKS;
+        assertEquals(10.0f / 16.0f, rimY, 1.0e-6f, "Expected cooking pot rim at y = 10/16");
+
+        // At rest, lid sits flush on the pot rim (y = 10/16) with zero angle
+        FarmersDelightKitchenAnimation.UtensilPose restPose = FarmersDelightKitchenAnimation.solvePose(
+                FarmersDelightKitchenButton.KitchenUtensilType.COOKING_POT, 0.0f, 100.0f, false);
+        assertEquals(0.0f, restPose.lidAngleDeg(), 1.0e-5f);
+        assertEquals(rimY, FarmersDelightKitchenAnimation.computeCookingPotLidWestEdgeYBlocks(restPose), 1.0e-5f,
+                "Resting cooking pot lid west edge should sit at rim height y = 10/16");
+
+        // When open (including easeOutBack overshoot and steam rattle), lidAngleDeg remains positive
+        // and the negated Z-axis hinge transform raises the west edge strictly above rim y = 10/16
+        FarmersDelightKitchenAnimation.RenderBounds potBounds =
+                FarmersDelightKitchenAnimation.renderBoundsFor(
+                        FarmersDelightKitchenButton.KitchenUtensilType.COOKING_POT);
+        float maxLidTopY = 0.0f;
+        for (float progress : new float[]{0.25f, 0.5f, 0.65f, 0.85f, 1.0f}) {
+            for (float phase : new float[]{0.5f, 1.2f, 2.5f, 4.0f, 10.0f}) {
+                FarmersDelightKitchenAnimation.UtensilPose openPose = FarmersDelightKitchenAnimation.solvePose(
+                        FarmersDelightKitchenButton.KitchenUtensilType.COOKING_POT, progress, phase, true);
+                assertTrue(openPose.lidAngleDeg() > 0.0f,
+                        "Expected positive lidAngleDeg while cooking pot is pressed");
+                float westBottomY = FarmersDelightKitchenAnimation.computeCookingPotLidWestEdgeYBlocks(openPose);
+                float westTopY = FarmersDelightKitchenAnimation.computeCookingPotLidPointYBlocks(
+                        FarmersDelightKitchenAnimation.COOKING_POT_LID_WEST_X_PX,
+                        FarmersDelightKitchenAnimation.COOKING_POT_LID_TOP_Y_PX,
+                        openPose
+                );
+                assertTrue(westBottomY > rimY,
+                        "Opened cooking pot lid west edge must lift above rim y = 10/16, got " + westBottomY);
+                assertTrue(westTopY <= potBounds.maxY(),
+                        "Opened cooking pot lid top vertex must stay inside render bounds maxY="
+                                + potBounds.maxY() + ", got " + westTopY);
+                maxLidTopY = Math.max(maxLidTopY, westTopY);
+            }
+        }
+        assertTrue(maxLidTopY > 1.0f,
+                "Expected peak opened cooking pot lid to extend above single-block height (y = 1.0)");
+
+        // Frustum culling bounds: expanded for SKILLET and COOKING_POT, unit-block fallback for CUTTING_BOARD / null
+        assertTrue(FarmersDelightKitchenAnimation.needsExpandedRenderBounds(
+                FarmersDelightKitchenButton.KitchenUtensilType.SKILLET));
+        assertTrue(FarmersDelightKitchenAnimation.needsExpandedRenderBounds(
+                FarmersDelightKitchenButton.KitchenUtensilType.COOKING_POT));
+        assertFalse(FarmersDelightKitchenAnimation.needsExpandedRenderBounds(
+                FarmersDelightKitchenButton.KitchenUtensilType.CUTTING_BOARD));
+        assertFalse(FarmersDelightKitchenAnimation.needsExpandedRenderBounds(null));
+
+        FarmersDelightKitchenAnimation.RenderBounds skilletBounds =
+                FarmersDelightKitchenAnimation.renderBoundsFor(
+                        FarmersDelightKitchenButton.KitchenUtensilType.SKILLET);
+        assertEquals(potBounds, skilletBounds);
+
+        // Skillet long handle spans [7, 1, 15] -> [9, 3, 27] px in north-facing local coords.
+        // Verify all 4 horizontal facings (NORTH=0°, EAST=-90°, SOUTH=180°, WEST=+90° around (0.5, 0.5))
+        // remain completely inside skilletBounds.
+        double handleTipLocalZ = 27.0 / 16.0;
+        double handleTipLocalY = 3.0 / 16.0;
+        double[][] fourWayHandleTips = new double[][]{
+            {0.5, handleTipLocalY, handleTipLocalZ},           // NORTH (+Z = 27/16)
+            {1.0 - handleTipLocalZ, handleTipLocalY, 0.5},     // EAST  (-X = -11/16)
+            {0.5, handleTipLocalY, 1.0 - handleTipLocalZ},     // SOUTH (-Z = -11/16)
+            {handleTipLocalZ, handleTipLocalY, 0.5}            // WEST  (+X = 27/16)
+        };
+        for (double[] tip : fourWayHandleTips) {
+            assertTrue(skilletBounds.containsPoint(tip[0], tip[1], tip[2]),
+                    "Skillet render bounds must contain handle tip at ("
+                            + tip[0] + ", " + tip[1] + ", " + tip[2] + ")");
+        }
+
+        // CUTTING_BOARD and null safely fall back to compact unit block [0, 0, 0] -> [1, 1, 1]
+        FarmersDelightKitchenAnimation.RenderBounds unitBounds =
+                new FarmersDelightKitchenAnimation.RenderBounds(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
+        assertEquals(unitBounds, FarmersDelightKitchenAnimation.renderBoundsFor(
+                FarmersDelightKitchenButton.KitchenUtensilType.CUTTING_BOARD));
+        assertEquals(unitBounds, FarmersDelightKitchenAnimation.renderBoundsFor(null));
     }
 
     @Test
@@ -1080,7 +1141,7 @@ class ModCompatIsolationTest {
         //? if neoforge {
         verifyDatapackConditions(dataRoot, itemPaths(TwilightForestItems.ITEMS.getEntries()), TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, failures);
         //?} else {
-        /*verifyDatapackConditions(dataRoot, NEOFORGE_ONLY_TWILIGHT_FOREST_IDS, "twilightforest", failures);
+        /*verifyDatapackConditions(dataRoot, CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS, "twilightforest", failures);
         *///?}
 
         assertTrue(failures.isEmpty(), () -> "Compat datapack condition failures:\n - " + String.join("\n - ", failures));
@@ -1110,7 +1171,7 @@ class ModCompatIsolationTest {
         //? if neoforge {
         allCompatBlocks.addAll(blockPaths(TwilightForestBlocks.BLOCKS.getEntries()));
         //?} else {
-        /*allCompatBlocks.addAll(NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
+        /*allCompatBlocks.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
         assertEquals(177, allCompatBlocks.size(), "Expected 177 total compat blocks");
 
@@ -1130,7 +1191,7 @@ class ModCompatIsolationTest {
         //? if neoforge {
         allCompatItems.addAll(itemPaths(TwilightForestItems.ITEMS.getEntries()));
         //?} else {
-        /*allCompatItems.addAll(NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
+        /*allCompatItems.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
         assertEquals(174, allCompatItems.size(), "Expected 174 total compat items");
 
@@ -1193,6 +1254,210 @@ class ModCompatIsolationTest {
         }
 
         assertTrue(failures.isEmpty(), () -> "Compat asset/translation failures:\n - " + String.join("\n - ", failures));
+    }
+
+    private static final Pattern TOML_KEY_VALUE_PATTERN = Pattern.compile("^([A-Za-z0-9_.-]+)\\s*=\\s*\"([^\"]*)\"\\s*$");
+
+    private static final Map<String, String> COMPAT_PACKAGE_TO_MOD_ID = createCompatPackageToModIdMap();
+
+    private static final Set<String> NEOFORGE_ONLY_COMPAT_MOD_IDS = Set.of(
+            "theoneprobe",
+            "twilightforest"
+    );
+
+    private static final Map<String, String> COMPAT_MOD_ID_TO_README_LABEL = createCompatModIdToReadmeLabelMap();
+
+    private static Map<String, String> createCompatPackageToModIdMap() {
+        Map<String, String> map = new LinkedHashMap<>();
+        map.put("jade", "jade");
+        map.put("wthit", "wthit");
+        map.put("top", "theoneprobe");
+        map.put("jei", "jei");
+        map.put("emi", "emi");
+        map.put("rei", "roughlyenoughitems");
+        map.put("sable", "sable");
+        map.put("create", "create");
+        map.put("mynethersdelight", "mynethersdelight");
+        map.put("bop", "biomesoplenty");
+        map.put("farmersdelight", "farmersdelight");
+        map.put("handcrafted", "handcrafted");
+        map.put("supplementaries", "supplementaries");
+        map.put("twilightforest", "twilightforest");
+        map.put("waystones", "waystones");
+        map.put("chipped", "chipped");
+        map.put("anotherfurniture", "another_furniture");
+        map.put("deeperdarker", "deeperdarker");
+        map.put("exposure", "exposure");
+        map.put("aether", "aether");
+        return Map.copyOf(map);
+    }
+
+    private static Map<String, String> createCompatModIdToReadmeLabelMap() {
+        Map<String, String> map = new LinkedHashMap<>();
+        map.put("jade", "Jade");
+        map.put("wthit", "WTHIT");
+        map.put("theoneprobe", "The One Probe");
+        map.put("jei", "JEI");
+        map.put("emi", "EMI");
+        map.put("roughlyenoughitems", "REI (Roughly Enough Items)");
+        map.put("sable", "Sable Companion");
+        map.put("create", "Create");
+        map.put("mynethersdelight", "My Nether's Delight");
+        map.put("biomesoplenty", "Biomes O' Plenty");
+        map.put("farmersdelight", "Farmer's Delight");
+        map.put("handcrafted", "Handcrafted");
+        map.put("supplementaries", "Supplementaries");
+        map.put("twilightforest", "Twilight Forest");
+        map.put("waystones", "Waystones");
+        map.put("chipped", "Chipped");
+        map.put("another_furniture", "Another Furniture");
+        map.put("deeperdarker", "Deeper and Darker");
+        map.put("exposure", "Exposure");
+        map.put("aether", "The Aether");
+        return Map.copyOf(map);
+    }
+
+    @Test
+    void testCompatMetadataAndReadmeStayInSync() throws IOException {
+        Path repoRoot = findRepositoryRoot();
+
+        // 1. Verify every compat subpackage in source (excluding core) is accounted for
+        Path compatDir = repoRoot.resolve("src/main/java/net/larsmans/infinitybuttons/compat");
+        Set<String> discoveredCompatPackages = new TreeSet<>();
+        try (Stream<Path> entries = Files.list(compatDir)) {
+            entries.filter(Files::isDirectory)
+                    .map(path -> path.getFileName().toString())
+                    .filter(name -> !"core".equals(name))
+                    .forEach(discoveredCompatPackages::add);
+        }
+        assertEquals(new TreeSet<>(COMPAT_PACKAGE_TO_MOD_ID.keySet()), discoveredCompatPackages,
+                "Compat subpackages in source must match COMPAT_PACKAGE_TO_MOD_ID");
+
+        Set<String> expectedNeoForgeCompatIds = new TreeSet<>(COMPAT_PACKAGE_TO_MOD_ID.values());
+        Set<String> expectedFabricCompatIds = new TreeSet<>(expectedNeoForgeCompatIds);
+        expectedFabricCompatIds.removeAll(NEOFORGE_ONLY_COMPAT_MOD_IDS);
+
+        assertEquals(20, expectedNeoForgeCompatIds.size(), "Expected 20 NeoForge optional compat mods");
+        assertEquals(18, expectedFabricCompatIds.size(), "Expected 18 Fabric optional compat mods");
+
+        // 2. Verify src/main/templates/fabric.mod.json suggests block
+        Path fabricModTemplate = repoRoot.resolve("src/main/templates/fabric.mod.json");
+        String fabricRaw = Files.readString(fabricModTemplate, StandardCharsets.UTF_8)
+                .replace("${fabric_emi_entrypoint}", "")
+                .replace("${fabric_rei_entrypoint}", "");
+        JsonObject fabricJson = JsonParser.parseString(fabricRaw).getAsJsonObject();
+        JsonObject suggests = fabricJson.getAsJsonObject("suggests");
+        assertTrue(suggests != null, "Expected suggests block in fabric.mod.json");
+
+        Set<String> actualFabricSuggests = new TreeSet<>(suggests.keySet());
+        assertEquals(expectedFabricCompatIds, actualFabricSuggests,
+                "fabric.mod.json suggests must match all Fabric-supported optional compat mods");
+        for (String neoForgeOnlyId : NEOFORGE_ONLY_COMPAT_MOD_IDS) {
+            assertFalse(suggests.has(neoForgeOnlyId),
+                    "fabric.mod.json must not declare NeoForge-only mod: " + neoForgeOnlyId);
+        }
+        for (Map.Entry<String, JsonElement> entry : suggests.entrySet()) {
+            assertEquals("*", entry.getValue().getAsString(),
+                    "Expected '*' version constraint in fabric.mod.json suggests for " + entry.getKey());
+        }
+
+        // 3. Verify src/main/templates/META-INF/neoforge.mods.toml optional dependencies
+        Path neoforgeModsToml = repoRoot.resolve("src/main/templates/META-INF/neoforge.mods.toml");
+        List<Map<String, String>> dependencyBlocks = parseNeoForgeDependencyBlocks(neoforgeModsToml);
+        Set<String> actualNeoForgeOptionalIds = new TreeSet<>();
+        Set<String> seenDependencyModIds = new TreeSet<>();
+        for (Map<String, String> block : dependencyBlocks) {
+            String modId = block.get("modId");
+            assertTrue(modId != null && !modId.isBlank(), "Dependency block missing modId in neoforge.mods.toml");
+            assertTrue(seenDependencyModIds.add(modId),
+                    "Duplicate dependency block in neoforge.mods.toml for modId: " + modId);
+            if ("optional".equals(block.get("type"))) {
+                actualNeoForgeOptionalIds.add(modId);
+                String versionRange = block.get("versionRange");
+                assertTrue(versionRange != null && !versionRange.isBlank(),
+                        "Optional dependency missing versionRange in neoforge.mods.toml: " + modId);
+                assertEquals("NONE", block.get("ordering"),
+                        "Expected ordering=\"NONE\" in neoforge.mods.toml for " + modId);
+                assertEquals("BOTH", block.get("side"),
+                        "Expected side=\"BOTH\" in neoforge.mods.toml for " + modId);
+            }
+        }
+        assertEquals(expectedNeoForgeCompatIds, actualNeoForgeOptionalIds,
+                "neoforge.mods.toml optional dependencies must match all NeoForge-supported compat mods");
+
+        // 4. Verify README.md Compatibility section lists every compat mod and loader restrictions
+        Path readmePath = repoRoot.resolve("README.md");
+        List<String> compatBullets = extractReadmeCompatibilityBullets(readmePath);
+        assertEquals(COMPAT_MOD_ID_TO_README_LABEL.size(), compatBullets.size(),
+                "README.md Compatibility bullet count must match total compat mod count");
+
+        for (Map.Entry<String, String> entry : COMPAT_MOD_ID_TO_README_LABEL.entrySet()) {
+            String modId = entry.getKey();
+            String boldLabel = "**" + entry.getValue() + "**";
+            List<String> matchingBullets = compatBullets.stream()
+                    .filter(bullet -> bullet.contains(boldLabel))
+                    .toList();
+            assertEquals(1, matchingBullets.size(),
+                    "Expected README.md Compatibility section to list " + boldLabel + " (modId=" + modId + ")");
+            String bullet = matchingBullets.get(0);
+            if ("theoneprobe".equals(modId)) {
+                assertTrue(bullet.contains("NeoForge") && bullet.contains("1.21.1"),
+                        "Expected The One Probe bullet in README.md to document NeoForge 1.21.1 restriction: " + bullet);
+            }
+            if ("twilightforest".equals(modId)) {
+                assertTrue(bullet.contains("NeoForge"),
+                        "Expected Twilight Forest bullet in README.md to document NeoForge-only restriction: " + bullet);
+            }
+        }
+    }
+
+    private static List<Map<String, String>> parseNeoForgeDependencyBlocks(Path tomlFile) throws IOException {
+        List<Map<String, String>> blocks = new ArrayList<>();
+        Map<String, String> current = null;
+        for (String rawLine : Files.readAllLines(tomlFile, StandardCharsets.UTF_8)) {
+            String line = rawLine.trim();
+            if (line.isEmpty() || line.startsWith("#")) {
+                continue;
+            }
+            if (line.startsWith("[")) {
+                if ("[[dependencies.${mod_id}]]".equals(line)) {
+                    current = new LinkedHashMap<>();
+                    blocks.add(current);
+                } else {
+                    current = null;
+                }
+                continue;
+            }
+            if (current != null) {
+                Matcher matcher = TOML_KEY_VALUE_PATTERN.matcher(line);
+                if (matcher.matches()) {
+                    current.put(matcher.group(1), matcher.group(2));
+                }
+            }
+        }
+        return blocks;
+    }
+
+    private static List<String> extractReadmeCompatibilityBullets(Path readmePath) throws IOException {
+        List<String> bullets = new ArrayList<>();
+        boolean inCompatibilitySection = false;
+        for (String rawLine : Files.readAllLines(readmePath, StandardCharsets.UTF_8)) {
+            String line = rawLine.trim();
+            if (line.startsWith("## ")) {
+                if (inCompatibilitySection) {
+                    break;
+                }
+                if ("## Compatibility".equals(line)) {
+                    inCompatibilitySection = true;
+                }
+                continue;
+            }
+            if (inCompatibilitySection && line.startsWith("- ")) {
+                bullets.add(line);
+            }
+        }
+        assertTrue(inCompatibilitySection, "Expected '## Compatibility' section in README.md");
+        return bullets;
     }
 
     private static final String COMPAT_PACKAGE_PREFIX = "net/larsmans/infinitybuttons/compat/";

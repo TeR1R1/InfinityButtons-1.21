@@ -3,5 +3,5 @@
   "textures": {
     "torch": "aether:block/utility/ambrosium_torch"
   },
-  "render_type": "cutout"
+  "render_type": "minecraft:cutout"
 }
