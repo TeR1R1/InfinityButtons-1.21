@@ -454,5 +454,11 @@
   "infinitybuttons.tooltip.sculk_jaw_button": "押すとスカルクの顎が噛み合い、スカルク粒子を放出します",
   "infinitybuttons.tooltip.sculk_transmitter_button": "押すか発射物が当たると共鳴する音波パルスとスカルクエネルギーを放ちます",
   "infinitybuttons.tooltip.porous_sculk_gleam_button": "深暗の生物発光で呼吸するように明滅し、押すと強く輝きます",
-  "infinitybuttons.tooltip.ancient_vase_button": "古代の壺に偽装した隠しボタン。押すと微振動しスカルクソウルを放出します"
+  "infinitybuttons.tooltip.ancient_vase_button": "古代の壺に偽装した隠しボタン。押すと微振動しスカルクソウルを放出します",
+  "block.infinitybuttons.camera_shutter_button": "カメラシャッターボタン",
+  "block.infinitybuttons.lightroom_print_button": "暗室プリントボタン",
+  "block.infinitybuttons.photograph_frame_secret_button": "写真立ての隠しボタン",
+  "infinitybuttons.tooltip.camera_shutter_button": "機械式シャッター音とともに一瞬のフラッシュとフィルム巻き上げを作動させます。",
+  "infinitybuttons.tooltip.lightroom_print_button": "押すと暖かい赤いセーフライトが灯る卓上暗室スイッチです。",
+  "infinitybuttons.tooltip.photograph_frame_secret_button": "壁掛け写真立てがわずかに傾き、隠されたレッドストーン信号を送ります。"
 }

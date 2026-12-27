@@ -53,6 +53,7 @@ import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerButton;
+import net.larsmans.infinitybuttons.compat.exposure.ExposureOpticalButton;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
@@ -235,6 +236,7 @@ class ButtonFeedbackTest {
                 WallTorchButton.class,
                 BopFantasyButton.class,
                 DeeperDarkerButton.class,
+                ExposureOpticalButton.class,
                 FarmersDelightKitchenButton.class,
                 HandcraftedOvenSecretButton.class,
                 HandcraftedPropButton.class,
@@ -796,6 +798,116 @@ class ButtonFeedbackTest {
     private static int expectedDeeperDarkerEnhancedSoundCount(DeeperDarkerButton.Variant variant, boolean pressed) {
         return switch (variant) {
             case SCULK_JAW, SCULK_TRANSMITTER, POROUS_SCULK_GLEAM, ANCIENT_VASE -> pressed ? 3 : 2;
+        };
+    }
+
+    @Test
+    void testExposureOpticalButtonRespectsEnhancedButtonSoundsAndParticlesToggle(@TempDir Path tempDir) throws Exception {
+        assertTrue(ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled(), "enhancedButtonSounds should default to true");
+        assertTrue(ButtonFeedbackHelper.areInteractionParticlesEnabled(), "interactionParticles should default to true");
+
+        Method playClickSound = ExposureOpticalButton.class.getDeclaredMethod(
+                "playClickSound",
+                Player.class,
+                LevelAccessor.class,
+                BlockPos.class,
+                boolean.class
+        );
+        playClickSound.setAccessible(true);
+        Method getClickSound = ExposureOpticalButton.class.getDeclaredMethod("getClickSound", boolean.class);
+        getClickSound.setAccessible(true);
+
+        List<ExposureOpticalButton> buttons = new ArrayList<>();
+        for (ExposureOpticalButton.Variant variant : ExposureOpticalButton.Variant.values()) {
+            buttons.add(constructTestBlock(
+                    () -> new ExposureOpticalButton(ExposureOpticalButton.createProperties(variant), variant)
+            ));
+        }
+
+        // 1. Client with enhancedButtonSounds=true: primary + Exposure mechanical overlay sounds
+        for (ExposureOpticalButton button : buttons) {
+            ExposureOpticalButton.Variant variant = button.getVariant();
+            for (boolean pressed : new boolean[]{true, false}) {
+                List<RecordedSound> sounds = new ArrayList<>();
+                LevelAccessor clientLevel = createSoundRecordingLevel(true, RandomSource.create(42L), sounds);
+                playClickSound.invoke(button, null, clientLevel, BlockPos.ZERO, pressed);
+
+                int expectedCount = expectedExposureEnhancedSoundCount(variant, pressed);
+                assertEquals(
+                        expectedCount,
+                        sounds.size(),
+                        () -> "Expected " + expectedCount + " sounds on client (enhanced=true) for "
+                                + variant + " pressed=" + pressed
+                );
+                SoundEvent expectedPrimary = (SoundEvent) getClickSound.invoke(button, pressed);
+                assertSame(
+                        expectedPrimary,
+                        sounds.get(0).sound(),
+                        () -> "Expected primary click sound first for " + variant + " pressed=" + pressed
+                );
+            }
+        }
+
+        // Disable enhancedButtonSounds AND interactionParticles in client config
+        InfinityButtonsConfig.saveClient(
+                tempDir,
+                new InfinityButtonsConfig.ClientConfig(false, true, true, true, false, false)
+        );
+        InfinityButtonsConfig.loadClient(tempDir);
+        assertFalse(ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled(),
+                "enhancedButtonSounds should be false after loading disabled config");
+        assertFalse(ButtonFeedbackHelper.areInteractionParticlesEnabled(),
+                "interactionParticles should be false after loading disabled config");
+
+        // 2. Client with enhancedButtonSounds=false: only 1 primary sound per variant
+        // 3. Server with client enhancedButtonSounds=false: full layered sounds unaffected
+        for (ExposureOpticalButton button : buttons) {
+            ExposureOpticalButton.Variant variant = button.getVariant();
+            for (boolean pressed : new boolean[]{true, false}) {
+                SoundEvent expectedPrimary = (SoundEvent) getClickSound.invoke(button, pressed);
+
+                List<RecordedSound> disabledClientSounds = new ArrayList<>();
+                LevelAccessor disabledClientLevel = createSoundRecordingLevel(true, RandomSource.create(42L), disabledClientSounds);
+                playClickSound.invoke(button, null, disabledClientLevel, BlockPos.ZERO, pressed);
+                assertEquals(
+                        1,
+                        disabledClientSounds.size(),
+                        () -> "Expected only 1 primary sound on client (enhanced=false) for "
+                                + variant + " pressed=" + pressed
+                );
+                assertSame(
+                        expectedPrimary,
+                        disabledClientSounds.get(0).sound(),
+                        () -> "Expected primary click sound on client (enhanced=false) for "
+                                + variant + " pressed=" + pressed
+                );
+
+                List<RecordedSound> serverSounds = new ArrayList<>();
+                LevelAccessor serverLevel = createSoundRecordingLevel(false, RandomSource.create(42L), serverSounds);
+                playClickSound.invoke(button, null, serverLevel, BlockPos.ZERO, pressed);
+                int expectedServerCount = expectedExposureEnhancedSoundCount(variant, pressed);
+                assertEquals(
+                        expectedServerCount,
+                        serverSounds.size(),
+                        () -> "Expected " + expectedServerCount + " sounds on server regardless of client toggle for "
+                                + variant + " pressed=" + pressed
+                );
+                assertSame(
+                        expectedPrimary,
+                        serverSounds.get(0).sound(),
+                        () -> "Expected primary click sound first on server for " + variant + " pressed=" + pressed
+                );
+            }
+
+            // Client particle methods must short-circuit before touching Level when interactionParticles=false
+            button.animateTick(button.defaultBlockState(), null, BlockPos.ZERO, RandomSource.create(42L));
+        }
+    }
+
+    private static int expectedExposureEnhancedSoundCount(ExposureOpticalButton.Variant variant, boolean pressed) {
+        return switch (variant) {
+            case CAMERA_SHUTTER -> pressed ? 3 : 2;
+            case LIGHTROOM_PRINT, PHOTOGRAPH_FRAME_SECRET -> 2;
         };
     }
 

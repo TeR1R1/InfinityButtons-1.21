@@ -454,5 +454,11 @@
   "infinitybuttons.tooltip.sculk_jaw_button": "Klapt de sculkkaken dicht met een beet en sculkenergie wanneer ingedrukt",
   "infinitybuttons.tooltip.sculk_transmitter_button": "Zendt een resonante sonische puls uit wanneer ingedrukt of geraakt door projectielen",
   "infinitybuttons.tooltip.porous_sculk_gleam_button": "Ademt met bioluminescent sculklicht dat fel oplicht wanneer ingedrukt",
-  "infinitybuttons.tooltip.ancient_vase_button": "Vermomde oude vaas die trilt en sculkzielen vrijlaat wanneer ingedrukt"
+  "infinitybuttons.tooltip.ancient_vase_button": "Vermomde oude vaas die trilt en sculkzielen vrijlaat wanneer ingedrukt",
+  "block.infinitybuttons.camera_shutter_button": "Camerasluiterknop",
+  "block.infinitybuttons.lightroom_print_button": "Donkere-kamerprintknop",
+  "block.infinitybuttons.photograph_frame_secret_button": "Fotolijst-geheimknop",
+  "infinitybuttons.tooltip.camera_shutter_button": "Activeert een mechanische camerasluiter met een korte flits en filmtransport.",
+  "infinitybuttons.tooltip.lightroom_print_button": "Tafelschakelaar voor de donkere kamer die warm rood oplicht bij indrukken.",
+  "infinitybuttons.tooltip.photograph_frame_secret_button": "Wandfotolijst die licht kantelt om verborgen redstone te activeren."
 }

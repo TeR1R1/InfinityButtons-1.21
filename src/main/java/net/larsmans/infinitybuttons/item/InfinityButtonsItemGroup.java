@@ -21,6 +21,7 @@ import net.larsmans.infinitybuttons.block.custom.secretbutton.PlankSecretButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureMechanismButton;
 import net.larsmans.infinitybuttons.compat.create.CreateMechanicalButton;
+import net.larsmans.infinitybuttons.compat.exposure.ExposureOpticalButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesMechanismButton;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -96,7 +97,8 @@ public class InfinityButtonsItemGroup {
             }
         } else if (block instanceof DoorbellButton || block instanceof LampButton || block instanceof LetterButton
                 || block instanceof SupplementariesMechanismButton
-                || block instanceof AnotherFurnitureMechanismButton) {
+                || block instanceof AnotherFurnitureMechanismButton
+                || block instanceof ExposureOpticalButton) {
             return "E";
         } else if (block instanceof LanternButton) {
             return "F";

@@ -46,6 +46,13 @@ import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerButton;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerCompat;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerItems;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerSoundHelper;
+import net.larsmans.infinitybuttons.compat.exposure.ExposureBlockEntities;
+import net.larsmans.infinitybuttons.compat.exposure.ExposureBlocks;
+import net.larsmans.infinitybuttons.compat.exposure.ExposureCompat;
+import net.larsmans.infinitybuttons.compat.exposure.ExposureItems;
+import net.larsmans.infinitybuttons.compat.exposure.ExposureOpticalAnimation;
+import net.larsmans.infinitybuttons.compat.exposure.ExposureOpticalButton;
+import net.larsmans.infinitybuttons.compat.exposure.ExposureSoundHelper;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlockEntities;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
@@ -191,6 +198,13 @@ class ModCompatIsolationTest {
         assertEquals("infinitybuttons:deeperdarker_button",
                 DeeperDarkerBlockEntities.DEEPER_DARKER_BUTTON.getId().toString(),
                 "Expected deeperdarker_button BlockEntityType ID");
+        assertEquals(3, ExposureBlocks.BLOCKS.getEntries().size(), "Expected 3 Exposure compat blocks");
+        assertEquals(3, ExposureItems.ITEMS.getEntries().size(), "Expected 3 Exposure compat items");
+        assertEquals(1, ExposureBlockEntities.BLOCK_ENTITIES.getEntries().size(),
+                "Expected 1 Exposure optical button BlockEntityType");
+        assertEquals("infinitybuttons:exposure_optical_button",
+                ExposureBlockEntities.OPTICAL_BUTTON.getId().toString(),
+                "Expected exposure_optical_button BlockEntityType ID");
         //? if neoforge {
         assertEquals(23, TwilightForestBlocks.BLOCKS.getEntries().size(), "Expected 23 Twilight Forest compat blocks");
         assertEquals(23, TwilightForestItems.ITEMS.getEntries().size(), "Expected 23 Twilight Forest compat items");
@@ -656,6 +670,86 @@ class ModCompatIsolationTest {
     }
 
     @Test
+    void testExposureOpticalButtonsAndAnimationCurves() {
+        Set<String> exposureBlocks = blockPaths(ExposureBlocks.BLOCKS.getEntries());
+        assertEquals(Set.of(
+                "camera_shutter_button",
+                "lightroom_print_button",
+                "photograph_frame_secret_button"
+        ), exposureBlocks, "Expected exact 3 Exposure optical mechanism blocks");
+
+        assertTrue(EntityBlock.class.isAssignableFrom(ExposureOpticalButton.class),
+                "ExposureOpticalButton must implement EntityBlock for smooth BER animations");
+        assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                BlockRenderLayerHelper.classifyType(ExposureOpticalButton.class),
+                "ExposureOpticalButton must classify as CUTOUT");
+
+        // Placement face constraints
+        for (AttachFace face : AttachFace.values()) {
+            assertTrue(ExposureOpticalButton.Variant.CAMERA_SHUTTER.supportsFace(face),
+                    "camera_shutter_button must support all 24 orientations including " + face);
+        }
+        assertTrue(ExposureOpticalButton.Variant.LIGHTROOM_PRINT.supportsFace(AttachFace.FLOOR));
+        assertFalse(ExposureOpticalButton.Variant.LIGHTROOM_PRINT.supportsFace(AttachFace.WALL));
+        assertFalse(ExposureOpticalButton.Variant.LIGHTROOM_PRINT.supportsFace(AttachFace.CEILING));
+        assertTrue(ExposureOpticalButton.Variant.PHOTOGRAPH_FRAME_SECRET.supportsFace(AttachFace.WALL));
+        assertFalse(ExposureOpticalButton.Variant.PHOTOGRAPH_FRAME_SECRET.supportsFace(AttachFace.FLOOR));
+        assertFalse(ExposureOpticalButton.Variant.PHOTOGRAPH_FRAME_SECRET.supportsFace(AttachFace.CEILING));
+
+        // Flash light & darkroom light checks
+        assertEquals(0, ExposureOpticalButton.Variant.CAMERA_SHUTTER.restingLight());
+        assertEquals(15, ExposureOpticalButton.Variant.CAMERA_SHUTTER.pressedLight());
+        assertTrue(ExposureOpticalButton.Variant.LIGHTROOM_PRINT.pressedLight()
+                > ExposureOpticalButton.Variant.LIGHTROOM_PRINT.restingLight());
+
+        // Animation easing & pose checks
+        assertEquals(0.0f, ExposureOpticalAnimation.clamp01(-0.5f), 1.0e-5f);
+        assertEquals(1.0f, ExposureOpticalAnimation.clamp01(1.5f), 1.0e-5f);
+        assertEquals(0.0f, ExposureOpticalAnimation.easeOutCubic(0.0f), 1.0e-5f);
+        assertEquals(1.0f, ExposureOpticalAnimation.easeOutCubic(1.0f), 1.0e-5f);
+        assertEquals(0.0f, ExposureOpticalAnimation.evaluateFlashPulse(0.0f), 1.0e-5f);
+        assertEquals(1.0f, ExposureOpticalAnimation.evaluateFlashPulse(ExposureOpticalAnimation.FLASH_PULSE_TICKS), 1.0e-5f);
+
+        for (ExposureOpticalButton.Variant variant : ExposureOpticalButton.Variant.values()) {
+            ExposureOpticalAnimation.OpticalPose rest =
+                    ExposureOpticalAnimation.solvePose(variant, 0.0f, 40.0f, 0.0f, false, 0.0f);
+            ExposureOpticalAnimation.OpticalPose active =
+                    ExposureOpticalAnimation.solvePose(variant, 1.0f, 3.0f, 5.0f, true, 0.0f);
+            assertFalse(rest.equals(active), "Expected active pose to differ from rest pose for " + variant);
+        }
+
+        // Runtime sound lookup must gracefully fall back to vanilla sounds when exposure is absent
+        assertEquals(
+                SoundEvents.STONE_BUTTON_CLICK_ON,
+                ExposureSoundHelper.resolve(ExposureSoundHelper.SOUND_RELEASE_BUTTON_CLICK, SoundEvents.STONE_BUTTON_CLICK_ON)
+        );
+        assertEquals(
+                SoundEvents.PISTON_CONTRACT,
+                ExposureSoundHelper.resolve(ExposureSoundHelper.SOUND_SHUTTER_OPEN, SoundEvents.PISTON_CONTRACT)
+        );
+        assertEquals(
+                SoundEvents.STONE_BUTTON_CLICK_OFF,
+                ExposureSoundHelper.resolve(ExposureSoundHelper.SOUND_SHUTTER_CLOSE, SoundEvents.STONE_BUTTON_CLICK_OFF)
+        );
+        assertEquals(
+                SoundEvents.DISPENSER_DISPENSE,
+                ExposureSoundHelper.resolve(ExposureSoundHelper.SOUND_FILM_ADVANCE, SoundEvents.DISPENSER_DISPENSE)
+        );
+        assertEquals(
+                SoundEvents.WOODEN_BUTTON_CLICK_ON,
+                ExposureSoundHelper.resolve(ExposureSoundHelper.SOUND_LIGHTROOM_PRINT, SoundEvents.WOODEN_BUTTON_CLICK_ON)
+        );
+        assertEquals(
+                SoundEvents.ITEM_FRAME_ROTATE_ITEM,
+                ExposureSoundHelper.resolve(ExposureSoundHelper.SOUND_PHOTOGRAPH_FRAME_ROTATE, SoundEvents.ITEM_FRAME_ROTATE_ITEM)
+        );
+        assertEquals(
+                SoundEvents.STONE_BUTTON_CLICK_ON,
+                ExposureSoundHelper.resolvePath("not a valid id!", SoundEvents.STONE_BUTTON_CLICK_ON)
+        );
+    }
+
+    @Test
     void testFarmersDelightKitchenButtonsAndBackwardsCompatibility() {
         Set<String> fdBlocks = blockPaths(FarmersDelightBlocks.BLOCKS.getEntries());
         assertTrue(fdBlocks.contains("tatami_secret_button"), "Existing tatami_secret_button must remain registered");
@@ -841,6 +935,7 @@ class ModCompatIsolationTest {
         verifyDatapackConditions(dataRoot, itemPaths(ChippedItems.ITEMS.getEntries()), ChippedCompat.CHIPPED_MOD_ID, failures);
         verifyDatapackConditions(dataRoot, itemPaths(AnotherFurnitureItems.ITEMS.getEntries()), AnotherFurnitureCompat.ANOTHER_FURNITURE_MOD_ID, failures);
         verifyDatapackConditions(dataRoot, itemPaths(DeeperDarkerItems.ITEMS.getEntries()), DeeperDarkerCompat.DEEPER_DARKER_MOD_ID, failures);
+        verifyDatapackConditions(dataRoot, itemPaths(ExposureItems.ITEMS.getEntries()), ExposureCompat.EXPOSURE_MOD_ID, failures);
         //? if neoforge {
         verifyDatapackConditions(dataRoot, itemPaths(TwilightForestItems.ITEMS.getEntries()), TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, failures);
         //?} else {
@@ -869,12 +964,13 @@ class ModCompatIsolationTest {
         allCompatBlocks.addAll(blockPaths(ChippedBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(AnotherFurnitureBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(DeeperDarkerBlocks.BLOCKS.getEntries()));
+        allCompatBlocks.addAll(blockPaths(ExposureBlocks.BLOCKS.getEntries()));
         //? if neoforge {
         allCompatBlocks.addAll(blockPaths(TwilightForestBlocks.BLOCKS.getEntries()));
         //?} else {
         /*allCompatBlocks.addAll(NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(166, allCompatBlocks.size(), "Expected 166 total compat blocks");
+        assertEquals(169, allCompatBlocks.size(), "Expected 169 total compat blocks");
 
         Set<String> allCompatItems = new TreeSet<>();
         allCompatItems.addAll(itemPaths(CreateItems.ITEMS.getEntries()));
@@ -887,12 +983,13 @@ class ModCompatIsolationTest {
         allCompatItems.addAll(itemPaths(ChippedItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(AnotherFurnitureItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(DeeperDarkerItems.ITEMS.getEntries()));
+        allCompatItems.addAll(itemPaths(ExposureItems.ITEMS.getEntries()));
         //? if neoforge {
         allCompatItems.addAll(itemPaths(TwilightForestItems.ITEMS.getEntries()));
         //?} else {
         /*allCompatItems.addAll(NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(164, allCompatItems.size(), "Expected 164 total compat items");
+        assertEquals(167, allCompatItems.size(), "Expected 167 total compat items");
 
         List<String> failures = new ArrayList<>();
 
@@ -1000,6 +1097,7 @@ class ModCompatIsolationTest {
         map.put("earth/terrarium/chipped/", "net/larsmans/infinitybuttons/compat/chipped/");
         map.put("com/starfish_studios/another_furniture/", "net/larsmans/infinitybuttons/compat/anotherfurniture/");
         map.put("com/kyanite/deeperdarker/", "net/larsmans/infinitybuttons/compat/deeperdarker/");
+        map.put("io/github/mortuusars/exposure/", "net/larsmans/infinitybuttons/compat/exposure/");
         return Map.copyOf(map);
     }
 
@@ -1027,6 +1125,8 @@ class ModCompatIsolationTest {
                 () -> Class.forName("com.starfish_studios.another_furniture.AnotherFurniture"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("com.kyanite.deeperdarker.DeeperAndDarker"));
+        assertThrows(ClassNotFoundException.class,
+                () -> Class.forName("io.github.mortuusars.exposure.Exposure"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("snownee.jade.api.IWailaPlugin"));
         assertThrows(ClassNotFoundException.class,
@@ -1148,6 +1248,19 @@ class ModCompatIsolationTest {
                 "Expected injected Deeper and Darker reference in always-loaded DeeperDarkerCompat to be flagged");
         assertTrue(ddViolations.get(0).contains("net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerCompat"),
                 "Expected violation message to report DeeperDarkerCompat, got: " + ddViolations);
+
+        CompiledClass leakingExposureCompat = new CompiledClass(
+                "net/larsmans/infinitybuttons/compat/exposure/ExposureCompat",
+                new ConstantPoolSnapshot(
+                        List.of("io/github/mortuusars/exposure/Exposure"),
+                        List.of("Lio/github/mortuusars/exposure/Exposure;")
+                )
+        );
+        List<String> exposureViolations = findOptionalModViolations(List.of(leakingExposureCompat));
+        assertFalse(exposureViolations.isEmpty(),
+                "Expected injected Exposure reference in always-loaded ExposureCompat to be flagged");
+        assertTrue(exposureViolations.get(0).contains("net.larsmans.infinitybuttons.compat.exposure.ExposureCompat"),
+                "Expected violation message to report ExposureCompat, got: " + exposureViolations);
 
         CompiledClass allowedCreateImpl = new CompiledClass(
                 "net/larsmans/infinitybuttons/compat/create/CreateContraptionCompat",

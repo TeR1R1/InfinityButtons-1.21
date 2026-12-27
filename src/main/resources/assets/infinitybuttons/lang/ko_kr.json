@@ -454,5 +454,11 @@
   "infinitybuttons.tooltip.sculk_jaw_button": "누르면 스컬크 턱이 맞물리며 스컬크 입자를 방출합니다",
   "infinitybuttons.tooltip.sculk_transmitter_button": "누르거나 투사체에 맞으면 공명 음파 펄스와 스컬크 에너지를 방출합니다",
   "infinitybuttons.tooltip.porous_sculk_gleam_button": "생물 발광 스컬크 빛으로 호흡하며 누르면 밝게 빛납니다",
-  "infinitybuttons.tooltip.ancient_vase_button": "고대 꽃병으로 위장한 비밀 버튼으로 누르면 흔들리며 스컬크 영혼을 방출합니다"
+  "infinitybuttons.tooltip.ancient_vase_button": "고대 꽃병으로 위장한 비밀 버튼으로 누르면 흔들리며 스컬크 영혼을 방출합니다",
+  "block.infinitybuttons.camera_shutter_button": "카메라 셔터 버튼",
+  "block.infinitybuttons.lightroom_print_button": "암실 인화 버튼",
+  "block.infinitybuttons.photograph_frame_secret_button": "사진 액자 비밀 버튼",
+  "infinitybuttons.tooltip.camera_shutter_button": "기계식 셔터음과 함께 순간 플래시 빛과 필름 감기 동작을 작동시킵니다.",
+  "infinitybuttons.tooltip.lightroom_print_button": "누르면 따뜻한 붉은 암실 조명이 켜지는 탁상용 인화 스위치입니다.",
+  "infinitybuttons.tooltip.photograph_frame_secret_button": "벽걸이 사진 액자가 살짝 기울어지며 숨겨진 레드스톤을 작동시킵니다."
 }
