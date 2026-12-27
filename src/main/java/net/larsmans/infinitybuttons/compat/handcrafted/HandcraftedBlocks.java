@@ -110,7 +110,7 @@ public final class HandcraftedBlocks {
         RegistryEntry<Block> block = FACTORY.registerBlock(
                 blockId,
                 () -> CompatBlockFactory.secretProperties(MapColor.WOOD, SoundType.WOOD, false, 1.5f, 1.5f),
-                props -> new BookshelfSecretButton(props, FACTORY.resolveModBlock("stackable_book"))
+                props -> new BookshelfSecretButton(props, FACTORY.lazyModBlock("stackable_book"))
         );
         FACTORY.registerBlockItem(blockId, block);
         return block;
@@ -122,7 +122,7 @@ public final class HandcraftedBlocks {
                 blockId,
                 () -> CompatBlockFactory.secretProperties(MapColor.STONE, SoundType.STONE, true, 3.5f, 3.5f)
                         .lightLevel(state -> state.getValue(AbstractHorizontalButton.PRESSED) ? 13 : 0),
-                props -> new HandcraftedOvenSecretButton(props, () -> FACTORY.resolveModBlock("oven"))
+                props -> new HandcraftedOvenSecretButton(props, FACTORY.lazyModBlock("oven"))
         );
         FACTORY.registerBlockItem(blockId, block);
         return block;

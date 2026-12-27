@@ -134,7 +134,7 @@ public final class TwilightForestBlocks {
         RegistryEntry<Block> block = FACTORY.registerBlock(
                 blockId,
                 () -> CompatBlockFactory.secretProperties(mapColor, SoundType.STONE, true, destroyTime, explosionResistance),
-                props -> CompatSecretButtonStyle.BIG_BRICK.create(props, FACTORY.resolveModBlock(upstreamBlockPath))
+                props -> CompatSecretButtonStyle.BIG_BRICK.create(props, FACTORY.lazyModBlock(upstreamBlockPath))
         );
         FACTORY.registerBlockItem(blockId, block);
         return block;
@@ -165,7 +165,7 @@ public final class TwilightForestBlocks {
                 blockId,
                 () -> CompatBlockFactory.secretProperties(MapColor.COLOR_RED, SoundType.WOOD, true, 1.5f, 6.0f)
                         .lightLevel(state -> state.getValue(CarminiteReactorButton.PRESSED) ? 13 : 4),
-                props -> new CarminiteReactorButton(props, () -> FACTORY.resolveModBlock("carminite_reactor"))
+                props -> new CarminiteReactorButton(props, FACTORY.lazyModBlock("carminite_reactor"))
         );
         FACTORY.registerBlockItem(blockId, block);
         return block;

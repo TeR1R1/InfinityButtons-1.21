@@ -339,13 +339,13 @@ class CommonTagsAndCompatBaseTest {
             assertNotNull(style.defaultFeedbackProfile(), () -> "Missing defaultFeedbackProfile for " + style);
             Block defaultBlock = constructTestBlock(() -> style.create(
                     testSecretProperties("test_default_" + style.name().toLowerCase(), MapColor.STONE, SoundType.STONE),
-                    Blocks.STONE
+                    () -> Blocks.STONE
             ));
             assertSame(style.defaultFeedbackProfile(), ((MaterialFeedbackProvider) defaultBlock).getFeedbackProfile());
 
             Block overriddenBlock = constructTestBlock(() -> style.create(
                     testSecretProperties("test_override_" + style.name().toLowerCase(), MapColor.COLOR_YELLOW, SoundType.GRASS),
-                    Blocks.HAY_BLOCK,
+                    () -> Blocks.HAY_BLOCK,
                     ButtonFeedbackProfiles.SECRET_HAY
             ));
             assertSame(ButtonFeedbackProfiles.SECRET_HAY, ((MaterialFeedbackProvider) overriddenBlock).getFeedbackProfile());

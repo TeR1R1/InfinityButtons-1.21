@@ -5,20 +5,26 @@ import net.larsmans.infinitybuttons.block.custom.LanternButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.BigBrickSecretButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.BookshelfSecretButton;
+import net.larsmans.infinitybuttons.block.custom.secretbutton.ChiseledStoneBrickSecretButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.FullBlockBrickSecretButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.TileSecretButton;
 import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
 import net.larsmans.infinitybuttons.compat.DisguiseHelper;
+import net.larsmans.infinitybuttons.compat.core.CompatBlockFactory;
+import net.larsmans.infinitybuttons.compat.core.CompatSecretButtonStyle;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
+import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedOvenSecretButton;
 import net.larsmans.infinitybuttons.compat.jade.JadeDisguiseHelper;
+import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherStoveSecretButton;
 import net.larsmans.infinitybuttons.config.AlarmEnum;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.registry.IBRegistrationHelpers;
 //? if neoforge {
 import net.minecraft.core.BlockPos;
 //?}
+import net.minecraft.core.Direction;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -29,18 +35,27 @@ import net.minecraft.resources.ResourceLocation;
 *///?}
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.io.IOException;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -207,6 +222,126 @@ class JadeDisguiseHelperTest {
                 supplier -> new BookshelfSecretButton(testBlockProperties("lazy_bookshelf_secret_button"), supplier),
                 Blocks.BOOKSHELF
         );
+        assertLazySecretButtonResolution(
+                supplier -> new ChiseledStoneBrickSecretButton(testBlockProperties("lazy_chiseled_secret_button"), supplier),
+                Blocks.CHISELED_STONE_BRICKS
+        );
+    }
+
+    @Test
+    void testDirectionalSecretButtonsPreserveHorizontalFacingAndNonDirectionalStayDefault() {
+        NetherStoveSecretButton stoveButton = constructTestBlock(() -> new NetherStoveSecretButton(
+                testBlockProperties("directional_nether_stove_secret_button"),
+                () -> Blocks.FURNACE
+        ));
+        HandcraftedOvenSecretButton ovenButton = constructTestBlock(() -> new HandcraftedOvenSecretButton(
+                testBlockProperties("directional_handcrafted_oven_secret_button"),
+                () -> Blocks.BLAST_FURNACE
+        ));
+        BigBrickSecretButton nonDirectionalButton = constructTestBlock(() -> new BigBrickSecretButton(
+                testBlockProperties("nondirectional_brick_secret_button"),
+                () -> Blocks.STONE_BRICKS
+        ));
+
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            BlockState stoveState = stoveButton.defaultBlockState()
+                    .setValue(HorizontalDirectionalBlock.FACING, facing)
+                    .setValue(AbstractSecretButton.PRESSED, true);
+            BlockState expectedStove = Blocks.FURNACE.defaultBlockState()
+                    .setValue(HorizontalDirectionalBlock.FACING, facing);
+            assertEquals(expectedStove, DisguiseHelper.resolveDisguiseState(stoveState));
+            assertEquals(expectedStove, JadeDisguiseHelper.resolveDisguiseState(stoveState));
+
+            BlockState ovenState = ovenButton.defaultBlockState()
+                    .setValue(HorizontalDirectionalBlock.FACING, facing)
+                    .setValue(AbstractSecretButton.PRESSED, true);
+            BlockState expectedOven = Blocks.BLAST_FURNACE.defaultBlockState()
+                    .setValue(HorizontalDirectionalBlock.FACING, facing);
+            assertEquals(expectedOven, DisguiseHelper.resolveDisguiseState(ovenState));
+            assertEquals(expectedOven, JadeDisguiseHelper.resolveDisguiseState(ovenState));
+
+            BlockState brickState = nonDirectionalButton.defaultBlockState()
+                    .setValue(HorizontalDirectionalBlock.FACING, facing);
+            assertEquals(Blocks.STONE_BRICKS.defaultBlockState(), DisguiseHelper.resolveDisguiseState(brickState));
+            assertEquals(Blocks.STONE_BRICKS.defaultBlockState(), JadeDisguiseHelper.resolveDisguiseState(brickState));
+        }
+    }
+
+    @Test
+    void testLazySecretButtonDustBlockRecoversFromAir() {
+        AtomicReference<Block> chiseledTarget = new AtomicReference<>(Blocks.AIR);
+        ChiseledStoneBrickSecretButton chiseledButton = constructTestBlock(() -> new ChiseledStoneBrickSecretButton(
+                testBlockProperties("lazy_dust_chiseled_secret_button"),
+                chiseledTarget::get
+        ));
+        assertSame(Blocks.STONE_BRICKS, chiseledButton.resolveDustBlock());
+
+        chiseledTarget.set(Blocks.CHISELED_NETHER_BRICKS);
+        assertSame(Blocks.CHISELED_NETHER_BRICKS, chiseledButton.getJadeBlock());
+        assertSame(Blocks.CHISELED_NETHER_BRICKS, chiseledButton.resolveDustBlock());
+
+        AtomicReference<Block> bookshelfTarget = new AtomicReference<>(Blocks.AIR);
+        BookshelfSecretButton bookshelfButton = constructTestBlock(() -> new BookshelfSecretButton(
+                testBlockProperties("lazy_dust_bookshelf_secret_button"),
+                bookshelfTarget::get
+        ));
+        assertSame(Blocks.BOOKSHELF, bookshelfButton.resolveDustBlock());
+
+        bookshelfTarget.set(Blocks.CHISELED_BOOKSHELF);
+        assertSame(Blocks.CHISELED_BOOKSHELF, bookshelfButton.getJadeBlock());
+        assertSame(Blocks.CHISELED_BOOKSHELF, bookshelfButton.resolveDustBlock());
+    }
+
+    @Test
+    void testCompatSourcesForbidSynchronousResolveModBlockAndImmediateStyleApi() throws IOException {
+        for (Method method : CompatBlockFactory.class.getDeclaredMethods()) {
+            assertFalse(
+                    "resolveModBlock".equals(method.getName()),
+                    "CompatBlockFactory must not expose synchronous resolveModBlock"
+            );
+        }
+        for (Method method : CompatSecretButtonStyle.class.getDeclaredMethods()) {
+            if ("create".equals(method.getName())) {
+                Class<?>[] params = method.getParameterTypes();
+                assertFalse(
+                        params.length >= 2 && params[1] == Block.class,
+                        "CompatSecretButtonStyle.create must only accept lazy Supplier<Block>, found immediate Block overload"
+                );
+            }
+        }
+
+        Path compatRoot = resolveCompatSourceRoot();
+        List<String> violations = new ArrayList<>();
+        try (Stream<Path> walk = Files.walk(compatRoot)) {
+            List<Path> javaFiles = walk
+                    .filter(Files::isRegularFile)
+                    .filter(p -> p.toString().endsWith(".java"))
+                    .toList();
+            assertFalse(javaFiles.isEmpty(), "Expected compat Java sources under " + compatRoot);
+            for (Path javaFile : javaFiles) {
+                String content = Files.readString(javaFile, StandardCharsets.UTF_8);
+                if (content.contains("resolveModBlock")) {
+                    violations.add(compatRoot.relativize(javaFile).toString().replace('\\', '/'));
+                }
+            }
+        }
+        assertTrue(
+                violations.isEmpty(),
+                "Found forbidden synchronous resolveModBlock references under compat/: " + violations
+        );
+    }
+
+    private static Path resolveCompatSourceRoot() {
+        Path dir = Path.of("").toAbsolutePath();
+        for (int i = 0; i < 6 && dir != null; i++) {
+            Path candidate = dir.resolve("src/main/java/net/larsmans/infinitybuttons/compat");
+            if (Files.isDirectory(candidate)) {
+                return candidate;
+            }
+            dir = dir.getParent();
+        }
+        throw new IllegalStateException("Could not locate src/main/java/net/larsmans/infinitybuttons/compat from "
+                + Path.of("").toAbsolutePath());
     }
 
     @Test

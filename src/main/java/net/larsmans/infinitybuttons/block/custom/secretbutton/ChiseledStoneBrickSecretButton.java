@@ -25,6 +25,10 @@ public class ChiseledStoneBrickSecretButton extends AbstractSecretButton {
         this(properties, () -> jadeBlock, null);
     }
 
+    public ChiseledStoneBrickSecretButton(BlockBehaviour.Properties properties, Supplier<Block> jadeBlockSupplier) {
+        this(properties, jadeBlockSupplier, null);
+    }
+
     public ChiseledStoneBrickSecretButton(
             BlockBehaviour.Properties properties,
             Supplier<Block> jadeBlockSupplier,

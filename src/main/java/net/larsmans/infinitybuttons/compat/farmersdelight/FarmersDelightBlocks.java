@@ -128,7 +128,7 @@ public final class FarmersDelightBlocks {
         RegistryEntry<Block> block = FACTORY.registerBlock(
                 blockId,
                 () -> CompatBlockFactory.secretProperties(mapColor, soundType, false, destroyTime, explosionResistance),
-                props -> style.create(props, FACTORY.resolveModBlock(upstreamBlockPath), feedbackProfile)
+                props -> style.create(props, FACTORY.lazyModBlock(upstreamBlockPath), feedbackProfile)
         );
         FACTORY.registerBlockItem(blockId, block);
         return block;
