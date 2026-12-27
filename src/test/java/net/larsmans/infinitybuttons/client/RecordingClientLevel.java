@@ -63,6 +63,7 @@ public final class RecordingClientLevel extends ClientLevel {
     private long currentGameTime;
     private RandomSource fixedRandom;
     private boolean clientSideFlag;
+    private boolean loadedFlag;
     private List<RecordedParticle> recordedParticles;
     private List<RecordedBlockEvent> recordedBlockEvents;
     private List<RecordedLocalSound> recordedLocalSounds;
@@ -117,6 +118,7 @@ public final class RecordingClientLevel extends ClientLevel {
             RandomSource randomSource
     ) throws ReflectiveOperationException {
         this.clientSideFlag = clientSide;
+        this.loadedFlag = true;
         this.dimensionKey = Objects.requireNonNull(dimension, "dimension");
         this.currentGameTime = gameTime;
         this.fixedRandom = Objects.requireNonNull(randomSource, "randomSource");
@@ -148,6 +150,10 @@ public final class RecordingClientLevel extends ClientLevel {
 
     public void setBlockState(BlockPos pos, BlockState state) {
         this.blockStates.put(pos.immutable(), state);
+    }
+
+    public void setLoaded(boolean loaded) {
+        this.loadedFlag = loaded;
     }
 
     public void clearRecorded() {
@@ -183,6 +189,11 @@ public final class RecordingClientLevel extends ClientLevel {
     @Override
     public boolean isClientSide() {
         return this.clientSideFlag;
+    }
+
+    @Override
+    public boolean isLoaded(BlockPos pos) {
+        return this.loadedFlag;
     }
 
     @Override
