@@ -43,6 +43,8 @@ import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfile;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfiles;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackProvider;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
+import net.larsmans.infinitybuttons.client.ClientParticleHelper;
+import net.larsmans.infinitybuttons.client.RecordingClientLevel;
 import net.larsmans.infinitybuttons.compat.aether.AetherBlocks;
 import net.larsmans.infinitybuttons.compat.aether.AetherCelestialButton;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlocks;
@@ -82,7 +84,13 @@ import net.larsmans.infinitybuttons.registry.IBRegistry;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+//? if >=1.21.4 {
+/*import net.minecraft.server.level.ParticleStatus;
+*///?} else {
+import net.minecraft.client.ParticleStatus;
+//?}
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -98,6 +106,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
@@ -132,9 +141,17 @@ class ButtonFeedbackTest {
 
     private static final List<RecordedLocalSound> RECORDED_LOCAL_SOUNDS = new ArrayList<>();
 
+    @BeforeEach
+    void setUp() {
+        InfinityButtonsConfig.resetDefaults();
+        ButtonFeedbackHelper.resetClientParticleCountScaler();
+        RECORDED_LOCAL_SOUNDS.clear();
+    }
+
     @AfterEach
     void tearDown() {
         InfinityButtonsConfig.resetDefaults();
+        ButtonFeedbackHelper.resetClientParticleCountScaler();
         RECORDED_LOCAL_SOUNDS.clear();
     }
 
@@ -301,6 +318,156 @@ class ButtonFeedbackTest {
                     () -> "Expected 0 release particles spawned when interactionParticles is disabled for " + type
             );
         }
+    }
+
+    @Test
+    void testSpawnClientParticlesEmitsForAllEightMaterialFeedbackTypesWhenEnabled() {
+        assertTrue(ButtonFeedbackHelper.areInteractionParticlesEnabled());
+        BlockState state = InfinityButtonsBlocks.OAK_LARGE_BUTTON.get().defaultBlockState();
+        BlockPos pos = new BlockPos(3, 65, -2);
+
+        for (MaterialFeedbackType type : MaterialFeedbackType.values()) {
+            for (boolean pressed : new boolean[]{true, false}) {
+                RecordingClientLevel level = RecordingClientLevel.create(Level.OVERWORLD, 100L, 42L);
+                int expectedCount = type.profile().particleCount(pressed);
+                ParticleOptions expectedParticle = ButtonFeedbackHelper.resolveEffectiveParticle(state, type, pressed);
+
+                int spawned = ButtonFeedbackHelper.spawnClientParticles(level, pos, state, type, pressed);
+
+                assertEquals(
+                        expectedCount,
+                        spawned,
+                        () -> "Expected " + expectedCount + " particles for " + type + " pressed=" + pressed
+                );
+                assertEquals(
+                        expectedCount,
+                        level.particles().size(),
+                        () -> "Recorded particle count mismatch for " + type + " pressed=" + pressed
+                );
+                ParticleOptions secondResolve = ButtonFeedbackHelper.resolveEffectiveParticle(state, type, pressed);
+                if (expectedParticle.getType() == secondResolve.getType()) {
+                    assertEquals(
+                            expectedCount,
+                            level.countParticleTypes(expectedParticle.getType()),
+                            () -> "Recorded particle type mismatch for " + type + " pressed=" + pressed
+                    );
+                } else {
+                    ParticleOptions firstEmitted = level.particles().get(0).particle();
+                    assertEquals(
+                            expectedParticle.getClass(),
+                            firstEmitted.getClass(),
+                            () -> "Recorded particle class mismatch for " + type + " pressed=" + pressed
+                    );
+                    assertEquals(
+                            expectedCount,
+                            level.countParticleTypes(firstEmitted.getType()),
+                            () -> "All emitted particles should share the same ParticleType for " + type + " pressed=" + pressed
+                    );
+                }
+            }
+        }
+    }
+
+    @Test
+    void testSpawnClientParticlesAppliesCustomClientParticleCountScalerAcrossStatuses() {
+        BlockState state = InfinityButtonsBlocks.STONE_LARGE_BUTTON.get().defaultBlockState();
+        BlockPos pos = new BlockPos(4, 64, 5);
+        int basePressCount = MaterialFeedbackType.STONE.profile().particleCount(true);
+        assertTrue(basePressCount >= 2, "Expected STONE press particle count >= 2 to distinguish ALL vs DECREASED");
+
+        // ALL
+        ButtonFeedbackHelper.setClientParticleCountScaler(
+                count -> ClientParticleHelper.scaleParticleCount(count, ParticleStatus.ALL)
+        );
+        RecordingClientLevel allLevel = RecordingClientLevel.create(Level.OVERWORLD, 100L, 12L);
+        assertEquals(basePressCount, ButtonFeedbackHelper.spawnClientParticles(allLevel, pos, state, MaterialFeedbackType.STONE, true));
+        assertEquals(basePressCount, allLevel.particles().size());
+
+        // DECREASED
+        ButtonFeedbackHelper.setClientParticleCountScaler(
+                count -> ClientParticleHelper.scaleParticleCount(count, ParticleStatus.DECREASED)
+        );
+        RecordingClientLevel decreasedLevel = RecordingClientLevel.create(Level.OVERWORLD, 100L, 12L);
+        int expectedDecreased = Math.max(1, basePressCount / 2);
+        assertEquals(expectedDecreased, ButtonFeedbackHelper.spawnClientParticles(decreasedLevel, pos, state, MaterialFeedbackType.STONE, true));
+        assertEquals(expectedDecreased, decreasedLevel.particles().size());
+
+        // MINIMAL
+        ButtonFeedbackHelper.setClientParticleCountScaler(
+                count -> ClientParticleHelper.scaleParticleCount(count, ParticleStatus.MINIMAL)
+        );
+        RecordingClientLevel minimalLevel = RecordingClientLevel.create(Level.OVERWORLD, 100L, 12L);
+        assertEquals(0, ButtonFeedbackHelper.spawnClientParticles(minimalLevel, pos, state, MaterialFeedbackType.STONE, true));
+        assertTrue(minimalLevel.particles().isEmpty());
+    }
+
+    @Test
+    void testDispatchInteractionParticlesAndHandleBlockEventPaths() {
+        Block button = InfinityButtonsBlocks.OAK_LARGE_BUTTON.get();
+        BlockState state = button.defaultBlockState();
+        BlockPos pos = new BlockPos(6, 70, -4);
+        int expectedPressCount = MaterialFeedbackType.WOOD.profile().particleCount(true);
+        int expectedReleaseCount = MaterialFeedbackType.WOOD.profile().particleCount(false);
+
+        // 1. Client manual use spawns particles directly
+        RecordingClientLevel clientLevel = RecordingClientLevel.create(Level.OVERWORLD, 100L, 7L);
+        ButtonFeedbackHelper.dispatchInteractionParticles(
+                clientLevel, pos, state, button, MaterialFeedbackType.WOOD, true, true
+        );
+        assertEquals(expectedPressCount, clientLevel.particles().size());
+        assertTrue(clientLevel.blockEvents().isEmpty());
+
+        // 2. Client non-manual use does not spawn directly or emit blockEvent
+        clientLevel.clearRecorded();
+        ButtonFeedbackHelper.dispatchInteractionParticles(
+                clientLevel, pos, state, button, MaterialFeedbackType.WOOD, false, false
+        );
+        assertTrue(clientLevel.particles().isEmpty());
+        assertTrue(clientLevel.blockEvents().isEmpty());
+
+        // 3. Server non-manual use emits vanilla blockEvent (press and release) without client particles
+        RecordingClientLevel serverLevel = RecordingClientLevel.createServerSide(Level.OVERWORLD, 100L, 7L);
+        ButtonFeedbackHelper.dispatchInteractionParticles(
+                serverLevel, pos, state, button, MaterialFeedbackType.WOOD, true, false
+        );
+        ButtonFeedbackHelper.dispatchInteractionParticles(
+                serverLevel, pos, state, button, MaterialFeedbackType.WOOD, false, false
+        );
+        assertTrue(serverLevel.particles().isEmpty());
+        assertEquals(2, serverLevel.blockEvents().size());
+        assertEquals(ButtonFeedbackHelper.BLOCK_EVENT_PRESS, serverLevel.blockEvents().get(0).eventId());
+        assertEquals(ButtonFeedbackHelper.BLOCK_EVENT_RELEASE, serverLevel.blockEvents().get(1).eventId());
+        assertSame(button, serverLevel.blockEvents().get(0).block());
+
+        // 4. Server manual use does not emit blockEvent
+        serverLevel.clearRecorded();
+        ButtonFeedbackHelper.dispatchInteractionParticles(
+                serverLevel, pos, state, button, MaterialFeedbackType.WOOD, true, true
+        );
+        assertTrue(serverLevel.blockEvents().isEmpty());
+
+        // 5. handleBlockEvent on client spawns press/release particles and rejects unknown event IDs
+        clientLevel.clearRecorded();
+        assertTrue(ButtonFeedbackHelper.handleBlockEvent(
+                state, clientLevel, pos, MaterialFeedbackType.WOOD, ButtonFeedbackHelper.BLOCK_EVENT_PRESS
+        ));
+        assertEquals(expectedPressCount, clientLevel.particles().size());
+
+        clientLevel.clearRecorded();
+        assertTrue(ButtonFeedbackHelper.handleBlockEvent(
+                state, clientLevel, pos, MaterialFeedbackType.WOOD, ButtonFeedbackHelper.BLOCK_EVENT_RELEASE
+        ));
+        assertEquals(expectedReleaseCount, clientLevel.particles().size());
+
+        clientLevel.clearRecorded();
+        assertFalse(ButtonFeedbackHelper.handleBlockEvent(state, clientLevel, pos, MaterialFeedbackType.WOOD, 999));
+        assertTrue(clientLevel.particles().isEmpty());
+
+        // 6. handleBlockEvent on server returns true for valid event IDs without spawning particles
+        assertTrue(ButtonFeedbackHelper.handleBlockEvent(
+                state, serverLevel, pos, MaterialFeedbackType.WOOD, ButtonFeedbackHelper.BLOCK_EVENT_PRESS
+        ));
+        assertTrue(serverLevel.particles().isEmpty());
     }
 
     @Test
