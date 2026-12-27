@@ -311,6 +311,10 @@ if (compatRuntimeEnabled) {
     }
 }
 
+def expectedNeoForgeModGameTestCount = 66
+def expectedFabricModGameTestCount = 65
+def expectedModGameTestCount = isNeoForge ? expectedNeoForgeModGameTestCount : expectedFabricModGameTestCount
+
 def explicitExpectedCompatMods = providers.gradleProperty('expectedCompatMods')
         .map { it.trim() }
         .getOrElse('')
@@ -379,6 +383,133 @@ if (isNeoForge) {
         dependsOn 'stonecutterGenerate'
     }
 
+    def neoForgeGameTestRunDir = neoForge.runs.gameTestServer.gameDirectory
+    def neoForgeGameTestResultsDir = layout.buildDirectory.dir('test-results/gameTestServer')
+    tasks.named('runGameTestServer').configure {
+        def runDirProvider = neoForgeGameTestRunDir
+        def resultsDirProvider = neoForgeGameTestResultsDir
+        def expectedCount = expectedModGameTestCount
+        def targetLabel = projectName
+        def modNamespace = mod_id
+        def is1215OrNewer = stonecutter.eval(mcVersion, '>=1.21.5')
+        doFirst {
+            def runDir = runDirProvider.get().asFile
+            def latestLog = new File(runDir, 'logs/latest.log')
+            if (latestLog.exists()) {
+                latestLog.delete()
+            }
+            def resultsDir = resultsDirProvider.get().asFile
+            if (resultsDir.exists()) {
+                resultsDir.deleteDir()
+            }
+            if (runDir.isDirectory()) {
+                runDir.listFiles()?.each { File f ->
+                    if (f.isFile() && f.name.endsWith('.xml')) {
+                        f.delete()
+                    }
+                }
+            }
+        }
+        doLast {
+            def runDir = runDirProvider.get().asFile
+            def resultsDir = resultsDirProvider.get().asFile
+            def xmlCandidates = []
+            if (resultsDir.isDirectory()) {
+                resultsDir.eachFileRecurse(groovy.io.FileType.FILES) { File f ->
+                    if (f.name.endsWith('.xml')) {
+                        xmlCandidates.add(f)
+                    }
+                }
+            }
+            if (runDir.isDirectory()) {
+                runDir.listFiles()?.each { File f ->
+                    if (f.isFile() && f.name.endsWith('.xml')) {
+                        xmlCandidates.add(f)
+                    }
+                }
+            }
+
+            if (!xmlCandidates.isEmpty()) {
+                def factory = javax.xml.parsers.DocumentBuilderFactory.newInstance()
+                int totalTests = 0
+                int modTests = 0
+                int totalFailures = 0
+                int totalErrors = 0
+                for (File xmlFile : xmlCandidates.sort { it.path }) {
+                    def doc = factory.newDocumentBuilder().parse(xmlFile)
+                    def testcases = doc.getElementsByTagName('testcase')
+                    totalTests += testcases.length
+                    for (int i = 0; i < testcases.length; i++) {
+                        def testName = testcases.item(i).attributes?.getNamedItem('name')?.nodeValue ?: ''
+                        if (!testName.startsWith('minecraft:')) {
+                            modTests++
+                        }
+                    }
+                    totalFailures += doc.getElementsByTagName('failure').length
+                    totalErrors += doc.getElementsByTagName('error').length
+                }
+                def reportSummary = xmlCandidates.collect { it.absolutePath }.join(', ')
+                if (totalFailures > 0 || totalErrors > 0) {
+                    throw new GradleException("NeoForge GameTest run (${targetLabel}) failed: modTests=${modTests}, expected>=${expectedCount}, totalTests=${totalTests}, failures=${totalFailures}, errors=${totalErrors} (report: ${reportSummary})")
+                }
+                if (modTests < expectedCount) {
+                    throw new GradleException("NeoForge GameTest run (${targetLabel}) executed too few mod tests: modTests=${modTests}, expected>=${expectedCount}, totalTests=${totalTests} (report: ${reportSummary})")
+                }
+                logger.lifecycle("NeoForge GameTests passed (${targetLabel}): ${modTests} mod tests (expected >= ${expectedCount}, total=${totalTests}, report: ${reportSummary})")
+                return
+            }
+
+            def latestLog = new File(runDir, 'logs/latest.log')
+            if (!latestLog.isFile()) {
+                throw new GradleException("NeoForge GameTest run (${targetLabel}) did not produce a JUnit XML report or log file at ${latestLog.absolutePath}")
+            }
+            def logText = latestLog.getText('UTF-8')
+            def allPassedMatcher = (logText =~ /All\s+(\d+)\s+required\s+tests\s+passed/)
+            def failedMatcher = (logText =~ /(\d+)\s+required\s+tests\s+failed/)
+            int failedCount = 0
+            while (failedMatcher.find()) {
+                failedCount += Integer.parseInt(failedMatcher.group(1))
+            }
+            if (failedCount > 0) {
+                throw new GradleException("NeoForge GameTest run (${targetLabel}) reported ${failedCount} failed required test(s) (expected>=${expectedCount}, log: ${latestLog.absolutePath})")
+            }
+
+            Integer totalPassed = null
+            while (allPassedMatcher.find()) {
+                totalPassed = Integer.parseInt(allPassedMatcher.group(1))
+            }
+            if (totalPassed == null) {
+                throw new GradleException("NeoForge GameTest run (${targetLabel}) did not emit a recognized GameTest completion summary in ${latestLog.absolutePath} (expected>=${expectedCount} mod tests for '${modNamespace}')")
+            }
+
+            int modTests
+            if (is1215OrNewer) {
+                def envMatcher = (logText =~ /Running test environment '([^']+)' batch \d+ \((\d+) tests?\)/)
+                int envTotal = 0
+                int modEnvTests = 0
+                while (envMatcher.find()) {
+                    String envName = envMatcher.group(1)
+                    int count = Integer.parseInt(envMatcher.group(2))
+                    envTotal += count
+                    if (envName.startsWith("${modNamespace}:")) {
+                        modEnvTests += count
+                    }
+                }
+                if (envTotal <= 0) {
+                    throw new GradleException("NeoForge GameTest run (${targetLabel}) did not emit recognized 1.21.5+ test environment lines in ${latestLog.absolutePath} (totalPassed=${totalPassed}, expected>=${expectedCount})")
+                }
+                modTests = modEnvTests
+            } else {
+                modTests = totalPassed
+            }
+
+            if (modTests < expectedCount) {
+                throw new GradleException("NeoForge GameTest run (${targetLabel}) executed too few mod tests: modTests=${modTests}, expected>=${expectedCount}, total=${totalPassed} (log: ${latestLog.absolutePath})")
+            }
+            logger.lifecycle("NeoForge GameTests passed (${targetLabel}): ${modTests} mod tests (expected >= ${expectedCount}, total=${totalPassed}, log: ${latestLog.absolutePath})")
+        }
+    }
+
     configurations {
         runtimeClasspath.extendsFrom localRuntime
         gametestImplementation.extendsFrom implementation
@@ -422,6 +553,8 @@ if (isNeoForge) {
 
     tasks.named('runGametest').configure {
         def reportFileProvider = gametestReportFile
+        def expectedCount = expectedModGameTestCount
+        def targetLabel = projectName
         doFirst {
             def reportFile = reportFileProvider.get().asFile
             if (reportFile.exists()) {
@@ -431,7 +564,7 @@ if (isNeoForge) {
         doLast {
             def reportFile = reportFileProvider.get().asFile
             if (!reportFile.isFile()) {
-                throw new GradleException("Fabric GameTest run did not produce a JUnit XML report at ${reportFile.absolutePath}")
+                throw new GradleException("Fabric GameTest run (${targetLabel}) did not produce a JUnit XML report at ${reportFile.absolutePath}")
             }
             def factory = javax.xml.parsers.DocumentBuilderFactory.newInstance()
             def doc = factory.newDocumentBuilder().parse(reportFile)
@@ -446,13 +579,13 @@ if (isNeoForge) {
             }
             int totalFailures = doc.getElementsByTagName('failure').length
             int totalErrors = doc.getElementsByTagName('error').length
-            if (totalTests <= 0 || modTests <= 0) {
-                throw new GradleException("Fabric GameTest run executed 0 mod tests (total=${totalTests}, report: ${reportFile.absolutePath})")
-            }
             if (totalFailures > 0 || totalErrors > 0) {
-                throw new GradleException("Fabric GameTest run failed: tests=${totalTests}, modTests=${modTests}, failures=${totalFailures}, errors=${totalErrors} (report: ${reportFile.absolutePath})")
+                throw new GradleException("Fabric GameTest run (${targetLabel}) failed: modTests=${modTests}, expected>=${expectedCount}, totalTests=${totalTests}, failures=${totalFailures}, errors=${totalErrors} (report: ${reportFile.absolutePath})")
             }
-            logger.lifecycle("Fabric GameTests passed: ${modTests} mod tests (${totalTests} total, report: ${reportFile.absolutePath})")
+            if (totalTests <= 0 || modTests < expectedCount) {
+                throw new GradleException("Fabric GameTest run (${targetLabel}) executed too few mod tests: modTests=${modTests}, expected>=${expectedCount}, totalTests=${totalTests} (report: ${reportFile.absolutePath})")
+            }
+            logger.lifecycle("Fabric GameTests passed (${targetLabel}): ${modTests} mod tests (expected >= ${expectedCount}, total=${totalTests}, report: ${reportFile.absolutePath})")
         }
     }
 }
