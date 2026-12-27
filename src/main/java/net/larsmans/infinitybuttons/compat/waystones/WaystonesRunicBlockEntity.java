@@ -1,6 +1,7 @@
 package net.larsmans.infinitybuttons.compat.waystones;
 
 import net.larsmans.infinitybuttons.block.custom.button.AbstractButton;
+import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.Mth;
@@ -135,63 +136,63 @@ public class WaystonesRunicBlockEntity extends BlockEntity {
         switch (variant) {
             case WAYSTONE, DEEPSLATE_WAYSTONE, BLACKSTONE_WAYSTONE, END_STONE_WAYSTONE -> {
                 if (pressed && random.nextInt(3) == 0) {
-                    level.addParticle(ParticleTypes.PORTAL, x, y, z,
+                    SableCompat.addParticle(level, ParticleTypes.PORTAL, x, y, z,
                             nx * 0.04 + (random.nextDouble() - 0.5) * 0.04,
                             ny * 0.04 + 0.015,
                             nz * 0.04 + (random.nextDouble() - 0.5) * 0.04);
                 } else if (!pressed && random.nextInt(4) == 0) {
-                    level.addParticle(WaystonesRunicButton.ARCANE_VIOLET_DUST, x, y, z,
+                    SableCompat.addParticle(level, WaystonesRunicButton.ARCANE_VIOLET_DUST, x, y, z,
                             nx * 0.014, ny * 0.014 + 0.008, nz * 0.014);
                 }
             }
             case WARP_PLATE_LOCK -> {
                 if (pressed) {
                     if (random.nextInt(4) == 0) {
-                        level.addParticle(ParticleTypes.ENCHANT, x, y + 0.12, z,
+                        SableCompat.addParticle(level, ParticleTypes.ENCHANT, x, y + 0.12, z,
                                 nx * 0.02 + (random.nextDouble() - 0.5) * 0.03,
                                 ny * 0.02 + 0.02,
                                 nz * 0.02 + (random.nextDouble() - 0.5) * 0.03);
                     }
                     if (random.nextInt(3) == 0) {
-                        level.addParticle(WaystonesRunicButton.WARP_CYAN_DUST, x, y, z,
+                        SableCompat.addParticle(level, WaystonesRunicButton.WARP_CYAN_DUST, x, y, z,
                                 nx * 0.016, ny * 0.016 + 0.01, nz * 0.016);
                     }
                 } else if (random.nextInt(4) == 0) {
-                    level.addParticle(WaystonesRunicButton.WARP_CYAN_DUST, x, y, z,
+                    SableCompat.addParticle(level, WaystonesRunicButton.WARP_CYAN_DUST, x, y, z,
                             nx * 0.01, ny * 0.01, nz * 0.01);
                 }
             }
             case SHARESTONE -> {
                 if (pressed) {
                     if (random.nextInt(3) == 0) {
-                        level.addParticle(ParticleTypes.ENCHANT, x, y + 0.15, z,
+                        SableCompat.addParticle(level, ParticleTypes.ENCHANT, x, y + 0.15, z,
                                 nx * 0.03 + (random.nextDouble() - 0.5) * 0.04,
                                 ny * 0.03 + 0.025,
                                 nz * 0.03 + (random.nextDouble() - 0.5) * 0.04);
                     }
                     if (random.nextInt(3) == 0) {
-                        level.addParticle(WaystonesRunicButton.SHARESTONE_AMETHYST_DUST, x, y, z,
+                        SableCompat.addParticle(level, WaystonesRunicButton.SHARESTONE_AMETHYST_DUST, x, y, z,
                                 nx * 0.018, ny * 0.018 + 0.01, nz * 0.018);
                     }
                 } else if (random.nextInt(4) == 0) {
-                    level.addParticle(WaystonesRunicButton.SHARESTONE_AMETHYST_DUST, x, y, z,
+                    SableCompat.addParticle(level, WaystonesRunicButton.SHARESTONE_AMETHYST_DUST, x, y, z,
                             nx * 0.012, ny * 0.012, nz * 0.012);
                 }
             }
             case PORTSTONE -> {
                 if (pressed) {
                     if (random.nextInt(3) == 0) {
-                        level.addParticle(ParticleTypes.REVERSE_PORTAL, x, y, z,
+                        SableCompat.addParticle(level, ParticleTypes.REVERSE_PORTAL, x, y, z,
                                 nx * 0.03 + (random.nextDouble() - 0.5) * 0.025,
                                 ny * 0.03 + 0.018,
                                 nz * 0.03 + (random.nextDouble() - 0.5) * 0.025);
                     }
                     if (random.nextInt(3) == 0) {
-                        level.addParticle(WaystonesRunicButton.PORTSTONE_AQUA_DUST, x, y, z,
+                        SableCompat.addParticle(level, WaystonesRunicButton.PORTSTONE_AQUA_DUST, x, y, z,
                                 nx * 0.018, ny * 0.018 + 0.01, nz * 0.018);
                     }
                 } else if (random.nextInt(4) == 0) {
-                    level.addParticle(WaystonesRunicButton.PORTSTONE_AQUA_DUST, x, y, z,
+                    SableCompat.addParticle(level, WaystonesRunicButton.PORTSTONE_AQUA_DUST, x, y, z,
                             nx * 0.012, ny * 0.012, nz * 0.012);
                 }
             }

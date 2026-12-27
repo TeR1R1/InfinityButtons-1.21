@@ -9,6 +9,7 @@ import net.larsmans.infinitybuttons.block.custom.button.AbstractSmallButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
+import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -446,7 +447,8 @@ public class WaystonesRunicButton extends AbstractSmallButton implements HoverTe
 
         switch (this.variant) {
             case WAYSTONE, DEEPSLATE_WAYSTONE, BLACKSTONE_WAYSTONE, END_STONE_WAYSTONE -> {
-                level.addParticle(
+                SableCompat.addParticle(
+                        level,
                         pressed ? ParticleTypes.PORTAL : ARCANE_VIOLET_DUST,
                         x, y, z,
                         nx * 0.02 + (random.nextDouble() - 0.5) * 0.02,
@@ -455,21 +457,24 @@ public class WaystonesRunicButton extends AbstractSmallButton implements HoverTe
                 );
             }
             case WARP_PLATE_LOCK -> {
-                level.addParticle(
+                SableCompat.addParticle(
+                        level,
                         pressed ? ParticleTypes.ENCHANT : WARP_CYAN_DUST,
                         x, y + (pressed ? 0.1 : 0.0), z,
                         nx * 0.018, ny * 0.018 + 0.012, nz * 0.018
                 );
             }
             case SHARESTONE -> {
-                level.addParticle(
+                SableCompat.addParticle(
+                        level,
                         pressed ? ParticleTypes.ENCHANT : SHARESTONE_AMETHYST_DUST,
                         x, y + (pressed ? 0.12 : 0.0), z,
                         nx * 0.02, ny * 0.02 + 0.014, nz * 0.02
                 );
             }
             case PORTSTONE -> {
-                level.addParticle(
+                SableCompat.addParticle(
+                        level,
                         pressed ? ParticleTypes.REVERSE_PORTAL : PORTSTONE_AQUA_DUST,
                         x, y, z,
                         nx * 0.02, ny * 0.02 + 0.014, nz * 0.02
@@ -490,20 +495,20 @@ public class WaystonesRunicButton extends AbstractSmallButton implements HoverTe
 
         switch (this.variant) {
             case WAYSTONE, DEEPSLATE_WAYSTONE, BLACKSTONE_WAYSTONE, END_STONE_WAYSTONE -> {
-                serverLevel.sendParticles(ParticleTypes.PORTAL, x, y, z, 14, 0.22, 0.18, 0.22, 0.05);
-                serverLevel.sendParticles(ARCANE_BRIGHT_DUST, x, y, z, 10, 0.20, 0.16, 0.20, 0.025);
+                SableCompat.sendParticles(serverLevel, ParticleTypes.PORTAL, x, y, z, 14, 0.22, 0.18, 0.22, 0.05);
+                SableCompat.sendParticles(serverLevel, ARCANE_BRIGHT_DUST, x, y, z, 10, 0.20, 0.16, 0.20, 0.025);
             }
             case WARP_PLATE_LOCK -> {
-                serverLevel.sendParticles(ParticleTypes.ENCHANT, x, y + 0.12, z, 12, 0.22, 0.18, 0.22, 0.06);
-                serverLevel.sendParticles(WARP_CYAN_DUST, x, y, z, 10, 0.20, 0.16, 0.20, 0.025);
+                SableCompat.sendParticles(serverLevel, ParticleTypes.ENCHANT, x, y + 0.12, z, 12, 0.22, 0.18, 0.22, 0.06);
+                SableCompat.sendParticles(serverLevel, WARP_CYAN_DUST, x, y, z, 10, 0.20, 0.16, 0.20, 0.025);
             }
             case SHARESTONE -> {
-                serverLevel.sendParticles(ParticleTypes.ENCHANT, x, y + 0.14, z, 16, 0.24, 0.20, 0.24, 0.08);
-                serverLevel.sendParticles(SHARESTONE_AMETHYST_DUST, x, y, z, 12, 0.22, 0.18, 0.22, 0.03);
+                SableCompat.sendParticles(serverLevel, ParticleTypes.ENCHANT, x, y + 0.14, z, 16, 0.24, 0.20, 0.24, 0.08);
+                SableCompat.sendParticles(serverLevel, SHARESTONE_AMETHYST_DUST, x, y, z, 12, 0.22, 0.18, 0.22, 0.03);
             }
             case PORTSTONE -> {
-                serverLevel.sendParticles(ParticleTypes.REVERSE_PORTAL, x, y, z, 14, 0.22, 0.18, 0.22, 0.045);
-                serverLevel.sendParticles(PORTSTONE_AQUA_DUST, x, y, z, 12, 0.22, 0.18, 0.22, 0.03);
+                SableCompat.sendParticles(serverLevel, ParticleTypes.REVERSE_PORTAL, x, y, z, 14, 0.22, 0.18, 0.22, 0.045);
+                SableCompat.sendParticles(serverLevel, PORTSTONE_AQUA_DUST, x, y, z, 12, 0.22, 0.18, 0.22, 0.03);
             }
         }
     }
@@ -513,8 +518,8 @@ public class WaystonesRunicButton extends AbstractSmallButton implements HoverTe
             return;
         }
         double[] coords = surfaceCenter(state, pos);
-        serverLevel.sendParticles(WARP_CYAN_DUST, coords[0], coords[1], coords[2], 8, 0.18, 0.16, 0.18, 0.02);
-        serverLevel.sendParticles(ARCANE_VIOLET_DUST, coords[0], coords[1], coords[2], 5, 0.16, 0.14, 0.16, 0.015);
+        SableCompat.sendParticles(serverLevel, WARP_CYAN_DUST, coords[0], coords[1], coords[2], 8, 0.18, 0.16, 0.18, 0.02);
+        SableCompat.sendParticles(serverLevel, ARCANE_VIOLET_DUST, coords[0], coords[1], coords[2], 5, 0.16, 0.14, 0.16, 0.015);
     }
 
     @Override
