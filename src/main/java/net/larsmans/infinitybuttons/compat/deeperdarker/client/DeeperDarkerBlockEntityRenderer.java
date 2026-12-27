@@ -136,8 +136,9 @@ public class DeeperDarkerBlockEntityRenderer implements BlockEntityRenderer<Deep
         poseStack.pushPose();
         applyFaceAndFacingTransform(poseStack, face, facing);
 
+        float liftY = DeeperDarkerAnimation.computeBaseLiftBlocks(variant, pose);
         poseStack.pushPose();
-        poseStack.translate(0.5f, 0.0f, 0.5f);
+        poseStack.translate(0.5f, liftY, 0.5f);
         poseStack.mulPose(Axis.XP.rotationDegrees(pose.tiltXDeg()));
         poseStack.mulPose(Axis.ZP.rotationDegrees(pose.tiltZDeg()));
         poseStack.scale(pose.scaleXZ(), pose.scaleY(), pose.scaleXZ());

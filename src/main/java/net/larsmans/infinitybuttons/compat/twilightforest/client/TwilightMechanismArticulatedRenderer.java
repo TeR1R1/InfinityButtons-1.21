@@ -8,6 +8,7 @@ import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationManage
 import net.larsmans.infinitybuttons.client.animation.EasingCurves;
 import net.larsmans.infinitybuttons.compat.twilightforest.CarminiteReactorButton;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightJarButton;
+import net.larsmans.infinitybuttons.util.AnimationMath;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
@@ -36,6 +37,8 @@ public final class TwilightMechanismArticulatedRenderer implements ArticulatedBu
     public static final float JAR_MAX_RADIAL_BULGE = 0.06f;
     public static final float JAR_MAX_WIGGLE_DEGREES = 7.5f;
     public static final float JAR_MAX_RELEASE_HOP = 0.50f / 16.0f;
+    /** Half-extent of the Twilight Jar base footprint ({@code [3, 0, 3] -> [13, 14, 13]} px = {@code 5 / 16}). */
+    public static final float JAR_BASE_HALF_EXTENT_BLOCKS = 5.0f / 16.0f;
 
     public record CarminiteReactorKinematicPose(
             float axialOffset,
@@ -115,14 +118,20 @@ public final class TwilightMechanismArticulatedRenderer implements ArticulatedBu
         float scaleY = 1.0f - JAR_MAX_CORK_SQUASH_Y * squashFactor + combinedOsc * 0.055f;
         float scaleXZ = 1.0f + JAR_MAX_RADIAL_BULGE * squashFactor - combinedOsc * 0.03f;
 
-        float hopBell = releasing ? (float) Math.sin(Math.PI * clampedRaw) * envelope : 0.0f;
-        float verticalOffset = Math.max(
-                0.0f,
-                hopBell * JAR_MAX_RELEASE_HOP + (releasing ? Math.max(0.0f, combinedOsc) * 0.28f / 16.0f : 0.0f)
-        );
-
         float wiggleXDegrees = combinedOsc * JAR_MAX_WIGGLE_DEGREES;
         float wiggleZDegrees = -combinedOsc * JAR_MAX_WIGGLE_DEGREES * 0.72f;
+        float tiltLift = AnimationMath.computeTiltLiftCompensation(
+                JAR_BASE_HALF_EXTENT_BLOCKS,
+                JAR_BASE_HALF_EXTENT_BLOCKS,
+                wiggleXDegrees,
+                wiggleZDegrees,
+                scaleXZ
+        );
+
+        float hopBell = releasing ? (float) Math.sin(Math.PI * clampedRaw) * envelope : 0.0f;
+        float releaseHop = hopBell * JAR_MAX_RELEASE_HOP
+                + (releasing ? Math.max(0.0f, combinedOsc) * 0.28f / 16.0f : 0.0f);
+        float verticalOffset = Math.max(tiltLift, Math.max(0.0f, releaseHop));
 
         return new JarKinematicPose(verticalOffset, scaleY, scaleXZ, wiggleXDegrees, wiggleZDegrees);
     }
