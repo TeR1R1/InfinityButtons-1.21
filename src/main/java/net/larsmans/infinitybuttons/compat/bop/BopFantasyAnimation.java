@@ -1,5 +1,7 @@
 package net.larsmans.infinitybuttons.compat.bop;
 
+import net.larsmans.infinitybuttons.util.AnimationMath;
+
 /**
  * Pure-math nonlinear easing curves, organic breathing/heartbeat oscillators,
  * and pose solver for Biomes O' Plenty fantasy biome buttons.
@@ -7,7 +9,6 @@ package net.larsmans.infinitybuttons.compat.bop;
  */
 public final class BopFantasyAnimation {
 
-    private static final float DEFAULT_OVERSHOOT = 1.70158f;
     private static final float TWO_PI = (float) (Math.PI * 2.0);
 
     private BopFantasyAnimation() {
@@ -17,25 +18,18 @@ public final class BopFantasyAnimation {
      * Clamps {@code t} into {@code [0, 1]}.
      */
     public static float clamp01(float t) {
-        if (t <= 0.0f) {
-            return 0.0f;
-        }
-        return Math.min(t, 1.0f);
+        return AnimationMath.clamp01(t);
     }
 
     /**
      * Nonlinear ease-out-back curve producing a lively tactile overshoot before settling at 1.
      */
     public static float easeOutBack(float t, float overshoot) {
-        float x = clamp01(t);
-        float c1 = Math.max(0.0f, overshoot);
-        float c3 = c1 + 1.0f;
-        float shifted = x - 1.0f;
-        return 1.0f + c3 * shifted * shifted * shifted + c1 * shifted * shifted;
+        return AnimationMath.easeOutBack(t, overshoot);
     }
 
     public static float easeOutBack(float t) {
-        return easeOutBack(t, DEFAULT_OVERSHOOT);
+        return AnimationMath.easeOutBack(t);
     }
 
     /**
@@ -59,34 +53,21 @@ public final class BopFantasyAnimation {
      * Smooth cubic ease-in-out curve for organic settle transitions.
      */
     public static float easeInOutCubic(float t) {
-        float x = clamp01(t);
-        if (x < 0.5f) {
-            return 4.0f * x * x * x;
-        }
-        float inv = -2.0f * x + 2.0f;
-        return 1.0f - (inv * inv * inv) * 0.5f;
+        return AnimationMath.easeInOutCubic(t);
     }
 
     /**
      * Damped harmonic spring impulse {@code exp(-damping * t) * sin(frequency * t)}.
      */
     public static float dampedSpringImpulse(float elapsedTicks, float frequency, float damping) {
-        if (elapsedTicks <= 0.0f) {
-            return 0.0f;
-        }
-        double decay = Math.exp(-damping * elapsedTicks);
-        return (float) (decay * Math.sin(frequency * elapsedTicks));
+        return AnimationMath.dampedSpringImpulse(elapsedTicks, frequency, damping);
     }
 
     /**
      * Smooth nonlinear breathing wave in {@code [0, 1]} with gentle harmonic warmth.
      */
     public static float breathingWave(float ticks, float periodTicks) {
-        float period = Math.max(1.0f, periodTicks);
-        double phase = (ticks / period) * Math.PI * 2.0;
-        double base = 0.5 - 0.5 * Math.cos(phase);
-        // Smoothstep-shaped curve spends slightly longer near crest/trough for organic breathing
-        return clamp01((float) (base * base * (3.0 - 2.0 * base)));
+        return AnimationMath.breathingWave(ticks, periodTicks);
     }
 
     /**

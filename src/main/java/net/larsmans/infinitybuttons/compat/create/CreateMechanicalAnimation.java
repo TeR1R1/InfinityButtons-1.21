@@ -1,5 +1,7 @@
 package net.larsmans.infinitybuttons.compat.create;
 
+import net.larsmans.infinitybuttons.util.AnimationMath;
+
 /**
  * Pure-math nonlinear easing curves and articulated kinetic pose solver for
  * {@link CreateMechanicalButton}. Strictly free of client-only classes so it can
@@ -27,31 +29,21 @@ public final class CreateMechanicalAnimation {
     }
 
     public static float clamp01(float value) {
-        if (value <= 0.0f) {
-            return 0.0f;
-        }
-        return Math.min(1.0f, value);
+        return AnimationMath.clamp01(value);
     }
 
     /**
      * Cubic ease-out: fast mechanical launch decelerating smoothly into its stop.
      */
     public static float easeOutCubic(float t) {
-        float x = clamp01(t);
-        float inv = 1.0f - x;
-        return 1.0f - inv * inv * inv;
+        return AnimationMath.easeOutCubic(t);
     }
 
     /**
      * Cubic ease-in-out for symmetric transitions.
      */
     public static float easeInOutCubic(float t) {
-        float x = clamp01(t);
-        if (x < 0.5f) {
-            return 4.0f * x * x * x;
-        }
-        float f = -2.0f * x + 2.0f;
-        return 1.0f - (f * f * f) * 0.5f;
+        return AnimationMath.easeInOutCubic(t);
     }
 
     /**
@@ -59,20 +51,14 @@ public final class CreateMechanicalAnimation {
      * before settling cleanly at 1.0.
      */
     public static float easeOutBack(float t, float overshoot) {
-        float x = clamp01(t);
-        float c3 = overshoot + 1.0f;
-        float shifted = x - 1.0f;
-        return 1.0f + c3 * shifted * shifted * shifted + overshoot * shifted * shifted;
+        return AnimationMath.easeOutBack(t, overshoot);
     }
 
     /**
      * Exponentially decaying sinusoidal spring recoil wave.
      */
     public static float dampedSpringWave(float ticks, float frequency, float decay) {
-        if (ticks <= 0.0f) {
-            return 0.0f;
-        }
-        return (float) (Math.sin(ticks * frequency) * Math.exp(-ticks * decay));
+        return AnimationMath.dampedSpringImpulse(ticks, frequency, decay);
     }
 
     /**
