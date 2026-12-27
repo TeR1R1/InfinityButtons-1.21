@@ -11,6 +11,10 @@ import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyBu
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
+//? if neoforge {
+import net.larsmans.infinitybuttons.compat.twilightforest.CarminiteReactorButton;
+import net.larsmans.infinitybuttons.compat.twilightforest.TwilightJarButton;
+//?}
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -27,15 +31,15 @@ public final class ClientButtonAnimationObserver {
 
     public static final int SIMPLE_PRESS_DURATION_TICKS = 5;
     public static final int SIMPLE_RELEASE_DURATION_TICKS = 8;
-    public static final int COVER_OPEN_DURATION_TICKS = 8;
-    public static final int COVER_CLOSE_DURATION_TICKS = 7;
-    public static final int SAFE_PRESS_DURATION_TICKS = 5;
+    public static final int COVER_OPEN_DURATION_TICKS = 9;
+    public static final int COVER_CLOSE_DURATION_TICKS = 8;
+    public static final int SAFE_PRESS_DURATION_TICKS = 4;
     public static final int SAFE_RELEASE_DURATION_TICKS = 7;
     public static final int LANTERN_SWING_DURATION_TICKS = 14;
     public static final int TORCH_PRESS_DURATION_TICKS = 6;
-    public static final int TORCH_RELEASE_DURATION_TICKS = 8;
-    public static final int SECRET_PRESS_DURATION_TICKS = 5;
-    public static final int SECRET_RELEASE_DURATION_TICKS = 7;
+    public static final int TORCH_RELEASE_DURATION_TICKS = 9;
+    public static final int SECRET_PRESS_DURATION_TICKS = ButtonAnimationCategory.SECRET_SLIDE.profile().pressDurationTicks();
+    public static final int SECRET_RELEASE_DURATION_TICKS = ButtonAnimationCategory.SECRET_SLIDE.profile().releaseDurationTicks();
     public static final int TROPHY_PRESS_DURATION_TICKS = 7;
     public static final int TROPHY_RELEASE_DURATION_TICKS = 14;
     public static final int PROP_PRESS_DURATION_TICKS = 6;
@@ -82,7 +86,14 @@ public final class ClientButtonAnimationObserver {
         } else if (newBlock instanceof EmergencyButton) {
             boolean wasPressed = oldState.getValue(AbstractButton.PRESSED);
             boolean isPressed = newState.getValue(AbstractButton.PRESSED);
-            handleSimpleButtonTransition(level, pos, wasPressed, isPressed, currentTick);
+            handleProfiledButtonTransition(
+                    level,
+                    pos,
+                    ButtonAnimationCategory.EMERGENCY_SAFETY.profile(),
+                    wasPressed,
+                    isPressed,
+                    currentTick
+            );
             if (!wasPressed && isPressed) {
                 ClientAlarmPulseManager.INSTANCE.triggerPulse(level.dimension(), pos, currentTick);
             }
@@ -104,6 +115,17 @@ public final class ClientButtonAnimationObserver {
                     newState.getValue(RedstoneTorchButton.LIT),
                     currentTick
             );
+        //? if neoforge {
+        } else if (newBlock instanceof CarminiteReactorButton || newBlock instanceof TwilightJarButton) {
+            handleProfiledButtonTransition(
+                    level,
+                    pos,
+                    ButtonAnimationCategory.ARTICULATED_MECHANISM.profile(),
+                    oldState.getValue(AbstractHorizontalButton.PRESSED),
+                    newState.getValue(AbstractHorizontalButton.PRESSED),
+                    currentTick
+            );
+        //?}
         } else if (newBlock instanceof AbstractSecretButton) {
             handleSecretButtonTransition(
                     level,
@@ -113,9 +135,10 @@ public final class ClientButtonAnimationObserver {
                     currentTick
             );
         } else if (newBlock instanceof AbstractButton) {
-            handleSimpleButtonTransition(
+            handleProfiledButtonTransition(
                     level,
                     pos,
+                    ButtonAnimationCategory.classify(newBlock).profile(),
                     oldState.getValue(AbstractButton.PRESSED),
                     newState.getValue(AbstractButton.PRESSED),
                     currentTick
@@ -137,9 +160,10 @@ public final class ClientButtonAnimationObserver {
                     currentTick
             );
         } else if (newBlock instanceof AbstractHorizontalButton) {
-            handleSimpleButtonTransition(
+            handleProfiledButtonTransition(
                     level,
                     pos,
+                    ButtonAnimationCategory.classify(newBlock).profile(),
                     oldState.getValue(AbstractHorizontalButton.PRESSED),
                     newState.getValue(AbstractHorizontalButton.PRESSED),
                     currentTick
@@ -169,9 +193,10 @@ public final class ClientButtonAnimationObserver {
         return opening ? EasingCurves.EasingType.EASE_OUT_BACK : EasingCurves.EasingType.EASE_OUT_CUBIC;
     }
 
-    private static void handleSimpleButtonTransition(
+    private static void handleProfiledButtonTransition(
             ClientLevel level,
             BlockPos pos,
+            ButtonAnimationProfile profile,
             boolean wasPressed,
             boolean isPressed,
             long currentTick
@@ -188,8 +213,8 @@ public final class ClientButtonAnimationObserver {
                 wasPressed ? 1.0f : 0.0f,
                 isPressed ? 1.0f : 0.0f,
                 currentTick,
-                isPressed ? SIMPLE_PRESS_DURATION_TICKS : SIMPLE_RELEASE_DURATION_TICKS,
-                isPressed ? EasingCurves.EasingType.EASE_OUT_CUBIC : EasingCurves.EasingType.EASE_OUT_BACK
+                isPressed ? profile.pressDurationTicks() : profile.releaseDurationTicks(),
+                isPressed ? profile.pressEasing() : profile.releaseEasing()
         );
     }
 
@@ -232,7 +257,7 @@ public final class ClientButtonAnimationObserver {
                     pressing ? 1.0f : 0.0f,
                     currentTick,
                     pressing ? SAFE_PRESS_DURATION_TICKS : SAFE_RELEASE_DURATION_TICKS,
-                    pressing ? EasingCurves.EasingType.EASE_OUT_CUBIC : EasingCurves.EasingType.EASE_OUT_BACK
+                    pressing ? EasingCurves.EasingType.EMERGENCY_SLAM : EasingCurves.EasingType.EASE_OUT_BACK
             );
             if (pressing) {
                 ClientAlarmPulseManager.INSTANCE.triggerPulse(level.dimension(), pos, currentTick);
@@ -300,6 +325,7 @@ public final class ClientButtonAnimationObserver {
         if (wasPressed == isPressed) {
             return;
         }
+        ButtonAnimationProfile secretProfile = ButtonAnimationCategory.SECRET_SLIDE.profile();
         ClientButtonAnimationManager.INSTANCE.startOrUpdate(
                 level.dimension(),
                 pos,
@@ -309,8 +335,8 @@ public final class ClientButtonAnimationObserver {
                 wasPressed ? 1.0f : 0.0f,
                 isPressed ? 1.0f : 0.0f,
                 currentTick,
-                isPressed ? SECRET_PRESS_DURATION_TICKS : SECRET_RELEASE_DURATION_TICKS,
-                isPressed ? EasingCurves.EasingType.EASE_OUT_CUBIC : EasingCurves.EasingType.EASE_OUT_BACK
+                isPressed ? secretProfile.pressDurationTicks() : secretProfile.releaseDurationTicks(),
+                isPressed ? secretProfile.pressEasing() : secretProfile.releaseEasing()
         );
     }
 
