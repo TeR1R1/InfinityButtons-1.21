@@ -218,6 +218,22 @@
     {
       "id": "infinitybuttons:big_soul_lantern_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:service_bell_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:grandfather_clock_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:lamp_pull_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:curtain_button",
+      "required": false
     }
   ]
 }

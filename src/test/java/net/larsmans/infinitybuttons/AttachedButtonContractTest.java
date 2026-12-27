@@ -13,6 +13,7 @@ import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.RedstoneWallTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
+import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateMechanicalButton;
@@ -64,7 +65,10 @@ class AttachedButtonContractTest {
                 constructBlock(SupplementariesBlocks.HOURGLASS_BUTTON::createUnregisteredInstance),
                 InfinityButtonsBlocks.TORCH_BUTTON.get(),
                 InfinityButtonsBlocks.REDSTONE_TORCH_BUTTON.get(),
-                constructBlock(MyNethersDelightBlocks.POWDERY_TORCH_BUTTON::createUnregisteredInstance)
+                constructBlock(MyNethersDelightBlocks.POWDERY_TORCH_BUTTON::createUnregisteredInstance),
+                constructBlock(AnotherFurnitureBlocks.SERVICE_BELL_BUTTON::createUnregisteredInstance),
+                constructBlock(AnotherFurnitureBlocks.GRANDFATHER_CLOCK_BUTTON::createUnregisteredInstance),
+                constructBlock(AnotherFurnitureBlocks.LAMP_PULL_BUTTON::createUnregisteredInstance)
         );
 
         assertInstanceOf(DecorativePropButton.class, floorAttachedBlocks.get(0));
@@ -91,7 +95,8 @@ class AttachedButtonContractTest {
                 constructBlock(HandcraftedBlocks.BEAR_TROPHY_BUTTON::createUnregisteredInstance),
                 constructBlock(MyNethersDelightBlocks.HOGLIN_TROPHY_BUTTON::createUnregisteredInstance),
                 InfinityButtonsBlocks.WALL_TORCH_BUTTON.get(),
-                InfinityButtonsBlocks.REDSTONE_WALL_TORCH_BUTTON.get()
+                InfinityButtonsBlocks.REDSTONE_WALL_TORCH_BUTTON.get(),
+                constructBlock(AnotherFurnitureBlocks.CURTAIN_BUTTON::createUnregisteredInstance)
         );
 
         assertInstanceOf(FaucetButton.class, wallAttachedBlocks.get(0));

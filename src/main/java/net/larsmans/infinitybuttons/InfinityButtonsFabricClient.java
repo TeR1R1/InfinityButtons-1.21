@@ -14,6 +14,8 @@ import net.larsmans.infinitybuttons.client.ClientParticleHelper;
 import net.larsmans.infinitybuttons.client.animation.ClientAlarmPulseManager;
 import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationManager;
 import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationRenderer;
+import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureCompat;
+import net.larsmans.infinitybuttons.compat.anotherfurniture.client.AnotherFurnitureClientCompat;
 import net.larsmans.infinitybuttons.compat.bop.BopBlockEntities;
 import net.larsmans.infinitybuttons.compat.bop.BopCompat;
 import net.larsmans.infinitybuttons.compat.bop.client.BopFantasyBlockEntityRenderer;
@@ -111,6 +113,9 @@ public class InfinityButtonsFabricClient implements ClientModInitializer {
                     ChippedBlockEntities.WORKBENCH_BUTTON.get(),
                     ChippedWorkbenchBlockEntityRenderer::new
             );
+        }
+        if (IBServices.PLATFORM.isModLoaded(AnotherFurnitureCompat.ANOTHER_FURNITURE_MOD_ID)) {
+            AnotherFurnitureClientCompat.registerBlockEntityRenderers();
         }
     }
 

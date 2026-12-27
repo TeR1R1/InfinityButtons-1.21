@@ -438,5 +438,13 @@
   "block.infinitybuttons.mason_table_button": "Steinmetztisch-Geheimknopf",
   "block.infinitybuttons.tinkering_table_button": "Tüftlertisch-Geheimknopf",
   "block.infinitybuttons.big_lantern_button": "Großer Laternenknopf",
-  "block.infinitybuttons.big_soul_lantern_button": "Großer Seelenlaternenknopf"
+  "block.infinitybuttons.big_soul_lantern_button": "Großer Seelenlaternenknopf",
+  "block.infinitybuttons.service_bell_button": "Rezeptionsklingel-Knopf",
+  "block.infinitybuttons.grandfather_clock_button": "Standuhr-Geheimknopf",
+  "block.infinitybuttons.lamp_pull_button": "Tischlampen-Zugschalter",
+  "block.infinitybuttons.curtain_button": "Vorhang-Geheimknopf",
+  "infinitybuttons.tooltip.service_bell_button": "Klingelt die Rezeptionsklingel für einen klaren 20-Tick-Redstone-Impuls.",
+  "infinitybuttons.tooltip.grandfather_clock_button": "Schwingt das versteckte Pendel für einen geheimen 40-Tick-Redstone-Impuls.",
+  "infinitybuttons.tooltip.lamp_pull_button": "Zieht an der Lampenschnur für warmes Licht und einen 30-Tick-Redstone-Impuls.",
+  "infinitybuttons.tooltip.curtain_button": "Schiebt den Vorhang leicht beiseite und sendet einen 30-Tick-Impuls in die Wand."
 }

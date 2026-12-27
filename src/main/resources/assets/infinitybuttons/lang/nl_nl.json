@@ -438,5 +438,13 @@
   "block.infinitybuttons.mason_table_button": "Geheime metselaarstafelknop",
   "block.infinitybuttons.tinkering_table_button": "Geheime knutseltafelknop",
   "block.infinitybuttons.big_lantern_button": "Grote lantaarnknop",
-  "block.infinitybuttons.big_soul_lantern_button": "Grote zielenlantaarnknop"
+  "block.infinitybuttons.big_soul_lantern_button": "Grote zielenlantaarnknop",
+  "block.infinitybuttons.service_bell_button": "Receptiebelknop",
+  "block.infinitybuttons.grandfather_clock_button": "Geheime staande-klokknop",
+  "block.infinitybuttons.lamp_pull_button": "Tafellamp-trekschakelaar",
+  "block.infinitybuttons.curtain_button": "Geheime gordijnknop",
+  "infinitybuttons.tooltip.service_bell_button": "Bel de receptiebel voor een heldere 20-tick redstone-puls.",
+  "infinitybuttons.tooltip.grandfather_clock_button": "Slinger de verborgen slinger voor een geheime 40-tick redstone-puls.",
+  "infinitybuttons.tooltip.lamp_pull_button": "Trek aan het lampsnoer voor warm licht en een 30-tick redstone-puls.",
+  "infinitybuttons.tooltip.curtain_button": "Schuif het gordijn opzij om een 30-tick redstone-puls naar de muur te sturen."
 }

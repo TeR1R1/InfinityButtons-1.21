@@ -438,5 +438,13 @@
   "block.infinitybuttons.mason_table_button": "石匠台秘密按钮",
   "block.infinitybuttons.tinkering_table_button": "工匠台秘密按钮",
   "block.infinitybuttons.big_lantern_button": "大灯笼按钮",
-  "block.infinitybuttons.big_soul_lantern_button": "大灵魂灯笼按钮"
+  "block.infinitybuttons.big_soul_lantern_button": "大灵魂灯笼按钮",
+  "block.infinitybuttons.service_bell_button": "前台服务铃按钮",
+  "block.infinitybuttons.grandfather_clock_button": "落地钟钟摆暗钮",
+  "block.infinitybuttons.lamp_pull_button": "台灯拉绳开关",
+  "block.infinitybuttons.curtain_button": "窗帘暗钮",
+  "infinitybuttons.tooltip.service_bell_button": "轻拍前台服务铃，发出清脆铃声并输出 20 刻红石脉冲。",
+  "infinitybuttons.tooltip.grandfather_clock_button": "拨动隐藏的落地钟钟摆，输出 40 刻隐蔽红石脉冲。",
+  "infinitybuttons.tooltip.lamp_pull_button": "拉动台灯拉绳点亮暖光，并输出 30 刻红石脉冲。",
+  "infinitybuttons.tooltip.curtain_button": "轻拨墙面窗帘，向后方墙体输出 30 刻红石脉冲。"
 }

@@ -43,6 +43,12 @@ import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfile;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfiles;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackProvider;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
+import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlocks;
+import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureMechanismButton;
+import net.larsmans.infinitybuttons.compat.anotherfurniture.CurtainButton;
+import net.larsmans.infinitybuttons.compat.anotherfurniture.GrandfatherClockButton;
+import net.larsmans.infinitybuttons.compat.anotherfurniture.LampPullButton;
+import net.larsmans.infinitybuttons.compat.anotherfurniture.ServiceBellButton;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
@@ -237,7 +243,11 @@ class ButtonFeedbackTest {
                 NetherTrophyButton.class,
                 CrankButton.class,
                 FaucetButton.class,
-                HourglassButton.class
+                HourglassButton.class,
+                ServiceBellButton.class,
+                GrandfatherClockButton.class,
+                LampPullButton.class,
+                CurtainButton.class
         );
         assertTrue(allConcreteInteractiveClasses.size() >= 35, "Expected at least 35 concrete interactive block classes");
         for (Class<? extends Block> blockClass : allConcreteInteractiveClasses) {
@@ -418,6 +428,51 @@ class ButtonFeedbackTest {
         assertTrue(RECORDED_LOCAL_SOUNDS.isEmpty(), "Expected layered sound to be muted when enhancedButtonSounds is disabled");
 
         playLocalLayeredSound.invoke(null, null, pos, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, 0.25f, 1.45f);
+        assertTrue(RECORDED_LOCAL_SOUNDS.isEmpty(), "Expected early return before touching Level when enhancedButtonSounds is disabled");
+    }
+
+    @Test
+    void testAnotherFurnitureLayeredSoundRespectsEnhancedButtonSoundsToggle(@TempDir Path tempDir) throws Exception {
+        assertTrue(ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled(), "enhancedButtonSounds should default to true");
+
+        Method playLocalLayeredSound = AnotherFurnitureMechanismButton.class.getDeclaredMethod(
+                "playLocalLayeredSound",
+                Level.class,
+                BlockPos.class,
+                SoundEvent.class,
+                float.class,
+                float.class
+        );
+        playLocalLayeredSound.setAccessible(true);
+
+        Level recordingLevel = createLocalSoundRecordingLevel();
+        BlockPos pos = new BlockPos(7, 68, -5);
+
+        RECORDED_LOCAL_SOUNDS.clear();
+        playLocalLayeredSound.invoke(null, recordingLevel, pos, SoundEvents.AMETHYST_BLOCK_CHIME, 0.24f, 1.55f);
+        assertEquals(1, RECORDED_LOCAL_SOUNDS.size(), "Expected layered sound to play when enhancedButtonSounds is enabled");
+        RecordedLocalSound recorded = RECORDED_LOCAL_SOUNDS.get(0);
+        assertEquals(7.5, recorded.x(), 1e-6);
+        assertEquals(68.5, recorded.y(), 1e-6);
+        assertEquals(-4.5, recorded.z(), 1e-6);
+        assertSame(SoundEvents.AMETHYST_BLOCK_CHIME, recorded.sound());
+        assertSame(SoundSource.BLOCKS, recorded.source());
+        assertEquals(0.24f, recorded.volume(), 1e-6f);
+        assertEquals(1.55f, recorded.pitch(), 1e-6f);
+        assertFalse(recorded.distanceDelay());
+
+        InfinityButtonsConfig.saveClient(
+                tempDir,
+                new InfinityButtonsConfig.ClientConfig(false, true, true, true, true, false)
+        );
+        InfinityButtonsConfig.loadClient(tempDir);
+        assertFalse(ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled(), "enhancedButtonSounds should be false after loading disabled config");
+
+        RECORDED_LOCAL_SOUNDS.clear();
+        playLocalLayeredSound.invoke(null, recordingLevel, pos, SoundEvents.BELL_RESONATE, 0.20f, 1.35f);
+        assertTrue(RECORDED_LOCAL_SOUNDS.isEmpty(), "Expected layered sound to be muted when enhancedButtonSounds is disabled");
+
+        playLocalLayeredSound.invoke(null, null, pos, SoundEvents.WOOL_STEP, 0.20f, 1.15f);
         assertTrue(RECORDED_LOCAL_SOUNDS.isEmpty(), "Expected early return before touching Level when enhancedButtonSounds is disabled");
     }
 
@@ -1040,6 +1095,7 @@ class ButtonFeedbackTest {
         compatRegistries.add(FarmersDelightBlocks.BLOCKS);
         compatRegistries.add(HandcraftedBlocks.BLOCKS);
         compatRegistries.add(WaystonesBlocks.BLOCKS);
+        compatRegistries.add(AnotherFurnitureBlocks.BLOCKS);
         //? if neoforge {
         compatRegistries.add(TwilightForestBlocks.BLOCKS);
         //?}

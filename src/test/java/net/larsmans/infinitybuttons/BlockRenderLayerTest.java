@@ -17,6 +17,12 @@ import net.larsmans.infinitybuttons.block.custom.torch.RedstoneWallTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
+import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlocks;
+import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureMechanismButton;
+import net.larsmans.infinitybuttons.compat.anotherfurniture.CurtainButton;
+import net.larsmans.infinitybuttons.compat.anotherfurniture.GrandfatherClockButton;
+import net.larsmans.infinitybuttons.compat.anotherfurniture.LampPullButton;
+import net.larsmans.infinitybuttons.compat.anotherfurniture.ServiceBellButton;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
 import net.larsmans.infinitybuttons.compat.chipped.ChippedBigLanternButton;
@@ -299,6 +305,38 @@ class BlockRenderLayerTest {
         try (Stream<Path> stream = Files.list(chippedModelsDir)) {
             List<Path> models = stream.filter(Files::isRegularFile).filter(p -> p.toString().endsWith(".json")).toList();
             assertEquals(22, models.size(), "Expected 22 Chipped block models (14 workbench + 8 big lantern)");
+            for (Path model : models) {
+                JsonObject json = JsonParser.parseString(Files.readString(model, StandardCharsets.UTF_8))
+                        .getAsJsonObject();
+                assertEquals("minecraft:cutout", json.get("render_type").getAsString(),
+                        () -> "Expected minecraft:cutout render_type in " + model.getFileName());
+            }
+        }
+    }
+
+    @Test
+    void testAnotherFurnitureMechanismButtonsClassifyAsCutout() throws IOException {
+        assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                BlockRenderLayerHelper.classifyType(AnotherFurnitureMechanismButton.class));
+        assertTrue(BlockRenderLayerHelper.isCutoutBlockType(AnotherFurnitureMechanismButton.class));
+        for (Class<? extends Block> cls : List.of(
+                ServiceBellButton.class,
+                GrandfatherClockButton.class,
+                LampPullButton.class,
+                CurtainButton.class
+        )) {
+            assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT, BlockRenderLayerHelper.classifyType(cls),
+                    () -> "Expected CUTOUT render layer for " + cls.getSimpleName());
+            assertTrue(BlockRenderLayerHelper.isCutoutBlockType(cls),
+                    () -> "Expected isCutoutBlockType=true for " + cls.getSimpleName());
+        }
+
+        assertEquals(4, AnotherFurnitureBlocks.BLOCKS.getEntries().size());
+        Path afModelsDir = resolveSafeEmergencyButtonModelsDirectory().getParent().getParent().resolve("anotherfurniture");
+        assertTrue(Files.isDirectory(afModelsDir), "Expected anotherfurniture block models directory");
+        try (Stream<Path> stream = Files.list(afModelsDir)) {
+            List<Path> models = stream.filter(Files::isRegularFile).filter(p -> p.toString().endsWith(".json")).toList();
+            assertEquals(8, models.size(), "Expected 8 Another Furniture block models (4 base + 4 full)");
             for (Path model : models) {
                 JsonObject json = JsonParser.parseString(Files.readString(model, StandardCharsets.UTF_8))
                         .getAsJsonObject();
