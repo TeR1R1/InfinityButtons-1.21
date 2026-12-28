@@ -3,21 +3,65 @@ package net.larsmans.infinitybuttons.client.animation;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.larsmans.infinitybuttons.BytecodeConstantPoolScanner;
 import net.larsmans.infinitybuttons.BytecodeConstantPoolScanner.ConstantPoolSnapshot;
+import net.larsmans.infinitybuttons.MinecraftTestBootstrapExtension;
+import net.larsmans.infinitybuttons.block.custom.button.AbstractButton;
+import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
+import net.larsmans.infinitybuttons.block.custom.button.WoodenButton;
+import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
+import net.larsmans.infinitybuttons.client.RecordingClientLevel;
+import net.larsmans.infinitybuttons.compat.aether.AetherCelestialButton;
+import net.larsmans.infinitybuttons.compat.anotherfurniture.ServiceBellButton;
+import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
+import java.lang.reflect.Field;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
+import static net.larsmans.infinitybuttons.TestBlockFactory.constructTestBlock;
+import static net.larsmans.infinitybuttons.TestBlockFactory.testBlockProperties;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@ExtendWith(MinecraftTestBootstrapExtension.class)
 class ClientButtonAnimationRendererTest {
 
     private static final float EPSILON = 1.0e-4f;
+
+    @BeforeEach
+    void setUp() {
+        ClientButtonAnimationManager.INSTANCE.clearAll();
+        ClientRenderPipelineCompat.clearRegisteredCustomBackend();
+        InfinityButtonsConfig.resetDefaults();
+    }
+
+    @AfterEach
+    void tearDown() {
+        ClientButtonAnimationManager.INSTANCE.clearAll();
+        ClientRenderPipelineCompat.clearRegisteredCustomBackend();
+        InfinityButtonsConfig.resetDefaults();
+    }
 
     @Test
     void testEmitColoredBoxEmitsSixIndependentOutwardQuads() {
@@ -172,6 +216,239 @@ class ClientButtonAnimationRendererTest {
                 pool.findReferencesContaining("debugFilledBox").isEmpty(),
                 "ClientButtonAnimationRenderer must not reference RenderType.debugFilledBox() (TRIANGLE_STRIP)"
         );
+    }
+
+    @Test
+    void testShouldHideStaticBlockModelCoversNullSectionConfigTrackedAndDimensionBranches(@TempDir Path tempDir)
+            throws IOException {
+        WoodenButton button = constructTestBlock(
+                () -> new WoodenButton(testBlockProperties("test_wooden_hide_button"), false)
+        );
+        BlockState buttonState = button.defaultBlockState();
+        BlockState stoneState = Blocks.STONE.defaultBlockState();
+        BlockPos pos = new BlockPos(12, 64, -5);
+        SectionPos matchingSection = SectionPos.of(pos);
+        SectionPos otherSection = SectionPos.of(pos.offset(32, 0, 0));
+
+        RecordingClientLevel overworld = RecordingClientLevel.create(Level.OVERWORLD, 100L, 42L);
+        RecordingClientLevel nether = RecordingClientLevel.create(Level.NETHER, 100L, 42L);
+
+        // Null pos / null state -> false
+        assertFalse(ClientButtonAnimationRenderer.shouldHideStaticBlockModel(overworld, null, buttonState));
+        assertFalse(ClientButtonAnimationRenderer.shouldHideStaticBlockModel(overworld, pos, null));
+
+        // No active animations -> false
+        assertFalse(ClientButtonAnimationRenderer.shouldHideStaticBlockModel(overworld, pos, buttonState));
+
+        // Start an active animation in OVERWORLD at pos
+        ClientButtonAnimationManager.INSTANCE.startOrUpdate(
+                Level.OVERWORLD,
+                pos,
+                ClientButtonAnimationManager.AnimationKind.PRESS,
+                "unpressed",
+                "pressed",
+                0.0f,
+                1.0f,
+                100L,
+                8,
+                EasingCurves.EasingType.EASE_OUT_CUBIC
+        );
+
+        // SectionPos mismatch -> false
+        assertFalse(ClientButtonAnimationRenderer.shouldHideStaticBlockModel(
+                overworld, otherSection, pos, buttonState
+        ));
+
+        // Untracked block -> false
+        assertFalse(ClientButtonAnimationRenderer.shouldHideStaticBlockModel(
+                overworld, matchingSection, pos, stoneState
+        ));
+
+        // Wrong dimension -> false
+        assertFalse(ClientButtonAnimationRenderer.shouldHideStaticBlockModel(
+                nether, matchingSection, pos, buttonState
+        ));
+
+        // Config buttonAnimations = false -> false
+        InfinityButtonsConfig.saveClient(
+                tempDir,
+                new InfinityButtonsConfig.ClientConfig(false, true, true, false, true, true)
+        );
+        InfinityButtonsConfig.loadClient(tempDir);
+        assertFalse(ClientButtonAnimationRenderer.shouldHideStaticBlockModel(
+                overworld, matchingSection, pos, buttonState
+        ));
+
+        // Re-enable buttonAnimations -> matching dimension, tracked block, and section -> true
+        InfinityButtonsConfig.resetDefaults();
+        assertTrue(ClientButtonAnimationRenderer.shouldHideStaticBlockModel(
+                overworld, matchingSection, pos, buttonState
+        ));
+
+        // Custom backend declining vanilla section compiler hiding -> false
+        ClientRenderPipelineCompat.registerStaticBlockHidingBackend(new StaticBlockHidingBackend() {
+            @Override
+            public String id() {
+                return "test-declining-backend";
+            }
+
+            @Override
+            public boolean supportsStaticBlockHiding() {
+                return false;
+            }
+
+            @Override
+            public boolean shouldHideInVanillaSectionCompiler(
+                    @Nullable BlockAndTintGetter level,
+                    @Nullable SectionPos sectionPos,
+                    BlockPos blockPos,
+                    BlockState state
+            ) {
+                return false;
+            }
+
+            @Override
+            public boolean requestBlockVisibilityUpdate(String dimensionId, BlockPos blockPos, boolean hideStaticModel) {
+                return false;
+            }
+        });
+        assertFalse(ClientButtonAnimationRenderer.shouldHideStaticBlockModel(
+                overworld, matchingSection, pos, buttonState
+        ));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void testRegisterPriorityArticulatedRendererPrependsAndDeduplicatesByClass() throws ReflectiveOperationException {
+        Field renderersField = ClientButtonAnimationRenderer.class.getDeclaredField("ARTICULATED_RENDERERS");
+        renderersField.setAccessible(true);
+        List<ArticulatedButtonRenderer> liveList = (List<ArticulatedButtonRenderer>) renderersField.get(null);
+        List<ArticulatedButtonRenderer> snapshot = new ArrayList<>(liveList);
+
+        try {
+            assertThrows(NullPointerException.class,
+                    () -> ClientButtonAnimationRenderer.registerPriorityArticulatedRenderer(null));
+
+            TestPriorityRenderer first = new TestPriorityRenderer(BlockRenderLayerHelper.RenderLayer.CUTOUT);
+            TestPriorityRenderer duplicate = new TestPriorityRenderer(BlockRenderLayerHelper.RenderLayer.TRANSLUCENT);
+            int sizeBefore = liveList.size();
+
+            ClientButtonAnimationRenderer.registerPriorityArticulatedRenderer(first);
+            assertEquals(sizeBefore + 1, liveList.size());
+            assertSame(first, liveList.get(0), "Priority renderer must be inserted at index 0");
+            assertSame(first, ClientButtonAnimationRenderer.findArticulatedRenderer(Blocks.STONE.defaultBlockState()));
+
+            // Second instance of the exact same class must be ignored (deduplicated)
+            ClientButtonAnimationRenderer.registerPriorityArticulatedRenderer(duplicate);
+            assertEquals(sizeBefore + 1, liveList.size(), "Duplicate class registration must be ignored");
+            assertSame(first, liveList.get(0));
+        } finally {
+            liveList.clear();
+            liveList.addAll(snapshot);
+        }
+    }
+
+    @Test
+    void testResolveRenderTypeWithAndWithoutArticulatedRenderer() {
+        BlockState solidState = Blocks.STONE.defaultBlockState();
+        AetherCelestialButton cutoutButton = constructTestBlock(
+                () -> new AetherCelestialButton(
+                        AetherCelestialButton.createProperties(AetherCelestialButton.Variant.AETHER_ALTAR),
+                        AetherCelestialButton.Variant.AETHER_ALTAR
+                )
+        );
+        AetherCelestialButton translucentButton = constructTestBlock(
+                () -> new AetherCelestialButton(
+                        AetherCelestialButton.createProperties(AetherCelestialButton.Variant.BLUE_AERCLOUD),
+                        AetherCelestialButton.Variant.BLUE_AERCLOUD
+                )
+        );
+
+        // Fallback without articulated renderer delegates to BlockRenderLayerHelper.classify
+        assertSame(RenderType.solid(), ClientButtonAnimationRenderer.resolveRenderType(solidState, null));
+        assertSame(
+                RenderType.cutout(),
+                ClientButtonAnimationRenderer.resolveRenderType(cutoutButton.defaultBlockState(), null)
+        );
+        assertSame(
+                RenderType.translucent(),
+                ClientButtonAnimationRenderer.resolveRenderType(translucentButton.defaultBlockState(), null)
+        );
+
+        // With articulated renderer, uses articulated.resolveRenderLayer(state)
+        ArticulatedButtonRenderer solidArticulated = new TestPriorityRenderer(null);
+        ArticulatedButtonRenderer cutoutArticulated = new TestPriorityRenderer(BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        ArticulatedButtonRenderer translucentArticulated =
+                new TestPriorityRenderer(BlockRenderLayerHelper.RenderLayer.TRANSLUCENT);
+
+        assertSame(RenderType.solid(),
+                ClientButtonAnimationRenderer.resolveRenderType(translucentButton.defaultBlockState(), solidArticulated));
+        assertSame(RenderType.cutout(),
+                ClientButtonAnimationRenderer.resolveRenderType(solidState, cutoutArticulated));
+        assertSame(RenderType.translucent(),
+                ClientButtonAnimationRenderer.resolveRenderType(solidState, translucentArticulated));
+    }
+
+    @Test
+    void testResolvePressDirectionForFaceAttachedHorizontalAndFallbackStates() {
+        WoodenButton button = constructTestBlock(
+                () -> new WoodenButton(testBlockProperties("test_press_dir_button"), false)
+        );
+        Direction[] horizontals = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+
+        for (Direction facing : horizontals) {
+            BlockState floorState = button.defaultBlockState()
+                    .setValue(AbstractButton.FACE, AttachFace.FLOOR)
+                    .setValue(AbstractButton.FACING, facing);
+            assertEquals(Direction.DOWN, ClientButtonAnimationRenderer.resolvePressDirection(floorState));
+
+            BlockState ceilingState = button.defaultBlockState()
+                    .setValue(AbstractButton.FACE, AttachFace.CEILING)
+                    .setValue(AbstractButton.FACING, facing);
+            assertEquals(Direction.UP, ClientButtonAnimationRenderer.resolvePressDirection(ceilingState));
+
+            BlockState wallState = button.defaultBlockState()
+                    .setValue(AbstractButton.FACE, AttachFace.WALL)
+                    .setValue(AbstractButton.FACING, facing);
+            assertEquals(facing.getOpposite(), ClientButtonAnimationRenderer.resolvePressDirection(wallState));
+        }
+
+        // AbstractHorizontalButton uses FACING.getOpposite()
+        ServiceBellButton horizontalButton = constructTestBlock(
+                () -> new ServiceBellButton(testBlockProperties("test_press_dir_bell"), () -> Blocks.BELL)
+        );
+        for (Direction facing : horizontals) {
+            BlockState horizontalState = horizontalButton.defaultBlockState()
+                    .setValue(AbstractHorizontalButton.FACING, facing);
+            assertEquals(facing.getOpposite(), ClientButtonAnimationRenderer.resolvePressDirection(horizontalState));
+        }
+
+        // Block without FACE/FACING falls back to Direction.DOWN
+        assertEquals(Direction.DOWN, ClientButtonAnimationRenderer.resolvePressDirection(Blocks.STONE.defaultBlockState()));
+    }
+
+    private static final class TestPriorityRenderer implements ArticulatedButtonRenderer {
+
+        private final @Nullable BlockRenderLayerHelper.RenderLayer layer;
+
+        TestPriorityRenderer(@Nullable BlockRenderLayerHelper.RenderLayer layer) {
+            this.layer = layer;
+        }
+
+        @Override
+        public boolean supports(BlockState state) {
+            return state.is(Blocks.STONE);
+        }
+
+        @Override
+        @Nullable
+        public BlockRenderLayerHelper.RenderLayer resolveRenderLayer(BlockState state) {
+            return this.layer;
+        }
+
+        @Override
+        public void render(ArticulatedRenderContext context) {
+        }
     }
 
     private static void assertWithinBox(
