@@ -44,8 +44,9 @@ public final class TrophyButtonArticulatedRenderer implements ArticulatedButtonR
 
     /**
      * Evaluates the trophy head's nonlinear spring pose from the current animation entry.
-     * Returns {@link TrophyPose#REST} for unrelated animation kinds, overshoots tactically mid-transition,
-     * and converges cleanly to the target rest pose as {@code rawProgress -> 1}.
+     * Returns {@link TrophyPose#REST} for unrelated animation kinds and strictly converges to
+     * {@link TrophyPose#REST} at both {@code rawProgress == 0} and {@code rawProgress == 1}
+     * for press and release transitions so static-chunk handoff has zero snapping.
      */
     public static TrophyPose computeTrophyPose(
             ClientButtonAnimationManager.AnimationEntry entry,
@@ -57,22 +58,31 @@ public final class TrophyButtonArticulatedRenderer implements ArticulatedButtonR
             return TrophyPose.REST;
         }
         float clampedRaw = EasingCurves.clamp01(rawProgress);
+        if (clampedRaw == 0.0f || clampedRaw == 1.0f) {
+            return TrophyPose.REST;
+        }
+        boolean pressing = entry.targetValue() >= entry.startValue();
         float envelope = 1.0f - clampedRaw;
-        float impulse = (easedProgress - clampedRaw) * (0.45f + 0.55f * envelope);
+        float pulseWave = (float) Math.sin(Math.PI * clampedRaw);
+        float impulse = (easedProgress - clampedRaw) * pulseWave;
 
-        // Wall recoil tracks the eased press value (including ease-out-back overshoot on press)
-        float recoilOffset = MAX_WALL_RECOIL * interpolatedValue;
+        float recoilOffset;
+        float pitchDegrees;
+        float compression;
+        if (pressing) {
+            float pressPulse = pulseWave * (0.85f + 0.35f * Math.max(0.0f, easedProgress));
+            recoilOffset = MAX_WALL_RECOIL * pressPulse;
+            pitchDegrees = MAX_HEAD_NOD_DEGREES * pressPulse + impulse * 5.0f;
+            compression = pressPulse * 0.7f + pulseWave * envelope * 0.3f;
+        } else {
+            float releasePulse = pulseWave * envelope * 0.55f;
+            recoilOffset = MAX_WALL_RECOIL * releasePulse * 0.5f;
+            pitchDegrees = -MAX_HEAD_NOD_DEGREES * 0.35f * releasePulse + impulse * 4.5f;
+            compression = -releasePulse * 0.35f;
+        }
 
-        // Snappy head/jaw nod downward on press + spring recoil oscillation on release
-        float pitchDegrees = MAX_HEAD_NOD_DEGREES * interpolatedValue + impulse * 5.0f;
-
-        // Subtle organic damped head-shake around the vertical and forward axes during spring impulse
         float yawDegrees = impulse * MAX_SHAKE_YAW_DEGREES;
         float rollDegrees = -impulse * MAX_SHAKE_ROLL_DEGREES;
-
-        // Volume-preserving impact squash along the wall-normal axis, fading smoothly with envelope
-        float impactBell = (float) Math.sin(Math.PI * clampedRaw) * envelope;
-        float compression = Math.max(-0.5f, Math.min(1.4f, interpolatedValue)) * 0.5f + impactBell * 0.5f;
         float scaleDepth = 1.0f - MAX_DEPTH_SQUASH * compression;
         float scaleLateral = 1.0f + MAX_LATERAL_BULGE * compression;
 
@@ -85,6 +95,21 @@ public final class TrophyButtonArticulatedRenderer implements ArticulatedButtonR
                 scaleLateral,
                 scaleDepth
         );
+    }
+
+    /**
+     * Computes the outward local {@code +Z} translation from the rear wall plane ({@code Z = -0.5})
+     * combining tilt clearance and wall recoil displacement so the trophy never clips into the wall.
+     */
+    public static float computeWallNormalTranslation(TrophyPose pose) {
+        float plaqueClearance = AnimationMath.computeTiltLiftCompensation(
+                0.5f,
+                0.5f,
+                pose.pitchDegrees(),
+                pose.yawDegrees(),
+                Math.max(pose.scaleWidth(), pose.scaleHeight())
+        );
+        return plaqueClearance + Math.max(0.0f, pose.recoilOffset());
     }
 
     @Override
@@ -106,16 +131,10 @@ public final class TrophyButtonArticulatedRenderer implements ArticulatedButtonR
         poseStack.translate(0.5d, 0.5d, 0.5d);
         poseStack.mulPose(Axis.YP.rotationDegrees(-yRot));
 
-        // Pivot at the rear wall-mount plane (local Z = -0.5) with outward clearance for pitch/yaw nod
-        // so the plaque and snout compress tactilely without ever clipping behind the support wall.
-        float plaqueClearance = AnimationMath.computeTiltLiftCompensation(
-                0.45f,
-                0.45f,
-                pose.pitchDegrees(),
-                pose.yawDegrees(),
-                Math.max(pose.scaleWidth(), pose.scaleHeight())
-        );
-        poseStack.translate(0.0d, 0.0d, -0.5d + plaqueClearance);
+        // Pivot at the rear wall-mount plane (local Z = -0.5) with outward clearance + wall recoil
+        // so the plaque and snout recoil tactilely without ever clipping behind the support wall.
+        float wallNormalShift = computeWallNormalTranslation(pose);
+        poseStack.translate(0.0d, 0.0d, -0.5d + wallNormalShift);
         poseStack.mulPose(Axis.XP.rotationDegrees(pose.pitchDegrees()));
         poseStack.mulPose(Axis.YP.rotationDegrees(pose.yawDegrees()));
         poseStack.mulPose(Axis.ZP.rotationDegrees(pose.rollDegrees()));

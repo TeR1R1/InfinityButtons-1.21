@@ -1,9 +1,35 @@
 package net.larsmans.infinitybuttons.client.animation;
 
+import net.larsmans.infinitybuttons.MinecraftTestBootstrapExtension;
+import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
+import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
+import net.larsmans.infinitybuttons.client.RecordingClientLevel;
+//? if neoforge {
+import net.larsmans.infinitybuttons.compat.twilightforest.client.TwilightMechanismArticulatedRenderer;
+//?}
+import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
+import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
 
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -11,13 +37,21 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@ExtendWith(MinecraftTestBootstrapExtension.class)
 class ClientButtonAnimationManagerTest {
 
     private static final String OVERWORLD = "minecraft:overworld";
     private static final String NETHER = "minecraft:the_nether";
     private static final float EPSILON = 1.0e-4f;
+
+    @AfterEach
+    void tearDownFeedbackState() {
+        ButtonFeedbackHelper.resetClientParticleCountScaler();
+        InfinityButtonsConfig.resetDefaults();
+    }
 
     @Test
     void testRegistrationPartialTickInterpolationAndAutoDequeue() {
@@ -722,5 +756,342 @@ class ClientButtonAnimationManagerTest {
         assertTrue(manager.onSectionCompilerCheck(OVERWORLD, posB));
 
         manager.removeLifecycleListener(listener);
+    }
+
+    @Test
+    void testAllArticulatedRenderersConvergeStrictlyToRestAtEndpoints() {
+        // 1. TrophyButtonArticulatedRenderer (press & release endpoints == REST, recoil applied mid-press)
+        ClientButtonAnimationManager.AnimationEntry trophyPress = new ClientButtonAnimationManager.AnimationEntry(
+                OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.TROPHY_SPRING,
+                "IDLE", "PRESSED", 0.0f, 1.0f, 0L,
+                ClientButtonAnimationObserver.TROPHY_PRESS_DURATION_TICKS, 0L, EasingCurves.EasingType.EASE_OUT_BACK
+        );
+        ClientButtonAnimationManager.AnimationEntry trophyRelease = new ClientButtonAnimationManager.AnimationEntry(
+                OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.TROPHY_SPRING,
+                "PRESSED", "IDLE", 1.0f, 0.0f, 0L,
+                ClientButtonAnimationObserver.TROPHY_RELEASE_DURATION_TICKS, 0L, EasingCurves.EasingType.SPRING
+        );
+        assertTrophyPoseRest(TrophyButtonArticulatedRenderer.computeTrophyPose(trophyPress, 0.0f, 0.0f, 0.0f));
+        assertTrophyPoseRest(TrophyButtonArticulatedRenderer.computeTrophyPose(trophyPress, 1.0f, 1.0f, 1.0f));
+        assertTrophyPoseRest(TrophyButtonArticulatedRenderer.computeTrophyPose(trophyRelease, 1.0f, 0.0f, 0.0f));
+        assertTrophyPoseRest(TrophyButtonArticulatedRenderer.computeTrophyPose(trophyRelease, 0.0f, 1.0f, 1.0f));
+        assertEquals(0.0f, TrophyButtonArticulatedRenderer.computeWallNormalTranslation(TrophyButtonArticulatedRenderer.TrophyPose.REST), EPSILON);
+        float trophyMidEased = EasingCurves.easeOutBack(0.5f);
+        TrophyButtonArticulatedRenderer.TrophyPose trophyMid =
+                TrophyButtonArticulatedRenderer.computeTrophyPose(trophyPress, trophyMidEased, trophyMidEased, 0.5f);
+        assertTrue(trophyMid.recoilOffset() > 0.0f, "Expected positive wall recoil offset mid-press");
+        assertTrue(TrophyButtonArticulatedRenderer.computeWallNormalTranslation(trophyMid) >= trophyMid.recoilOffset(),
+                "Expected render wall-normal translation to incorporate recoilOffset");
+
+        // 2. DecorativePropArticulatedRenderer (press & release endpoints == REST)
+        ClientButtonAnimationManager.AnimationEntry propPress = new ClientButtonAnimationManager.AnimationEntry(
+                OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.PROP_BOUNCE,
+                "IDLE", "PRESSED", 0.0f, 1.0f, 0L,
+                ClientButtonAnimationObserver.PROP_PRESS_DURATION_TICKS, 0L, EasingCurves.EasingType.EASE_OUT_BACK
+        );
+        ClientButtonAnimationManager.AnimationEntry propRelease = new ClientButtonAnimationManager.AnimationEntry(
+                OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.PROP_BOUNCE,
+                "PRESSED", "IDLE", 1.0f, 0.0f, 0L,
+                ClientButtonAnimationObserver.PROP_RELEASE_DURATION_TICKS, 0L, EasingCurves.EasingType.SPRING
+        );
+        assertPropPoseRest(DecorativePropArticulatedRenderer.computePropPose(propPress, 0.0f, 0.0f, 0.0f));
+        assertPropPoseRest(DecorativePropArticulatedRenderer.computePropPose(propPress, 1.0f, 1.0f, 1.0f));
+        assertPropPoseRest(DecorativePropArticulatedRenderer.computePropPose(propRelease, 1.0f, 0.0f, 0.0f));
+        assertPropPoseRest(DecorativePropArticulatedRenderer.computePropPose(propRelease, 0.0f, 1.0f, 1.0f));
+
+        //? if neoforge {
+        // 3. TwilightMechanismArticulatedRenderer (Carminite Reactor & Twilight Jar press & release endpoints == REST)
+        ClientButtonAnimationManager.AnimationEntry twilightPress = new ClientButtonAnimationManager.AnimationEntry(
+                OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.PRESS,
+                "UNPRESSED", "PRESSED", 0.0f, 1.0f, 0L,
+                ClientButtonAnimationObserver.SIMPLE_PRESS_DURATION_TICKS, 0L, EasingCurves.EasingType.EASE_OUT_CUBIC
+        );
+        ClientButtonAnimationManager.AnimationEntry twilightRelease = new ClientButtonAnimationManager.AnimationEntry(
+                OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.PRESS,
+                "PRESSED", "UNPRESSED", 1.0f, 0.0f, 0L,
+                ClientButtonAnimationObserver.SIMPLE_RELEASE_DURATION_TICKS, 0L, EasingCurves.EasingType.EASE_OUT_BACK
+        );
+        assertReactorPoseRest(TwilightMechanismArticulatedRenderer.computeCarminiteReactorPose(twilightPress, 0.0f, 0.0f, 0.0f));
+        assertReactorPoseRest(TwilightMechanismArticulatedRenderer.computeCarminiteReactorPose(twilightPress, 1.0f, 1.0f, 1.0f));
+        assertReactorPoseRest(TwilightMechanismArticulatedRenderer.computeCarminiteReactorPose(twilightRelease, 1.0f, 0.0f, 0.0f));
+        assertReactorPoseRest(TwilightMechanismArticulatedRenderer.computeCarminiteReactorPose(twilightRelease, 0.0f, 1.0f, 1.0f));
+
+        assertJarPoseRest(TwilightMechanismArticulatedRenderer.computeJarPose(twilightPress, 0.0f, 0.0f, 0.0f));
+        assertJarPoseRest(TwilightMechanismArticulatedRenderer.computeJarPose(twilightPress, 1.0f, 1.0f, 1.0f));
+        assertJarPoseRest(TwilightMechanismArticulatedRenderer.computeJarPose(twilightRelease, 1.0f, 0.0f, 0.0f));
+        assertJarPoseRest(TwilightMechanismArticulatedRenderer.computeJarPose(twilightRelease, 0.0f, 1.0f, 1.0f));
+        //?}
+
+        // 4. Existing articulated renderers: Lantern, Torch, SecretButton endpoint convergence
+        ClientButtonAnimationManager.AnimationEntry lanternEntry = new ClientButtonAnimationManager.AnimationEntry(
+                OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.LANTERN_SWING,
+                "IDLE", "PRESSED", 0.0f, 1.0f, 0L, 14, 0L, EasingCurves.EasingType.SPRING
+        );
+        assertEquals(0.0f, LanternButtonArticulatedRenderer.computeSwingAngleDegrees(lanternEntry, 0.0f, 0.0f), EPSILON);
+        assertEquals(0.0f, LanternButtonArticulatedRenderer.computeSwingAngleDegrees(lanternEntry, 1.0f, 1.0f), EPSILON);
+
+        ClientButtonAnimationManager.AnimationEntry torchEntry = new ClientButtonAnimationManager.AnimationEntry(
+                OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.TORCH_TILT,
+                "IDLE", "ACTIVE", 0.0f, 1.0f, 0L, 6, 0L, EasingCurves.EasingType.EASE_OUT_BACK
+        );
+        assertEquals(0.0f, TorchButtonArticulatedRenderer.computeTiltDegrees(torchEntry, 1.0f, 1.0f, false), EPSILON);
+        assertEquals(0.0f, TorchButtonArticulatedRenderer.computeTiltDegrees(torchEntry, 1.0f, 1.0f, true), EPSILON);
+
+        ClientButtonAnimationManager.AnimationEntry secretEntry = new ClientButtonAnimationManager.AnimationEntry(
+                OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.SECRET_SLIDE,
+                "IDLE", "PRESSED", 0.0f, 1.0f, 0L, 5, 0L, EasingCurves.EasingType.SECRET_SMOOTH_SLIDE
+        );
+        assertEquals(0.0f, SecretButtonArticulatedRenderer.computeSlideDisplacement(secretEntry, 1.0f), EPSILON);
+    }
+
+    @Test
+    void testSafeEmergencyButtonMultiPartPoseBlockstateAlignmentAndVariantTextures() {
+        ClientButtonAnimationManager.AnimationEntry coverOpen = new ClientButtonAnimationManager.AnimationEntry(
+                OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.COVER_HINGE,
+                "CLOSED", "OPEN", 0.0f, 1.0f, 0L,
+                ClientButtonAnimationObserver.COVER_OPEN_DURATION_TICKS, 0L, EasingCurves.EasingType.EASE_OUT_BACK
+        );
+        ClientButtonAnimationManager.AnimationEntry coverClose = new ClientButtonAnimationManager.AnimationEntry(
+                OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.COVER_HINGE,
+                "OPEN", "CLOSED", 1.0f, 0.0f, 0L,
+                ClientButtonAnimationObserver.COVER_CLOSE_DURATION_TICKS, 0L, EasingCurves.EasingType.EASE_OUT_CUBIC
+        );
+        ClientButtonAnimationManager.AnimationEntry innerPress = new ClientButtonAnimationManager.AnimationEntry(
+                OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.PRESS,
+                "OPEN", "PRESSED", 0.0f, 1.0f, 0L,
+                ClientButtonAnimationObserver.SAFE_PRESS_DURATION_TICKS, 0L, EasingCurves.EasingType.EMERGENCY_SLAM
+        );
+
+        for (AttachFace face : AttachFace.values()) {
+            float expectedMaxOpen = SafeEmergencyButtonArticulatedRenderer.resolveMaxCoverOpenDegrees(face);
+            // Cover hinge start/end & base zero-displacement
+            SafeEmergencyButtonArticulatedRenderer.SafeEmergencyPose openStart =
+                    SafeEmergencyButtonArticulatedRenderer.computeSafeEmergencyPose(coverOpen, 0.0f, face);
+            SafeEmergencyButtonArticulatedRenderer.SafeEmergencyPose openEnd =
+                    SafeEmergencyButtonArticulatedRenderer.computeSafeEmergencyPose(coverOpen, 1.0f, face);
+            SafeEmergencyButtonArticulatedRenderer.SafeEmergencyPose closeEnd =
+                    SafeEmergencyButtonArticulatedRenderer.computeSafeEmergencyPose(coverClose, 0.0f, face);
+
+            assertEquals(0.0f, openStart.baseOffsetY(), EPSILON);
+            assertEquals(0.0f, openStart.baseTiltDegrees(), EPSILON);
+            assertEquals(0.0f, openStart.buttonPressOffset(), EPSILON);
+            assertEquals(0.0f, openStart.coverHingeDegrees(), EPSILON);
+
+            assertEquals(0.0f, openEnd.baseOffsetY(), EPSILON);
+            assertEquals(0.0f, openEnd.baseTiltDegrees(), EPSILON);
+            assertEquals(0.0f, openEnd.buttonPressOffset(), EPSILON);
+            assertEquals(-expectedMaxOpen, openEnd.coverHingeDegrees(), EPSILON);
+
+            assertEquals(0.0f, closeEnd.coverHingeDegrees(), EPSILON);
+            assertEquals(0.0f, closeEnd.baseOffsetY(), EPSILON);
+
+            // Inner button press keeps cover open and base fixed while depressing inner button by 2px
+            SafeEmergencyButtonArticulatedRenderer.SafeEmergencyPose pressStart =
+                    SafeEmergencyButtonArticulatedRenderer.computeSafeEmergencyPose(innerPress, 0.0f, face);
+            SafeEmergencyButtonArticulatedRenderer.SafeEmergencyPose pressEnd =
+                    SafeEmergencyButtonArticulatedRenderer.computeSafeEmergencyPose(innerPress, 1.0f, face);
+            assertEquals(-expectedMaxOpen, pressStart.coverHingeDegrees(), EPSILON);
+            assertEquals(-expectedMaxOpen, pressEnd.coverHingeDegrees(), EPSILON);
+            assertEquals(0.0f, pressStart.buttonPressOffset(), EPSILON);
+            assertEquals(SafeEmergencyButtonArticulatedRenderer.MAX_BUTTON_PRESS_OFFSET,
+                    pressEnd.buttonPressOffset(), EPSILON);
+            assertEquals(0.0f, pressEnd.baseOffsetY(), EPSILON);
+            assertEquals(0.0f, pressEnd.baseTiltDegrees(), EPSILON);
+        }
+
+        // Wall cover restricts max angle below 90 deg and requires zero anti-clip lift
+        assertEquals(SafeEmergencyButtonArticulatedRenderer.WALL_MAX_COVER_OPEN_DEGREES,
+                SafeEmergencyButtonArticulatedRenderer.resolveMaxCoverOpenDegrees(AttachFace.WALL), EPSILON);
+        assertEquals(0.0f, SafeEmergencyButtonArticulatedRenderer.computeCoverAntiClipLift(
+                -SafeEmergencyButtonArticulatedRenderer.WALL_MAX_COVER_OPEN_DEGREES), EPSILON);
+
+        // Blockstate rotation alignment matches red_safe_emergency_button.json
+        assertEquals(new SafeEmergencyButtonArticulatedRenderer.BlockstateRotation(0, 0),
+                SafeEmergencyButtonArticulatedRenderer.resolveBlockstateRotation(AttachFace.FLOOR, Direction.NORTH));
+        assertEquals(new SafeEmergencyButtonArticulatedRenderer.BlockstateRotation(0, 90),
+                SafeEmergencyButtonArticulatedRenderer.resolveBlockstateRotation(AttachFace.FLOOR, Direction.EAST));
+        assertEquals(new SafeEmergencyButtonArticulatedRenderer.BlockstateRotation(180, 180),
+                SafeEmergencyButtonArticulatedRenderer.resolveBlockstateRotation(AttachFace.CEILING, Direction.NORTH));
+        assertEquals(new SafeEmergencyButtonArticulatedRenderer.BlockstateRotation(180, 270),
+                SafeEmergencyButtonArticulatedRenderer.resolveBlockstateRotation(AttachFace.CEILING, Direction.EAST));
+        assertEquals(new SafeEmergencyButtonArticulatedRenderer.BlockstateRotation(270, 180),
+                SafeEmergencyButtonArticulatedRenderer.resolveBlockstateRotation(AttachFace.WALL, Direction.NORTH));
+        assertEquals(new SafeEmergencyButtonArticulatedRenderer.BlockstateRotation(270, 0),
+                SafeEmergencyButtonArticulatedRenderer.resolveBlockstateRotation(AttachFace.WALL, Direction.SOUTH));
+        assertEquals(new SafeEmergencyButtonArticulatedRenderer.BlockstateRotation(270, 270),
+                SafeEmergencyButtonArticulatedRenderer.resolveBlockstateRotation(AttachFace.WALL, Direction.EAST));
+        assertEquals(new SafeEmergencyButtonArticulatedRenderer.BlockstateRotation(270, 90),
+                SafeEmergencyButtonArticulatedRenderer.resolveBlockstateRotation(AttachFace.WALL, Direction.WEST));
+
+        // All 17 registered SafeEmergencyButton variants resolve their exact emergency button texture path
+        int safeCount = 0;
+        for (RegistryEntry<? extends Block> entry : InfinityButtonsBlocks.BLOCKS.getEntries()) {
+            if (entry.get() instanceof SafeEmergencyButton) {
+                ResourceLocation texture = SafeEmergencyButtonArticulatedRenderer.resolveButtonTextureId(entry.getId());
+                String expectedVariant = entry.getId().getPath().replace("_safe_emergency_button", "");
+                assertEquals("infinitybuttons:block/emergency_buttons/" + expectedVariant, texture.toString());
+                safeCount++;
+            }
+        }
+        assertEquals(17, safeCount);
+    }
+
+    @Test
+    void testSafeEmergencyButtonCoverToggleLayeredSoundAndHingeParticles(@TempDir Path tempDir) throws Exception {
+        SafeEmergencyButton safeButton = (SafeEmergencyButton) InfinityButtonsBlocks.RED_SAFE_EMERGENCY_BUTTON.get();
+        Method playToggleSound = SafeEmergencyButton.class.getDeclaredMethod(
+                "playToggleSound",
+                Player.class,
+                LevelAccessor.class,
+                BlockPos.class,
+                boolean.class
+        );
+        playToggleSound.setAccessible(true);
+
+        // Client with enhancedButtonSounds=true: primary IRON_TRAPDOOR + secondary GLASS_HIT (open pitch > close pitch)
+        List<SoundEvent> openSounds = new ArrayList<>();
+        List<Float> openPitches = new ArrayList<>();
+        LevelAccessor openClientLevel = createSoundRecordingLevel(true, RandomSource.create(7L), openSounds, openPitches);
+        playToggleSound.invoke(safeButton, null, openClientLevel, BlockPos.ZERO, true);
+        assertEquals(2, openSounds.size());
+        assertSame(SoundEvents.IRON_TRAPDOOR_OPEN, openSounds.get(0));
+        assertSame(SoundEvents.GLASS_HIT, openSounds.get(1));
+
+        List<SoundEvent> closeSounds = new ArrayList<>();
+        List<Float> closePitches = new ArrayList<>();
+        LevelAccessor closeClientLevel = createSoundRecordingLevel(true, RandomSource.create(7L), closeSounds, closePitches);
+        playToggleSound.invoke(safeButton, null, closeClientLevel, BlockPos.ZERO, false);
+        assertEquals(2, closeSounds.size());
+        assertSame(SoundEvents.IRON_TRAPDOOR_CLOSE, closeSounds.get(0));
+        assertSame(SoundEvents.GLASS_HIT, closeSounds.get(1));
+        assertTrue(openPitches.get(1) > closePitches.get(1),
+                "Expected opening glass secondary pitch (" + openPitches.get(1)
+                        + ") to be higher than closing pitch (" + closePitches.get(1) + ")");
+
+        // Server side: only primary sound, no client-only GLASS_HIT layer
+        List<SoundEvent> serverSounds = new ArrayList<>();
+        LevelAccessor serverLevel = createSoundRecordingLevel(false, RandomSource.create(7L), serverSounds, new ArrayList<>());
+        playToggleSound.invoke(safeButton, null, serverLevel, BlockPos.ZERO, true);
+        assertEquals(1, serverSounds.size());
+        assertSame(SoundEvents.IRON_TRAPDOOR_OPEN, serverSounds.get(0));
+
+        // Cover hinge particles: client spawns scaled counts; server and disabled config spawn 0
+        BlockState state = safeButton.defaultBlockState();
+        RecordingClientLevel fakeClientLevel = RecordingClientLevel.create(Level.OVERWORLD, 100L, 17L);
+        RecordingClientLevel fakeServerLevel = RecordingClientLevel.createServerSide(Level.OVERWORLD, 100L, 17L);
+        assertEquals(0, SafeEmergencyButton.spawnCoverHingeParticles(fakeServerLevel, BlockPos.ZERO, state, true));
+        assertEquals(SafeEmergencyButton.COVER_OPEN_PARTICLE_BASE_COUNT,
+                SafeEmergencyButton.spawnCoverHingeParticles(fakeClientLevel, BlockPos.ZERO, state, true));
+        assertEquals(SafeEmergencyButton.COVER_CLOSE_PARTICLE_BASE_COUNT,
+                SafeEmergencyButton.spawnCoverHingeParticles(fakeClientLevel, BlockPos.ZERO, state, false));
+        assertEquals(
+                SafeEmergencyButton.COVER_OPEN_PARTICLE_BASE_COUNT + SafeEmergencyButton.COVER_CLOSE_PARTICLE_BASE_COUNT,
+                fakeClientLevel.particles().size()
+        );
+
+        // ParticleStatus scaling (e.g. DECREASED -> half, MINIMAL -> 0)
+        ButtonFeedbackHelper.setClientParticleCountScaler(count -> count / 2);
+        assertEquals(2, SafeEmergencyButton.spawnCoverHingeParticles(fakeClientLevel, BlockPos.ZERO, state, true));
+        ButtonFeedbackHelper.setClientParticleCountScaler(count -> 0);
+        assertEquals(0, SafeEmergencyButton.spawnCoverHingeParticles(fakeClientLevel, BlockPos.ZERO, state, true));
+        ButtonFeedbackHelper.resetClientParticleCountScaler();
+
+        // Disabling enhancedButtonSounds and interactionParticles silences both layers immediately
+        InfinityButtonsConfig.saveClient(
+                tempDir,
+                new InfinityButtonsConfig.ClientConfig(false, true, true, true, false, false)
+        );
+        InfinityButtonsConfig.loadClient(tempDir);
+        List<SoundEvent> disabledSounds = new ArrayList<>();
+        LevelAccessor disabledClientLevel = createSoundRecordingLevel(true, RandomSource.create(7L), disabledSounds, new ArrayList<>());
+        playToggleSound.invoke(safeButton, null, disabledClientLevel, BlockPos.ZERO, true);
+        assertEquals(1, disabledSounds.size());
+        assertSame(SoundEvents.IRON_TRAPDOOR_OPEN, disabledSounds.get(0));
+        assertEquals(0, SafeEmergencyButton.spawnCoverHingeParticles(fakeClientLevel, BlockPos.ZERO, state, true));
+    }
+
+    private static void assertTrophyPoseRest(TrophyButtonArticulatedRenderer.TrophyPose pose) {
+        assertEquals(0.0f, pose.recoilOffset(), EPSILON);
+        assertEquals(0.0f, pose.pitchDegrees(), EPSILON);
+        assertEquals(0.0f, pose.yawDegrees(), EPSILON);
+        assertEquals(0.0f, pose.rollDegrees(), EPSILON);
+        assertEquals(1.0f, pose.scaleWidth(), EPSILON);
+        assertEquals(1.0f, pose.scaleHeight(), EPSILON);
+        assertEquals(1.0f, pose.scaleDepth(), EPSILON);
+    }
+
+    private static void assertPropPoseRest(DecorativePropArticulatedRenderer.PropPose pose) {
+        assertEquals(0.0f, pose.verticalOffset(), EPSILON);
+        assertEquals(1.0f, pose.scaleY(), EPSILON);
+        assertEquals(1.0f, pose.scaleXZ(), EPSILON);
+        assertEquals(0.0f, pose.tiltXDegrees(), EPSILON);
+        assertEquals(0.0f, pose.tiltZDegrees(), EPSILON);
+    }
+
+    //? if neoforge {
+    private static void assertReactorPoseRest(TwilightMechanismArticulatedRenderer.CarminiteReactorKinematicPose pose) {
+        assertEquals(0.0f, pose.axialOffset(), EPSILON);
+        assertEquals(1.0f, pose.scaleLateral(), EPSILON);
+        assertEquals(1.0f, pose.scaleDepth(), EPSILON);
+        assertEquals(0.0f, pose.twistDegrees(), EPSILON);
+    }
+
+    private static void assertJarPoseRest(TwilightMechanismArticulatedRenderer.JarKinematicPose pose) {
+        assertEquals(0.0f, pose.verticalOffset(), EPSILON);
+        assertEquals(1.0f, pose.scaleY(), EPSILON);
+        assertEquals(1.0f, pose.scaleXZ(), EPSILON);
+        assertEquals(0.0f, pose.wiggleXDegrees(), EPSILON);
+        assertEquals(0.0f, pose.wiggleZDegrees(), EPSILON);
+    }
+    //?}
+
+    private static LevelAccessor createSoundRecordingLevel(
+            boolean clientSide,
+            RandomSource random,
+            List<SoundEvent> recordedSounds,
+            List<Float> recordedPitches
+    ) {
+        return (LevelAccessor) Proxy.newProxyInstance(
+                LevelAccessor.class.getClassLoader(),
+                new Class<?>[] {LevelAccessor.class},
+                (proxy, method, args) -> {
+                    String name = method.getName();
+                    if ("isClientSide".equals(name)) {
+                        return clientSide;
+                    }
+                    if ("getRandom".equals(name)) {
+                        return random;
+                    }
+                    if ("playSound".equals(name) && args != null) {
+                        for (int i = 0; i < args.length; i++) {
+                            if (args[i] instanceof SoundEvent sound) {
+                                recordedSounds.add(sound);
+                                if (args.length >= 2 && args[args.length - 1] instanceof Float pitch) {
+                                    recordedPitches.add(pitch);
+                                }
+                                break;
+                            }
+                        }
+                        return null;
+                    }
+                    Class<?> returnType = method.getReturnType();
+                    if (returnType == boolean.class) {
+                        return false;
+                    }
+                    if (returnType == int.class) {
+                        return 0;
+                    }
+                    if (returnType == long.class) {
+                        return 0L;
+                    }
+                    if (returnType == float.class) {
+                        return 0.0f;
+                    }
+                    if (returnType == double.class) {
+                        return 0.0d;
+                    }
+                    return null;
+                }
+        );
     }
 }
