@@ -52,6 +52,8 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 
+import java.util.Set;
+
 @EventBusSubscriber(modid = InfinityButtons.MOD_ID, value = Dist.CLIENT)
 public class InfinityButtonsClient {
 
@@ -135,7 +137,13 @@ public class InfinityButtonsClient {
 
     @SubscribeEvent
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
+        RenderLevelStageEvent.Stage stage = event.getStage();
+        boolean opaquePass;
+        if (stage == RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
+            opaquePass = true;
+        } else if (stage == RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
+            opaquePass = false;
+        } else {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
@@ -145,8 +153,24 @@ public class InfinityButtonsClient {
         }
         MultiBufferSource.BufferSource bufferSource = minecraft.renderBuffers().bufferSource();
         float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        ClientButtonAnimationRenderer.render(level, event.getPoseStack(), bufferSource, event.getCamera(), partialTick);
-        bufferSource.endBatch();
+        Set<RenderType> usedRenderTypes = opaquePass
+                ? ClientButtonAnimationRenderer.renderOpaque(
+                        level, event.getPoseStack(), bufferSource, event.getCamera(), partialTick)
+                : ClientButtonAnimationRenderer.renderTranslucent(
+                        level, event.getPoseStack(), bufferSource, event.getCamera(), partialTick);
+        flushUsedRenderTypes(bufferSource, usedRenderTypes);
+    }
+
+    public static void flushUsedRenderTypes(
+            MultiBufferSource.BufferSource bufferSource,
+            Set<RenderType> usedRenderTypes
+    ) {
+        if (usedRenderTypes.isEmpty()) {
+            return;
+        }
+        for (RenderType renderType : usedRenderTypes) {
+            bufferSource.endBatch(renderType);
+        }
     }
 
     @SubscribeEvent
