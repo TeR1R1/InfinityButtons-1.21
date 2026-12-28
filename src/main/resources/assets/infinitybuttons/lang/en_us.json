@@ -442,5 +442,8 @@
   "block.infinitybuttons.toms_inventory_connector_secret_button": "Inventory Connector Secret Button",
   "block.infinitybuttons.toms_trim_secret_button": "Inventory Trim Secret Button",
   "block.infinitybuttons.toms_storage_terminal_button": "Storage Terminal Switch Button",
-  "block.infinitybuttons.toms_crafting_terminal_button": "Crafting Terminal Switch Button"
+  "block.infinitybuttons.toms_crafting_terminal_button": "Crafting Terminal Switch Button",
+  "block.infinitybuttons.lootr_trophy_button": "Lootr Trophy Button",
+  "block.infinitybuttons.lootr_barrel_secret_button": "Lootr Barrel Secret Button",
+  "block.infinitybuttons.lootr_opened_barrel_secret_button": "Opened Lootr Barrel Secret Button"
 }

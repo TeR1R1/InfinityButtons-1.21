@@ -220,7 +220,8 @@ class DualSidedIsolationTest {
                 "net/larsmans/infinitybuttons/compat/anotherfurniture/AnotherFurnitureCompat",
                 "net/larsmans/infinitybuttons/compat/deeperdarker/DeeperDarkerCompat",
                 "net/larsmans/infinitybuttons/compat/aether/AetherCompat",
-                "net/larsmans/infinitybuttons/compat/tomsstorage/TomsStorageCompat"
+                "net/larsmans/infinitybuttons/compat/tomsstorage/TomsStorageCompat",
+                "net/larsmans/infinitybuttons/compat/lootr/LootrCompat"
         );
         for (String internalName : expectedCommon) {
             assertFalse(

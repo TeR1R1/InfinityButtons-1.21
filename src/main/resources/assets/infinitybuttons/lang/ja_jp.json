@@ -442,5 +442,8 @@
   "block.infinitybuttons.toms_inventory_connector_secret_button": "インベントリコネクタの隠しボタン",
   "block.infinitybuttons.toms_trim_secret_button": "インベントリトリムの隠しボタン",
   "block.infinitybuttons.toms_storage_terminal_button": "ストレージターミナルスイッチボタン",
-  "block.infinitybuttons.toms_crafting_terminal_button": "クラフティングターミナルスイッチボタン"
+  "block.infinitybuttons.toms_crafting_terminal_button": "クラフティングターミナルスイッチボタン",
+  "block.infinitybuttons.lootr_trophy_button": "戦利品トロフィーボタン",
+  "block.infinitybuttons.lootr_barrel_secret_button": "戦利品樽の隠しボタン",
+  "block.infinitybuttons.lootr_opened_barrel_secret_button": "開封済み戦利品樽の隠しボタン"
 }

@@ -442,5 +442,8 @@
   "block.infinitybuttons.toms_inventory_connector_secret_button": "Inventarverbinder-Geheimknopf",
   "block.infinitybuttons.toms_trim_secret_button": "Inventarverkleidungs-Geheimknopf",
   "block.infinitybuttons.toms_storage_terminal_button": "Lagerterminal-Schaltknopf",
-  "block.infinitybuttons.toms_crafting_terminal_button": "Werkbankterminal-Schaltknopf"
+  "block.infinitybuttons.toms_crafting_terminal_button": "Werkbankterminal-Schaltknopf",
+  "block.infinitybuttons.lootr_trophy_button": "Lootr-Trophäenknopf",
+  "block.infinitybuttons.lootr_barrel_secret_button": "Lootr-Fass-Geheimknopf",
+  "block.infinitybuttons.lootr_opened_barrel_secret_button": "Geöffneter Lootr-Fass-Geheimknopf"
 }

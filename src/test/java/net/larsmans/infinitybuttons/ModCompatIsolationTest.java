@@ -78,6 +78,10 @@ import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageBlocks;
 import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageCompat;
 import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageItems;
 import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageSecretButton;
+import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
+import net.larsmans.infinitybuttons.compat.lootr.LootrCompat;
+import net.larsmans.infinitybuttons.compat.lootr.LootrItems;
+import net.larsmans.infinitybuttons.compat.lootr.LootrSecretButton;
 //? if neoforge {
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestCompat;
@@ -195,6 +199,26 @@ class ModCompatIsolationTest {
                     "Expected AbstractSecretButton hierarchy for " + entry.getId());
             assertFalse(block instanceof EntityBlock,
                     "Tom's Simple Storage compat blocks must stay zero-BlockEntity: " + entry.getId());
+        }
+        assertEquals(3, LootrBlocks.BLOCKS.getEntries().size(), "Expected 3 Lootr compat blocks");
+        assertEquals(3, LootrItems.ITEMS.getEntries().size(), "Expected 3 Lootr compat items");
+        assertEquals(
+                Set.of(
+                        "lootr_trophy_button",
+                        "lootr_barrel_secret_button",
+                        "lootr_opened_barrel_secret_button"
+                ),
+                blockPaths(LootrBlocks.BLOCKS.getEntries()),
+                "Expected exact Lootr compat block IDs"
+        );
+        for (RegistryEntry<? extends Block> entry : LootrBlocks.BLOCKS.getEntries()) {
+            Block block = TestBlockFactory.constructCompatTestBlock(entry);
+            assertTrue(block instanceof LootrSecretButton,
+                    "Expected LootrSecretButton for " + entry.getId());
+            assertTrue(block instanceof AbstractSecretButton,
+                    "Expected AbstractSecretButton hierarchy for " + entry.getId());
+            assertFalse(block instanceof EntityBlock,
+                    "Lootr compat blocks must stay zero-BlockEntity: " + entry.getId());
         }
         //? if neoforge {
         assertEquals(14, TwilightForestBlocks.BLOCKS.getEntries().size(), "Expected 14 Twilight Forest compat blocks");
@@ -959,6 +983,13 @@ class ModCompatIsolationTest {
                 TomsStorageCompat.TOMS_STORAGE_MOD_ID,
                 failures
         );
+        verifyDatapackConditions(
+                dataRoot,
+                itemPaths(LootrItems.ITEMS.getEntries()),
+                "compat/lootr/",
+                LootrCompat.LOOTR_MOD_ID,
+                failures
+        );
         //? if neoforge {
         verifyDatapackConditions(dataRoot, itemPaths(TwilightForestItems.ITEMS.getEntries()), TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, failures);
         //?} else {
@@ -989,12 +1020,13 @@ class ModCompatIsolationTest {
         allCompatBlocks.addAll(blockPaths(ExposureBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(AetherBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(TomsStorageBlocks.BLOCKS.getEntries()));
+        allCompatBlocks.addAll(blockPaths(LootrBlocks.BLOCKS.getEntries()));
         //? if neoforge {
         allCompatBlocks.addAll(blockPaths(TwilightForestBlocks.BLOCKS.getEntries()));
         //?} else {
         /*allCompatBlocks.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(156, allCompatBlocks.size(), "Expected 156 total compat blocks");
+        assertEquals(159, allCompatBlocks.size(), "Expected 159 total compat blocks");
 
         Set<String> allCompatItems = new TreeSet<>();
         allCompatItems.addAll(itemPaths(CreateItems.ITEMS.getEntries()));
@@ -1009,12 +1041,13 @@ class ModCompatIsolationTest {
         allCompatItems.addAll(itemPaths(ExposureItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(AetherItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(TomsStorageItems.ITEMS.getEntries()));
+        allCompatItems.addAll(itemPaths(LootrItems.ITEMS.getEntries()));
         //? if neoforge {
         allCompatItems.addAll(itemPaths(TwilightForestItems.ITEMS.getEntries()));
         //?} else {
         /*allCompatItems.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(153, allCompatItems.size(), "Expected 153 total compat items");
+        assertEquals(156, allCompatItems.size(), "Expected 156 total compat items");
 
         List<String> failures = new ArrayList<>();
 
@@ -1110,6 +1143,7 @@ class ModCompatIsolationTest {
         map.put("exposure", "exposure");
         map.put("aether", "aether");
         map.put("tomsstorage", "toms_storage");
+        map.put("lootr", "lootr");
         return Map.copyOf(map);
     }
 
@@ -1135,6 +1169,7 @@ class ModCompatIsolationTest {
         map.put("exposure", "Exposure");
         map.put("aether", "The Aether");
         map.put("toms_storage", "Tom's Simple Storage Mod");
+        map.put("lootr", "Lootr");
         return Map.copyOf(map);
     }
 
@@ -1158,8 +1193,8 @@ class ModCompatIsolationTest {
         Set<String> expectedFabricCompatIds = new TreeSet<>(expectedNeoForgeCompatIds);
         expectedFabricCompatIds.removeAll(NEOFORGE_ONLY_COMPAT_MOD_IDS);
 
-        assertEquals(20, expectedNeoForgeCompatIds.size(), "Expected 20 NeoForge optional compat mods");
-        assertEquals(18, expectedFabricCompatIds.size(), "Expected 18 Fabric optional compat mods");
+        assertEquals(21, expectedNeoForgeCompatIds.size(), "Expected 21 NeoForge optional compat mods");
+        assertEquals(19, expectedFabricCompatIds.size(), "Expected 19 Fabric optional compat mods");
 
         // 2. Verify src/main/templates/fabric.mod.json suggests block
         Path fabricModTemplate = repoRoot.resolve("src/main/templates/fabric.mod.json");
@@ -1328,6 +1363,7 @@ class ModCompatIsolationTest {
         map.put("io/github/mortuusars/exposure/", "net/larsmans/infinitybuttons/compat/exposure/");
         map.put("com/aetherteam/aether/", "net/larsmans/infinitybuttons/compat/aether/");
         map.put("com/tom/storagemod/", "net/larsmans/infinitybuttons/compat/tomsstorage/");
+        map.put("noobanidus/mods/lootr/", "net/larsmans/infinitybuttons/compat/lootr/");
         return Map.copyOf(map);
     }
 
@@ -1359,6 +1395,8 @@ class ModCompatIsolationTest {
                 () -> Class.forName("com.aetherteam.aether.Aether"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("com.tom.storagemod.StorageMod"));
+        assertThrows(ClassNotFoundException.class,
+                () -> Class.forName("noobanidus.mods.lootr.common.api.LootrAPI"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("snownee.jade.api.IWailaPlugin"));
         assertThrows(ClassNotFoundException.class,
@@ -1506,6 +1544,19 @@ class ModCompatIsolationTest {
                 "Expected injected Tom's Storage reference in always-loaded TomsStorageCompat to be flagged");
         assertTrue(tomsViolations.get(0).contains("net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageCompat"),
                 "Expected violation message to report TomsStorageCompat, got: " + tomsViolations);
+
+        CompiledClass leakingLootrCompat = new CompiledClass(
+                "net/larsmans/infinitybuttons/compat/lootr/LootrCompat",
+                new ConstantPoolSnapshot(
+                        List.of("noobanidus/mods/lootr/common/api/LootrAPI"),
+                        List.of("Lnoobanidus/mods/lootr/common/api/LootrAPI;")
+                )
+        );
+        List<String> lootrViolations = findOptionalModViolations(List.of(leakingLootrCompat));
+        assertFalse(lootrViolations.isEmpty(),
+                "Expected injected Lootr reference in always-loaded LootrCompat to be flagged");
+        assertTrue(lootrViolations.get(0).contains("net.larsmans.infinitybuttons.compat.lootr.LootrCompat"),
+                "Expected violation message to report LootrCompat, got: " + lootrViolations);
 
         CompiledClass allowedCreateImpl = new CompiledClass(
                 "net/larsmans/infinitybuttons/compat/create/CreateContraptionCompat",

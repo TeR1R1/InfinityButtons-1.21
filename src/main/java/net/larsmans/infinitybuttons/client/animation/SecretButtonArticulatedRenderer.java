@@ -51,7 +51,7 @@ public final class SecretButtonArticulatedRenderer implements ArticulatedButtonR
     @Override
     @Nullable
     public BlockRenderLayerHelper.RenderLayer resolveRenderLayer(BlockState state) {
-        return null;
+        return BlockRenderLayerHelper.classify(state.getBlock());
     }
 
     /**

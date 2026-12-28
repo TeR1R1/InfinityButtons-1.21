@@ -57,6 +57,7 @@
     "deeperdarker": "*",
     "exposure": "*",
     "aether": "*",
-    "toms_storage": "*"
+    "toms_storage": "*",
+    "lootr": "*"
   }
 }

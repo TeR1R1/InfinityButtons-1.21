@@ -442,5 +442,8 @@
   "block.infinitybuttons.toms_inventory_connector_secret_button": "인벤토리 커넥터 비밀 버튼",
   "block.infinitybuttons.toms_trim_secret_button": "인벤토리 트림 비밀 버튼",
   "block.infinitybuttons.toms_storage_terminal_button": "스토리지 터미널 스위치 버튼",
-  "block.infinitybuttons.toms_crafting_terminal_button": "크래프팅 터미널 스위치 버튼"
+  "block.infinitybuttons.toms_crafting_terminal_button": "크래프팅 터미널 스위치 버튼",
+  "block.infinitybuttons.lootr_trophy_button": "전리품 트로피 버튼",
+  "block.infinitybuttons.lootr_barrel_secret_button": "전리품 통 비밀 버튼",
+  "block.infinitybuttons.lootr_opened_barrel_secret_button": "열린 전리품 통 비밀 버튼"
 }

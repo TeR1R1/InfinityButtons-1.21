@@ -78,6 +78,14 @@
     {
       "id": "infinitybuttons:toms_crafting_terminal_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:lootr_barrel_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:lootr_opened_barrel_secret_button",
+      "required": false
     }
   ]
 }
