@@ -9,6 +9,15 @@ import net.larsmans.infinitybuttons.block.custom.button.TrophyButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
 import net.larsmans.infinitybuttons.compat.RecipeViewerInfoHelper;
+import net.larsmans.infinitybuttons.compat.aether.AetherBlockEntities;
+import net.larsmans.infinitybuttons.compat.aether.AetherBlocks;
+import net.larsmans.infinitybuttons.compat.aether.AetherCelestialBlockEntity;
+import net.larsmans.infinitybuttons.compat.aether.AetherCelestialButton;
+import net.larsmans.infinitybuttons.compat.aether.AetherCompat;
+import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlockEntities;
+import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlocks;
+import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureCompat;
+import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureMechanismBlockEntity;
 import net.larsmans.infinitybuttons.compat.bop.BopBlockEntities;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopCompat;
@@ -16,6 +25,16 @@ import net.larsmans.infinitybuttons.compat.bop.BopFantasyAnimation;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyBlockEntity;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
+import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlockEntities;
+import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlockEntity;
+import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlocks;
+import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerButton;
+import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerCompat;
+import net.larsmans.infinitybuttons.compat.exposure.ExposureBlockEntities;
+import net.larsmans.infinitybuttons.compat.exposure.ExposureBlocks;
+import net.larsmans.infinitybuttons.compat.exposure.ExposureCompat;
+import net.larsmans.infinitybuttons.compat.exposure.ExposureOpticalBlockEntity;
+import net.larsmans.infinitybuttons.compat.exposure.ExposureOpticalButton;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlockEntities;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
@@ -47,6 +66,11 @@ import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestCompat;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightJarButton;
 //?}
+import net.larsmans.infinitybuttons.compat.waystones.WaystonesBlockEntities;
+import net.larsmans.infinitybuttons.compat.waystones.WaystonesBlocks;
+import net.larsmans.infinitybuttons.compat.waystones.WaystonesCompat;
+import net.larsmans.infinitybuttons.compat.waystones.WaystonesRunicBlockEntity;
+import net.larsmans.infinitybuttons.compat.waystones.WaystonesRunicButton;
 import net.larsmans.infinitybuttons.platform.IBServices;
 import net.larsmans.infinitybuttons.registry.IBRegistrationHelpers;
 import net.minecraft.core.BlockPos;
@@ -134,6 +158,26 @@ public final class CrossModCompatibilityGameTests {
             GameTestRegistrarSupport.test(
                     "twilight_forest_buttons_behavior_lighting_and_reset",
                     CrossModCompatibilityGameTests::twilightForestButtonsBehaviorLightingAndReset
+            ),
+            GameTestRegistrarSupport.test(
+                    "aether_celestial_buttons_behavior_lighting_and_reset",
+                    CrossModCompatibilityGameTests::aetherCelestialButtonsBehaviorLightingAndReset
+            ),
+            GameTestRegistrarSupport.test(
+                    "another_furniture_service_bell_button_interact_signal_and_reset",
+                    CrossModCompatibilityGameTests::anotherFurnitureServiceBellButtonInteractSignalAndReset
+            ),
+            GameTestRegistrarSupport.test(
+                    "deeper_darker_buttons_behavior_lighting_and_reset",
+                    CrossModCompatibilityGameTests::deeperDarkerButtonsBehaviorLightingAndReset
+            ),
+            GameTestRegistrarSupport.test(
+                    "exposure_lightroom_button_interact_lighting_and_reset",
+                    CrossModCompatibilityGameTests::exposureLightroomButtonInteractLightingAndReset
+            ),
+            GameTestRegistrarSupport.test(
+                    "waystones_runic_buttons_behavior_lighting_and_reset",
+                    CrossModCompatibilityGameTests::waystonesRunicButtonsBehaviorLightingAndReset
             )
     );
     *///?}
@@ -255,13 +299,25 @@ public final class CrossModCompatibilityGameTests {
                 helper,
                 recipeManager,
                 MyNethersDelightCompat.MY_NETHERS_DELIGHT_MOD_ID,
-                ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "blazier_button")
-        ) || !verifyConditionalCompatEntry(
-                helper,
-                recipeManager,
-                MyNethersDelightCompat.MY_NETHERS_DELIGHT_MOD_ID,
                 ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "nether_stove_secret_button")
         )) {
+            return;
+        }
+        boolean mndLoaded = IBServices.PLATFORM.isModLoaded(MyNethersDelightCompat.MY_NETHERS_DELIGHT_MOD_ID);
+        ResourceLocation blazierButtonId = ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "blazier_button");
+        if (BuiltInRegistries.BLOCK.containsKey(blazierButtonId) != mndLoaded) {
+            GameTestBlockSupport.fail(helper, "Block " + blazierButtonId + " presence ("
+                    + BuiltInRegistries.BLOCK.containsKey(blazierButtonId)
+                    + ") did not match mod '" + MyNethersDelightCompat.MY_NETHERS_DELIGHT_MOD_ID + "' loaded state (" + mndLoaded + ")");
+            return;
+        }
+        boolean mndBlazierItemPresent = BuiltInRegistries.ITEM.containsKey(
+                ResourceLocation.fromNamespaceAndPath(MyNethersDelightCompat.MY_NETHERS_DELIGHT_MOD_ID, "blazier")
+        );
+        if (hasRecipe(recipeManager, blazierButtonId) != (mndLoaded && mndBlazierItemPresent)) {
+            GameTestBlockSupport.fail(helper, "Recipe " + blazierButtonId + " presence ("
+                    + hasRecipe(recipeManager, blazierButtonId)
+                    + ") did not match expected state (" + (mndLoaded && mndBlazierItemPresent) + ")");
             return;
         }
 
@@ -329,6 +385,85 @@ public final class CrossModCompatibilityGameTests {
                     recipeManager,
                     FarmersDelightCompat.FARMERS_DELIGHT_MOD_ID,
                     ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, fdId)
+            )) {
+                return;
+            }
+        }
+
+        for (AetherCelestialButton.Variant variant : AetherCelestialButton.Variant.values()) {
+            if (!verifyConditionalCompatEntry(
+                    helper,
+                    recipeManager,
+                    AetherCompat.AETHER_MOD_ID,
+                    ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, variant.blockId())
+            )) {
+                return;
+            }
+        }
+        for (String aetherId : List.of(
+                "carved_stone_secret_button",
+                "angelic_stone_secret_button",
+                "hellfire_stone_secret_button",
+                "ambrosium_torch_button"
+        )) {
+            if (!verifyConditionalCompatEntry(
+                    helper,
+                    recipeManager,
+                    AetherCompat.AETHER_MOD_ID,
+                    ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, aetherId)
+            )) {
+                return;
+            }
+        }
+        boolean aetherLoaded = IBServices.PLATFORM.isModLoaded(AetherCompat.AETHER_MOD_ID);
+        ResourceLocation ambrosiumWallId = ResourceLocation.fromNamespaceAndPath(
+                InfinityButtons.MOD_ID,
+                "ambrosium_wall_torch_button"
+        );
+        if (BuiltInRegistries.BLOCK.containsKey(ambrosiumWallId) != aetherLoaded) {
+            GameTestBlockSupport.fail(helper, "Block " + ambrosiumWallId + " presence ("
+                    + BuiltInRegistries.BLOCK.containsKey(ambrosiumWallId)
+                    + ") did not match mod '" + AetherCompat.AETHER_MOD_ID + "' loaded state (" + aetherLoaded + ")");
+            return;
+        }
+
+        if (!verifyConditionalCompatEntry(
+                helper,
+                recipeManager,
+                AnotherFurnitureCompat.ANOTHER_FURNITURE_MOD_ID,
+                ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "service_bell_button")
+        )) {
+            return;
+        }
+
+        for (DeeperDarkerButton.Variant variant : DeeperDarkerButton.Variant.values()) {
+            if (!verifyConditionalCompatEntry(
+                    helper,
+                    recipeManager,
+                    DeeperDarkerCompat.DEEPER_DARKER_MOD_ID,
+                    ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, variant.blockId())
+            )) {
+                return;
+            }
+        }
+
+        for (ExposureOpticalButton.Variant variant : ExposureOpticalButton.Variant.values()) {
+            if (!verifyConditionalCompatEntry(
+                    helper,
+                    recipeManager,
+                    ExposureCompat.EXPOSURE_MOD_ID,
+                    ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, variant.blockId())
+            )) {
+                return;
+            }
+        }
+
+        for (WaystonesRunicButton.Variant variant : WaystonesRunicButton.Variant.values()) {
+            if (!verifyConditionalCompatEntry(
+                    helper,
+                    recipeManager,
+                    WaystonesCompat.WAYSTONES_MOD_ID,
+                    ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, variant.blockId())
             )) {
                 return;
             }
@@ -904,6 +1039,425 @@ public final class CrossModCompatibilityGameTests {
         });
     }
     //?}
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty")
+    //?}
+    public static void aetherCelestialButtonsBehaviorLightingAndReset(GameTestHelper helper) {
+        if (AetherBlockEntities.BLOCK_ENTITIES.getEntries().size() != 1) {
+            GameTestBlockSupport.fail(helper, "Expected 1 Aether celestial BlockEntityType, found "
+                    + AetherBlockEntities.BLOCK_ENTITIES.getEntries().size());
+            return;
+        }
+        for (AetherCelestialButton.Variant variant : AetherCelestialButton.Variant.values()) {
+            if (AetherCelestialButton.createProperties(variant) == null) {
+                GameTestBlockSupport.fail(helper, variant.blockId() + " returned null properties");
+                return;
+            }
+            if (variant.restingLight() < 0 || variant.pressedLight() <= variant.restingLight() || variant.pressedLight() > 15) {
+                GameTestBlockSupport.fail(helper, variant.blockId() + " has invalid light progression: "
+                        + variant.restingLight() + " -> " + variant.pressedLight());
+                return;
+            }
+            if (variant.pressTicks() <= 0) {
+                GameTestBlockSupport.fail(helper, variant.blockId() + " has non-positive press ticks: " + variant.pressTicks());
+                return;
+            }
+            if (variant.lightLevel(false) != variant.restingLight()
+                    || variant.lightLevel(true) != variant.pressedLight()) {
+                GameTestBlockSupport.fail(helper, variant.blockId() + " lightLevel(pressed) mismatch");
+                return;
+            }
+        }
+
+        if (!assertExpectedCompatModLoaded(helper, AetherCompat.AETHER_MOD_ID)) {
+            return;
+        }
+        if (!IBServices.PLATFORM.isModLoaded(AetherCompat.AETHER_MOD_ID)) {
+            helper.succeed();
+            return;
+        }
+
+        BlockPos aercloudPos = new BlockPos(1, 2, 1);
+        BlockPos altarPos = new BlockPos(2, 2, 1);
+        BlockPos mimicPos = new BlockPos(3, 2, 1);
+        for (BlockPos pos : List.of(aercloudPos, altarPos, mimicPos)) {
+            helper.setBlock(pos.below(), Blocks.STONE);
+        }
+
+        helper.setBlock(aercloudPos, AetherBlocks.BLUE_AERCLOUD_BUTTON.get().defaultBlockState());
+        helper.setBlock(altarPos, AetherBlocks.AETHER_ALTAR_BUTTON.get().defaultBlockState());
+        helper.setBlock(mimicPos, AetherBlocks.CHEST_MIMIC_BUTTON.get().defaultBlockState());
+
+        Player player = GameTestBlockSupport.makePlayer(helper, GameType.SURVIVAL);
+        for (BlockPos pos : List.of(aercloudPos, altarPos, mimicPos)) {
+            if (!(helper.getLevel().getBlockEntity(helper.absolutePos(pos)) instanceof AetherCelestialBlockEntity)) {
+                GameTestBlockSupport.fail(helper, "Expected AetherCelestialBlockEntity at " + pos);
+                return;
+            }
+            BlockState restingState = helper.getBlockState(pos);
+            AetherCelestialButton celestial = (AetherCelestialButton) restingState.getBlock();
+            if (restingState.getLightEmission() != celestial.getVariant().restingLight()) {
+                GameTestBlockSupport.fail(helper, celestial.getVariant().blockId() + " resting light mismatch");
+                return;
+            }
+            InteractionResult res = GameTestBlockSupport.useWithoutItemOnFace(helper, pos, player, Direction.UP);
+            if (!res.consumesAction()
+                    || !GameTestBlockSupport.checkProperty(helper, pos, AbstractButton.PRESSED, true, "AetherCelestialButton pressed")
+                    || !GameTestBlockSupport.checkSignal(helper, pos, Direction.UP, 15, 15, "AetherCelestialButton active signal")) {
+                return;
+            }
+            if (helper.getBlockState(pos).getLightEmission() != celestial.getVariant().pressedLight()) {
+                GameTestBlockSupport.fail(helper, celestial.getVariant().blockId() + " pressed light mismatch");
+                return;
+            }
+        }
+
+        InteractionResult toggleOff = GameTestBlockSupport.useWithoutItemOnFace(helper, mimicPos, player, Direction.UP);
+        if (!toggleOff.consumesAction()
+                || !GameTestBlockSupport.checkProperty(helper, mimicPos, AbstractButton.PRESSED, false, "ChestMimicButton toggle off")
+                || !GameTestBlockSupport.checkSignal(helper, mimicPos, Direction.UP, 0, 0, "ChestMimicButton signal off")) {
+            return;
+        }
+
+        helper.runAtTickTime(27, () -> {
+            if (!GameTestBlockSupport.checkProperty(helper, aercloudPos, AbstractButton.PRESSED, false, "BlueAercloud auto-released after 25t")
+                    || !GameTestBlockSupport.checkSignal(helper, aercloudPos, Direction.UP, 0, 0, "BlueAercloud signal reset")
+                    || !GameTestBlockSupport.checkProperty(helper, altarPos, AbstractButton.PRESSED, true, "AetherAltar still active at 27t")) {
+                return;
+            }
+        });
+        helper.runAtTickTime(32, () -> {
+            if (!GameTestBlockSupport.checkProperty(helper, altarPos, AbstractButton.PRESSED, false, "AetherAltar auto-released after 30t")
+                    || !GameTestBlockSupport.checkSignal(helper, altarPos, Direction.UP, 0, 0, "AetherAltar signal reset")) {
+                return;
+            }
+            helper.succeed();
+        });
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty")
+    //?}
+    public static void anotherFurnitureServiceBellButtonInteractSignalAndReset(GameTestHelper helper) {
+        if (AnotherFurnitureBlockEntities.BLOCK_ENTITIES.getEntries().size() != 1) {
+            GameTestBlockSupport.fail(helper, "Expected 1 Another Furniture mechanism BlockEntityType, found "
+                    + AnotherFurnitureBlockEntities.BLOCK_ENTITIES.getEntries().size());
+            return;
+        }
+
+        if (!assertExpectedCompatModLoaded(helper, AnotherFurnitureCompat.ANOTHER_FURNITURE_MOD_ID)) {
+            return;
+        }
+        if (!IBServices.PLATFORM.isModLoaded(AnotherFurnitureCompat.ANOTHER_FURNITURE_MOD_ID)) {
+            helper.succeed();
+            return;
+        }
+
+        BlockPos supportPos = new BlockPos(2, 1, 2);
+        BlockPos bellPos = new BlockPos(2, 2, 2);
+        helper.setBlock(supportPos, Blocks.STONE);
+        helper.setBlock(bellPos, AnotherFurnitureBlocks.SERVICE_BELL_BUTTON.get().defaultBlockState()
+                .setValue(AbstractHorizontalButton.FACING, Direction.NORTH));
+
+        if (!(helper.getLevel().getBlockEntity(helper.absolutePos(bellPos)) instanceof AnotherFurnitureMechanismBlockEntity)) {
+            GameTestBlockSupport.fail(helper, "Expected AnotherFurnitureMechanismBlockEntity at service_bell_button position");
+            return;
+        }
+
+        Player player = GameTestBlockSupport.makePlayer(helper, GameType.SURVIVAL);
+        InteractionResult pressRes = GameTestBlockSupport.useWithoutItemOnFace(helper, bellPos, player, Direction.UP);
+        if (!pressRes.consumesAction()
+                || !GameTestBlockSupport.checkProperty(helper, bellPos, AbstractHorizontalButton.PRESSED, true, "ServiceBellButton pressed")
+                || !GameTestBlockSupport.checkSignal(helper, bellPos, Direction.UP, 15, 15, "ServiceBellButton active signal")) {
+            return;
+        }
+
+        helper.runAfterDelay(22, () -> {
+            if (!GameTestBlockSupport.checkProperty(helper, bellPos, AbstractHorizontalButton.PRESSED, false, "ServiceBellButton reset after 20t")
+                    || !GameTestBlockSupport.checkSignal(helper, bellPos, Direction.UP, 0, 0, "ServiceBellButton signal reset")) {
+                return;
+            }
+            helper.succeed();
+        });
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty")
+    //?}
+    public static void deeperDarkerButtonsBehaviorLightingAndReset(GameTestHelper helper) {
+        if (DeeperDarkerBlockEntities.BLOCK_ENTITIES.getEntries().size() != 1) {
+            GameTestBlockSupport.fail(helper, "Expected 1 Deeper and Darker BlockEntityType, found "
+                    + DeeperDarkerBlockEntities.BLOCK_ENTITIES.getEntries().size());
+            return;
+        }
+        for (DeeperDarkerButton.Variant variant : DeeperDarkerButton.Variant.values()) {
+            if (DeeperDarkerButton.createProperties(variant) == null) {
+                GameTestBlockSupport.fail(helper, variant.blockId() + " returned null properties");
+                return;
+            }
+            if (variant.restingLight() < 0 || variant.pressedLight() <= variant.restingLight() || variant.pressedLight() > 15) {
+                GameTestBlockSupport.fail(helper, variant.blockId() + " has invalid light progression: "
+                        + variant.restingLight() + " -> " + variant.pressedLight());
+                return;
+            }
+            if (variant.pressTicks() <= 0) {
+                GameTestBlockSupport.fail(helper, variant.blockId() + " has non-positive press ticks: " + variant.pressTicks());
+                return;
+            }
+            if (variant.lightLevel(false) != variant.restingLight()
+                    || variant.lightLevel(true) != variant.pressedLight()) {
+                GameTestBlockSupport.fail(helper, variant.blockId() + " lightLevel(pressed) mismatch");
+                return;
+            }
+        }
+
+        if (!assertExpectedCompatModLoaded(helper, DeeperDarkerCompat.DEEPER_DARKER_MOD_ID)) {
+            return;
+        }
+        if (!IBServices.PLATFORM.isModLoaded(DeeperDarkerCompat.DEEPER_DARKER_MOD_ID)) {
+            helper.succeed();
+            return;
+        }
+
+        BlockPos vasePos = new BlockPos(1, 2, 1);
+        BlockPos jawPos = new BlockPos(2, 2, 1);
+        BlockPos transmitterPos = new BlockPos(3, 2, 1);
+        BlockPos gleamPos = new BlockPos(4, 2, 1);
+        for (BlockPos pos : List.of(vasePos, jawPos, transmitterPos, gleamPos)) {
+            helper.setBlock(pos.below(), Blocks.STONE);
+        }
+
+        helper.setBlock(vasePos, DeeperDarkerBlocks.ANCIENT_VASE_BUTTON.get().defaultBlockState());
+        helper.setBlock(jawPos, DeeperDarkerBlocks.SCULK_JAW_BUTTON.get().defaultBlockState());
+        helper.setBlock(transmitterPos, DeeperDarkerBlocks.SCULK_TRANSMITTER_BUTTON.get().defaultBlockState());
+        helper.setBlock(gleamPos, DeeperDarkerBlocks.POROUS_SCULK_GLEAM_BUTTON.get().defaultBlockState());
+
+        Player player = GameTestBlockSupport.makePlayer(helper, GameType.SURVIVAL);
+        for (BlockPos pos : List.of(vasePos, jawPos, transmitterPos, gleamPos)) {
+            if (!(helper.getLevel().getBlockEntity(helper.absolutePos(pos)) instanceof DeeperDarkerBlockEntity)) {
+                GameTestBlockSupport.fail(helper, "Expected DeeperDarkerBlockEntity at " + pos);
+                return;
+            }
+            BlockState restingState = helper.getBlockState(pos);
+            DeeperDarkerButton button = (DeeperDarkerButton) restingState.getBlock();
+            if (restingState.getLightEmission() != button.getVariant().restingLight()) {
+                GameTestBlockSupport.fail(helper, button.getVariant().blockId() + " resting light mismatch");
+                return;
+            }
+            InteractionResult res = GameTestBlockSupport.useWithoutItemOnFace(helper, pos, player, Direction.UP);
+            if (!res.consumesAction()
+                    || !GameTestBlockSupport.checkProperty(helper, pos, AbstractButton.PRESSED, true, "DeeperDarkerButton pressed")
+                    || !GameTestBlockSupport.checkSignal(helper, pos, Direction.UP, 15, 15, "DeeperDarkerButton active signal")) {
+                return;
+            }
+            if (helper.getBlockState(pos).getLightEmission() != button.getVariant().pressedLight()) {
+                GameTestBlockSupport.fail(helper, button.getVariant().blockId() + " pressed light mismatch");
+                return;
+            }
+        }
+
+        helper.runAtTickTime(22, () -> {
+            if (!GameTestBlockSupport.checkProperty(helper, vasePos, AbstractButton.PRESSED, false, "AncientVase auto-released after 20t")
+                    || !GameTestBlockSupport.checkSignal(helper, vasePos, Direction.UP, 0, 0, "AncientVase signal reset")
+                    || !GameTestBlockSupport.checkProperty(helper, jawPos, AbstractButton.PRESSED, true, "SculkJaw still active at 22t")) {
+                return;
+            }
+        });
+        helper.runAtTickTime(27, () -> {
+            if (!GameTestBlockSupport.checkProperty(helper, jawPos, AbstractButton.PRESSED, false, "SculkJaw auto-released after 25t")
+                    || !GameTestBlockSupport.checkProperty(helper, transmitterPos, AbstractButton.PRESSED, true, "SculkTransmitter still active at 27t")) {
+                return;
+            }
+        });
+        helper.runAtTickTime(32, () -> {
+            if (!GameTestBlockSupport.checkProperty(helper, transmitterPos, AbstractButton.PRESSED, false, "SculkTransmitter auto-released after 30t")
+                    || !GameTestBlockSupport.checkProperty(helper, gleamPos, AbstractButton.PRESSED, true, "PorousSculkGleam still active at 32t")) {
+                return;
+            }
+        });
+        helper.runAtTickTime(42, () -> {
+            if (!GameTestBlockSupport.checkProperty(helper, gleamPos, AbstractButton.PRESSED, false, "PorousSculkGleam auto-released after 40t")
+                    || !GameTestBlockSupport.checkSignal(helper, gleamPos, Direction.UP, 0, 0, "PorousSculkGleam signal reset")) {
+                return;
+            }
+            helper.succeed();
+        });
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty")
+    //?}
+    public static void exposureLightroomButtonInteractLightingAndReset(GameTestHelper helper) {
+        if (ExposureBlockEntities.BLOCK_ENTITIES.getEntries().size() != 1) {
+            GameTestBlockSupport.fail(helper, "Expected 1 Exposure optical BlockEntityType, found "
+                    + ExposureBlockEntities.BLOCK_ENTITIES.getEntries().size());
+            return;
+        }
+        for (ExposureOpticalButton.Variant variant : ExposureOpticalButton.Variant.values()) {
+            if (ExposureOpticalButton.createProperties(variant) == null) {
+                GameTestBlockSupport.fail(helper, variant.blockId() + " returned null properties");
+                return;
+            }
+            if (variant.restingLight() < 0 || variant.pressedLight() <= variant.restingLight() || variant.pressedLight() > 15) {
+                GameTestBlockSupport.fail(helper, variant.blockId() + " has invalid light progression: "
+                        + variant.restingLight() + " -> " + variant.pressedLight());
+                return;
+            }
+            if (variant.pressTicks() <= 0) {
+                GameTestBlockSupport.fail(helper, variant.blockId() + " has non-positive press ticks: " + variant.pressTicks());
+                return;
+            }
+            if (variant.lightLevel(false) != variant.restingLight()
+                    || variant.lightLevel(true) != variant.pressedLight()) {
+                GameTestBlockSupport.fail(helper, variant.blockId() + " lightLevel(pressed) mismatch");
+                return;
+            }
+        }
+
+        if (!assertExpectedCompatModLoaded(helper, ExposureCompat.EXPOSURE_MOD_ID)) {
+            return;
+        }
+        if (!IBServices.PLATFORM.isModLoaded(ExposureCompat.EXPOSURE_MOD_ID)) {
+            helper.succeed();
+            return;
+        }
+
+        BlockPos supportPos = new BlockPos(2, 1, 2);
+        BlockPos buttonPos = new BlockPos(2, 2, 2);
+        helper.setBlock(supportPos, Blocks.STONE);
+        helper.setBlock(buttonPos, ExposureBlocks.LIGHTROOM_PRINT_BUTTON.get().defaultBlockState());
+
+        if (!(helper.getLevel().getBlockEntity(helper.absolutePos(buttonPos)) instanceof ExposureOpticalBlockEntity)) {
+            GameTestBlockSupport.fail(helper, "Expected ExposureOpticalBlockEntity at lightroom_print_button position");
+            return;
+        }
+        ExposureOpticalButton.Variant lightroom = ExposureOpticalButton.Variant.LIGHTROOM_PRINT;
+        if (helper.getBlockState(buttonPos).getLightEmission() != lightroom.restingLight()) {
+            GameTestBlockSupport.fail(helper, "Expected LightroomPrintButton resting light " + lightroom.restingLight());
+            return;
+        }
+
+        Player player = GameTestBlockSupport.makePlayer(helper, GameType.SURVIVAL);
+        InteractionResult pressRes = GameTestBlockSupport.useWithoutItemOnFace(helper, buttonPos, player, Direction.UP);
+        if (!pressRes.consumesAction()
+                || !GameTestBlockSupport.checkProperty(helper, buttonPos, AbstractButton.PRESSED, true, "LightroomPrintButton pressed")
+                || !GameTestBlockSupport.checkSignal(helper, buttonPos, Direction.UP, 15, 15, "LightroomPrintButton active signal")) {
+            return;
+        }
+        if (helper.getBlockState(buttonPos).getLightEmission() != lightroom.pressedLight()) {
+            GameTestBlockSupport.fail(helper, "Expected LightroomPrintButton pressed light " + lightroom.pressedLight());
+            return;
+        }
+
+        helper.runAfterDelay(lightroom.pressTicks() + 2, () -> {
+            if (!GameTestBlockSupport.checkProperty(helper, buttonPos, AbstractButton.PRESSED, false, "LightroomPrintButton reset after 35t")
+                    || !GameTestBlockSupport.checkSignal(helper, buttonPos, Direction.UP, 0, 0, "LightroomPrintButton signal reset")) {
+                return;
+            }
+            if (helper.getBlockState(buttonPos).getLightEmission() != lightroom.restingLight()) {
+                GameTestBlockSupport.fail(helper, "Expected LightroomPrintButton light reset to " + lightroom.restingLight());
+                return;
+            }
+            helper.succeed();
+        });
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty")
+    //?}
+    public static void waystonesRunicButtonsBehaviorLightingAndReset(GameTestHelper helper) {
+        if (WaystonesBlockEntities.BLOCK_ENTITIES.getEntries().size() != 1) {
+            GameTestBlockSupport.fail(helper, "Expected 1 Waystones runic BlockEntityType, found "
+                    + WaystonesBlockEntities.BLOCK_ENTITIES.getEntries().size());
+            return;
+        }
+        for (WaystonesRunicButton.Variant variant : WaystonesRunicButton.Variant.values()) {
+            if (WaystonesRunicButton.createProperties(variant) == null) {
+                GameTestBlockSupport.fail(helper, variant.blockId() + " returned null properties");
+                return;
+            }
+            if (variant.restingLight() <= 0 || variant.pressedLight() <= variant.restingLight() || variant.pressedLight() > 15) {
+                GameTestBlockSupport.fail(helper, variant.blockId() + " has invalid light progression: "
+                        + variant.restingLight() + " -> " + variant.pressedLight());
+                return;
+            }
+            if (variant.pressTicks() <= 0) {
+                GameTestBlockSupport.fail(helper, variant.blockId() + " has non-positive press ticks: " + variant.pressTicks());
+                return;
+            }
+            if (variant.lightLevel(false) != variant.restingLight()
+                    || variant.lightLevel(true) != variant.pressedLight()) {
+                GameTestBlockSupport.fail(helper, variant.blockId() + " lightLevel(pressed) mismatch");
+                return;
+            }
+        }
+
+        if (!assertExpectedCompatModLoaded(helper, WaystonesCompat.WAYSTONES_MOD_ID)) {
+            return;
+        }
+        if (!IBServices.PLATFORM.isModLoaded(WaystonesCompat.WAYSTONES_MOD_ID)) {
+            helper.succeed();
+            return;
+        }
+
+        BlockPos waystonePos = new BlockPos(1, 2, 1);
+        BlockPos warpPlatePos = new BlockPos(2, 2, 1);
+        BlockPos sharestonePos = new BlockPos(3, 2, 1);
+        for (BlockPos pos : List.of(waystonePos, warpPlatePos, sharestonePos)) {
+            helper.setBlock(pos.below(), Blocks.STONE);
+        }
+
+        helper.setBlock(waystonePos, WaystonesBlocks.WAYSTONE_RUNIC_BUTTON.get().defaultBlockState());
+        helper.setBlock(warpPlatePos, WaystonesBlocks.WARP_PLATE_LOCK_BUTTON.get().defaultBlockState());
+        helper.setBlock(sharestonePos, WaystonesBlocks.SHARESTONE_RESONANCE_BUTTON.get().defaultBlockState());
+
+        Player player = GameTestBlockSupport.makePlayer(helper, GameType.SURVIVAL);
+        for (BlockPos pos : List.of(waystonePos, warpPlatePos, sharestonePos)) {
+            if (!(helper.getLevel().getBlockEntity(helper.absolutePos(pos)) instanceof WaystonesRunicBlockEntity)) {
+                GameTestBlockSupport.fail(helper, "Expected WaystonesRunicBlockEntity at " + pos);
+                return;
+            }
+            BlockState restingState = helper.getBlockState(pos);
+            WaystonesRunicButton runic = (WaystonesRunicButton) restingState.getBlock();
+            if (restingState.getLightEmission() != runic.getVariant().restingLight()) {
+                GameTestBlockSupport.fail(helper, runic.getVariant().blockId() + " resting light mismatch");
+                return;
+            }
+            InteractionResult res = GameTestBlockSupport.useWithoutItemOnFace(helper, pos, player, Direction.UP);
+            if (!res.consumesAction()
+                    || !GameTestBlockSupport.checkProperty(helper, pos, AbstractButton.PRESSED, true, "WaystonesRunicButton pressed")
+                    || !GameTestBlockSupport.checkSignal(helper, pos, Direction.UP, 15, 15, "WaystonesRunicButton active signal")) {
+                return;
+            }
+            if (helper.getBlockState(pos).getLightEmission() != runic.getVariant().pressedLight()) {
+                GameTestBlockSupport.fail(helper, runic.getVariant().blockId() + " pressed light mismatch");
+                return;
+            }
+        }
+
+        InteractionResult toggleOff = GameTestBlockSupport.useWithoutItemOnFace(helper, warpPlatePos, player, Direction.UP);
+        if (!toggleOff.consumesAction()
+                || !GameTestBlockSupport.checkProperty(helper, warpPlatePos, AbstractButton.PRESSED, false, "WarpPlateLock toggle off")
+                || !GameTestBlockSupport.checkSignal(helper, warpPlatePos, Direction.UP, 0, 0, "WarpPlateLock signal off")) {
+            return;
+        }
+
+        helper.runAtTickTime(32, () -> {
+            if (!GameTestBlockSupport.checkProperty(helper, waystonePos, AbstractButton.PRESSED, false, "WaystoneRunic auto-released after 30t")
+                    || !GameTestBlockSupport.checkSignal(helper, waystonePos, Direction.UP, 0, 0, "WaystoneRunic signal reset")
+                    || !GameTestBlockSupport.checkProperty(helper, sharestonePos, AbstractButton.PRESSED, true, "Sharestones still active at 32t")) {
+                return;
+            }
+        });
+        helper.runAtTickTime(42, () -> {
+            if (!GameTestBlockSupport.checkProperty(helper, sharestonePos, AbstractButton.PRESSED, false, "Sharestone auto-released after 40t")
+                    || !GameTestBlockSupport.checkSignal(helper, sharestonePos, Direction.UP, 0, 0, "Sharestone signal reset")) {
+                return;
+            }
+            helper.succeed();
+        });
+    }
 
     private static Set<String> getExpectedCompatMods() {
         String raw = System.getProperty(EXPECTED_COMPAT_MODS_PROPERTY, "");

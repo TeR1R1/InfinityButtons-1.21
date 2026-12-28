@@ -17,7 +17,7 @@
   "category": "redstone",
   "ingredients": [
     {
-      "item": "waystones:portstone"
+      "item": "waystones:cyan_portstone"
     },
     {
       "item": "minecraft:stone_button"
