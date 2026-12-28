@@ -443,11 +443,15 @@ public final class ClientButtonAnimationManager {
      * previous dimension when switching dimensions or when leaving a world ({@code currentDimension == null}).
      */
     public void onActiveDimensionObserved(@Nullable ResourceKey<Level> currentDimension) {
-        this.registry.onActiveDimensionObserved(currentDimension);
+        onActiveDimensionObserved(currentDimension == null ? null : dimensionKey(currentDimension));
     }
 
     public void onActiveDimensionObserved(@Nullable String currentDimensionId) {
+        String previousDimensionId = this.registry.getLastActiveDimensionId();
         this.registry.onActiveDimensionObserved(currentDimensionId);
+        if (previousDimensionId != null && !Objects.equals(previousDimensionId, currentDimensionId)) {
+            clearDimensionSyncState(previousDimensionId);
+        }
     }
 
     /**
@@ -455,11 +459,14 @@ public final class ClientButtonAnimationManager {
      * any previous dimension's entries on dimension transitions or when {@code currentDimension} becomes {@code null}.
      */
     public void tickActiveDimension(@Nullable ResourceKey<Level> currentDimension, long currentTick) {
-        this.registry.tickActiveDimension(currentDimension, currentTick);
+        tickActiveDimension(currentDimension == null ? null : dimensionKey(currentDimension), currentTick);
     }
 
     public void tickActiveDimension(@Nullable String currentDimensionId, long currentTick) {
-        this.registry.tickActiveDimension(currentDimensionId, currentTick);
+        onActiveDimensionObserved(currentDimensionId);
+        if (currentDimensionId != null) {
+            this.registry.tick(currentDimensionId, currentTick);
+        }
     }
 
     @Nullable
@@ -486,11 +493,14 @@ public final class ClientButtonAnimationManager {
         this.registry.onBlockRemoved(dimensionId, pos);
     }
 
-    public void onChunkUnload(ResourceKey<Level> dimension, int chunkX, int chunkZ) {
-        this.registry.onChunkUnload(dimension, chunkX, chunkZ);
+    public void onChunkUnload(@Nullable ResourceKey<Level> dimension, int chunkX, int chunkZ) {
+        onChunkUnload(dimensionKey(dimension), chunkX, chunkZ);
     }
 
-    public void onChunkUnload(String dimensionId, int chunkX, int chunkZ) {
+    public void onChunkUnload(@Nullable String dimensionId, int chunkX, int chunkZ) {
+        if (dimensionId == null) {
+            return;
+        }
         this.registry.onChunkUnload(dimensionId, chunkX, chunkZ);
         Map<BlockPos, ChunkSyncRecord> dimMap = this.chunkSyncStates.get(dimensionId);
         if (dimMap != null) {
@@ -507,12 +517,25 @@ public final class ClientButtonAnimationManager {
         }
     }
 
-    public void clearDimension(ResourceKey<Level> dimension) {
-        this.registry.clearDimension(dimension);
+    public void clearDimension(@Nullable ResourceKey<Level> dimension) {
+        clearDimension(dimensionKey(dimension));
     }
 
-    public void clearDimension(String dimensionId) {
+    public void clearDimension(@Nullable String dimensionId) {
+        if (dimensionId == null) {
+            return;
+        }
         this.registry.clearDimension(dimensionId);
+        clearDimensionSyncState(dimensionId);
+    }
+
+    private void clearDimensionSyncState(@Nullable String dimensionId) {
+        if (dimensionId == null) {
+            return;
+        }
+        this.chunkSyncStates.remove(dimensionId);
+        String prefix = dimensionId + "|";
+        this.restoreNotifiedKeys.removeIf(key -> key.startsWith(prefix));
     }
 
     public void clearAll() {

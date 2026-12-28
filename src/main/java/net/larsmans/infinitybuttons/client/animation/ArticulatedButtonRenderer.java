@@ -9,6 +9,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Collection;
+
 /**
  * Pluggable client-side rendering abstraction for multi-part articulated interactive blocks
  * (such as {@code SafeEmergencyButton} protective cover hinges and {@code LanternButton} hanging swings)
@@ -44,6 +46,18 @@ public interface ArticulatedButtonRenderer {
     @Nullable
     default BlockRenderLayerHelper.RenderLayer resolveRenderLayer(BlockState state) {
         return BlockRenderLayerHelper.classify(state.getBlock());
+    }
+
+    /**
+     * Collects the block-atlas {@link RenderType}s actually written by {@link #render(ArticulatedRenderContext)}
+     * in desired flush order so multi-material articulated renderers flush opaque geometry before translucent overlays.
+     */
+    default void collectUsedRenderTypes(
+            BlockState state,
+            RenderType resolvedBlockRenderType,
+            Collection<RenderType> target
+    ) {
+        target.add(ClientButtonAnimationRenderer.resolveBlockSheetRenderType(resolvedBlockRenderType));
     }
 
     /**

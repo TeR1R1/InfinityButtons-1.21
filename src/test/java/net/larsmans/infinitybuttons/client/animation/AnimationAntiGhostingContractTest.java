@@ -10,6 +10,7 @@ import net.larsmans.infinitybuttons.InfinityButtons;
 import net.larsmans.infinitybuttons.MinecraftTestBootstrapExtension;
 import net.larsmans.infinitybuttons.TestBlockFactory;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.RenderShape;
@@ -266,6 +267,78 @@ class AnimationAntiGhostingContractTest {
         manager.tickActiveDimension(NETHER, 322L);
         assertNull(manager.getChunkSyncState(OVERWORLD, posSwitch));
         assertFalse(manager.shouldRenderDynamicModel(OVERWORLD, posSwitch));
+    }
+
+    @Test
+    void testResourceKeyChunkUnloadClearsSyncStateAndPreventsPostReloadGhosting() {
+        ClientButtonAnimationManager manager = new ClientButtonAnimationManager();
+        List<String> events = new ArrayList<>();
+        ClientButtonAnimationManager.AnimationLifecycleListener listener =
+                (dim, pos, active) -> events.add(dim + "@" + pos.toShortString() + ":" + active);
+        manager.addLifecycleListener(listener);
+
+        BlockPos hiddenPos = new BlockPos(3, 64, 5);
+        BlockPos pendingRestorePos = new BlockPos(6, 64, 9);
+        BlockPos otherChunkPos = new BlockPos(20, 64, 5);
+        BlockPos netherSameChunkPos = new BlockPos(3, 64, 5);
+
+        // 1. HIDDEN_IN_CHUNK in chunk (0, 0) of OVERWORLD
+        manager.startOrUpdate(Level.OVERWORLD, hiddenPos, ClientButtonAnimationManager.AnimationKind.PRESS,
+                "OFF", "ON", 0f, 1f, 10L, 10, EasingCurves.EasingType.LINEAR);
+        assertTrue(manager.onSectionCompilerCheck(Level.OVERWORLD, hiddenPos));
+        assertEquals(ClientButtonAnimationManager.ChunkSyncState.HIDDEN_IN_CHUNK,
+                manager.getChunkSyncState(Level.OVERWORLD, hiddenPos));
+
+        // 2. PENDING_RESTORE in same chunk (0, 0) of OVERWORLD (populates restoreNotifiedKeys)
+        manager.startOrUpdate(Level.OVERWORLD, pendingRestorePos, ClientButtonAnimationManager.AnimationKind.PRESS,
+                "OFF", "ON", 0f, 1f, 10L, 4, EasingCurves.EasingType.LINEAR);
+        assertTrue(manager.onSectionCompilerCheck(Level.OVERWORLD, pendingRestorePos));
+        manager.tick(Level.OVERWORLD, 14L);
+        assertEquals(ClientButtonAnimationManager.ChunkSyncState.PENDING_RESTORE,
+                manager.getChunkSyncState(Level.OVERWORLD, pendingRestorePos));
+
+        // 3. Unaffected controls: adjacent chunk in OVERWORLD and same chunk coords in NETHER
+        manager.startOrUpdate(Level.OVERWORLD, otherChunkPos, ClientButtonAnimationManager.AnimationKind.PRESS,
+                "OFF", "ON", 0f, 1f, 10L, 10, EasingCurves.EasingType.LINEAR);
+        assertTrue(manager.onSectionCompilerCheck(Level.OVERWORLD, otherChunkPos));
+        manager.startOrUpdate(Level.NETHER, netherSameChunkPos, ClientButtonAnimationManager.AnimationKind.PRESS,
+                "OFF", "ON", 0f, 1f, 10L, 10, EasingCurves.EasingType.LINEAR);
+        assertTrue(manager.onSectionCompilerCheck(Level.NETHER, netherSameChunkPos));
+
+        // Unload chunk (0, 0) via ResourceKey<Level> overload used by NeoForge & Fabric clients
+        manager.onChunkUnload(Level.OVERWORLD, hiddenPos.getX() >> 4, hiddenPos.getZ() >> 4);
+
+        assertNull(manager.get(Level.OVERWORLD, hiddenPos));
+        assertNull(manager.getChunkSyncState(Level.OVERWORLD, hiddenPos));
+        assertFalse(manager.shouldRenderDynamicModel(Level.OVERWORLD, hiddenPos));
+
+        assertNull(manager.get(Level.OVERWORLD, pendingRestorePos));
+        assertNull(manager.getChunkSyncState(Level.OVERWORLD, pendingRestorePos));
+        assertFalse(manager.shouldRenderDynamicModel(Level.OVERWORLD, pendingRestorePos));
+
+        // Adjacent chunk and other dimension remain completely unaffected
+        assertEquals(ClientButtonAnimationManager.ChunkSyncState.HIDDEN_IN_CHUNK,
+                manager.getChunkSyncState(Level.OVERWORLD, otherChunkPos));
+        assertEquals(ClientButtonAnimationManager.ChunkSyncState.HIDDEN_IN_CHUNK,
+                manager.getChunkSyncState(Level.NETHER, netherSameChunkPos));
+
+        // After chunk reloads (static mesh re-baked -> staticVisibleInChunk = true), re-triggering
+        // must enter PENDING_HIDE (never skip to HIDDEN_IN_CHUNK) so dual-model ghosting cannot occur
+        for (BlockPos reloadedPos : List.of(hiddenPos, pendingRestorePos)) {
+            manager.startOrUpdate(Level.OVERWORLD, reloadedPos, ClientButtonAnimationManager.AnimationKind.PRESS,
+                    "OFF", "ON", 0f, 1f, 30L, 6, EasingCurves.EasingType.LINEAR);
+            assertEquals(ClientButtonAnimationManager.ChunkSyncState.PENDING_HIDE,
+                    manager.getChunkSyncState(Level.OVERWORLD, reloadedPos),
+                    "Post-unload startOrUpdate must enter PENDING_HIDE, not reuse stale sync state");
+            assertMutualExclusionInvariant(manager, OVERWORLD, reloadedPos, true,
+                    "re-trigger after ResourceKey chunk unload");
+        }
+
+        // Verify restoreNotifiedKeys was cleared for pendingRestorePos so subsequent deactivation notifies cleanly
+        events.clear();
+        manager.onBlockRemoved(Level.OVERWORLD, pendingRestorePos);
+        assertEquals(List.of(OVERWORLD + "@" + pendingRestorePos.toShortString() + ":false"), events);
+        manager.removeLifecycleListener(listener);
     }
 
     @Test
