@@ -35,6 +35,8 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.item.crafting.StonecutterRecipe;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -492,6 +494,196 @@ public class DatapackRuntimeGameTests {
         helper.succeed();
     }
 
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty")
+    //?}
+    public static void serverStonecuttingRecipesLoadAndAssembleExpectedButtons(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        RecipeManager recipeManager = server.getRecipeManager();
+
+        List<StonecuttingRecipeExpectation> expectations = List.of(
+                new StonecuttingRecipeExpectation(
+                        "andesite_button_from_andesite_stonecutting",
+                        Items.ANDESITE,
+                        InfinityButtonsBlocks.ANDESITE_BUTTON.get().asItem(),
+                        8
+                ),
+                new StonecuttingRecipeExpectation(
+                        "calcite_button_from_calcite_stonecutting",
+                        Items.CALCITE,
+                        InfinityButtonsBlocks.CALCITE_BUTTON.get().asItem(),
+                        8
+                ),
+                new StonecuttingRecipeExpectation(
+                        "dark_prismarine_button_from_dark_prismarine_stonecutting",
+                        Items.DARK_PRISMARINE,
+                        InfinityButtonsBlocks.DARK_PRISMARINE_BUTTON.get().asItem(),
+                        8
+                ),
+                new StonecuttingRecipeExpectation(
+                        "deepslate_button_from_deepslate_stonecutting",
+                        Items.DEEPSLATE,
+                        InfinityButtonsBlocks.DEEPSLATE_BUTTON.get().asItem(),
+                        8
+                ),
+                new StonecuttingRecipeExpectation(
+                        "diorite_button_from_diorite_stonecutting",
+                        Items.DIORITE,
+                        InfinityButtonsBlocks.DIORITE_BUTTON.get().asItem(),
+                        8
+                ),
+                new StonecuttingRecipeExpectation(
+                        "dripstone_button_from_dripstone_block_stonecutting",
+                        Items.DRIPSTONE_BLOCK,
+                        InfinityButtonsBlocks.DRIPSTONE_BUTTON.get().asItem(),
+                        8
+                ),
+                new StonecuttingRecipeExpectation(
+                        "granite_button_from_granite_stonecutting",
+                        Items.GRANITE,
+                        InfinityButtonsBlocks.GRANITE_BUTTON.get().asItem(),
+                        8
+                ),
+                new StonecuttingRecipeExpectation(
+                        "polished_blackstone_button_from_polished_blackstone_stonecutting",
+                        Items.POLISHED_BLACKSTONE,
+                        Items.POLISHED_BLACKSTONE_BUTTON,
+                        8
+                ),
+                new StonecuttingRecipeExpectation(
+                        "prismarine_brick_button_from_prismarine_bricks_stonecutting",
+                        Items.PRISMARINE_BRICKS,
+                        InfinityButtonsBlocks.PRISMARINE_BRICK_BUTTON.get().asItem(),
+                        8
+                ),
+                new StonecuttingRecipeExpectation(
+                        "prismarine_button_from_prismarine_stonecutting",
+                        Items.PRISMARINE,
+                        InfinityButtonsBlocks.PRISMARINE_BUTTON.get().asItem(),
+                        8
+                ),
+                new StonecuttingRecipeExpectation(
+                        "stone_button_from_stone_stonecutting",
+                        Items.STONE,
+                        Items.STONE_BUTTON,
+                        8
+                ),
+                new StonecuttingRecipeExpectation(
+                        "tuff_button_from_tuff_stonecutting",
+                        Items.TUFF,
+                        InfinityButtonsBlocks.TUFF_BUTTON.get().asItem(),
+                        8
+                )
+        );
+
+        for (StonecuttingRecipeExpectation expectation : expectations) {
+            ResourceLocation recipeId = ResourceLocation.fromNamespaceAndPath(
+                    InfinityButtons.MOD_ID,
+                    expectation.recipePath()
+            );
+            if (!verifyStonecuttingRecipe(
+                    helper,
+                    server,
+                    recipeManager,
+                    recipeId,
+                    new SingleRecipeInput(new ItemStack(expectation.ingredient())),
+                    expectation.result(),
+                    expectation.count())) {
+                return;
+            }
+        }
+
+        helper.succeed();
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty")
+    //?}
+    public static void toolRestrictedButtonsRequireCorrectToolForDrops(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Vec3 origin = Vec3.atCenterOf(helper.absolutePos(new BlockPos(1, 2, 1)));
+        ServerPlayer player = GameTestBlockSupport.makeSurvivalServerPlayer(helper);
+
+        List<Block> restrictedBlocks = List.of(
+                InfinityButtonsBlocks.COPPER_BUTTON.get(),
+                InfinityButtonsBlocks.IRON_BUTTON.get(),
+                InfinityButtonsBlocks.BRICK_SECRET_BUTTON.get(),
+                InfinityButtonsBlocks.STONE_BRICK_SECRET_BUTTON.get()
+        );
+
+        ItemStack emptyHand = ItemStack.EMPTY;
+        ItemStack wrongTool = new ItemStack(Items.IRON_SHOVEL);
+        ItemStack correctTool = new ItemStack(Items.IRON_PICKAXE);
+
+        for (Block block : restrictedBlocks) {
+            BlockState state = block.defaultBlockState();
+            if (!state.requiresCorrectToolForDrops()) {
+                fail(helper, "Expected block " + block + " to require correct tool for drops");
+                return;
+            }
+
+            player.setItemInHand(InteractionHand.MAIN_HAND, emptyHand);
+            if (emptyHand.isCorrectToolForDrops(state) || player.hasCorrectToolForDrops(state)) {
+                fail(helper, "Expected empty hand to NOT satisfy correct tool for " + block);
+                return;
+            }
+
+            player.setItemInHand(InteractionHand.MAIN_HAND, wrongTool);
+            if (wrongTool.isCorrectToolForDrops(state) || player.hasCorrectToolForDrops(state)) {
+                fail(helper, "Expected IRON_SHOVEL to NOT satisfy correct tool for " + block);
+                return;
+            }
+
+            player.setItemInHand(InteractionHand.MAIN_HAND, correctTool);
+            if (!correctTool.isCorrectToolForDrops(state) || !player.hasCorrectToolForDrops(state)) {
+                fail(helper, "Expected IRON_PICKAXE to satisfy correct tool for " + block);
+                return;
+            }
+
+            if (!verifyBlockDrop(helper, level, origin, state, correctTool, block.asItem())) {
+                return;
+            }
+        }
+
+        helper.succeed();
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty")
+    //?}
+    public static void rootAdvancementLoadsWithoutParentAndTriggersOnInventoryChange(GameTestHelper helper) {
+        ResourceLocation rootId = ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "root");
+        AdvancementHolder rootAdvancement = helper.getLevel().getServer().getAdvancements().get(rootId);
+        if (rootAdvancement == null) {
+            fail(helper, "Root advancement not found: " + rootId);
+            return;
+        }
+        if (rootAdvancement.value().parent().isPresent()) {
+            fail(helper, "Expected root advancement " + rootId + " to have no parent, got "
+                    + rootAdvancement.value().parent().get());
+            return;
+        }
+
+        ServerPlayer player = GameTestBlockSupport.makeSurvivalServerPlayer(helper);
+        if (player.getAdvancements().getOrStartProgress(rootAdvancement).isDone()) {
+            fail(helper, "Advancement " + rootId + " should not be granted before inventory change");
+            return;
+        }
+
+        if (!player.getInventory().add(new ItemStack(Items.STONE))) {
+            fail(helper, "Failed to add STONE to mock player inventory");
+            return;
+        }
+        player.inventoryMenu.broadcastChanges();
+
+        if (!player.getAdvancements().getOrStartProgress(rootAdvancement).isDone()) {
+            fail(helper, "Expected inventory change to grant root advancement " + rootId);
+            return;
+        }
+
+        helper.succeed();
+    }
+
     private static boolean verifyBlockPlacementGrantsAdvancement(
             GameTestHelper helper,
             BlockPos supportPos,
@@ -539,6 +731,9 @@ public class DatapackRuntimeGameTests {
     }
 
     private record VanillaButtonOverrideExpectation(String recipePath, Item ingredient, Item result) {
+    }
+
+    private record StonecuttingRecipeExpectation(String recipePath, Item ingredient, Item result, int count) {
     }
 
     private static boolean verifyDoorbellPressGrantsAdvancement(
@@ -616,6 +811,42 @@ public class DatapackRuntimeGameTests {
         ItemStack output = craftingRecipe.assemble(input, server.registryAccess());
         if (!output.is(expectedItem) || output.getCount() != expectedCount) {
             fail(helper, "Recipe " + recipeId + " produced " + output + ", expected " + expectedCount + "x " + expectedItem);
+            return false;
+        }
+        return true;
+    }
+
+    private static boolean verifyStonecuttingRecipe(
+            GameTestHelper helper,
+            MinecraftServer server,
+            RecipeManager recipeManager,
+            ResourceLocation recipeId,
+            SingleRecipeInput input,
+            Item expectedItem,
+            int expectedCount
+    ) {
+        //? if >=1.21.4 {
+        /*Optional<RecipeHolder<?>> holderOpt = recipeManager.byKey(ResourceKey.create(Registries.RECIPE, recipeId));
+        *///?} else {
+        Optional<RecipeHolder<?>> holderOpt = recipeManager.byKey(recipeId);
+        //?}
+        if (holderOpt.isEmpty()) {
+            fail(helper, "Stonecutting recipe not loaded in RecipeManager: " + recipeId);
+            return false;
+        }
+        if (!(holderOpt.get().value() instanceof StonecutterRecipe stonecutterRecipe)) {
+            fail(helper, "Expected StonecutterRecipe for " + recipeId + ", got "
+                    + holderOpt.get().value().getClass().getSimpleName());
+            return false;
+        }
+        if (!stonecutterRecipe.matches(input, helper.getLevel())) {
+            fail(helper, "StonecutterRecipe " + recipeId + " did not match expected input");
+            return false;
+        }
+        ItemStack output = stonecutterRecipe.assemble(input, server.registryAccess());
+        if (!output.is(expectedItem) || output.getCount() != expectedCount) {
+            fail(helper, "Stonecutting recipe " + recipeId + " produced " + output
+                    + ", expected " + expectedCount + "x " + expectedItem);
             return false;
         }
         return true;

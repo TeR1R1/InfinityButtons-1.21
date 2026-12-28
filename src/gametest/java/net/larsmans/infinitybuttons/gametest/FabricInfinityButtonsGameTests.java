@@ -473,6 +473,33 @@ public final class FabricInfinityButtonsGameTests {
         DatapackRuntimeGameTests.honeyBottleOnWaxedCopperButtonGrantsStickyAdvancement(helper);
     }
 
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 100)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
+    //?}
+    public void serverStonecuttingRecipesLoadAndAssembleExpectedButtons(GameTestHelper helper) {
+        DatapackRuntimeGameTests.serverStonecuttingRecipesLoadAndAssembleExpectedButtons(helper);
+    }
+
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 100)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
+    //?}
+    public void toolRestrictedButtonsRequireCorrectToolForDrops(GameTestHelper helper) {
+        DatapackRuntimeGameTests.toolRestrictedButtonsRequireCorrectToolForDrops(helper);
+    }
+
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 100)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
+    //?}
+    public void rootAdvancementLoadsWithoutParentAndTriggersOnInventoryChange(GameTestHelper helper) {
+        DatapackRuntimeGameTests.rootAdvancementLoadsWithoutParentAndTriggersOnInventoryChange(helper);
+    }
+
     // Network Payloads
     //? if >=1.21.5 {
     /^@GameTest(maxTicks = 100)
