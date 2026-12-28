@@ -11,7 +11,6 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -250,6 +249,7 @@ public class BopFantasyButton extends AbstractAnimatedCompatButton {
 
     @Override
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
+        BlockState state = level.getBlockState(pos);
         float primaryVolume = switch (this.variant) {
             case GLOWSHROOM -> 0.55f;
             case ROSE_QUARTZ -> 0.6f;
@@ -262,46 +262,68 @@ public class BopFantasyButton extends AbstractAnimatedCompatButton {
             case FLESH -> pressed ? 0.75f : 0.55f;
             case BRIMSTONE_FUMAROLE -> pressed ? 1.35f : 1.08f;
         };
-        level.playSound(player, pos, this.getClickSound(pressed), SoundSource.BLOCKS, primaryVolume, primaryPitch);
+        ButtonFeedbackHelper.playPrimaryClickSound(
+                player,
+                level,
+                pos,
+                this.getFeedbackProfile(state),
+                this.getClickSound(pressed),
+                primaryVolume,
+                primaryPitch,
+                pressed
+        );
 
         if (ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
-            this.playAdditionalClientEnhancedSounds(level, pos, level.getBlockState(pos), pressed);
+            this.playAdditionalClientEnhancedSounds(level, pos, state, pressed);
         }
     }
 
     @Override
     protected void playAdditionalClientEnhancedSounds(LevelAccessor level, BlockPos pos, BlockState state, boolean pressed) {
+        float pitchJitter = this.getFeedbackProfile(state).pitchJitter();
         switch (this.variant) {
             case GLOWSHROOM -> {
                 if (pressed) {
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.AMETHYST_BLOCK_CHIME, 0.34f, 1.38f);
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.AZALEA_LEAVES_STEP, 0.35f, 1.25f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.AMETHYST_BLOCK_CHIME, 0.34f, 1.38f, pitchJitter);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.AZALEA_LEAVES_STEP, 0.35f, 1.25f, pitchJitter);
                 } else {
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.AMETHYST_BLOCK_STEP, 0.22f, 0.95f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.AMETHYST_BLOCK_STEP, 0.22f, 0.95f, pitchJitter);
                 }
             }
             case ROSE_QUARTZ -> {
-                ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.45f, pressed ? 1.18f : 0.78f);
+                ButtonFeedbackHelper.playLocalEnhancedSound(
+                        level, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.45f, pressed ? 1.18f : 0.78f, pitchJitter);
                 if (pressed) {
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.AMETHYST_BLOCK_CHIME, 0.36f, 1.52f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.AMETHYST_BLOCK_CHIME, 0.36f, 1.52f, pitchJitter);
                 } else {
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.AMETHYST_BLOCK_BREAK, 0.25f, 1.15f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.AMETHYST_BLOCK_BREAK, 0.25f, 1.15f, pitchJitter);
                 }
             }
             case FLESH -> {
                 if (pressed) {
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, 0.48f, 0.72f);
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.HONEY_BLOCK_SLIDE, 0.32f, 0.65f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, 0.48f, 0.72f, pitchJitter);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.HONEY_BLOCK_SLIDE, 0.32f, 0.65f, pitchJitter);
                 } else {
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.SLIME_SQUISH_SMALL, 0.35f, 0.68f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.SLIME_SQUISH_SMALL, 0.35f, 0.68f, pitchJitter);
                 }
             }
             case BRIMSTONE_FUMAROLE -> {
                 if (pressed) {
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.LAVA_POP, 0.48f, 0.92f);
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.FIRE_EXTINGUISH, 0.24f, 1.45f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.LAVA_POP, 0.48f, 0.92f, pitchJitter);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.FIRE_EXTINGUISH, 0.24f, 1.45f, pitchJitter);
                 } else {
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.BASALT_STEP, 0.35f, 0.82f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.BASALT_STEP, 0.35f, 0.82f, pitchJitter);
                 }
             }
         }

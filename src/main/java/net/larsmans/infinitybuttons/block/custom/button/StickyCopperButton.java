@@ -15,7 +15,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 //? if <1.21.4 {
@@ -81,7 +80,7 @@ public class StickyCopperButton extends AbstractSmallButton implements HoverText
                 }
                 level.setBlock(pos, unsticky.setValue(PRESSED, false), Block.UPDATE_ALL_IMMEDIATE);
                 level.levelEvent(player, 3004, pos, 0);
-                level.playSound(player, pos, SoundEvents.AXE_WAX_OFF, SoundSource.BLOCKS, 1.0f, 1.0f);
+                ButtonFeedbackHelper.playMaintenanceSound(player, level, pos, SoundEvents.AXE_WAX_OFF);
                 //? if >=1.21.4 {
                 /*return (InteractionResult) InteractionResult.SUCCESS;
             }).orElse(InteractionResult.TRY_WITH_EMPTY_HAND);

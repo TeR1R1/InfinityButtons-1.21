@@ -12,7 +12,6 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
@@ -283,17 +282,6 @@ public class AetherCelestialButton extends AbstractAnimatedCompatButton {
         };
     }
 
-    SoundEvent getBaseClickSound(boolean pressed) {
-        return switch (this.variant) {
-            case CHEST_MIMIC -> pressed
-                    ? SoundEvents.WOODEN_BUTTON_CLICK_ON
-                    : SoundEvents.WOODEN_BUTTON_CLICK_OFF;
-            case BLUE_AERCLOUD, AETHER_ALTAR -> pressed
-                    ? SoundEvents.STONE_BUTTON_CLICK_ON
-                    : SoundEvents.STONE_BUTTON_CLICK_OFF;
-        };
-    }
-
     @Override
     public MaterialFeedbackType getMaterialFeedbackType() {
         return switch (this.variant) {
@@ -305,23 +293,7 @@ public class AetherCelestialButton extends AbstractAnimatedCompatButton {
 
     @Override
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
-        if (!ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
-            level.playSound(
-                    player,
-                    pos,
-                    this.getBaseClickSound(pressed),
-                    SoundSource.BLOCKS,
-                    ButtonFeedbackHelper.DEFAULT_CLICK_VOLUME,
-                    pressed ? ButtonFeedbackHelper.PRESS_BASE_PITCH : ButtonFeedbackHelper.RELEASE_BASE_PITCH
-            );
-            return;
-        }
-
-        this.playAdditionalClientEnhancedSounds(level, pos, level.getBlockState(pos), pressed);
-    }
-
-    @Override
-    protected void playAdditionalClientEnhancedSounds(LevelAccessor level, BlockPos pos, BlockState state, boolean pressed) {
+        BlockState state = level.getBlockState(pos);
         float primaryVolume = switch (this.variant) {
             case BLUE_AERCLOUD -> pressed ? 0.68f : 0.44f;
             case AETHER_ALTAR -> pressed ? 0.65f : 0.46f;
@@ -332,29 +304,53 @@ public class AetherCelestialButton extends AbstractAnimatedCompatButton {
             case AETHER_ALTAR -> pressed ? 1.08f : 0.92f;
             case CHEST_MIMIC -> pressed ? 1.02f : 0.85f;
         };
-        ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, this.getClickSound(pressed), primaryVolume, primaryPitch);
+        ButtonFeedbackHelper.playPrimaryClickSound(
+                player,
+                level,
+                pos,
+                this.getFeedbackProfile(state),
+                this.getClickSound(pressed),
+                primaryVolume,
+                primaryPitch,
+                pressed
+        );
 
+        if (ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
+            this.playAdditionalClientEnhancedSounds(level, pos, state, pressed);
+        }
+    }
+
+    @Override
+    protected void playAdditionalClientEnhancedSounds(LevelAccessor level, BlockPos pos, BlockState state, boolean pressed) {
+        float pitchJitter = this.getFeedbackProfile(state).pitchJitter();
         switch (this.variant) {
             case BLUE_AERCLOUD -> {
                 if (pressed) {
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.WIND_CHARGE_BURST.value(), 0.28f, 1.38f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.WIND_CHARGE_BURST.value(), 0.28f, 1.38f, pitchJitter);
                 } else {
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.WOOL_STEP, 0.28f, 1.15f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.WOOL_STEP, 0.28f, 1.15f, pitchJitter);
                 }
             }
             case AETHER_ALTAR -> {
                 if (pressed) {
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.42f, 1.28f);
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.BEACON_ACTIVATE, 0.24f, 1.45f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.42f, 1.28f, pitchJitter);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.BEACON_ACTIVATE, 0.24f, 1.45f, pitchJitter);
                 } else {
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.AMETHYST_BLOCK_CHIME, 0.30f, 1.05f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.AMETHYST_BLOCK_CHIME, 0.30f, 1.05f, pitchJitter);
                 }
             }
             case CHEST_MIMIC -> {
                 if (pressed) {
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.EVOKER_FANGS_ATTACK, 0.34f, 1.22f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.EVOKER_FANGS_ATTACK, 0.34f, 1.22f, pitchJitter);
                 } else {
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.WOODEN_TRAPDOOR_CLOSE, 0.32f, 0.90f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.WOODEN_TRAPDOOR_CLOSE, 0.32f, 0.90f, pitchJitter);
                 }
             }
         }

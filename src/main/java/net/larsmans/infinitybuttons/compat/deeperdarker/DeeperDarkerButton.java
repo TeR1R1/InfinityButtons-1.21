@@ -12,7 +12,6 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
@@ -292,6 +291,7 @@ public class DeeperDarkerButton extends AbstractAnimatedCompatButton {
 
     @Override
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
+        BlockState state = level.getBlockState(pos);
         float primaryVolume = switch (this.variant) {
             case SCULK_JAW -> pressed ? 0.65f : 0.45f;
             case SCULK_TRANSMITTER -> pressed ? 0.60f : 0.48f;
@@ -304,22 +304,35 @@ public class DeeperDarkerButton extends AbstractAnimatedCompatButton {
             case POROUS_SCULK_GLEAM -> pressed ? 1.12f : 0.85f;
             case ANCIENT_VASE -> pressed ? 0.95f : 0.78f;
         };
-        level.playSound(player, pos, this.getClickSound(pressed), SoundSource.BLOCKS, primaryVolume, primaryPitch);
+        ButtonFeedbackHelper.playPrimaryClickSound(
+                player,
+                level,
+                pos,
+                this.getFeedbackProfile(state),
+                this.getClickSound(pressed),
+                primaryVolume,
+                primaryPitch,
+                pressed
+        );
 
         if (ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
-            this.playAdditionalClientEnhancedSounds(level, pos, level.getBlockState(pos), pressed);
+            this.playAdditionalClientEnhancedSounds(level, pos, state, pressed);
         }
     }
 
     @Override
     protected void playAdditionalClientEnhancedSounds(LevelAccessor level, BlockPos pos, BlockState state, boolean pressed) {
+        float pitchJitter = this.getFeedbackProfile(state).pitchJitter();
         switch (this.variant) {
             case SCULK_JAW -> {
                 if (pressed) {
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.SCULK_CATALYST_BLOOM, 0.42f, 1.15f);
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.SCULK_CLICKING, 0.35f, 0.75f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.SCULK_CATALYST_BLOOM, 0.42f, 1.15f, pitchJitter);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.SCULK_CLICKING, 0.35f, 0.75f, pitchJitter);
                 } else {
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.SCULK_BLOCK_STEP, 0.30f, 0.85f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.SCULK_BLOCK_STEP, 0.30f, 0.85f, pitchJitter);
                 }
             }
             case SCULK_TRANSMITTER -> {
@@ -328,18 +341,24 @@ public class DeeperDarkerButton extends AbstractAnimatedCompatButton {
                             DeeperDarkerSoundHelper.SOUND_SONIC_BOOM,
                             SoundEvents.WARDEN_SONIC_BOOM
                     );
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, sonicBoom, 0.32f, 1.35f);
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.40f, 1.25f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, sonicBoom, 0.32f, 1.35f, pitchJitter);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.40f, 1.25f, pitchJitter);
                 } else {
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.SCULK_CLICKING_STOP, 0.32f, 1.05f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.SCULK_CLICKING_STOP, 0.32f, 1.05f, pitchJitter);
                 }
             }
             case POROUS_SCULK_GLEAM -> {
                 if (pressed) {
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.AMETHYST_BLOCK_CHIME, 0.36f, 1.32f);
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.SCULK_CATALYST_BLOOM, 0.34f, 1.20f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.AMETHYST_BLOCK_CHIME, 0.36f, 1.32f, pitchJitter);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.SCULK_CATALYST_BLOOM, 0.34f, 1.20f, pitchJitter);
                 } else {
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.SHROOMLIGHT_STEP, 0.28f, 0.92f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.SHROOMLIGHT_STEP, 0.28f, 0.92f, pitchJitter);
                 }
             }
             case ANCIENT_VASE -> {
@@ -348,10 +367,13 @@ public class DeeperDarkerButton extends AbstractAnimatedCompatButton {
                             DeeperDarkerSoundHelper.SOUND_PORTAL_GROAN,
                             SoundEvents.SCULK_CATALYST_BLOOM
                     );
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, groan, 0.26f, 1.35f);
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.SCULK_BLOCK_CHARGE, 0.34f, 1.10f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, groan, 0.26f, 1.35f, pitchJitter);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.SCULK_BLOCK_CHARGE, 0.34f, 1.10f, pitchJitter);
                 } else {
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.DECORATED_POT_STEP, 0.28f, 0.88f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.DECORATED_POT_STEP, 0.28f, 0.88f, pitchJitter);
                 }
             }
         }
