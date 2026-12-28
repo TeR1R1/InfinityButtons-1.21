@@ -1050,12 +1050,12 @@ if (isMc1214OrNewer) {
         neoForge.ideSyncTask(generateClientItemDefinitions)
     }
 
-    sourceSets.main.resources.exclude('data/*/recipe/*.json')
+    sourceSets.main.resources.exclude('data/*/recipe/**/*.json')
     convertRecipesFor1214 = tasks.register('convertRecipesFor1214', ConvertRecipesFor1214Task) {
         group = 'build'
         description = 'Converts 1.21.1 recipe ingredient objects into 1.21.4+ string/array ingredient format.'
         recipeFiles.from(fileTree(rootProject.file('src/main/resources')) {
-            include 'data/*/recipe/*.json'
+            include 'data/*/recipe/**/*.json'
         })
         resourcesRoot.set(rootProject.layout.projectDirectory.dir('src/main/resources'))
         outputDir.set(layout.buildDirectory.dir('generated/sources/recipes1214'))

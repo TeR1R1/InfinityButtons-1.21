@@ -62,6 +62,22 @@
     {
       "id": "infinitybuttons:lightroom_print_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:toms_inventory_connector_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:toms_trim_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:toms_storage_terminal_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:toms_crafting_terminal_button",
+      "required": false
     }
   ]
 }

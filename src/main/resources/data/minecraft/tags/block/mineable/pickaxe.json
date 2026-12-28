@@ -381,6 +381,10 @@
     {
       "id": "infinitybuttons:cicada_jar_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:toms_filing_cabinet_secret_button",
+      "required": false
     }
   ]
 }

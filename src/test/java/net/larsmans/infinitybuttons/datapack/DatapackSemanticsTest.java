@@ -32,6 +32,8 @@ import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBloc
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightItems;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesItems;
+import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageBlocks;
+import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageItems;
 //? if neoforge {
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestItems;
@@ -1492,6 +1494,9 @@ class DatapackSemanticsTest {
         for (RegistryEntry<? extends Block> holder : AetherBlocks.BLOCKS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
+        for (RegistryEntry<? extends Block> holder : TomsStorageBlocks.BLOCKS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
         //? if neoforge {
         for (RegistryEntry<? extends Block> holder : TwilightForestBlocks.BLOCKS.getEntries()) {
             paths.add(holder.getId().getPath());
@@ -1544,6 +1549,9 @@ class DatapackSemanticsTest {
             paths.add(holder.getId().getPath());
         }
         for (RegistryEntry<? extends Item> holder : AetherItems.ITEMS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        for (RegistryEntry<? extends Item> holder : TomsStorageItems.ITEMS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
         //? if neoforge {

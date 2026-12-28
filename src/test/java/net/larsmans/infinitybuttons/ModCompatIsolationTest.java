@@ -74,6 +74,10 @@ import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesItems;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesMechanismButton;
+import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageBlocks;
+import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageCompat;
+import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageItems;
+import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageSecretButton;
 //? if neoforge {
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestCompat;
@@ -170,6 +174,28 @@ class ModCompatIsolationTest {
         assertEquals("infinitybuttons:aether_celestial_button",
                 AetherBlockEntities.CELESTIAL_BUTTON.getId().toString(),
                 "Expected aether_celestial_button BlockEntityType ID");
+        assertEquals(5, TomsStorageBlocks.BLOCKS.getEntries().size(), "Expected 5 Tom's Simple Storage compat blocks");
+        assertEquals(5, TomsStorageItems.ITEMS.getEntries().size(), "Expected 5 Tom's Simple Storage compat items");
+        assertEquals(
+                Set.of(
+                        "toms_filing_cabinet_secret_button",
+                        "toms_inventory_connector_secret_button",
+                        "toms_trim_secret_button",
+                        "toms_storage_terminal_button",
+                        "toms_crafting_terminal_button"
+                ),
+                blockPaths(TomsStorageBlocks.BLOCKS.getEntries()),
+                "Expected exact Tom's Simple Storage compat block IDs"
+        );
+        for (RegistryEntry<? extends Block> entry : TomsStorageBlocks.BLOCKS.getEntries()) {
+            Block block = TestBlockFactory.constructCompatTestBlock(entry);
+            assertTrue(block instanceof TomsStorageSecretButton,
+                    "Expected TomsStorageSecretButton for " + entry.getId());
+            assertTrue(block instanceof AbstractSecretButton,
+                    "Expected AbstractSecretButton hierarchy for " + entry.getId());
+            assertFalse(block instanceof EntityBlock,
+                    "Tom's Simple Storage compat blocks must stay zero-BlockEntity: " + entry.getId());
+        }
         //? if neoforge {
         assertEquals(14, TwilightForestBlocks.BLOCKS.getEntries().size(), "Expected 14 Twilight Forest compat blocks");
         assertEquals(14, TwilightForestItems.ITEMS.getEntries().size(), "Expected 14 Twilight Forest compat items");
@@ -926,6 +952,13 @@ class ModCompatIsolationTest {
         verifyDatapackConditions(dataRoot, itemPaths(DeeperDarkerItems.ITEMS.getEntries()), DeeperDarkerCompat.DEEPER_DARKER_MOD_ID, failures);
         verifyDatapackConditions(dataRoot, itemPaths(ExposureItems.ITEMS.getEntries()), ExposureCompat.EXPOSURE_MOD_ID, failures);
         verifyDatapackConditions(dataRoot, itemPaths(AetherItems.ITEMS.getEntries()), AetherCompat.AETHER_MOD_ID, failures);
+        verifyDatapackConditions(
+                dataRoot,
+                itemPaths(TomsStorageItems.ITEMS.getEntries()),
+                "compat/toms_storage/",
+                TomsStorageCompat.TOMS_STORAGE_MOD_ID,
+                failures
+        );
         //? if neoforge {
         verifyDatapackConditions(dataRoot, itemPaths(TwilightForestItems.ITEMS.getEntries()), TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, failures);
         //?} else {
@@ -955,12 +988,13 @@ class ModCompatIsolationTest {
         allCompatBlocks.addAll(blockPaths(DeeperDarkerBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(ExposureBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(AetherBlocks.BLOCKS.getEntries()));
+        allCompatBlocks.addAll(blockPaths(TomsStorageBlocks.BLOCKS.getEntries()));
         //? if neoforge {
         allCompatBlocks.addAll(blockPaths(TwilightForestBlocks.BLOCKS.getEntries()));
         //?} else {
         /*allCompatBlocks.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(151, allCompatBlocks.size(), "Expected 151 total compat blocks");
+        assertEquals(156, allCompatBlocks.size(), "Expected 156 total compat blocks");
 
         Set<String> allCompatItems = new TreeSet<>();
         allCompatItems.addAll(itemPaths(CreateItems.ITEMS.getEntries()));
@@ -974,12 +1008,13 @@ class ModCompatIsolationTest {
         allCompatItems.addAll(itemPaths(DeeperDarkerItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(ExposureItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(AetherItems.ITEMS.getEntries()));
+        allCompatItems.addAll(itemPaths(TomsStorageItems.ITEMS.getEntries()));
         //? if neoforge {
         allCompatItems.addAll(itemPaths(TwilightForestItems.ITEMS.getEntries()));
         //?} else {
         /*allCompatItems.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(148, allCompatItems.size(), "Expected 148 total compat items");
+        assertEquals(153, allCompatItems.size(), "Expected 153 total compat items");
 
         List<String> failures = new ArrayList<>();
 
@@ -1074,6 +1109,7 @@ class ModCompatIsolationTest {
         map.put("deeperdarker", "deeperdarker");
         map.put("exposure", "exposure");
         map.put("aether", "aether");
+        map.put("tomsstorage", "toms_storage");
         return Map.copyOf(map);
     }
 
@@ -1098,6 +1134,7 @@ class ModCompatIsolationTest {
         map.put("deeperdarker", "Deeper and Darker");
         map.put("exposure", "Exposure");
         map.put("aether", "The Aether");
+        map.put("toms_storage", "Tom's Simple Storage Mod");
         return Map.copyOf(map);
     }
 
@@ -1121,8 +1158,8 @@ class ModCompatIsolationTest {
         Set<String> expectedFabricCompatIds = new TreeSet<>(expectedNeoForgeCompatIds);
         expectedFabricCompatIds.removeAll(NEOFORGE_ONLY_COMPAT_MOD_IDS);
 
-        assertEquals(19, expectedNeoForgeCompatIds.size(), "Expected 19 NeoForge optional compat mods");
-        assertEquals(17, expectedFabricCompatIds.size(), "Expected 17 Fabric optional compat mods");
+        assertEquals(20, expectedNeoForgeCompatIds.size(), "Expected 20 NeoForge optional compat mods");
+        assertEquals(18, expectedFabricCompatIds.size(), "Expected 18 Fabric optional compat mods");
 
         // 2. Verify src/main/templates/fabric.mod.json suggests block
         Path fabricModTemplate = repoRoot.resolve("src/main/templates/fabric.mod.json");
@@ -1290,6 +1327,7 @@ class ModCompatIsolationTest {
         map.put("com/kyanite/deeperdarker/", "net/larsmans/infinitybuttons/compat/deeperdarker/");
         map.put("io/github/mortuusars/exposure/", "net/larsmans/infinitybuttons/compat/exposure/");
         map.put("com/aetherteam/aether/", "net/larsmans/infinitybuttons/compat/aether/");
+        map.put("com/tom/storagemod/", "net/larsmans/infinitybuttons/compat/tomsstorage/");
         return Map.copyOf(map);
     }
 
@@ -1319,6 +1357,8 @@ class ModCompatIsolationTest {
                 () -> Class.forName("io.github.mortuusars.exposure.Exposure"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("com.aetherteam.aether.Aether"));
+        assertThrows(ClassNotFoundException.class,
+                () -> Class.forName("com.tom.storagemod.StorageMod"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("snownee.jade.api.IWailaPlugin"));
         assertThrows(ClassNotFoundException.class,
@@ -1453,6 +1493,19 @@ class ModCompatIsolationTest {
                 "Expected injected Aether reference in always-loaded AetherCompat to be flagged");
         assertTrue(aetherViolations.get(0).contains("net.larsmans.infinitybuttons.compat.aether.AetherCompat"),
                 "Expected violation message to report AetherCompat, got: " + aetherViolations);
+
+        CompiledClass leakingTomsStorageCompat = new CompiledClass(
+                "net/larsmans/infinitybuttons/compat/tomsstorage/TomsStorageCompat",
+                new ConstantPoolSnapshot(
+                        List.of("com/tom/storagemod/StorageMod"),
+                        List.of("Lcom/tom/storagemod/StorageMod;")
+                )
+        );
+        List<String> tomsViolations = findOptionalModViolations(List.of(leakingTomsStorageCompat));
+        assertFalse(tomsViolations.isEmpty(),
+                "Expected injected Tom's Storage reference in always-loaded TomsStorageCompat to be flagged");
+        assertTrue(tomsViolations.get(0).contains("net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageCompat"),
+                "Expected violation message to report TomsStorageCompat, got: " + tomsViolations);
 
         CompiledClass allowedCreateImpl = new CompiledClass(
                 "net/larsmans/infinitybuttons/compat/create/CreateContraptionCompat",
@@ -1607,8 +1660,18 @@ class ModCompatIsolationTest {
     }
 
     private static void verifyDatapackConditions(Path dataRoot, Set<String> ids, String expectedModId, List<String> failures) throws IOException {
+        verifyDatapackConditions(dataRoot, ids, "", expectedModId, failures);
+    }
+
+    private static void verifyDatapackConditions(
+            Path dataRoot,
+            Set<String> ids,
+            String recipeSubdirPrefix,
+            String expectedModId,
+            List<String> failures
+    ) throws IOException {
         for (String id : ids) {
-            checkModLoadedCondition(dataRoot.resolve("recipe/" + id + ".json"), expectedModId, failures);
+            checkModLoadedCondition(dataRoot.resolve("recipe/" + recipeSubdirPrefix + id + ".json"), expectedModId, failures);
             checkModLoadedCondition(dataRoot.resolve("advancement/recipe/redstone/" + id + ".json"), expectedModId, failures);
             checkModLoadedCondition(dataRoot.resolve("loot_table/blocks/" + id + ".json"), expectedModId, failures);
         }

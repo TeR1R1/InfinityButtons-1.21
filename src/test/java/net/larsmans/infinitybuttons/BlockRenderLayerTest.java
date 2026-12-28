@@ -54,6 +54,8 @@ import net.larsmans.infinitybuttons.compat.supplementaries.HourglassButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesMechanismButton;
+import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageBlocks;
+import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageCompat;
 //? if neoforge {
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestCompat;
@@ -619,6 +621,7 @@ class BlockRenderLayerTest {
         compatRegistries.add(DeeperDarkerBlocks.BLOCKS);
         compatRegistries.add(ExposureBlocks.BLOCKS);
         compatRegistries.add(AetherBlocks.BLOCKS);
+        compatRegistries.add(TomsStorageBlocks.BLOCKS);
         //? if neoforge {
         compatRegistries.add(TwilightForestBlocks.BLOCKS);
         //?}
@@ -764,14 +767,15 @@ class BlockRenderLayerTest {
         compatBranches.put(DeeperDarkerCompat.DEEPER_DARKER_MOD_ID, DeeperDarkerBlocks.BLOCKS);
         compatBranches.put(ExposureCompat.EXPOSURE_MOD_ID, ExposureBlocks.BLOCKS);
         compatBranches.put(AetherCompat.AETHER_MOD_ID, AetherBlocks.BLOCKS);
+        compatBranches.put(TomsStorageCompat.TOMS_STORAGE_MOD_ID, TomsStorageBlocks.BLOCKS);
         //? if neoforge {
         compatBranches.put(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, TwilightForestBlocks.BLOCKS);
         //?}
 
         //? if neoforge {
-        assertEquals(12, compatBranches.size(), "Expected all 12 compat branches on NeoForge");
+        assertEquals(13, compatBranches.size(), "Expected all 13 compat branches on NeoForge");
         //?} else {
-        /*assertEquals(11, compatBranches.size(), "Expected all 11 compat branches on Fabric");
+        /*assertEquals(12, compatBranches.size(), "Expected all 12 compat branches on Fabric");
         *///?}
 
         Set<String> coreEntryPaths = new HashSet<>();

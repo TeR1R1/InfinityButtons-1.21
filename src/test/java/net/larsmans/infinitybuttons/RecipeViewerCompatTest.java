@@ -14,6 +14,7 @@ import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
+import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageBlocks;
 //? if neoforge {
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
 //?}
@@ -153,6 +154,7 @@ class RecipeViewerCompatTest {
         Block fdKitchen = constructTestBlock(FarmersDelightBlocks.CUTTING_BOARD_BUTTON::createUnregisteredInstance);
         Block handcraftedSecret = constructTestBlock(HandcraftedBlocks.OVEN_SECRET_BUTTON::createUnregisteredInstance);
         Block mndSecret = constructTestBlock(MyNethersDelightBlocks.NETHER_STOVE_SECRET_BUTTON::createUnregisteredInstance);
+        Block tomsSecret = constructTestBlock(TomsStorageBlocks.TOMS_STORAGE_TERMINAL_BUTTON::createUnregisteredInstance);
         Block foreignSecret = constructTestBlock(InfinityButtonsBlocks.OAK_PLANK_SECRET_BUTTON::createUnregisteredInstance);
         Block airItemSecret = constructTestBlock(InfinityButtonsBlocks.BRICK_SECRET_BUTTON::createUnregisteredInstance);
 
@@ -185,6 +187,8 @@ class RecipeViewerCompatTest {
         items.put(handcraftedSecret, Items.BRICKS);
         ids.put(mndSecret, MyNethersDelightBlocks.NETHER_STOVE_SECRET_BUTTON.getId());
         items.put(mndSecret, Items.NETHER_BRICKS);
+        ids.put(tomsSecret, TomsStorageBlocks.TOMS_STORAGE_TERMINAL_BUTTON.getId());
+        items.put(tomsSecret, Items.CHEST);
 
         //? if neoforge {
         Block tfSecret = constructTestBlock(TwilightForestBlocks.MAZESTONE_BRICK_SECRET_BUTTON::createUnregisteredInstance);
@@ -205,13 +209,14 @@ class RecipeViewerCompatTest {
         );
 
         //? if neoforge {
-        assertEquals(13, secretStacks.size(),
+        assertEquals(14, secretStacks.size(),
                 "Expected core + all compat secret/kitchen/mechanism buttons, excluding foreign namespace and AIR items");
         //?} else {
-        /*assertEquals(12, secretStacks.size(),
+        /*assertEquals(13, secretStacks.size(),
                 "Expected core + all Fabric compat secret/kitchen/mechanism buttons, excluding foreign namespace and AIR items");
         *///?}
         List<Item> collectedItems = secretStacks.stream().map(ItemStack::getItem).toList();
+        assertTrue(collectedItems.contains(Items.CHEST), "Tom's Simple Storage terminal button must be included");
         assertTrue(collectedItems.contains(Items.IRON_INGOT), "Supplementaries FaucetButton must be included");
         assertTrue(collectedItems.contains(Items.LEVER), "Supplementaries CrankButton must be included");
         assertTrue(collectedItems.contains(Items.SAND), "Supplementaries HourglassButton must be included");

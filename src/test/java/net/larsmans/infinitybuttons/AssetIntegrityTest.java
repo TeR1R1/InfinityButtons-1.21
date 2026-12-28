@@ -400,6 +400,7 @@ class AssetIntegrityTest {
                 "handcrafted",
                 "mynethersdelight",
                 "supplementaries",
+                "tomsstorage",
                 "twilightforest",
                 "waystones"
         );

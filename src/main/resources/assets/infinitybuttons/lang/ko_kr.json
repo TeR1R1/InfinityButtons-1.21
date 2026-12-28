@@ -437,5 +437,10 @@
   "block.infinitybuttons.ambrosium_wall_torch_button": "벽걸이 암브로슘 횃불 버튼",
   "infinitybuttons.tooltip.blue_aercloud_button": "누르면 푸른 에테르 구름처럼 탄성 있게 압축되었다가 튀어 오릅니다.",
   "infinitybuttons.tooltip.aether_altar_button": "누르면 천상의 암브로슘 빛이 맥동하며 별가루 입자를 방출합니다.",
-  "infinitybuttons.tooltip.chest_mimic_button": "뚜껑이 탄성 반동과 함께 빠르게 열리는 토글형 미믹 함정 스위치입니다."
+  "infinitybuttons.tooltip.chest_mimic_button": "뚜껑이 탄성 반동과 함께 빠르게 열리는 토글형 미믹 함정 스위치입니다.",
+  "block.infinitybuttons.toms_filing_cabinet_secret_button": "서류 캐비닛 비밀 버튼",
+  "block.infinitybuttons.toms_inventory_connector_secret_button": "인벤토리 커넥터 비밀 버튼",
+  "block.infinitybuttons.toms_trim_secret_button": "인벤토리 트림 비밀 버튼",
+  "block.infinitybuttons.toms_storage_terminal_button": "스토리지 터미널 스위치 버튼",
+  "block.infinitybuttons.toms_crafting_terminal_button": "크래프팅 터미널 스위치 버튼"
 }
