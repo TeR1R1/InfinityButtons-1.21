@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -20,9 +21,13 @@ public class WaystonesRunicBlockEntity extends AbstractAnimatedCompatBlockEntity
     private static final int RELEASE_AFTERGLOW_TICKS = 18;
 
     public WaystonesRunicBlockEntity(BlockPos pos, BlockState state) {
+        this(WaystonesBlockEntities.RUNIC_BUTTON.get(), pos, state);
+    }
+
+    WaystonesRunicBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         // Phase-offset ambient breathing cycle by BlockPos hash so adjacent runic buttons breathe out of lockstep
         super(
-                WaystonesBlockEntities.RUNIC_BUTTON.get(),
+                type,
                 pos,
                 state,
                 AbstractButton.PRESSED,

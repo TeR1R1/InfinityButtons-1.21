@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -24,7 +25,11 @@ public class AnotherFurnitureMechanismBlockEntity extends BlockEntity {
     private float prevReleaseTicks = SETTLED_RELEASE_TICKS;
 
     public AnotherFurnitureMechanismBlockEntity(BlockPos pos, BlockState state) {
-        super(AnotherFurnitureBlockEntities.MECHANISM_BUTTON.get(), pos, state);
+        this(AnotherFurnitureBlockEntities.MECHANISM_BUTTON.get(), pos, state);
+    }
+
+    AnotherFurnitureMechanismBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
     }
 
     public static void clientTick(

@@ -7,6 +7,7 @@ import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -21,8 +22,12 @@ public class ExposureOpticalBlockEntity extends AbstractAnimatedCompatBlockEntit
     private static final int RELEASE_AFTERGLOW_TICKS = 14;
 
     public ExposureOpticalBlockEntity(BlockPos pos, BlockState state) {
+        this(ExposureBlockEntities.OPTICAL_BUTTON.get(), pos, state);
+    }
+
+    ExposureOpticalBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(
-                ExposureBlockEntities.OPTICAL_BUTTON.get(),
+                type,
                 pos,
                 state,
                 AbstractButton.PRESSED,

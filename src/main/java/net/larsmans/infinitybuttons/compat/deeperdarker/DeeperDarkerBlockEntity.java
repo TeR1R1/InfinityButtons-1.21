@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -21,8 +22,12 @@ public class DeeperDarkerBlockEntity extends AbstractAnimatedCompatBlockEntity {
     private static final int RELEASE_AFTERGLOW_TICKS = 16;
 
     public DeeperDarkerBlockEntity(BlockPos pos, BlockState state) {
+        this(DeeperDarkerBlockEntities.DEEPER_DARKER_BUTTON.get(), pos, state);
+    }
+
+    DeeperDarkerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(
-                DeeperDarkerBlockEntities.DEEPER_DARKER_BUTTON.get(),
+                type,
                 pos,
                 state,
                 AbstractButton.PRESSED,
