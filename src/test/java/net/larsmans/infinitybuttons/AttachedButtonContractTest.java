@@ -16,6 +16,9 @@ import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
+//? if neoforge && <1.21.4 {
+import net.larsmans.infinitybuttons.compat.create.CreateContraptionCompat;
+//?}
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
@@ -30,6 +33,9 @@ import net.larsmans.infinitybuttons.compat.twilightforest.TwilightJarButton;
 //?}
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
+//? if neoforge && <1.21.4 {
+import net.minecraft.world.level.block.Blocks;
+//?}
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -45,6 +51,9 @@ import static net.larsmans.infinitybuttons.TestBlockFactory.constructTestBlock;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+//? if neoforge && <1.21.4 {
+import static org.junit.jupiter.api.Assertions.assertNull;
+//?}
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MinecraftTestBootstrapExtension.class)
@@ -172,6 +181,48 @@ class AttachedButtonContractTest {
                 "Free-standing TwilightJarButton must not implement AttachedButtonBlock");
         //?}
     }
+
+    //? if neoforge && <1.21.4 {
+    @Test
+    void testCreateContraptionCompatIncludesTwilightJarButtonAsStandaloneMovable() {
+        List<Block> standaloneBlocks = List.of(
+                constructTestBlock(TwilightForestBlocks.FIREFLY_JAR_BUTTON::createUnregisteredInstance),
+                constructTestBlock(TwilightForestBlocks.CICADA_JAR_BUTTON::createUnregisteredInstance),
+                InfinityButtonsBlocks.BOOKSHELF_SECRET_BUTTON.get()
+        );
+
+        for (Block block : standaloneBlocks) {
+            assertFalse(block instanceof AttachedButtonBlock,
+                    block.getClass().getSimpleName() + " must remain free-standing (not AttachedButtonBlock)");
+            assertTrue(CreateContraptionCompat.isStandaloneMovableBlock(block),
+                    block.getClass().getSimpleName() + " must be recognized as standalone movable in CreateContraptionCompat");
+
+            BlockState state = block.defaultBlockState();
+            assertEquals(Boolean.FALSE, CreateContraptionCompat.checkBrittle(state),
+                    block.getClass().getSimpleName() + " must not be brittle in Create contraptions");
+            assertEquals(Boolean.TRUE, CreateContraptionCompat.checkMovementAllowed(state),
+                    block.getClass().getSimpleName() + " must be explicitly allowed to move in Create contraptions");
+            for (Direction direction : Direction.values()) {
+                assertEquals(Boolean.FALSE, CreateContraptionCompat.checkAttached(state, direction),
+                        block.getClass().getSimpleName() + " must not be treated as attached for direction " + direction);
+            }
+        }
+
+        Block wallTorch = InfinityButtonsBlocks.WALL_TORCH_BUTTON.get();
+        BlockState eastWallTorch = wallTorch.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.EAST);
+        assertEquals(Boolean.TRUE, CreateContraptionCompat.checkBrittle(eastWallTorch));
+        assertEquals(Boolean.TRUE, CreateContraptionCompat.checkMovementAllowed(eastWallTorch));
+        assertEquals(Boolean.TRUE, CreateContraptionCompat.checkAttached(eastWallTorch, Direction.WEST));
+        assertEquals(Boolean.FALSE, CreateContraptionCompat.checkAttached(eastWallTorch, Direction.EAST));
+        assertEquals(Boolean.FALSE, CreateContraptionCompat.checkAttached(eastWallTorch, Direction.DOWN));
+
+        BlockState stoneState = Blocks.STONE.defaultBlockState();
+        assertFalse(CreateContraptionCompat.isStandaloneMovableBlock(Blocks.STONE));
+        assertNull(CreateContraptionCompat.checkBrittle(stoneState));
+        assertNull(CreateContraptionCompat.checkMovementAllowed(stoneState));
+        assertNull(CreateContraptionCompat.checkAttached(stoneState, Direction.DOWN));
+    }
+    //?}
 
     @Test
     void testAttachedButtonBlockInterfaceIsPureVanilla() {

@@ -133,6 +133,82 @@ class JadeDisguiseHelperTest {
     }
 
     @Test
+    void testWallTorchAndRedstoneWallTorchButtonsPreserveHorizontalFacing() {
+        Block wallTorchButton = InfinityButtonsBlocks.WALL_TORCH_BUTTON.get();
+        Block soulWallTorchLever = InfinityButtonsBlocks.SOUL_WALL_TORCH_LEVER.get();
+        Block redstoneWallTorchButton = InfinityButtonsBlocks.REDSTONE_WALL_TORCH_BUTTON.get();
+        Block redstoneWallTorchLever = InfinityButtonsBlocks.REDSTONE_WALL_TORCH_LEVER.get();
+
+        WallTorchButton compatWallTorch = constructTestBlock(() -> new WallTorchButton(
+                testBlockProperties("compat_facing_wall_torch_button"),
+                ParticleTypes.FLAME,
+                false,
+                () -> Blocks.WALL_TORCH
+        ));
+        WallTorchButton compatAirWallTorch = constructTestBlock(() -> new WallTorchButton(
+                testBlockProperties("compat_air_facing_wall_torch_button"),
+                ParticleTypes.FLAME,
+                false,
+                () -> Blocks.AIR
+        ));
+
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            BlockState pressedWallTorch = wallTorchButton.defaultBlockState()
+                    .setValue(HorizontalDirectionalBlock.FACING, facing)
+                    .setValue(TorchButton.PRESSED, true);
+            BlockState expectedWallTorch = Blocks.WALL_TORCH.defaultBlockState()
+                    .setValue(HorizontalDirectionalBlock.FACING, facing);
+            assertEquals(expectedWallTorch, DisguiseHelper.resolveDisguiseState(pressedWallTorch));
+            assertEquals(expectedWallTorch, JadeDisguiseHelper.resolveDisguiseState(pressedWallTorch));
+
+            BlockState pressedSoulWallTorch = soulWallTorchLever.defaultBlockState()
+                    .setValue(HorizontalDirectionalBlock.FACING, facing)
+                    .setValue(TorchButton.PRESSED, true);
+            BlockState expectedSoulWallTorch = Blocks.SOUL_WALL_TORCH.defaultBlockState()
+                    .setValue(HorizontalDirectionalBlock.FACING, facing);
+            assertEquals(expectedSoulWallTorch, DisguiseHelper.resolveDisguiseState(pressedSoulWallTorch));
+            assertEquals(expectedSoulWallTorch, JadeDisguiseHelper.resolveDisguiseState(pressedSoulWallTorch));
+
+            BlockState expectedRedstoneWallTorch = Blocks.REDSTONE_WALL_TORCH.defaultBlockState()
+                    .setValue(HorizontalDirectionalBlock.FACING, facing);
+            for (boolean lit : new boolean[]{false, true}) {
+                BlockState redstoneButtonState = redstoneWallTorchButton.defaultBlockState()
+                        .setValue(HorizontalDirectionalBlock.FACING, facing)
+                        .setValue(RedstoneTorchButton.LIT, lit);
+                assertEquals(expectedRedstoneWallTorch, DisguiseHelper.resolveDisguiseState(redstoneButtonState));
+                assertEquals(expectedRedstoneWallTorch, JadeDisguiseHelper.resolveDisguiseState(redstoneButtonState));
+
+                BlockState redstoneLeverState = redstoneWallTorchLever.defaultBlockState()
+                        .setValue(HorizontalDirectionalBlock.FACING, facing)
+                        .setValue(RedstoneTorchButton.LIT, lit);
+                assertEquals(expectedRedstoneWallTorch, DisguiseHelper.resolveDisguiseState(redstoneLeverState));
+                assertEquals(expectedRedstoneWallTorch, JadeDisguiseHelper.resolveDisguiseState(redstoneLeverState));
+            }
+
+            BlockState compatPressedState = compatWallTorch.defaultBlockState()
+                    .setValue(HorizontalDirectionalBlock.FACING, facing)
+                    .setValue(TorchButton.PRESSED, true);
+            assertEquals(expectedWallTorch, DisguiseHelper.resolveDisguiseState(compatPressedState));
+            assertEquals(expectedWallTorch, JadeDisguiseHelper.resolveDisguiseState(compatPressedState));
+
+            BlockState compatAirState = compatAirWallTorch.defaultBlockState()
+                    .setValue(HorizontalDirectionalBlock.FACING, facing)
+                    .setValue(TorchButton.PRESSED, true);
+            assertNull(DisguiseHelper.resolveDisguiseState(compatAirState));
+            assertNull(JadeDisguiseHelper.resolveDisguiseState(compatAirState));
+        }
+
+        assertEquals(
+                Blocks.TORCH.defaultBlockState(),
+                DisguiseHelper.resolveDisguiseState(InfinityButtonsBlocks.TORCH_BUTTON.get().defaultBlockState().setValue(TorchButton.PRESSED, true))
+        );
+        assertEquals(
+                Blocks.REDSTONE_TORCH.defaultBlockState(),
+                DisguiseHelper.resolveDisguiseState(InfinityButtonsBlocks.REDSTONE_TORCH_BUTTON.get().defaultBlockState().setValue(RedstoneTorchButton.LIT, false))
+        );
+    }
+
+    @Test
     void testLanternButtonPreservesHangingAndWaterloggedState() {
         Block lanternButton = InfinityButtonsBlocks.LANTERN_BUTTON.get();
         Block soulLanternLever = InfinityButtonsBlocks.SOUL_LANTERN_LEVER.get();
