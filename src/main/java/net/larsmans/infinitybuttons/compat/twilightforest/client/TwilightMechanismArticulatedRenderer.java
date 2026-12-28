@@ -70,6 +70,7 @@ public final class TwilightMechanismArticulatedRenderer implements ArticulatedBu
 
     /**
      * Computes nonlinear energy-pulse scaling and core micro-tremor pose for {@link CarminiteReactorButton}.
+     * Strictly converges to {@link CarminiteReactorKinematicPose#REST} at {@code rawProgress == 0} and {@code 1}.
      */
     public static CarminiteReactorKinematicPose computeCarminiteReactorPose(
             ClientButtonAnimationManager.AnimationEntry entry,
@@ -78,25 +79,30 @@ public final class TwilightMechanismArticulatedRenderer implements ArticulatedBu
             float rawProgress
     ) {
         float clampedRaw = EasingCurves.clamp01(rawProgress);
+        if (clampedRaw == 0.0f || clampedRaw == 1.0f) {
+            return CarminiteReactorKinematicPose.REST;
+        }
         float envelope = 1.0f - clampedRaw;
         boolean pressing = entry.targetValue() >= entry.startValue();
         float pulseWave = (float) Math.sin(Math.PI * clampedRaw);
-        float springOsc = (EasingCurves.spring(clampedRaw, 5.0f, (float) (4.0d * Math.PI)) - clampedRaw) * envelope;
+        float springOsc = (EasingCurves.spring(clampedRaw, 5.0f, (float) (4.0d * Math.PI)) - clampedRaw) * pulseWave;
 
         float activeScale = pressing
-                ? EasingCurves.easeOutBack(clampedRaw, 1.95f) * 0.35f + pulseWave * 0.65f
-                : (1.0f - EasingCurves.easeOutCubic(clampedRaw)) * 0.45f;
+                ? pulseWave * (0.75f + 0.35f * EasingCurves.easeOutBack(clampedRaw, 1.95f))
+                : pulseWave * envelope * 0.65f;
         float scaleLateral = 1.0f + REACTOR_MAX_PULSE_SCALE * activeScale + springOsc * 0.03f;
         float scaleDepth = 1.0f + REACTOR_MAX_PULSE_SCALE * (0.6f * activeScale + 0.4f * pulseWave)
                 - springOsc * 0.025f;
-        float axialOffset = REACTOR_MAX_AXIAL_KICK * (0.5f * interpolatedValue + 0.5f * pulseWave * (pressing ? 1.0f : -0.4f));
-        float twistDegrees = (springOsc * 1.4f + (easedProgress - clampedRaw) * 0.4f * envelope) * REACTOR_MAX_TWIST_DEGREES;
+        float axialOffset = REACTOR_MAX_AXIAL_KICK * pulseWave * (pressing ? 1.0f : -0.45f * envelope);
+        float twistDegrees = (springOsc * 1.4f + (easedProgress - clampedRaw) * 0.4f * pulseWave)
+                * REACTOR_MAX_TWIST_DEGREES;
 
         return new CarminiteReactorKinematicPose(axialOffset, scaleLateral, scaleDepth, twistDegrees);
     }
 
     /**
      * Computes bottom-anchored cork depression squash and elastic jar wiggle pose for {@link TwilightJarButton}.
+     * Strictly converges to {@link JarKinematicPose#REST} at {@code rawProgress == 0} and {@code 1}.
      */
     public static JarKinematicPose computeJarPose(
             ClientButtonAnimationManager.AnimationEntry entry,
@@ -105,16 +111,19 @@ public final class TwilightMechanismArticulatedRenderer implements ArticulatedBu
             float rawProgress
     ) {
         float clampedRaw = EasingCurves.clamp01(rawProgress);
+        if (clampedRaw == 0.0f || clampedRaw == 1.0f) {
+            return JarKinematicPose.REST;
+        }
         float envelope = 1.0f - clampedRaw;
         boolean releasing = entry.startValue() > entry.targetValue();
-        float backPress = releasing
-                ? (1.0f - EasingCurves.easeOutCubic(clampedRaw))
-                : EasingCurves.easeOutBack(clampedRaw, 1.85f);
+        float pulseWave = (float) Math.sin(Math.PI * clampedRaw);
         float springWiggle = (EasingCurves.spring(clampedRaw, 5.2f, (float) (3.5d * Math.PI)) - clampedRaw)
-                * (0.5f + 0.5f * envelope);
-        float combinedOsc = springWiggle + (easedProgress - clampedRaw) * 0.35f * envelope;
+                * pulseWave;
+        float combinedOsc = springWiggle + (easedProgress - clampedRaw) * 0.35f * pulseWave;
 
-        float squashFactor = 0.55f * interpolatedValue + 0.45f * backPress;
+        float squashFactor = releasing
+                ? -pulseWave * envelope * 0.45f
+                : pulseWave * (0.75f + 0.35f * EasingCurves.easeOutBack(clampedRaw, 1.85f));
         float scaleY = 1.0f - JAR_MAX_CORK_SQUASH_Y * squashFactor + combinedOsc * 0.055f;
         float scaleXZ = 1.0f + JAR_MAX_RADIAL_BULGE * squashFactor - combinedOsc * 0.03f;
 
@@ -128,7 +137,7 @@ public final class TwilightMechanismArticulatedRenderer implements ArticulatedBu
                 scaleXZ
         );
 
-        float hopBell = releasing ? (float) Math.sin(Math.PI * clampedRaw) * envelope : 0.0f;
+        float hopBell = releasing ? pulseWave * envelope : 0.0f;
         float releaseHop = hopBell * JAR_MAX_RELEASE_HOP
                 + (releasing ? Math.max(0.0f, combinedOsc) * 0.28f / 16.0f : 0.0f);
         float verticalOffset = Math.max(tiltLift, Math.max(0.0f, releaseHop));

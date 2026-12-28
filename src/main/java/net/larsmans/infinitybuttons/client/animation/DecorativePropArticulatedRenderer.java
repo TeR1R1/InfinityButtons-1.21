@@ -43,8 +43,10 @@ public final class DecorativePropArticulatedRenderer implements ArticulatedButto
 
     /**
      * Evaluates the decorative prop's bottom-anchored squash-and-stretch and spring wobble pose.
-     * Pressing compresses vertically and bulges radially with {@code EASE_OUT_BACK} overshoot;
-     * releasing rebounds with a crisp damped tabletop hop and subtle ceramic/glass settle wobble.
+     * Pressing compresses vertically and bulges radially along a zero-endpoint pulse envelope
+     * with {@code verticalOffset == 0}; releasing rebounds with a crisp damped tabletop hop and
+     * subtle settle wobble. Both press and release strictly converge to {@link PropPose#REST}
+     * at {@code rawProgress == 0} and {@code rawProgress == 1}.
      */
     public static PropPose computePropPose(
             ClientButtonAnimationManager.AnimationEntry entry,
@@ -56,23 +58,29 @@ public final class DecorativePropArticulatedRenderer implements ArticulatedButto
             return PropPose.REST;
         }
         float clampedRaw = EasingCurves.clamp01(rawProgress);
+        if (clampedRaw == 0.0f || clampedRaw == 1.0f) {
+            return PropPose.REST;
+        }
         float envelope = 1.0f - clampedRaw;
-        float oscillation = (easedProgress - clampedRaw) * (0.5f + 0.5f * envelope);
+        float pulseWave = (float) Math.sin(Math.PI * clampedRaw);
+        float oscillation = (easedProgress - clampedRaw) * pulseWave;
+        boolean releasing = entry.startValue() > entry.targetValue();
 
-        // Squash vertically while pressed, stretch slightly on release overshoot
-        float squashFactor = interpolatedValue;
+        // Zero-endpoint pulse squash during press, gentle rebound stretch during release
+        float squashFactor = releasing
+                ? -pulseWave * envelope * 0.45f
+                : pulseWave * (0.75f + 0.35f * Math.max(0.0f, easedProgress));
         float scaleY = 1.0f - MAX_VERTICAL_SQUASH * squashFactor + oscillation * 0.06f;
         float scaleXZ = 1.0f + MAX_RADIAL_BULGE * squashFactor - oscillation * 0.035f;
 
         // Tiny upward hop and damped tabletop wobble only during release rebound (startValue > targetValue);
         // during press the prop stays flat and firmly planted at y = 0 with pure vertical squash-and-stretch.
-        boolean releasing = entry.startValue() > entry.targetValue();
         float tiltXDegrees = releasing ? oscillation * MAX_WOBBLE_DEGREES : 0.0f;
         float tiltZDegrees = releasing ? -oscillation * MAX_WOBBLE_DEGREES * 0.6f : 0.0f;
 
         float verticalOffset = 0.0f;
         if (releasing) {
-            float hopBell = (float) Math.sin(Math.PI * clampedRaw) * envelope;
+            float hopBell = pulseWave * envelope;
             float releaseHop = hopBell * MAX_RELEASE_HOP + Math.max(0.0f, oscillation) * 0.25f / 16.0f;
             float tiltLift = AnimationMath.computeTiltLiftCompensation(
                     PROP_MAX_HALF_EXTENT_BLOCKS,

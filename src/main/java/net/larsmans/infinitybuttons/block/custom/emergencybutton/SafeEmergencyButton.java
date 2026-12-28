@@ -10,9 +10,12 @@ import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackProvider;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
+import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,6 +31,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -35,6 +39,7 @@ import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -48,6 +53,12 @@ public class SafeEmergencyButton extends FaceAttachedHorizontalDirectionalBlock 
         return simpleCodec(SafeEmergencyButton::new);
     }
     public static final EnumProperty<SEBStateEnum> STATE = EnumProperty.create("state", SEBStateEnum.class);
+    public static final float COVER_GLASS_SOUND_VOLUME = 0.28f;
+    public static final float COVER_OPEN_GLASS_BASE_PITCH = 1.25f;
+    public static final float COVER_CLOSE_GLASS_BASE_PITCH = 0.92f;
+    public static final float COVER_GLASS_PITCH_JITTER = 0.08f;
+    public static final int COVER_OPEN_PARTICLE_BASE_COUNT = 4;
+    public static final int COVER_CLOSE_PARTICLE_BASE_COUNT = 3;
 
     private static final VoxelShape STONE_DOWN = Block.box(3, 0, 3, 13, 1, 13);
     private static final VoxelShape STONE_UP = Block.box(3, 15, 3, 13, 16, 13);
@@ -142,6 +153,7 @@ public class SafeEmergencyButton extends FaceAttachedHorizontalDirectionalBlock 
                 if (player.isShiftKeyDown() && canModify) {
                     this.closeCase(state, level, pos);
                     this.playToggleSound(player, level, pos, false);
+                    spawnCoverHingeParticles(level, pos, state, false);
                 } else {
                     this.powerOn(state, level, pos);
                     this.playClickSound(player, level, pos, true);
@@ -163,6 +175,7 @@ public class SafeEmergencyButton extends FaceAttachedHorizontalDirectionalBlock 
                 if (player.isShiftKeyDown() && canModify) {
                     this.openCase(state, level, pos);
                     this.playToggleSound(player, level, pos, true);
+                    spawnCoverHingeParticles(level, pos, state, true);
                     //? if >=1.21.4 {
                     /*yield InteractionResult.SUCCESS;
                     *///?} else {
@@ -195,11 +208,71 @@ public class SafeEmergencyButton extends FaceAttachedHorizontalDirectionalBlock 
         ButtonFeedbackHelper.playClickSound(player, level, pos, this.getMaterialFeedbackType(), SoundEvents.BONE_BLOCK_BREAK, 1.0f, pressed);
     }
 
-    protected void playToggleSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
+    protected void playToggleSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean open) {
         float pitch = ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)
                 ? ButtonFeedbackHelper.computeRandomizedPitch(1.0f, this.getMaterialFeedbackType().profile().pitchJitter(), level.getRandom())
                 : 1.0f;
-        level.playSound(player, pos, pressed ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 1.0f, pitch);
+        level.playSound(player, pos, open ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 1.0f, pitch);
+        if (ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
+            float glassBasePitch = open ? COVER_OPEN_GLASS_BASE_PITCH : COVER_CLOSE_GLASS_BASE_PITCH;
+            ButtonFeedbackHelper.playLocalEnhancedSound(
+                    level,
+                    pos,
+                    SoundEvents.GLASS_HIT,
+                    COVER_GLASS_SOUND_VOLUME,
+                    glassBasePitch,
+                    COVER_GLASS_PITCH_JITTER
+            );
+        }
+    }
+
+    /**
+     * Spawns restrained client-only hinge micro-dust particles when manually opening or closing
+     * the glass protective cover, honoring {@code interactionParticles} and {@code ParticleStatus} scaling.
+     */
+    public static int spawnCoverHingeParticles(Level level, BlockPos pos, BlockState state, boolean opening) {
+        if (!level.isClientSide || !ButtonFeedbackHelper.areInteractionParticlesEnabled()) {
+            return 0;
+        }
+        int baseCount = opening ? COVER_OPEN_PARTICLE_BASE_COUNT : COVER_CLOSE_PARTICLE_BASE_COUNT;
+        int count = ButtonFeedbackHelper.resolveScaledParticleCount(baseCount);
+        if (count <= 0) {
+            return 0;
+        }
+        RandomSource random = level.getRandom();
+        Vec3 anchor = resolveCoverHingeParticleAnchor(pos, state);
+        BlockParticleOption particle = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.GLASS.defaultBlockState());
+        double speed = opening ? 0.045d : 0.03d;
+        for (int i = 0; i < count; i++) {
+            double x = anchor.x + (random.nextDouble() - 0.5d) * 0.24d;
+            double y = anchor.y + (random.nextDouble() - 0.5d) * 0.14d;
+            double z = anchor.z + (random.nextDouble() - 0.5d) * 0.24d;
+            double vx = (random.nextDouble() - 0.5d) * speed;
+            double vy = (opening ? 0.45d : 0.2d) * speed + random.nextDouble() * speed * 0.5d;
+            double vz = (random.nextDouble() - 0.5d) * speed;
+            SableCompat.addParticle(level, particle, x, y, z, vx, vy, vz);
+        }
+        return count;
+    }
+
+    private static Vec3 resolveCoverHingeParticleAnchor(BlockPos pos, BlockState state) {
+        AttachFace face = state.hasProperty(FACE) ? state.getValue(FACE) : AttachFace.FLOOR;
+        Direction facing = state.hasProperty(FACING) ? state.getValue(FACING) : Direction.NORTH;
+        double cx = pos.getX() + 0.5d;
+        double cy = pos.getY() + 0.5d;
+        double cz = pos.getZ() + 0.5d;
+        if (face == AttachFace.FLOOR) {
+            return new Vec3(cx + facing.getStepX() * 0.25d, pos.getY() + 0.16d, cz + facing.getStepZ() * 0.25d);
+        }
+        if (face == AttachFace.CEILING) {
+            return new Vec3(cx + facing.getStepX() * 0.25d, pos.getY() + 0.84d, cz + facing.getStepZ() * 0.25d);
+        }
+        Direction wallAnchor = facing.getOpposite();
+        return new Vec3(
+                cx + wallAnchor.getStepX() * 0.34d,
+                pos.getY() + 0.72d,
+                cz + wallAnchor.getStepZ() * 0.34d
+        );
     }
 
     @Override

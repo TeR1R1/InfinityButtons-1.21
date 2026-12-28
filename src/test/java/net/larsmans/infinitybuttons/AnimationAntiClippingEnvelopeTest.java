@@ -8,6 +8,7 @@ import net.larsmans.infinitybuttons.client.animation.LanternButtonArticulatedRen
 import net.larsmans.infinitybuttons.client.animation.SafeEmergencyButtonArticulatedRenderer;
 import net.larsmans.infinitybuttons.client.animation.SecretButtonArticulatedRenderer;
 import net.larsmans.infinitybuttons.client.animation.TorchButtonArticulatedRenderer;
+import net.larsmans.infinitybuttons.client.animation.TrophyButtonArticulatedRenderer;
 import net.larsmans.infinitybuttons.compat.aether.AetherCelestialAnimation;
 import net.larsmans.infinitybuttons.compat.aether.AetherCelestialButton;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureAnimationCurves;
@@ -26,6 +27,7 @@ import net.larsmans.infinitybuttons.compat.waystones.WaystonesRunicAnimation;
 import net.larsmans.infinitybuttons.compat.waystones.WaystonesRunicButton;
 import net.larsmans.infinitybuttons.util.AnimationMath;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.properties.AttachFace;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
@@ -499,6 +501,142 @@ class AnimationAntiClippingEnvelopeTest {
                         "Secret slide displacement exceeded bound: " + disp);
             }
         }
+    }
+
+    @Test
+    void testSafeEmergencyButtonMultiPartBaseZeroDisplacementAndCoverEnvelopeAcrossAllFaces() {
+        AnimationMath.LocalBox stoneBaseBox = AnimationMath.LocalBox.fromPixels(3.0f, 0.0f, 3.0f, 13.0f, 1.0f, 13.0f);
+        AnimationMath.LocalBox glassCoverBox = AnimationMath.LocalBox.fromPixels(4.0f, 1.0f, 4.0f, 12.0f, 8.0f, 12.0f);
+
+        ClientButtonAnimationManager.AnimationEntry coverOpen = new ClientButtonAnimationManager.AnimationEntry(
+                OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.COVER_HINGE,
+                "CLOSED", "OPEN", 0.0f, 1.0f, 0L,
+                ClientButtonAnimationObserver.COVER_OPEN_DURATION_TICKS, 0L, EasingCurves.EasingType.EASE_OUT_BACK
+        );
+        ClientButtonAnimationManager.AnimationEntry coverClose = new ClientButtonAnimationManager.AnimationEntry(
+                OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.COVER_HINGE,
+                "OPEN", "CLOSED", 1.0f, 0.0f, 0L,
+                ClientButtonAnimationObserver.COVER_CLOSE_DURATION_TICKS, 0L, EasingCurves.EasingType.EASE_OUT_CUBIC
+        );
+        ClientButtonAnimationManager.AnimationEntry innerPress = new ClientButtonAnimationManager.AnimationEntry(
+                OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.PRESS,
+                "OPEN", "PRESSED", 0.0f, 1.0f, 0L,
+                ClientButtonAnimationObserver.SAFE_PRESS_DURATION_TICKS, 0L, EasingCurves.EasingType.EMERGENCY_SLAM
+        );
+        ClientButtonAnimationManager.AnimationEntry innerRelease = new ClientButtonAnimationManager.AnimationEntry(
+                OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.PRESS,
+                "PRESSED", "OPEN", 1.0f, 0.0f, 0L,
+                ClientButtonAnimationObserver.SAFE_RELEASE_DURATION_TICKS, 0L, EasingCurves.EasingType.HEAVY_STONE_SETTLE
+        );
+
+        ClientButtonAnimationManager.AnimationEntry[] entries = {coverOpen, coverClose, innerPress, innerRelease};
+        Matrix4f identity = new Matrix4f();
+        for (AttachFace face : AttachFace.values()) {
+            for (ClientButtonAnimationManager.AnimationEntry entry : entries) {
+                for (int step = 0; step <= 40; step++) {
+                    float raw = step / 40.0f;
+                    float eased = entry.easingType().evaluate(raw);
+                    float interp = entry.startValue() + (entry.targetValue() - entry.startValue()) * eased;
+                    SafeEmergencyButtonArticulatedRenderer.SafeEmergencyPose pose =
+                            SafeEmergencyButtonArticulatedRenderer.computeSafeEmergencyPose(entry, interp, face);
+
+                    // Stone base must remain strictly fixed with zero displacement and zero tilt
+                    assertEquals(0.0f, pose.baseOffsetY(), EPSILON);
+                    assertEquals(0.0f, pose.baseTiltDegrees(), EPSILON);
+                    assertEquals(0.0f, minTransformedY(identity, stoneBaseBox), EPSILON);
+
+                    // Inner button stays strictly above stone base (y >= 1px) and within unpressed height (<= 5px)
+                    float buttonTopYPx = 5.0f - pose.buttonPressOffset() * 16.0f;
+                    assertTrue(buttonTopYPx >= 3.0f - EPSILON && buttonTopYPx <= 5.0f + EPSILON,
+                            "Inner button height out of bounds: " + buttonTopYPx);
+
+                    // Glass cover pivots around local rear edge (8/16, 1/16, 4/16) without clipping mounting plane y=0
+                    Matrix4f coverMatrix = new Matrix4f()
+                            .translate(
+                                    SafeEmergencyButtonArticulatedRenderer.COVER_HINGE_PIVOT_X,
+                                    SafeEmergencyButtonArticulatedRenderer.COVER_HINGE_PIVOT_Y + pose.coverAntiClipLift(),
+                                    SafeEmergencyButtonArticulatedRenderer.COVER_HINGE_PIVOT_Z
+                            )
+                            .rotateX((float) Math.toRadians(pose.coverHingeDegrees()))
+                            .translate(
+                                    -SafeEmergencyButtonArticulatedRenderer.COVER_HINGE_PIVOT_X,
+                                    -SafeEmergencyButtonArticulatedRenderer.COVER_HINGE_PIVOT_Y,
+                                    -SafeEmergencyButtonArticulatedRenderer.COVER_HINGE_PIVOT_Z
+                            );
+                    float minCoverY = minTransformedY(coverMatrix, glassCoverBox);
+                    assertTrue(minCoverY >= -EPSILON,
+                            "Safe emergency glass cover clipped mounting plane for " + face + " at raw=" + raw + ": minY=" + minCoverY);
+                    if (face == AttachFace.WALL) {
+                        assertEquals(0.0f, pose.coverAntiClipLift(), EPSILON,
+                                "Wall-mounted cover must stay < 90 deg and require zero anti-clip lift");
+                        assertTrue(minCoverY >= PX - EPSILON,
+                                "Wall-mounted cover must stay strictly clear of wall plane: minY=" + minCoverY);
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    void testTrophyButtonWallRecoilNeverClipsBehindSupportWall() {
+        AnimationMath.LocalBox trophyBox = new AnimationMath.LocalBox(-0.45f, -0.45f, -0.5f, 0.45f, 0.45f, 0.5f);
+        ClientButtonAnimationManager.AnimationEntry trophyPress = new ClientButtonAnimationManager.AnimationEntry(
+                OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.TROPHY_SPRING,
+                "IDLE", "PRESSED", 0.0f, 1.0f, 0L,
+                ClientButtonAnimationObserver.TROPHY_PRESS_DURATION_TICKS, 0L, EasingCurves.EasingType.EASE_OUT_BACK
+        );
+        ClientButtonAnimationManager.AnimationEntry trophyRelease = new ClientButtonAnimationManager.AnimationEntry(
+                OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.TROPHY_SPRING,
+                "PRESSED", "IDLE", 1.0f, 0.0f, 0L,
+                ClientButtonAnimationObserver.TROPHY_RELEASE_DURATION_TICKS, 0L, EasingCurves.EasingType.SPRING
+        );
+
+        ClientButtonAnimationManager.AnimationEntry[] entries = {trophyPress, trophyRelease};
+        boolean observedPositiveRecoil = false;
+        for (ClientButtonAnimationManager.AnimationEntry entry : entries) {
+            for (int step = 0; step <= 40; step++) {
+                float raw = step / 40.0f;
+                float eased = entry.easingType().evaluate(raw);
+                float interp = entry.startValue() + (entry.targetValue() - entry.startValue()) * eased;
+                TrophyButtonArticulatedRenderer.TrophyPose pose =
+                        TrophyButtonArticulatedRenderer.computeTrophyPose(entry, interp, eased, raw);
+                if (entry == trophyPress && pose.recoilOffset() > 0.02f) {
+                    observedPositiveRecoil = true;
+                }
+                float wallNormalShift = TrophyButtonArticulatedRenderer.computeWallNormalTranslation(pose);
+                Matrix4f matrix = new Matrix4f()
+                        .translate(0.0f, 0.0f, -0.5f + wallNormalShift)
+                        .rotateX((float) Math.toRadians(pose.pitchDegrees()))
+                        .rotateY((float) Math.toRadians(pose.yawDegrees()))
+                        .rotateZ((float) Math.toRadians(pose.rollDegrees()))
+                        .scale(pose.scaleWidth(), pose.scaleHeight(), pose.scaleDepth())
+                        .translate(0.0f, 0.0f, 0.5f);
+                float minZ = minTransformedZ(matrix, trophyBox);
+                assertTrue(minZ >= -0.5f - EPSILON,
+                        "Trophy clipped behind support wall Z=-0.5 at raw=" + raw + ": minZ=" + minZ);
+            }
+        }
+        assertTrue(observedPositiveRecoil, "Expected visible wall recoil displacement during trophy press");
+    }
+
+    private static float minTransformedZ(Matrix4f matrix, AnimationMath.LocalBox box) {
+        float minZ = Float.POSITIVE_INFINITY;
+        float[] xs = {box.minX(), box.maxX()};
+        float[] ys = {box.minY(), box.maxY()};
+        float[] zs = {box.minZ(), box.maxZ()};
+        Vector3f v = new Vector3f();
+        for (float x : xs) {
+            for (float y : ys) {
+                for (float z : zs) {
+                    v.set(x, y, z);
+                    matrix.transformPosition(v);
+                    if (v.z < minZ) {
+                        minZ = v.z;
+                    }
+                }
+            }
+        }
+        return minZ;
     }
 
     private static float minTransformedY(Matrix4f matrix, AnimationMath.LocalBox box) {
