@@ -21,33 +21,45 @@ import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
 import net.larsmans.infinitybuttons.compat.aether.AetherBlocks;
 import net.larsmans.infinitybuttons.compat.aether.AetherCelestialButton;
+import net.larsmans.infinitybuttons.compat.aether.AetherCompat;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlocks;
+import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureCompat;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureMechanismButton;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.ServiceBellButton;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
+import net.larsmans.infinitybuttons.compat.bop.BopCompat;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
+import net.larsmans.infinitybuttons.compat.create.CreateCompat;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlocks;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerButton;
+import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerCompat;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureBlocks;
+import net.larsmans.infinitybuttons.compat.exposure.ExposureCompat;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureOpticalButton;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
+import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
+import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedCompat;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedPropButton;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedTrophyButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.HoglinTrophyButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
+import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightCompat;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherPropButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherTrophyButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.CrankButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.FaucetButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.HourglassButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
+import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesMechanismButton;
 //? if neoforge {
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
+import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestCompat;
 //?}
 import net.larsmans.infinitybuttons.compat.waystones.WaystonesBlocks;
+import net.larsmans.infinitybuttons.compat.waystones.WaystonesCompat;
 import net.larsmans.infinitybuttons.compat.waystones.WaystonesRunicButton;
 import net.larsmans.infinitybuttons.registry.IBRegistry;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
@@ -665,30 +677,226 @@ class BlockRenderLayerTest {
         Set<String> referencedModels = new LinkedHashSet<>();
         collectModelReferences(blockstateJson, referencedModels);
 
+        boolean hasLocalModel = referencedModels.stream()
+                .anyMatch(ref -> ref.startsWith(InfinityButtons.MOD_ID + ":"));
+        if (!hasLocalModel) {
+            return 0;
+        }
+
         Set<String> declaredRenderTypes = new LinkedHashSet<>();
         for (String modelRef : referencedModels) {
             collectLocalModelRenderTypes(modelRef, modelsDir, new HashSet<>(), declaredRenderTypes);
         }
 
-        BlockRenderLayerHelper.RenderLayer expectedLayer = null;
-        if (declaredRenderTypes.contains("minecraft:translucent")) {
-            expectedLayer = BlockRenderLayerHelper.RenderLayer.TRANSLUCENT;
-        } else if (declaredRenderTypes.contains("minecraft:cutout")
-                || declaredRenderTypes.contains("minecraft:cutout_mipped")) {
-            expectedLayer = BlockRenderLayerHelper.RenderLayer.CUTOUT;
+        BlockRenderLayerHelper.RenderLayer expectedLayer = resolveExpectedRenderLayer(declaredRenderTypes);
+        return verifyBlockRenderLayerConsistency(
+                entry.getId().toString(),
+                block,
+                expectedLayer,
+                declaredRenderTypes,
+                referencedModels,
+                failures
+        );
+    }
+
+    @Test
+    void testBidirectionalRenderLayerCheckDetectsMissingAndUnexpectedRenderTypes() {
+        List<String> missingRenderTypeFailures = new ArrayList<>();
+        verifyBlockRenderLayerConsistency(
+                "infinitybuttons:doorbell",
+                InfinityButtonsBlocks.DOORBELL.get(),
+                null,
+                Set.of(),
+                Set.of("infinitybuttons:block/doorbell"),
+                missingRenderTypeFailures
+        );
+        assertFalse(missingRenderTypeFailures.isEmpty(),
+                "Expected failure when CUTOUT block model omits render_type");
+
+        List<String> matchingCutoutFailures = new ArrayList<>();
+        verifyBlockRenderLayerConsistency(
+                "infinitybuttons:doorbell",
+                InfinityButtonsBlocks.DOORBELL.get(),
+                BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                Set.of("minecraft:cutout"),
+                Set.of("infinitybuttons:block/doorbell"),
+                matchingCutoutFailures
+        );
+        assertTrue(matchingCutoutFailures.isEmpty(),
+                () -> "Expected matching CUTOUT model to pass, got: " + matchingCutoutFailures);
+
+        List<String> unexpectedRenderTypeFailures = new ArrayList<>();
+        verifyBlockRenderLayerConsistency(
+                "infinitybuttons:oak_large_button",
+                InfinityButtonsBlocks.OAK_LARGE_BUTTON.get(),
+                BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                Set.of("minecraft:cutout"),
+                Set.of("infinitybuttons:block/oak_large_button"),
+                unexpectedRenderTypeFailures
+        );
+        assertFalse(unexpectedRenderTypeFailures.isEmpty(),
+                "Expected failure when opaque block model unexpectedly declares cutout render_type");
+
+        List<String> matchingOpaqueFailures = new ArrayList<>();
+        verifyBlockRenderLayerConsistency(
+                "infinitybuttons:oak_large_button",
+                InfinityButtonsBlocks.OAK_LARGE_BUTTON.get(),
+                null,
+                Set.of(),
+                Set.of("infinitybuttons:block/oak_large_button"),
+                matchingOpaqueFailures
+        );
+        assertTrue(matchingOpaqueFailures.isEmpty(),
+                () -> "Expected matching opaque block to pass, got: " + matchingOpaqueFailures);
+    }
+
+    @Test
+    void testForEachRenderLayerBlockCoversAllCompatModBranches() {
+        Map<String, IBRegistry<Block>> compatBranches = new LinkedHashMap<>();
+        compatBranches.put(MyNethersDelightCompat.MY_NETHERS_DELIGHT_MOD_ID, MyNethersDelightBlocks.BLOCKS);
+        compatBranches.put(HandcraftedCompat.HANDCRAFTED_MOD_ID, HandcraftedBlocks.BLOCKS);
+        compatBranches.put(CreateCompat.CREATE_MOD_ID, CreateBlocks.BLOCKS);
+        compatBranches.put(BopCompat.BOP_MOD_ID, BopBlocks.BLOCKS);
+        compatBranches.put(SupplementariesCompat.SUPPLEMENTARIES_MOD_ID, SupplementariesBlocks.BLOCKS);
+        compatBranches.put(FarmersDelightCompat.FARMERS_DELIGHT_MOD_ID, FarmersDelightBlocks.BLOCKS);
+        compatBranches.put(WaystonesCompat.WAYSTONES_MOD_ID, WaystonesBlocks.BLOCKS);
+        compatBranches.put(AnotherFurnitureCompat.ANOTHER_FURNITURE_MOD_ID, AnotherFurnitureBlocks.BLOCKS);
+        compatBranches.put(DeeperDarkerCompat.DEEPER_DARKER_MOD_ID, DeeperDarkerBlocks.BLOCKS);
+        compatBranches.put(ExposureCompat.EXPOSURE_MOD_ID, ExposureBlocks.BLOCKS);
+        compatBranches.put(AetherCompat.AETHER_MOD_ID, AetherBlocks.BLOCKS);
+        //? if neoforge {
+        compatBranches.put(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, TwilightForestBlocks.BLOCKS);
+        //?}
+
+        //? if neoforge {
+        assertEquals(12, compatBranches.size(), "Expected all 12 compat branches on NeoForge");
+        //?} else {
+        /*assertEquals(11, compatBranches.size(), "Expected all 11 compat branches on Fabric");
+        *///?}
+
+        Set<String> coreEntryPaths = new HashSet<>();
+        Map<String, Block> resolvedBlocks = new LinkedHashMap<>();
+        Map<Block, String> blockToPath = new LinkedHashMap<>();
+        for (RegistryEntry<? extends Block> entry : InfinityButtonsBlocks.BLOCKS.getEntries()) {
+            String path = entry.getId().getPath();
+            coreEntryPaths.add(path);
+            Block block = entry.get();
+            resolvedBlocks.put(path, block);
+            blockToPath.put(block, path);
         }
-        if (expectedLayer == null) {
-            return 0;
+        for (IBRegistry<Block> registry : compatBranches.values()) {
+            for (RegistryEntry<? extends Block> entry : registry.getEntries()) {
+                String path = entry.getId().getPath();
+                Block block = TestBlockFactory.constructCompatTestBlock(entry);
+                resolvedBlocks.put(path, block);
+                blockToPath.put(block, path);
+            }
         }
 
+        // Verify the Predicate<String> 2-arg overload registers only core blocks when no compat mods are loaded.
+        Map<Block, BlockRenderLayerHelper.RenderLayer> coreOnly = new LinkedHashMap<>();
+        BlockRenderLayerHelper.forEachRenderLayerBlock(modId -> false, coreOnly::put);
+        assertFalse(coreOnly.isEmpty(), "Expected core render-layer blocks to be registered");
+
+        // Verify unloaded state visits only core entries and no compat entries.
+        Set<String> unloadedVisited = new HashSet<>();
+        Map<Block, BlockRenderLayerHelper.RenderLayer> unloadedCollected = new LinkedHashMap<>();
+        BlockRenderLayerHelper.forEachRenderLayerBlock(
+                modId -> false,
+                entry -> {
+                    String path = entry.getId().getPath();
+                    unloadedVisited.add(path);
+                    return resolvedBlocks.get(path);
+                },
+                unloadedCollected::put
+        );
+        assertEquals(coreEntryPaths, unloadedVisited, "Expected only core entries to be visited when all compat mods are unloaded");
+        assertEquals(coreOnly.size(), unloadedCollected.size(), "Expected only core render-layer blocks when unloaded");
+
+        // Simulate each compat mod loaded individually and verify exact branch registration.
+        for (Map.Entry<String, IBRegistry<Block>> branch : compatBranches.entrySet()) {
+            String targetModId = branch.getKey();
+            IBRegistry<Block> targetRegistry = branch.getValue();
+
+            Set<String> expectedCompatPaths = new TreeSet<>();
+            Map<String, BlockRenderLayerHelper.RenderLayer> expectedCompatLayers = new LinkedHashMap<>();
+            for (RegistryEntry<? extends Block> entry : targetRegistry.getEntries()) {
+                String path = entry.getId().getPath();
+                expectedCompatPaths.add(path);
+                Block block = resolvedBlocks.get(path);
+                BlockRenderLayerHelper.RenderLayer layer = BlockRenderLayerHelper.classify(block);
+                if (layer != null) {
+                    expectedCompatLayers.put(path, layer);
+                }
+            }
+
+            Set<String> visitedPaths = new HashSet<>();
+            Map<Block, BlockRenderLayerHelper.RenderLayer> collected = new LinkedHashMap<>();
+            BlockRenderLayerHelper.forEachRenderLayerBlock(
+                    targetModId::equals,
+                    entry -> {
+                        String path = entry.getId().getPath();
+                        visitedPaths.add(path);
+                        return resolvedBlocks.get(path);
+                    },
+                    collected::put
+            );
+
+            Set<String> expectedVisited = new HashSet<>(coreEntryPaths);
+            expectedVisited.addAll(expectedCompatPaths);
+            assertEquals(
+                    expectedVisited,
+                    visitedPaths,
+                    () -> "Expected exact core + " + targetModId + " entries visited"
+            );
+
+            Map<String, BlockRenderLayerHelper.RenderLayer> actualCompatLayers = new LinkedHashMap<>();
+            for (Map.Entry<Block, BlockRenderLayerHelper.RenderLayer> registered : collected.entrySet()) {
+                String path = blockToPath.get(registered.getKey());
+                if (expectedCompatPaths.contains(path)) {
+                    actualCompatLayers.put(path, registered.getValue());
+                }
+            }
+            assertEquals(
+                    expectedCompatLayers,
+                    actualCompatLayers,
+                    () -> "Render-layer registration mismatch for compat mod '" + targetModId + "'"
+            );
+            assertEquals(
+                    coreOnly.size() + expectedCompatLayers.size(),
+                    collected.size(),
+                    () -> "Unexpected total render-layer block count when compat mod '" + targetModId + "' is loaded"
+            );
+        }
+    }
+
+    private static BlockRenderLayerHelper.RenderLayer resolveExpectedRenderLayer(Set<String> declaredRenderTypes) {
+        if (declaredRenderTypes.contains("minecraft:translucent")) {
+            return BlockRenderLayerHelper.RenderLayer.TRANSLUCENT;
+        }
+        if (declaredRenderTypes.contains("minecraft:cutout")
+                || declaredRenderTypes.contains("minecraft:cutout_mipped")) {
+            return BlockRenderLayerHelper.RenderLayer.CUTOUT;
+        }
+        return null;
+    }
+
+    private static int verifyBlockRenderLayerConsistency(
+            String blockId,
+            Block block,
+            BlockRenderLayerHelper.RenderLayer expectedLayer,
+            Set<String> declaredRenderTypes,
+            Set<String> referencedModels,
+            List<String> failures
+    ) {
         BlockRenderLayerHelper.RenderLayer actualLayer = BlockRenderLayerHelper.classify(block);
         if (actualLayer != expectedLayer) {
-            failures.add(entry.getId() + " declares " + declaredRenderTypes
+            failures.add(blockId + " declares " + declaredRenderTypes
                     + " in models " + referencedModels
                     + " but BlockRenderLayerHelper.classify returned " + actualLayer
                     + " (expected " + expectedLayer + ")");
         }
-        return 1;
+        return (expectedLayer != null || actualLayer != null) ? 1 : 0;
     }
 
     private static void collectModelReferences(JsonElement element, Set<String> out) {

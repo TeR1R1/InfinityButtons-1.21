@@ -1,6 +1,7 @@
 {
 	"credit": "Made with Blockbench",
 	"parent": "block/block",
+	"render_type": "minecraft:cutout",
 	"textures": {
 		"0": "minecraft:block/dark_oak_planks",
 		"1": "minecraft:block/gold_block",

@@ -59,6 +59,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AssetIntegrityTest {
 
     private static final String MOD_PREFIX = InfinityButtons.MOD_ID + ":";
+    private static final String MINECRAFT_PREFIX = "minecraft:";
+    private static final Set<String> CODE_REFERENCED_TEXTURES = Set.of(
+            "block/letter_button/characters"
+    );
     private static final Set<Integer> VALID_QUADRANTS = Set.of(0, 90, 180, 270);
     private static final double MIN_ELEMENT_COORD = -16.0;
     private static final double MAX_ELEMENT_COORD = 32.0;
@@ -127,6 +131,7 @@ class AssetIntegrityTest {
 
         Set<String> registeredBlocks = collectRegisteredBlockPaths();
         Set<String> registeredItems = collectRegisteredItemPaths();
+        Set<String> loaderExemptIds = TestBlockFactory.collectLoaderExemptBlockAndItemPaths();
         assertFalse(registeredBlocks.isEmpty(), "Expected registered blocks");
         assertFalse(registeredItems.isEmpty(), "Expected registered items");
 
@@ -142,6 +147,15 @@ class AssetIntegrityTest {
             if (!Files.isRegularFile(itemModel)) {
                 failures.add("Missing item model for registered item '" + itemId + "': " + itemModel);
             }
+        }
+
+        Set<String> blockstateIds = listJsonFileStems(blockstatesDir);
+        for (String orphanBlockstate : findOrphanIds(blockstateIds, registeredBlocks, loaderExemptIds)) {
+            failures.add("Orphan blockstate not backed by any registered block: " + orphanBlockstate + ".json");
+        }
+        Set<String> itemModelIds = listJsonFileStems(itemModelsDir);
+        for (String orphanItemModel : findOrphanIds(itemModelIds, registeredItems, loaderExemptIds)) {
+            failures.add("Orphan item model not backed by any registered item: " + orphanItemModel + ".json");
         }
 
         // Static assets/infinitybuttons/items/*.json must not be committed; build.gradle generates them for >=1.21.4.
@@ -303,9 +317,18 @@ class AssetIntegrityTest {
         assertFalse(allTextures.isEmpty(), "Expected texture PNG files");
 
         List<String> failures = new ArrayList<>();
+        Predicate<String> vanillaResourceExists = AssetIntegrityTest::hasClasspathResource;
+        assertVanillaClientAssetsAvailable(vanillaResourceExists);
 
         for (Map.Entry<String, JsonObject> entry : allModels.entrySet()) {
-            validateModelDefinition(entry.getKey(), entry.getValue(), allModels, allTextures, failures);
+            validateModelDefinition(
+                    entry.getKey(),
+                    entry.getValue(),
+                    allModels,
+                    allTextures,
+                    vanillaResourceExists,
+                    failures
+            );
         }
 
         // Validate full parent chains and #var texture bindings for every concrete model (referenced by blockstates or under item/)
@@ -354,6 +377,11 @@ class AssetIntegrityTest {
         }
         for (String orphan : findOrphanBlockModels(allModels, reachableRoots)) {
             failures.add("Orphan block model not referenced by any blockstate, item, or EMI model: " + orphan);
+        }
+
+        Set<String> referencedTextures = collectReferencedModTextures(allModels, assetsRoot.resolve("particles"));
+        for (String orphanTexture : findOrphanTextures(allTextures, referencedTextures, CODE_REFERENCED_TEXTURES)) {
+            failures.add("Orphan texture not referenced by any model, particle, or UI code: " + orphanTexture + ".png");
         }
 
         assertTrue(failures.isEmpty(), () -> "Model/texture integrity failures:\n - " + String.join("\n - ", failures));
@@ -485,8 +513,23 @@ class AssetIntegrityTest {
         syntheticModels.put("block/orphan_model", JsonParser.parseString("{}").getAsJsonObject());
 
         List<String> failures = new ArrayList<>();
-        validateModelDefinition("block/bad_parent", syntheticModels.get("block/bad_parent"), syntheticModels, Set.of(), failures);
-        validateModelDefinition("block/template_parent", syntheticModels.get("block/template_parent"), syntheticModels, Set.of(), failures);
+        Predicate<String> vanillaResourceExists = AssetIntegrityTest::hasClasspathResource;
+        validateModelDefinition(
+                "block/bad_parent",
+                syntheticModels.get("block/bad_parent"),
+                syntheticModels,
+                Set.of(),
+                vanillaResourceExists,
+                failures
+        );
+        validateModelDefinition(
+                "block/template_parent",
+                syntheticModels.get("block/template_parent"),
+                syntheticModels,
+                Set.of(),
+                vanillaResourceExists,
+                failures
+        );
 
         assertTrue(failures.stream().anyMatch(msg -> msg.contains("known-invalid external parent")));
         assertTrue(failures.stream().anyMatch(msg -> msg.contains("non-namespaced render_type")));
@@ -497,6 +540,93 @@ class AssetIntegrityTest {
         assertTrue(orphans.contains("block/orphan_model"));
         assertFalse(orphans.contains("block/used_child"));
         assertFalse(orphans.contains("block/template_parent"));
+    }
+
+    @Test
+    void testVanillaClasspathValidatorDetectsMissingMinecraftParentsAndTextures() {
+        Predicate<String> vanillaResourceExists = AssetIntegrityTest::hasClasspathResource;
+        assertVanillaClientAssetsAvailable(vanillaResourceExists);
+
+        JsonObject validVanillaModel = JsonParser.parseString(
+                """
+                {
+                  "parent": "minecraft:block/button",
+                  "textures": {
+                    "texture": "minecraft:block/stone"
+                  }
+                }
+                """
+        ).getAsJsonObject();
+        List<String> validFailures = new ArrayList<>();
+        validateModelDefinition(
+                "block/valid_vanilla",
+                validVanillaModel,
+                Map.of(),
+                Set.of(),
+                vanillaResourceExists,
+                validFailures
+        );
+        assertTrue(validFailures.isEmpty(), () -> "Expected valid vanilla references to pass, got: " + validFailures);
+
+        JsonObject invalidVanillaModel = JsonParser.parseString(
+                """
+                {
+                  "parent": "minecraft:block/nonexistent_parent_model",
+                  "textures": {
+                    "texture": "minecraft:block/nonexistent_vanilla_texture"
+                  }
+                }
+                """
+        ).getAsJsonObject();
+        List<String> invalidFailures = new ArrayList<>();
+        validateModelDefinition(
+                "block/invalid_vanilla",
+                invalidVanillaModel,
+                Map.of(),
+                Set.of(),
+                vanillaResourceExists,
+                invalidFailures
+        );
+        assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("missing vanilla parent model 'minecraft:block/nonexistent_parent_model'")));
+        assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("missing vanilla texture 'minecraft:block/nonexistent_vanilla_texture'")));
+    }
+
+    @Test
+    void testOrphanAssetAndEmiParityValidatorsDetectOrphansAndMismatches() {
+        List<String> orphanBlockstates = findOrphanIds(
+                Set.of("oak_large_button", "stale_button", "firefly_jar_button"),
+                Set.of("oak_large_button"),
+                Set.of("firefly_jar_button")
+        );
+        assertTrue(orphanBlockstates.contains("stale_button"));
+        assertFalse(orphanBlockstates.contains("oak_large_button"));
+        assertFalse(orphanBlockstates.contains("firefly_jar_button"));
+
+        List<String> orphanTextures = findOrphanTextures(
+                Set.of("block/used_tex", "block/gui_tex", "block/unused_tex"),
+                Set.of("block/used_tex"),
+                Set.of("block/gui_tex")
+        );
+        assertTrue(orphanTextures.contains("block/unused_tex"));
+        assertFalse(orphanTextures.contains("block/used_tex"));
+        assertFalse(orphanTextures.contains("block/gui_tex"));
+
+        List<String> emiParityFailures = new ArrayList<>();
+        validateEmiTagModelParity(
+                Set.of("copper_buttons", "missing_emi_tag"),
+                Set.of("copper_buttons", "extra_emi_tag"),
+                emiParityFailures
+        );
+        assertTrue(emiParityFailures.stream().anyMatch(msg -> msg.contains("missing_emi_tag")));
+        assertTrue(emiParityFailures.stream().anyMatch(msg -> msg.contains("extra_emi_tag")));
+
+        List<String> validEmiParityFailures = new ArrayList<>();
+        validateEmiTagModelParity(
+                Set.of("copper_buttons", "secret_buttons"),
+                Set.of("copper_buttons", "secret_buttons"),
+                validEmiParityFailures
+        );
+        assertTrue(validEmiParityFailures.isEmpty(), () -> "Expected exact EMI tag parity to pass, got: " + validEmiParityFailures);
     }
 
     @Test
@@ -607,6 +737,11 @@ class AssetIntegrityTest {
         }
 
         if (Files.isDirectory(particlesDir)) {
+            Set<String> particleFileIds = listJsonFileStems(particlesDir);
+            for (String orphanParticle : findOrphanIds(particleFileIds, registeredParticles, Set.of())) {
+                failures.add("Orphan particle definition not registered in InfinityButtonsParticleTypes: "
+                        + orphanParticle + ".json");
+            }
             for (Path particleFile : listJsonFiles(particlesDir)) {
                 JsonObject json = parseJsonObject(particleFile);
                 if (json.has("textures") && json.get("textures").isJsonArray()) {
@@ -630,6 +765,15 @@ class AssetIntegrityTest {
                 }
             }
         }
+
+        Path itemTagsDir = resolveModDataRoot().resolve("tags/item");
+        Path emiTagModelsDir = resourcesAssetsRoot.resolve("emi/models/item/tags/" + InfinityButtons.MOD_ID);
+        assertTrue(Files.isDirectory(itemTagsDir), "Expected item tags directory at " + itemTagsDir);
+        assertTrue(Files.isDirectory(emiTagModelsDir), "Expected EMI tag models directory at " + emiTagModelsDir);
+        Set<String> itemTagNames = listJsonFileStems(itemTagsDir);
+        Set<String> emiTagModelNames = listJsonFileStems(emiTagModelsDir);
+        assertFalse(itemTagNames.isEmpty(), "Expected item tag files under " + itemTagsDir);
+        validateEmiTagModelParity(itemTagNames, emiTagModelNames, failures);
 
         assertTrue(failures.isEmpty(), () -> "Particle/EMI asset failures:\n - " + String.join("\n - ", failures));
     }
@@ -720,6 +864,31 @@ class AssetIntegrityTest {
         assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("missing_event_target")));
         assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("invalid event name")));
         assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("infinitybuttons.subtitle.missing_key")));
+
+        JsonObject orphanSoundJson = JsonParser.parseString(
+                """
+                {
+                  "registered_sound": {
+                    "sounds": [
+                      "infinitybuttons:used_sound"
+                    ]
+                  },
+                  "orphan_event_entry": {
+                    "sounds": [
+                      "infinitybuttons:used_sound"
+                    ]
+                  }
+                }
+                """
+        ).getAsJsonObject();
+        List<String> orphanSoundFailures = validateSoundDefinitions(
+                orphanSoundJson,
+                Set.of("registered_sound"),
+                Set.of("used_sound", "unused_sound"),
+                Set.of()
+        );
+        assertTrue(orphanSoundFailures.stream().anyMatch(msg -> msg.contains("unused_sound")));
+        assertTrue(orphanSoundFailures.stream().anyMatch(msg -> msg.contains("orphan_event_entry")));
     }
 
     private static void validateParticleTextures(
@@ -760,6 +929,9 @@ class AssetIntegrityTest {
                 failures.add("sounds.json entry '" + soundId + "' must declare a non-empty 'sounds' array");
             }
         }
+
+        Set<String> referencedOggFiles = new HashSet<>();
+        Set<String> referencedInternalEvents = new HashSet<>();
 
         for (Map.Entry<String, JsonElement> entry : soundsJson.entrySet()) {
             String soundKey = entry.getKey();
@@ -817,6 +989,7 @@ class AssetIntegrityTest {
                     }
                     if (soundRef.startsWith(MOD_PREFIX)) {
                         String targetEvent = soundRef.substring(MOD_PREFIX.length());
+                        referencedInternalEvents.add(targetEvent);
                         if (!soundsJson.has(targetEvent) && !registeredSounds.contains(targetEvent)) {
                             failures.add("sounds.json '" + soundKey + "'[" + i + "]: event references missing internal sound event '"
                                     + soundRef + "'");
@@ -827,11 +1000,25 @@ class AssetIntegrityTest {
 
                 if (soundRef.startsWith(MOD_PREFIX)) {
                     String oggPath = soundRef.substring(MOD_PREFIX.length());
+                    referencedOggFiles.add(oggPath);
                     if (!allOggFiles.contains(oggPath)) {
                         failures.add("sounds.json '" + soundKey + "'[" + i + "]: missing sound file 'assets/"
                                 + InfinityButtons.MOD_ID + "/sounds/" + oggPath + ".ogg'");
                     }
                 }
+            }
+        }
+
+        for (String oggPath : new TreeSet<>(allOggFiles)) {
+            if (!referencedOggFiles.contains(oggPath)) {
+                failures.add("Orphan sound file not referenced in sounds.json: 'assets/"
+                        + InfinityButtons.MOD_ID + "/sounds/" + oggPath + ".ogg'");
+            }
+        }
+        for (String soundKey : new TreeSet<>(soundsJson.keySet())) {
+            if (!registeredSounds.contains(soundKey) && !referencedInternalEvents.contains(soundKey)) {
+                failures.add("Orphan sounds.json entry not registered in InfinityButtonsSounds or referenced as event: '"
+                        + soundKey + "'");
             }
         }
         return failures;
@@ -842,6 +1029,7 @@ class AssetIntegrityTest {
             JsonObject model,
             Map<String, JsonObject> allModels,
             Set<String> allTextures,
+            Predicate<String> vanillaResourceExists,
             List<String> failures
     ) {
         if (model.has("parent")) {
@@ -858,6 +1046,15 @@ class AssetIntegrityTest {
                     }
                 } else if (KNOWN_INVALID_EXTERNAL_MODELS.contains(parent)) {
                     failures.add(modelKey + ": uses known-invalid external parent '" + parent + "'");
+                } else if (parent.startsWith(MINECRAFT_PREFIX) || !parent.contains(":")) {
+                    String vanillaPath = parent.startsWith(MINECRAFT_PREFIX)
+                            ? parent.substring(MINECRAFT_PREFIX.length())
+                            : parent;
+                    String classpathPath = "assets/minecraft/models/" + vanillaPath + ".json";
+                    if (!vanillaResourceExists.test(classpathPath)) {
+                        failures.add(modelKey + ": missing vanilla parent model '" + parent
+                                + "' (expected on classpath: " + classpathPath + ")");
+                    }
                 }
             }
         }
@@ -924,6 +1121,12 @@ class AssetIntegrityTest {
                 }
                 if (InfinityButtons.MOD_ID.equals(namespace) && !allTextures.contains(path)) {
                     failures.add(modelKey + ": missing mod texture '" + texVal + "' (key '" + texKey + "')");
+                } else if ("minecraft".equals(namespace)) {
+                    String classpathPath = "assets/minecraft/textures/" + path + ".png";
+                    if (!vanillaResourceExists.test(classpathPath)) {
+                        failures.add(modelKey + ": missing vanilla texture '" + texVal
+                                + "' (key '" + texKey + "', expected on classpath: " + classpathPath + ")");
+                    }
                 }
             }
         }
@@ -984,6 +1187,113 @@ class AssetIntegrityTest {
             }
         }
         return orphans;
+    }
+
+    private static List<String> findOrphanIds(
+            Set<String> assetIds,
+            Set<String> registeredIds,
+            Set<String> exemptIds
+    ) {
+        List<String> orphans = new ArrayList<>();
+        for (String id : new TreeSet<>(assetIds)) {
+            if (!registeredIds.contains(id) && !exemptIds.contains(id)) {
+                orphans.add(id);
+            }
+        }
+        return orphans;
+    }
+
+    private static Set<String> collectReferencedModTextures(
+            Map<String, JsonObject> allModels,
+            Path particlesDir
+    ) throws IOException {
+        Set<String> referenced = new HashSet<>();
+        for (JsonObject model : allModels.values()) {
+            if (!model.has("textures") || !model.get("textures").isJsonObject()) {
+                continue;
+            }
+            for (Map.Entry<String, JsonElement> texEntry : model.getAsJsonObject("textures").entrySet()) {
+                JsonElement val = texEntry.getValue();
+                if (val.isJsonPrimitive() && val.getAsJsonPrimitive().isString()) {
+                    String texVal = val.getAsString();
+                    if (texVal.startsWith(MOD_PREFIX)) {
+                        referenced.add(texVal.substring(MOD_PREFIX.length()));
+                    }
+                }
+            }
+        }
+        if (Files.isDirectory(particlesDir)) {
+            for (Path particleFile : listJsonFiles(particlesDir)) {
+                JsonObject json = parseJsonObject(particleFile);
+                if (!json.has("textures") || !json.get("textures").isJsonArray()) {
+                    continue;
+                }
+                for (JsonElement elem : json.getAsJsonArray("textures")) {
+                    if (elem.isJsonPrimitive() && elem.getAsJsonPrimitive().isString()) {
+                        String texVal = elem.getAsString();
+                        if (texVal.startsWith(MOD_PREFIX)) {
+                            referenced.add("particle/" + texVal.substring(MOD_PREFIX.length()));
+                        }
+                    }
+                }
+            }
+        }
+        return referenced;
+    }
+
+    private static List<String> findOrphanTextures(
+            Set<String> allTextures,
+            Set<String> referencedTextures,
+            Set<String> codeReferencedTextures
+    ) {
+        List<String> orphans = new ArrayList<>();
+        for (String texture : new TreeSet<>(allTextures)) {
+            if (!referencedTextures.contains(texture) && !codeReferencedTextures.contains(texture)) {
+                orphans.add(texture);
+            }
+        }
+        return orphans;
+    }
+
+    private static void validateEmiTagModelParity(
+            Set<String> itemTagNames,
+            Set<String> emiTagModelNames,
+            List<String> failures
+    ) {
+        for (String tagName : new TreeSet<>(itemTagNames)) {
+            if (!emiTagModelNames.contains(tagName)) {
+                failures.add("Missing EMI tag model for item tag '" + tagName
+                        + "' (expected assets/emi/models/item/tags/" + InfinityButtons.MOD_ID + "/" + tagName + ".json)");
+            }
+        }
+        for (String emiTagName : new TreeSet<>(emiTagModelNames)) {
+            if (!itemTagNames.contains(emiTagName)) {
+                failures.add("Orphan EMI tag model without matching item tag: '" + emiTagName + ".json'");
+            }
+        }
+    }
+
+    private static void assertVanillaClientAssetsAvailable(Predicate<String> vanillaResourceExists) {
+        String sentinelModel = "assets/minecraft/models/block/block.json";
+        String sentinelTexture = "assets/minecraft/textures/block/stone.png";
+        assertTrue(
+                vanillaResourceExists.test(sentinelModel) && vanillaResourceExists.test(sentinelTexture),
+                "Vanilla Minecraft client assets are missing from the test classpath (expected "
+                        + sentinelModel + " and " + sentinelTexture + ")"
+        );
+    }
+
+    private static boolean hasClasspathResource(String resourcePath) {
+        return AssetIntegrityTest.class.getClassLoader().getResource(resourcePath) != null;
+    }
+
+    private static Set<String> listJsonFileStems(Path dir) throws IOException {
+        Set<String> stems = new TreeSet<>();
+        for (Path file : listJsonFiles(dir)) {
+            String fileName = file.getFileName().toString();
+            stems.add(fileName.substring(0, fileName.length() - ".json".length()));
+        }
+        return stems;
     }
 
     private static void validateBlockstateAgainstStateDefinition(
@@ -1773,6 +2083,19 @@ class AssetIntegrityTest {
             current = current.getParent();
         }
         throw new IllegalStateException("Could not locate src/main/resources/assets/" + InfinityButtons.MOD_ID
+                + " from " + Path.of("").toAbsolutePath());
+    }
+
+    private static Path resolveModDataRoot() {
+        Path current = Path.of("").toAbsolutePath().normalize();
+        while (current != null) {
+            Path candidate = current.resolve("src/main/resources/data/" + InfinityButtons.MOD_ID);
+            if (Files.isDirectory(candidate)) {
+                return candidate;
+            }
+            current = current.getParent();
+        }
+        throw new IllegalStateException("Could not locate src/main/resources/data/" + InfinityButtons.MOD_ID
                 + " from " + Path.of("").toAbsolutePath());
     }
 }
