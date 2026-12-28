@@ -415,10 +415,25 @@ public class FarmersDelightKitchenButton extends AbstractHorizontalButton implem
             return InteractionResult.CONSUME;
         }
         this.powerOn(state, level, pos);
-        this.playClickSound(player, level, pos, true);
-        if (level.isClientSide) {
-            this.spawnPressParticles(level, pos);
-        }
+        ButtonFeedbackHelper.playPrimaryClickSound(
+                player,
+                level,
+                pos,
+                this.getFeedbackProfile(state),
+                this.getClickSound(true),
+                this.utensilType.soundVolume(),
+                this.utensilType.pressPitch(),
+                true
+        );
+        ButtonFeedbackHelper.dispatchInteractionParticles(
+                level,
+                pos,
+                state,
+                this,
+                this.getFeedbackProfile(state),
+                true,
+                false
+        );
         level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
         //? if >=1.21.4 {
         /*return InteractionResult.SUCCESS;

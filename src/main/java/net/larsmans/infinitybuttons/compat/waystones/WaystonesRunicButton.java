@@ -11,7 +11,6 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -268,6 +267,7 @@ public class WaystonesRunicButton extends AbstractAnimatedCompatButton {
 
     @Override
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
+        BlockState state = level.getBlockState(pos);
         float primaryVolume = switch (this.variant) {
             case WAYSTONE, DEEPSLATE_WAYSTONE, BLACKSTONE_WAYSTONE, END_STONE_WAYSTONE -> 0.55f;
             case WARP_PLATE_LOCK -> pressed ? 0.50f : 0.45f;
@@ -279,46 +279,68 @@ public class WaystonesRunicButton extends AbstractAnimatedCompatButton {
             case SHARESTONE -> pressed ? 1.24f : 0.88f;
             case PORTSTONE -> pressed ? 1.32f : 0.94f;
         };
-        level.playSound(player, pos, this.getClickSound(pressed), SoundSource.BLOCKS, primaryVolume, primaryPitch);
+        ButtonFeedbackHelper.playPrimaryClickSound(
+                player,
+                level,
+                pos,
+                this.getFeedbackProfile(state),
+                this.getClickSound(pressed),
+                primaryVolume,
+                primaryPitch,
+                pressed
+        );
 
         if (ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
-            this.playAdditionalClientEnhancedSounds(level, pos, level.getBlockState(pos), pressed);
+            this.playAdditionalClientEnhancedSounds(level, pos, state, pressed);
         }
     }
 
     @Override
     protected void playAdditionalClientEnhancedSounds(LevelAccessor level, BlockPos pos, BlockState state, boolean pressed) {
+        float pitchJitter = this.getFeedbackProfile(state).pitchJitter();
         switch (this.variant) {
             case WAYSTONE, DEEPSLATE_WAYSTONE, BLACKSTONE_WAYSTONE, END_STONE_WAYSTONE -> {
                 if (pressed) {
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.PORTAL_TRIGGER, 0.22f, 1.48f);
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.AMETHYST_BLOCK_CHIME, 0.32f, 1.18f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.PORTAL_TRIGGER, 0.22f, 1.48f, pitchJitter);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.AMETHYST_BLOCK_CHIME, 0.32f, 1.18f, pitchJitter);
                 } else {
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.AMETHYST_BLOCK_STEP, 0.24f, 0.86f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.AMETHYST_BLOCK_STEP, 0.24f, 0.86f, pitchJitter);
                 }
             }
             case WARP_PLATE_LOCK -> {
-                ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.ENDER_EYE_LAUNCH, 0.28f, pressed ? 1.35f : 0.85f);
+                ButtonFeedbackHelper.playLocalEnhancedSound(
+                        level, pos, SoundEvents.ENDER_EYE_LAUNCH, 0.28f, pressed ? 1.35f : 0.85f, pitchJitter);
                 if (pressed) {
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.36f, 1.26f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.36f, 1.26f, pitchJitter);
                 } else {
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.IRON_TRAPDOOR_CLOSE, 0.24f, 1.22f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.IRON_TRAPDOOR_CLOSE, 0.24f, 1.22f, pitchJitter);
                 }
             }
             case SHARESTONE -> {
                 if (pressed) {
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.42f, 1.25f);
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.PORTAL_AMBIENT, 0.28f, 1.42f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.42f, 1.25f, pitchJitter);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.PORTAL_AMBIENT, 0.28f, 1.42f, pitchJitter);
                 } else {
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.AMETHYST_BLOCK_CHIME, 0.26f, 0.82f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.AMETHYST_BLOCK_CHIME, 0.26f, 0.82f, pitchJitter);
                 }
             }
             case PORTSTONE -> {
                 if (pressed) {
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.42f, 1.36f);
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.CHORUS_FRUIT_TELEPORT, 0.25f, 1.55f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.42f, 1.36f, pitchJitter);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.CHORUS_FRUIT_TELEPORT, 0.25f, 1.55f, pitchJitter);
                 } else {
-                    ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.AMETHYST_BLOCK_CHIME, 0.26f, 0.90f);
+                    ButtonFeedbackHelper.playLocalEnhancedSound(
+                            level, pos, SoundEvents.AMETHYST_BLOCK_CHIME, 0.26f, 0.90f, pitchJitter);
                 }
             }
         }

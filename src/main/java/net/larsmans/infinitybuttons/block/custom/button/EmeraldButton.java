@@ -67,13 +67,13 @@ public class EmeraldButton extends AbstractSmallButton implements HoverTextBlock
         if (state.getValue(PRESSED)) {
             return InteractionResult.CONSUME;
         }
-        int pressTicks = this.getPressTicks();
         level.setBlock(pos, state.setValue(PRESSED, true), Block.UPDATE_ALL);
         this.updateNeighbors(state, level, pos);
         if (!level.isClientSide) {
+            int pressTicks = this.getPressTicks();
             level.scheduleTick(pos, this, pressTicks);
             float mappedPitch = computePitchForPressTicks(pressTicks);
-            ButtonFeedbackHelper.playClickSound(
+            ButtonFeedbackHelper.playPrimaryClickSound(
                     null,
                     level,
                     pos,
@@ -83,9 +83,7 @@ public class EmeraldButton extends AbstractSmallButton implements HoverTextBlock
                     mappedPitch,
                     true
             );
-        } else {
-            ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getFeedbackProfile(state), true, true);
-            this.spawnAdditionalInteractionParticles(level, pos, state, true);
+            level.blockEvent(pos, this, ButtonFeedbackHelper.BLOCK_EVENT_PRESS, pressTicks);
         }
         level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
         //? if >=1.21.4 {
@@ -93,6 +91,27 @@ public class EmeraldButton extends AbstractSmallButton implements HoverTextBlock
         *///?} else {
         return InteractionResult.sidedSuccess(level.isClientSide);
         //?}
+    }
+
+    @Override
+    protected boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int param) {
+        if (id == ButtonFeedbackHelper.BLOCK_EVENT_PRESS) {
+            if (level.isClientSide) {
+                ButtonFeedbackProfile profile = this.getFeedbackProfile(state);
+                ButtonFeedbackHelper.spawnClientParticles(level, pos, state, profile, true);
+                this.spawnAdditionalInteractionParticles(level, pos, state, true);
+                if (ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
+                    float basePitch = param > 0
+                            ? computePitchForPressTicks(param)
+                            : this.getClickBasePitch(state, true);
+                    float referencePitch = ButtonFeedbackHelper.computeRandomizedPitch(
+                            basePitch, profile.pitchJitter(), level.getRandom());
+                    ButtonFeedbackHelper.playSecondaryClickSound(level, pos, profile, referencePitch);
+                }
+            }
+            return true;
+        }
+        return super.triggerEvent(state, level, pos, id, param);
     }
 
     @Override

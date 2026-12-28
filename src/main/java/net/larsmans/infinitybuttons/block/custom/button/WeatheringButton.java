@@ -1,6 +1,7 @@
 package net.larsmans.infinitybuttons.block.custom.button;
 
 import net.larsmans.infinitybuttons.InfinityButtonsUtil;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.advancements.CriteriaTriggers;
@@ -8,7 +9,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -85,7 +85,7 @@ public interface WeatheringButton extends WeatheringCopper {
             }
             level.setBlock(pos, waxed, Block.UPDATE_ALL_IMMEDIATE);
             level.levelEvent(player, 3003, pos, 0);
-            level.playSound(player, pos, SoundEvents.HONEYCOMB_WAX_ON, SoundSource.BLOCKS, 1.0f, 1.0f);
+            ButtonFeedbackHelper.playMaintenanceSound(player, level, pos, SoundEvents.HONEYCOMB_WAX_ON);
             //? if >=1.21.4 {
             /*return (InteractionResult) InteractionResult.SUCCESS;
         }).orElse(InteractionResult.PASS);
@@ -105,7 +105,7 @@ public interface WeatheringButton extends WeatheringCopper {
             }
             level.setBlock(pos, previous, Block.UPDATE_ALL_IMMEDIATE);
             level.levelEvent(player, 3005, pos, 0);
-            level.playSound(player, pos, SoundEvents.AXE_SCRAPE, SoundSource.BLOCKS, 1.0f, 1.0f);
+            ButtonFeedbackHelper.playMaintenanceSound(player, level, pos, SoundEvents.AXE_SCRAPE);
             //? if >=1.21.4 {
             /*return (InteractionResult) InteractionResult.SUCCESS;
         }).orElse(InteractionResult.PASS);

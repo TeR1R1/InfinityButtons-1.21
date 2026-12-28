@@ -164,7 +164,7 @@ public abstract class AbstractAnimatedCompatButton extends AbstractSmallButton
             }
             this.playClickSound(player, level, pos, nowPressed);
             ButtonFeedbackHelper.dispatchInteractionParticles(
-                    level, pos, state, this, this.getFeedbackProfile(state), nowPressed, false);
+                    level, pos, state, this, this.getFeedbackProfile(state), nowPressed, true);
             if (level.isClientSide) {
                 this.spawnAdditionalInteractionParticles(level, pos, state, nowPressed);
             }

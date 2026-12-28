@@ -40,6 +40,9 @@ public final class ButtonFeedbackHelper {
     public static final float DEFAULT_CLICK_VOLUME = 0.3f;
     public static final float PRESS_BASE_PITCH = 0.6f;
     public static final float RELEASE_BASE_PITCH = 0.5f;
+    public static final float DEFAULT_MAINTENANCE_VOLUME = 1.0f;
+    public static final float DEFAULT_MAINTENANCE_BASE_PITCH = 1.0f;
+    public static final float DEFAULT_MAINTENANCE_PITCH_JITTER = 0.06f;
     public static final float MIN_PITCH = 0.1f;
 
     public static final int BLOCK_EVENT_PRESS = 100;
@@ -294,6 +297,48 @@ public final class ButtonFeedbackHelper {
         if (shouldPlayEnhancedSounds(level)) {
             playSecondaryClickSound(level, pos, profile, primaryPitch);
         }
+    }
+
+    /**
+     * Plays a block maintenance sound (such as waxing, scraping oxidation/wax, or applying/removing honey)
+     * with subtle {@link RandomSource}-based pitch jitter when client enhanced sounds are enabled.
+     *
+     * @return the resolved pitch passed to {@link LevelAccessor#playSound}
+     */
+    public static float playMaintenanceSound(
+            @Nullable Player player,
+            LevelAccessor level,
+            BlockPos pos,
+            SoundEvent sound
+    ) {
+        return playMaintenanceSound(
+                player,
+                level,
+                pos,
+                sound,
+                DEFAULT_MAINTENANCE_VOLUME,
+                DEFAULT_MAINTENANCE_BASE_PITCH,
+                DEFAULT_MAINTENANCE_PITCH_JITTER
+        );
+    }
+
+    public static float playMaintenanceSound(
+            @Nullable Player player,
+            LevelAccessor level,
+            BlockPos pos,
+            SoundEvent sound,
+            float volume,
+            float basePitch,
+            float pitchJitter
+    ) {
+        Objects.requireNonNull(level, "level");
+        Objects.requireNonNull(pos, "pos");
+        Objects.requireNonNull(sound, "sound");
+        float pitch = shouldPlayEnhancedSounds(level) && pitchJitter > 0.0f
+                ? computeRandomizedPitch(basePitch, pitchJitter, level.getRandom())
+                : Math.max(MIN_PITCH, basePitch);
+        level.playSound(player, pos, sound, SoundSource.BLOCKS, volume, pitch);
+        return pitch;
     }
 
     /**
