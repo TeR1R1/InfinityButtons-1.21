@@ -25,6 +25,7 @@ import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.Level;
@@ -41,8 +42,11 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 
 import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -71,6 +75,17 @@ public final class ClientButtonAnimationRenderer {
 
     private static final List<ArticulatedButtonRenderer> ARTICULATED_RENDERERS = new CopyOnWriteArrayList<>();
     private static final AtomicBoolean CHUNK_SYNC_REGISTERED = new AtomicBoolean(false);
+
+    /**
+     * World render stage partitioning for dynamic button animations so solid/cutout geometry sorts
+     * properly behind translucent blocks (stained glass, water) and shader pipelines (Iris/Oculus).
+     */
+    public enum RenderPass {
+        /** Renders solid and cutout animated button models during {@code AFTER_ENTITIES}. */
+        OPAQUE,
+        /** Renders translucent animated button models and alarm glow pulses during {@code AFTER_TRANSLUCENT}. */
+        TRANSLUCENT
+    }
 
     /**
      * Category-tuned surface-anchored press and rebound parameters.
@@ -130,9 +145,24 @@ public final class ClientButtonAnimationRenderer {
     public static void registerChunkSectionSync() {
         if (CHUNK_SYNC_REGISTERED.compareAndSet(false, true)) {
             ClientButtonAnimationManager.INSTANCE.addLifecycleListener(
-                    (dimensionId, pos, active) -> markSectionDirtyForAnimation(dimensionId, pos)
+                    (dimensionId, pos, active) -> markSectionDirtyForAnimation(dimensionId, pos, active)
+            );
+            ClientButtonAnimationManager.INSTANCE.setPendingHideExpiredListener(
+                    ClientRenderPipelineCompat::onPendingHideExpiredWithoutConfirmation
             );
         }
+    }
+
+    /**
+     * Returns {@code true} if {@code pos} is non-null and lies within the 16x16x16 block bounds of {@code sectionPos}.
+     */
+    public static boolean isPosWithinSection(@Nullable SectionPos sectionPos, @Nullable BlockPos pos) {
+        if (sectionPos == null || pos == null) {
+            return false;
+        }
+        return (pos.getX() >> 4) == sectionPos.x()
+                && (pos.getY() >> 4) == sectionPos.y()
+                && (pos.getZ() >> 4) == sectionPos.z();
     }
 
     /**
@@ -144,7 +174,27 @@ public final class ClientButtonAnimationRenderer {
             @Nullable BlockPos pos,
             @Nullable BlockState state
     ) {
+        return shouldHideStaticBlockModel(level, null, pos, state);
+    }
+
+    /**
+     * Section-bounds-validated overload called by {@code SectionCompilerAnimationMixin} so local
+     * variable or neighbor lookup mismatches can never hide blocks outside the compiling section.
+     */
+    public static boolean shouldHideStaticBlockModel(
+            @Nullable BlockAndTintGetter level,
+            @Nullable SectionPos sectionPos,
+            @Nullable BlockPos pos,
+            @Nullable BlockState state
+    ) {
         if (pos == null || state == null) {
+            return false;
+        }
+        if (sectionPos != null && !isPosWithinSection(sectionPos, pos)) {
+            return false;
+        }
+        StaticBlockHidingBackend backend = ClientRenderPipelineCompat.getActiveBackend();
+        if (!backend.shouldHideInVanillaSectionCompiler(level, sectionPos, pos, state)) {
             return false;
         }
         if (!ClientButtonAnimationManager.INSTANCE.hasAnyActiveAnimations()) {
@@ -178,10 +228,22 @@ public final class ClientButtonAnimationRenderer {
         return null;
     }
 
-    private static void markSectionDirtyForAnimation(String dimensionId, BlockPos pos) {
+    static boolean markSectionDirtyForAnimation(String dimensionId, BlockPos pos) {
+        return markSectionDirtyForAnimation(dimensionId, pos, true);
+    }
+
+    static boolean markSectionDirtyForAnimation(String dimensionId, BlockPos pos, boolean active) {
+        if (dimensionId == null || pos == null) {
+            return false;
+        }
+        return ClientRenderPipelineCompat.getActiveBackend()
+                .requestBlockVisibilityUpdate(dimensionId, pos, active);
+    }
+
+    static boolean scheduleVanillaSetBlocksDirty(String dimensionId, BlockPos pos) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft == null) {
-            return;
+            return false;
         }
         Runnable dirtyTask = () -> {
             ClientLevel level = minecraft.level;
@@ -203,6 +265,7 @@ public final class ClientButtonAnimationRenderer {
         } else {
             minecraft.execute(dirtyTask);
         }
+        return true;
     }
 
     public static void registerArticulatedRenderer(ArticulatedButtonRenderer renderer) {
@@ -227,6 +290,18 @@ public final class ClientButtonAnimationRenderer {
             }
         }
         return null;
+    }
+
+    public static boolean matchesRenderPass(@Nullable BlockRenderLayerHelper.RenderLayer layer, RenderPass pass) {
+        Objects.requireNonNull(pass, "pass");
+        boolean translucent = layer == BlockRenderLayerHelper.RenderLayer.TRANSLUCENT;
+        return pass == RenderPass.TRANSLUCENT ? translucent : !translucent;
+    }
+
+    public static boolean matchesRenderPass(@Nullable RenderType layerRenderType, RenderPass pass) {
+        Objects.requireNonNull(pass, "pass");
+        boolean translucent = layerRenderType == RenderType.translucent();
+        return pass == RenderPass.TRANSLUCENT ? translucent : !translucent;
     }
 
     public static RenderType resolveRenderType(BlockState state, @Nullable ArticulatedButtonRenderer articulated) {
@@ -350,8 +425,38 @@ public final class ClientButtonAnimationRenderer {
     }
 
     /**
+     * Renders opaque ({@code SOLID} and {@code CUTOUT}) animated button models during {@code AFTER_ENTITIES}.
+     * Returns the set of {@link RenderType}s actually written this frame, or an empty set on idle frames
+     * with zero heap allocations.
+     */
+    public static Set<RenderType> renderOpaque(
+            @Nullable ClientLevel level,
+            @Nullable PoseStack poseStack,
+            @Nullable MultiBufferSource bufferSource,
+            @Nullable Camera camera,
+            float partialTick
+    ) {
+        return renderPass(RenderPass.OPAQUE, level, poseStack, bufferSource, camera, partialTick);
+    }
+
+    /**
+     * Renders translucent ({@code TRANSLUCENT}) animated button models and emergency alarm glow pulses
+     * during {@code AFTER_TRANSLUCENT}. Returns the set of {@link RenderType}s actually written this frame,
+     * or an empty set on idle frames with zero heap allocations.
+     */
+    public static Set<RenderType> renderTranslucent(
+            @Nullable ClientLevel level,
+            @Nullable PoseStack poseStack,
+            @Nullable MultiBufferSource bufferSource,
+            @Nullable Camera camera,
+            float partialTick
+    ) {
+        return renderPass(RenderPass.TRANSLUCENT, level, poseStack, bufferSource, camera, partialTick);
+    }
+
+    /**
      * Renders all active button animations and alarm glow pulses for the current client level
-     * during the world render stage.
+     * across both opaque and translucent passes.
      */
     public static void render(
             @Nullable ClientLevel level,
@@ -360,44 +465,74 @@ public final class ClientButtonAnimationRenderer {
             @Nullable Camera camera,
             float partialTick
     ) {
+        renderOpaque(level, poseStack, bufferSource, camera, partialTick);
+        renderTranslucent(level, poseStack, bufferSource, camera, partialTick);
+    }
+
+    public static Set<RenderType> renderPass(
+            RenderPass pass,
+            @Nullable ClientLevel level,
+            @Nullable PoseStack poseStack,
+            @Nullable MultiBufferSource bufferSource,
+            @Nullable Camera camera,
+            float partialTick
+    ) {
+        Objects.requireNonNull(pass, "pass");
         if (level == null || poseStack == null || bufferSource == null || camera == null) {
-            return;
+            return Collections.emptySet();
         }
         if (!InfinityButtonsConfig.client().buttonAnimations()) {
-            return;
+            return Collections.emptySet();
         }
 
         boolean hasAnimations = ClientButtonAnimationManager.INSTANCE.hasActiveAnimations(level.dimension());
-        boolean hasPulses = ClientAlarmPulseManager.INSTANCE.hasActivePulses(level.dimension());
+        boolean hasPulses = pass == RenderPass.TRANSLUCENT
+                && ClientAlarmPulseManager.INSTANCE.hasActivePulses(level.dimension());
         if (!hasAnimations && !hasPulses) {
-            return;
+            return Collections.emptySet();
         }
 
         Vec3 cameraPos = camera.getPosition();
         long gameTime = level.getGameTime();
+        Set<RenderType> usedRenderTypes = null;
 
         if (hasAnimations) {
-            renderActiveAnimations(level, poseStack, bufferSource, cameraPos, gameTime, partialTick);
+            usedRenderTypes = renderActiveAnimations(
+                    pass, level, poseStack, bufferSource, cameraPos, gameTime, partialTick, null
+            );
         }
         if (hasPulses) {
-            renderActiveAlarmPulses(level, poseStack, bufferSource, cameraPos, gameTime, partialTick);
+            boolean renderedPulses = renderActiveAlarmPulses(
+                    level, poseStack, bufferSource, cameraPos, gameTime, partialTick
+            );
+            if (renderedPulses) {
+                if (usedRenderTypes == null) {
+                    usedRenderTypes = new LinkedHashSet<>(2);
+                }
+                usedRenderTypes.add(RenderType.debugQuads());
+            }
         }
+        return usedRenderTypes == null ? Collections.emptySet() : usedRenderTypes;
     }
 
-    private static void renderActiveAnimations(
+    @Nullable
+    private static Set<RenderType> renderActiveAnimations(
+            RenderPass pass,
             ClientLevel level,
             PoseStack poseStack,
             MultiBufferSource bufferSource,
             Vec3 cameraPos,
             long gameTime,
-            float partialTick
+            float partialTick,
+            @Nullable Set<RenderType> usedRenderTypes
     ) {
         Collection<ClientButtonAnimationManager.AnimationEntry> entries =
                 ClientButtonAnimationManager.INSTANCE.snapshotEntries(level.dimension());
         if (entries.isEmpty()) {
-            return;
+            return usedRenderTypes;
         }
 
+        Set<RenderType> writtenTypes = usedRenderTypes;
         for (ClientButtonAnimationManager.AnimationEntry entry : entries) {
             BlockPos pos = entry.pos();
             if (!ClientButtonAnimationManager.INSTANCE.shouldRenderDynamicModel(level.dimension(), pos)) {
@@ -411,6 +546,12 @@ public final class ClientButtonAnimationRenderer {
             BlockState state = level.getBlockState(pos);
             if (!ClientButtonAnimationObserver.isTrackedAnimatedBlock(state.getBlock())) {
                 ClientButtonAnimationManager.INSTANCE.onBlockRemoved(level.dimension(), pos);
+                continue;
+            }
+
+            ArticulatedButtonRenderer articulated = findArticulatedRenderer(state);
+            RenderType renderType = resolveRenderType(state, articulated);
+            if (!matchesRenderPass(renderType, pass)) {
                 continue;
             }
 
@@ -428,8 +569,6 @@ public final class ClientButtonAnimationRenderer {
                     projectedOrigin.z - cameraPos.z
             );
 
-            ArticulatedButtonRenderer articulated = findArticulatedRenderer(state);
-            RenderType renderType = resolveRenderType(state, articulated);
             if (articulated != null) {
                 articulated.render(new ArticulatedButtonRenderer.ArticulatedRenderContext(
                         level,
@@ -452,10 +591,15 @@ public final class ClientButtonAnimationRenderer {
             }
 
             poseStack.popPose();
+            if (writtenTypes == null) {
+                writtenTypes = new LinkedHashSet<>(4);
+            }
+            writtenTypes.add(resolveBlockSheetRenderType(renderType));
         }
+        return writtenTypes;
     }
 
-    private static void renderActiveAlarmPulses(
+    private static boolean renderActiveAlarmPulses(
             ClientLevel level,
             PoseStack poseStack,
             MultiBufferSource bufferSource,
@@ -466,7 +610,7 @@ public final class ClientButtonAnimationRenderer {
         Collection<ClientAlarmPulseManager.PulseEntry> pulses =
                 ClientAlarmPulseManager.INSTANCE.snapshotEntries(level.dimension());
         if (pulses.isEmpty()) {
-            return;
+            return false;
         }
 
         VertexConsumer consumer = null;
@@ -518,6 +662,7 @@ public final class ClientButtonAnimationRenderer {
             );
             poseStack.popPose();
         }
+        return consumer != null;
     }
 
     static void emitColoredBox(
