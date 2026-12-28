@@ -1,11 +1,47 @@
 package net.larsmans.infinitybuttons.particle;
 
+import net.larsmans.infinitybuttons.client.RecordingClientLevel;
+import net.minecraft.client.particle.Particle;
+import net.minecraft.client.particle.SpriteSet;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.util.RandomSource;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DiamondSparkleParticleTest {
+
+    private static final SpriteSet EMPTY_SPRITE_SET = new SpriteSet() {
+        @Override
+        public TextureAtlasSprite get(int age, int lifetime) {
+            return null;
+        }
+
+        @Override
+        public TextureAtlasSprite get(RandomSource random) {
+            return null;
+        }
+    };
+
+    @Test
+    void testFactoryPreservesInitialVelocityAndKeepsAmbientParticlesStationary() {
+        RecordingClientLevel level = RecordingClientLevel.create();
+        DiamondSparkleParticle.Factory factory = new DiamondSparkleParticle.Factory(EMPTY_SPRITE_SET);
+
+        Particle burstParticle = factory.createParticle(null, level, 1.0d, 2.0d, 3.0d, 0.08d, 0.12d, -0.05d);
+        DiamondSparkleParticle burst = assertInstanceOf(DiamondSparkleParticle.class, burstParticle);
+        assertEquals(0.08d, burst.velocityX(), 1.0e-9d);
+        assertEquals(0.12d, burst.velocityY(), 1.0e-9d);
+        assertEquals(-0.05d, burst.velocityZ(), 1.0e-9d);
+
+        Particle ambientParticle = factory.createParticle(null, level, 1.0d, 2.0d, 3.0d, 0.0d, 0.0d, 0.0d);
+        DiamondSparkleParticle ambient = assertInstanceOf(DiamondSparkleParticle.class, ambientParticle);
+        assertEquals(0.0d, ambient.velocityX(), 1.0e-9d);
+        assertEquals(0.0d, ambient.velocityY(), 1.0e-9d);
+        assertEquals(0.0d, ambient.velocityZ(), 1.0e-9d);
+    }
 
     @Test
     void testComputeAlphaFadeInPlateauFadeOutAndClamping() {

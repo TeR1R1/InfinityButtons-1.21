@@ -4,6 +4,9 @@ import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -21,6 +24,7 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -28,15 +32,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SableCompatTest {
 
+    private static final float EPSILON = 1.0e-4f;
+
     private static final Pattern UNPROJECTED_CALL_PATTERN = Pattern.compile(
             "(?<![A-Za-z0-9_$])([A-Za-z_$][A-Za-z0-9_$]*)\\s*\\.\\s*(addParticle|sendParticles|playLocalSound)\\s*\\("
     );
 
     private static final List<String> GUARDED_CORE_FILES = List.of(
-            "src/main/java/net/larsmans/infinitybuttons/block/feedback/ButtonFeedbackHelper.java",
-            "src/main/java/net/larsmans/infinitybuttons/block/custom/button/DecorativePropButton.java",
-            "src/main/java/net/larsmans/infinitybuttons/block/custom/button/TrophyButton.java",
             "src/main/java/net/larsmans/infinitybuttons/network/ClientPayloadHandler.java"
+    );
+
+    private static final List<String> GUARDED_CORE_DIRECTORIES = List.of(
+            "src/main/java/net/larsmans/infinitybuttons/block"
     );
 
     @Test
@@ -89,6 +96,79 @@ class SableCompatTest {
     }
 
     @Test
+    void testResolveSubLevelBlockTransformDegradesToPureTranslationWithoutSable() {
+        BlockPos pos = new BlockPos(14, 65, -22);
+        SableCompat.SubLevelBlockTransform transform =
+                SableCompat.resolveSubLevelBlockTransform(null, pos, 0.5f);
+
+        assertNotNull(transform);
+        assertEquals(Vec3.atLowerCornerOf(pos), transform.worldOrigin());
+        assertFalse(transform.hasLinearTransform(), "Expected zero-allocation translation-only fast path without Sable");
+        assertNull(transform.localLinearTransform());
+    }
+
+    @Test
+    void testBuildAffineMatrixFromProjectedBasisReconstructsTranslationRotationAndScale() {
+        // 1. Pure translation
+        Matrix4f expectedTranslation = new Matrix4f().translation(12.5f, -3.25f, 44.0f);
+        assertAffineReconstructionMatches(expectedTranslation);
+
+        // 2. 90-degree rotations around X, Y, Z with translation
+        Matrix4f expectedRotX90 = new Matrix4f()
+                .translation(4.0f, 64.0f, -8.0f)
+                .rotateX((float) (Math.PI * 0.5d));
+        assertAffineReconstructionMatches(expectedRotX90);
+
+        Matrix4f expectedRotY90 = new Matrix4f()
+                .translation(-10.0f, 70.0f, 5.5f)
+                .rotateY((float) (Math.PI * 0.5d));
+        assertAffineReconstructionMatches(expectedRotY90);
+
+        Matrix4f expectedRotZ90 = new Matrix4f()
+                .translation(2.0f, 80.0f, 16.0f)
+                .rotateZ((float) (-Math.PI * 0.5d));
+        assertAffineReconstructionMatches(expectedRotZ90);
+
+        // 3. Arbitrary 3D quaternion rotation + non-uniform scaling + translation
+        Quaternionf arbitraryRotation = new Quaternionf().rotateYXZ(0.73f, -0.41f, 1.19f);
+        Matrix4f expectedComposite = new Matrix4f()
+                .translation(102.5f, 48.75f, -311.25f)
+                .rotate(arbitraryRotation)
+                .scale(1.5f, 0.75f, 2.25f);
+        assertAffineReconstructionMatches(expectedComposite);
+    }
+
+    private static void assertAffineReconstructionMatches(Matrix4f expected) {
+        Vec3 projectedOrigin = applyMatrix(expected, 0.0f, 0.0f, 0.0f);
+        Vec3 projectedX = applyMatrix(expected, 1.0f, 0.0f, 0.0f);
+        Vec3 projectedY = applyMatrix(expected, 0.0f, 1.0f, 0.0f);
+        Vec3 projectedZ = applyMatrix(expected, 0.0f, 0.0f, 1.0f);
+
+        Matrix4f reconstructed = SableCompat.buildAffineMatrixFromProjectedBasis(
+                projectedOrigin, projectedX, projectedY, projectedZ
+        );
+
+        Vector3f[] samplePoints = {
+            new Vector3f(0.0f, 0.0f, 0.0f),
+            new Vector3f(0.5f, 0.5f, 0.5f),
+            new Vector3f(0.25f, 0.75f, 0.125f),
+            new Vector3f(1.0f, 1.0f, 1.0f)
+        };
+        for (Vector3f sample : samplePoints) {
+            Vector3f expectedPoint = expected.transformPosition(new Vector3f(sample));
+            Vector3f actualPoint = reconstructed.transformPosition(new Vector3f(sample));
+            assertEquals(expectedPoint.x, actualPoint.x, EPSILON);
+            assertEquals(expectedPoint.y, actualPoint.y, EPSILON);
+            assertEquals(expectedPoint.z, actualPoint.z, EPSILON);
+        }
+    }
+
+    private static Vec3 applyMatrix(Matrix4f matrix, float x, float y, float z) {
+        Vector3f v = matrix.transformPosition(new Vector3f(x, y, z));
+        return new Vec3(v.x, v.y, v.z);
+    }
+
+    @Test
     void testClassloadingIsolationWithoutSableOnRuntimeClasspath() {
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("dev.ryanhcode.sable.companion.SableCompanion"));
@@ -120,6 +200,16 @@ class SableCompatTest {
                     .map(Path::normalize)
                     .filter(path -> !path.equals(sableCompatFile))
                     .forEach(filesToScan::add);
+        }
+        for (String relativeDir : GUARDED_CORE_DIRECTORIES) {
+            Path dir = repoRoot.resolve(relativeDir).normalize();
+            assertTrue(Files.isDirectory(dir), "Expected guarded source directory to exist: " + dir);
+            try (Stream<Path> stream = Files.walk(dir)) {
+                stream.filter(Files::isRegularFile)
+                        .filter(path -> path.toString().endsWith(".java"))
+                        .map(Path::normalize)
+                        .forEach(filesToScan::add);
+            }
         }
         for (String relativePath : GUARDED_CORE_FILES) {
             Path path = repoRoot.resolve(relativePath).normalize();

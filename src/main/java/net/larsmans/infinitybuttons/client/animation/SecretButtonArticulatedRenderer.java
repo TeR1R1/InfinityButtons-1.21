@@ -3,7 +3,10 @@ package net.larsmans.infinitybuttons.client.animation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
@@ -16,6 +19,29 @@ import org.jetbrains.annotations.Nullable;
 public final class SecretButtonArticulatedRenderer implements ArticulatedButtonRenderer {
 
     public static final float MAX_SLIDE_DISPLACEMENT = 1.5f / 16.0f;
+
+    /**
+     * Combines packed light at the secret button position with the exposed front face neighbor
+     * ({@code pos.relative(FACING)}) using per-channel maximum of block and sky light so wall-embedded
+     * secret buttons match surrounding wall brightness without darkening or flickering during slides.
+     */
+    public static int resolveExposedFaceLight(
+            BlockAndTintGetter level,
+            BlockPos pos,
+            BlockState state,
+            int selfPackedLight
+    ) {
+        if (!state.hasProperty(HorizontalDirectionalBlock.FACING)) {
+            return selfPackedLight;
+        }
+        Direction exposedFace = state.getValue(HorizontalDirectionalBlock.FACING);
+        int exposedNeighborLight = LevelRenderer.getLightColor(level, pos.relative(exposedFace));
+        return combineExposedFaceLight(selfPackedLight, exposedNeighborLight);
+    }
+
+    public static int combineExposedFaceLight(int selfPackedLight, int exposedNeighborPackedLight) {
+        return ClientButtonAnimationRenderer.mergePackedLightMax(selfPackedLight, exposedNeighborPackedLight);
+    }
 
     @Override
     public boolean supports(BlockState state) {

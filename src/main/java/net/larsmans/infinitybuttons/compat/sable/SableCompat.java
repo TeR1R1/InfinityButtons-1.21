@@ -8,9 +8,27 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix4f;
 
 public final class SableCompat {
     private static final String SABLE_MOD_ID = "sable";
+
+    /**
+     * Decoupled block-local-to-world transform for a block that may reside inside a Sable sub-level.
+     * {@code worldOrigin} is kept in double precision for camera-relative translation, while
+     * {@code localLinearTransform} is {@code null} for main-world blocks (zero-allocation fast path)
+     * or holds the sub-level rotation and scale matrix when present.
+     */
+    public record SubLevelBlockTransform(Vec3 worldOrigin, @Nullable Matrix4f localLinearTransform) {
+        public static SubLevelBlockTransform translationOnly(Vec3 worldOrigin) {
+            return new SubLevelBlockTransform(worldOrigin, null);
+        }
+
+        public boolean hasLinearTransform() {
+            return this.localLinearTransform != null;
+        }
+    }
 
     private SableCompat() {
     }
@@ -32,6 +50,44 @@ public final class SableCompat {
 
     public static Vec3 projectBlockPos(Level level, BlockPos pos) {
         return projectOutOfSubLevel(level, Vec3.atCenterOf(pos));
+    }
+
+    /**
+     * Resolves the full sub-level transform (world-space block origin + optional rotation/scale matrix)
+     * for rendering a block at {@code pos}. Falls back to pure translation with zero matrix allocation
+     * when Sable is absent, {@code level} is {@code null}, or {@code pos} is not inside a sub-level.
+     */
+    public static SubLevelBlockTransform resolveSubLevelBlockTransform(
+            @Nullable Level level,
+            BlockPos pos,
+            float partialTick
+    ) {
+        Vec3 blockOrigin = Vec3.atLowerCornerOf(pos);
+        if (level == null || !isSableLoaded()) {
+            return SubLevelBlockTransform.translationOnly(blockOrigin);
+        }
+        return SableCompatImpl.resolveSubLevelBlockTransform(level, pos, blockOrigin, partialTick);
+    }
+
+    /**
+     * Constructs an affine {@link Matrix4f} from the projected origin and three projected unit-axis
+     * points ({@code origin + X}, {@code origin + Y}, {@code origin + Z}).
+     */
+    public static Matrix4f buildAffineMatrixFromProjectedBasis(
+            Vec3 projectedOrigin,
+            Vec3 projectedX,
+            Vec3 projectedY,
+            Vec3 projectedZ
+    ) {
+        Vec3 basisX = projectedX.subtract(projectedOrigin);
+        Vec3 basisY = projectedY.subtract(projectedOrigin);
+        Vec3 basisZ = projectedZ.subtract(projectedOrigin);
+        return new Matrix4f(
+                (float) basisX.x, (float) basisX.y, (float) basisX.z, 0.0f,
+                (float) basisY.x, (float) basisY.y, (float) basisY.z, 0.0f,
+                (float) basisZ.x, (float) basisZ.y, (float) basisZ.z, 0.0f,
+                (float) projectedOrigin.x, (float) projectedOrigin.y, (float) projectedOrigin.z, 1.0f
+        );
     }
 
     public static double distanceWithSubLevels(Level level, Vec3 a, Vec3 b) {

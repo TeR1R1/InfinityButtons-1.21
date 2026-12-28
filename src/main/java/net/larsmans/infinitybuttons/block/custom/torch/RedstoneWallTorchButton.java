@@ -1,5 +1,6 @@
 package net.larsmans.infinitybuttons.block.custom.torch;
 
+import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -99,7 +100,7 @@ public class RedstoneWallTorchButton extends RedstoneTorchButton {
         double e = (double) pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.2 + 0.27 * direction.getStepX();
         double f = (double) pos.getY() + 0.7 + (random.nextDouble() - 0.5) * 0.2 + 0.22;
         double g = (double) pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.2 + 0.27 * direction.getStepZ();
-        level.addParticle(DustParticleOptions.REDSTONE, e, f, g, 0.0, 0.0, 0.0);
+        SableCompat.addParticle(level, DustParticleOptions.REDSTONE, e, f, g, 0.0, 0.0, 0.0);
     }
 
     @Override
