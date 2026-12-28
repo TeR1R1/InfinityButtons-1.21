@@ -321,6 +321,66 @@
     {
       "id": "infinitybuttons:oven_secret_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:waystone_runic_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:deepslate_waystone_runic_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:blackstone_waystone_runic_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:end_stone_waystone_runic_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:warp_plate_lock_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:sharestone_resonance_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:portstone_resonance_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:aether_altar_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:carved_stone_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:angelic_stone_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:hellfire_stone_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:service_bell_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:ancient_vase_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:firefly_jar_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:cicada_jar_button",
+      "required": false
     }
   ]
 }
