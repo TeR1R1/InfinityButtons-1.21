@@ -51,6 +51,18 @@ public final class DatapackGameTestsRegistrar {
             GameTestRegistrarSupport.test(
                     "honey_bottle_on_waxed_copper_button_grants_sticky_advancement",
                     DatapackRuntimeGameTests::honeyBottleOnWaxedCopperButtonGrantsStickyAdvancement
+            ),
+            GameTestRegistrarSupport.test(
+                    "server_stonecutting_recipes_load_and_assemble_expected_buttons",
+                    DatapackRuntimeGameTests::serverStonecuttingRecipesLoadAndAssembleExpectedButtons
+            ),
+            GameTestRegistrarSupport.test(
+                    "tool_restricted_buttons_require_correct_tool_for_drops",
+                    DatapackRuntimeGameTests::toolRestrictedButtonsRequireCorrectToolForDrops
+            ),
+            GameTestRegistrarSupport.test(
+                    "root_advancement_loads_without_parent_and_triggers_on_inventory_change",
+                    DatapackRuntimeGameTests::rootAdvancementLoadsWithoutParentAndTriggersOnInventoryChange
             )
     );
 

@@ -134,24 +134,7 @@ class DatapackSemanticsTest {
             }
 
             JsonObject root = parseJsonObject(file);
-            if (!root.has("pools") || !root.get("pools").isJsonArray() || root.getAsJsonArray("pools").isEmpty()) {
-                failures.add("Block loot table has no pools: " + relativePath(repoRoot, file));
-                continue;
-            }
-
-            List<String> itemNames = new ArrayList<>();
-            collectLootEntryItems(root.getAsJsonArray("pools"), itemNames);
-            if (itemNames.isEmpty()) {
-                failures.add("Block loot table has no item entries: " + relativePath(repoRoot, file));
-            }
-            for (String itemName : itemNames) {
-                if (itemName.startsWith(MOD_NAMESPACE)) {
-                    String itemPath = itemName.substring(MOD_NAMESPACE.length());
-                    if (!registeredItems.contains(itemPath)) {
-                        failures.add("Unknown mod item '" + itemName + "' in loot table " + relativePath(repoRoot, file));
-                    }
-                }
-            }
+            validateBlockLootTableObject(blockId, relativePath(repoRoot, file), root, registeredItems, failures);
         }
 
         for (String blockId : registeredBlocks) {
@@ -179,41 +162,59 @@ class DatapackSemanticsTest {
         for (Path file : recipeFiles) {
             String rel = relativePath(repoRoot, file);
             JsonObject root = parseJsonObject(file);
-
-            if (!root.has("result") || !root.get("result").isJsonObject()) {
-                failures.add("Recipe missing object 'result': " + rel);
-            } else {
-                JsonObject result = root.getAsJsonObject("result");
-                if (result.has("item")) {
-                    failures.add("Recipe uses legacy 'result.item' instead of 'result.id': " + rel);
-                }
-                if (!result.has("id") || !result.get("id").isJsonPrimitive()) {
-                    failures.add("Recipe missing string 'result.id': " + rel);
-                } else {
-                    String resultId = result.get("id").getAsString();
-                    validateModItemRef(resultId, registeredItems, "result.id", rel, failures);
-                }
-                if (result.has("count") && result.get("count").getAsInt() <= 0) {
-                    failures.add("Recipe has non-positive result.count: " + rel);
-                }
-            }
-
-            if (root.has("ingredient")) {
-                validateIngredientNode(root.get("ingredient"), registeredItems, definedItemTags, rel, failures);
-            }
-            if (root.has("ingredients") && root.get("ingredients").isJsonArray()) {
-                for (JsonElement element : root.getAsJsonArray("ingredients")) {
-                    validateIngredientNode(element, registeredItems, definedItemTags, rel, failures);
-                }
-            }
-            if (root.has("key") && root.get("key").isJsonObject()) {
-                for (Map.Entry<String, JsonElement> entry : root.getAsJsonObject("key").entrySet()) {
-                    validateIngredientNode(entry.getValue(), registeredItems, definedItemTags, rel, failures);
-                }
-            }
+            validateRecipeObject(root, registeredItems, definedItemTags, rel, failures);
         }
 
         assertTrue(failures.isEmpty(), () -> "Recipe validation failures:\n - " + String.join("\n - ", failures));
+    }
+
+    @Test
+    void testProcessedClasspathRecipesMatchTargetVersionSchema() throws IOException {
+        Path repoRoot = findRepositoryRoot();
+        List<Path> dataDirs = dataDirectories(repoRoot);
+        Set<String> registeredItems = registeredItemPaths();
+        Set<String> definedItemTags = collectTagIds(dataDirs, "item");
+
+        List<Path> recipeFiles = new ArrayList<>();
+        recipeFiles.addAll(collectJsonFiles(dataDirs, "infinitybuttons/recipe"));
+        recipeFiles.addAll(collectJsonFiles(dataDirs, "minecraft/recipe"));
+        assertFalse(recipeFiles.isEmpty(), "Expected recipe JSON files");
+
+        //? if >=1.21.4 {
+        /*boolean expectModern1214Format = true;
+        *///?} else {
+        boolean expectModern1214Format = false;
+        //?}
+
+        List<String> failures = new ArrayList<>();
+        int verifiedCount = 0;
+        for (Path file : recipeFiles) {
+            Path dataRoot = findDataDirectoryRoot(dataDirs, file);
+            String resourcePath = "data/" + dataRoot.relativize(file).toString().replace('\\', '/');
+            String content;
+            try (InputStream stream = DatapackSemanticsTest.class.getClassLoader().getResourceAsStream(resourcePath)) {
+                if (stream == null) {
+                    failures.add("Missing processed recipe resource on classpath: " + resourcePath);
+                    continue;
+                }
+                content = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
+            }
+            JsonObject root = JsonParser.parseString(content).getAsJsonObject();
+            validateProcessedRecipeObject(
+                    root,
+                    expectModern1214Format,
+                    registeredItems,
+                    definedItemTags,
+                    resourcePath,
+                    failures
+            );
+            verifiedCount++;
+        }
+
+        assertEquals(recipeFiles.size(), verifiedCount,
+                "Expected all source recipe files to be present on the processed classpath");
+        assertTrue(failures.isEmpty(),
+                () -> "Processed classpath recipe validation failures:\n - " + String.join("\n - ", failures));
     }
 
     @Test
@@ -278,6 +279,8 @@ class DatapackSemanticsTest {
                     }
                 }
             }
+
+            validateAdvancementRequirementsAndCriteria(root, rel, failures);
 
             if (root.has("criteria") && root.get("criteria").isJsonObject()) {
                 JsonObject criteria = root.getAsJsonObject("criteria");
@@ -348,6 +351,8 @@ class DatapackSemanticsTest {
                     }
                 }
             }
+
+            validateAdvancementRequirementsAndCriteria(root, rel, failures);
 
             if (root.has("criteria") && root.get("criteria").isJsonObject()) {
                 JsonObject criteria = root.getAsJsonObject("criteria");
@@ -452,6 +457,147 @@ class DatapackSemanticsTest {
         Path textureFile = repoRoot.resolve("src/main/resources/assets/" + namespace + "/textures/" + texturePath + ".png");
         assertTrue(Files.isRegularFile(textureFile),
                 "Expected advancement background texture file to exist: " + relativePath(repoRoot, textureFile));
+    }
+
+    @Test
+    void testNegativeRecipeStructureValidatorDetectsMalformedRecipes() {
+        Set<String> items = Set.of("copper_button");
+        Set<String> tags = Set.of("infinitybuttons:stone_buttons");
+
+        JsonObject badShaped = JsonParser.parseString("""
+                {
+                  "type": "minecraft:crafting_shaped",
+                  "pattern": ["AB", "A"],
+                  "key": {
+                    "A": {"item": "minecraft:stone"},
+                    "C": {"item": "minecraft:cobblestone"}
+                  },
+                  "result": {"id": "infinitybuttons:copper_button", "count": 1}
+                }
+                """).getAsJsonObject();
+        List<String> shapedFailures = new ArrayList<>();
+        validateRecipeObject(badShaped, items, tags, "bad_shaped.json", shapedFailures);
+        assertTrue(shapedFailures.stream().anyMatch(msg -> msg.contains("inconsistent row width")),
+                "Expected inconsistent row width error, got: " + shapedFailures);
+        assertTrue(shapedFailures.stream().anyMatch(msg -> msg.contains("undeclared key 'B'")),
+                "Expected undeclared key 'B' error, got: " + shapedFailures);
+        assertTrue(shapedFailures.stream().anyMatch(msg -> msg.contains("orphan key 'C'")),
+                "Expected orphan key 'C' error, got: " + shapedFailures);
+
+        JsonObject tooManyShapeless = JsonParser.parseString("""
+                {
+                  "type": "minecraft:crafting_shapeless",
+                  "ingredients": [
+                    {"item": "minecraft:stone"}, {"item": "minecraft:stone"}, {"item": "minecraft:stone"},
+                    {"item": "minecraft:stone"}, {"item": "minecraft:stone"}, {"item": "minecraft:stone"},
+                    {"item": "minecraft:stone"}, {"item": "minecraft:stone"}, {"item": "minecraft:stone"},
+                    {"item": "minecraft:stone"}
+                  ],
+                  "result": {"id": "infinitybuttons:copper_button", "count": 1}
+                }
+                """).getAsJsonObject();
+        List<String> shapelessFailures = new ArrayList<>();
+        validateRecipeObject(tooManyShapeless, items, tags, "bad_shapeless.json", shapelessFailures);
+        assertTrue(shapelessFailures.stream().anyMatch(msg -> msg.contains("1..9")),
+                "Expected shapeless ingredients range error, got: " + shapelessFailures);
+
+        JsonObject badStonecutting = JsonParser.parseString("""
+                {
+                  "type": "minecraft:stonecutting",
+                  "result": {"id": "infinitybuttons:copper_button", "count": 0}
+                }
+                """).getAsJsonObject();
+        List<String> stonecuttingFailures = new ArrayList<>();
+        validateRecipeObject(badStonecutting, items, tags, "bad_stonecutting.json", stonecuttingFailures);
+        assertTrue(stonecuttingFailures.stream().anyMatch(msg -> msg.contains("missing 'ingredient'")),
+                "Expected missing ingredient error, got: " + stonecuttingFailures);
+        assertTrue(stonecuttingFailures.stream().anyMatch(msg -> msg.contains("positive integer result.count")),
+                "Expected positive result.count error, got: " + stonecuttingFailures);
+    }
+
+    @Test
+    void testNegativeIngredientValidatorRejectsArrayTagsAndVersionMismatches() {
+        Set<String> items = Set.of("copper_button");
+        Set<String> tags = Set.of("infinitybuttons:stone_buttons");
+
+        JsonElement arrayWithHashTag = JsonParser.parseString("[\"#infinitybuttons:stone_buttons\"]");
+        List<String> hashTagFailures = new ArrayList<>();
+        validateIngredientNode(arrayWithHashTag, items, tags, "array_hash_tag.json", hashTagFailures);
+        assertTrue(hashTagFailures.stream().anyMatch(msg -> msg.contains("#tag")),
+                "Expected #tag in ingredient array error, got: " + hashTagFailures);
+
+        JsonElement arrayWithTagObject = JsonParser.parseString("[{\"tag\": \"infinitybuttons:stone_buttons\"}]");
+        List<String> tagObjectFailures = new ArrayList<>();
+        validateIngredientNode(arrayWithTagObject, items, tags, "array_tag_obj.json", tagObjectFailures);
+        assertTrue(tagObjectFailures.stream().anyMatch(msg -> msg.contains("tag object")),
+                "Expected tag object in ingredient array error, got: " + tagObjectFailures);
+
+        JsonObject legacyRecipe = JsonParser.parseString("""
+                {
+                  "type": "minecraft:crafting_shapeless",
+                  "ingredients": [{"item": "minecraft:stone"}],
+                  "result": {"id": "infinitybuttons:copper_button", "count": 1}
+                }
+                """).getAsJsonObject();
+        List<String> modernFailures = new ArrayList<>();
+        validateProcessedRecipeObject(legacyRecipe, true, items, tags, "legacy_on_1214.json", modernFailures);
+        assertTrue(modernFailures.stream().anyMatch(msg -> msg.contains("legacy ingredient object")),
+                "Expected legacy ingredient object error on 1.21.4+, got: " + modernFailures);
+
+        JsonObject modernRecipe = JsonParser.parseString("""
+                {
+                  "type": "minecraft:crafting_shapeless",
+                  "ingredients": ["minecraft:stone"],
+                  "result": {"id": "infinitybuttons:copper_button", "count": 1}
+                }
+                """).getAsJsonObject();
+        List<String> legacyFormatFailures = new ArrayList<>();
+        validateProcessedRecipeObject(modernRecipe, false, items, tags, "modern_on_1211.json", legacyFormatFailures);
+        assertTrue(legacyFormatFailures.stream().anyMatch(msg -> msg.contains("1.21.1 ingredient must be")),
+                "Expected 1.21.1 format error for bare string ingredient, got: " + legacyFormatFailures);
+    }
+
+    @Test
+    void testNegativeBlockLootTableValidatorDetectsMissingSelfDrop() {
+        Set<String> items = Set.of("copper_button", "iron_button");
+        JsonObject wrongDrop = JsonParser.parseString("""
+                {
+                  "type": "minecraft:block",
+                  "pools": [
+                    {
+                      "rolls": 1,
+                      "entries": [
+                        {"type": "minecraft:item", "name": "infinitybuttons:iron_button"}
+                      ]
+                    }
+                  ]
+                }
+                """).getAsJsonObject();
+        List<String> failures = new ArrayList<>();
+        validateBlockLootTableObject("copper_button", "copper_button.json", wrongDrop, items, failures);
+        assertTrue(failures.stream().anyMatch(msg -> msg.contains("does not drop self 'infinitybuttons:copper_button'")),
+                "Expected missing self-drop error, got: " + failures);
+    }
+
+    @Test
+    void testNegativeAdvancementRequirementsValidatorDetectsOrphanAndUnknownCriteria() {
+        JsonObject badAdvancement = JsonParser.parseString("""
+                {
+                  "criteria": {
+                    "used": {"trigger": "minecraft:inventory_changed"},
+                    "orphan": {"trigger": "minecraft:inventory_changed"}
+                  },
+                  "requirements": [
+                    ["used", "missing_criterion"]
+                  ]
+                }
+                """).getAsJsonObject();
+        List<String> failures = new ArrayList<>();
+        validateAdvancementRequirementsAndCriteria(badAdvancement, "bad_adv.json", failures);
+        assertTrue(failures.stream().anyMatch(msg -> msg.contains("unknown criterion 'missing_criterion'")),
+                "Expected unknown criterion error, got: " + failures);
+        assertTrue(failures.stream().anyMatch(msg -> msg.contains("orphan criterion 'orphan'")),
+                "Expected orphan criterion error, got: " + failures);
     }
 
     @Test
@@ -1250,6 +1396,280 @@ class DatapackSemanticsTest {
         }
     }
 
+    private static void validateBlockLootTableObject(
+            String blockId,
+            String rel,
+            JsonObject root,
+            Set<String> registeredItems,
+            List<String> failures
+    ) {
+        if (!root.has("pools") || !root.get("pools").isJsonArray() || root.getAsJsonArray("pools").isEmpty()) {
+            failures.add("Block loot table has no pools: " + rel);
+            return;
+        }
+
+        List<String> itemNames = new ArrayList<>();
+        collectLootEntryItems(root.getAsJsonArray("pools"), itemNames);
+        if (itemNames.isEmpty()) {
+            failures.add("Block loot table has no item entries: " + rel);
+        }
+        String expectedSelfDrop = MOD_NAMESPACE + blockId;
+        if (!itemNames.contains(expectedSelfDrop)) {
+            failures.add("Block loot table does not drop self '" + expectedSelfDrop + "': " + rel);
+        }
+        for (String itemName : itemNames) {
+            if (itemName.startsWith(MOD_NAMESPACE)) {
+                String itemPath = itemName.substring(MOD_NAMESPACE.length());
+                if (!registeredItems.contains(itemPath)) {
+                    failures.add("Unknown mod item '" + itemName + "' in loot table " + rel);
+                }
+            }
+        }
+    }
+
+    private static void validateRecipeObject(
+            JsonObject root,
+            Set<String> registeredItems,
+            Set<String> definedItemTags,
+            String rel,
+            List<String> failures
+    ) {
+        validateRecipeStructureAndResult(root, registeredItems, rel, failures);
+
+        if (root.has("ingredient")) {
+            validateIngredientNode(root.get("ingredient"), registeredItems, definedItemTags, rel, failures);
+        }
+        if (root.has("ingredients") && root.get("ingredients").isJsonArray()) {
+            for (JsonElement element : root.getAsJsonArray("ingredients")) {
+                validateIngredientNode(element, registeredItems, definedItemTags, rel, failures);
+            }
+        }
+        if (root.has("key") && root.get("key").isJsonObject()) {
+            for (Map.Entry<String, JsonElement> entry : root.getAsJsonObject("key").entrySet()) {
+                validateIngredientNode(entry.getValue(), registeredItems, definedItemTags, rel, failures);
+            }
+        }
+    }
+
+    private static void validateProcessedRecipeObject(
+            JsonObject root,
+            boolean expectModern1214Format,
+            Set<String> registeredItems,
+            Set<String> definedItemTags,
+            String rel,
+            List<String> failures
+    ) {
+        validateRecipeStructureAndResult(root, registeredItems, rel, failures);
+
+        if (root.has("ingredient")) {
+            validateProcessedIngredientNode(
+                    root.get("ingredient"),
+                    expectModern1214Format,
+                    false,
+                    registeredItems,
+                    definedItemTags,
+                    rel,
+                    failures
+            );
+        }
+        if (root.has("ingredients") && root.get("ingredients").isJsonArray()) {
+            for (JsonElement element : root.getAsJsonArray("ingredients")) {
+                validateProcessedIngredientNode(
+                        element,
+                        expectModern1214Format,
+                        false,
+                        registeredItems,
+                        definedItemTags,
+                        rel,
+                        failures
+                );
+            }
+        }
+        if (root.has("key") && root.get("key").isJsonObject()) {
+            for (Map.Entry<String, JsonElement> entry : root.getAsJsonObject("key").entrySet()) {
+                validateProcessedIngredientNode(
+                        entry.getValue(),
+                        expectModern1214Format,
+                        false,
+                        registeredItems,
+                        definedItemTags,
+                        rel,
+                        failures
+                );
+            }
+        }
+    }
+
+    private static void validateRecipeStructureAndResult(
+            JsonObject root,
+            Set<String> registeredItems,
+            String rel,
+            List<String> failures
+    ) {
+        if (!root.has("result") || !root.get("result").isJsonObject()) {
+            failures.add("Recipe missing object 'result': " + rel);
+        } else {
+            JsonObject result = root.getAsJsonObject("result");
+            if (result.has("item")) {
+                failures.add("Recipe uses legacy 'result.item' instead of 'result.id': " + rel);
+            }
+            if (!result.has("id") || !result.get("id").isJsonPrimitive()) {
+                failures.add("Recipe missing string 'result.id': " + rel);
+            } else {
+                String resultId = result.get("id").getAsString();
+                validateModItemRef(resultId, registeredItems, "result.id", rel, failures);
+            }
+            if (result.has("count") && result.get("count").getAsInt() <= 0) {
+                failures.add("Recipe has non-positive result.count: " + rel);
+            }
+        }
+
+        if (!root.has("type") || !root.get("type").isJsonPrimitive() || !root.get("type").getAsJsonPrimitive().isString()) {
+            failures.add("Recipe missing string 'type': " + rel);
+            return;
+        }
+        String type = root.get("type").getAsString();
+        if ("minecraft:crafting_shaped".equals(type)) {
+            validateShapedRecipeStructure(root, rel, failures);
+        } else if ("minecraft:crafting_shapeless".equals(type)) {
+            validateShapelessRecipeStructure(root, rel, failures);
+        } else if ("minecraft:stonecutting".equals(type)) {
+            validateStonecuttingRecipeStructure(root, rel, failures);
+        }
+    }
+
+    private static void validateShapedRecipeStructure(JsonObject root, String rel, List<String> failures) {
+        if (!root.has("pattern") || !root.get("pattern").isJsonArray()) {
+            failures.add("Shaped recipe missing 'pattern' array: " + rel);
+            return;
+        }
+        JsonArray pattern = root.getAsJsonArray("pattern");
+        if (pattern.isEmpty() || pattern.size() > 3) {
+            failures.add("Shaped recipe pattern must have 1..3 rows (got " + pattern.size() + "): " + rel);
+            return;
+        }
+        Set<Character> patternChars = new TreeSet<>();
+        int expectedWidth = -1;
+        for (JsonElement rowEl : pattern) {
+            if (!rowEl.isJsonPrimitive() || !rowEl.getAsJsonPrimitive().isString()) {
+                failures.add("Shaped recipe pattern row must be a string: " + rel);
+                return;
+            }
+            String row = rowEl.getAsString();
+            if (row.isEmpty() || row.length() > 3) {
+                failures.add("Shaped recipe pattern row width must be 1..3 (got " + row.length() + "): " + rel);
+            }
+            if (expectedWidth < 0) {
+                expectedWidth = row.length();
+            } else if (row.length() != expectedWidth) {
+                failures.add("Shaped recipe pattern has inconsistent row width (expected "
+                        + expectedWidth + ", got " + row.length() + "): " + rel);
+            }
+            for (int i = 0; i < row.length(); i++) {
+                char c = row.charAt(i);
+                if (c != ' ') {
+                    patternChars.add(c);
+                }
+            }
+        }
+        if (patternChars.isEmpty()) {
+            failures.add("Shaped recipe pattern contains no non-space symbols: " + rel);
+        }
+
+        if (!root.has("key") || !root.get("key").isJsonObject()) {
+            failures.add("Shaped recipe missing 'key' object: " + rel);
+            return;
+        }
+        JsonObject key = root.getAsJsonObject("key");
+        Set<Character> declaredKeys = new TreeSet<>();
+        for (String keyName : key.keySet()) {
+            if (keyName.length() != 1 || keyName.charAt(0) == ' ') {
+                failures.add("Shaped recipe key '" + keyName + "' must be a single non-space character: " + rel);
+            } else {
+                declaredKeys.add(keyName.charAt(0));
+            }
+        }
+        for (char c : patternChars) {
+            if (!declaredKeys.contains(c)) {
+                failures.add("Shaped recipe pattern uses undeclared key '" + c + "': " + rel);
+            }
+        }
+        for (char c : declaredKeys) {
+            if (!patternChars.contains(c)) {
+                failures.add("Shaped recipe declares orphan key '" + c + "' not used in pattern: " + rel);
+            }
+        }
+    }
+
+    private static void validateShapelessRecipeStructure(JsonObject root, String rel, List<String> failures) {
+        if (!root.has("ingredients") || !root.get("ingredients").isJsonArray()) {
+            failures.add("Shapeless recipe missing 'ingredients' array: " + rel);
+            return;
+        }
+        int count = root.getAsJsonArray("ingredients").size();
+        if (count < 1 || count > 9) {
+            failures.add("Shapeless recipe ingredients length must be 1..9 (got " + count + "): " + rel);
+        }
+    }
+
+    private static void validateStonecuttingRecipeStructure(JsonObject root, String rel, List<String> failures) {
+        if (!root.has("ingredient") || root.get("ingredient").isJsonNull()) {
+            failures.add("Stonecutting recipe missing 'ingredient': " + rel);
+        }
+        if (root.has("result") && root.get("result").isJsonObject()) {
+            JsonObject result = root.getAsJsonObject("result");
+            if (!result.has("count")
+                    || !result.get("count").isJsonPrimitive()
+                    || !result.get("count").getAsJsonPrimitive().isNumber()
+                    || result.get("count").getAsInt() <= 0) {
+                failures.add("Stonecutting recipe must declare a positive integer result.count: " + rel);
+            }
+        }
+    }
+
+    private static void validateAdvancementRequirementsAndCriteria(
+            JsonObject root,
+            String rel,
+            List<String> failures
+    ) {
+        if (!root.has("criteria") || !root.get("criteria").isJsonObject() || root.getAsJsonObject("criteria").isEmpty()) {
+            failures.add("Advancement must declare a non-empty 'criteria' object: " + rel);
+            return;
+        }
+        Set<String> declaredCriteria = root.getAsJsonObject("criteria").keySet();
+        if (!root.has("requirements")) {
+            return;
+        }
+        if (!root.get("requirements").isJsonArray() || root.getAsJsonArray("requirements").isEmpty()) {
+            failures.add("Advancement 'requirements' must be a non-empty 2D array: " + rel);
+            return;
+        }
+        Set<String> referencedCriteria = new TreeSet<>();
+        for (JsonElement groupEl : root.getAsJsonArray("requirements")) {
+            if (!groupEl.isJsonArray() || groupEl.getAsJsonArray().isEmpty()) {
+                failures.add("Advancement 'requirements' contains empty or non-array group: " + rel);
+                continue;
+            }
+            for (JsonElement nameEl : groupEl.getAsJsonArray()) {
+                if (!nameEl.isJsonPrimitive() || !nameEl.getAsJsonPrimitive().isString()) {
+                    failures.add("Advancement 'requirements' contains non-string criterion name: " + rel);
+                    continue;
+                }
+                String criterionName = nameEl.getAsString();
+                if (!declaredCriteria.contains(criterionName)) {
+                    failures.add("Advancement 'requirements' references unknown criterion '" + criterionName + "': " + rel);
+                } else {
+                    referencedCriteria.add(criterionName);
+                }
+            }
+        }
+        for (String criterionName : declaredCriteria) {
+            if (!referencedCriteria.contains(criterionName)) {
+                failures.add("Advancement declares orphan criterion '" + criterionName + "' not in requirements: " + rel);
+            }
+        }
+    }
+
     private static void validateIngredientNode(
             JsonElement node,
             Set<String> registeredItems,
@@ -1257,16 +1677,40 @@ class DatapackSemanticsTest {
             String rel,
             List<String> failures
     ) {
+        validateIngredientNode(node, false, registeredItems, definedItemTags, rel, failures);
+    }
+
+    private static void validateIngredientNode(
+            JsonElement node,
+            boolean insideArray,
+            Set<String> registeredItems,
+            Set<String> definedItemTags,
+            String rel,
+            List<String> failures
+    ) {
         if (node.isJsonPrimitive() && node.getAsJsonPrimitive().isString()) {
             String ref = node.getAsString();
+            if (insideArray && ref.startsWith("#")) {
+                failures.add("Ingredient array must not contain '#tag' entry '" + ref + "' in " + rel);
+                return;
+            }
             if (ref.startsWith(MOD_TAG_PREFIX)) {
                 validateModTagRef(ref.substring(1), definedItemTags, "item", rel, failures);
             } else {
                 validateModItemRef(ref, registeredItems, "ingredient", rel, failures);
             }
         } else if (node.isJsonArray()) {
-            for (JsonElement child : node.getAsJsonArray()) {
-                validateIngredientNode(child, registeredItems, definedItemTags, rel, failures);
+            if (insideArray) {
+                failures.add("Ingredient array must not contain nested arrays in " + rel);
+                return;
+            }
+            JsonArray array = node.getAsJsonArray();
+            if (array.isEmpty()) {
+                failures.add("Ingredient array must not be empty in " + rel);
+                return;
+            }
+            for (JsonElement child : array) {
+                validateIngredientNode(child, true, registeredItems, definedItemTags, rel, failures);
             }
         } else if (node.isJsonObject()) {
             JsonObject obj = node.getAsJsonObject();
@@ -1274,12 +1718,121 @@ class DatapackSemanticsTest {
                 validateModItemRef(obj.get("item").getAsString(), registeredItems, "ingredient.item", rel, failures);
             }
             if (obj.has("tag") && obj.get("tag").isJsonPrimitive()) {
+                if (insideArray) {
+                    failures.add("Ingredient array must not contain tag object " + obj + " in " + rel);
+                    return;
+                }
                 String tag = obj.get("tag").getAsString();
                 String normalized = tag.startsWith("#") ? tag.substring(1) : tag;
                 if (normalized.startsWith(MOD_NAMESPACE)) {
                     validateModTagRef(normalized, definedItemTags, "item", rel, failures);
                 }
             }
+        }
+    }
+
+    private static void validateProcessedIngredientNode(
+            JsonElement node,
+            boolean expectModern1214Format,
+            boolean insideArray,
+            Set<String> registeredItems,
+            Set<String> definedItemTags,
+            String rel,
+            List<String> failures
+    ) {
+        if (expectModern1214Format) {
+            if (node.isJsonPrimitive() && node.getAsJsonPrimitive().isString()) {
+                String ref = node.getAsString();
+                if (ref.isBlank()) {
+                    failures.add("1.21.4+ ingredient string must not be blank in " + rel);
+                    return;
+                }
+                if (insideArray && ref.startsWith("#")) {
+                    failures.add("1.21.4+ ingredient array must not contain '#tag' entry '" + ref + "' in " + rel);
+                    return;
+                }
+                if (ref.startsWith(MOD_TAG_PREFIX)) {
+                    validateModTagRef(ref.substring(1), definedItemTags, "item", rel, failures);
+                } else {
+                    validateModItemRef(ref, registeredItems, "ingredient", rel, failures);
+                }
+            } else if (node.isJsonArray()) {
+                if (insideArray) {
+                    failures.add("1.21.4+ ingredient array must not contain nested arrays in " + rel);
+                    return;
+                }
+                JsonArray array = node.getAsJsonArray();
+                if (array.isEmpty()) {
+                    failures.add("1.21.4+ ingredient array must not be empty in " + rel);
+                    return;
+                }
+                for (JsonElement child : array) {
+                    validateProcessedIngredientNode(
+                            child,
+                            true,
+                            true,
+                            registeredItems,
+                            definedItemTags,
+                            rel,
+                            failures
+                    );
+                }
+            } else if (node.isJsonObject()) {
+                failures.add("1.21.4+ processed recipe still contains legacy ingredient object " + node + " in " + rel);
+            } else {
+                failures.add("1.21.4+ processed recipe has invalid ingredient node " + node + " in " + rel);
+            }
+            return;
+        }
+
+        if (node.isJsonObject()) {
+            JsonObject obj = node.getAsJsonObject();
+            boolean hasItem = obj.has("item") && obj.get("item").isJsonPrimitive()
+                    && obj.get("item").getAsJsonPrimitive().isString();
+            boolean hasTag = obj.has("tag") && obj.get("tag").isJsonPrimitive()
+                    && obj.get("tag").getAsJsonPrimitive().isString();
+            if (hasItem == hasTag) {
+                failures.add("1.21.1 ingredient object must specify exactly one of 'item' or 'tag': "
+                        + obj + " in " + rel);
+                return;
+            }
+            if (hasItem) {
+                validateModItemRef(obj.get("item").getAsString(), registeredItems, "ingredient.item", rel, failures);
+            }
+            if (hasTag) {
+                if (insideArray) {
+                    failures.add("1.21.1 ingredient array must not contain tag object " + obj + " in " + rel);
+                    return;
+                }
+                String tag = obj.get("tag").getAsString();
+                String normalized = tag.startsWith("#") ? tag.substring(1) : tag;
+                if (normalized.startsWith(MOD_NAMESPACE)) {
+                    validateModTagRef(normalized, definedItemTags, "item", rel, failures);
+                }
+            }
+        } else if (node.isJsonArray()) {
+            if (insideArray) {
+                failures.add("1.21.1 ingredient array must not contain nested arrays in " + rel);
+                return;
+            }
+            JsonArray array = node.getAsJsonArray();
+            if (array.isEmpty()) {
+                failures.add("1.21.1 ingredient array must not be empty in " + rel);
+                return;
+            }
+            for (JsonElement child : array) {
+                validateProcessedIngredientNode(
+                        child,
+                        false,
+                        true,
+                        registeredItems,
+                        definedItemTags,
+                        rel,
+                        failures
+                );
+            }
+        } else {
+            failures.add("1.21.1 ingredient must be an object or array of objects, got " + node + " in " + rel);
         }
     }
 
@@ -1624,6 +2177,15 @@ class DatapackSemanticsTest {
             }
         }
         return tagIds;
+    }
+
+    private static Path findDataDirectoryRoot(List<Path> dataDirs, Path file) {
+        for (Path dataDir : dataDirs) {
+            if (file.startsWith(dataDir)) {
+                return dataDir;
+            }
+        }
+        throw new IllegalStateException("File " + file + " is not under any data directory");
     }
 
     private static Path findSubdirectoryRoot(List<Path> dataDirs, Path file, String subDir) {

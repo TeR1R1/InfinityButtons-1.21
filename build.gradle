@@ -419,8 +419,8 @@ if (compatRuntimeEnabled) {
     }
 }
 
-def expectedNeoForgeModGameTestCount = 71
-def expectedFabricModGameTestCount = 70
+def expectedNeoForgeModGameTestCount = 74
+def expectedFabricModGameTestCount = 73
 def expectedModGameTestCount = isNeoForge ? expectedNeoForgeModGameTestCount : expectedFabricModGameTestCount
 
 def explicitExpectedCompatMods = providers.gradleProperty('expectedCompatMods')
@@ -956,7 +956,12 @@ abstract class ConvertRecipesFor1214Task extends DefaultTask {
         for (File recipeFile : recipeFiles.files.sort { it.path }) {
             def relativePath = resourcesRootPath.relativize(recipeFile.toPath()).toString().replace('\\', '/')
             def parsed = slurper.parse(recipeFile, 'UTF-8')
-            def converted = ConvertRecipesFor1214Task.convertRecipe(parsed)
+            def converted
+            try {
+                converted = ConvertRecipesFor1214Task.convertRecipe(parsed)
+            } catch (IllegalArgumentException e) {
+                throw new IllegalArgumentException("Failed to convert recipe ${relativePath}: ${e.message}", e)
+            }
             def outFile = new File(outRoot, relativePath)
             outFile.parentFile.mkdirs()
             outFile.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(converted)) + '\n', 'UTF-8')
@@ -964,18 +969,37 @@ abstract class ConvertRecipesFor1214Task extends DefaultTask {
     }
 
     static Object convertIngredient(Object node) {
+        return convertIngredient(node, false)
+    }
+
+    static Object convertIngredient(Object node, boolean insideArray) {
         if (node instanceof Map) {
             if (node.containsKey('item') && node.size() == 1) {
                 return node.get('item')
             }
             if (node.containsKey('tag') && node.size() == 1) {
+                if (insideArray) {
+                    throw new IllegalArgumentException(
+                            "1.21.4+ recipe ingredient arrays cannot contain tag entries: ${node}"
+                    )
+                }
                 def tag = node.get('tag').toString()
                 return tag.startsWith('#') ? tag : "#${tag}"
             }
             return node
         }
         if (node instanceof List) {
-            return node.collect { ConvertRecipesFor1214Task.convertIngredient(it) }
+            if (insideArray) {
+                throw new IllegalArgumentException(
+                        "1.21.4+ recipe ingredient arrays cannot contain nested arrays: ${node}"
+                )
+            }
+            return node.collect { ConvertRecipesFor1214Task.convertIngredient(it, true) }
+        }
+        if (insideArray && node instanceof CharSequence && node.toString().startsWith('#')) {
+            throw new IllegalArgumentException(
+                    "1.21.4+ recipe ingredient arrays cannot contain '#tag' entries: ${node}"
+            )
         }
         return node
     }
