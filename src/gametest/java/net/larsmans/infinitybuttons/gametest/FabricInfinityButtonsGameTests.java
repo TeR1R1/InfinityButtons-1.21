@@ -244,6 +244,15 @@ public final class FabricInfinityButtonsGameTests {
         CoreButtonRedstoneGameTests.letterButtonAndLeverEditGuardsAndEvents(helper);
     }
 
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 200)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200)
+    //?}
+    public void abstractButtonPressedRemovalClearsRedstone(GameTestHelper helper) {
+        CoreButtonRedstoneGameTests.abstractButtonPressedRemovalClearsRedstone(helper);
+    }
+
     // Copper Button Lifecycle
     //? if >=1.21.5 {
     /^@GameTest(maxTicks = 200)
@@ -318,6 +327,42 @@ public final class FabricInfinityButtonsGameTests {
         EmergencyAndSecretButtonGameTests.emergencyButtonRangeModeVillagerPanicUsesBlockMultiplier(helper);
     }
 
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 200)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200)
+    //?}
+    public void horizontalSecretButtonPressedRemovalClearsRedstone(GameTestHelper helper) {
+        EmergencyAndSecretButtonGameTests.horizontalSecretButtonPressedRemovalClearsRedstone(helper);
+    }
+
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 200)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200)
+    //?}
+    public void safeEmergencyButtonPressedRemovalClearsRedstone(GameTestHelper helper) {
+        EmergencyAndSecretButtonGameTests.safeEmergencyButtonPressedRemovalClearsRedstone(helper);
+    }
+
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 200)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200)
+    //?}
+    public void emergencyButtonGlobalModeVillagerPanicBeyondRange(GameTestHelper helper) {
+        EmergencyAndSecretButtonGameTests.emergencyButtonGlobalModeVillagerPanicBeyondRange(helper);
+    }
+
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 200)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200)
+    //?}
+    public void emergencyButtonVillagerPanicDisabledSuppressesBellMemory(GameTestHelper helper) {
+        EmergencyAndSecretButtonGameTests.emergencyButtonVillagerPanicDisabledSuppressesBellMemory(helper);
+    }
+
     // Torch & Lantern Chain
     //? if >=1.21.5 {
     /^@GameTest(maxTicks = 200)
@@ -380,6 +425,24 @@ public final class FabricInfinityButtonsGameTests {
     //?}
     public void redstoneTorchButtonAndLeverStrongPowerAbove(GameTestHelper helper) {
         TorchAndLanternChainGameTests.redstoneTorchButtonAndLeverStrongPowerAbove(helper);
+    }
+
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 200)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200)
+    //?}
+    public void lanternButtonPressedRemovalClearsChainRedstone(GameTestHelper helper) {
+        TorchAndLanternChainGameTests.lanternButtonPressedRemovalClearsChainRedstone(helper);
+    }
+
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 200)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200)
+    //?}
+    public void redstoneTorchButtonPressedRemovalClearsRedstone(GameTestHelper helper) {
+        TorchAndLanternChainGameTests.redstoneTorchButtonPressedRemovalClearsRedstone(helper);
     }
 
     // Datapack Runtime
@@ -571,6 +634,24 @@ public final class FabricInfinityButtonsGameTests {
     //?}
     public void serverPacketDispatchSmokeTest(GameTestHelper helper) {
         NetworkPayloadGameTests.serverPacketDispatchSmokeTest(helper);
+    }
+
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 100)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
+    //?}
+    public void buttonFeedbackBlockEventPacketDispatch(GameTestHelper helper) {
+        NetworkPayloadGameTests.buttonFeedbackBlockEventPacketDispatch(helper);
+    }
+
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 100)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
+    //?}
+    public void emergencyButtonGlobalModeBroadcastsAlarmPayloadBeyondRange(GameTestHelper helper) {
+        NetworkPayloadGameTests.emergencyButtonGlobalModeBroadcastsAlarmPayloadBeyondRange(helper);
     }
 
     // Cross-Mod Compatibility

@@ -8,9 +8,11 @@ import io.netty.util.ReferenceCountUtil;
 import net.larsmans.infinitybuttons.InfinityButtons;
 //?}
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
+import net.larsmans.infinitybuttons.block.custom.button.AbstractButton;
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.EmergencyButton;
 import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButton;
 import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButtonEnum;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.config.AlarmEnum;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.network.AlarmPayload;
@@ -37,6 +39,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.protocol.game.ClientboundBlockEventPacket;
 import net.minecraft.network.protocol.game.ClientboundBundlePacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ClientInformation;
@@ -46,7 +49,9 @@ import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ObserverBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -60,6 +65,9 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
 //?}
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -458,6 +466,155 @@ public class NetworkPayloadGameTests {
         helper.succeed();
     }
 
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty")
+    //?}
+    public static void buttonFeedbackBlockEventPacketDispatch(GameTestHelper helper) {
+        BlockPos supportPos = new BlockPos(1, 1, 1);
+        BlockPos buttonPos = new BlockPos(1, 2, 1);
+        Block buttonBlock = InfinityButtonsBlocks.OAK_LARGE_BUTTON.get();
+        GameTestBlockSupport.placeFloorButton(helper, supportPos, buttonPos, buttonBlock);
+
+        ServerLevel level = helper.getLevel();
+        BlockPos absButtonPos = helper.absolutePos(buttonPos);
+        TestPlayerSession session = createRealServerPlayerSession(level, GameType.SURVIVAL);
+        ServerPlayer serverPlayer = session.player();
+        EmbeddedChannel channel = session.channel();
+        serverPlayer.setPos(absButtonPos.getX() + 0.5, absButtonPos.getY(), absButtonPos.getZ() + 0.5);
+        drainOutboundMessages(channel);
+
+        // 1. Manual click must not emit a server-side ClientboundBlockEventPacket
+        GameTestBlockSupport.useWithoutItemOnFace(helper, buttonPos, serverPlayer, Direction.UP);
+        if (!GameTestBlockSupport.checkProperty(helper, buttonPos, AbstractButton.PRESSED, true, "Wooden button manual press")) {
+            closePlayerSession(level, session);
+            return;
+        }
+
+        helper.runAfterDelay(1, () -> {
+            List<ClientboundBlockEventPacket> manualEvents = drainOutboundBlockEventsAt(channel, absButtonPos);
+            if (!manualEvents.isEmpty()) {
+                closePlayerSession(level, session);
+                fail(helper, "Expected no ClientboundBlockEventPacket for manual button press, got " + manualEvents.size());
+                return;
+            }
+
+            // 2. Timed auto-release via tick() must emit BLOCK_EVENT_RELEASE (101)
+            helper.runAfterDelay(31, () -> {
+                if (!GameTestBlockSupport.checkProperty(helper, buttonPos, AbstractButton.PRESSED, false, "Wooden button auto-release")) {
+                    closePlayerSession(level, session);
+                    return;
+                }
+                List<ClientboundBlockEventPacket> releaseEvents = drainOutboundBlockEventsAt(channel, absButtonPos);
+                boolean sawRelease = releaseEvents.stream().anyMatch(packet ->
+                        packet.getBlock() == buttonBlock
+                                && packet.getB0() == ButtonFeedbackHelper.BLOCK_EVENT_RELEASE);
+                if (!sawRelease) {
+                    closePlayerSession(level, session);
+                    fail(helper, "Expected ClientboundBlockEventPacket with BLOCK_EVENT_RELEASE (101) on timed release, got " + releaseEvents.size() + " packet(s)");
+                    return;
+                }
+
+                // 3. Arrow trigger via tryPowerWithProjectiles() must emit BLOCK_EVENT_PRESS (100)
+                drainOutboundMessages(channel);
+                Arrow arrow = GameTestBlockSupport.spawnStationaryArrow(helper, buttonPos);
+                helper.runAfterDelay(4, () -> {
+                    try {
+                        if (!GameTestBlockSupport.checkProperty(helper, buttonPos, AbstractButton.PRESSED, true, "Wooden button arrow press")) {
+                            return;
+                        }
+                        List<ClientboundBlockEventPacket> arrowEvents = drainOutboundBlockEventsAt(channel, absButtonPos);
+                        boolean sawPress = arrowEvents.stream().anyMatch(packet ->
+                                packet.getBlock() == buttonBlock
+                                        && packet.getB0() == ButtonFeedbackHelper.BLOCK_EVENT_PRESS);
+                        if (!sawPress) {
+                            fail(helper, "Expected ClientboundBlockEventPacket with BLOCK_EVENT_PRESS (100) on arrow trigger, got " + arrowEvents.size() + " packet(s)");
+                            return;
+                        }
+                        helper.succeed();
+                    } finally {
+                        arrow.discard();
+                        closePlayerSession(level, session);
+                    }
+                });
+            });
+        });
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty")
+    //?}
+    public static void emergencyButtonGlobalModeBroadcastsAlarmPayloadBeyondRange(GameTestHelper helper) {
+        BlockPos supportPos = new BlockPos(1, 1, 1);
+        BlockPos emergencyPos = new BlockPos(1, 2, 1);
+        GameTestBlockSupport.placeFloorButton(helper, supportPos, emergencyPos, InfinityButtonsBlocks.RED_EMERGENCY_BUTTON.get());
+
+        ServerLevel level = helper.getLevel();
+        BlockPos absEmergencyPos = helper.absolutePos(emergencyPos);
+        InfinityButtonsConfig.ServerConfig originalConfig = InfinityButtonsConfig.server();
+        Path tempConfigDir = null;
+        TestPlayerSession session = null;
+        try {
+            tempConfigDir = Files.createTempDirectory("ib-alarm-global-payload-gametest");
+            InfinityButtonsConfig.ServerConfig globalConfig = new InfinityButtonsConfig.ServerConfig(
+                    AlarmEnum.GLOBAL,
+                    InfinityButtonsConfig.MIN_ALARM_SOUND_RANGE,
+                    originalConfig.alarmVillagerPanic(),
+                    originalConfig.forceHideSecretButtons(),
+                    originalConfig.forceHideTorchButtons(),
+                    originalConfig.forceHideLanternButtons()
+            );
+            InfinityButtonsConfig.saveServer(tempConfigDir, globalConfig);
+            InfinityButtonsConfig.loadServer(tempConfigDir);
+
+            session = createRealServerPlayerSession(level, GameType.SURVIVAL);
+            ServerPlayer serverPlayer = session.player();
+            EmbeddedChannel channel = session.channel();
+            //? if neoforge {
+            for (ServerPlayer existing : level.players()) {
+                NetworkRegistry.configureMockConnection(existing.connection.getConnection());
+            }
+            //?}
+
+            double beyondRangeOffset = InfinityButtonsConfig.alarmSoundRangeBlocks(InfinityButtonsConfig.MIN_ALARM_SOUND_RANGE) + 64.0;
+            serverPlayer.setPos(
+                    absEmergencyPos.getX() + 0.5 + beyondRangeOffset,
+                    absEmergencyPos.getY(),
+                    absEmergencyPos.getZ() + 0.5
+            );
+            drainOutboundMessages(channel);
+
+            EmergencyButton.emergencySound(level, absEmergencyPos);
+            List<CustomPacketPayload> payloads = drainOutboundCustomPayloads(channel);
+            AlarmPayload expected = new AlarmPayload(absEmergencyPos, AlarmEnum.GLOBAL);
+            if (payloads.size() != 1 || !expected.equals(payloads.get(0))) {
+                fail(helper, "Expected single outbound " + expected + " for out-of-range player in GLOBAL mode, got " + payloads);
+                return;
+            }
+
+            helper.succeed();
+        } catch (IOException e) {
+            fail(helper, "Failed to set temporary server config for GLOBAL alarm payload test: " + e.getMessage());
+        } finally {
+            if (session != null) {
+                closePlayerSession(level, session);
+            }
+            if (tempConfigDir != null) {
+                try {
+                    InfinityButtonsConfig.saveServer(tempConfigDir, originalConfig);
+                    InfinityButtonsConfig.loadServer(tempConfigDir);
+                } catch (IOException ignored) {
+                    // Best-effort restore.
+                }
+                try {
+                    Files.deleteIfExists(tempConfigDir.resolve(InfinityButtonsConfig.SERVER_FILE_NAME));
+                    Files.deleteIfExists(tempConfigDir);
+                } catch (IOException ignored) {
+                    // Best-effort cleanup.
+                }
+            }
+        }
+    }
+
     private static BlockPos placeLetterButton(GameTestHelper helper, BlockPos buttonPos) {
         helper.setBlock(buttonPos.below(), Blocks.STONE);
         helper.setBlock(
@@ -529,6 +686,52 @@ public class NetworkPayloadGameTests {
             for (Packet<?> subPacket : bundlePacket.subPackets()) {
                 collectCustomPayloads(subPacket, target);
             }
+        }
+    }
+
+    private static List<ClientboundBlockEventPacket> drainOutboundBlockEvents(EmbeddedChannel channel) {
+        channel.runPendingTasks();
+        List<ClientboundBlockEventPacket> packets = new ArrayList<>();
+        Object message;
+        while ((message = channel.outboundMessages().poll()) != null) {
+            try {
+                collectBlockEvents(message, packets);
+            } finally {
+                ReferenceCountUtil.release(message);
+            }
+        }
+        return packets;
+    }
+
+    private static List<ClientboundBlockEventPacket> drainOutboundBlockEventsAt(EmbeddedChannel channel, BlockPos pos) {
+        List<ClientboundBlockEventPacket> all = drainOutboundBlockEvents(channel);
+        List<ClientboundBlockEventPacket> matching = new ArrayList<>();
+        for (ClientboundBlockEventPacket packet : all) {
+            if (pos.equals(packet.getPos())) {
+                matching.add(packet);
+            }
+        }
+        return matching;
+    }
+
+    private static void collectBlockEvents(Object message, List<ClientboundBlockEventPacket> target) {
+        if (message instanceof ClientboundBlockEventPacket blockEventPacket) {
+            target.add(blockEventPacket);
+            return;
+        }
+        if (message instanceof ClientboundBundlePacket bundlePacket) {
+            for (Packet<?> subPacket : bundlePacket.subPackets()) {
+                collectBlockEvents(subPacket, target);
+            }
+        }
+    }
+
+    private static void closePlayerSession(ServerLevel level, TestPlayerSession session) {
+        try {
+            level.getServer().getPlayerList().remove(session.player());
+        } finally {
+            drainOutboundMessages(session.channel());
+            session.channel().finishAndReleaseAll();
         }
     }
 

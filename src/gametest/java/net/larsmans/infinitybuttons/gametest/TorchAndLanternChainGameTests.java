@@ -554,4 +554,85 @@ public class TorchAndLanternChainGameTests {
             });
         });
     }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty", timeoutTicks = 200)
+    //?}
+    public static void lanternButtonPressedRemovalClearsChainRedstone(GameTestHelper helper) {
+        BlockPos ceilingPos = new BlockPos(2, 5, 2);
+        BlockPos topChainPos = new BlockPos(2, 4, 2);
+        BlockPos lowChainPos = new BlockPos(2, 3, 2);
+        BlockPos lanternPos = new BlockPos(2, 2, 2);
+        BlockPos ceilingWireBase = new BlockPos(1, 4, 2);
+        BlockPos ceilingWirePos = new BlockPos(1, 5, 2);
+        BlockPos lanternSideWireBase = new BlockPos(3, 1, 2);
+        BlockPos lanternSideWirePos = new BlockPos(3, 2, 2);
+
+        BlockState verticalChain = Blocks.CHAIN.defaultBlockState().setValue(ChainBlock.AXIS, Direction.Axis.Y);
+        helper.setBlock(ceilingPos, Blocks.STONE);
+        helper.setBlock(topChainPos, verticalChain);
+        helper.setBlock(lowChainPos, verticalChain);
+        helper.setBlock(lanternPos, InfinityButtonsBlocks.LANTERN_BUTTON.get().defaultBlockState());
+        helper.setBlock(ceilingWireBase, Blocks.STONE);
+        helper.setBlock(ceilingWirePos, Blocks.REDSTONE_WIRE);
+        helper.setBlock(lanternSideWireBase, Blocks.STONE);
+        helper.setBlock(lanternSideWirePos, Blocks.REDSTONE_WIRE);
+
+        Player player = GameTestBlockSupport.makePlayer(helper, GameType.SURVIVAL);
+        GameTestBlockSupport.useWithoutItemOnFace(helper, lanternPos, player, Direction.NORTH);
+
+        if (!GameTestBlockSupport.checkProperty(helper, lanternPos, LanternButton.PRESSED, true, "LanternButton pressed")
+                || !GameTestBlockSupport.checkSignal(helper, topChainPos, Direction.DOWN, 15, 15, "LanternButton top chain powered")
+                || !GameTestBlockSupport.checkProperty(helper, ceilingWirePos, RedStoneWireBlock.POWER, 15, "LanternButton ceiling wire powered")
+                || !GameTestBlockSupport.checkProperty(helper, lanternSideWirePos, RedStoneWireBlock.POWER, 15, "LanternButton side wire powered")) {
+            return;
+        }
+
+        helper.setBlock(lanternPos, Blocks.AIR);
+
+        if (!GameTestBlockSupport.checkSignal(helper, topChainPos, Direction.DOWN, 0, 0, "LanternButton top chain cleared on removal")
+                || !GameTestBlockSupport.checkProperty(helper, ceilingWirePos, RedStoneWireBlock.POWER, 0, "LanternButton ceiling wire cleared on removal")
+                || !GameTestBlockSupport.checkProperty(helper, lanternSideWirePos, RedStoneWireBlock.POWER, 0, "LanternButton side wire cleared on removal")) {
+            return;
+        }
+
+        helper.succeed();
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty", timeoutTicks = 200)
+    //?}
+    public static void redstoneTorchButtonPressedRemovalClearsRedstone(GameTestHelper helper) {
+        BlockPos supportPos = new BlockPos(1, 1, 1);
+        BlockPos torchPos = new BlockPos(1, 2, 1);
+        BlockPos aboveBlockPos = new BlockPos(1, 3, 1);
+        BlockPos aboveWirePos = new BlockPos(1, 4, 1);
+        BlockPos sideWireBase = new BlockPos(2, 1, 1);
+        BlockPos sideWirePos = new BlockPos(2, 2, 1);
+
+        helper.setBlock(supportPos, Blocks.STONE);
+        helper.setBlock(torchPos, InfinityButtonsBlocks.REDSTONE_TORCH_BUTTON.get().defaultBlockState());
+        helper.setBlock(aboveBlockPos, Blocks.STONE);
+        helper.setBlock(aboveWirePos, Blocks.REDSTONE_WIRE);
+        helper.setBlock(sideWireBase, Blocks.STONE);
+        helper.setBlock(sideWirePos, Blocks.REDSTONE_WIRE);
+
+        Player player = GameTestBlockSupport.makePlayer(helper, GameType.SURVIVAL);
+        GameTestBlockSupport.useWithoutItemOnFace(helper, torchPos, player, Direction.UP);
+
+        if (!GameTestBlockSupport.checkProperty(helper, torchPos, RedstoneTorchButton.LIT, true, "RedstoneTorchButton lit")
+                || !GameTestBlockSupport.checkProperty(helper, aboveWirePos, RedStoneWireBlock.POWER, 15, "RedstoneTorchButton above wire powered")
+                || !GameTestBlockSupport.checkProperty(helper, sideWirePos, RedStoneWireBlock.POWER, 15, "RedstoneTorchButton side wire powered")) {
+            return;
+        }
+
+        helper.setBlock(torchPos, Blocks.AIR);
+
+        if (!GameTestBlockSupport.checkProperty(helper, aboveWirePos, RedStoneWireBlock.POWER, 0, "RedstoneTorchButton above wire cleared on removal")
+                || !GameTestBlockSupport.checkProperty(helper, sideWirePos, RedStoneWireBlock.POWER, 0, "RedstoneTorchButton side wire cleared on removal")) {
+            return;
+        }
+
+        helper.succeed();
+    }
 }

@@ -29,6 +29,7 @@ import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RedStoneWireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 //? if neoforge && <1.21.5 {
 import net.neoforged.neoforge.common.util.TriState;
@@ -344,6 +345,222 @@ public class EmergencyAndSecretButtonGameTests {
                     // Best-effort cleanup.
                 }
             }
+        }
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty", timeoutTicks = 200)
+    //?}
+    public static void horizontalSecretButtonPressedRemovalClearsRedstone(GameTestHelper helper) {
+        BlockPos buttonPos = new BlockPos(2, 2, 2);
+        BlockPos backingPos = new BlockPos(2, 2, 3);
+        BlockPos adjacentWireBase = new BlockPos(3, 1, 2);
+        BlockPos adjacentWirePos = new BlockPos(3, 2, 2);
+        BlockPos backingWireBase = new BlockPos(2, 1, 4);
+        BlockPos backingWirePos = new BlockPos(2, 2, 4);
+
+        helper.setBlock(backingPos, Blocks.STONE);
+        helper.setBlock(
+                buttonPos,
+                InfinityButtonsBlocks.BOOKSHELF_SECRET_BUTTON.get().defaultBlockState()
+                        .setValue(AbstractHorizontalButton.FACING, Direction.NORTH)
+        );
+        helper.setBlock(adjacentWireBase, Blocks.STONE);
+        helper.setBlock(adjacentWirePos, Blocks.REDSTONE_WIRE);
+        helper.setBlock(backingWireBase, Blocks.STONE);
+        helper.setBlock(backingWirePos, Blocks.REDSTONE_WIRE);
+
+        Player player = GameTestBlockSupport.makePlayer(helper, GameType.SURVIVAL);
+        GameTestBlockSupport.useWithoutItemOnFace(helper, buttonPos, player, Direction.NORTH);
+
+        if (!GameTestBlockSupport.checkProperty(helper, buttonPos, AbstractHorizontalButton.PRESSED, true, "AbstractHorizontalButton pressed")
+                || !GameTestBlockSupport.checkProperty(helper, adjacentWirePos, RedStoneWireBlock.POWER, 15, "AbstractHorizontalButton adjacent wire powered")
+                || !GameTestBlockSupport.checkProperty(helper, backingWirePos, RedStoneWireBlock.POWER, 15, "AbstractHorizontalButton backing-adjacent wire powered")) {
+            return;
+        }
+
+        helper.setBlock(buttonPos, Blocks.AIR);
+
+        if (!GameTestBlockSupport.checkProperty(helper, adjacentWirePos, RedStoneWireBlock.POWER, 0, "AbstractHorizontalButton adjacent wire cleared on removal")
+                || !GameTestBlockSupport.checkProperty(helper, backingWirePos, RedStoneWireBlock.POWER, 0, "AbstractHorizontalButton backing-adjacent wire cleared on removal")) {
+            return;
+        }
+
+        helper.succeed();
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty", timeoutTicks = 200)
+    //?}
+    public static void safeEmergencyButtonPressedRemovalClearsRedstone(GameTestHelper helper) {
+        BlockPos supportPos = new BlockPos(1, 2, 1);
+        BlockPos buttonPos = new BlockPos(1, 3, 1);
+        BlockPos adjacentWireBase = new BlockPos(2, 2, 1);
+        BlockPos adjacentWirePos = new BlockPos(2, 3, 1);
+        BlockPos supportWireBase = new BlockPos(1, 1, 2);
+        BlockPos supportWirePos = new BlockPos(1, 2, 2);
+
+        GameTestBlockSupport.placeFloorButton(helper, supportPos, buttonPos, InfinityButtonsBlocks.RED_SAFE_EMERGENCY_BUTTON.get());
+        helper.setBlock(adjacentWireBase, Blocks.STONE);
+        helper.setBlock(adjacentWirePos, Blocks.REDSTONE_WIRE);
+        helper.setBlock(supportWireBase, Blocks.STONE);
+        helper.setBlock(supportWirePos, Blocks.REDSTONE_WIRE);
+
+        Player player = GameTestBlockSupport.makePlayer(helper, GameType.SURVIVAL);
+        GameTestBlockSupport.sneakUseWithoutItem(helper, buttonPos, player);
+        if (!GameTestBlockSupport.checkProperty(helper, buttonPos, SafeEmergencyButton.STATE, SEBStateEnum.OPEN, "SafeEmergencyButton opened")) {
+            return;
+        }
+        GameTestBlockSupport.useWithoutItemOnFace(helper, buttonPos, player, Direction.UP);
+
+        if (!GameTestBlockSupport.checkProperty(helper, buttonPos, SafeEmergencyButton.STATE, SEBStateEnum.PRESSED, "SafeEmergencyButton pressed")
+                || !GameTestBlockSupport.checkProperty(helper, adjacentWirePos, RedStoneWireBlock.POWER, 15, "SafeEmergencyButton adjacent wire powered")
+                || !GameTestBlockSupport.checkProperty(helper, supportWirePos, RedStoneWireBlock.POWER, 15, "SafeEmergencyButton support-adjacent wire powered")) {
+            return;
+        }
+
+        helper.setBlock(buttonPos, Blocks.AIR);
+
+        if (!GameTestBlockSupport.checkProperty(helper, adjacentWirePos, RedStoneWireBlock.POWER, 0, "SafeEmergencyButton adjacent wire cleared on removal")
+                || !GameTestBlockSupport.checkProperty(helper, supportWirePos, RedStoneWireBlock.POWER, 0, "SafeEmergencyButton support-adjacent wire cleared on removal")) {
+            return;
+        }
+
+        helper.succeed();
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty", timeoutTicks = 200)
+    //?}
+    public static void emergencyButtonGlobalModeVillagerPanicBeyondRange(GameTestHelper helper) {
+        BlockPos supportPos = new BlockPos(1, 1, 1);
+        BlockPos buttonPos = new BlockPos(1, 2, 1);
+        BlockPos beyondRangePos = buttonPos.above(24);
+
+        GameTestBlockSupport.placeFloorButton(helper, supportPos, buttonPos, InfinityButtonsBlocks.RED_EMERGENCY_BUTTON.get());
+
+        InfinityButtonsConfig.ServerConfig originalConfig = InfinityButtonsConfig.server();
+        Path tempConfigDir = null;
+        Villager farVillager = null;
+        ServerPlayer player = null;
+        try {
+            tempConfigDir = Files.createTempDirectory("ib-alarm-global-villager-gametest");
+            InfinityButtonsConfig.ServerConfig globalConfig = new InfinityButtonsConfig.ServerConfig(
+                    AlarmEnum.GLOBAL,
+                    InfinityButtonsConfig.MIN_ALARM_SOUND_RANGE,
+                    true,
+                    originalConfig.forceHideSecretButtons(),
+                    originalConfig.forceHideTorchButtons(),
+                    originalConfig.forceHideLanternButtons()
+            );
+            InfinityButtonsConfig.saveServer(tempConfigDir, globalConfig);
+            InfinityButtonsConfig.loadServer(tempConfigDir);
+
+            farVillager = helper.spawn(EntityType.VILLAGER, beyondRangePos);
+            farVillager.setNoGravity(true);
+
+            player = GameTestBlockSupport.makeSurvivalServerPlayer(helper);
+            long gameTimeBefore = helper.getLevel().getGameTime();
+            GameTestBlockSupport.useWithoutItemOnFace(helper, buttonPos, player, Direction.UP);
+
+            Optional<Long> bellMemory = farVillager.getBrain().getMemory(MemoryModuleType.HEARD_BELL_TIME);
+            if (bellMemory.isEmpty() || bellMemory.get() != gameTimeBefore) {
+                GameTestBlockSupport.fail(
+                        helper,
+                        "Expected villager at 24 blocks to panic in GLOBAL mode with HEARD_BELL_TIME="
+                                + gameTimeBefore + ", got " + bellMemory
+                );
+                return;
+            }
+
+            helper.succeed();
+        } catch (IOException e) {
+            GameTestBlockSupport.fail(helper, "Failed to set temporary server config for GLOBAL villager panic test: " + e.getMessage());
+        } finally {
+            if (farVillager != null) {
+                farVillager.discard();
+            }
+            if (player != null) {
+                helper.getLevel().getServer().getPlayerList().remove(player);
+            }
+            restoreServerConfig(tempConfigDir, originalConfig);
+        }
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty", timeoutTicks = 200)
+    //?}
+    public static void emergencyButtonVillagerPanicDisabledSuppressesBellMemory(GameTestHelper helper) {
+        BlockPos supportPos = new BlockPos(1, 1, 1);
+        BlockPos buttonPos = new BlockPos(1, 2, 1);
+        BlockPos inRangePos = buttonPos.above(4);
+
+        GameTestBlockSupport.placeFloorButton(helper, supportPos, buttonPos, InfinityButtonsBlocks.RED_EMERGENCY_BUTTON.get());
+
+        InfinityButtonsConfig.ServerConfig originalConfig = InfinityButtonsConfig.server();
+        Path tempConfigDir = null;
+        Villager nearbyVillager = null;
+        ServerPlayer player = null;
+        try {
+            tempConfigDir = Files.createTempDirectory("ib-alarm-panic-disabled-gametest");
+            InfinityButtonsConfig.ServerConfig panicDisabledConfig = new InfinityButtonsConfig.ServerConfig(
+                    AlarmEnum.RANGE,
+                    InfinityButtonsConfig.MIN_ALARM_SOUND_RANGE,
+                    false,
+                    originalConfig.forceHideSecretButtons(),
+                    originalConfig.forceHideTorchButtons(),
+                    originalConfig.forceHideLanternButtons()
+            );
+            InfinityButtonsConfig.saveServer(tempConfigDir, panicDisabledConfig);
+            InfinityButtonsConfig.loadServer(tempConfigDir);
+
+            nearbyVillager = helper.spawn(EntityType.VILLAGER, inRangePos);
+            nearbyVillager.setNoGravity(true);
+
+            player = GameTestBlockSupport.makeSurvivalServerPlayer(helper);
+            GameTestBlockSupport.useWithoutItemOnFace(helper, buttonPos, player, Direction.UP);
+
+            if (!GameTestBlockSupport.checkProperty(helper, buttonPos, AbstractButton.PRESSED, true, "EmergencyButton pressed with panic disabled")) {
+                return;
+            }
+            Optional<Long> bellMemory = nearbyVillager.getBrain().getMemory(MemoryModuleType.HEARD_BELL_TIME);
+            if (bellMemory.isPresent()) {
+                GameTestBlockSupport.fail(
+                        helper,
+                        "Expected in-range villager not to record HEARD_BELL_TIME when alarmVillagerPanic=false, got " + bellMemory
+                );
+                return;
+            }
+
+            helper.succeed();
+        } catch (IOException e) {
+            GameTestBlockSupport.fail(helper, "Failed to set temporary server config for panic-disabled test: " + e.getMessage());
+        } finally {
+            if (nearbyVillager != null) {
+                nearbyVillager.discard();
+            }
+            if (player != null) {
+                helper.getLevel().getServer().getPlayerList().remove(player);
+            }
+            restoreServerConfig(tempConfigDir, originalConfig);
+        }
+    }
+
+    private static void restoreServerConfig(Path tempConfigDir, InfinityButtonsConfig.ServerConfig originalConfig) {
+        if (tempConfigDir == null) {
+            return;
+        }
+        try {
+            InfinityButtonsConfig.saveServer(tempConfigDir, originalConfig);
+            InfinityButtonsConfig.loadServer(tempConfigDir);
+        } catch (IOException ignored) {
+            // Best-effort restore.
+        }
+        try {
+            Files.deleteIfExists(tempConfigDir.resolve(InfinityButtonsConfig.SERVER_FILE_NAME));
+            Files.deleteIfExists(tempConfigDir);
+        } catch (IOException ignored) {
+            // Best-effort cleanup.
         }
     }
 }
