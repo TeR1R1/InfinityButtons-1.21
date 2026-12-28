@@ -332,6 +332,22 @@ public final class ClientButtonAnimationRenderer {
     }
 
     /**
+     * Collects all block-atlas {@link RenderType}s written for the given animated block state in flush order.
+     */
+    public static void collectUsedRenderTypes(
+            BlockState state,
+            @Nullable ArticulatedButtonRenderer articulated,
+            RenderType resolvedBlockRenderType,
+            Collection<RenderType> target
+    ) {
+        if (articulated != null) {
+            articulated.collectUsedRenderTypes(state, resolvedBlockRenderType, target);
+        } else {
+            target.add(resolveBlockSheetRenderType(resolvedBlockRenderType));
+        }
+    }
+
+    /**
      * Renders an articulated animated block state using its resolved block-atlas {@link RenderType}
      * and live world-position {@code BlockColors} tint across 1.21.1 / 1.21.4 / 1.21.5 × NeoForge / Fabric.
      */
@@ -594,7 +610,12 @@ public final class ClientButtonAnimationRenderer {
             if (writtenTypes == null) {
                 writtenTypes = new LinkedHashSet<>(4);
             }
-            writtenTypes.add(resolveBlockSheetRenderType(renderType));
+            collectUsedRenderTypes(state, articulated, renderType, writtenTypes);
+        }
+        if (writtenTypes != null
+                && writtenTypes.size() > 1
+                && writtenTypes.remove(Sheets.translucentItemSheet())) {
+            writtenTypes.add(Sheets.translucentItemSheet());
         }
         return writtenTypes;
     }

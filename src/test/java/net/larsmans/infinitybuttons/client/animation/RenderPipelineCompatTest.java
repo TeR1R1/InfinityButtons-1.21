@@ -15,6 +15,7 @@ import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.Level;
@@ -30,6 +31,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -380,6 +382,61 @@ class RenderPipelineCompatTest {
         assertEquals(Set.of(RenderType.debugQuads()), translucentWithPulse,
                 "TRANSLUCENT pass must render alarm pulses and report RenderType.debugQuads()");
         assertEquals(List.of(RenderType.debugQuads()), buffers.requestedTypes());
+    }
+
+    @Test
+    void testSafeEmergencyButtonCollectsSolidBeforeTranslucentRenderTypesForBatchFlush() {
+        BlockState safeState = InfinityButtonsBlocks.RED_SAFE_EMERGENCY_BUTTON.get().defaultBlockState();
+        ArticulatedButtonRenderer safeArticulated = ClientButtonAnimationRenderer.findArticulatedRenderer(safeState);
+        assertNotNull(safeArticulated, "SafeEmergencyButton must resolve SafeEmergencyButtonArticulatedRenderer");
+        RenderType safeLayerType = ClientButtonAnimationRenderer.resolveRenderType(safeState, safeArticulated);
+        assertEquals(RenderType.translucent(), safeLayerType);
+
+        Set<RenderType> safeUsedTypes = new LinkedHashSet<>();
+        ClientButtonAnimationRenderer.collectUsedRenderTypes(safeState, safeArticulated, safeLayerType, safeUsedTypes);
+        assertEquals(
+                List.of(Sheets.solidBlockSheet(), Sheets.translucentItemSheet()),
+                new ArrayList<>(safeUsedTypes),
+                "SafeEmergencyButton must report solidBlockSheet strictly before translucentItemSheet"
+        );
+
+        // Default articulated renderer (cutout lantern) keeps single-sheet behavior
+        BlockState lanternState = InfinityButtonsBlocks.LANTERN_BUTTON.get().defaultBlockState();
+        ArticulatedButtonRenderer lanternArticulated =
+                ClientButtonAnimationRenderer.findArticulatedRenderer(lanternState);
+        assertNotNull(lanternArticulated);
+        RenderType lanternLayerType = ClientButtonAnimationRenderer.resolveRenderType(lanternState, lanternArticulated);
+        Set<RenderType> lanternUsedTypes = new LinkedHashSet<>();
+        ClientButtonAnimationRenderer.collectUsedRenderTypes(
+                lanternState, lanternArticulated, lanternLayerType, lanternUsedTypes
+        );
+        assertEquals(
+                List.of(Sheets.cutoutBlockSheet()),
+                new ArrayList<>(lanternUsedTypes),
+                "Default articulated renderer must report only resolveBlockSheetRenderType(resolvedBlockRenderType)"
+        );
+
+        // Simple non-articulated solid button keeps single-sheet behavior
+        BlockState oakState = InfinityButtonsBlocks.OAK_LARGE_BUTTON.get().defaultBlockState();
+        RenderType oakLayerType = ClientButtonAnimationRenderer.resolveRenderType(oakState, null);
+        Set<RenderType> oakUsedTypes = new LinkedHashSet<>();
+        ClientButtonAnimationRenderer.collectUsedRenderTypes(oakState, null, oakLayerType, oakUsedTypes);
+        assertEquals(
+                List.of(Sheets.solidBlockSheet()),
+                new ArrayList<>(oakUsedTypes),
+                "Simple solid button must report only solidBlockSheet"
+        );
+
+        //? if neoforge {
+        List<RenderType> flushedOrder = new ArrayList<>();
+        MultiBufferSource.BufferSource recordingBufferSource = createRecordingBufferSource(flushedOrder);
+        net.larsmans.infinitybuttons.InfinityButtonsClient.flushUsedRenderTypes(recordingBufferSource, safeUsedTypes);
+        assertEquals(
+                List.of(Sheets.solidBlockSheet(), Sheets.translucentItemSheet()),
+                flushedOrder,
+                "NeoForge flushUsedRenderTypes must flush solidBlockSheet before translucentItemSheet"
+        );
+        //?}
     }
 
     @Test

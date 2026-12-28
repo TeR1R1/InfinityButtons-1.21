@@ -9,6 +9,7 @@ import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
 import net.larsmans.infinitybuttons.client.render.PixelBoxRenderer;
 import net.larsmans.infinitybuttons.util.AnimationMath;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -20,6 +21,7 @@ import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 
+import java.util.Collection;
 import java.util.function.Function;
 
 /**
@@ -86,6 +88,16 @@ public final class SafeEmergencyButtonArticulatedRenderer implements Articulated
     @Override
     public BlockRenderLayerHelper.RenderLayer resolveRenderLayer(BlockState state) {
         return BlockRenderLayerHelper.RenderLayer.TRANSLUCENT;
+    }
+
+    @Override
+    public void collectUsedRenderTypes(
+            BlockState state,
+            RenderType resolvedBlockRenderType,
+            Collection<RenderType> target
+    ) {
+        target.add(Sheets.solidBlockSheet());
+        target.add(Sheets.translucentItemSheet());
     }
 
     /**
