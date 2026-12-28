@@ -594,9 +594,25 @@ public final class ClientButtonAnimationRenderer {
             if (writtenTypes == null) {
                 writtenTypes = new LinkedHashSet<>(4);
             }
-            writtenTypes.add(resolveBlockSheetRenderType(renderType));
+            if (articulated != null) {
+                articulated.collectUsedRenderTypes(state, renderType, writtenTypes);
+            } else {
+                writtenTypes.add(resolveBlockSheetRenderType(renderType));
+            }
         }
-        return writtenTypes;
+        return orderUsedRenderTypesForFlush(writtenTypes);
+    }
+
+    @Nullable
+    static Set<RenderType> orderUsedRenderTypesForFlush(@Nullable Set<RenderType> usedRenderTypes) {
+        if (usedRenderTypes == null || usedRenderTypes.size() <= 1) {
+            return usedRenderTypes;
+        }
+        RenderType translucentSheet = Sheets.translucentItemSheet();
+        if (usedRenderTypes.remove(translucentSheet)) {
+            usedRenderTypes.add(translucentSheet);
+        }
+        return usedRenderTypes;
     }
 
     private static boolean renderActiveAlarmPulses(

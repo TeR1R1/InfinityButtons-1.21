@@ -12,6 +12,7 @@ import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -27,11 +28,16 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -213,6 +219,174 @@ class ClientButtonAnimationManagerTest {
         manager.clearAll();
         assertEquals(0, manager.activeCount());
         assertFalse(manager.hasActiveAnimations(NETHER));
+    }
+
+    @Test
+    void testResourceKeyChunkUnloadAndNullDimensionGuards() {
+        ClientButtonAnimationManager manager = new ClientButtonAnimationManager();
+        BlockPos chunk0Pos = new BlockPos(5, 64, 7);
+        BlockPos chunk1Pos = new BlockPos(20, 64, 7);
+        BlockPos netherPos = new BlockPos(5, 64, 7);
+
+        manager.startOrUpdate(Level.OVERWORLD, chunk0Pos, ClientButtonAnimationManager.AnimationKind.PRESS,
+                "OFF", "ON", 0f, 1f, 10L, 20, EasingCurves.EasingType.EASE_OUT_CUBIC);
+        manager.startOrUpdate(Level.OVERWORLD, chunk1Pos, ClientButtonAnimationManager.AnimationKind.PRESS,
+                "OFF", "ON", 0f, 1f, 10L, 20, EasingCurves.EasingType.EASE_OUT_CUBIC);
+        manager.startOrUpdate(Level.NETHER, netherPos, ClientButtonAnimationManager.AnimationKind.COVER_HINGE,
+                "CLOSED", "OPEN", 0f, 1f, 10L, 20, EasingCurves.EasingType.EASE_OUT_BACK);
+        assertTrue(manager.onSectionCompilerCheck(Level.OVERWORLD, chunk0Pos));
+        assertTrue(manager.onSectionCompilerCheck(Level.OVERWORLD, chunk1Pos));
+        assertTrue(manager.onSectionCompilerCheck(Level.NETHER, netherPos));
+
+        // Null String dimension guards must safely no-op without NPE
+        manager.onChunkUnload((String) null, 0, 0);
+        manager.clearDimension((String) null);
+
+        // ResourceKey<Level> chunk unload removes entry and sync state only for chunk (0, 0) in OVERWORLD
+        manager.onChunkUnload(Level.OVERWORLD, 0, 0);
+        assertNull(manager.get(Level.OVERWORLD, chunk0Pos));
+        assertNull(manager.getChunkSyncState(Level.OVERWORLD, chunk0Pos));
+        assertFalse(manager.shouldRenderDynamicModel(Level.OVERWORLD, chunk0Pos));
+        assertEquals(ClientButtonAnimationManager.ChunkSyncState.HIDDEN_IN_CHUNK,
+                manager.getChunkSyncState(Level.OVERWORLD, chunk1Pos));
+        assertEquals(ClientButtonAnimationManager.ChunkSyncState.HIDDEN_IN_CHUNK,
+                manager.getChunkSyncState(Level.NETHER, netherPos));
+    }
+
+    @Test
+    void testClearDimensionAndDimensionSwitchPurgeOrphanedSyncStateAndPreserveOtherDimensions() throws Exception {
+        ClientButtonAnimationManager manager = new ClientButtonAnimationManager();
+        List<String> events = new ArrayList<>();
+        ClientButtonAnimationManager.AnimationLifecycleListener listener =
+                (dim, pos, active) -> events.add(dim + "@" + pos.toShortString() + ":" + active);
+        manager.addLifecycleListener(listener);
+
+        String prefixedOtherDim = OVERWORLD + "_extra";
+        BlockPos liveHiddenPos = new BlockPos(1, 64, 1);
+        BlockPos livePendingRestorePos = new BlockPos(2, 64, 2);
+        BlockPos orphanPos = new BlockPos(9, 64, 9);
+        BlockPos otherDimPos = new BlockPos(3, 64, 3);
+        BlockPos prefixedDimPos = new BlockPos(4, 64, 4);
+
+        // 1. Live HIDDEN_IN_CHUNK and PENDING_RESTORE in OVERWORLD
+        manager.startOrUpdate(Level.OVERWORLD, liveHiddenPos, ClientButtonAnimationManager.AnimationKind.PRESS,
+                "OFF", "ON", 0f, 1f, 10L, 20, EasingCurves.EasingType.LINEAR);
+        assertTrue(manager.onSectionCompilerCheck(Level.OVERWORLD, liveHiddenPos));
+
+        manager.startOrUpdate(Level.OVERWORLD, livePendingRestorePos, ClientButtonAnimationManager.AnimationKind.PRESS,
+                "OFF", "ON", 0f, 1f, 10L, 4, EasingCurves.EasingType.LINEAR);
+        assertTrue(manager.onSectionCompilerCheck(Level.OVERWORLD, livePendingRestorePos));
+        manager.tick(Level.OVERWORLD, 14L);
+        assertEquals(ClientButtonAnimationManager.ChunkSyncState.PENDING_RESTORE,
+                manager.getChunkSyncState(Level.OVERWORLD, livePendingRestorePos));
+
+        // 2. Live entries in NETHER and a dimension sharing OVERWORLD as a prefix
+        manager.startOrUpdate(Level.NETHER, otherDimPos, ClientButtonAnimationManager.AnimationKind.PRESS,
+                "OFF", "ON", 0f, 1f, 10L, 20, EasingCurves.EasingType.LINEAR);
+        assertTrue(manager.onSectionCompilerCheck(Level.NETHER, otherDimPos));
+
+        manager.startOrUpdate(prefixedOtherDim, prefixedDimPos, ClientButtonAnimationManager.AnimationKind.PRESS,
+                "OFF", "ON", 0f, 1f, 10L, 4, EasingCurves.EasingType.LINEAR);
+        assertTrue(manager.onSectionCompilerCheck(prefixedOtherDim, prefixedDimPos));
+        manager.tick(prefixedOtherDim, 14L);
+        assertEquals(ClientButtonAnimationManager.ChunkSyncState.PENDING_RESTORE,
+                manager.getChunkSyncState(prefixedOtherDim, prefixedDimPos));
+
+        // 3. Inject orphaned sync record + restoreNotifiedKey in OVERWORLD (detached from registry)
+        injectOrphanedSyncState(manager, OVERWORLD, orphanPos,
+                ClientButtonAnimationManager.ChunkSyncState.PENDING_RESTORE, 14L);
+        assertEquals(ClientButtonAnimationManager.ChunkSyncState.PENDING_RESTORE,
+                manager.getChunkSyncState(Level.OVERWORLD, orphanPos));
+
+        // clearDimension(ResourceKey<Level>) must:
+        // - notify active=false ONLY for liveHiddenPos (not duplicate for livePendingRestorePos)
+        // - purge live and orphaned sync state + restoreNotifiedKeys in OVERWORLD
+        // - preserve NETHER and OVERWORLD_extra (prefix isolation via "dimensionId|")
+        events.clear();
+        manager.clearDimension(Level.OVERWORLD);
+        assertEquals(List.of(OVERWORLD + "@" + liveHiddenPos.toShortString() + ":false"), events,
+                "clearDimension must preserve anti-duplicate notification for PENDING_RESTORE entries");
+        assertNull(manager.getChunkSyncState(Level.OVERWORLD, liveHiddenPos));
+        assertNull(manager.getChunkSyncState(Level.OVERWORLD, livePendingRestorePos));
+        assertNull(manager.getChunkSyncState(Level.OVERWORLD, orphanPos));
+        assertFalse(hasRestoreNotifiedKey(manager, OVERWORLD, livePendingRestorePos));
+        assertFalse(hasRestoreNotifiedKey(manager, OVERWORLD, orphanPos));
+
+        assertEquals(ClientButtonAnimationManager.ChunkSyncState.HIDDEN_IN_CHUNK,
+                manager.getChunkSyncState(Level.NETHER, otherDimPos));
+        assertEquals(ClientButtonAnimationManager.ChunkSyncState.PENDING_RESTORE,
+                manager.getChunkSyncState(prefixedOtherDim, prefixedDimPos));
+        assertTrue(hasRestoreNotifiedKey(manager, prefixedOtherDim, prefixedDimPos),
+                "Prefix-sharing dimension restoreNotifiedKeys must not be removed");
+
+        // 4. clearDimension(String) clears prefixedOtherDim including its restoreNotifiedKeys
+        manager.clearDimension(prefixedOtherDim);
+        assertNull(manager.getChunkSyncState(prefixedOtherDim, prefixedDimPos));
+        assertFalse(hasRestoreNotifiedKey(manager, prefixedOtherDim, prefixedDimPos));
+        assertEquals(ClientButtonAnimationManager.ChunkSyncState.HIDDEN_IN_CHUNK,
+                manager.getChunkSyncState(Level.NETHER, otherDimPos));
+
+        // 5. tickActiveDimension and onActiveDimensionObserved purge orphaned sync state on dimension switch
+        BlockPos switchOrphanOverworld = new BlockPos(11, 64, 11);
+        BlockPos switchOrphanNether = new BlockPos(12, 64, 12);
+        manager.onActiveDimensionObserved(Level.OVERWORLD);
+        injectOrphanedSyncState(manager, OVERWORLD, switchOrphanOverworld,
+                ClientButtonAnimationManager.ChunkSyncState.HIDDEN_IN_CHUNK, -1L);
+        manager.tickActiveDimension(Level.NETHER, 20L);
+        assertNull(manager.getChunkSyncState(Level.OVERWORLD, switchOrphanOverworld),
+                "tickActiveDimension switch must clear orphaned sync state from previous dimension");
+        assertFalse(hasRestoreNotifiedKey(manager, OVERWORLD, switchOrphanOverworld));
+        assertEquals(ClientButtonAnimationManager.ChunkSyncState.HIDDEN_IN_CHUNK,
+                manager.getChunkSyncState(Level.NETHER, otherDimPos));
+
+        injectOrphanedSyncState(manager, NETHER, switchOrphanNether,
+                ClientButtonAnimationManager.ChunkSyncState.PENDING_RESTORE, 20L);
+        manager.onActiveDimensionObserved((ResourceKey<Level>) null);
+        assertNull(manager.getChunkSyncState(Level.NETHER, otherDimPos));
+        assertNull(manager.getChunkSyncState(Level.NETHER, switchOrphanNether));
+        assertFalse(hasRestoreNotifiedKey(manager, NETHER, switchOrphanNether));
+
+        manager.removeLifecycleListener(listener);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void injectOrphanedSyncState(
+            ClientButtonAnimationManager manager,
+            String dimensionId,
+            BlockPos pos,
+            ClientButtonAnimationManager.ChunkSyncState state,
+            long restoreStartTick
+    ) throws Exception {
+        Field statesField = ClientButtonAnimationManager.class.getDeclaredField("chunkSyncStates");
+        statesField.setAccessible(true);
+        Map<String, Map<BlockPos, Object>> syncStates =
+                (Map<String, Map<BlockPos, Object>>) statesField.get(manager);
+        Class<?> recordClass = Class.forName(
+                ClientButtonAnimationManager.class.getName() + "$ChunkSyncRecord"
+        );
+        Constructor<?> ctor = recordClass.getDeclaredConstructor(
+                ClientButtonAnimationManager.ChunkSyncState.class, long.class
+        );
+        ctor.setAccessible(true);
+        Object record = ctor.newInstance(state, restoreStartTick);
+        syncStates.computeIfAbsent(dimensionId, ignored -> new ConcurrentHashMap<>()).put(pos.immutable(), record);
+
+        Field notifiedField = ClientButtonAnimationManager.class.getDeclaredField("restoreNotifiedKeys");
+        notifiedField.setAccessible(true);
+        Set<String> notifiedKeys = (Set<String>) notifiedField.get(manager);
+        notifiedKeys.add(dimensionId + "|" + pos.asLong());
+    }
+
+    @SuppressWarnings("unchecked")
+    private static boolean hasRestoreNotifiedKey(
+            ClientButtonAnimationManager manager,
+            String dimensionId,
+            BlockPos pos
+    ) throws Exception {
+        Field notifiedField = ClientButtonAnimationManager.class.getDeclaredField("restoreNotifiedKeys");
+        notifiedField.setAccessible(true);
+        Set<String> notifiedKeys = (Set<String>) notifiedField.get(manager);
+        return notifiedKeys.contains(dimensionId + "|" + pos.asLong());
     }
 
     @Test

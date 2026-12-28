@@ -15,6 +15,7 @@ import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.Level;
@@ -30,6 +31,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -380,6 +382,57 @@ class RenderPipelineCompatTest {
         assertEquals(Set.of(RenderType.debugQuads()), translucentWithPulse,
                 "TRANSLUCENT pass must render alarm pulses and report RenderType.debugQuads()");
         assertEquals(List.of(RenderType.debugQuads()), buffers.requestedTypes());
+    }
+
+    @Test
+    void testSafeEmergencyButtonCollectsSolidBeforeTranslucentAndFlushOrderIsPreserved() {
+        BlockState safeState = InfinityButtonsBlocks.RED_SAFE_EMERGENCY_BUTTON.get().defaultBlockState();
+        ArticulatedButtonRenderer safeRenderer = ClientButtonAnimationRenderer.findArticulatedRenderer(safeState);
+        assertNotNull(safeRenderer, "Expected SafeEmergencyButtonArticulatedRenderer");
+
+        // 1. SafeEmergencyButton must collect solidBlockSheet strictly before translucentItemSheet
+        List<RenderType> safeCollected = new ArrayList<>();
+        safeRenderer.collectUsedRenderTypes(safeState, RenderType.translucent(), safeCollected);
+        assertEquals(
+                List.of(Sheets.solidBlockSheet(), Sheets.translucentItemSheet()),
+                safeCollected,
+                "SafeEmergencyButton must collect solidBlockSheet before translucentItemSheet"
+        );
+
+        // 2. Default ArticulatedButtonRenderer collects only the resolved block sheet
+        BlockState lanternState = InfinityButtonsBlocks.LANTERN_BUTTON.get().defaultBlockState();
+        ArticulatedButtonRenderer lanternRenderer = ClientButtonAnimationRenderer.findArticulatedRenderer(lanternState);
+        assertNotNull(lanternRenderer, "Expected LanternButtonArticulatedRenderer");
+        List<RenderType> lanternCollected = new ArrayList<>();
+        lanternRenderer.collectUsedRenderTypes(lanternState, RenderType.cutout(), lanternCollected);
+        assertEquals(
+                List.of(Sheets.cutoutBlockSheet()),
+                lanternCollected,
+                "Default ArticulatedButtonRenderer should collect only its resolved sheet"
+        );
+
+        // 3. Multi-material frame ordering always places translucentItemSheet after non-translucent sheets,
+        //    even when another translucent button registered translucentItemSheet earlier in the same frame
+        Set<RenderType> mixedFrame = new LinkedHashSet<>();
+        mixedFrame.add(Sheets.translucentItemSheet());
+        safeRenderer.collectUsedRenderTypes(safeState, RenderType.translucent(), mixedFrame);
+        Set<RenderType> ordered = ClientButtonAnimationRenderer.orderUsedRenderTypesForFlush(mixedFrame);
+        assertEquals(
+                List.of(Sheets.solidBlockSheet(), Sheets.translucentItemSheet()),
+                new ArrayList<>(ordered),
+                "Multi-material frame must order solidBlockSheet before translucentItemSheet"
+        );
+
+        //? if neoforge {
+        List<RenderType> flushedTypes = new ArrayList<>();
+        MultiBufferSource.BufferSource recordingBufferSource = createRecordingBufferSource(flushedTypes);
+        net.larsmans.infinitybuttons.InfinityButtonsClient.flushUsedRenderTypes(recordingBufferSource, ordered);
+        assertEquals(
+                List.of(Sheets.solidBlockSheet(), Sheets.translucentItemSheet()),
+                flushedTypes,
+                "NeoForge flushUsedRenderTypes must flush solidBlockSheet before translucentItemSheet"
+        );
+        //?}
     }
 
     @Test
