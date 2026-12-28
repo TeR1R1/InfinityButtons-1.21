@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractButton;
+import net.larsmans.infinitybuttons.client.render.AbstractCompatBlockEntityRenderer;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerAnimation;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlockEntity;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerButton;
@@ -12,7 +13,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -30,10 +30,9 @@ import java.util.function.Function;
  * Renders jaw-bite texture switching, sonic transmitter resonance rings, porous sculk gleam
  * 7-frame breathing cycles, and sculpted ancient vase wobble across all 24 orientations.
  */
-public class DeeperDarkerBlockEntityRenderer implements BlockEntityRenderer<DeeperDarkerBlockEntity> {
+public class DeeperDarkerBlockEntityRenderer extends AbstractCompatBlockEntityRenderer<DeeperDarkerBlockEntity> {
 
     private static final float PX = 1.0f / 16.0f;
-    private static final double IDLE_ANIMATION_CULL_DIST_SQ = 32.0 * 32.0;
 
     // Verified Deeper and Darker block textures
     private static final ResourceLocation SCULK_JAW_TEX = ddBlock("sculk_jaw");
@@ -61,35 +60,8 @@ public class DeeperDarkerBlockEntityRenderer implements BlockEntityRenderer<Deep
         return ResourceLocation.fromNamespaceAndPath(DeeperDarkerCompat.DEEPER_DARKER_MOD_ID, "block/" + path);
     }
 
-    //? if >=1.21.5 {
-    /*@Override
-    public void render(
-            DeeperDarkerBlockEntity blockEntity,
-            float partialTick,
-            PoseStack poseStack,
-            MultiBufferSource bufferSource,
-            int packedLight,
-            int packedOverlay,
-            Vec3 cameraPos
-    ) {
-        renderInternal(blockEntity, partialTick, poseStack, bufferSource, packedLight, packedOverlay, cameraPos);
-    }
-    *///?} else {
     @Override
-    public void render(
-            DeeperDarkerBlockEntity blockEntity,
-            float partialTick,
-            PoseStack poseStack,
-            MultiBufferSource bufferSource,
-            int packedLight,
-            int packedOverlay
-    ) {
-        Vec3 cameraPos = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-        renderInternal(blockEntity, partialTick, poseStack, bufferSource, packedLight, packedOverlay, cameraPos);
-    }
-    //?}
-
-    private void renderInternal(
+    protected void renderBlockEntity(
             DeeperDarkerBlockEntity blockEntity,
             float partialTick,
             PoseStack poseStack,
@@ -104,8 +76,6 @@ public class DeeperDarkerBlockEntityRenderer implements BlockEntityRenderer<Deep
         }
 
         DeeperDarkerButton.Variant variant = ddButton.getVariant();
-        float progress = blockEntity.getInterpolatedProgress(partialTick);
-        float afterglow = blockEntity.getAfterglowFactor(partialTick);
         boolean pressed = state.hasProperty(AbstractButton.PRESSED)
                 && state.getValue(AbstractButton.PRESSED);
         AttachFace face = state.hasProperty(FaceAttachedHorizontalDirectionalBlock.FACE)
@@ -115,20 +85,26 @@ public class DeeperDarkerBlockEntityRenderer implements BlockEntityRenderer<Deep
                 ? state.getValue(FaceAttachedHorizontalDirectionalBlock.FACING)
                 : Direction.NORTH;
 
-        boolean isNearCamera = cameraPos == null
-                || blockEntity.getBlockPos().distToCenterSqr(cameraPos) <= IDLE_ANIMATION_CULL_DIST_SQ;
-        boolean shouldAnimate = pressed || progress > 0.001f || afterglow > 0.001f || isNearCamera;
-
-        DeeperDarkerAnimation.DeeperDarkerPose pose = shouldAnimate
-                ? DeeperDarkerAnimation.solvePose(
-                        variant,
-                        progress,
-                        blockEntity.getInterpolatedPhaseTicks(partialTick),
-                        blockEntity.getInterpolatedAmbientTicks(partialTick),
-                        pressed,
-                        afterglow
-                )
-                : DeeperDarkerAnimation.DeeperDarkerPose.restFor(variant);
+        DeeperDarkerAnimation.DeeperDarkerPose pose;
+        if (!isButtonAnimationsEnabled()) {
+            pose = DeeperDarkerAnimation.DeeperDarkerPose.staticFor(variant, pressed);
+        } else {
+            float progress = blockEntity.getInterpolatedProgress(partialTick);
+            float afterglow = blockEntity.getAfterglowFactor(partialTick);
+            boolean shouldAnimate = shouldAnimateIdle(
+                    blockEntity.getBlockPos(), cameraPos, pressed, progress, afterglow
+            );
+            pose = shouldAnimate
+                    ? DeeperDarkerAnimation.solvePose(
+                            variant,
+                            progress,
+                            blockEntity.getInterpolatedPhaseTicks(partialTick),
+                            blockEntity.getInterpolatedAmbientTicks(partialTick),
+                            pressed,
+                            afterglow
+                    )
+                    : DeeperDarkerAnimation.DeeperDarkerPose.restFor(variant);
+        }
 
         Function<ResourceLocation, TextureAtlasSprite> atlas =
                 Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS);
@@ -153,27 +129,6 @@ public class DeeperDarkerBlockEntityRenderer implements BlockEntityRenderer<Deep
 
         poseStack.popPose();
         poseStack.popPose();
-    }
-
-    private static void applyFaceAndFacingTransform(PoseStack poseStack, AttachFace face, Direction facing) {
-        poseStack.translate(0.5f, 0.5f, 0.5f);
-        poseStack.mulPose(Axis.YP.rotationDegrees(facingToYRot(facing)));
-        switch (face) {
-            case WALL -> poseStack.mulPose(Axis.XP.rotationDegrees(-90.0f));
-            case CEILING -> poseStack.mulPose(Axis.XP.rotationDegrees(180.0f));
-            case FLOOR -> {
-            }
-        }
-        poseStack.translate(-0.5f, -0.5f, -0.5f);
-    }
-
-    private static float facingToYRot(Direction facing) {
-        return switch (facing) {
-            case EAST -> -90.0f;
-            case SOUTH -> 180.0f;
-            case WEST -> 90.0f;
-            default -> 0.0f;
-        };
     }
 
     private static void renderSculkButtonBase(

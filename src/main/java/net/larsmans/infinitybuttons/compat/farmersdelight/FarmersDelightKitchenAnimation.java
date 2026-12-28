@@ -315,5 +315,26 @@ public final class FarmersDelightKitchenAnimation {
         public static final UtensilPose REST = new UtensilPose(
                 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f
         );
+
+        public static UtensilPose restFor(FarmersDelightKitchenButton.KitchenUtensilType type) {
+            return staticFor(type, false);
+        }
+
+        public static UtensilPose staticFor(FarmersDelightKitchenButton.KitchenUtensilType type, boolean pressed) {
+            if (!pressed) {
+                return REST;
+            }
+            return switch (type) {
+                case CUTTING_BOARD -> new UtensilPose(
+                        0.015f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f
+                );
+                case SKILLET -> new UtensilPose(
+                        0.06f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f
+                );
+                case COOKING_POT -> new UtensilPose(
+                        0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 30.0f, 0.075f, 0.22f, -20.0f
+                );
+            };
+        }
     }
 }

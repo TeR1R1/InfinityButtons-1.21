@@ -252,5 +252,30 @@ public final class BopFantasyAnimation {
         public static final FantasyButtonPose REST = new FantasyButtonPose(
                 2.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.4f, 1.0f, 0.0f, 0.0f
         );
+
+        public static FantasyButtonPose restFor(BopFantasyButton.Variant variant) {
+            return staticFor(variant, false);
+        }
+
+        public static FantasyButtonPose staticFor(BopFantasyButton.Variant variant, boolean pressed) {
+            return switch (variant) {
+                case GLOWSHROOM -> new FantasyButtonPose(
+                        pressed ? 1.0f : 2.0f, 1.0f, 1.0f, 0.0f, 0.0f,
+                        pressed ? 0.78f : 0.42f, 1.0f, pressed ? 0.10f : 0.0f, 0.0f
+                );
+                case ROSE_QUARTZ -> new FantasyButtonPose(
+                        pressed ? 1.05f : 2.0f, 1.0f, 1.0f, 0.0f, 0.0f,
+                        pressed ? 0.79f : 0.35f, 1.0f, pressed ? 0.32f : 0.0f, 0.0f
+                );
+                case FLESH -> new FantasyButtonPose(
+                        pressed ? 0.92f : 2.0f, 1.0f, 1.0f, 0.0f, 0.0f,
+                        pressed ? 0.60f : 0.28f, 1.0f, pressed ? 0.08f : 0.0f, 0.0f
+                );
+                case BRIMSTONE_FUMAROLE -> new FantasyButtonPose(
+                        pressed ? 0.95f : 2.0f, 1.0f, 1.0f, 0.0f, 0.0f,
+                        pressed ? 0.80f : 0.38f, 1.0f, pressed ? 0.18f : 0.0f, 0.0f
+                );
+            };
+        }
     }
 }

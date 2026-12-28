@@ -11,7 +11,11 @@ public final class ExposureOpticalAnimation {
             float safelightGlow
     ) {
         public static OpticalPose restFor(ExposureOpticalButton.Variant variant) {
-            return new OpticalPose(0.0f, 0.12f);
+            return staticFor(variant, false);
+        }
+
+        public static OpticalPose staticFor(ExposureOpticalButton.Variant variant, boolean pressed) {
+            return new OpticalPose(pressed ? 1.35f : 0.0f, pressed ? 1.0f : 0.12f);
         }
     }
 
