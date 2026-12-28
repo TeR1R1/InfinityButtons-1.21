@@ -267,9 +267,28 @@ public final class DeeperDarkerAnimation {
             int gleamFrame
     ) {
         public static DeeperDarkerPose restFor(DeeperDarkerButton.Variant variant) {
-            float restHeight = variant == DeeperDarkerButton.Variant.ANCIENT_VASE ? 8.0f : 2.0f;
-            float restGlow = variant == DeeperDarkerButton.Variant.POROUS_SCULK_GLEAM ? 0.42f : 0.25f;
-            return new DeeperDarkerPose(restHeight, 1.0f, 1.0f, 0.0f, 0.0f, restGlow, 1.0f, 0.0f, 0.0f, 0);
+            return staticFor(variant, false);
+        }
+
+        public static DeeperDarkerPose staticFor(DeeperDarkerButton.Variant variant, boolean pressed) {
+            return switch (variant) {
+                case SCULK_JAW -> new DeeperDarkerPose(
+                        pressed ? 1.05f : 2.0f, 1.0f, 1.0f, 0.0f, 0.0f,
+                        pressed ? 0.74f : 0.25f, 1.0f, pressed ? 0.34f : 0.0f, 0.0f, 0
+                );
+                case SCULK_TRANSMITTER -> new DeeperDarkerPose(
+                        pressed ? 1.05f : 2.0f, 1.0f, 1.0f, 0.0f, 0.0f,
+                        pressed ? 0.78f : 0.25f, 1.0f, pressed ? 0.36f : 0.0f, 0.0f, 0
+                );
+                case POROUS_SCULK_GLEAM -> new DeeperDarkerPose(
+                        pressed ? 1.05f : 2.0f, 1.0f, 1.0f, 0.0f, 0.0f,
+                        pressed ? 0.74f : 0.42f, 1.0f, pressed ? 0.14f : 0.0f, 0.0f, pressed ? 4 : 0
+                );
+                case ANCIENT_VASE -> new DeeperDarkerPose(
+                        pressed ? 7.0f : 8.0f, 1.0f, 1.0f, 0.0f, 0.0f,
+                        pressed ? 0.63f : 0.25f, 1.0f, pressed ? 0.22f : 0.0f, 0.0f, 0
+                );
+            };
         }
     }
 }

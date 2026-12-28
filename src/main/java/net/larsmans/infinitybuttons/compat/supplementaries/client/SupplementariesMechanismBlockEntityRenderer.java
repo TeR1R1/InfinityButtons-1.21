@@ -22,6 +22,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Client-only {@link AbstractCompatBlockEntityRenderer} for Supplementaries decorative mechanism buttons.
@@ -145,7 +146,8 @@ public class SupplementariesMechanismBlockEntityRenderer
             PoseStack poseStack,
             MultiBufferSource bufferSource,
             int packedLight,
-            int packedOverlay
+            int packedOverlay,
+            Vec3 cameraPos
     ) {
         BlockState state = blockEntity.getBlockState();
         Block block = state.getBlock();
@@ -153,10 +155,11 @@ public class SupplementariesMechanismBlockEntityRenderer
             return;
         }
 
+        boolean animate = isButtonAnimationsEnabled();
         boolean pressed = state.getValue(SupplementariesMechanismButton.PRESSED);
         Direction facing = state.getValue(SupplementariesMechanismButton.FACING);
-        float activeTicks = blockEntity.getInterpolatedActiveTicks(partialTick);
-        float releaseTicks = blockEntity.getInterpolatedReleaseTicks(partialTick);
+        float activeTicks = animate ? blockEntity.getInterpolatedActiveTicks(partialTick) : 0.0f;
+        float releaseTicks = animate ? blockEntity.getInterpolatedReleaseTicks(partialTick) : 0.0f;
 
         poseStack.pushPose();
         // Align local model coordinates (authored for facing=NORTH) to the block's horizontal facing
@@ -168,26 +171,28 @@ public class SupplementariesMechanismBlockEntityRenderer
             VertexConsumer cutoutConsumer = bufferSource.getBuffer(
                     RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS)
             );
-            renderFaucetValve(poseStack, cutoutConsumer, bufferSource, pressed, activeTicks, releaseTicks,
+            renderFaucetValve(poseStack, cutoutConsumer, bufferSource, animate, pressed, activeTicks, releaseTicks,
                     packedLight, packedOverlay);
         } else if (block instanceof CrankButton) {
             VertexConsumer cutoutConsumer = bufferSource.getBuffer(
                     RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS)
             );
-            renderCrankHandle(poseStack, cutoutConsumer, pressed, activeTicks, releaseTicks,
+            renderCrankHandle(poseStack, cutoutConsumer, animate, pressed, activeTicks, releaseTicks,
                     packedLight, packedOverlay);
         } else if (block instanceof HourglassButton) {
-            renderHourglass(poseStack, bufferSource, pressed, activeTicks, releaseTicks,
+            renderHourglass(poseStack, bufferSource, animate, pressed, activeTicks, releaseTicks,
                     mechanismButton.getPressTicks(), packedLight, packedOverlay);
         }
 
         poseStack.popPose();
     }
 
+    @SuppressWarnings("checkstyle:ParameterNumber")
     private static void renderFaucetValve(
             PoseStack poseStack,
             VertexConsumer cutoutConsumer,
             MultiBufferSource bufferSource,
+            boolean animate,
             boolean pressed,
             float activeTicks,
             float releaseTicks,
@@ -195,8 +200,12 @@ public class SupplementariesMechanismBlockEntityRenderer
             int packedOverlay
     ) {
         TextureAtlasSprite faucetSprite = blockSprite(TEX_FAUCET);
-        float valveAngle = MechanismAnimationCurves.evaluateFaucetValveAngle(pressed, activeTicks, releaseTicks);
-        float liftPx = MechanismAnimationCurves.evaluateFaucetValveLiftPx(pressed, activeTicks, releaseTicks);
+        float valveAngle = animate
+                ? MechanismAnimationCurves.evaluateFaucetValveAngle(pressed, activeTicks, releaseTicks)
+                : (pressed ? -135.0f : 0.0f);
+        float liftPx = animate
+                ? MechanismAnimationCurves.evaluateFaucetValveLiftPx(pressed, activeTicks, releaseTicks)
+                : (pressed ? 0.45f : 0.0f);
 
         poseStack.pushPose();
         // Pivot around valve stem center (8, 13.5, 9) in block pixels
@@ -225,7 +234,7 @@ public class SupplementariesMechanismBlockEntityRenderer
         poseStack.popPose();
 
         // Pulsing translucent water bead emerging beneath the spout while active
-        if (pressed && activeTicks >= 2.0f) {
+        if (animate && pressed && activeTicks >= 2.0f) {
             float pulse = (float) (0.5 + 0.5 * Math.sin(activeTicks * 0.65));
             float dropBottom = 3.8f + (1.0f - pulse) * 0.9f;
             TextureAtlasSprite waterSprite = blockSprite(TEX_WATER);
@@ -239,9 +248,11 @@ public class SupplementariesMechanismBlockEntityRenderer
         }
     }
 
+    @SuppressWarnings("checkstyle:ParameterNumber")
     private static void renderCrankHandle(
             PoseStack poseStack,
             VertexConsumer consumer,
+            boolean animate,
             boolean pressed,
             float activeTicks,
             float releaseTicks,
@@ -249,8 +260,12 @@ public class SupplementariesMechanismBlockEntityRenderer
             int packedOverlay
     ) {
         TextureAtlasSprite handleSprite = blockSprite(TEX_CRANK_HANDLE);
-        float angle = MechanismAnimationCurves.evaluateCrankAngle(pressed, activeTicks, releaseTicks);
-        float plungePx = MechanismAnimationCurves.evaluateCrankPlungePx(pressed, activeTicks, releaseTicks);
+        float angle = animate
+                ? MechanismAnimationCurves.evaluateCrankAngle(pressed, activeTicks, releaseTicks)
+                : (pressed ? 90.0f : 0.0f);
+        float plungePx = animate
+                ? MechanismAnimationCurves.evaluateCrankPlungePx(pressed, activeTicks, releaseTicks)
+                : (pressed ? 0.35f : 0.0f);
 
         poseStack.pushPose();
         // Pivot around hub center (8, 8, 12) and plunge slightly into the wall plate when engaged
@@ -278,9 +293,11 @@ public class SupplementariesMechanismBlockEntityRenderer
         poseStack.popPose();
     }
 
+    @SuppressWarnings("checkstyle:ParameterNumber")
     private static void renderHourglass(
             PoseStack poseStack,
             MultiBufferSource bufferSource,
+            boolean animate,
             boolean pressed,
             float activeTicks,
             float releaseTicks,
@@ -291,12 +308,16 @@ public class SupplementariesMechanismBlockEntityRenderer
         TextureAtlasSprite frameSprite = blockSprite(TEX_HOURGLASS);
         TextureAtlasSprite sandSprite = blockSprite(TEX_HOURGLASS_SAND);
 
-        boolean isFlipping = pressed && activeTicks < MechanismAnimationCurves.HOURGLASS_FLIP_DURATION;
-        float flipAngle = MechanismAnimationCurves.evaluateHourglassFlipAngle(pressed, activeTicks);
-        float verticalOffsetPx = MechanismAnimationCurves.evaluateHourglassVerticalOffsetPx(
-                pressed, activeTicks, releaseTicks
-        );
-        float releaseTilt = MechanismAnimationCurves.evaluateHourglassReleaseTilt(pressed, releaseTicks);
+        boolean isFlipping = animate && pressed && activeTicks < MechanismAnimationCurves.HOURGLASS_FLIP_DURATION;
+        float flipAngle = animate
+                ? MechanismAnimationCurves.evaluateHourglassFlipAngle(pressed, activeTicks)
+                : 0.0f;
+        float verticalOffsetPx = animate
+                ? MechanismAnimationCurves.evaluateHourglassVerticalOffsetPx(pressed, activeTicks, releaseTicks)
+                : (pressed ? -0.6f : 0.0f);
+        float releaseTilt = animate
+                ? MechanismAnimationCurves.evaluateHourglassReleaseTilt(pressed, releaseTicks)
+                : 0.0f;
 
         poseStack.pushPose();
         poseStack.translate(8.0f * PIXEL, (8.0f + verticalOffsetPx) * PIXEL, 8.0f * PIXEL);
@@ -315,7 +336,9 @@ public class SupplementariesMechanismBlockEntityRenderer
                     5.5f, 2.25f, 5.5f, 10.5f, 6.5f, 10.5f,
                     packedLight, packedOverlay, true, true);
         } else {
-            float drain = MechanismAnimationCurves.evaluateHourglassSandDrain(pressed, activeTicks, totalPressTicks);
+            float drain = animate
+                    ? MechanismAnimationCurves.evaluateHourglassSandDrain(pressed, activeTicks, totalPressTicks)
+                    : (pressed ? 0.0f : 1.0f);
             float upperHeight = 4.25f * (1.0f - drain);
             float lowerHeight = 4.25f * drain;
 
@@ -329,7 +352,7 @@ public class SupplementariesMechanismBlockEntityRenderer
                         5.5f, 2.25f, 5.5f, 10.5f, 2.25f + lowerHeight, 10.5f,
                         packedLight, packedOverlay, true, true);
             }
-            if (pressed && drain > 0.01f && drain < 0.97f) {
+            if (animate && pressed && drain > 0.01f && drain < 0.97f) {
                 // Slender falling sand stream through the waist
                 renderSandBox(pose, solidSandConsumer, sandSprite,
                         7.45f, 2.25f + lowerHeight, 7.45f, 8.55f, 9.5f, 8.55f,

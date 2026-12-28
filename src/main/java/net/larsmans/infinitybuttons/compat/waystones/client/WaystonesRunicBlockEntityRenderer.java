@@ -22,6 +22,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.function.Function;
 
@@ -61,7 +62,8 @@ public class WaystonesRunicBlockEntityRenderer extends AbstractCompatBlockEntity
             PoseStack poseStack,
             MultiBufferSource bufferSource,
             int packedLight,
-            int packedOverlay
+            int packedOverlay,
+            Vec3 cameraPos
     ) {
         BlockState state = blockEntity.getBlockState();
         if (!(state.getBlock() instanceof WaystonesRunicButton runicButton)) {
@@ -69,10 +71,6 @@ public class WaystonesRunicBlockEntityRenderer extends AbstractCompatBlockEntity
         }
 
         WaystonesRunicButton.Variant variant = runicButton.getVariant();
-        float progress = blockEntity.getInterpolatedProgress(partialTick);
-        float phaseTicks = blockEntity.getInterpolatedPhaseTicks(partialTick);
-        float ambientTicks = blockEntity.getInterpolatedAmbientTicks(partialTick);
-        float afterglow = blockEntity.getAfterglowFactor(partialTick);
         boolean pressed = state.hasProperty(AbstractButton.PRESSED)
                 && state.getValue(AbstractButton.PRESSED);
         AttachFace face = state.hasProperty(FaceAttachedHorizontalDirectionalBlock.FACE)
@@ -82,9 +80,26 @@ public class WaystonesRunicBlockEntityRenderer extends AbstractCompatBlockEntity
                 ? state.getValue(FaceAttachedHorizontalDirectionalBlock.FACING)
                 : Direction.NORTH;
 
-        WaystonesRunicAnimation.RunicButtonPose pose = WaystonesRunicAnimation.solvePose(
-                variant, progress, phaseTicks, ambientTicks, pressed, afterglow
-        );
+        WaystonesRunicAnimation.RunicButtonPose pose;
+        if (!isButtonAnimationsEnabled()) {
+            pose = WaystonesRunicAnimation.RunicButtonPose.staticFor(variant, pressed);
+        } else {
+            float progress = blockEntity.getInterpolatedProgress(partialTick);
+            float afterglow = blockEntity.getAfterglowFactor(partialTick);
+            boolean shouldAnimate = shouldAnimateIdle(
+                    blockEntity.getBlockPos(), cameraPos, pressed, progress, afterglow
+            );
+            pose = shouldAnimate
+                    ? WaystonesRunicAnimation.solvePose(
+                            variant,
+                            progress,
+                            blockEntity.getInterpolatedPhaseTicks(partialTick),
+                            blockEntity.getInterpolatedAmbientTicks(partialTick),
+                            pressed,
+                            afterglow
+                    )
+                    : WaystonesRunicAnimation.RunicButtonPose.restFor(variant);
+        }
 
         Function<ResourceLocation, TextureAtlasSprite> atlas =
                 Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS);

@@ -20,6 +20,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Client-only {@link AbstractCompatBlockEntityRenderer} for Another Furniture interactive mechanism buttons.
@@ -57,7 +58,8 @@ public class AnotherFurnitureMechanismBlockEntityRenderer
             PoseStack poseStack,
             MultiBufferSource bufferSource,
             int packedLight,
-            int packedOverlay
+            int packedOverlay,
+            Vec3 cameraPos
     ) {
         BlockState state = blockEntity.getBlockState();
         Block block = state.getBlock();
@@ -65,10 +67,11 @@ public class AnotherFurnitureMechanismBlockEntityRenderer
             return;
         }
 
+        boolean animate = isButtonAnimationsEnabled();
         boolean pressed = state.getValue(AnotherFurnitureMechanismButton.PRESSED);
         Direction facing = state.getValue(AnotherFurnitureMechanismButton.FACING);
-        float activeTicks = blockEntity.getInterpolatedActiveTicks(partialTick);
-        float releaseTicks = blockEntity.getInterpolatedReleaseTicks(partialTick);
+        float activeTicks = animate ? blockEntity.getInterpolatedActiveTicks(partialTick) : 0.0f;
+        float releaseTicks = animate ? blockEntity.getInterpolatedReleaseTicks(partialTick) : 0.0f;
 
         poseStack.pushPose();
         poseStack.translate(0.5f, 0.5f, 0.5f);
@@ -80,15 +83,19 @@ public class AnotherFurnitureMechanismBlockEntityRenderer
         );
 
         if (block instanceof ServiceBellButton) {
-            renderServiceBell(poseStack, cutoutConsumer, pressed, activeTicks, releaseTicks, packedLight, packedOverlay);
+            renderServiceBell(
+                    poseStack, cutoutConsumer, animate, pressed, activeTicks, releaseTicks, packedLight, packedOverlay
+            );
         }
 
         poseStack.popPose();
     }
 
+    @SuppressWarnings("checkstyle:ParameterNumber")
     private static void renderServiceBell(
             PoseStack poseStack,
             VertexConsumer consumer,
+            boolean animate,
             boolean pressed,
             float activeTicks,
             float releaseTicks,
@@ -96,8 +103,12 @@ public class AnotherFurnitureMechanismBlockEntityRenderer
             int packedOverlay
     ) {
         TextureAtlasSprite bellSprite = blockSprite(TEX_SERVICE_BELL);
-        float plungePx = AnotherFurnitureAnimationCurves.evaluateServiceBellPlungePx(pressed, activeTicks, releaseTicks);
-        float wobbleDeg = AnotherFurnitureAnimationCurves.evaluateServiceBellRingWobbleDeg(pressed, activeTicks);
+        float plungePx = animate
+                ? AnotherFurnitureAnimationCurves.evaluateServiceBellPlungePx(pressed, activeTicks, releaseTicks)
+                : (pressed ? 1.15f : 0.0f);
+        float wobbleDeg = animate
+                ? AnotherFurnitureAnimationCurves.evaluateServiceBellRingWobbleDeg(pressed, activeTicks)
+                : 0.0f;
 
         // Gently vibrating brass dome [5, 1.5, 5] -> [11, 5, 11]
         poseStack.pushPose();

@@ -2,8 +2,8 @@ package net.larsmans.infinitybuttons.compat.exposure.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractButton;
+import net.larsmans.infinitybuttons.client.render.AbstractCompatBlockEntityRenderer;
 import net.larsmans.infinitybuttons.client.render.PixelBoxRenderer;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureCompat;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureOpticalAnimation;
@@ -13,7 +13,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -30,9 +29,7 @@ import java.util.function.Function;
  * Client-only BlockEntityRenderer for Exposure optical-mechanical buttons.
  * Renders glowing printing texture and depressing platen for {@code lightroom_print_button}.
  */
-public class ExposureOpticalBlockEntityRenderer implements BlockEntityRenderer<ExposureOpticalBlockEntity> {
-
-    private static final double IDLE_ANIMATION_CULL_DIST_SQ = 32.0 * 32.0;
+public class ExposureOpticalBlockEntityRenderer extends AbstractCompatBlockEntityRenderer<ExposureOpticalBlockEntity> {
 
     // Exposure block textures (with vanilla fallbacks resolved cleanly by atlas)
     private static final ResourceLocation LIGHTROOM_TOP = exposureBlock("lightroom_top");
@@ -49,35 +46,8 @@ public class ExposureOpticalBlockEntityRenderer implements BlockEntityRenderer<E
         return ResourceLocation.fromNamespaceAndPath(ExposureCompat.EXPOSURE_MOD_ID, "block/" + path);
     }
 
-    //? if >=1.21.5 {
-    /*@Override
-    public void render(
-            ExposureOpticalBlockEntity blockEntity,
-            float partialTick,
-            PoseStack poseStack,
-            MultiBufferSource bufferSource,
-            int packedLight,
-            int packedOverlay,
-            Vec3 cameraPos
-    ) {
-        renderInternal(blockEntity, partialTick, poseStack, bufferSource, packedLight, packedOverlay, cameraPos);
-    }
-    *///?} else {
     @Override
-    public void render(
-            ExposureOpticalBlockEntity blockEntity,
-            float partialTick,
-            PoseStack poseStack,
-            MultiBufferSource bufferSource,
-            int packedLight,
-            int packedOverlay
-    ) {
-        Vec3 cameraPos = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-        renderInternal(blockEntity, partialTick, poseStack, bufferSource, packedLight, packedOverlay, cameraPos);
-    }
-    //?}
-
-    private void renderInternal(
+    protected void renderBlockEntity(
             ExposureOpticalBlockEntity blockEntity,
             float partialTick,
             PoseStack poseStack,
@@ -92,8 +62,6 @@ public class ExposureOpticalBlockEntityRenderer implements BlockEntityRenderer<E
         }
 
         ExposureOpticalButton.Variant variant = opticalButton.getVariant();
-        float progress = blockEntity.getInterpolatedProgress(partialTick);
-        float afterglow = blockEntity.getAfterglowFactor(partialTick);
         boolean pressed = state.hasProperty(AbstractButton.PRESSED)
                 && state.getValue(AbstractButton.PRESSED);
         AttachFace face = state.hasProperty(FaceAttachedHorizontalDirectionalBlock.FACE)
@@ -103,20 +71,25 @@ public class ExposureOpticalBlockEntityRenderer implements BlockEntityRenderer<E
                 ? state.getValue(FaceAttachedHorizontalDirectionalBlock.FACING)
                 : Direction.NORTH;
 
-        boolean isNearCamera = cameraPos == null
-                || blockEntity.getBlockPos().distToCenterSqr(cameraPos) <= IDLE_ANIMATION_CULL_DIST_SQ;
-        boolean shouldAnimate = pressed || progress > 0.001f
-                || afterglow > 0.001f || isNearCamera;
-
-        ExposureOpticalAnimation.OpticalPose pose = shouldAnimate
-                ? ExposureOpticalAnimation.solvePose(
-                        variant,
-                        progress,
-                        blockEntity.getInterpolatedPhaseTicks(partialTick),
-                        pressed,
-                        afterglow
-                )
-                : ExposureOpticalAnimation.OpticalPose.restFor(variant);
+        ExposureOpticalAnimation.OpticalPose pose;
+        if (!isButtonAnimationsEnabled()) {
+            pose = ExposureOpticalAnimation.OpticalPose.staticFor(variant, pressed);
+        } else {
+            float progress = blockEntity.getInterpolatedProgress(partialTick);
+            float afterglow = blockEntity.getAfterglowFactor(partialTick);
+            boolean shouldAnimate = shouldAnimateIdle(
+                    blockEntity.getBlockPos(), cameraPos, pressed, progress, afterglow
+            );
+            pose = shouldAnimate
+                    ? ExposureOpticalAnimation.solvePose(
+                            variant,
+                            progress,
+                            blockEntity.getInterpolatedPhaseTicks(partialTick),
+                            pressed,
+                            afterglow
+                    )
+                    : ExposureOpticalAnimation.OpticalPose.restFor(variant);
+        }
 
         Function<ResourceLocation, TextureAtlasSprite> atlas =
                 Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS);
@@ -181,26 +154,5 @@ public class ExposureOpticalBlockEntityRenderer implements BlockEntityRenderer<E
                     3.0f, 4.4f, 3.0f, 13.0f, platenTop + 0.15f, 13.0f,
                     platenUvs, 235, 58, 48, alpha, LightTexture.FULL_BRIGHT, packedOverlay, false);
         }
-    }
-
-    static void applyFaceAndFacingTransform(PoseStack poseStack, AttachFace face, Direction facing) {
-        poseStack.translate(0.5f, 0.5f, 0.5f);
-        poseStack.mulPose(Axis.YP.rotationDegrees(facingToYRot(facing)));
-        switch (face) {
-            case FLOOR -> {
-            }
-            case CEILING -> poseStack.mulPose(Axis.XP.rotationDegrees(180.0f));
-            case WALL -> poseStack.mulPose(Axis.XP.rotationDegrees(-90.0f));
-        }
-        poseStack.translate(-0.5f, -0.5f, -0.5f);
-    }
-
-    static float facingToYRot(Direction facing) {
-        return switch (facing) {
-            case EAST -> -90.0f;
-            case SOUTH -> 180.0f;
-            case WEST -> 90.0f;
-            default -> 0.0f;
-        };
     }
 }

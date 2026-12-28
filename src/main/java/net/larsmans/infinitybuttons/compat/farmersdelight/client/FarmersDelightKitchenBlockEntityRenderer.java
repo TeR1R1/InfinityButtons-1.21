@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
 //? if neoforge {
 import net.minecraft.world.phys.AABB;
 //?}
+import net.minecraft.world.phys.Vec3;
 
 import java.util.function.Function;
 
@@ -94,7 +95,8 @@ public class FarmersDelightKitchenBlockEntityRenderer
             PoseStack poseStack,
             MultiBufferSource bufferSource,
             int packedLight,
-            int packedOverlay
+            int packedOverlay,
+            Vec3 cameraPos
     ) {
         BlockState state = blockEntity.getBlockState();
         if (!(state.getBlock() instanceof FarmersDelightKitchenButton kitchenButton)) {
@@ -102,16 +104,20 @@ public class FarmersDelightKitchenBlockEntityRenderer
         }
 
         FarmersDelightKitchenButton.KitchenUtensilType type = kitchenButton.getUtensilType();
-        float progress = blockEntity.getInterpolatedProgress(partialTick);
-        float phaseTicks = blockEntity.getInterpolatedPhaseTicks(partialTick);
         boolean pressed = state.hasProperty(AbstractHorizontalButton.PRESSED)
                 && state.getValue(AbstractHorizontalButton.PRESSED);
         Direction facing = state.hasProperty(AbstractHorizontalButton.FACING)
                 ? state.getValue(AbstractHorizontalButton.FACING)
                 : Direction.NORTH;
 
-        FarmersDelightKitchenAnimation.UtensilPose pose =
-                FarmersDelightKitchenAnimation.solvePose(type, progress, phaseTicks, pressed);
+        FarmersDelightKitchenAnimation.UtensilPose pose = isButtonAnimationsEnabled()
+                ? FarmersDelightKitchenAnimation.solvePose(
+                        type,
+                        blockEntity.getInterpolatedProgress(partialTick),
+                        blockEntity.getInterpolatedPhaseTicks(partialTick),
+                        pressed
+                )
+                : FarmersDelightKitchenAnimation.UtensilPose.staticFor(type, pressed);
 
         Function<ResourceLocation, TextureAtlasSprite> atlas =
                 Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS);

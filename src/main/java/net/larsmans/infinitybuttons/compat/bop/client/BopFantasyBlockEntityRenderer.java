@@ -23,6 +23,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.function.Function;
 
@@ -68,7 +69,8 @@ public class BopFantasyBlockEntityRenderer extends AbstractCompatBlockEntityRend
             PoseStack poseStack,
             MultiBufferSource bufferSource,
             int packedLight,
-            int packedOverlay
+            int packedOverlay,
+            Vec3 cameraPos
     ) {
         BlockState state = blockEntity.getBlockState();
         if (!(state.getBlock() instanceof BopFantasyButton fantasyButton)) {
@@ -76,10 +78,6 @@ public class BopFantasyBlockEntityRenderer extends AbstractCompatBlockEntityRend
         }
 
         BopFantasyButton.Variant variant = fantasyButton.getVariant();
-        float progress = blockEntity.getInterpolatedProgress(partialTick);
-        float phaseTicks = blockEntity.getInterpolatedPhaseTicks(partialTick);
-        float ambientTicks = blockEntity.getInterpolatedAmbientTicks(partialTick);
-        float afterglow = blockEntity.getAfterglowFactor(partialTick);
         boolean pressed = state.hasProperty(AbstractButton.PRESSED)
                 && state.getValue(AbstractButton.PRESSED);
         AttachFace face = state.hasProperty(FaceAttachedHorizontalDirectionalBlock.FACE)
@@ -89,9 +87,26 @@ public class BopFantasyBlockEntityRenderer extends AbstractCompatBlockEntityRend
                 ? state.getValue(FaceAttachedHorizontalDirectionalBlock.FACING)
                 : Direction.NORTH;
 
-        BopFantasyAnimation.FantasyButtonPose pose = BopFantasyAnimation.solvePose(
-                variant, progress, phaseTicks, ambientTicks, pressed, afterglow
-        );
+        BopFantasyAnimation.FantasyButtonPose pose;
+        if (!isButtonAnimationsEnabled()) {
+            pose = BopFantasyAnimation.FantasyButtonPose.staticFor(variant, pressed);
+        } else {
+            float progress = blockEntity.getInterpolatedProgress(partialTick);
+            float afterglow = blockEntity.getAfterglowFactor(partialTick);
+            boolean shouldAnimate = shouldAnimateIdle(
+                    blockEntity.getBlockPos(), cameraPos, pressed, progress, afterglow
+            );
+            pose = shouldAnimate
+                    ? BopFantasyAnimation.solvePose(
+                            variant,
+                            progress,
+                            blockEntity.getInterpolatedPhaseTicks(partialTick),
+                            blockEntity.getInterpolatedAmbientTicks(partialTick),
+                            pressed,
+                            afterglow
+                    )
+                    : BopFantasyAnimation.FantasyButtonPose.restFor(variant);
+        }
 
         Function<ResourceLocation, TextureAtlasSprite> atlas =
                 Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS);

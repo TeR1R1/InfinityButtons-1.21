@@ -4,16 +4,15 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractButton;
+import net.larsmans.infinitybuttons.client.render.AbstractCompatBlockEntityRenderer;
 import net.larsmans.infinitybuttons.compat.aether.AetherCelestialAnimation;
 import net.larsmans.infinitybuttons.compat.aether.AetherCelestialBlockEntity;
 import net.larsmans.infinitybuttons.compat.aether.AetherCelestialButton;
 import net.larsmans.infinitybuttons.compat.aether.AetherCompat;
-import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -32,10 +31,9 @@ import java.util.function.Function;
  * and hinged Chest Mimic lids across all 24 {@code (AttachFace, Direction)} orientations.
  * Degrades cleanly to static poses when {@code buttonAnimations} is disabled.
  */
-public class AetherCelestialBlockEntityRenderer implements BlockEntityRenderer<AetherCelestialBlockEntity> {
+public class AetherCelestialBlockEntityRenderer extends AbstractCompatBlockEntityRenderer<AetherCelestialBlockEntity> {
 
     private static final float PX = 1.0f / 16.0f;
-    private static final double IDLE_ANIMATION_CULL_DIST_SQ = 32.0 * 32.0;
 
     // The Aether block textures
     private static final ResourceLocation BLUE_AERCLOUD_TEX = aetherBlock("natural/blue_aercloud");
@@ -55,35 +53,8 @@ public class AetherCelestialBlockEntityRenderer implements BlockEntityRenderer<A
         return ResourceLocation.fromNamespaceAndPath(AetherCompat.AETHER_MOD_ID, "block/" + path);
     }
 
-    //? if >=1.21.5 {
-    /*@Override
-    public void render(
-            AetherCelestialBlockEntity blockEntity,
-            float partialTick,
-            PoseStack poseStack,
-            MultiBufferSource bufferSource,
-            int packedLight,
-            int packedOverlay,
-            Vec3 cameraPos
-    ) {
-        renderInternal(blockEntity, partialTick, poseStack, bufferSource, packedLight, packedOverlay, cameraPos);
-    }
-    *///?} else {
     @Override
-    public void render(
-            AetherCelestialBlockEntity blockEntity,
-            float partialTick,
-            PoseStack poseStack,
-            MultiBufferSource bufferSource,
-            int packedLight,
-            int packedOverlay
-    ) {
-        Vec3 cameraPos = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-        renderInternal(blockEntity, partialTick, poseStack, bufferSource, packedLight, packedOverlay, cameraPos);
-    }
-    //?}
-
-    private void renderInternal(
+    protected void renderBlockEntity(
             AetherCelestialBlockEntity blockEntity,
             float partialTick,
             PoseStack poseStack,
@@ -108,14 +79,14 @@ public class AetherCelestialBlockEntityRenderer implements BlockEntityRenderer<A
                 : Direction.NORTH;
 
         AetherCelestialAnimation.AetherCelestialPose pose;
-        if (!InfinityButtonsConfig.client().buttonAnimations()) {
+        if (!isButtonAnimationsEnabled()) {
             pose = AetherCelestialAnimation.AetherCelestialPose.staticFor(variant, pressed);
         } else {
             float progress = blockEntity.getInterpolatedProgress(partialTick);
             float afterglow = blockEntity.getAfterglowFactor(partialTick);
-            boolean isNearCamera = cameraPos == null
-                    || blockEntity.getBlockPos().distToCenterSqr(cameraPos) <= IDLE_ANIMATION_CULL_DIST_SQ;
-            boolean shouldAnimate = pressed || progress > 0.001f || afterglow > 0.001f || isNearCamera;
+            boolean shouldAnimate = shouldAnimateIdle(
+                    blockEntity.getBlockPos(), cameraPos, pressed, progress, afterglow
+            );
             pose = shouldAnimate
                     ? AetherCelestialAnimation.solvePose(
                             variant,
@@ -150,27 +121,6 @@ public class AetherCelestialBlockEntityRenderer implements BlockEntityRenderer<A
 
         poseStack.popPose();
         poseStack.popPose();
-    }
-
-    private static void applyFaceAndFacingTransform(PoseStack poseStack, AttachFace face, Direction facing) {
-        poseStack.translate(0.5f, 0.5f, 0.5f);
-        poseStack.mulPose(Axis.YP.rotationDegrees(facingToYRot(facing)));
-        switch (face) {
-            case WALL -> poseStack.mulPose(Axis.XP.rotationDegrees(-90.0f));
-            case CEILING -> poseStack.mulPose(Axis.XP.rotationDegrees(180.0f));
-            case FLOOR -> {
-            }
-        }
-        poseStack.translate(-0.5f, -0.5f, -0.5f);
-    }
-
-    private static float facingToYRot(Direction facing) {
-        return switch (facing) {
-            case EAST -> -90.0f;
-            case SOUTH -> 180.0f;
-            case WEST -> 90.0f;
-            default -> 0.0f;
-        };
     }
 
     private static void renderBlueAercloud(

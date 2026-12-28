@@ -196,5 +196,26 @@ public final class WaystonesRunicAnimation {
         public static final RunicButtonPose REST = new RunicButtonPose(
                 2.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.35f, 1.0f, 0.0f, 0.0f
         );
+
+        public static RunicButtonPose restFor(WaystonesRunicButton.Variant variant) {
+            return staticFor(variant, false);
+        }
+
+        public static RunicButtonPose staticFor(WaystonesRunicButton.Variant variant, boolean pressed) {
+            return switch (variant) {
+                case WAYSTONE, DEEPSLATE_WAYSTONE, BLACKSTONE_WAYSTONE, END_STONE_WAYSTONE -> new RunicButtonPose(
+                        pressed ? 1.02f : 2.0f, 1.0f, 1.0f, 0.0f, 0.0f,
+                        pressed ? 0.76f : 0.32f, 1.0f, pressed ? 0.10f : 0.0f, 0.0f
+                );
+                case WARP_PLATE_LOCK -> new RunicButtonPose(
+                        pressed ? 1.28f : 2.0f, 1.0f, 1.0f, 0.0f, 0.0f,
+                        pressed ? 0.78f : 0.30f, 1.0f, pressed ? 0.38f : 0.0f, pressed ? 90.0f : 0.0f
+                );
+                case SHARESTONE, PORTSTONE -> new RunicButtonPose(
+                        pressed ? 0.98f : 2.0f, 1.0f, 1.0f, 0.0f, 0.0f,
+                        pressed ? 0.80f : 0.38f, 1.0f, pressed ? 0.24f : 0.0f, 0.0f
+                );
+            };
+        }
     }
 }
