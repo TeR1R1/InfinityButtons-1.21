@@ -9,6 +9,7 @@ import com.google.gson.JsonParser;
 *///?}
 import net.larsmans.infinitybuttons.InfinityButtons;
 import net.larsmans.infinitybuttons.MinecraftTestBootstrapExtension;
+import net.larsmans.infinitybuttons.TestBlockFactory;
 import net.larsmans.infinitybuttons.advancement.InfinityButtonsTriggers;
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
 import net.larsmans.infinitybuttons.compat.aether.AetherBlocks;
@@ -75,6 +76,12 @@ class DatapackSemanticsTest {
     private static final String CONVENTION_TAG_PREFIX = "#c:";
     private static final String CHIPPED_INTEROP_RECIPE_PREFIX = MOD_NAMESPACE + "chipped/";
     private static final Set<String> BUILTIN_DATAPACK_NAMESPACES = Set.of("minecraft", InfinityButtons.MOD_ID, "c");
+    private static final List<String> MINEABLE_BLOCK_TAGS = List.of(
+            "minecraft:mineable/pickaxe",
+            "minecraft:mineable/axe",
+            "minecraft:mineable/shovel",
+            "minecraft:mineable/hoe"
+    );
     private static final Set<String> NON_CRAFTABLE_ITEMS = Set.of();
     private static final Pattern DELEGATED_LOOT_BLOCK_PATTERN = Pattern.compile(
             "registerBlock\\(\\s*\"([a-z0-9_]+)\"\\s*,[^;]*(?:wallTorchSettings|lootFrom|overrideLootTable|dropsLike)"
@@ -503,6 +510,89 @@ class DatapackSemanticsTest {
         assertTrue(failures.isEmpty(),
                 () -> "Convention #c:buttons coverage, parity, and compat optionality failures:\n - "
                         + String.join("\n - ", failures));
+    }
+
+    @Test
+    void testMineableTagsCoverRequiresCorrectToolAndNonInstantCompatBlocks() throws IOException {
+        Path repoRoot = findRepositoryRoot();
+        List<Path> dataDirs = dataDirectories(repoRoot);
+        Map<String, JsonObject> blockTags = loadAllTagObjects(dataDirs, "block");
+
+        List<String> failures = new ArrayList<>();
+        for (String mineableTag : MINEABLE_BLOCK_TAGS) {
+            JsonObject tagJson = blockTags.get(mineableTag);
+            assertNotNull(tagJson, "Expected mineable block tag file to exist: " + mineableTag);
+            if (!tagJson.has("replace")
+                    || !tagJson.get("replace").isJsonPrimitive()
+                    || tagJson.get("replace").getAsBoolean()) {
+                failures.add("Mineable block tag '" + mineableTag + "' must explicitly set \"replace\": false");
+            }
+        }
+
+        Set<String> mineableBlocks = expandAllMineableModBlocks(blockTags);
+        Set<String> instantBreakTorchBlocks = expandTagModResources(
+                "infinitybuttons:torch_buttons",
+                blockTags,
+                new LinkedHashSet<>()
+        );
+        assertFalse(instantBreakTorchBlocks.isEmpty(), "Expected torch button blocks in #infinitybuttons:torch_buttons");
+
+        Map<String, Block> constructedBlocks = TestBlockFactory.constructAllRegisteredBlocks();
+        assertFalse(constructedBlocks.isEmpty(), "Expected constructed registered blocks");
+
+        long requiresCorrectToolCount = constructedBlocks.values().stream()
+                .filter(block -> block.defaultBlockState().requiresCorrectToolForDrops())
+                .count();
+        assertTrue(requiresCorrectToolCount > 0, "Expected blocks with requiresCorrectToolForDrops()");
+
+        Set<String> compatBlocks = registeredCompatBlockPaths();
+        validateMineableTagCoverage(
+                constructedBlocks,
+                compatBlocks,
+                instantBreakTorchBlocks,
+                mineableBlocks,
+                failures
+        );
+
+        assertTrue(failures.isEmpty(),
+                () -> "Minecraft mineable tag coverage failures:\n - " + String.join("\n - ", failures));
+    }
+
+    @Test
+    void testNegativeFixturesForMineableTagCoverage() {
+        Block requiresToolBlock = TestBlockFactory.constructTestBlock(
+                () -> new Block(TestBlockFactory.testBlockProperties("fixture_requires_tool").requiresCorrectToolForDrops())
+        );
+        Block regularCompatBlock = TestBlockFactory.constructTestBlock(
+                () -> new Block(TestBlockFactory.testBlockProperties("fixture_compat_block").strength(1.0f))
+        );
+        Block torchCompatBlock = TestBlockFactory.constructTestBlock(
+                () -> new Block(TestBlockFactory.testBlockProperties("fixture_torch_button").instabreak())
+        );
+
+        Map<String, Block> constructedBlocks = new LinkedHashMap<>();
+        constructedBlocks.put("fixture_requires_tool", requiresToolBlock);
+        constructedBlocks.put("fixture_compat_block", regularCompatBlock);
+        constructedBlocks.put("fixture_torch_button", torchCompatBlock);
+
+        List<String> failures = new ArrayList<>();
+        validateMineableTagCoverage(
+                constructedBlocks,
+                Set.of("fixture_requires_tool", "fixture_compat_block", "fixture_torch_button"),
+                Set.of("fixture_torch_button"),
+                Set.of("fixture_torch_button"),
+                failures
+        );
+
+        assertTrue(failures.stream().anyMatch(msg -> msg.contains("fixture_requires_tool")
+                        && msg.contains("requiresCorrectToolForDrops")),
+                "Expected missing requiresCorrectToolForDrops block to fail, got: " + failures);
+        assertTrue(failures.stream().anyMatch(msg -> msg.contains("fixture_compat_block")
+                        && msg.contains("Non-instant-break compat block")),
+                "Expected missing non-instant-break compat block to fail, got: " + failures);
+        assertTrue(failures.stream().anyMatch(msg -> msg.contains("fixture_torch_button")
+                        && msg.contains("Instant-break torch compat block")),
+                "Expected instant-break torch compat block in mineable tags to fail, got: " + failures);
     }
 
     @Test
@@ -952,6 +1042,43 @@ class DatapackSemanticsTest {
             }
         }
         return tags;
+    }
+
+    private static Set<String> expandAllMineableModBlocks(Map<String, JsonObject> blockTags) {
+        Set<String> covered = new TreeSet<>();
+        for (String mineableTag : MINEABLE_BLOCK_TAGS) {
+            covered.addAll(expandTagModResources(mineableTag, blockTags, new LinkedHashSet<>()));
+        }
+        return covered;
+    }
+
+    private static void validateMineableTagCoverage(
+            Map<String, Block> constructedBlocks,
+            Set<String> compatBlocks,
+            Set<String> instantBreakTorchBlocks,
+            Set<String> mineableBlocks,
+            List<String> failures
+    ) {
+        for (Map.Entry<String, Block> entry : constructedBlocks.entrySet()) {
+            String blockId = entry.getKey();
+            Block block = entry.getValue();
+            if (block.defaultBlockState().requiresCorrectToolForDrops() && !mineableBlocks.contains(blockId)) {
+                failures.add("Block with requiresCorrectToolForDrops() is missing from minecraft:mineable/* tags: "
+                        + MOD_NAMESPACE + blockId);
+            }
+        }
+
+        for (String compatBlockId : compatBlocks) {
+            if (instantBreakTorchBlocks.contains(compatBlockId)) {
+                if (mineableBlocks.contains(compatBlockId)) {
+                    failures.add("Instant-break torch compat block must not be in minecraft:mineable/* tags: "
+                            + MOD_NAMESPACE + compatBlockId);
+                }
+            } else if (!mineableBlocks.contains(compatBlockId)) {
+                failures.add("Non-instant-break compat block is missing from minecraft:mineable/* tags: "
+                        + MOD_NAMESPACE + compatBlockId);
+            }
+        }
     }
 
     private static Set<String> expandTagModResources(

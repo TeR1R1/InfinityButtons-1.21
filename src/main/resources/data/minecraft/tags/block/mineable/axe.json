@@ -54,6 +54,14 @@
     {
       "id": "infinitybuttons:golden_trophy_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:chest_mimic_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:lightroom_print_button",
+      "required": false
     }
   ]
 }

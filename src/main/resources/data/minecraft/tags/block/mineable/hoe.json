@@ -1,0 +1,37 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "infinitybuttons:straw_bale_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:rice_bale_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:sculk_transmitter_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:sculk_jaw_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:porous_sculk_gleam_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:glowshroom_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:flesh_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:blue_aercloud_button",
+      "required": false
+    }
+  ]
+}
