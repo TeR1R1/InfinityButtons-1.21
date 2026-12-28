@@ -54,6 +54,18 @@ class GameTestRegistrationParityTest {
     );
     private static final Pattern TIMEOUT_TICKS_ARG = Pattern.compile("\\btimeoutTicks\\s*=\\s*(\\d+)");
     private static final Pattern MAX_TICKS_ARG = Pattern.compile("\\bmaxTicks\\s*=\\s*(\\d+)");
+    private static final Pattern NEOFORGE_GAMETEST_HOLDER = Pattern.compile(
+            "@GameTestHolder\\s*\\(\\s*InfinityButtons\\.MOD_ID\\s*\\)"
+    );
+    private static final Pattern NEOFORGE_PREFIX_TEMPLATE_FALSE = Pattern.compile(
+            "@PrefixGameTestTemplate\\s*\\(\\s*false\\s*\\)"
+    );
+    private static final Pattern NEOFORGE_EMPTY_TEMPLATE_ARG = Pattern.compile(
+            "\\btemplate\\s*=\\s*\"empty\""
+    );
+    private static final Pattern FABRIC_EMPTY_TEMPLATE_ARG = Pattern.compile(
+            "\\btemplate\\s*=\\s*FabricGameTest\\.EMPTY_STRUCTURE\\b"
+    );
     private static final Pattern INT_CONSTANT = Pattern.compile(
             "\\bstatic\\s+final\\s+int\\s+(\\w+)\\s*=\\s*(\\d+)\\s*;"
     );
@@ -221,6 +233,74 @@ class GameTestRegistrationParityTest {
         assertThrows(IllegalStateException.class, () -> parseExpectedCountsFromText("plugins { id 'java' }\n"));
     }
 
+    @Test
+    void testNegativeParserDetectsMissingNeoForgeGameTestHolder() {
+        Map<String, String> sources = createMinimalValidSources();
+        String original = sources.get("SampleGameTests.java");
+        String mutated = original.replace("@GameTestHolder(InfinityButtons.MOD_ID)\n", "");
+        assertFalse(original.equals(mutated), "Test fixture mutation must remove @GameTestHolder");
+        sources.put("SampleGameTests.java", mutated);
+
+        List<String> failures = verifyRegistrationParity(sources, new ExpectedCounts(2, 2));
+        assertFalse(failures.isEmpty(), "Expected parity failure when @GameTestHolder is missing");
+        assertTrue(failures.stream().anyMatch(msg -> msg.contains("SampleGameTests")
+                        && msg.contains("@GameTestHolder(InfinityButtons.MOD_ID)")),
+                "Expected failure message to report missing @GameTestHolder(InfinityButtons.MOD_ID), got: " + failures);
+    }
+
+    @Test
+    void testNegativeParserDetectsMissingNeoForgePrefixGameTestTemplate() {
+        Map<String, String> sources = createMinimalValidSources();
+        String original = sources.get("SampleGameTests.java");
+        String mutated = original.replace("@PrefixGameTestTemplate(false)\n", "");
+        assertFalse(original.equals(mutated), "Test fixture mutation must remove @PrefixGameTestTemplate");
+        sources.put("SampleGameTests.java", mutated);
+
+        List<String> failures = verifyRegistrationParity(sources, new ExpectedCounts(2, 2));
+        assertFalse(failures.isEmpty(), "Expected parity failure when @PrefixGameTestTemplate(false) is missing");
+        assertTrue(failures.stream().anyMatch(msg -> msg.contains("SampleGameTests")
+                        && msg.contains("@PrefixGameTestTemplate(false)")),
+                "Expected failure message to report missing @PrefixGameTestTemplate(false), got: " + failures);
+    }
+
+    @Test
+    void testNegativeParserDetectsMissingNeoForgeEmptyTemplate() {
+        Map<String, String> sources = createMinimalValidSources();
+        String original = sources.get("SampleGameTests.java");
+        String mutated = original.replace(
+                "@GameTest(template = \"empty\", timeoutTicks = 200)",
+                "@GameTest(timeoutTicks = 200)"
+        );
+        assertFalse(original.equals(mutated), "Test fixture mutation must remove NeoForge template = \"empty\"");
+        sources.put("SampleGameTests.java", mutated);
+
+        List<String> failures = verifyRegistrationParity(sources, new ExpectedCounts(2, 2));
+        assertFalse(failures.isEmpty(), "Expected parity failure when NeoForge template = \"empty\" is missing");
+        assertTrue(failures.stream().anyMatch(msg -> msg.contains("SampleGameTests.beta")
+                        && msg.contains("template = \"empty\"")),
+                "Expected failure message to report missing NeoForge template = \"empty\", got: " + failures);
+    }
+
+    @Test
+    void testNegativeParserDetectsMissingFabricEmptyStructureTemplate() {
+        Map<String, String> sources = createMinimalValidSources();
+        String original = sources.get(FABRIC_WRAPPER_FILE);
+        String mutated = original.replace(
+                "@GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200)",
+                "@GameTest(timeoutTicks = 200)"
+        );
+        assertFalse(original.equals(mutated),
+                "Test fixture mutation must remove Fabric template = FabricGameTest.EMPTY_STRUCTURE");
+        sources.put(FABRIC_WRAPPER_FILE, mutated);
+
+        List<String> failures = verifyRegistrationParity(sources, new ExpectedCounts(2, 2));
+        assertFalse(failures.isEmpty(),
+                "Expected parity failure when Fabric template = FabricGameTest.EMPTY_STRUCTURE is missing");
+        assertTrue(failures.stream().anyMatch(msg -> msg.contains("SampleGameTests.beta")
+                        && msg.contains("FabricGameTest.EMPTY_STRUCTURE")),
+                "Expected failure message to report missing Fabric EMPTY_STRUCTURE template, got: " + failures);
+    }
+
     static List<String> verifyRegistrationParity(Map<String, String> rawSources, ExpectedCounts expectedCounts) {
         List<String> failures = new ArrayList<>();
 
@@ -364,14 +444,30 @@ class GameTestRegistrationParityTest {
             String className = stripJavaExtension(fileName);
             String evaluated = evaluateStonecutter(entry.getValue(), Target.NEOFORGE_LT_1215);
             Matcher matcher = GAMETEST_ANNOTATION_AND_STATIC_METHOD.matcher(evaluated);
+            boolean hasGameTestMethod = false;
             while (matcher.find()) {
+                hasGameTestMethod = true;
                 String annotationArgs = matcher.group(1) == null ? "" : matcher.group(1);
                 String methodName = matcher.group(2);
                 int timeoutTicks = parseNamedIntArg(annotationArgs, TIMEOUT_TICKS_ARG, DEFAULT_TIMEOUT_TICKS);
                 String key = className + "." + methodName;
+                if (!NEOFORGE_EMPTY_TEMPLATE_ARG.matcher(annotationArgs).find()) {
+                    failures.add("NeoForge <1.21.5 @GameTest on " + key + " in " + fileName
+                            + " must specify template = \"empty\"");
+                }
                 if (timeouts.putIfAbsent(key, timeoutTicks) != null) {
                     failures.add("Duplicate NeoForge <1.21.5 @GameTest registration for " + key
                             + " in " + fileName);
+                }
+            }
+            if (hasGameTestMethod) {
+                if (!NEOFORGE_GAMETEST_HOLDER.matcher(evaluated).find()) {
+                    failures.add("NeoForge <1.21.5 GameTest class " + className + " in " + fileName
+                            + " is missing @GameTestHolder(InfinityButtons.MOD_ID)");
+                }
+                if (!NEOFORGE_PREFIX_TEMPLATE_FALSE.matcher(evaluated).find()) {
+                    failures.add("NeoForge <1.21.5 GameTest class " + className + " in " + fileName
+                            + " is missing @PrefixGameTestTemplate(false)");
                 }
             }
         }
@@ -446,6 +542,11 @@ class GameTestRegistrationParityTest {
             if (!seenWrapperNames.add(wrapperMethod)) {
                 failures.add("Duplicate " + surfaceLabel + " wrapper method '" + wrapperMethod
                         + "' in " + FABRIC_WRAPPER_FILE);
+            }
+            if (!is1215OrNewer && !FABRIC_EMPTY_TEMPLATE_ARG.matcher(annotationArgs).find()) {
+                failures.add(surfaceLabel + " @GameTest on wrapper '" + wrapperMethod + "' (" + key
+                        + ") in " + FABRIC_WRAPPER_FILE
+                        + " must specify template = FabricGameTest.EMPTY_STRUCTURE");
             }
             Pattern argPattern = is1215OrNewer ? MAX_TICKS_ARG : TIMEOUT_TICKS_ARG;
             int timeoutTicks = parseNamedIntArg(annotationArgs, argPattern, DEFAULT_TIMEOUT_TICKS);
@@ -699,6 +800,10 @@ class GameTestRegistrationParityTest {
                 *///?}
                 """);
         sources.put("SampleGameTests.java", """
+                //? if neoforge && <1.21.5 {
+                @GameTestHolder(InfinityButtons.MOD_ID)
+                @PrefixGameTestTemplate(false)
+                //?}
                 public final class SampleGameTests {
                     //? if neoforge && <1.21.5 {
                     @GameTest(template = "empty")

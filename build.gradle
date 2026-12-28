@@ -548,8 +548,10 @@ if (isNeoForge) {
                     def testcases = doc.getElementsByTagName('testcase')
                     totalTests += testcases.length
                     for (int i = 0; i < testcases.length; i++) {
-                        def testName = testcases.item(i).attributes?.getNamedItem('name')?.nodeValue ?: ''
-                        if (!testName.startsWith('minecraft:')) {
+                        def attrs = testcases.item(i).attributes
+                        def testName = (attrs?.getNamedItem('name')?.nodeValue ?: '').toLowerCase(Locale.ROOT)
+                        def className = (attrs?.getNamedItem('classname')?.nodeValue ?: '').toLowerCase(Locale.ROOT)
+                        if (testName.startsWith("${modNamespace}:") || className.startsWith("${modNamespace}:")) {
                             modTests++
                         }
                     }
@@ -608,7 +610,29 @@ if (isNeoForge) {
                 }
                 modTests = modEnvTests
             } else {
-                modTests = totalPassed
+                def enabledNamespacesMatcher = (logText =~ /Enabled Gametest Namespaces:\s*\[([^\]]*)\]/)
+                String rawEnabledNamespaces = null
+                while (enabledNamespacesMatcher.find()) {
+                    rawEnabledNamespaces = enabledNamespacesMatcher.group(1)
+                }
+                if (rawEnabledNamespaces == null) {
+                    throw new GradleException("NeoForge GameTest run (${targetLabel}) did not emit an 'Enabled Gametest Namespaces' record in ${latestLog.absolutePath} to attribute passed tests to '${modNamespace}' (totalPassed=${totalPassed}, expected>=${expectedCount})")
+                }
+                def enabledNamespaces = rawEnabledNamespaces.split(',')
+                        .collect { it.trim() }
+                        .findAll { !it.isEmpty() }
+                if (enabledNamespaces.size() != 1 || enabledNamespaces[0] != modNamespace) {
+                    throw new GradleException("NeoForge GameTest run (${targetLabel}) enabled GameTest namespaces ${enabledNamespaces} do not strictly match ['${modNamespace}'] in ${latestLog.absolutePath} (totalPassed=${totalPassed}, expected>=${expectedCount})")
+                }
+                def batchMatcher = (logText =~ /Running test batch '[^']+' \((\d+) tests?\)/)
+                int batchTotal = 0
+                while (batchMatcher.find()) {
+                    batchTotal += Integer.parseInt(batchMatcher.group(1))
+                }
+                if (batchTotal <= 0) {
+                    throw new GradleException("NeoForge GameTest run (${targetLabel}) did not emit recognized test batch lines in ${latestLog.absolutePath} (totalPassed=${totalPassed}, expected>=${expectedCount})")
+                }
+                modTests = Math.min(totalPassed, batchTotal)
             }
 
             if (modTests < expectedCount) {
@@ -663,6 +687,9 @@ if (isNeoForge) {
         def reportFileProvider = gametestReportFile
         def expectedCount = expectedModGameTestCount
         def targetLabel = projectName
+        def modNamespace = mod_id
+        def gametestModNamespace = "${mod_id}-gametest"
+        def fabricTestClassPrefix = 'fabricinfinitybuttonsgametests.'
         doFirst {
             def reportFile = reportFileProvider.get().asFile
             if (reportFile.exists()) {
@@ -680,8 +707,16 @@ if (isNeoForge) {
             int totalTests = testcases.length
             int modTests = 0
             for (int i = 0; i < totalTests; i++) {
-                def testName = testcases.item(i).attributes?.getNamedItem('name')?.nodeValue ?: ''
-                if (!testName.startsWith('minecraft:')) {
+                def attrs = testcases.item(i).attributes
+                def testName = (attrs?.getNamedItem('name')?.nodeValue ?: '').toLowerCase(Locale.ROOT)
+                def className = (attrs?.getNamedItem('classname')?.nodeValue ?: '').toLowerCase(Locale.ROOT)
+                def isModTest = testName.startsWith("${modNamespace}:")
+                        || testName.startsWith("${gametestModNamespace}:")
+                        || testName.startsWith(fabricTestClassPrefix)
+                        || className.startsWith("${modNamespace}:")
+                        || className.startsWith("${gametestModNamespace}:")
+                        || className.contains('fabricinfinitybuttonsgametests')
+                if (isModTest) {
                     modTests++
                 }
             }
