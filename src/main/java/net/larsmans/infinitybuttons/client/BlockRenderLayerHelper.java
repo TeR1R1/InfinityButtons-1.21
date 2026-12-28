@@ -39,6 +39,8 @@ import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightComp
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesMechanismButton;
+import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageBlocks;
+import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageCompat;
 //? if neoforge {
 import net.larsmans.infinitybuttons.compat.twilightforest.CarminiteReactorButton;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
@@ -193,6 +195,9 @@ public final class BlockRenderLayerHelper {
         }
         if (modLoadedPredicate.test(AetherCompat.AETHER_MOD_ID)) {
             registerEntries(AetherBlocks.BLOCKS.getEntries(), blockResolver, registrar);
+        }
+        if (modLoadedPredicate.test(TomsStorageCompat.TOMS_STORAGE_MOD_ID)) {
+            registerEntries(TomsStorageBlocks.BLOCKS.getEntries(), blockResolver, registrar);
         }
         //? if neoforge {
         if (modLoadedPredicate.test(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID)) {

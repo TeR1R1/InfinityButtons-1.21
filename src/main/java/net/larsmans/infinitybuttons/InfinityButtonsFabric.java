@@ -17,6 +17,7 @@ import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedCompat;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightCompat;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
+import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageCompat;
 import net.larsmans.infinitybuttons.compat.waystones.WaystonesCompat;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.item.InfinityButtonsItemGroup;
@@ -72,6 +73,9 @@ public class InfinityButtonsFabric implements ModInitializer {
         }
         if (IBServices.PLATFORM.isModLoaded(AetherCompat.AETHER_MOD_ID)) {
             AetherCompat.register();
+        }
+        if (IBServices.PLATFORM.isModLoaded(TomsStorageCompat.TOMS_STORAGE_MOD_ID)) {
+            TomsStorageCompat.register();
         }
         InfinityButtonsSounds.SOUNDS.register();
         InfinityButtonsParticleTypes.PARTICLES.register();

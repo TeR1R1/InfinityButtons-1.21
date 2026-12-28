@@ -60,6 +60,8 @@ import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesMechanismBlockEntity;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesMechanismButton;
+import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageCompat;
+import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageSecretButton;
 //? if neoforge {
 import net.larsmans.infinitybuttons.compat.twilightforest.CarminiteReactorButton;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
@@ -434,6 +436,18 @@ public final class CrossModCompatibilityGameTests {
                 ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "service_bell_button")
         )) {
             return;
+        }
+
+        for (TomsStorageSecretButton.Variant variant : TomsStorageSecretButton.Variant.values()) {
+            if (!verifyConditionalCompatEntry(
+                    helper,
+                    recipeManager,
+                    TomsStorageCompat.TOMS_STORAGE_MOD_ID,
+                    ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, variant.blockId()),
+                    ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "compat/toms_storage/" + variant.blockId())
+            )) {
+                return;
+            }
         }
 
         for (DeeperDarkerButton.Variant variant : DeeperDarkerButton.Variant.values()) {
@@ -1504,17 +1518,27 @@ public final class CrossModCompatibilityGameTests {
             String modId,
             ResourceLocation entryId
     ) {
+        return verifyConditionalCompatEntry(helper, recipeManager, modId, entryId, entryId);
+    }
+
+    private static boolean verifyConditionalCompatEntry(
+            GameTestHelper helper,
+            RecipeManager recipeManager,
+            String modId,
+            ResourceLocation blockId,
+            ResourceLocation recipeId
+    ) {
         boolean modLoaded = IBServices.PLATFORM.isModLoaded(modId);
-        boolean blockPresent = BuiltInRegistries.BLOCK.containsKey(entryId);
-        boolean recipePresent = hasRecipe(recipeManager, entryId);
+        boolean blockPresent = BuiltInRegistries.BLOCK.containsKey(blockId);
+        boolean recipePresent = hasRecipe(recipeManager, recipeId);
 
         if (blockPresent != modLoaded) {
-            GameTestBlockSupport.fail(helper, "Block " + entryId + " presence (" + blockPresent
+            GameTestBlockSupport.fail(helper, "Block " + blockId + " presence (" + blockPresent
                     + ") did not match mod '" + modId + "' loaded state (" + modLoaded + ")");
             return false;
         }
         if (recipePresent != modLoaded) {
-            GameTestBlockSupport.fail(helper, "Recipe " + entryId + " presence (" + recipePresent
+            GameTestBlockSupport.fail(helper, "Recipe " + recipeId + " presence (" + recipePresent
                     + ") did not match mod '" + modId + "' loaded state (" + modLoaded + ")");
             return false;
         }

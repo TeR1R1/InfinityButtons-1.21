@@ -27,6 +27,8 @@ import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBloc
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightItems;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesItems;
+import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageBlocks;
+import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageItems;
 //? if neoforge {
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestItems;
@@ -93,6 +95,7 @@ public final class TestBlockFactory {
         registries.add(HandcraftedBlocks.BLOCKS);
         registries.add(MyNethersDelightBlocks.BLOCKS);
         registries.add(SupplementariesBlocks.BLOCKS);
+        registries.add(TomsStorageBlocks.BLOCKS);
         registries.add(WaystonesBlocks.BLOCKS);
         //? if neoforge {
         registries.add(TwilightForestBlocks.BLOCKS);
@@ -112,6 +115,7 @@ public final class TestBlockFactory {
         registries.add(HandcraftedItems.ITEMS);
         registries.add(MyNethersDelightItems.ITEMS);
         registries.add(SupplementariesItems.ITEMS);
+        registries.add(TomsStorageItems.ITEMS);
         registries.add(WaystonesItems.ITEMS);
         //? if neoforge {
         registries.add(TwilightForestItems.ITEMS);

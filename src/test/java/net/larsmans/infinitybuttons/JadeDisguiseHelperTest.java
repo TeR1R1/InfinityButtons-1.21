@@ -19,6 +19,8 @@ import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenB
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedOvenSecretButton;
 import net.larsmans.infinitybuttons.compat.jade.JadeDisguiseHelper;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherStoveSecretButton;
+import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageBlocks;
+import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageSecretButton;
 import net.larsmans.infinitybuttons.config.AlarmEnum;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.registry.IBRegistrationHelpers;
@@ -566,6 +568,41 @@ class JadeDisguiseHelperTest {
         assertNull(
                 DisguiseHelper.resolveDisguiseState(ambrosiumWallTorch.defaultBlockState()),
                 "Ambrosium wall torch button disguise should resolve to null when Aether is absent"
+        );
+    }
+
+    @Test
+    void testTomsStorageSecretAndTerminalButtonsDisguiseCategory() {
+        for (Block block : List.of(
+                constructTestBlock(TomsStorageBlocks.TOMS_FILING_CABINET_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(TomsStorageBlocks.TOMS_INVENTORY_CONNECTOR_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(TomsStorageBlocks.TOMS_TRIM_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(TomsStorageBlocks.TOMS_STORAGE_TERMINAL_BUTTON::createUnregisteredInstance),
+                constructTestBlock(TomsStorageBlocks.TOMS_CRAFTING_TERMINAL_BUTTON::createUnregisteredInstance)
+        )) {
+            assertEquals(
+                    DisguiseHelper.Category.SECRET_BUTTON,
+                    DisguiseHelper.getCategory(block),
+                    () -> "Expected SECRET_BUTTON disguise category for " + block.getClass().getSimpleName()
+            );
+            assertNull(
+                    DisguiseHelper.resolveDisguiseState(block.defaultBlockState()),
+                    "Tom's Simple Storage button disguise should resolve to null when toms_storage is absent"
+            );
+        }
+
+        TomsStorageSecretButton horizontalFilingCabinet = constructTestBlock(() -> new TomsStorageSecretButton(
+                testBlockProperties("toms_filing_cabinet_disguise_test"),
+                TomsStorageSecretButton.Variant.FILING_CABINET,
+                () -> Blocks.FURNACE
+        ));
+        BlockState eastState = horizontalFilingCabinet.defaultBlockState()
+                .setValue(HorizontalDirectionalBlock.FACING, Direction.EAST)
+                .setValue(AbstractSecretButton.PRESSED, true);
+        assertEquals(
+                Blocks.FURNACE.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.EAST),
+                DisguiseHelper.resolveDisguiseState(eastState),
+                "Horizontal disguise target should preserve FACING direction"
         );
     }
 

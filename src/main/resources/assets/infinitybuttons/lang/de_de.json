@@ -437,5 +437,10 @@
   "block.infinitybuttons.ambrosium_wall_torch_button": "Ambrosium-Wandfackelknopf",
   "infinitybuttons.tooltip.blue_aercloud_button": "Federt beim Drücken elastisch wie eine Blaue Aercloud zurück.",
   "infinitybuttons.tooltip.aether_altar_button": "Pulsiert beim Drücken mit himmlischem Ambrosium-Licht und Sternenstaub.",
-  "infinitybuttons.tooltip.chest_mimic_button": "Umschaltbarer Mimik-Fallenschalter, dessen Deckel gefedert aufspringt."
+  "infinitybuttons.tooltip.chest_mimic_button": "Umschaltbarer Mimik-Fallenschalter, dessen Deckel gefedert aufspringt.",
+  "block.infinitybuttons.toms_filing_cabinet_secret_button": "Aktenschrank-Geheimknopf",
+  "block.infinitybuttons.toms_inventory_connector_secret_button": "Inventarverbinder-Geheimknopf",
+  "block.infinitybuttons.toms_trim_secret_button": "Inventarverkleidungs-Geheimknopf",
+  "block.infinitybuttons.toms_storage_terminal_button": "Lagerterminal-Schaltknopf",
+  "block.infinitybuttons.toms_crafting_terminal_button": "Werkbankterminal-Schaltknopf"
 }

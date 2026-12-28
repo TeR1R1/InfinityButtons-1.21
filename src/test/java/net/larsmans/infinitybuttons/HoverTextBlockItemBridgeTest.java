@@ -6,6 +6,8 @@ import net.larsmans.infinitybuttons.block.custom.button.ArrowButton;
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
 import net.larsmans.infinitybuttons.compat.aether.AetherBlocks;
 import net.larsmans.infinitybuttons.compat.aether.AetherItems;
+import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageBlocks;
+import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageItems;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlocks;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureItems;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
@@ -196,7 +198,8 @@ class HoverTextBlockItemBridgeTest {
                 new RegistryPair("anotherfurniture", AnotherFurnitureBlocks.BLOCKS, AnotherFurnitureItems.ITEMS),
                 new RegistryPair("deeperdarker", DeeperDarkerBlocks.BLOCKS, DeeperDarkerItems.ITEMS),
                 new RegistryPair("exposure", ExposureBlocks.BLOCKS, ExposureItems.ITEMS),
-                new RegistryPair("aether", AetherBlocks.BLOCKS, AetherItems.ITEMS)
+                new RegistryPair("aether", AetherBlocks.BLOCKS, AetherItems.ITEMS),
+                new RegistryPair("tomsstorage", TomsStorageBlocks.BLOCKS, TomsStorageItems.ITEMS)
         ));
         //? if neoforge {
         registryPairs.add(new RegistryPair("twilightforest", TwilightForestBlocks.BLOCKS, TwilightForestItems.ITEMS));
