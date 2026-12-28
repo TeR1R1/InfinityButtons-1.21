@@ -6,6 +6,7 @@ import net.larsmans.infinitybuttons.block.custom.AttachedButtonBlock;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackProvider;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
+import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -213,7 +214,7 @@ public class RedstoneTorchButton extends TorchBlock implements MaterialFeedbackP
             double d = (double) pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.2;
             double e = (double) pos.getY() + 0.7 + (random.nextDouble() - 0.5) * 0.2;
             double f = (double) pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.2;
-            level.addParticle(DustParticleOptions.REDSTONE, d, e, f, 0.0, 0.0, 0.0);
+            SableCompat.addParticle(level, DustParticleOptions.REDSTONE, d, e, f, 0.0, 0.0, 0.0);
         }
     }
 

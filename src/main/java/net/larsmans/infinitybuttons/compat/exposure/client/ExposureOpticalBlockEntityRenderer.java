@@ -102,7 +102,11 @@ public class ExposureOpticalBlockEntityRenderer extends AbstractCompatBlockEntit
         poseStack.popPose();
     }
 
-    private static void renderLightroomPrint(
+    static int resolveHousingLight(int packedLight) {
+        return packedLight;
+    }
+
+    static void renderLightroomPrint(
             PoseStack poseStack,
             MultiBufferSource bufferSource,
             Function<ResourceLocation, TextureAtlasSprite> atlas,
@@ -119,7 +123,7 @@ public class ExposureOpticalBlockEntityRenderer extends AbstractCompatBlockEntit
         TextureAtlasSprite sideSprite = atlas.apply(LIGHTROOM_SIDE);
         TextureAtlasSprite bottomSprite = atlas.apply(LIGHTROOM_BOTTOM);
 
-        int housingLight = pressed ? LightTexture.FULL_BRIGHT : packedLight;
+        int housingLight = resolveHousingLight(packedLight);
 
         // Main tabletop lightroom console box [2, 0, 2] -> [14, 4.5, 14] with proportional per-face UVs
         PixelBoxRenderer.renderBox(poseStack, cutout,

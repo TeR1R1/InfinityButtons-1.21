@@ -1,5 +1,6 @@
 package net.larsmans.infinitybuttons.client.animation;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.larsmans.infinitybuttons.BytecodeConstantPoolScanner;
 import net.larsmans.infinitybuttons.BytecodeConstantPoolScanner.ConstantPoolSnapshot;
@@ -7,22 +8,33 @@ import net.larsmans.infinitybuttons.MinecraftTestBootstrapExtension;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractButton;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
 import net.larsmans.infinitybuttons.block.custom.button.WoodenButton;
+import net.larsmans.infinitybuttons.block.custom.secretbutton.PlankSecretButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
 import net.larsmans.infinitybuttons.client.RecordingClientLevel;
 import net.larsmans.infinitybuttons.compat.aether.AetherCelestialButton;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.ServiceBellButton;
+import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.ColorResolver;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.lighting.LevelLightEngine;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -34,7 +46,9 @@ import java.io.IOException;
 import java.lang.reflect.Field;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static net.larsmans.infinitybuttons.TestBlockFactory.constructTestBlock;
 import static net.larsmans.infinitybuttons.TestBlockFactory.testBlockProperties;
@@ -425,6 +439,152 @@ class ClientButtonAnimationRendererTest {
 
         // Block without FACE/FACING falls back to Direction.DOWN
         assertEquals(Direction.DOWN, ClientButtonAnimationRenderer.resolvePressDirection(Blocks.STONE.defaultBlockState()));
+    }
+
+    @Test
+    void testMergePackedLightMaxCombinesBlockAndSkyChannelsIndependently() {
+        int selfLight = LightTexture.pack(3, 14);
+        int neighborLight = LightTexture.pack(12, 6);
+        int merged = ClientButtonAnimationRenderer.mergePackedLightMax(selfLight, neighborLight);
+
+        assertEquals(12, LightTexture.block(merged));
+        assertEquals(14, LightTexture.sky(merged));
+        assertEquals(merged, SecretButtonArticulatedRenderer.combineExposedFaceLight(selfLight, neighborLight));
+    }
+
+    @Test
+    void testResolveAnimatedBlockLightSamplesExposedFaceOnlyForSecretButtons() {
+        PlankSecretButton secretButton = constructTestBlock(
+                () -> new PlankSecretButton(testBlockProperties("test_secret_light_button"), Blocks.OAK_PLANKS)
+        );
+        WoodenButton regularButton = constructTestBlock(
+                () -> new WoodenButton(testBlockProperties("test_regular_light_button"), false)
+        );
+        BlockPos pos = new BlockPos(10, 64, 10);
+
+        for (Direction facing : new Direction[]{Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST}) {
+            BlockState secretState = secretButton.defaultBlockState()
+                    .setValue(AbstractHorizontalButton.FACING, facing);
+            LightSamplingTestLevel level = new LightSamplingTestLevel();
+            level.setBlock(pos, secretState, 0, 0);
+            level.setBlock(pos.relative(facing), Blocks.AIR.defaultBlockState(), 11, 15);
+            // Opposite side is even brighter but unexposed; must NOT be sampled
+            level.setBlock(pos.relative(facing.getOpposite()), Blocks.AIR.defaultBlockState(), 15, 15);
+
+            int resolvedSecretLight = ClientButtonAnimationRenderer.resolveAnimatedBlockLight(level, pos, secretState);
+            assertEquals(11, LightTexture.block(resolvedSecretLight),
+                    "Secret button facing " + facing + " should adopt exposed neighbor block light");
+            assertEquals(15, LightTexture.sky(resolvedSecretLight),
+                    "Secret button facing " + facing + " should adopt exposed neighbor sky light");
+        }
+
+        // Regular non-secret button must keep single-cell lighting at pos without sampling neighbors
+        BlockState regularState = regularButton.defaultBlockState()
+                .setValue(AbstractButton.FACE, AttachFace.WALL)
+                .setValue(AbstractButton.FACING, Direction.NORTH);
+        LightSamplingTestLevel regularLevel = new LightSamplingTestLevel();
+        regularLevel.setBlock(pos, regularState, 4, 5);
+        regularLevel.setBlock(pos.relative(Direction.NORTH), Blocks.AIR.defaultBlockState(), 15, 15);
+
+        int resolvedRegularLight = ClientButtonAnimationRenderer.resolveAnimatedBlockLight(
+                regularLevel, pos, regularState
+        );
+        assertEquals(4, LightTexture.block(resolvedRegularLight));
+        assertEquals(5, LightTexture.sky(resolvedRegularLight));
+    }
+
+    @Test
+    void testApplySubLevelBlockTransformUpdatesPoseAndNormalMatrices() {
+        Vec3 worldOrigin = new Vec3(20.0d, 70.0d, -12.0d);
+        Vec3 cameraPos = new Vec3(15.0d, 68.0d, -10.0d);
+        Quaternionf rotY90 = new Quaternionf().rotateY((float) (Math.PI * 0.5d));
+        Matrix4f linear = new Matrix4f().rotate(rotY90).scale(2.0f, 1.0f, 2.0f);
+
+        SableCompat.SubLevelBlockTransform transform =
+                new SableCompat.SubLevelBlockTransform(worldOrigin, linear);
+        PoseStack poseStack = new PoseStack();
+        ClientButtonAnimationRenderer.applySubLevelBlockTransform(transform, cameraPos, poseStack);
+
+        // Local point (1, 0, 0) rotated +90 deg around Y becomes (0, 0, -1), scaled by 2 -> (0, 0, -2)
+        // Plus camera-relative translation (5, 2, -2) -> (5, 2, -4)
+        Vector3f transformedPoint = poseStack.last().pose().transformPosition(new Vector3f(1.0f, 0.0f, 0.0f));
+        assertEquals(5.0f, transformedPoint.x, EPSILON);
+        assertEquals(2.0f, transformedPoint.y, EPSILON);
+        assertEquals(-4.0f, transformedPoint.z, EPSILON);
+
+        // Normal (1, 0, 0) rotated +90 deg around Y must point along (0, 0, -1)
+        Vector3f transformedNormal = poseStack.last().normal().transform(new Vector3f(1.0f, 0.0f, 0.0f)).normalize();
+        assertEquals(0.0f, transformedNormal.x, EPSILON);
+        assertEquals(0.0f, transformedNormal.y, EPSILON);
+        assertEquals(-1.0f, transformedNormal.z, EPSILON);
+    }
+
+    private static final class LightSamplingTestLevel implements BlockAndTintGetter {
+        private final Map<BlockPos, BlockState> states = new HashMap<>();
+        private final Map<BlockPos, Integer> blockLights = new HashMap<>();
+        private final Map<BlockPos, Integer> skyLights = new HashMap<>();
+
+        void setBlock(BlockPos pos, BlockState state, int blockLight, int skyLight) {
+            BlockPos immutable = pos.immutable();
+            this.states.put(immutable, state);
+            this.blockLights.put(immutable, blockLight);
+            this.skyLights.put(immutable, skyLight);
+        }
+
+        @Override
+        public int getBrightness(LightLayer lightType, BlockPos pos) {
+            return lightType == LightLayer.BLOCK
+                    ? this.blockLights.getOrDefault(pos, 0)
+                    : this.skyLights.getOrDefault(pos, 0);
+        }
+
+        @Override
+        public float getShade(Direction direction, boolean shade) {
+            return 1.0f;
+        }
+
+        @Override
+        public LevelLightEngine getLightEngine() {
+            return null;
+        }
+
+        @Override
+        public int getBlockTint(BlockPos pos, ColorResolver colorResolver) {
+            return 0xFFFFFF;
+        }
+
+        @Override
+        @Nullable
+        public BlockEntity getBlockEntity(BlockPos pos) {
+            return null;
+        }
+
+        @Override
+        public BlockState getBlockState(BlockPos pos) {
+            return this.states.getOrDefault(pos, Blocks.AIR.defaultBlockState());
+        }
+
+        @Override
+        public FluidState getFluidState(BlockPos pos) {
+            return Fluids.EMPTY.defaultFluidState();
+        }
+
+        @Override
+        public int getHeight() {
+            return 384;
+        }
+
+        //? if >=1.21.4 {
+        /*@Override
+        public int getMinY() {
+            return -64;
+        }
+        *///?} else {
+        @Override
+        public int getMinBuildHeight() {
+            return -64;
+        }
+        //?}
     }
 
     private static final class TestPriorityRenderer implements ArticulatedButtonRenderer {

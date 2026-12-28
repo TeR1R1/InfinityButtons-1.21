@@ -7,6 +7,7 @@ import net.larsmans.infinitybuttons.block.custom.LampButton;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
 import net.larsmans.infinitybuttons.block.custom.consolebutton.ConsoleButton;
 import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButton;
+import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
@@ -15,6 +16,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
@@ -555,19 +557,14 @@ public final class ClientButtonAnimationRenderer {
                 continue;
             }
 
-            Vec3 projectedOrigin = SableCompat.projectOutOfSubLevel(level, Vec3.atLowerCornerOf(pos));
             boolean pendingRestore = ClientButtonAnimationManager.INSTANCE.isPendingRestore(level.dimension(), pos);
             float rawProgress = pendingRestore ? 1.0f : entry.rawProgress(gameTime, partialTick);
             float eased = pendingRestore ? 1.0f : entry.easedProgress(gameTime, partialTick);
             float interpolated = pendingRestore ? entry.targetValue() : entry.interpolatedValue(gameTime, partialTick);
-            int packedLight = LevelRenderer.getLightColor(level, pos);
+            int packedLight = resolveAnimatedBlockLight(level, pos, state);
 
             poseStack.pushPose();
-            poseStack.translate(
-                    projectedOrigin.x - cameraPos.x,
-                    projectedOrigin.y - cameraPos.y,
-                    projectedOrigin.z - cameraPos.z
-            );
+            applySubLevelBlockTransform(level, pos, cameraPos, partialTick, poseStack);
 
             if (articulated != null) {
                 articulated.render(new ArticulatedButtonRenderer.ArticulatedRenderContext(
@@ -601,6 +598,61 @@ public final class ClientButtonAnimationRenderer {
             }
         }
         return orderUsedRenderTypesForFlush(writtenTypes);
+    }
+
+    /**
+     * Merges two packed light values by taking the per-channel maximum of block light and sky light.
+     */
+    public static int mergePackedLightMax(int primaryPackedLight, int secondaryPackedLight) {
+        int blockLight = Math.max(LightTexture.block(primaryPackedLight), LightTexture.block(secondaryPackedLight));
+        int skyLight = Math.max(LightTexture.sky(primaryPackedLight), LightTexture.sky(secondaryPackedLight));
+        return LightTexture.pack(blockLight, skyLight);
+    }
+
+    /**
+     * Resolves packed light for an animated block. Standard blocks sample {@code pos} directly,
+     * while wall-embedded {@link AbstractSecretButton} blocks combine {@code pos} with the exposed
+     * front neighbor {@code pos.relative(FACING)} to prevent darkening and start/stop flicker.
+     */
+    public static int resolveAnimatedBlockLight(BlockAndTintGetter level, BlockPos pos, BlockState state) {
+        int selfLight = LevelRenderer.getLightColor(level, pos);
+        if (state.getBlock() instanceof AbstractSecretButton) {
+            return SecretButtonArticulatedRenderer.resolveExposedFaceLight(level, pos, state, selfLight);
+        }
+        return selfLight;
+    }
+
+    /**
+     * Applies camera-relative translation plus any Sable sub-level rotation and scale matrix to
+     * {@code poseStack}, keeping both vertex positions and surface normals aligned with moving ships.
+     */
+    public static void applySubLevelBlockTransform(
+            @Nullable Level level,
+            BlockPos pos,
+            Vec3 cameraPos,
+            float partialTick,
+            PoseStack poseStack
+    ) {
+        SableCompat.SubLevelBlockTransform transform =
+                SableCompat.resolveSubLevelBlockTransform(level, pos, partialTick);
+        applySubLevelBlockTransform(transform, cameraPos, poseStack);
+    }
+
+    public static void applySubLevelBlockTransform(
+            SableCompat.SubLevelBlockTransform transform,
+            Vec3 cameraPos,
+            PoseStack poseStack
+    ) {
+        Vec3 worldOrigin = transform.worldOrigin();
+        poseStack.translate(
+                worldOrigin.x - cameraPos.x,
+                worldOrigin.y - cameraPos.y,
+                worldOrigin.z - cameraPos.z
+        );
+        Matrix4f linearTransform = transform.localLinearTransform();
+        if (linearTransform != null) {
+            poseStack.mulPose(linearTransform);
+        }
     }
 
     @Nullable
@@ -653,13 +705,8 @@ public final class ClientButtonAnimationRenderer {
             double inflate = 0.04d + 0.08d * intensity;
             AABB glowBox = bounds.inflate(inflate);
 
-            Vec3 projectedOrigin = SableCompat.projectOutOfSubLevel(level, Vec3.atLowerCornerOf(pos));
             poseStack.pushPose();
-            poseStack.translate(
-                    projectedOrigin.x - cameraPos.x,
-                    projectedOrigin.y - cameraPos.y,
-                    projectedOrigin.z - cameraPos.z
-            );
+            applySubLevelBlockTransform(level, pos, cameraPos, partialTick, poseStack);
             Matrix4f matrix = poseStack.last().pose();
             float alpha = 0.36f * intensity;
             emitColoredBox(

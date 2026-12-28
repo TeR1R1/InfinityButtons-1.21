@@ -6,6 +6,7 @@ import net.larsmans.infinitybuttons.block.custom.AttachedButtonBlock;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
+import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
@@ -159,14 +160,14 @@ public class TorchButton extends AbstractHorizontalButton implements AttachedBut
             double e = pos.getY() + 0.63;
             double f = pos.getZ() + 0.5;
             Direction opposite = direction.getOpposite();
-            level.addParticle(ParticleTypes.SMOKE, d + 0.23 * opposite.getStepX(), e, f + 0.23 * opposite.getStepZ(), 0.0, 0.0, 0.0);
-            level.addParticle(this.particle, d + 0.23 * opposite.getStepX(), e, f + 0.23 * opposite.getStepZ(), 0.0, 0.0, 0.0);
+            SableCompat.addParticle(level, ParticleTypes.SMOKE, d + 0.23 * opposite.getStepX(), e, f + 0.23 * opposite.getStepZ(), 0.0, 0.0, 0.0);
+            SableCompat.addParticle(level, this.particle, d + 0.23 * opposite.getStepX(), e, f + 0.23 * opposite.getStepZ(), 0.0, 0.0, 0.0);
         } else {
             double d = pos.getX() + 0.5;
             double e = pos.getY() + 0.7;
             double f = pos.getZ() + 0.5;
-            level.addParticle(ParticleTypes.SMOKE, d, e, f, 0.0, 0.0, 0.0);
-            level.addParticle(this.particle, d, e, f, 0.0, 0.0, 0.0);
+            SableCompat.addParticle(level, ParticleTypes.SMOKE, d, e, f, 0.0, 0.0, 0.0);
+            SableCompat.addParticle(level, this.particle, d, e, f, 0.0, 0.0, 0.0);
         }
     }
 

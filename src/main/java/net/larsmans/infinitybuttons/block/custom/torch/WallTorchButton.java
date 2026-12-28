@@ -1,5 +1,6 @@
 package net.larsmans.infinitybuttons.block.custom.torch;
 
+import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
@@ -115,15 +116,15 @@ public class WallTorchButton extends TorchButton {
             double e = pos.getY() + 0.6;
             double f = pos.getZ() + 0.5;
             Direction opposite = direction.getOpposite();
-            level.addParticle(ParticleTypes.SMOKE, d + 0.05 * opposite.getStepX(), e + 0.15, f + 0.05 * opposite.getStepZ(), 0.0, 0.0, 0.0);
-            level.addParticle(this.particle, d + 0.05 * opposite.getStepX(), e + 0.15, f + 0.05 * opposite.getStepZ(), 0.0, 0.0, 0.0);
+            SableCompat.addParticle(level, ParticleTypes.SMOKE, d + 0.05 * opposite.getStepX(), e + 0.15, f + 0.05 * opposite.getStepZ(), 0.0, 0.0, 0.0);
+            SableCompat.addParticle(level, this.particle, d + 0.05 * opposite.getStepX(), e + 0.15, f + 0.05 * opposite.getStepZ(), 0.0, 0.0, 0.0);
         } else {
             double d = pos.getX() + 0.5;
             double e = pos.getY() + 0.7;
             double f = pos.getZ() + 0.5;
             Direction opposite = direction.getOpposite();
-            level.addParticle(ParticleTypes.SMOKE, d + 0.27 * opposite.getStepX(), e + 0.22, f + 0.27 * opposite.getStepZ(), 0.0, 0.0, 0.0);
-            level.addParticle(this.particle, d + 0.27 * opposite.getStepX(), e + 0.22, f + 0.27 * opposite.getStepZ(), 0.0, 0.0, 0.0);
+            SableCompat.addParticle(level, ParticleTypes.SMOKE, d + 0.27 * opposite.getStepX(), e + 0.22, f + 0.27 * opposite.getStepZ(), 0.0, 0.0, 0.0);
+            SableCompat.addParticle(level, this.particle, d + 0.27 * opposite.getStepX(), e + 0.22, f + 0.27 * opposite.getStepZ(), 0.0, 0.0, 0.0);
         }
     }
 

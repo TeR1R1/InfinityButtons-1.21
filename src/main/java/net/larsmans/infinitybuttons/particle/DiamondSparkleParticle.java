@@ -10,7 +10,23 @@ import net.minecraft.core.particles.SimpleParticleType;
 
 public class DiamondSparkleParticle extends TextureSheetParticle {
     protected DiamondSparkleParticle(ClientLevel level, double x, double y, double z, SpriteSet sprites) {
+        this(level, x, y, z, 0.0d, 0.0d, 0.0d, sprites);
+    }
+
+    protected DiamondSparkleParticle(
+            ClientLevel level,
+            double x,
+            double y,
+            double z,
+            double xd,
+            double yd,
+            double zd,
+            SpriteSet sprites
+    ) {
         super(level, x, y, z);
+        this.xd = xd;
+        this.yd = yd;
+        this.zd = zd;
         this.friction = 0.96f;
         this.quadSize *= 0.75f;
         this.hasPhysics = false;
@@ -50,6 +66,18 @@ public class DiamondSparkleParticle extends TextureSheetParticle {
         return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
     }
 
+    double velocityX() {
+        return this.xd;
+    }
+
+    double velocityY() {
+        return this.yd;
+    }
+
+    double velocityZ() {
+        return this.zd;
+    }
+
     public static class Factory implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
 
@@ -59,7 +87,7 @@ public class DiamondSparkleParticle extends TextureSheetParticle {
 
         @Override
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xd, double yd, double zd) {
-            DiamondSparkleParticle particle = new DiamondSparkleParticle(level, x, y, z, this.sprites);
+            DiamondSparkleParticle particle = new DiamondSparkleParticle(level, x, y, z, xd, yd, zd, this.sprites);
             particle.setLifetime(level.random.nextInt(30) + 10);
             particle.setAlpha(0);
             return particle;

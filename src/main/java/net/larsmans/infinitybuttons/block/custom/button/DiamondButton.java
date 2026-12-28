@@ -6,6 +6,7 @@ import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
+import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.particle.InfinityButtonsParticleTypes;
 import net.larsmans.infinitybuttons.platform.IBServices;
@@ -90,7 +91,7 @@ public class DiamondButton extends AbstractSmallButton implements HoverTextBlock
     }
 
     public void addParticle(int x1, int x2, int y1, int y2, int z1, int z2, Level level, BlockPos pos, RandomSource random) {
-        level.addParticle(InfinityButtonsParticleTypes.DIAMOND_SPARKLE.get(),
+        SableCompat.addParticle(level, InfinityButtonsParticleTypes.DIAMOND_SPARKLE.get(),
                 pos.getX() + (double) x1 / 16 + random.nextFloat() * (double) x2 / 16,
                 pos.getY() + (double) y1 / 16 + random.nextFloat() * (double) y2 / 16,
                 pos.getZ() + (double) z1 / 16 + random.nextFloat() * (double) z2 / 16,
