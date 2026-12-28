@@ -17,7 +17,7 @@
   "category": "redstone",
   "ingredients": [
     {
-      "item": "waystones:sharestone"
+      "tag": "waystones:sharestones"
     },
     {
       "item": "minecraft:stone_button"

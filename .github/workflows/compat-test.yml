@@ -24,6 +24,7 @@ on:
           - content-tech
           - content-world
           - content-decor
+          - content-adventure
       compat_mods:
         description: 'Optional comma-separated compat runtime mod IDs (overrides compat_group when set)'
         required: false
@@ -96,8 +97,8 @@ jobs:
 
           # Target/loader -> supported runtime groups with configured mods in versions/*/gradle.properties
           supported_groups = {
-              ("1.21.1", "neoforge"): ["utility", "content-tech", "content-world", "content-decor"],
-              ("1.21.1", "fabric"): ["utility", "content-tech", "content-world", "content-decor"],
+              ("1.21.1", "neoforge"): ["utility", "content-tech", "content-world", "content-decor", "content-adventure"],
+              ("1.21.1", "fabric"): ["utility", "content-tech", "content-world", "content-decor", "content-adventure"],
               ("1.21.4", "neoforge"): ["utility", "content-world"],
               ("1.21.4", "fabric"): ["utility", "content-world"],
               ("1.21.5", "neoforge"): ["utility", "content-world"],

@@ -128,6 +128,35 @@ repositories {
             includeGroup 'curse.maven'
         }
     }
+    maven {
+        name = 'WispForest'
+        url = 'https://maven.wispforest.io/releases'
+        content {
+            includeGroup 'io.wispforest'
+            includeGroup 'io.wispforest.endec'
+        }
+    }
+    maven {
+        name = 'AetherNitrogen'
+        url = 'https://packages.aether-mod.net/Nitrogen'
+        content {
+            includeGroup 'com.aetherteam.nitrogen'
+        }
+    }
+    maven {
+        name = 'AetherCumulus'
+        url = 'https://packages.aether-mod.net/Cumulus'
+        content {
+            includeGroup 'com.aetherteam.cumulus'
+        }
+    }
+    maven {
+        name = 'JitPack'
+        url = 'https://jitpack.io'
+        content {
+            includeGroup 'com.github.Chocohead'
+        }
+    }
 }
 
 base {
@@ -156,6 +185,16 @@ def handcraftedVersion = findProperty('handcrafted_version')?.toString()?.trim()
 def resourcefulLibVersion = findProperty('resourceful_lib_version')?.toString()?.trim()
 def myNethersDelightVersion = findProperty('mynethersdelight_version')?.toString()?.trim()
 def twilightForestVersion = findProperty('twilightforest_version')?.toString()?.trim()
+def aetherVersion = findProperty('aether_version')?.toString()?.trim()
+def accessoriesVersion = findProperty('accessories_version')?.toString()?.trim()
+def owoLibVersion = findProperty('owo_lib_version')?.toString()?.trim()
+def anotherFurnitureVersion = findProperty('another_furniture_version')?.toString()?.trim()
+def deeperDarkerVersion = findProperty('deeperdarker_version')?.toString()?.trim()
+def kyanitePortalsVersion = findProperty('kyanite_portals_version')?.toString()?.trim()
+def exposureVersion = findProperty('exposure_version')?.toString()?.trim()
+def forgeConfigApiPortVersion = findProperty('forge_config_api_port_version')?.toString()?.trim()
+def waystonesVersion = findProperty('waystones_version')?.toString()?.trim()
+def balmVersion = findProperty('balm_version')?.toString()?.trim()
 
 // Opt-in multi-mod runtime testing via -PcompatRuntime=true, optional -PcompatRuntimeTarget=<target1,target2>,
 // optional -PcompatRuntimeGroup=<group>, and optional -PcompatRuntimeMods=<comma-separated mod keys or group names>.
@@ -192,49 +231,62 @@ if (compatRuntimeRequested) {
 }
 def compatRuntimeEnabled = compatRuntimeRequested && compatRuntimeInScope
 def compatRuntimeGroups = [
-        'utility'      : ['jade', 'jei', 'emi', 'rei', 'wthit', 'sable', 'top'],
-        'content-tech' : ['create', 'supplementaries'],
-        'content-world': ['biomesoplenty', 'twilightforest'],
-        'content-decor': ['farmersdelight', 'mynethersdelight', 'handcrafted'],
+        'utility'          : ['jade', 'jei', 'emi', 'rei', 'wthit', 'sable', 'top'],
+        'content-tech'     : ['create', 'supplementaries'],
+        'content-world'    : ['biomesoplenty', 'twilightforest'],
+        'content-decor'    : ['farmersdelight', 'mynethersdelight', 'handcrafted', 'another_furniture', 'exposure'],
+        'content-adventure': ['aether', 'deeperdarker', 'waystones'],
 ]
 def compatRuntimeCatalog = isNeoForge ? [
-        jade            : [modId: 'jade', coords: jadeVersion ? ["maven.modrinth:jade:${jadeVersion}"] : []],
-        jei             : [modId: 'jei', coords: jeiVersion ? ["mezz.jei:jei-${mcVersion}-neoforge:${jeiVersion}"] : []],
-        emi             : [modId: 'emi', coords: emiVersion ? ["dev.emi:emi-neoforge:${emiVersion}"] : []],
-        rei             : [modId: 'roughlyenoughitems', coords: reiVersion ? ["me.shedaniel:RoughlyEnoughItems-neoforge:${reiVersion}"] : []],
-        wthit           : [modId: 'wthit', coords: wthitVersion ? ["mcp.mobius.waila:wthit:${wthitVersion}"] : []],
-        sable           : [modId: null, coords: sableCompanionVersion ? ["dev.ryanhcode.sable-companion:sable-companion-common-${mcVersion}:${sableCompanionVersion}"] : []],
-        top             : [modId: 'theoneprobe', coords: topVersion ? ["mcjty.theoneprobe:theoneprobe:${topVersion}"] : []],
-        create          : [modId: 'create', coords: createRuntimeVersion ? ["maven.modrinth:create:${createRuntimeVersion}"] : []],
-        biomesoplenty   : [modId: 'biomesoplenty', coords: (biomesOPlentyVersion && terraBlenderVersion && glitchCoreVersion) ? [
+        jade             : [modId: 'jade', coords: jadeVersion ? ["maven.modrinth:jade:${jadeVersion}"] : []],
+        jei              : [modId: 'jei', coords: jeiVersion ? ["mezz.jei:jei-${mcVersion}-neoforge:${jeiVersion}"] : []],
+        emi              : [modId: 'emi', coords: emiVersion ? ["dev.emi:emi-neoforge:${emiVersion}"] : []],
+        rei              : [modId: 'roughlyenoughitems', coords: reiVersion ? ["me.shedaniel:RoughlyEnoughItems-neoforge:${reiVersion}"] : []],
+        wthit            : [modId: 'wthit', coords: wthitVersion ? ["mcp.mobius.waila:wthit:${wthitVersion}"] : []],
+        sable            : [modId: null, coords: sableCompanionVersion ? ["dev.ryanhcode.sable-companion:sable-companion-common-${mcVersion}:${sableCompanionVersion}"] : []],
+        top              : [modId: 'theoneprobe', coords: topVersion ? ["mcjty.theoneprobe:theoneprobe:${topVersion}"] : []],
+        create           : [modId: 'create', coords: createRuntimeVersion ? ["maven.modrinth:create:${createRuntimeVersion}"] : []],
+        biomesoplenty    : [modId: 'biomesoplenty', coords: (biomesOPlentyVersion && terraBlenderVersion && glitchCoreVersion) ? [
                 "maven.modrinth:biomes-o-plenty:${biomesOPlentyVersion}",
                 "maven.modrinth:terrablender:${terraBlenderVersion}",
                 "maven.modrinth:glitchcore:${glitchCoreVersion}",
         ] : []],
-        supplementaries : [modId: 'supplementaries', coords: (supplementariesVersion && moonlightVersion) ? [
+        supplementaries  : [modId: 'supplementaries', coords: (supplementariesVersion && moonlightVersion) ? [
                 "maven.modrinth:supplementaries:${supplementariesVersion}",
                 "maven.modrinth:moonlight:${moonlightVersion}",
         ] : []],
-        farmersdelight  : [modId: 'farmersdelight', coords: farmersDelightVersion ? ["maven.modrinth:farmers-delight:${farmersDelightVersion}"] : []],
-        handcrafted     : [modId: 'handcrafted', coords: (handcraftedVersion && resourcefulLibVersion) ? [
+        farmersdelight   : [modId: 'farmersdelight', coords: farmersDelightVersion ? ["maven.modrinth:farmers-delight:${farmersDelightVersion}"] : []],
+        handcrafted      : [modId: 'handcrafted', coords: (handcraftedVersion && resourcefulLibVersion) ? [
                 "maven.modrinth:handcrafted:${handcraftedVersion}",
                 "maven.modrinth:resourceful-lib:${resourcefulLibVersion}",
         ] : []],
-        mynethersdelight: [modId: 'mynethersdelight', coords: (myNethersDelightVersion && farmersDelightVersion) ? [
+        mynethersdelight : [modId: 'mynethersdelight', coords: (myNethersDelightVersion && farmersDelightVersion) ? [
                 "maven.modrinth:my-nethers-delight:${myNethersDelightVersion}",
                 "maven.modrinth:farmers-delight:${farmersDelightVersion}",
         ] : []],
-        twilightforest  : [modId: 'twilightforest', coords: twilightForestVersion ? ["curse.maven:the-twilight-forest-227639:${twilightForestVersion}"] : []],
+        twilightforest   : [modId: 'twilightforest', coords: twilightForestVersion ? ["curse.maven:the-twilight-forest-227639:${twilightForestVersion}"] : []],
+        aether           : [modId: 'aether', coords: (aetherVersion && accessoriesVersion && owoLibVersion) ? [
+                "maven.modrinth:aether:${aetherVersion}",
+                "maven.modrinth:accessories:${accessoriesVersion}",
+                "maven.modrinth:owo-lib:${owoLibVersion}",
+        ] : []],
+        another_furniture: [modId: 'another_furniture', coords: anotherFurnitureVersion ? ["maven.modrinth:another-furniture:${anotherFurnitureVersion}"] : []],
+        deeperdarker     : [modId: 'deeperdarker', coords: deeperDarkerVersion ? ["maven.modrinth:deeperdarker:${deeperDarkerVersion}"] : []],
+        exposure         : [modId: 'exposure', coords: exposureVersion ? ["maven.modrinth:exposure:${exposureVersion}"] : []],
+        waystones        : [modId: 'waystones', coords: (waystonesVersion && balmVersion) ? [
+                "maven.modrinth:waystones:${waystonesVersion}",
+                "maven.modrinth:balm:${balmVersion}",
+        ] : []],
 ] : [
-        jade            : [modId: 'jade', coords: jadeVersion ? ["maven.modrinth:jade:${jadeVersion}"] : []],
-        jei             : [modId: 'jei', coords: (jeiVersion && mcVersion != '1.21.4') ? ["mezz.jei:jei-${mcVersion}-fabric:${jeiVersion}"] : []],
-        emi             : [modId: 'emi', coords: emiVersion ? ["dev.emi:emi-fabric:${emiVersion}"] : []],
-        rei             : [modId: 'roughlyenoughitems', coords: reiVersion ? ["me.shedaniel:RoughlyEnoughItems-fabric:${reiVersion}"] : []],
-        wthit           : [modId: 'wthit', coords: wthitVersion ? ["mcp.mobius.waila:wthit:${wthitVersion}"] : []],
-        sable           : [modId: null, coords: sableCompanionVersion ? ["dev.ryanhcode.sable-companion:sable-companion-fabric-${mcVersion}:${sableCompanionVersion}"] : []],
-        top             : [modId: 'theoneprobe', coords: []],
-        create          : [modId: 'create', coords: []],
-        biomesoplenty   : [modId: 'biomesoplenty', coords: (biomesOPlentyVersion && terraBlenderVersion && glitchCoreVersion) ? [
+        jade             : [modId: 'jade', coords: jadeVersion ? ["maven.modrinth:jade:${jadeVersion}"] : []],
+        jei              : [modId: 'jei', coords: (jeiVersion && mcVersion != '1.21.4') ? ["mezz.jei:jei-${mcVersion}-fabric:${jeiVersion}"] : []],
+        emi              : [modId: 'emi', coords: emiVersion ? ["dev.emi:emi-fabric:${emiVersion}"] : []],
+        rei              : [modId: 'roughlyenoughitems', coords: reiVersion ? ["me.shedaniel:RoughlyEnoughItems-fabric:${reiVersion}"] : []],
+        wthit            : [modId: 'wthit', coords: wthitVersion ? ["mcp.mobius.waila:wthit:${wthitVersion}"] : []],
+        sable            : [modId: null, coords: sableCompanionVersion ? ["dev.ryanhcode.sable-companion:sable-companion-fabric-${mcVersion}:${sableCompanionVersion}"] : []],
+        top              : [modId: 'theoneprobe', coords: []],
+        create           : [modId: 'create', coords: []],
+        biomesoplenty    : [modId: 'biomesoplenty', coords: (biomesOPlentyVersion && terraBlenderVersion && glitchCoreVersion) ? [
                 "maven.modrinth:biomes-o-plenty:${biomesOPlentyVersion}",
                 "maven.modrinth:terrablender:${terraBlenderVersion}",
                 "maven.modrinth:glitchcore:${glitchCoreVersion}",
@@ -243,20 +295,64 @@ def compatRuntimeCatalog = isNeoForge ? [
                 'com.electronwill.night-config:core:3.6.7',
                 'com.electronwill.night-config:toml:3.6.7',
         ] : []],
-        supplementaries : [modId: 'supplementaries', coords: (supplementariesVersion && moonlightVersion) ? [
+        supplementaries  : [modId: 'supplementaries', coords: (supplementariesVersion && moonlightVersion) ? [
                 "maven.modrinth:supplementaries:${supplementariesVersion}",
                 "maven.modrinth:moonlight:${moonlightVersion}",
         ] : []],
-        farmersdelight  : [modId: 'farmersdelight', coords: farmersDelightVersion ? ["maven.modrinth:farmers-delight-refabricated:${farmersDelightVersion}"] : []],
-        handcrafted     : [modId: 'handcrafted', coords: (handcraftedVersion && resourcefulLibVersion) ? [
+        farmersdelight   : [modId: 'farmersdelight', coords: farmersDelightVersion ? [
+                "maven.modrinth:farmers-delight-refabricated:${farmersDelightVersion}",
+                'com.github.Chocohead:Fabric-ASM:v2.3',
+        ] : []],
+        handcrafted      : [modId: 'handcrafted', coords: (handcraftedVersion && resourcefulLibVersion) ? [
                 "maven.modrinth:handcrafted:${handcraftedVersion}",
                 "maven.modrinth:resourceful-lib:${resourcefulLibVersion}",
         ] : []],
-        mynethersdelight: [modId: 'mynethersdelight', coords: (myNethersDelightVersion && farmersDelightVersion) ? [
+        mynethersdelight : [modId: 'mynethersdelight', coords: (myNethersDelightVersion && farmersDelightVersion) ? [
                 "maven.modrinth:my-nethers-delight-refabricated:${myNethersDelightVersion}",
                 "maven.modrinth:farmers-delight-refabricated:${farmersDelightVersion}",
+                'com.github.Chocohead:Fabric-ASM:v2.3',
         ] : []],
-        twilightforest  : [modId: 'twilightforest', coords: []],
+        twilightforest   : [modId: 'twilightforest', coords: []],
+        aether           : [modId: 'aether', coords: (aetherVersion && accessoriesVersion && owoLibVersion && forgeConfigApiPortVersion) ? [
+                "maven.modrinth:aether:${aetherVersion}",
+                "maven.modrinth:accessories:${accessoriesVersion}",
+                "maven.modrinth:owo-lib:${owoLibVersion}",
+                "maven.modrinth:forge-config-api-port:${forgeConfigApiPortVersion}",
+                'com.aetherteam.cumulus:cumulus_menus:1.21.1-2.0.7-fabric',
+                'com.aetherteam.nitrogen:nitrogen_internals:1.21.1-1.1.21-fabric',
+                'me.shedaniel:mm:2.4.1',
+        ] : [], extraLocalRuntimeCoords: (aetherVersion && accessoriesVersion && owoLibVersion && forgeConfigApiPortVersion) ? [
+                'io.wispforest:endec:0.1.5.1',
+                'io.wispforest.endec:gson:0.1.3.1',
+                'io.wispforest.endec:jankson:0.1.3.1',
+                'io.wispforest.endec:netty:0.1.2',
+                'blue.endless:jankson:1.2.2',
+                'com.electronwill.night-config:core:3.8.0',
+                'com.electronwill.night-config:toml:3.8.0',
+        ] : []],
+        another_furniture: [modId: 'another_furniture', coords: anotherFurnitureVersion ? ["maven.modrinth:another-furniture:${anotherFurnitureVersion}"] : []],
+        deeperdarker     : [modId: 'deeperdarker', coords: (deeperDarkerVersion && kyanitePortalsVersion && owoLibVersion) ? [
+                "maven.modrinth:deeperdarker:${deeperDarkerVersion}",
+                "maven.modrinth:kyanite-portals:${kyanitePortalsVersion}",
+                "maven.modrinth:owo-lib:${owoLibVersion}",
+        ] : [], extraLocalRuntimeCoords: (deeperDarkerVersion && kyanitePortalsVersion && owoLibVersion) ? [
+                'io.wispforest:endec:0.1.5.1',
+                'io.wispforest.endec:gson:0.1.3.1',
+                'io.wispforest.endec:jankson:0.1.3.1',
+                'io.wispforest.endec:netty:0.1.2',
+                'blue.endless:jankson:1.2.2',
+        ] : []],
+        exposure         : [modId: 'exposure', coords: (exposureVersion && forgeConfigApiPortVersion) ? [
+                "maven.modrinth:exposure:${exposureVersion}",
+                "maven.modrinth:forge-config-api-port:${forgeConfigApiPortVersion}",
+        ] : [], extraLocalRuntimeCoords: (exposureVersion && forgeConfigApiPortVersion) ? [
+                'com.electronwill.night-config:core:3.8.0',
+                'com.electronwill.night-config:toml:3.8.0',
+        ] : []],
+        waystones        : [modId: 'waystones', coords: (waystonesVersion && balmVersion) ? [
+                "maven.modrinth:waystones:${waystonesVersion}",
+                "maven.modrinth:balm:${balmVersion}",
+        ] : []],
 ]
 
 def attachedCompatMods = []
@@ -286,10 +382,12 @@ if (compatRuntimeEnabled) {
     }
     requestedCompatMods = requestedCompatMods.unique()
 
+    def skippedCompatReasons = []
     requestedCompatMods.each { modKey ->
         if (!compatRuntimeCatalog.containsKey(modKey)) {
             logger.warn("[compatRuntime] Skipping unsupported compat runtime mod '{}' for {}-{} (supported mods: {}; groups: {}).",
                     modKey, mcVersion, loader, compatRuntimeCatalog.keySet().join(', '), compatRuntimeGroups.keySet().join(', '))
+            skippedCompatReasons.add("${modKey} (unsupported mod key)")
             return
         }
         def entry = compatRuntimeCatalog[modKey]
@@ -297,6 +395,7 @@ if (compatRuntimeEnabled) {
         if (!coords || coords.isEmpty()) {
             logger.warn("[compatRuntime] Skipping '{}' for {}-{}: no version property is configured for this target.",
                     modKey, mcVersion, loader)
+            skippedCompatReasons.add("${modKey} (no version property configured for ${mcVersion}-${loader})")
             return
         }
         attachedCompatCoords.addAll(coords)
@@ -309,10 +408,19 @@ if (compatRuntimeEnabled) {
             expectedCompatModIds.add(entry.modId as String)
         }
     }
+
+    if (!requestedCompatMods.isEmpty() && attachedCompatCoords.isEmpty()) {
+        throw new GradleException(
+                "[compatRuntime] No runtime coordinates resolved for target '${mcVersion}-${loader}' "
+                        + "(requested mods: ${requestedCompatMods.join(', ')}; skipped: ${skippedCompatReasons.join('; ')}). "
+                        + "Configure the required version properties in versions/${mcVersion}-${loader}/gradle.properties "
+                        + "or target a supported loader."
+        )
+    }
 }
 
-def expectedNeoForgeModGameTestCount = 66
-def expectedFabricModGameTestCount = 65
+def expectedNeoForgeModGameTestCount = 71
+def expectedFabricModGameTestCount = 70
 def expectedModGameTestCount = isNeoForge ? expectedNeoForgeModGameTestCount : expectedFabricModGameTestCount
 
 def explicitExpectedCompatMods = providers.gradleProperty('expectedCompatMods')
@@ -673,7 +781,13 @@ dependencies {
     if (compatRuntimeEnabled) {
         def compatRuntimeConfig = isNeoForge ? 'localRuntime' : 'modLocalRuntime'
         attachedCompatCoords.each { coord ->
-            add(compatRuntimeConfig, coord)
+            if (!isNeoForge && (coord.startsWith('com.aetherteam.cumulus:') || coord.startsWith('com.aetherteam.nitrogen:'))) {
+                add(compatRuntimeConfig, coord) {
+                    transitive = false
+                }
+            } else {
+                add(compatRuntimeConfig, coord)
+            }
         }
         attachedExtraLocalRuntimeCoords.each { coord ->
             add('localRuntime', coord)

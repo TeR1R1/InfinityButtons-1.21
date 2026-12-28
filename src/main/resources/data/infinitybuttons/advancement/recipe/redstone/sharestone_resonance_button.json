@@ -25,9 +25,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "waystones:sharestone"
-            ]
+            "items": "#waystones:sharestones"
           }
         ]
       },

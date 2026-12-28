@@ -609,6 +609,51 @@ public final class FabricInfinityButtonsGameTests {
     public void supplementariesMechanismButtonsInteractSignalAndReset(GameTestHelper helper) {
         CrossModCompatibilityGameTests.supplementariesMechanismButtonsInteractSignalAndReset(helper);
     }
+
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 100)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
+    //?}
+    public void aetherCelestialButtonsBehaviorLightingAndReset(GameTestHelper helper) {
+        CrossModCompatibilityGameTests.aetherCelestialButtonsBehaviorLightingAndReset(helper);
+    }
+
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 100)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
+    //?}
+    public void anotherFurnitureServiceBellButtonInteractSignalAndReset(GameTestHelper helper) {
+        CrossModCompatibilityGameTests.anotherFurnitureServiceBellButtonInteractSignalAndReset(helper);
+    }
+
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 100)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
+    //?}
+    public void deeperDarkerButtonsBehaviorLightingAndReset(GameTestHelper helper) {
+        CrossModCompatibilityGameTests.deeperDarkerButtonsBehaviorLightingAndReset(helper);
+    }
+
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 100)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
+    //?}
+    public void exposureLightroomButtonInteractLightingAndReset(GameTestHelper helper) {
+        CrossModCompatibilityGameTests.exposureLightroomButtonInteractLightingAndReset(helper);
+    }
+
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 100)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
+    //?}
+    public void waystonesRunicButtonsBehaviorLightingAndReset(GameTestHelper helper) {
+        CrossModCompatibilityGameTests.waystonesRunicButtonsBehaviorLightingAndReset(helper);
+    }
 }
 *///?} else {
 public final class FabricInfinityButtonsGameTests {
