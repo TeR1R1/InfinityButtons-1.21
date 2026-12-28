@@ -398,6 +398,7 @@ class AssetIntegrityTest {
                 "exposure",
                 "farmersdelight",
                 "handcrafted",
+                "lootr",
                 "mynethersdelight",
                 "supplementaries",
                 "tomsstorage",

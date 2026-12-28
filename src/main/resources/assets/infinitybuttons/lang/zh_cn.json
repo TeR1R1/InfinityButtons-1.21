@@ -442,5 +442,8 @@
   "block.infinitybuttons.toms_inventory_connector_secret_button": "物品连接器秘密按钮",
   "block.infinitybuttons.toms_trim_secret_button": "存储装饰边块秘密按钮",
   "block.infinitybuttons.toms_storage_terminal_button": "存储终端开关按钮",
-  "block.infinitybuttons.toms_crafting_terminal_button": "合成终端开关按钮"
+  "block.infinitybuttons.toms_crafting_terminal_button": "合成终端开关按钮",
+  "block.infinitybuttons.lootr_trophy_button": "战利品奖杯机关按钮",
+  "block.infinitybuttons.lootr_barrel_secret_button": "战利品木桶秘密按钮",
+  "block.infinitybuttons.lootr_opened_barrel_secret_button": "已开启战利品木桶秘密按钮"
 }

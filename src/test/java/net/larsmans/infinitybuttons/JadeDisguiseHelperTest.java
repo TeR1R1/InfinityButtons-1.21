@@ -18,6 +18,8 @@ import net.larsmans.infinitybuttons.compat.core.CompatSecretButtonStyle;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedOvenSecretButton;
 import net.larsmans.infinitybuttons.compat.jade.JadeDisguiseHelper;
+import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
+import net.larsmans.infinitybuttons.compat.lootr.LootrSecretButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherStoveSecretButton;
 import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageBlocks;
 import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageSecretButton;
@@ -602,6 +604,39 @@ class JadeDisguiseHelperTest {
         assertEquals(
                 Blocks.FURNACE.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.EAST),
                 DisguiseHelper.resolveDisguiseState(eastState),
+                "Horizontal disguise target should preserve FACING direction"
+        );
+    }
+
+    @Test
+    void testLootrTrophyAndBarrelSecretButtonsDisguiseCategory() {
+        for (Block block : List.of(
+                constructTestBlock(LootrBlocks.LOOTR_TROPHY_BUTTON::createUnregisteredInstance),
+                constructTestBlock(LootrBlocks.LOOTR_BARREL_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(LootrBlocks.LOOTR_OPENED_BARREL_SECRET_BUTTON::createUnregisteredInstance)
+        )) {
+            assertEquals(
+                    DisguiseHelper.Category.SECRET_BUTTON,
+                    DisguiseHelper.getCategory(block),
+                    () -> "Expected SECRET_BUTTON disguise category for " + block.getClass().getSimpleName()
+            );
+            assertNull(
+                    DisguiseHelper.resolveDisguiseState(block.defaultBlockState()),
+                    "Lootr button disguise should resolve to null when lootr is absent"
+            );
+        }
+
+        LootrSecretButton horizontalBarrel = constructTestBlock(() -> new LootrSecretButton(
+                testBlockProperties("lootr_barrel_disguise_test"),
+                LootrSecretButton.Variant.BARREL,
+                () -> Blocks.FURNACE
+        ));
+        BlockState southState = horizontalBarrel.defaultBlockState()
+                .setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH)
+                .setValue(AbstractSecretButton.PRESSED, true);
+        assertEquals(
+                Blocks.FURNACE.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH),
+                DisguiseHelper.resolveDisguiseState(southState),
                 "Horizontal disguise target should preserve FACING direction"
         );
     }

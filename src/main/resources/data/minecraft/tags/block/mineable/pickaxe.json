@@ -385,6 +385,10 @@
     {
       "id": "infinitybuttons:toms_filing_cabinet_secret_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:lootr_trophy_button",
+      "required": false
     }
   ]
 }

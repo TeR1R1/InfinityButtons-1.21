@@ -442,5 +442,8 @@
   "block.infinitybuttons.toms_inventory_connector_secret_button": "Botón secreto de conector de inventario",
   "block.infinitybuttons.toms_trim_secret_button": "Botón secreto de moldura de inventario",
   "block.infinitybuttons.toms_storage_terminal_button": "Botón interruptor de terminal de almacenamiento",
-  "block.infinitybuttons.toms_crafting_terminal_button": "Botón interruptor de terminal de fabricación"
+  "block.infinitybuttons.toms_crafting_terminal_button": "Botón interruptor de terminal de fabricación",
+  "block.infinitybuttons.lootr_trophy_button": "Botón de trofeo de Lootr",
+  "block.infinitybuttons.lootr_barrel_secret_button": "Botón secreto de barril de Lootr",
+  "block.infinitybuttons.lootr_opened_barrel_secret_button": "Botón secreto de barril de Lootr abierto"
 }

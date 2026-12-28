@@ -43,6 +43,8 @@ import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedCompat;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedPropButton;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedTrophyButton;
+import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
+import net.larsmans.infinitybuttons.compat.lootr.LootrCompat;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.HoglinTrophyButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightCompat;
@@ -562,6 +564,20 @@ class BlockRenderLayerTest {
     }
 
     @Test
+    void testLootrTrophyButtonClassifiesAsCutoutWhileBarrelsRemainOpaque() {
+        Block trophy = TestBlockFactory.constructCompatTestBlock(LootrBlocks.LOOTR_TROPHY_BUTTON);
+        Block barrel = TestBlockFactory.constructCompatTestBlock(LootrBlocks.LOOTR_BARREL_SECRET_BUTTON);
+        Block openedBarrel = TestBlockFactory.constructCompatTestBlock(LootrBlocks.LOOTR_OPENED_BARREL_SECRET_BUTTON);
+
+        assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT, BlockRenderLayerHelper.classify(trophy));
+        assertTrue(BlockRenderLayerHelper.isCutoutBlock(trophy));
+        assertNull(BlockRenderLayerHelper.classify(barrel));
+        assertFalse(BlockRenderLayerHelper.isCutoutBlock(barrel));
+        assertNull(BlockRenderLayerHelper.classify(openedBarrel));
+        assertFalse(BlockRenderLayerHelper.isCutoutBlock(openedBarrel));
+    }
+
+    @Test
     void testAllBlockModelsUseMinecraftNamespacedRenderType() throws IOException {
         Path blockModelsDir = resolveAssetsDirectory().resolve("models/block");
         assertTrue(Files.isDirectory(blockModelsDir), "Expected block models directory");
@@ -622,6 +638,7 @@ class BlockRenderLayerTest {
         compatRegistries.add(ExposureBlocks.BLOCKS);
         compatRegistries.add(AetherBlocks.BLOCKS);
         compatRegistries.add(TomsStorageBlocks.BLOCKS);
+        compatRegistries.add(LootrBlocks.BLOCKS);
         //? if neoforge {
         compatRegistries.add(TwilightForestBlocks.BLOCKS);
         //?}
@@ -768,14 +785,15 @@ class BlockRenderLayerTest {
         compatBranches.put(ExposureCompat.EXPOSURE_MOD_ID, ExposureBlocks.BLOCKS);
         compatBranches.put(AetherCompat.AETHER_MOD_ID, AetherBlocks.BLOCKS);
         compatBranches.put(TomsStorageCompat.TOMS_STORAGE_MOD_ID, TomsStorageBlocks.BLOCKS);
+        compatBranches.put(LootrCompat.LOOTR_MOD_ID, LootrBlocks.BLOCKS);
         //? if neoforge {
         compatBranches.put(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, TwilightForestBlocks.BLOCKS);
         //?}
 
         //? if neoforge {
-        assertEquals(13, compatBranches.size(), "Expected all 13 compat branches on NeoForge");
+        assertEquals(14, compatBranches.size(), "Expected all 14 compat branches on NeoForge");
         //?} else {
-        /*assertEquals(12, compatBranches.size(), "Expected all 12 compat branches on Fabric");
+        /*assertEquals(13, compatBranches.size(), "Expected all 13 compat branches on Fabric");
         *///?}
 
         Set<String> coreEntryPaths = new HashSet<>();
