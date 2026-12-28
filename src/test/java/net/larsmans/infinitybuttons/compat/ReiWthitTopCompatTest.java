@@ -148,6 +148,57 @@ class ReiWthitTopCompatTest {
                 "Copper button wax-off map must be populated for REI wax-scraping displays");
         assertFalse(InfinityButtonsUtil.PREVIOUS_BY_BLOCK.get().isEmpty(),
                 "Copper button scrape map must be populated for REI oxidation-scraping displays");
+        assertFalse(InfinityButtonsUtil.STICKY_ON_BY_BLOCK.get().isEmpty(),
+                "Copper button sticky-on map must be populated for REI sticky copper displays");
+        assertFalse(InfinityButtonsUtil.STICKY_OFF_BY_BLOCK.get().isEmpty(),
+                "Copper button sticky-off map must be populated for REI sticky copper scraping displays");
+        assertEquals(
+                InfinityButtonsUtil.STICKY_ON_BY_BLOCK.get().size(),
+                InfinityButtonsUtil.STICKY_OFF_BY_BLOCK.get().size(),
+                "STICKY_ON_BY_BLOCK and STICKY_OFF_BY_BLOCK must have matching sizes"
+        );
+        assertEquals(
+                InfinityButtonsUtil.STICKY_ON_BY_BLOCK.get().inverse(),
+                InfinityButtonsUtil.STICKY_OFF_BY_BLOCK.get(),
+                "STICKY_OFF_BY_BLOCK must be the exact inverse of STICKY_ON_BY_BLOCK"
+        );
+    }
+
+    @Test
+    void testReiPluginRegistersStickyCopperInteractionsWithAccurateTools() throws IOException {
+        Path reiPluginSource = resolveMainSourcesRoot()
+                .resolve("net/larsmans/infinitybuttons/compat/rei/InfinityButtonsReiPlugin.java");
+        String source = Files.readString(reiPluginSource, StandardCharsets.UTF_8);
+
+        assertTrue(source.contains("InfinityButtonsUtil.STICKY_ON_BY_BLOCK"),
+                "InfinityButtonsReiPlugin must register STICKY_ON_BY_BLOCK interactions");
+        assertTrue(source.contains("Items.HONEY_BOTTLE"),
+                "InfinityButtonsReiPlugin must use Items.HONEY_BOTTLE for STICKY_ON_BY_BLOCK");
+        assertTrue(source.contains("DefaultCustomShapelessDisplay"),
+                "InfinityButtonsReiPlugin must use DefaultCustomShapelessDisplay for STICKY_ON_BY_BLOCK instead of honeycomb DefaultWaxingDisplay");
+        assertTrue(source.contains("InfinityButtonsUtil.STICKY_OFF_BY_BLOCK"),
+                "InfinityButtonsReiPlugin must register STICKY_OFF_BY_BLOCK interactions");
+        assertTrue(source.contains("DefaultWaxScrapingDisplay"),
+                "InfinityButtonsReiPlugin must use DefaultWaxScrapingDisplay for axe scraping");
+
+        int stickyOnIndex = source.indexOf("InfinityButtonsUtil.STICKY_ON_BY_BLOCK");
+        int stickyOffIndex = source.indexOf("InfinityButtonsUtil.STICKY_OFF_BY_BLOCK");
+        assertTrue(stickyOnIndex >= 0 && stickyOffIndex > stickyOnIndex);
+        String stickyOnBlock = source.substring(stickyOnIndex, stickyOffIndex);
+        assertFalse(stickyOnBlock.contains("DefaultWaxingDisplay"),
+                "STICKY_ON_BY_BLOCK must not reuse DefaultWaxingDisplay (honeycomb icon)");
+    }
+
+    private static Path resolveMainSourcesRoot() {
+        Path current = Path.of("").toAbsolutePath().normalize();
+        while (current != null) {
+            Path candidate = current.resolve("src/main/java");
+            if (Files.isDirectory(candidate)) {
+                return candidate;
+            }
+            current = current.getParent();
+        }
+        throw new IllegalStateException("Could not locate src/main/java from " + Path.of("").toAbsolutePath());
     }
 
     @Test

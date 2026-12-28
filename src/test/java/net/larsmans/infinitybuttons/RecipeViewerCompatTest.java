@@ -5,7 +5,9 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
 import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
+import net.larsmans.infinitybuttons.compat.DisguiseHelper;
 import net.larsmans.infinitybuttons.compat.RecipeViewerInfoHelper;
+import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
@@ -143,6 +145,10 @@ class RecipeViewerCompatTest {
         Block createSecret = constructTestBlock(CreateBlocks.CUT_ANDESITE_BRICK_SECRET_BUTTON::createUnregisteredInstance);
         Block bopSecret = constructTestBlock(BopBlocks.BRIMSTONE_BRICK_SECRET_BUTTON::createUnregisteredInstance);
         Block suppSecret = constructTestBlock(SupplementariesBlocks.CHECKER_BLOCK_SECRET_BUTTON::createUnregisteredInstance);
+        Block suppFaucet = constructTestBlock(SupplementariesBlocks.FAUCET_BUTTON::createUnregisteredInstance);
+        Block suppCrank = constructTestBlock(SupplementariesBlocks.CRANK_BUTTON::createUnregisteredInstance);
+        Block suppHourglass = constructTestBlock(SupplementariesBlocks.HOURGLASS_BUTTON::createUnregisteredInstance);
+        Block afServiceBell = constructTestBlock(AnotherFurnitureBlocks.SERVICE_BELL_BUTTON::createUnregisteredInstance);
         Block fdSecret = constructTestBlock(FarmersDelightBlocks.TATAMI_SECRET_BUTTON::createUnregisteredInstance);
         Block fdKitchen = constructTestBlock(FarmersDelightBlocks.CUTTING_BOARD_BUTTON::createUnregisteredInstance);
         Block handcraftedSecret = constructTestBlock(HandcraftedBlocks.OVEN_SECRET_BUTTON::createUnregisteredInstance);
@@ -163,6 +169,14 @@ class RecipeViewerCompatTest {
         items.put(bopSecret, Items.SPRUCE_PLANKS);
         ids.put(suppSecret, SupplementariesBlocks.CHECKER_BLOCK_SECRET_BUTTON.getId());
         items.put(suppSecret, Items.DEEPSLATE_TILES);
+        ids.put(suppFaucet, SupplementariesBlocks.FAUCET_BUTTON.getId());
+        items.put(suppFaucet, Items.IRON_INGOT);
+        ids.put(suppCrank, SupplementariesBlocks.CRANK_BUTTON.getId());
+        items.put(suppCrank, Items.LEVER);
+        ids.put(suppHourglass, SupplementariesBlocks.HOURGLASS_BUTTON.getId());
+        items.put(suppHourglass, Items.SAND);
+        ids.put(afServiceBell, AnotherFurnitureBlocks.SERVICE_BELL_BUTTON.getId());
+        items.put(afServiceBell, Items.BELL);
         ids.put(fdSecret, FarmersDelightBlocks.TATAMI_SECRET_BUTTON.getId());
         items.put(fdSecret, Items.HAY_BLOCK);
         ids.put(fdKitchen, FarmersDelightBlocks.CUTTING_BOARD_BUTTON.getId());
@@ -191,15 +205,54 @@ class RecipeViewerCompatTest {
         );
 
         //? if neoforge {
-        assertEquals(9, secretStacks.size(),
-                "Expected core + all 7 compat mods' secret/kitchen buttons, excluding foreign namespace and AIR items");
+        assertEquals(13, secretStacks.size(),
+                "Expected core + all compat secret/kitchen/mechanism buttons, excluding foreign namespace and AIR items");
         //?} else {
-        /*assertEquals(8, secretStacks.size(),
-                "Expected core + all 6 Fabric compat mods' secret/kitchen buttons, excluding foreign namespace and AIR items");
+        /*assertEquals(12, secretStacks.size(),
+                "Expected core + all Fabric compat secret/kitchen/mechanism buttons, excluding foreign namespace and AIR items");
         *///?}
         List<Item> collectedItems = secretStacks.stream().map(ItemStack::getItem).toList();
+        assertTrue(collectedItems.contains(Items.IRON_INGOT), "Supplementaries FaucetButton must be included");
+        assertTrue(collectedItems.contains(Items.LEVER), "Supplementaries CrankButton must be included");
+        assertTrue(collectedItems.contains(Items.SAND), "Supplementaries HourglassButton must be included");
+        assertTrue(collectedItems.contains(Items.BELL), "Another Furniture ServiceBellButton must be included");
         assertFalse(collectedItems.contains(Items.OAK_PLANKS), "Foreign namespace block must be excluded");
         assertFalse(collectedItems.contains(Items.AIR), "Items.AIR must be excluded");
+    }
+
+    @Test
+    void testSecretButtonInfoBlockMatchesDisguiseHelperCategory() {
+        List<Block> secretBlocks = List.of(
+                InfinityButtonsBlocks.BOOKSHELF_SECRET_BUTTON.get(),
+                constructTestBlock(CreateBlocks.CUT_ANDESITE_BRICK_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(FarmersDelightBlocks.CUTTING_BOARD_BUTTON::createUnregisteredInstance),
+                constructTestBlock(SupplementariesBlocks.FAUCET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(SupplementariesBlocks.CRANK_BUTTON::createUnregisteredInstance),
+                constructTestBlock(SupplementariesBlocks.HOURGLASS_BUTTON::createUnregisteredInstance),
+                constructTestBlock(AnotherFurnitureBlocks.SERVICE_BELL_BUTTON::createUnregisteredInstance)
+        );
+        for (Block block : secretBlocks) {
+            assertEquals(DisguiseHelper.Category.SECRET_BUTTON, DisguiseHelper.getCategory(block),
+                    "Expected SECRET_BUTTON category for " + block.getClass().getSimpleName());
+            assertTrue(RecipeViewerInfoHelper.isSecretButtonInfoBlock(block),
+                    "Expected RecipeViewerInfoHelper.isSecretButtonInfoBlock to be true for " + block.getClass().getSimpleName());
+        }
+
+        List<Block> nonSecretBlocks = List.of(
+                InfinityButtonsBlocks.OAK_LARGE_BUTTON.get(),
+                InfinityButtonsBlocks.TORCH_BUTTON.get(),
+                InfinityButtonsBlocks.LANTERN_BUTTON.get(),
+                Blocks.STONE
+        );
+        for (Block block : nonSecretBlocks) {
+            assertEquals(
+                    DisguiseHelper.getCategory(block) == DisguiseHelper.Category.SECRET_BUTTON,
+                    RecipeViewerInfoHelper.isSecretButtonInfoBlock(block),
+                    "isSecretButtonInfoBlock must agree with DisguiseHelper.getCategory for " + block.getClass().getSimpleName()
+            );
+            assertFalse(RecipeViewerInfoHelper.isSecretButtonInfoBlock(block));
+        }
+        assertFalse(RecipeViewerInfoHelper.isSecretButtonInfoBlock(null));
     }
 
     @Test
