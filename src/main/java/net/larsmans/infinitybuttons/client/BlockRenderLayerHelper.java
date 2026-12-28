@@ -53,7 +53,10 @@ import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Objects;
 import java.util.function.BiConsumer;
+import java.util.function.Function;
+import java.util.function.Predicate;
 
 public final class BlockRenderLayerHelper {
 
@@ -138,50 +141,73 @@ public final class BlockRenderLayerHelper {
     }
 
     public static void forEachRenderLayerBlock(BiConsumer<Block, RenderLayer> registrar) {
-        registerEntries(InfinityButtonsBlocks.BLOCKS.getEntries(), registrar);
-        if (IBServices.PLATFORM.isModLoaded(MyNethersDelightCompat.MY_NETHERS_DELIGHT_MOD_ID)) {
-            registerEntries(MyNethersDelightBlocks.BLOCKS.getEntries(), registrar);
+        forEachRenderLayerBlock(IBServices.PLATFORM::isModLoaded, registrar);
+    }
+
+    public static void forEachRenderLayerBlock(
+            Predicate<String> modLoadedPredicate,
+            BiConsumer<Block, RenderLayer> registrar
+    ) {
+        forEachRenderLayerBlock(modLoadedPredicate, RegistryEntry::get, registrar);
+    }
+
+    public static void forEachRenderLayerBlock(
+            Predicate<String> modLoadedPredicate,
+            Function<RegistryEntry<? extends Block>, Block> blockResolver,
+            BiConsumer<Block, RenderLayer> registrar
+    ) {
+        Objects.requireNonNull(modLoadedPredicate, "modLoadedPredicate");
+        Objects.requireNonNull(blockResolver, "blockResolver");
+        Objects.requireNonNull(registrar, "registrar");
+
+        registerEntries(InfinityButtonsBlocks.BLOCKS.getEntries(), blockResolver, registrar);
+        if (modLoadedPredicate.test(MyNethersDelightCompat.MY_NETHERS_DELIGHT_MOD_ID)) {
+            registerEntries(MyNethersDelightBlocks.BLOCKS.getEntries(), blockResolver, registrar);
         }
-        if (IBServices.PLATFORM.isModLoaded(HandcraftedCompat.HANDCRAFTED_MOD_ID)) {
-            registerEntries(HandcraftedBlocks.BLOCKS.getEntries(), registrar);
+        if (modLoadedPredicate.test(HandcraftedCompat.HANDCRAFTED_MOD_ID)) {
+            registerEntries(HandcraftedBlocks.BLOCKS.getEntries(), blockResolver, registrar);
         }
-        if (IBServices.PLATFORM.isModLoaded(CreateCompat.CREATE_MOD_ID)) {
-            registerEntries(CreateBlocks.BLOCKS.getEntries(), registrar);
+        if (modLoadedPredicate.test(CreateCompat.CREATE_MOD_ID)) {
+            registerEntries(CreateBlocks.BLOCKS.getEntries(), blockResolver, registrar);
         }
-        if (IBServices.PLATFORM.isModLoaded(BopCompat.BOP_MOD_ID)) {
-            registerEntries(BopBlocks.BLOCKS.getEntries(), registrar);
+        if (modLoadedPredicate.test(BopCompat.BOP_MOD_ID)) {
+            registerEntries(BopBlocks.BLOCKS.getEntries(), blockResolver, registrar);
         }
-        if (IBServices.PLATFORM.isModLoaded(SupplementariesCompat.SUPPLEMENTARIES_MOD_ID)) {
-            registerEntries(SupplementariesBlocks.BLOCKS.getEntries(), registrar);
+        if (modLoadedPredicate.test(SupplementariesCompat.SUPPLEMENTARIES_MOD_ID)) {
+            registerEntries(SupplementariesBlocks.BLOCKS.getEntries(), blockResolver, registrar);
         }
-        if (IBServices.PLATFORM.isModLoaded(FarmersDelightCompat.FARMERS_DELIGHT_MOD_ID)) {
-            registerEntries(FarmersDelightBlocks.BLOCKS.getEntries(), registrar);
+        if (modLoadedPredicate.test(FarmersDelightCompat.FARMERS_DELIGHT_MOD_ID)) {
+            registerEntries(FarmersDelightBlocks.BLOCKS.getEntries(), blockResolver, registrar);
         }
-        if (IBServices.PLATFORM.isModLoaded(WaystonesCompat.WAYSTONES_MOD_ID)) {
-            registerEntries(WaystonesBlocks.BLOCKS.getEntries(), registrar);
+        if (modLoadedPredicate.test(WaystonesCompat.WAYSTONES_MOD_ID)) {
+            registerEntries(WaystonesBlocks.BLOCKS.getEntries(), blockResolver, registrar);
         }
-        if (IBServices.PLATFORM.isModLoaded(AnotherFurnitureCompat.ANOTHER_FURNITURE_MOD_ID)) {
-            registerEntries(AnotherFurnitureBlocks.BLOCKS.getEntries(), registrar);
+        if (modLoadedPredicate.test(AnotherFurnitureCompat.ANOTHER_FURNITURE_MOD_ID)) {
+            registerEntries(AnotherFurnitureBlocks.BLOCKS.getEntries(), blockResolver, registrar);
         }
-        if (IBServices.PLATFORM.isModLoaded(DeeperDarkerCompat.DEEPER_DARKER_MOD_ID)) {
-            registerEntries(DeeperDarkerBlocks.BLOCKS.getEntries(), registrar);
+        if (modLoadedPredicate.test(DeeperDarkerCompat.DEEPER_DARKER_MOD_ID)) {
+            registerEntries(DeeperDarkerBlocks.BLOCKS.getEntries(), blockResolver, registrar);
         }
-        if (IBServices.PLATFORM.isModLoaded(ExposureCompat.EXPOSURE_MOD_ID)) {
-            registerEntries(ExposureBlocks.BLOCKS.getEntries(), registrar);
+        if (modLoadedPredicate.test(ExposureCompat.EXPOSURE_MOD_ID)) {
+            registerEntries(ExposureBlocks.BLOCKS.getEntries(), blockResolver, registrar);
         }
-        if (IBServices.PLATFORM.isModLoaded(AetherCompat.AETHER_MOD_ID)) {
-            registerEntries(AetherBlocks.BLOCKS.getEntries(), registrar);
+        if (modLoadedPredicate.test(AetherCompat.AETHER_MOD_ID)) {
+            registerEntries(AetherBlocks.BLOCKS.getEntries(), blockResolver, registrar);
         }
         //? if neoforge {
-        if (IBServices.PLATFORM.isModLoaded(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID)) {
-            registerEntries(TwilightForestBlocks.BLOCKS.getEntries(), registrar);
+        if (modLoadedPredicate.test(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID)) {
+            registerEntries(TwilightForestBlocks.BLOCKS.getEntries(), blockResolver, registrar);
         }
         //?}
     }
 
-    private static void registerEntries(Iterable<RegistryEntry<? extends Block>> entries, BiConsumer<Block, RenderLayer> registrar) {
+    private static void registerEntries(
+            Iterable<RegistryEntry<? extends Block>> entries,
+            Function<RegistryEntry<? extends Block>, Block> blockResolver,
+            BiConsumer<Block, RenderLayer> registrar
+    ) {
         for (RegistryEntry<? extends Block> entry : entries) {
-            Block block = entry.get();
+            Block block = blockResolver.apply(entry);
             RenderLayer layer = classify(block);
             if (layer != null) {
                 registrar.accept(block, layer);
