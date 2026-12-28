@@ -43,6 +43,14 @@ public final class NetworkPayloadGameTestsRegistrar {
             GameTestRegistrarSupport.test(
                     "server_packet_dispatch_smoke_test",
                     NetworkPayloadGameTests::serverPacketDispatchSmokeTest
+            ),
+            GameTestRegistrarSupport.test(
+                    "button_feedback_block_event_packet_dispatch",
+                    NetworkPayloadGameTests::buttonFeedbackBlockEventPacketDispatch
+            ),
+            GameTestRegistrarSupport.test(
+                    "emergency_button_global_mode_broadcasts_alarm_payload_beyond_range",
+                    NetworkPayloadGameTests::emergencyButtonGlobalModeBroadcastsAlarmPayloadBeyondRange
             )
     );
 

@@ -55,6 +55,10 @@ public final class BlockRedstoneGameTestsRegistrar {
                     CoreButtonRedstoneGameTests::letterButtonAndLeverEditGuardsAndEvents
             ),
             GameTestRegistrarSupport.test(
+                    "abstract_button_pressed_removal_clears_redstone",
+                    CoreButtonRedstoneGameTests::abstractButtonPressedRemovalClearsRedstone
+            ),
+            GameTestRegistrarSupport.test(
                     "copper_button_random_tick_oxidation_and_pressed_pause",
                     CopperButtonLifecycleGameTests::copperButtonRandomTickOxidationAndPressedPause
             ),
@@ -87,6 +91,22 @@ public final class BlockRedstoneGameTestsRegistrar {
                     EmergencyAndSecretButtonGameTests::emergencyButtonRangeModeVillagerPanicUsesBlockMultiplier
             ),
             GameTestRegistrarSupport.test(
+                    "horizontal_secret_button_pressed_removal_clears_redstone",
+                    EmergencyAndSecretButtonGameTests::horizontalSecretButtonPressedRemovalClearsRedstone
+            ),
+            GameTestRegistrarSupport.test(
+                    "safe_emergency_button_pressed_removal_clears_redstone",
+                    EmergencyAndSecretButtonGameTests::safeEmergencyButtonPressedRemovalClearsRedstone
+            ),
+            GameTestRegistrarSupport.test(
+                    "emergency_button_global_mode_villager_panic_beyond_range",
+                    EmergencyAndSecretButtonGameTests::emergencyButtonGlobalModeVillagerPanicBeyondRange
+            ),
+            GameTestRegistrarSupport.test(
+                    "emergency_button_villager_panic_disabled_suppresses_bell_memory",
+                    EmergencyAndSecretButtonGameTests::emergencyButtonVillagerPanicDisabledSuppressesBellMemory
+            ),
+            GameTestRegistrarSupport.test(
                     "torch_button_and_wall_torch_button_signals_and_timing",
                     TorchAndLanternChainGameTests::torchButtonAndWallTorchButtonSignalsAndTiming
             ),
@@ -113,6 +133,14 @@ public final class BlockRedstoneGameTestsRegistrar {
             GameTestRegistrarSupport.test(
                     "redstone_torch_button_and_lever_strong_power_above",
                     TorchAndLanternChainGameTests::redstoneTorchButtonAndLeverStrongPowerAbove
+            ),
+            GameTestRegistrarSupport.test(
+                    "lantern_button_pressed_removal_clears_chain_redstone",
+                    TorchAndLanternChainGameTests::lanternButtonPressedRemovalClearsChainRedstone
+            ),
+            GameTestRegistrarSupport.test(
+                    "redstone_torch_button_pressed_removal_clears_redstone",
+                    TorchAndLanternChainGameTests::redstoneTorchButtonPressedRemovalClearsRedstone
             )
     );
 

@@ -28,6 +28,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RedStoneWireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.phys.BlockHitResult;
@@ -509,5 +510,41 @@ public class CoreButtonRedstoneGameTests {
             }
             helper.succeed();
         });
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty", timeoutTicks = 200)
+    //?}
+    public static void abstractButtonPressedRemovalClearsRedstone(GameTestHelper helper) {
+        BlockPos supportPos = new BlockPos(1, 2, 1);
+        BlockPos buttonPos = new BlockPos(1, 3, 1);
+        BlockPos adjacentWireSupport = new BlockPos(2, 2, 1);
+        BlockPos adjacentWirePos = new BlockPos(2, 3, 1);
+        BlockPos supportWireBase = new BlockPos(1, 1, 2);
+        BlockPos supportWirePos = new BlockPos(1, 2, 2);
+
+        GameTestBlockSupport.placeFloorButton(helper, supportPos, buttonPos, InfinityButtonsBlocks.OAK_LARGE_BUTTON.get());
+        helper.setBlock(adjacentWireSupport, Blocks.STONE);
+        helper.setBlock(adjacentWirePos, Blocks.REDSTONE_WIRE);
+        helper.setBlock(supportWireBase, Blocks.STONE);
+        helper.setBlock(supportWirePos, Blocks.REDSTONE_WIRE);
+
+        Player player = GameTestBlockSupport.makePlayer(helper, GameType.SURVIVAL);
+        GameTestBlockSupport.useWithoutItemOnFace(helper, buttonPos, player, Direction.UP);
+
+        if (!GameTestBlockSupport.checkProperty(helper, buttonPos, AbstractButton.PRESSED, true, "AbstractButton pressed")
+                || !GameTestBlockSupport.checkProperty(helper, adjacentWirePos, RedStoneWireBlock.POWER, 15, "AbstractButton adjacent wire powered")
+                || !GameTestBlockSupport.checkProperty(helper, supportWirePos, RedStoneWireBlock.POWER, 15, "AbstractButton support-adjacent wire powered")) {
+            return;
+        }
+
+        helper.setBlock(buttonPos, Blocks.AIR);
+
+        if (!GameTestBlockSupport.checkProperty(helper, adjacentWirePos, RedStoneWireBlock.POWER, 0, "AbstractButton adjacent wire cleared on removal")
+                || !GameTestBlockSupport.checkProperty(helper, supportWirePos, RedStoneWireBlock.POWER, 0, "AbstractButton support-adjacent wire cleared on removal")) {
+            return;
+        }
+
+        helper.succeed();
     }
 }

@@ -419,8 +419,8 @@ if (compatRuntimeEnabled) {
     }
 }
 
-def expectedNeoForgeModGameTestCount = 74
-def expectedFabricModGameTestCount = 73
+def expectedNeoForgeModGameTestCount = 83
+def expectedFabricModGameTestCount = 82
 def expectedModGameTestCount = isNeoForge ? expectedNeoForgeModGameTestCount : expectedFabricModGameTestCount
 
 def explicitExpectedCompatMods = providers.gradleProperty('expectedCompatMods')
