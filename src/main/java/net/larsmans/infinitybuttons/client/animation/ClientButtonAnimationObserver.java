@@ -81,6 +81,10 @@ public final class ClientButtonAnimationObserver {
         }
 
         long currentTick = level.getGameTime();
+        if (!ClientRenderPipelineCompat.isStaticBlockHidingSupported()) {
+            triggerDegradedAlarmPulseIfApplicable(level, pos, newBlock, oldState, newState, currentTick);
+            return;
+        }
         if (newBlock instanceof SafeEmergencyButton) {
             handleSafeEmergencyButtonTransition(level, pos, oldState, newState, currentTick);
         } else if (newBlock instanceof EmergencyButton) {
@@ -168,6 +172,29 @@ public final class ClientButtonAnimationObserver {
                     newState.getValue(AbstractHorizontalButton.PRESSED),
                     currentTick
             );
+        }
+    }
+
+    private static void triggerDegradedAlarmPulseIfApplicable(
+            ClientLevel level,
+            BlockPos pos,
+            Block block,
+            BlockState oldState,
+            BlockState newState,
+            long currentTick
+    ) {
+        if (block instanceof SafeEmergencyButton) {
+            SEBStateEnum from = oldState.getValue(SafeEmergencyButton.STATE);
+            SEBStateEnum to = newState.getValue(SafeEmergencyButton.STATE);
+            if (from != to && from != SEBStateEnum.CLOSED && to == SEBStateEnum.PRESSED) {
+                ClientAlarmPulseManager.INSTANCE.triggerPulse(level.dimension(), pos, currentTick);
+            }
+        } else if (block instanceof EmergencyButton) {
+            boolean wasPressed = oldState.getValue(AbstractButton.PRESSED);
+            boolean isPressed = newState.getValue(AbstractButton.PRESSED);
+            if (!wasPressed && isPressed) {
+                ClientAlarmPulseManager.INSTANCE.triggerPulse(level.dimension(), pos, currentTick);
+            }
         }
     }
 

@@ -113,6 +113,7 @@ public final class ClientButtonAnimationManager {
     private final Set<String> restoreNotifiedKeys = ConcurrentHashMap.newKeySet();
     private final Map<AnimationLifecycleListener, ClientDimensionEntryRegistry.EntryLifecycleListener> listenerAdapters =
             new ConcurrentHashMap<>();
+    private volatile @Nullable Runnable pendingHideExpiredListener;
 
     public ClientButtonAnimationManager() {
         this(DEFAULT_MAX_ENTRIES_PER_DIMENSION, DEFAULT_MAX_TIMEOUT_TICKS, DEFAULT_RESTORE_TIMEOUT_TICKS);
@@ -136,6 +137,10 @@ public final class ClientButtonAnimationManager {
         });
     }
 
+    public void setPendingHideExpiredListener(@Nullable Runnable listener) {
+        this.pendingHideExpiredListener = listener;
+    }
+
     private static String syncKey(String dimensionId, BlockPos pos) {
         return dimensionId + "|" + pos.asLong();
     }
@@ -148,6 +153,12 @@ public final class ClientButtonAnimationManager {
         }
         ChunkSyncRecord record = getSyncRecord(entry.dimensionId(), entry.pos());
         if (record == null || record.state() == ChunkSyncState.PENDING_HIDE) {
+            if (record != null && record.state() == ChunkSyncState.PENDING_HIDE) {
+                Runnable listener = this.pendingHideExpiredListener;
+                if (listener != null) {
+                    listener.run();
+                }
+            }
             return true;
         }
         if (record.state() == ChunkSyncState.HIDDEN_IN_CHUNK) {

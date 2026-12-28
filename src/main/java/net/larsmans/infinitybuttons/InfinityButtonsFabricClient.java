@@ -75,9 +75,19 @@ public class InfinityButtonsFabricClient implements ClientModInitializer {
             ClientButtonAnimationManager.INSTANCE.onChunkUnload(world.dimension(), chunkPos.x, chunkPos.z);
             ClientAlarmPulseManager.INSTANCE.onChunkUnload(world.dimension(), chunkPos.x, chunkPos.z);
         });
+        WorldRenderEvents.AFTER_ENTITIES.register(context -> {
+            float partialTick = context.tickCounter().getGameTimeDeltaPartialTick(false);
+            ClientButtonAnimationRenderer.renderOpaque(
+                    context.world(),
+                    context.matrixStack(),
+                    context.consumers(),
+                    context.camera(),
+                    partialTick
+            );
+        });
         WorldRenderEvents.AFTER_TRANSLUCENT.register(context -> {
             float partialTick = context.tickCounter().getGameTimeDeltaPartialTick(false);
-            ClientButtonAnimationRenderer.render(
+            ClientButtonAnimationRenderer.renderTranslucent(
                     context.world(),
                     context.matrixStack(),
                     context.consumers(),
