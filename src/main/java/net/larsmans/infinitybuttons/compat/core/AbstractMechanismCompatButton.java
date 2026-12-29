@@ -7,9 +7,7 @@ import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -187,15 +185,6 @@ public abstract class AbstractMechanismCompatButton extends AbstractHorizontalBu
     }
 
     public static SoundEvent resolveCompatSound(String modId, String soundPath, SoundEvent fallback) {
-        ResourceLocation id = ResourceLocation.tryBuild(modId, soundPath);
-        if (id == null) {
-            return fallback;
-        }
-        //? if >=1.21.4 {
-        /*SoundEvent sound = BuiltInRegistries.SOUND_EVENT.getValue(id);
-        *///?} else {
-        SoundEvent sound = BuiltInRegistries.SOUND_EVENT.get(id);
-        //?}
-        return sound != null ? sound : fallback;
+        return CompatSoundHelper.resolvePath(modId, soundPath, fallback);
     }
 }

@@ -6,13 +6,12 @@ import net.larsmans.infinitybuttons.block.custom.AttachedButtonBlock;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
+import net.larsmans.infinitybuttons.compat.core.CompatSoundHelper;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.larsmans.infinitybuttons.registry.IBRegistrationHelpers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
@@ -341,11 +340,7 @@ public class FarmersDelightKitchenButton extends AbstractHorizontalButton implem
     }
 
     public static SoundEvent resolveSoundEvent(String soundId, SoundEvent fallback) {
-        ResourceLocation id = ResourceLocation.tryParse(soundId);
-        if (id == null) {
-            return fallback;
-        }
-        return BuiltInRegistries.SOUND_EVENT.getOptional(id).orElse(fallback);
+        return CompatSoundHelper.resolveId(soundId, fallback);
     }
 
     @Override

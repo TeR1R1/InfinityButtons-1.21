@@ -29,6 +29,7 @@ import net.larsmans.infinitybuttons.compat.bop.BopCompat;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyAnimation;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
 import net.larsmans.infinitybuttons.compat.bop.BopItems;
+import net.larsmans.infinitybuttons.compat.core.CompatSoundHelper;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
 import net.larsmans.infinitybuttons.compat.create.CreateItems;
@@ -614,38 +615,38 @@ class ModCompatIsolationTest {
         // Runtime sound lookup must gracefully fall back to vanilla sounds when deeperdarker is absent
         assertEquals(
                 SoundEvents.EVOKER_FANGS_ATTACK,
-                DeeperDarkerSoundHelper.resolve(DeeperDarkerSoundHelper.SOUND_SNAPPER_BITE, SoundEvents.EVOKER_FANGS_ATTACK),
+                CompatSoundHelper.resolve(DeeperDarkerSoundHelper.SOUND_SNAPPER_BITE, SoundEvents.EVOKER_FANGS_ATTACK),
                 "Snapper bite sound lookup must fall back when deeperdarker is absent"
         );
         assertEquals(
                 SoundEvents.SCULK_CLICKING,
-                DeeperDarkerSoundHelper.resolve(DeeperDarkerSoundHelper.SOUND_TRANSMITTER_LINK, SoundEvents.SCULK_CLICKING),
+                CompatSoundHelper.resolve(DeeperDarkerSoundHelper.SOUND_TRANSMITTER_LINK, SoundEvents.SCULK_CLICKING),
                 "Transmitter link sound lookup must fall back when deeperdarker is absent"
         );
         assertEquals(
                 SoundEvents.WARDEN_SONIC_BOOM,
-                DeeperDarkerSoundHelper.resolve(DeeperDarkerSoundHelper.SOUND_SONIC_BOOM, SoundEvents.WARDEN_SONIC_BOOM),
+                CompatSoundHelper.resolve(DeeperDarkerSoundHelper.SOUND_SONIC_BOOM, SoundEvents.WARDEN_SONIC_BOOM),
                 "Sonic boom sound lookup must fall back when deeperdarker is absent"
         );
         assertEquals(
                 SoundEvents.DECORATED_POT_HIT,
-                DeeperDarkerSoundHelper.resolve(DeeperDarkerSoundHelper.SOUND_VASE_HIT, SoundEvents.DECORATED_POT_HIT),
+                CompatSoundHelper.resolve(DeeperDarkerSoundHelper.SOUND_VASE_HIT, SoundEvents.DECORATED_POT_HIT),
                 "Vase hit sound lookup must fall back when deeperdarker is absent"
         );
         assertEquals(
                 SoundEvents.SCULK_CLICKING,
-                DeeperDarkerSoundHelper.resolvePath("not a valid id!", SoundEvents.SCULK_CLICKING),
+                CompatSoundHelper.resolvePath(DeeperDarkerCompat.DEEPER_DARKER_MOD_ID, "not a valid id!", SoundEvents.SCULK_CLICKING),
                 "Invalid sound path must gracefully fall back"
         );
         assertEquals(
                 SoundEvents.SCULK_CLICKING,
-                DeeperDarkerSoundHelper.resolvePath("", SoundEvents.SCULK_CLICKING),
+                CompatSoundHelper.resolvePath(DeeperDarkerCompat.DEEPER_DARKER_MOD_ID, "", SoundEvents.SCULK_CLICKING),
                 "Blank sound path must gracefully fall back"
         );
 
         RandomSource random = RandomSource.create(2026L);
         for (int i = 0; i < 32; i++) {
-            float pitch = DeeperDarkerSoundHelper.randomPitch(random, 1.0f, 0.2f);
+            float pitch = CompatSoundHelper.randomPitch(random, 1.0f, 0.2f);
             assertTrue(pitch >= 0.5f && pitch <= 2.0f, "randomPitch out of bounds [0.5, 2.0]: " + pitch);
         }
     }
@@ -689,11 +690,11 @@ class ModCompatIsolationTest {
         // Runtime sound lookup must gracefully fall back to vanilla sounds when exposure is absent
         assertEquals(
                 SoundEvents.WOODEN_BUTTON_CLICK_ON,
-                ExposureSoundHelper.resolve(ExposureSoundHelper.SOUND_LIGHTROOM_PRINT, SoundEvents.WOODEN_BUTTON_CLICK_ON)
+                CompatSoundHelper.resolve(ExposureSoundHelper.SOUND_LIGHTROOM_PRINT, SoundEvents.WOODEN_BUTTON_CLICK_ON)
         );
         assertEquals(
                 SoundEvents.STONE_BUTTON_CLICK_ON,
-                ExposureSoundHelper.resolvePath("not a valid id!", SoundEvents.STONE_BUTTON_CLICK_ON)
+                CompatSoundHelper.resolvePath(ExposureCompat.EXPOSURE_MOD_ID, "not a valid id!", SoundEvents.STONE_BUTTON_CLICK_ON)
         );
     }
 
@@ -791,36 +792,36 @@ class ModCompatIsolationTest {
         // Runtime sound lookup must gracefully fall back to vanilla sounds when Aether is absent
         assertEquals(
                 SoundEvents.SLIME_BLOCK_FALL,
-                AetherSoundHelper.resolve(AetherSoundHelper.SOUND_BLUE_AERCLOUD_BOUNCE, SoundEvents.SLIME_BLOCK_FALL)
+                CompatSoundHelper.resolve(AetherSoundHelper.SOUND_BLUE_AERCLOUD_BOUNCE, SoundEvents.SLIME_BLOCK_FALL)
         );
         assertEquals(
                 SoundEvents.ENCHANTMENT_TABLE_USE,
-                AetherSoundHelper.resolve(AetherSoundHelper.SOUND_ALTAR_CRACKLE, SoundEvents.ENCHANTMENT_TABLE_USE)
+                CompatSoundHelper.resolve(AetherSoundHelper.SOUND_ALTAR_CRACKLE, SoundEvents.ENCHANTMENT_TABLE_USE)
         );
         assertEquals(
                 SoundEvents.CHEST_OPEN,
-                AetherSoundHelper.resolve(AetherSoundHelper.SOUND_CHEST_MIMIC_OPEN, SoundEvents.CHEST_OPEN)
+                CompatSoundHelper.resolve(AetherSoundHelper.SOUND_CHEST_MIMIC_OPEN, SoundEvents.CHEST_OPEN)
         );
         assertEquals(
                 SoundEvents.STONE_BUTTON_CLICK_ON,
-                AetherSoundHelper.resolve(AetherSoundHelper.SOUND_DUNGEON_TRAP_TRIGGER, SoundEvents.STONE_BUTTON_CLICK_ON)
+                CompatSoundHelper.resolve(AetherSoundHelper.SOUND_DUNGEON_TRAP_TRIGGER, SoundEvents.STONE_BUTTON_CLICK_ON)
         );
         assertEquals(
                 SoundEvents.STONE_BUTTON_CLICK_ON,
-                AetherSoundHelper.resolvePath("not a valid id!", SoundEvents.STONE_BUTTON_CLICK_ON)
+                CompatSoundHelper.resolvePath(AetherCompat.AETHER_MOD_ID, "not a valid id!", SoundEvents.STONE_BUTTON_CLICK_ON)
         );
         assertEquals(
                 SoundEvents.STONE_BUTTON_CLICK_ON,
-                AetherSoundHelper.resolvePath("", SoundEvents.STONE_BUTTON_CLICK_ON)
+                CompatSoundHelper.resolvePath(AetherCompat.AETHER_MOD_ID, "", SoundEvents.STONE_BUTTON_CLICK_ON)
         );
 
         RandomSource random = RandomSource.create(1234L);
         for (int i = 0; i < 32; i++) {
-            float pitch = AetherSoundHelper.randomPitch(random, 1.0f, 0.1f);
+            float pitch = CompatSoundHelper.randomPitch(random, 1.0f, 0.1f);
             assertTrue(pitch >= 0.5f && pitch <= 2.0f, "randomPitch out of [0.5, 2.0]: " + pitch);
         }
-        assertEquals(0.5f, AetherSoundHelper.randomPitch(random, 0.1f, 0.0f), 1.0e-5f);
-        assertEquals(2.0f, AetherSoundHelper.randomPitch(random, 3.0f, 0.0f), 1.0e-5f);
+        assertEquals(0.5f, CompatSoundHelper.randomPitch(random, 0.1f, 0.0f), 1.0e-5f);
+        assertEquals(2.0f, CompatSoundHelper.randomPitch(random, 3.0f, 0.0f), 1.0e-5f);
     }
 
     @Test

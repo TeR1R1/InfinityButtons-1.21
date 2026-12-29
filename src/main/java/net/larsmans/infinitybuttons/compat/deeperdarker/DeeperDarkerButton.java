@@ -5,6 +5,7 @@ import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.compat.core.AbstractAnimatedCompatBlockEntity;
 import net.larsmans.infinitybuttons.compat.core.AbstractAnimatedCompatButton;
+import net.larsmans.infinitybuttons.compat.core.CompatSoundHelper;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -253,27 +254,27 @@ public class DeeperDarkerButton extends AbstractAnimatedCompatButton {
     protected SoundEvent getClickSound(boolean pressed) {
         return switch (this.variant) {
             case SCULK_JAW -> pressed
-                    ? DeeperDarkerSoundHelper.resolve(
+                    ? CompatSoundHelper.resolve(
                             DeeperDarkerSoundHelper.SOUND_SNAPPER_BITE,
                             SoundEvents.EVOKER_FANGS_ATTACK)
-                    : DeeperDarkerSoundHelper.resolve(
+                    : CompatSoundHelper.resolve(
                             DeeperDarkerSoundHelper.SOUND_SCULK_GLEAM_HIT,
                             SoundEvents.SCULK_BLOCK_STEP);
             case SCULK_TRANSMITTER -> pressed
-                    ? DeeperDarkerSoundHelper.resolve(
+                    ? CompatSoundHelper.resolve(
                             DeeperDarkerSoundHelper.SOUND_TRANSMITTER_LINK,
                             SoundEvents.SCULK_CLICKING)
-                    : DeeperDarkerSoundHelper.resolve(
+                    : CompatSoundHelper.resolve(
                             DeeperDarkerSoundHelper.SOUND_TRANSMITTER_OPEN,
                             SoundEvents.SCULK_CLICKING_STOP);
             case POROUS_SCULK_GLEAM -> pressed
-                    ? DeeperDarkerSoundHelper.resolve(
+                    ? CompatSoundHelper.resolve(
                             DeeperDarkerSoundHelper.SOUND_POROUS_GLEAM_SHEAR,
                             SoundEvents.SHROOMLIGHT_PLACE)
-                    : DeeperDarkerSoundHelper.resolve(
+                    : CompatSoundHelper.resolve(
                             DeeperDarkerSoundHelper.SOUND_SCULK_GLEAM_HIT,
                             SoundEvents.SHROOMLIGHT_STEP);
-            case ANCIENT_VASE -> DeeperDarkerSoundHelper.resolve(
+            case ANCIENT_VASE -> CompatSoundHelper.resolve(
                     DeeperDarkerSoundHelper.SOUND_VASE_HIT,
                     pressed ? SoundEvents.DECORATED_POT_HIT : SoundEvents.DECORATED_POT_STEP);
         };
@@ -342,7 +343,7 @@ public class DeeperDarkerButton extends AbstractAnimatedCompatButton {
             }
             case SCULK_TRANSMITTER -> {
                 if (pressed) {
-                    SoundEvent sonicBoom = DeeperDarkerSoundHelper.resolve(
+                    SoundEvent sonicBoom = CompatSoundHelper.resolve(
                             DeeperDarkerSoundHelper.SOUND_SONIC_BOOM,
                             SoundEvents.WARDEN_SONIC_BOOM
                     );
@@ -368,7 +369,7 @@ public class DeeperDarkerButton extends AbstractAnimatedCompatButton {
             }
             case ANCIENT_VASE -> {
                 if (pressed) {
-                    SoundEvent groan = DeeperDarkerSoundHelper.resolve(
+                    SoundEvent groan = CompatSoundHelper.resolve(
                             DeeperDarkerSoundHelper.SOUND_PORTAL_GROAN,
                             SoundEvents.SCULK_CATALYST_BLOOM
                     );

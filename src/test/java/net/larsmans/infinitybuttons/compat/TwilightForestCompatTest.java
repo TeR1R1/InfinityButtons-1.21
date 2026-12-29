@@ -8,10 +8,10 @@ import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationManage
 import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationObserver;
 import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationRenderer;
 import net.larsmans.infinitybuttons.client.animation.EasingCurves;
+import net.larsmans.infinitybuttons.compat.core.CompatSoundHelper;
 import net.larsmans.infinitybuttons.compat.twilightforest.CarminiteReactorButton;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightJarButton;
-import net.larsmans.infinitybuttons.compat.twilightforest.TwilightSoundHelper;
 import net.larsmans.infinitybuttons.compat.twilightforest.client.TwilightForestClientCompat;
 import net.larsmans.infinitybuttons.compat.twilightforest.client.TwilightMechanismArticulatedRenderer;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
@@ -77,7 +77,7 @@ class TwilightForestCompatTest {
         assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT, BlockRenderLayerHelper.classify(reactor));
         assertTrue(BlockRenderLayerHelper.isCutoutBlock(reactor));
         assertEquals(SoundEvents.BEACON_ACTIVATE,
-                TwilightSoundHelper.resolve(CarminiteReactorButton.PRESS_SOUND_ID, SoundEvents.BEACON_ACTIVATE));
+                CompatSoundHelper.resolve(CarminiteReactorButton.PRESS_SOUND_ID, SoundEvents.BEACON_ACTIVATE));
         assertFalse(reactor instanceof EntityBlock,
                 "Carminite reactor button must use zero-BlockEntity client animation framework");
         assertTrue(ClientButtonAnimationObserver.isTrackedAnimatedBlock(reactor),
@@ -121,7 +121,7 @@ class TwilightForestCompatTest {
         assertEquals(SoundEvents.AMETHYST_BLOCK_CHIME, fireflyJar.getJarType().resolvePressSound());
         assertEquals(SoundEvents.NOTE_BLOCK_CHIME.value(), cicadaJar.getJarType().resolvePressSound());
         assertEquals(SoundEvents.STONE_BUTTON_CLICK_ON,
-                TwilightSoundHelper.resolve(
+                CompatSoundHelper.resolve(
                         ResourceLocation.fromNamespaceAndPath("twilightforest", "nonexistent.sound"),
                         SoundEvents.STONE_BUTTON_CLICK_ON
                 ));
@@ -214,7 +214,7 @@ class TwilightForestCompatTest {
         // Sound pitch randomization stays within safe audible bounds
         RandomSource random = RandomSource.create(42L);
         for (int i = 0; i < 32; i++) {
-            float pitch = TwilightSoundHelper.randomPitch(random, 1.0f, 0.14f);
+            float pitch = CompatSoundHelper.randomPitch(random, 1.0f, 0.14f);
             assertTrue(pitch >= 0.92f && pitch <= 1.08f, "Randomized pitch out of expected spread: " + pitch);
         }
     }
