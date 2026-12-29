@@ -472,5 +472,10 @@
   "block.infinitybuttons.galosphere_chandelier_button": "Chandelier Secret Button",
   "block.infinitybuttons.galosphere_pink_salt_lamp_button": "Pink Salt Lamp Secret Button",
   "block.infinitybuttons.galosphere_lumiere_lamp_secret_button": "Lumiere Lamp Secret Button",
-  "block.infinitybuttons.galosphere_allurite_lamp_secret_button": "Allurite Lamp Secret Button"
+  "block.infinitybuttons.galosphere_allurite_lamp_secret_button": "Allurite Lamp Secret Button",
+  "block.infinitybuttons.cobblemon_healing_machine_secret_button": "Healing Machine Secret Button",
+  "block.infinitybuttons.cobblemon_fossil_analyzer_secret_button": "Fossil Analyzer Secret Button",
+  "block.infinitybuttons.cobblemon_monitor_secret_button": "Monitor Secret Button",
+  "block.infinitybuttons.cobblemon_display_case_secret_button": "Display Case Secret Button",
+  "block.infinitybuttons.cobblemon_gilded_chest_secret_button": "Gilded Chest Secret Button"
 }

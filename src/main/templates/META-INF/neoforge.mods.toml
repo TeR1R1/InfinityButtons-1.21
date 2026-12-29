@@ -200,3 +200,10 @@ config="infinitybuttons.neoforge.mixins.json"
     versionRange="[0,)"
     ordering="NONE"
     side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="cobblemon"
+    type="optional"
+    versionRange="[0,)"
+    ordering="NONE"
+    side="BOTH"

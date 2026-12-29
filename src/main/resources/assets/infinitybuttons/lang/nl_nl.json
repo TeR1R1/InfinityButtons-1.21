@@ -472,5 +472,10 @@
   "block.infinitybuttons.galosphere_chandelier_button": "Kroonluchter geheime knop",
   "block.infinitybuttons.galosphere_pink_salt_lamp_button": "Roze zoutlamp geheime knop",
   "block.infinitybuttons.galosphere_lumiere_lamp_secret_button": "Lumiere-lamp geheime knop",
-  "block.infinitybuttons.galosphere_allurite_lamp_secret_button": "Alluriet-lamp geheime knop"
+  "block.infinitybuttons.galosphere_allurite_lamp_secret_button": "Alluriet-lamp geheime knop",
+  "block.infinitybuttons.cobblemon_healing_machine_secret_button": "Genezingsmachine geheime knop",
+  "block.infinitybuttons.cobblemon_fossil_analyzer_secret_button": "Fossielanalysator geheime knop",
+  "block.infinitybuttons.cobblemon_monitor_secret_button": "Monitor geheime knop",
+  "block.infinitybuttons.cobblemon_display_case_secret_button": "Vitrine geheime knop",
+  "block.infinitybuttons.cobblemon_gilded_chest_secret_button": "Vergulde kist geheime knop"
 }

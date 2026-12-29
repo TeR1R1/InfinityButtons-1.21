@@ -472,5 +472,10 @@
   "block.infinitybuttons.galosphere_chandelier_button": "Botón secreto de candelabro colgante",
   "block.infinitybuttons.galosphere_pink_salt_lamp_button": "Botón secreto de lámpara de sal rosa",
   "block.infinitybuttons.galosphere_lumiere_lamp_secret_button": "Botón secreto de lámpara de lumiere",
-  "block.infinitybuttons.galosphere_allurite_lamp_secret_button": "Botón secreto de lámpara de alurita"
+  "block.infinitybuttons.galosphere_allurite_lamp_secret_button": "Botón secreto de lámpara de alurita",
+  "block.infinitybuttons.cobblemon_healing_machine_secret_button": "Botón secreto de máquina de curación",
+  "block.infinitybuttons.cobblemon_fossil_analyzer_secret_button": "Botón secreto de analizador de fósiles",
+  "block.infinitybuttons.cobblemon_monitor_secret_button": "Botón secreto de monitor",
+  "block.infinitybuttons.cobblemon_display_case_secret_button": "Botón secreto de vitrina",
+  "block.infinitybuttons.cobblemon_gilded_chest_secret_button": "Botón secreto de cofre dorado"
 }

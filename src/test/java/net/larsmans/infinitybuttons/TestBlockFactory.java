@@ -13,6 +13,8 @@ import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBloc
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureItems;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopItems;
+import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonBlocks;
+import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonItems;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateItems;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlocks;
@@ -102,6 +104,7 @@ public final class TestBlockFactory {
         registries.add(FarmersDelightBlocks.BLOCKS);
         registries.add(FriendsAndFoesBlocks.BLOCKS);
         registries.add(GalosphereBlocks.BLOCKS);
+        registries.add(CobblemonBlocks.BLOCKS);
         registries.add(HandcraftedBlocks.BLOCKS);
         registries.add(LootrBlocks.BLOCKS);
         registries.add(McwLightsBlocks.BLOCKS);
@@ -126,6 +129,7 @@ public final class TestBlockFactory {
         registries.add(FarmersDelightItems.ITEMS);
         registries.add(FriendsAndFoesItems.ITEMS);
         registries.add(GalosphereItems.ITEMS);
+        registries.add(CobblemonItems.ITEMS);
         registries.add(HandcraftedItems.ITEMS);
         registries.add(LootrItems.ITEMS);
         registries.add(McwLightsItems.ITEMS);

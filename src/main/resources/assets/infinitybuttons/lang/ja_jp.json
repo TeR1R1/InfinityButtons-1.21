@@ -472,5 +472,10 @@
   "block.infinitybuttons.galosphere_chandelier_button": "シャンデリアの隠しボタン",
   "block.infinitybuttons.galosphere_pink_salt_lamp_button": "ピンクソルトランプの隠しボタン",
   "block.infinitybuttons.galosphere_lumiere_lamp_secret_button": "ルミエールランプの隠しボタン",
-  "block.infinitybuttons.galosphere_allurite_lamp_secret_button": "アリュライトランプの隠しボタン"
+  "block.infinitybuttons.galosphere_allurite_lamp_secret_button": "アリュライトランプの隠しボタン",
+  "block.infinitybuttons.cobblemon_healing_machine_secret_button": "回復マシンの隠しボタン",
+  "block.infinitybuttons.cobblemon_fossil_analyzer_secret_button": "化石分析装置の隠しボタン",
+  "block.infinitybuttons.cobblemon_monitor_secret_button": "モニターの隠しボタン",
+  "block.infinitybuttons.cobblemon_display_case_secret_button": "ディスプレイケースの隠しボタン",
+  "block.infinitybuttons.cobblemon_gilded_chest_secret_button": "金箔のチェストの隠しボタン"
 }

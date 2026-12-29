@@ -29,6 +29,10 @@ import net.larsmans.infinitybuttons.compat.bop.BopCompat;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyAnimation;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
 import net.larsmans.infinitybuttons.compat.bop.BopItems;
+import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonBlocks;
+import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonCompat;
+import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonItems;
+import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonSecretButton;
 import net.larsmans.infinitybuttons.compat.core.CompatSoundHelper;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
@@ -296,6 +300,28 @@ class ModCompatIsolationTest {
                     "Expected AbstractSecretButton hierarchy for " + entry.getId());
             assertFalse(block instanceof EntityBlock,
                     "Galosphere compat blocks must stay zero-BlockEntity: " + entry.getId());
+        }
+        assertEquals(5, CobblemonBlocks.BLOCKS.getEntries().size(), "Expected 5 Cobblemon compat blocks");
+        assertEquals(5, CobblemonItems.ITEMS.getEntries().size(), "Expected 5 Cobblemon compat items");
+        assertEquals(
+                Set.of(
+                        "cobblemon_healing_machine_secret_button",
+                        "cobblemon_fossil_analyzer_secret_button",
+                        "cobblemon_monitor_secret_button",
+                        "cobblemon_display_case_secret_button",
+                        "cobblemon_gilded_chest_secret_button"
+                ),
+                blockPaths(CobblemonBlocks.BLOCKS.getEntries()),
+                "Expected exact Cobblemon compat block IDs"
+        );
+        for (RegistryEntry<? extends Block> entry : CobblemonBlocks.BLOCKS.getEntries()) {
+            Block block = TestBlockFactory.constructCompatTestBlock(entry);
+            assertTrue(block instanceof CobblemonSecretButton,
+                    "Expected CobblemonSecretButton for " + entry.getId());
+            assertTrue(block instanceof AbstractSecretButton,
+                    "Expected AbstractSecretButton hierarchy for " + entry.getId());
+            assertFalse(block instanceof EntityBlock,
+                    "Cobblemon compat blocks must stay zero-BlockEntity: " + entry.getId());
         }
         //? if neoforge {
         assertEquals(14, TwilightForestBlocks.BLOCKS.getEntries().size(), "Expected 14 Twilight Forest compat blocks");
@@ -1090,6 +1116,13 @@ class ModCompatIsolationTest {
                 GalosphereCompat.GALOSPHERE_MOD_ID,
                 failures
         );
+        verifyDatapackConditions(
+                dataRoot,
+                itemPaths(CobblemonItems.ITEMS.getEntries()),
+                "compat/cobblemon/",
+                CobblemonCompat.COBBLEMON_MOD_ID,
+                failures
+        );
         //? if neoforge {
         verifyDatapackConditions(dataRoot, itemPaths(TwilightForestItems.ITEMS.getEntries()), TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, failures);
         //?} else {
@@ -1124,12 +1157,13 @@ class ModCompatIsolationTest {
         allCompatBlocks.addAll(blockPaths(FriendsAndFoesBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(McwLightsBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(GalosphereBlocks.BLOCKS.getEntries()));
+        allCompatBlocks.addAll(blockPaths(CobblemonBlocks.BLOCKS.getEntries()));
         //? if neoforge {
         allCompatBlocks.addAll(blockPaths(TwilightForestBlocks.BLOCKS.getEntries()));
         //?} else {
         /*allCompatBlocks.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(186, allCompatBlocks.size(), "Expected 186 total compat blocks");
+        assertEquals(191, allCompatBlocks.size(), "Expected 191 total compat blocks");
 
         Set<String> allCompatItems = new TreeSet<>();
         allCompatItems.addAll(itemPaths(CreateItems.ITEMS.getEntries()));
@@ -1148,12 +1182,13 @@ class ModCompatIsolationTest {
         allCompatItems.addAll(itemPaths(FriendsAndFoesItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(McwLightsItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(GalosphereItems.ITEMS.getEntries()));
+        allCompatItems.addAll(itemPaths(CobblemonItems.ITEMS.getEntries()));
         //? if neoforge {
         allCompatItems.addAll(itemPaths(TwilightForestItems.ITEMS.getEntries()));
         //?} else {
         /*allCompatItems.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(183, allCompatItems.size(), "Expected 183 total compat items");
+        assertEquals(188, allCompatItems.size(), "Expected 188 total compat items");
 
         List<String> failures = new ArrayList<>();
 
@@ -1253,6 +1288,7 @@ class ModCompatIsolationTest {
         map.put("friendsandfoes", "friendsandfoes");
         map.put("mcwlights", "mcwlights");
         map.put("galosphere", "galosphere");
+        map.put("cobblemon", "cobblemon");
         return Map.copyOf(map);
     }
 
@@ -1282,6 +1318,7 @@ class ModCompatIsolationTest {
         map.put("friendsandfoes", "Friends&Foes");
         map.put("mcwlights", "Macaw's Lights and Lamps");
         map.put("galosphere", "Galosphere");
+        map.put("cobblemon", "Cobblemon");
         return Map.copyOf(map);
     }
 
@@ -1305,8 +1342,8 @@ class ModCompatIsolationTest {
         Set<String> expectedFabricCompatIds = new TreeSet<>(expectedNeoForgeCompatIds);
         expectedFabricCompatIds.removeAll(NEOFORGE_ONLY_COMPAT_MOD_IDS);
 
-        assertEquals(24, expectedNeoForgeCompatIds.size(), "Expected 24 NeoForge optional compat mods");
-        assertEquals(22, expectedFabricCompatIds.size(), "Expected 22 Fabric optional compat mods");
+        assertEquals(25, expectedNeoForgeCompatIds.size(), "Expected 25 NeoForge optional compat mods");
+        assertEquals(23, expectedFabricCompatIds.size(), "Expected 23 Fabric optional compat mods");
 
         // 2. Verify src/main/templates/fabric.mod.json suggests block
         Path fabricModTemplate = repoRoot.resolve("src/main/templates/fabric.mod.json");
@@ -1478,6 +1515,7 @@ class ModCompatIsolationTest {
         map.put("noobanidus/mods/lootr/", "net/larsmans/infinitybuttons/compat/lootr/");
         map.put("com/mcwlights/", "net/larsmans/infinitybuttons/compat/mcwlights/");
         map.put("net/orcinus/galosphere/", "net/larsmans/infinitybuttons/compat/galosphere/");
+        map.put("com/cobblemon/", "net/larsmans/infinitybuttons/compat/cobblemon/");
         return Map.copyOf(map);
     }
 
@@ -1515,6 +1553,8 @@ class ModCompatIsolationTest {
                 () -> Class.forName("com.mcwlights.McwLights"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("net.orcinus.galosphere.Galosphere"));
+        assertThrows(ClassNotFoundException.class,
+                () -> Class.forName("com.cobblemon.mod.common.Cobblemon"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("snownee.jade.api.IWailaPlugin"));
         assertThrows(ClassNotFoundException.class,
@@ -1701,6 +1741,19 @@ class ModCompatIsolationTest {
                 "Expected injected Galosphere reference in always-loaded GalosphereCompat to be flagged");
         assertTrue(galosphereViolations.get(0).contains("net.larsmans.infinitybuttons.compat.galosphere.GalosphereCompat"),
                 "Expected violation message to report GalosphereCompat, got: " + galosphereViolations);
+
+        CompiledClass leakingCobblemonCompat = new CompiledClass(
+                "net/larsmans/infinitybuttons/compat/cobblemon/CobblemonCompat",
+                new ConstantPoolSnapshot(
+                        List.of("com/cobblemon/mod/common/Cobblemon"),
+                        List.of("Lcom/cobblemon/mod/common/Cobblemon;")
+                )
+        );
+        List<String> cobblemonViolations = findOptionalModViolations(List.of(leakingCobblemonCompat));
+        assertFalse(cobblemonViolations.isEmpty(),
+                "Expected injected Cobblemon reference in always-loaded CobblemonCompat to be flagged");
+        assertTrue(cobblemonViolations.get(0).contains("net.larsmans.infinitybuttons.compat.cobblemon.CobblemonCompat"),
+                "Expected violation message to report CobblemonCompat, got: " + cobblemonViolations);
 
         CompiledClass allowedCreateImpl = new CompiledClass(
                 "net/larsmans/infinitybuttons/compat/create/CreateContraptionCompat",
