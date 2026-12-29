@@ -180,6 +180,16 @@ public abstract class AbstractSecretButton extends AbstractHorizontalButton {
         return 50;
     }
 
+    /**
+     * Returns whether this secret button's {@code pressed=true} model is physically recessed
+     * inward relative to {@code pressed=false}. Non-recessed full-block compat secret buttons
+     * override this to {@code false} so the articulated slide renderer uses a zero-endpoint
+     * inward pulse curve instead of offsetting from a recessed pose.
+     */
+    public boolean hasRecessedPressedModel() {
+        return true;
+    }
+
     //? if neoforge {
     @Override
     public float getEnchantPowerBonus(BlockState state, net.minecraft.world.level.LevelReader level, BlockPos pos) {

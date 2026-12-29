@@ -27,11 +27,11 @@ public class TomsStorageSecretButton extends AbstractSecretButton {
     private static final VoxelShape FULL_BLOCK = Shapes.block();
 
     public enum Variant {
-        FILING_CABINET("toms_filing_cabinet_secret_button", "filing_cabinet", 30, ButtonFeedbackProfiles.SECRET_STONE, Blocks.IRON_BLOCK),
+        FILING_CABINET("toms_filing_cabinet_secret_button", "filing_cabinet", 30, ButtonFeedbackProfiles.SECRET_METAL, Blocks.IRON_BLOCK),
         INVENTORY_CONNECTOR("toms_inventory_connector_secret_button", "inventory_connector", 30, ButtonFeedbackProfiles.SECRET_WOOD, Blocks.OAK_PLANKS),
         TRIM("toms_trim_secret_button", "trim", 30, ButtonFeedbackProfiles.SECRET_WOOD, Blocks.OAK_PLANKS),
-        STORAGE_TERMINAL("toms_storage_terminal_button", "storage_terminal", 20, ButtonFeedbackProfiles.SECRET_STONE, Blocks.OAK_PLANKS),
-        CRAFTING_TERMINAL("toms_crafting_terminal_button", "crafting_terminal", 20, ButtonFeedbackProfiles.SECRET_STONE, Blocks.CRAFTING_TABLE);
+        STORAGE_TERMINAL("toms_storage_terminal_button", "storage_terminal", 20, ButtonFeedbackProfiles.SECRET_WOOD, Blocks.OAK_PLANKS),
+        CRAFTING_TERMINAL("toms_crafting_terminal_button", "crafting_terminal", 20, ButtonFeedbackProfiles.SECRET_WOOD, Blocks.CRAFTING_TABLE);
 
         private final String blockId;
         private final String disguiseTargetPath;
@@ -90,8 +90,17 @@ public class TomsStorageSecretButton extends AbstractSecretButton {
     }
 
     @Override
+    public boolean hasRecessedPressedModel() {
+        return false;
+    }
+
+    @Override
     public MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return simpleCodec(props -> new TomsStorageSecretButton(props, this.variant, this.variant::fallbackDustBlock));
+        return simpleCodec(props -> new TomsStorageSecretButton(
+                props,
+                this.variant,
+                TomsStorageBlocks.FACTORY.lazyModBlock(this.variant.disguiseTargetPath())
+        ));
     }
 
     @Override

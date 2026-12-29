@@ -309,6 +309,21 @@ public final class ButtonFeedbackProfiles {
             0.012
     );
 
+    public static final ButtonFeedbackProfile SECRET_METAL = new ButtonFeedbackProfile(
+            () -> SoundEvents.IRON_TRAPDOOR_OPEN,
+            () -> SoundEvents.IRON_TRAPDOOR_CLOSE,
+            () -> SoundEvents.CHAIN_HIT,
+            0.16f,
+            0.20f,
+            0.06f,
+            () -> ParticleTypes.ELECTRIC_SPARK,
+            4,
+            0.025,
+            () -> ParticleTypes.SMOKE,
+            2,
+            0.012
+    );
+
     public static final ButtonFeedbackProfile SECRET_STONE = new ButtonFeedbackProfile(
             () -> InfinityButtonsSounds.STONE_SCRAPE.get(),
             () -> InfinityButtonsSounds.STONE_SCRAPE.get(),

@@ -82,6 +82,7 @@ import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
 import net.larsmans.infinitybuttons.compat.lootr.LootrCompat;
 import net.larsmans.infinitybuttons.compat.lootr.LootrItems;
 import net.larsmans.infinitybuttons.compat.lootr.LootrSecretButton;
+import net.larsmans.infinitybuttons.compat.lootr.LootrTrophyButton;
 //? if neoforge {
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestCompat;
@@ -213,10 +214,19 @@ class ModCompatIsolationTest {
         );
         for (RegistryEntry<? extends Block> entry : LootrBlocks.BLOCKS.getEntries()) {
             Block block = TestBlockFactory.constructCompatTestBlock(entry);
-            assertTrue(block instanceof LootrSecretButton,
-                    "Expected LootrSecretButton for " + entry.getId());
-            assertTrue(block instanceof AbstractSecretButton,
-                    "Expected AbstractSecretButton hierarchy for " + entry.getId());
+            if (LootrTrophyButton.BLOCK_ID.equals(entry.getId().getPath())) {
+                assertTrue(block instanceof LootrTrophyButton,
+                        "Expected LootrTrophyButton for " + entry.getId());
+                assertTrue(block instanceof DecorativePropButton,
+                        "Expected DecorativePropButton hierarchy for " + entry.getId());
+                assertFalse(block instanceof AbstractSecretButton,
+                        "LootrTrophyButton must not extend AbstractSecretButton: " + entry.getId());
+            } else {
+                assertTrue(block instanceof LootrSecretButton,
+                        "Expected LootrSecretButton for " + entry.getId());
+                assertTrue(block instanceof AbstractSecretButton,
+                        "Expected AbstractSecretButton hierarchy for " + entry.getId());
+            }
             assertFalse(block instanceof EntityBlock,
                     "Lootr compat blocks must stay zero-BlockEntity: " + entry.getId());
         }
@@ -257,6 +267,8 @@ class ModCompatIsolationTest {
                 "NetherPropButton must directly extend DecorativePropButton");
         assertEquals(DecorativePropButton.class, HandcraftedPropButton.class.getSuperclass(),
                 "HandcraftedPropButton must directly extend DecorativePropButton");
+        assertEquals(DecorativePropButton.class, LootrTrophyButton.class.getSuperclass(),
+                "LootrTrophyButton must directly extend DecorativePropButton");
         assertEquals(AbstractSecretButton.class, NetherStoveSecretButton.class.getSuperclass(),
                 "NetherStoveSecretButton must directly extend AbstractSecretButton");
         assertEquals(AbstractSecretButton.class, HandcraftedOvenSecretButton.class.getSuperclass(),
