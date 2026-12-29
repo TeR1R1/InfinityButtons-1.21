@@ -57,6 +57,15 @@ public final class FabricInfinityButtonsGameTests {
     ^///?} else {
     @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
     //?}
+    public void safeEmergencyButtonDispenseDoesNotOverwriteOccupiedHeadSlot(GameTestHelper helper) {
+        SafeEmergencyButtonGameTests.safeEmergencyButtonDispenseDoesNotOverwriteOccupiedHeadSlot(helper);
+    }
+
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 100)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
+    //?}
     public void safeEmergencyButtonAdvancementUnlock(GameTestHelper helper) {
         SafeEmergencyButtonGameTests.safeEmergencyButtonAdvancementUnlock(helper);
     }
@@ -116,6 +125,15 @@ public final class FabricInfinityButtonsGameTests {
         ButtonRegressionGameTests.adventureModeSyncAndSneakEventGuard(helper);
     }
 
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 100)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
+    //?}
+    public void supportBlockBreakCascadesAndClearsPressedRedstone(GameTestHelper helper) {
+        ButtonRegressionGameTests.supportBlockBreakCascadesAndClearsPressedRedstone(helper);
+    }
+
     // Mixin & Event Compatibility
     //? if >=1.21.5 {
     /^@GameTest(maxTicks = 100)
@@ -142,6 +160,15 @@ public final class FabricInfinityButtonsGameTests {
     //?}
     public void mobMixinPreservesDefaultEquipmentOnEasterEgg(GameTestHelper helper) {
         MixinAndEventCompatibilityGameTests.mobMixinPreservesDefaultEquipmentOnEasterEgg(helper);
+    }
+
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 100)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
+    //?}
+    public void mobMixinDoesNotEquipButtonWhenRandomAtOrAboveThreshold(GameTestHelper helper) {
+        MixinAndEventCompatibilityGameTests.mobMixinDoesNotEquipButtonWhenRandomAtOrAboveThreshold(helper);
     }
 
     //? if >=1.21.5 {
@@ -262,6 +289,15 @@ public final class FabricInfinityButtonsGameTests {
         CoreButtonRedstoneGameTests.pistonPushDestroysPressedAttachedButtonsAndClearsRedstone(helper);
     }
 
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 200)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200)
+    //?}
+    public void arrowInHitboxExtendsWoodenButtonPulseUntilRemoved(GameTestHelper helper) {
+        CoreButtonRedstoneGameTests.arrowInHitboxExtendsWoodenButtonPulseUntilRemoved(helper);
+    }
+
     // Copper Button Lifecycle
     //? if >=1.21.5 {
     /^@GameTest(maxTicks = 200)
@@ -297,6 +333,15 @@ public final class FabricInfinityButtonsGameTests {
     //?}
     public void stickyCopperButtonToggleAndAxeUnstickResetsPressed(GameTestHelper helper) {
         CopperButtonLifecycleGameTests.stickyCopperButtonToggleAndAxeUnstickResetsPressed(helper);
+    }
+
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 200)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200)
+    //?}
+    public void copperButtonFullOxidationPressedGuardAndStickyManualPowerOff(GameTestHelper helper) {
+        CopperButtonLifecycleGameTests.copperButtonFullOxidationPressedGuardAndStickyManualPowerOff(helper);
     }
 
     // Emergency & Secret Buttons
@@ -679,6 +724,15 @@ public final class FabricInfinityButtonsGameTests {
     //?}
     public void emergencyButtonGlobalModeBroadcastsAlarmPayloadBeyondRange(GameTestHelper helper) {
         NetworkPayloadGameTests.emergencyButtonGlobalModeBroadcastsAlarmPayloadBeyondRange(helper);
+    }
+
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 100)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
+    //?}
+    public void playerLoginSendsConfigSyncPayload(GameTestHelper helper) {
+        NetworkPayloadGameTests.playerLoginSendsConfigSyncPayload(helper);
     }
 
     // Cross-Mod Compatibility

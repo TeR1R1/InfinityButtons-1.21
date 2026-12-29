@@ -233,6 +233,29 @@ public class MixinAndEventCompatibilityGameTests {
     //? if neoforge && <1.21.5 {
     @GameTest(template = "empty")
     //?}
+    public static void mobMixinDoesNotEquipButtonWhenRandomAtOrAboveThreshold(GameTestHelper helper) {
+        TestSkeleton skeleton = new TestSkeleton(helper.getLevel());
+        DifficultyInstance difficulty = helper.getLevel().getCurrentDifficultyAt(helper.absolutePos(BlockPos.ZERO));
+        RandomSource boundaryRandom = new FixedDoubleRandomSource(RandomSource.create(42L), 0.001);
+
+        skeleton.invokePopulateDefaultEquipmentSlots(boundaryRandom, difficulty);
+
+        ItemStack mainHand = skeleton.getItemBySlot(EquipmentSlot.MAINHAND);
+        if (!mainHand.is(Items.BOW)) {
+            fail(helper, "Expected Skeleton to keep default MAINHAND bow when MobMixin does not trigger, got " + mainHand);
+            return;
+        }
+        ItemStack head = skeleton.getItemBySlot(EquipmentSlot.HEAD);
+        if (head.getItem() instanceof SafeEmergencyButtonItem) {
+            fail(helper, "Expected MobMixin not to equip SafeEmergencyButtonItem when random.nextDouble() >= 0.001, got " + head);
+            return;
+        }
+        helper.succeed();
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty")
+    //?}
     public static void crouchClickOverrideBypassesModToolsAndDebugStick(GameTestHelper helper) {
         BlockPos supportPos = new BlockPos(1, 1, 1);
         BlockPos sebPos = new BlockPos(1, 2, 1);
@@ -353,16 +376,24 @@ public class MixinAndEventCompatibilityGameTests {
         }
     }
 
-    private static final class ZeroDoubleRandomSource implements RandomSource {
-        private final RandomSource delegate;
-
+    private static final class ZeroDoubleRandomSource extends FixedDoubleRandomSource {
         private ZeroDoubleRandomSource(RandomSource delegate) {
+            super(delegate, 0.0);
+        }
+    }
+
+    private static class FixedDoubleRandomSource implements RandomSource {
+        private final RandomSource delegate;
+        private final double fixedDouble;
+
+        private FixedDoubleRandomSource(RandomSource delegate, double fixedDouble) {
             this.delegate = delegate;
+            this.fixedDouble = fixedDouble;
         }
 
         @Override
         public RandomSource fork() {
-            return new ZeroDoubleRandomSource(this.delegate.fork());
+            return new FixedDoubleRandomSource(this.delegate.fork(), this.fixedDouble);
         }
 
         @Override
@@ -402,7 +433,7 @@ public class MixinAndEventCompatibilityGameTests {
 
         @Override
         public double nextDouble() {
-            return 0.0;
+            return this.fixedDouble;
         }
 
         @Override

@@ -29,6 +29,10 @@ public final class InfinityButtonsGameTests {
                     SafeEmergencyButtonGameTests::safeEmergencyButtonDispenseEquip
             ),
             GameTestRegistrarSupport.test(
+                    "safe_emergency_button_dispense_does_not_overwrite_occupied_head_slot",
+                    SafeEmergencyButtonGameTests::safeEmergencyButtonDispenseDoesNotOverwriteOccupiedHeadSlot
+            ),
+            GameTestRegistrarSupport.test(
                     "safe_emergency_button_advancement_unlock",
                     SafeEmergencyButtonGameTests::safeEmergencyButtonAdvancementUnlock
             ),
@@ -57,6 +61,10 @@ public final class InfinityButtonsGameTests {
                     ButtonRegressionGameTests::adventureModeSyncAndSneakEventGuard
             ),
             GameTestRegistrarSupport.test(
+                    "support_block_break_cascades_and_clears_pressed_redstone",
+                    ButtonRegressionGameTests::supportBlockBreakCascadesAndClearsPressedRedstone
+            ),
+            GameTestRegistrarSupport.test(
                     "decorative_chain_does_not_connect_or_emit_redstone",
                     MixinAndEventCompatibilityGameTests::decorativeChainDoesNotConnectOrEmitRedstone
             ),
@@ -67,6 +75,10 @@ public final class InfinityButtonsGameTests {
             GameTestRegistrarSupport.test(
                     "mob_mixin_preserves_default_equipment_on_easter_egg",
                     MixinAndEventCompatibilityGameTests::mobMixinPreservesDefaultEquipmentOnEasterEgg
+            ),
+            GameTestRegistrarSupport.test(
+                    "mob_mixin_does_not_equip_button_when_random_at_or_above_threshold",
+                    MixinAndEventCompatibilityGameTests::mobMixinDoesNotEquipButtonWhenRandomAtOrAboveThreshold
             ),
             GameTestRegistrarSupport.test(
                     "crouch_click_override_bypasses_mod_tools_and_debug_stick",

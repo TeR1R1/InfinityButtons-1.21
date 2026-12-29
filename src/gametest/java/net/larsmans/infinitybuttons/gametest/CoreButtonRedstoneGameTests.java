@@ -738,4 +738,36 @@ public class CoreButtonRedstoneGameTests {
             onComplete.run();
         });
     }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty", timeoutTicks = 200)
+    //?}
+    public static void arrowInHitboxExtendsWoodenButtonPulseUntilRemoved(GameTestHelper helper) {
+        BlockPos supportPos = new BlockPos(1, 1, 1);
+        BlockPos buttonPos = new BlockPos(1, 2, 1);
+        GameTestBlockSupport.placeFloorButton(helper, supportPos, buttonPos, InfinityButtonsBlocks.OAK_LARGE_BUTTON.get());
+
+        Arrow arrow = GameTestBlockSupport.spawnStationaryArrow(helper, buttonPos);
+        helper.runAfterDelay(2, () -> {
+            if (!GameTestBlockSupport.checkProperty(helper, buttonPos, AbstractButton.PRESSED, true, "WoodenButton pressed by arrow")
+                    || !GameTestBlockSupport.checkSignal(helper, buttonPos, Direction.UP, 15, 15, "WoodenButton active arrow signal")) {
+                return;
+            }
+            // Wait past the initial 30-tick pulse while the arrow remains inside the button hitbox
+            helper.runAfterDelay(35, () -> {
+                if (!GameTestBlockSupport.checkProperty(helper, buttonPos, AbstractButton.PRESSED, true, "WoodenButton pulse extended while arrow remains")
+                        || !GameTestBlockSupport.checkSignal(helper, buttonPos, Direction.UP, 15, 15, "WoodenButton extended arrow signal")) {
+                    return;
+                }
+                arrow.discard();
+                helper.runAfterDelay(32, () -> {
+                    if (!GameTestBlockSupport.checkProperty(helper, buttonPos, AbstractButton.PRESSED, false, "WoodenButton releases after arrow removed")
+                            || !GameTestBlockSupport.checkSignal(helper, buttonPos, Direction.UP, 0, 0, "WoodenButton signal cleared after arrow removed")) {
+                        return;
+                    }
+                    helper.succeed();
+                });
+            });
+        });
+    }
 }

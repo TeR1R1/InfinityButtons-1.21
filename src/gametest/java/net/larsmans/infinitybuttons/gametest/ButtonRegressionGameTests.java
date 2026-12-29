@@ -7,6 +7,8 @@ import net.larsmans.infinitybuttons.IBEvents;
 import net.larsmans.infinitybuttons.InfinityButtons;
 //?}
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
+import net.larsmans.infinitybuttons.block.custom.DoorbellButton;
+import net.larsmans.infinitybuttons.block.custom.LanternButton;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
 import net.larsmans.infinitybuttons.block.custom.button.PrismarineButton;
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.SEBStateEnum;
@@ -39,6 +41,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RedStoneWireBlock;
 import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
@@ -332,6 +335,113 @@ public class ButtonRegressionGameTests {
         *///?}
         if (helper.getBlockState(sebPos).getValue(SafeEmergencyButton.STATE) != SEBStateEnum.OPEN) {
             fail(helper, "Survival player should be able to open SafeEmergencyButton case while sneaking");
+            return;
+        }
+
+        helper.succeed();
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty")
+    //?}
+    public static void supportBlockBreakCascadesAndClearsPressedRedstone(GameTestHelper helper) {
+        Player player = GameTestBlockSupport.makePlayer(helper, GameType.SURVIVAL);
+
+        // 1. DoorbellButton attached to wall
+        BlockPos doorbellWallPos = new BlockPos(1, 2, 0);
+        BlockPos doorbellPos = new BlockPos(1, 2, 1);
+        BlockPos doorbellWireBase = new BlockPos(1, 1, 2);
+        BlockPos doorbellWirePos = new BlockPos(1, 2, 2);
+        helper.setBlock(doorbellWallPos, Blocks.STONE);
+        helper.setBlock(doorbellPos, InfinityButtonsBlocks.DOORBELL_BUTTON.get().defaultBlockState()
+                .setValue(DoorbellButton.FACING, Direction.SOUTH));
+        helper.setBlock(doorbellWireBase, Blocks.STONE);
+        helper.setBlock(doorbellWirePos, Blocks.REDSTONE_WIRE);
+
+        GameTestBlockSupport.useWithoutItemOnFace(helper, doorbellPos, player, Direction.SOUTH);
+        if (!GameTestBlockSupport.checkProperty(helper, doorbellPos, DoorbellButton.PRESSED, true, "DoorbellButton pressed")
+                || !GameTestBlockSupport.checkProperty(helper, doorbellWirePos, RedStoneWireBlock.POWER, 15, "DoorbellButton wire powered")) {
+            return;
+        }
+        helper.setBlock(doorbellWallPos, Blocks.AIR);
+        if (!helper.getBlockState(doorbellPos).isAir()
+                || !GameTestBlockSupport.checkProperty(helper, doorbellWirePos, RedStoneWireBlock.POWER, 0, "DoorbellButton wire cleared after support break")) {
+            if (!helper.getBlockState(doorbellPos).isAir()) {
+                fail(helper, "Expected DoorbellButton to break when wall support is removed, got " + helper.getBlockState(doorbellPos));
+            }
+            return;
+        }
+
+        // 2. TorchButton on floor
+        BlockPos torchFloorPos = new BlockPos(3, 1, 1);
+        BlockPos torchPos = new BlockPos(3, 2, 1);
+        BlockPos torchWireBase = new BlockPos(3, 1, 2);
+        BlockPos torchWirePos = new BlockPos(3, 2, 2);
+        helper.setBlock(torchFloorPos, Blocks.STONE);
+        helper.setBlock(torchPos, InfinityButtonsBlocks.TORCH_BUTTON.get().defaultBlockState());
+        helper.setBlock(torchWireBase, Blocks.STONE);
+        helper.setBlock(torchWirePos, Blocks.REDSTONE_WIRE);
+
+        GameTestBlockSupport.useWithoutItemOnFace(helper, torchPos, player, Direction.UP);
+        if (!GameTestBlockSupport.checkProperty(helper, torchPos, TorchButton.PRESSED, true, "TorchButton pressed")
+                || !GameTestBlockSupport.checkProperty(helper, torchWirePos, RedStoneWireBlock.POWER, 15, "TorchButton wire powered")) {
+            return;
+        }
+        helper.setBlock(torchFloorPos, Blocks.AIR);
+        if (!helper.getBlockState(torchPos).isAir()
+                || !GameTestBlockSupport.checkProperty(helper, torchWirePos, RedStoneWireBlock.POWER, 0, "TorchButton wire cleared after support break")) {
+            if (!helper.getBlockState(torchPos).isAir()) {
+                fail(helper, "Expected TorchButton to break when floor support is removed, got " + helper.getBlockState(torchPos));
+            }
+            return;
+        }
+
+        // 3. WallTorchButton on wall
+        BlockPos wallTorchSupportPos = new BlockPos(1, 2, 4);
+        BlockPos wallTorchPos = new BlockPos(1, 2, 3);
+        BlockPos wallTorchWireBase = new BlockPos(2, 1, 3);
+        BlockPos wallTorchWirePos = new BlockPos(2, 2, 3);
+        helper.setBlock(wallTorchSupportPos, Blocks.STONE);
+        helper.setBlock(wallTorchPos, InfinityButtonsBlocks.WALL_TORCH_BUTTON.get().defaultBlockState()
+                .setValue(AbstractHorizontalButton.FACING, Direction.NORTH));
+        helper.setBlock(wallTorchWireBase, Blocks.STONE);
+        helper.setBlock(wallTorchWirePos, Blocks.REDSTONE_WIRE);
+
+        GameTestBlockSupport.useWithoutItemOnFace(helper, wallTorchPos, player, Direction.NORTH);
+        if (!GameTestBlockSupport.checkProperty(helper, wallTorchPos, TorchButton.PRESSED, true, "WallTorchButton pressed")
+                || !GameTestBlockSupport.checkProperty(helper, wallTorchWirePos, RedStoneWireBlock.POWER, 15, "WallTorchButton wire powered")) {
+            return;
+        }
+        helper.setBlock(wallTorchSupportPos, Blocks.AIR);
+        if (!helper.getBlockState(wallTorchPos).isAir()
+                || !GameTestBlockSupport.checkProperty(helper, wallTorchWirePos, RedStoneWireBlock.POWER, 0, "WallTorchButton wire cleared after support break")) {
+            if (!helper.getBlockState(wallTorchPos).isAir()) {
+                fail(helper, "Expected WallTorchButton to break when wall support is removed, got " + helper.getBlockState(wallTorchPos));
+            }
+            return;
+        }
+
+        // 4. LanternButton hanging from ceiling support
+        BlockPos lanternCeilingPos = new BlockPos(4, 3, 3);
+        BlockPos lanternPos = new BlockPos(4, 2, 3);
+        BlockPos lanternWireBase = new BlockPos(4, 1, 4);
+        BlockPos lanternWirePos = new BlockPos(4, 2, 4);
+        helper.setBlock(lanternCeilingPos, Blocks.STONE);
+        helper.setBlock(lanternPos, InfinityButtonsBlocks.LANTERN_BUTTON.get().defaultBlockState());
+        helper.setBlock(lanternWireBase, Blocks.STONE);
+        helper.setBlock(lanternWirePos, Blocks.REDSTONE_WIRE);
+
+        GameTestBlockSupport.useWithoutItemOnFace(helper, lanternPos, player, Direction.NORTH);
+        if (!GameTestBlockSupport.checkProperty(helper, lanternPos, LanternButton.PRESSED, true, "LanternButton pressed")
+                || !GameTestBlockSupport.checkProperty(helper, lanternWirePos, RedStoneWireBlock.POWER, 15, "LanternButton wire powered")) {
+            return;
+        }
+        helper.setBlock(lanternCeilingPos, Blocks.AIR);
+        if (!helper.getBlockState(lanternPos).isAir()
+                || !GameTestBlockSupport.checkProperty(helper, lanternWirePos, RedStoneWireBlock.POWER, 0, "LanternButton wire cleared after support break")) {
+            if (!helper.getBlockState(lanternPos).isAir()) {
+                fail(helper, "Expected LanternButton to break when ceiling support is removed, got " + helper.getBlockState(lanternPos));
+            }
             return;
         }
 
