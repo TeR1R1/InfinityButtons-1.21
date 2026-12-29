@@ -242,16 +242,20 @@ public class ExposureOpticalButton extends AbstractAnimatedCompatButton {
     }
 
     @Override
-    protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
-        boolean enhanced = ButtonFeedbackHelper.shouldPlayEnhancedSounds(level);
+    protected void playPrimaryClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
+        boolean randomizePitch = !level.isClientSide() || ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled();
         float primaryVolume = pressed ? 0.62f : 0.45f;
         float basePitch = pressed ? 1.02f : 0.84f;
-        float primaryPitch = enhanced
+        float primaryPitch = randomizePitch
                 ? ExposureSoundHelper.randomPitch(level.getRandom(), basePitch, 0.12f)
                 : basePitch;
         level.playSound(player, pos, this.getClickSound(pressed), SoundSource.BLOCKS, primaryVolume, primaryPitch);
+    }
 
-        if (enhanced) {
+    @Override
+    protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
+        this.playPrimaryClickSound(player, level, pos, pressed);
+        if (ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
             this.playAdditionalClientEnhancedSounds(level, pos, this.defaultBlockState(), pressed);
         }
     }

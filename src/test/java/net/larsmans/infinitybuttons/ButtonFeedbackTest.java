@@ -2,6 +2,7 @@ package net.larsmans.infinitybuttons;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.serialization.MapCodec;
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
 import net.larsmans.infinitybuttons.sounds.InfinityButtonsSounds;
 import net.larsmans.infinitybuttons.block.custom.Doorbell;
@@ -10,6 +11,7 @@ import net.larsmans.infinitybuttons.block.custom.LampButton;
 import net.larsmans.infinitybuttons.block.custom.LanternButton;
 import net.larsmans.infinitybuttons.block.custom.button.ArrowButton;
 import net.larsmans.infinitybuttons.block.custom.button.CopperButton;
+import net.larsmans.infinitybuttons.block.custom.button.DecorativePropButton;
 import net.larsmans.infinitybuttons.block.custom.button.DiamondButton;
 import net.larsmans.infinitybuttons.block.custom.button.EmeraldButton;
 import net.larsmans.infinitybuttons.block.custom.button.FallingButton;
@@ -25,6 +27,7 @@ import net.larsmans.infinitybuttons.block.custom.consolebutton.SmallConsoleButto
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.EmergencyButton;
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
 import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButton;
+import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.BigBrickSecretButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.BookshelfSecretButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.ChiseledNetherBrickSecretButton;
@@ -82,6 +85,7 @@ import net.larsmans.infinitybuttons.registry.IBRegistry;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 //? if >=1.21.4 {
@@ -99,9 +103,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -123,6 +129,8 @@ import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -130,6 +138,7 @@ import static net.larsmans.infinitybuttons.TestBlockFactory.constructTestBlock;
 import static net.larsmans.infinitybuttons.TestBlockFactory.testBlockProperties;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -405,12 +414,12 @@ class ButtonFeedbackTest {
         int expectedPressCount = MaterialFeedbackType.WOOD.profile().particleCount(true);
         int expectedReleaseCount = MaterialFeedbackType.WOOD.profile().particleCount(false);
 
-        // 1. Client manual use spawns particles directly
+        // 1. Client manual use defers particle spawning to server blockEvent (triggerEvent)
         RecordingClientLevel clientLevel = RecordingClientLevel.create(Level.OVERWORLD, 100L, 7L);
         ButtonFeedbackHelper.dispatchInteractionParticles(
                 clientLevel, pos, state, button, MaterialFeedbackType.WOOD, true, true
         );
-        assertEquals(expectedPressCount, clientLevel.particles().size());
+        assertTrue(clientLevel.particles().isEmpty());
         assertTrue(clientLevel.blockEvents().isEmpty());
 
         // 2. Client non-manual use does not spawn directly or emit blockEvent
@@ -435,12 +444,17 @@ class ButtonFeedbackTest {
         assertEquals(ButtonFeedbackHelper.BLOCK_EVENT_RELEASE, serverLevel.blockEvents().get(1).eventId());
         assertSame(button, serverLevel.blockEvents().get(0).block());
 
-        // 4. Server manual use does not emit blockEvent
+        // 4. Server manual use also emits vanilla blockEvent so all nearby clients render synchronized feedback
         serverLevel.clearRecorded();
         ButtonFeedbackHelper.dispatchInteractionParticles(
                 serverLevel, pos, state, button, MaterialFeedbackType.WOOD, true, true
         );
-        assertTrue(serverLevel.blockEvents().isEmpty());
+        ButtonFeedbackHelper.dispatchInteractionParticles(
+                serverLevel, pos, state, button, MaterialFeedbackType.WOOD, false, true
+        );
+        assertEquals(2, serverLevel.blockEvents().size());
+        assertEquals(ButtonFeedbackHelper.BLOCK_EVENT_PRESS, serverLevel.blockEvents().get(0).eventId());
+        assertEquals(ButtonFeedbackHelper.BLOCK_EVENT_RELEASE, serverLevel.blockEvents().get(1).eventId());
 
         // 5. handleBlockEvent on client spawns press/release particles and rejects unknown event IDs
         clientLevel.clearRecorded();
@@ -533,7 +547,12 @@ class ButtonFeedbackTest {
         assertEquals(1, serverSounds.size(),
                 "Server-side sound dispatch must only broadcast the primary click sound");
         assertSame(SoundEvents.STONE_BUTTON_CLICK_ON, serverSounds.get(0).sound());
-        assertEquals(ButtonFeedbackHelper.PRESS_BASE_PITCH, serverSounds.get(0).pitch(), 1e-6f);
+        float stoneJitter = MaterialFeedbackType.STONE.profile().pitchJitter();
+        assertTrue(
+                serverSounds.get(0).pitch() >= ButtonFeedbackHelper.PRESS_BASE_PITCH - stoneJitter - 1e-6f
+                        && serverSounds.get(0).pitch() <= ButtonFeedbackHelper.PRESS_BASE_PITCH + stoneJitter + 1e-6f,
+                "Server-side primary click sound should apply profile pitch jitter"
+        );
 
         List<RecordedSound> serverProfileSounds = new ArrayList<>();
         LevelAccessor serverProfileLevel = createSoundRecordingLevel(false, RandomSource.create(42L), serverProfileSounds);
@@ -550,7 +569,12 @@ class ButtonFeedbackTest {
         assertEquals(1, serverProfileSounds.size(),
                 "Server-side ButtonFeedbackProfile sound dispatch must only broadcast the primary click sound");
         assertSame(SoundEvents.COPPER_BULB_TURN_ON, serverProfileSounds.get(0).sound());
-        assertEquals(ButtonFeedbackHelper.PRESS_BASE_PITCH, serverProfileSounds.get(0).pitch(), 1e-6f);
+        float lampJitter = ButtonFeedbackProfiles.LAMP.pitchJitter();
+        assertTrue(
+                serverProfileSounds.get(0).pitch() >= ButtonFeedbackHelper.PRESS_BASE_PITCH - lampJitter - 1e-6f
+                        && serverProfileSounds.get(0).pitch() <= ButtonFeedbackHelper.PRESS_BASE_PITCH + lampJitter + 1e-6f,
+                "Server-side ButtonFeedbackProfile primary click sound should apply profile pitch jitter"
+        );
     }
 
     @Test
@@ -2050,8 +2074,9 @@ class ButtonFeedbackTest {
                     serverLevel, BlockPos.ZERO, toggleButton.defaultBlockState(),
                     toggleButton, toggleButton.getFeedbackProfile(toggleButton.defaultBlockState()), true, true
             );
-            assertTrue(serverLevel.blockEvents().isEmpty(),
-                    "Manual toggle dispatch with fromManualUse=true must not emit server blockEvent");
+            assertEquals(1, serverLevel.blockEvents().size(),
+                    "Manual toggle dispatch with fromManualUse=true must emit server blockEvent for multiplayer sync");
+            assertEquals(ButtonFeedbackHelper.BLOCK_EVENT_PRESS, serverLevel.blockEvents().get(0).eventId());
         }
 
         // Verify AbstractAnimatedCompatButton.useWithoutItem passes fromManualUse=true in toggleable branch
@@ -2063,6 +2088,438 @@ class ButtonFeedbackTest {
                 source.contains("this.getFeedbackProfile(state), nowPressed, true);"),
                 "AbstractAnimatedCompatButton toggleable branch must pass fromManualUse = true"
         );
+    }
+
+    @Test
+    void testSecretButtonCustomProfileParticlesAndGenericDustFallback() {
+        BookshelfSecretButton bookshelf = (BookshelfSecretButton) InfinityButtonsBlocks.BOOKSHELF_SECRET_BUTTON.get();
+        assertEquals(
+                ParticleTypes.ENCHANT,
+                ButtonFeedbackHelper.resolveEffectiveParticle(
+                        bookshelf.defaultBlockState(), bookshelf.getFeedbackProfile(bookshelf.defaultBlockState()), true
+                ),
+                "BookshelfSecretButton press must preserve custom SECRET_BOOKSHELF ENCHANT particle"
+        );
+        ParticleOptions bookshelfRelease = ButtonFeedbackHelper.resolveEffectiveParticle(
+                bookshelf.defaultBlockState(), bookshelf.getFeedbackProfile(bookshelf.defaultBlockState()), false
+        );
+        BlockParticleOption bookshelfDust = assertInstanceOf(BlockParticleOption.class, bookshelfRelease);
+        assertEquals(Blocks.BOOKSHELF, bookshelfDust.getState().getBlock());
+
+        List<Map.Entry<ButtonFeedbackProfile, ParticleOptions>> customSecretProfiles = List.of(
+                Map.<ButtonFeedbackProfile, ParticleOptions>entry(ButtonFeedbackProfiles.SECRET_CRYSTAL, ParticleTypes.ELECTRIC_SPARK),
+                Map.<ButtonFeedbackProfile, ParticleOptions>entry(
+                        ButtonFeedbackProfiles.SECRET_HAY,
+                        new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.HAY_BLOCK.defaultBlockState())
+                ),
+                Map.<ButtonFeedbackProfile, ParticleOptions>entry(ButtonFeedbackProfiles.SECRET_WOOL, ParticleTypes.WHITE_ASH)
+        );
+        for (Map.Entry<ButtonFeedbackProfile, ParticleOptions> entry : customSecretProfiles) {
+            ButtonFeedbackProfile customProfile = entry.getKey();
+            AbstractSecretButton customSecret = constructTestBlock(() -> new AbstractSecretButton(
+                    testBlockProperties("test_custom_secret"),
+                    Shapes.block(), Shapes.block(), Shapes.block(), Shapes.block(), Shapes.block(),
+                    Blocks.STONE
+            ) {
+                @Override
+                protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
+                    return null;
+                }
+
+                @Override
+                public ButtonFeedbackProfile getFeedbackProfile(BlockState state) {
+                    return customProfile;
+                }
+
+                @Override
+                public SoundEvent getClickSound(boolean isOn) {
+                    return SoundEvents.STONE_BUTTON_CLICK_ON;
+                }
+            });
+            ParticleOptions resolved = ButtonFeedbackHelper.resolveEffectiveParticle(
+                    customSecret.defaultBlockState(), customSecret.getFeedbackProfile(customSecret.defaultBlockState()), true
+            );
+            if (entry.getValue() instanceof BlockParticleOption expectedDust) {
+                BlockParticleOption actualDust = assertInstanceOf(BlockParticleOption.class, resolved);
+                assertSame(expectedDust.getType(), actualDust.getType(),
+                        "AbstractSecretButton must preserve custom BlockParticleOption particle type");
+                assertSame(expectedDust.getState().getBlock(), actualDust.getState().getBlock(),
+                        "AbstractSecretButton must preserve custom BlockParticleOption block");
+            } else {
+                assertEquals(
+                        entry.getValue(),
+                        resolved,
+                        "AbstractSecretButton must preserve custom non-CRIT profile particle"
+                );
+            }
+        }
+
+        PlankSecretButton plank = (PlankSecretButton) InfinityButtonsBlocks.OAK_PLANK_SECRET_BUTTON.get();
+        BlockParticleOption plankDust = assertInstanceOf(
+                BlockParticleOption.class,
+                ButtonFeedbackHelper.resolveEffectiveParticle(
+                        plank.defaultBlockState(), plank.getFeedbackProfile(plank.defaultBlockState()), true
+                )
+        );
+        assertEquals(plank.resolveDustBlock(), plankDust.getState().getBlock());
+
+        BigBrickSecretButton brick = (BigBrickSecretButton) InfinityButtonsBlocks.STONE_BRICK_SECRET_BUTTON.get();
+        assertEquals(
+                ParticleTypes.SMOKE,
+                ButtonFeedbackHelper.resolveEffectiveParticle(
+                        brick.defaultBlockState(), brick.getFeedbackProfile(brick.defaultBlockState()), true
+                ),
+                "STONE_BRICK_SECRET_BUTTON uses SECRET_STONE profile and should preserve its SMOKE particle"
+        );
+    }
+
+    @Test
+    void testDoorbellReleaseSuppressesSecondaryChime() throws Exception {
+        assertFalse(ButtonFeedbackProfiles.DOORBELL.playSecondaryOnRelease(),
+                "DOORBELL profile must disable secondary sound on release");
+        assertTrue(MaterialFeedbackType.STONE.profile().playSecondaryOnRelease(),
+                "Default profiles must keep secondary sound enabled on release");
+
+        DoorbellButton doorbellButton = (DoorbellButton) InfinityButtonsBlocks.DOORBELL_BUTTON.get();
+        Doorbell doorbell = (Doorbell) InfinityButtonsBlocks.DOORBELL.get();
+
+        for (Block block : List.of(doorbellButton, doorbell)) {
+            Method playClickSound = findDeclaredMethodInHierarchy(
+                    block.getClass(), "playClickSound", Player.class, LevelAccessor.class, BlockPos.class, boolean.class
+            );
+            playClickSound.setAccessible(true);
+
+            List<RecordedSound> pressSounds = new ArrayList<>();
+            LevelAccessor pressLevel = createSoundRecordingLevel(true, RandomSource.create(11L), pressSounds);
+            playClickSound.invoke(block, null, pressLevel, BlockPos.ZERO, true);
+            assertEquals(2, pressSounds.size(),
+                    () -> block.getClass().getSimpleName() + " press must play primary + chime secondary sound");
+            assertSame(SoundEvents.NOTE_BLOCK_CHIME.value(), pressSounds.get(1).sound());
+
+            List<RecordedSound> releaseSounds = new ArrayList<>();
+            LevelAccessor releaseLevel = createSoundRecordingLevel(true, RandomSource.create(11L), releaseSounds);
+            playClickSound.invoke(block, null, releaseLevel, BlockPos.ZERO, false);
+            assertEquals(1, releaseSounds.size(),
+                    () -> block.getClass().getSimpleName() + " release must not play chime secondary sound");
+
+            RecordingClientLevel clientLevel = RecordingClientLevel.create(Level.OVERWORLD, 100L, 17L);
+            assertTrue(block.defaultBlockState().triggerEvent(
+                    clientLevel, BlockPos.ZERO, ButtonFeedbackHelper.BLOCK_EVENT_RELEASE, 0
+            ));
+            assertTrue(clientLevel.localSounds().isEmpty(),
+                    () -> block.getClass().getSimpleName() + " BLOCK_EVENT_RELEASE must not play secondary chime");
+            assertFalse(clientLevel.particles().isEmpty(),
+                    () -> block.getClass().getSimpleName() + " BLOCK_EVENT_RELEASE must still spawn release particles");
+        }
+    }
+
+    @Test
+    void testTriggerEventPropagatesCustomClickBasePitchToSecondarySound() throws Exception {
+        List<BlockState> statesToCheck = new ArrayList<>();
+        statesToCheck.add(InfinityButtonsBlocks.WAXED_COPPER_LARGE_BUTTON.get().defaultBlockState());
+        statesToCheck.add(InfinityButtonsBlocks.WAXED_EXPOSED_COPPER_LARGE_BUTTON.get().defaultBlockState());
+        statesToCheck.add(InfinityButtonsBlocks.WAXED_WEATHERED_COPPER_LARGE_BUTTON.get().defaultBlockState());
+        statesToCheck.add(InfinityButtonsBlocks.WAXED_OXIDIZED_COPPER_LARGE_BUTTON.get().defaultBlockState());
+        statesToCheck.add(InfinityButtonsBlocks.PRISMARINE_LARGE_BUTTON.get().defaultBlockState()
+                .setValue(PrismarineButton.WATERLOGGED, false));
+        statesToCheck.add(InfinityButtonsBlocks.PRISMARINE_LARGE_BUTTON.get().defaultBlockState()
+                .setValue(PrismarineButton.WATERLOGGED, true));
+        statesToCheck.add(InfinityButtonsBlocks.LAMP_BUTTON.get().defaultBlockState());
+        statesToCheck.add(InfinityButtonsBlocks.CONSOLE_BUTTON.get().defaultBlockState());
+        statesToCheck.add(InfinityButtonsBlocks.LETTER_BUTTON.get().defaultBlockState());
+        statesToCheck.add(InfinityButtonsBlocks.DOORBELL_BUTTON.get().defaultBlockState());
+
+        for (BlockState state : statesToCheck) {
+            Block button = state.getBlock();
+            ButtonFeedbackProfile profile = ((MaterialFeedbackProvider) button).getFeedbackProfile(state);
+            Method getClickBasePitch = findDeclaredMethodInHierarchy(
+                    button.getClass(), "getClickBasePitch", BlockState.class, boolean.class
+            );
+            getClickBasePitch.setAccessible(true);
+            for (boolean pressed : new boolean[]{true, false}) {
+                RecordingClientLevel clientLevel = RecordingClientLevel.create(Level.OVERWORLD, 100L, 29L);
+                int eventId = pressed ? ButtonFeedbackHelper.BLOCK_EVENT_PRESS : ButtonFeedbackHelper.BLOCK_EVENT_RELEASE;
+                assertTrue(state.triggerEvent(clientLevel, BlockPos.ZERO, eventId, 0));
+
+                if (!pressed && !profile.playSecondaryOnRelease()) {
+                    assertTrue(clientLevel.localSounds().isEmpty());
+                    continue;
+                }
+                assertFalse(clientLevel.localSounds().isEmpty(),
+                        () -> "Expected secondary sound in triggerEvent for " + button.getClass().getSimpleName() + " pressed=" + pressed);
+                float basePitch = (float) getClickBasePitch.invoke(button, state, pressed);
+                float expectedCenter = basePitch + profile.secondaryPitchOffset();
+                float jitter = profile.pitchJitter();
+                float actualPitch = clientLevel.localSounds().get(0).pitch();
+                assertTrue(
+                        actualPitch >= expectedCenter - jitter - 1e-5f && actualPitch <= expectedCenter + jitter + 1e-5f,
+                        () -> "Secondary pitch " + actualPitch + " outside [" + (expectedCenter - jitter)
+                                + ", " + (expectedCenter + jitter) + "] for " + button.getClass().getSimpleName()
+                                + " pressed=" + pressed
+                );
+            }
+        }
+    }
+
+    @Test
+    void testSparkleAndFallingDebrisParticlesRespectParticleStatusScaling(@TempDir Path tempDir) throws IOException {
+        BlockState state = InfinityButtonsBlocks.DIAMOND_LARGE_BUTTON.get().defaultBlockState();
+        BlockPos pos = new BlockPos(3, 66, -2);
+        ParticleOptions sandDebris = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SAND.defaultBlockState());
+
+        ButtonFeedbackHelper.setClientParticleCountScaler(count -> ClientParticleHelper.scaleParticleCount(count, ParticleStatus.ALL));
+        RecordingClientLevel allLevel = RecordingClientLevel.create(Level.OVERWORLD, 100L, 19L);
+        assertEquals(6, ButtonFeedbackHelper.spawnFaceSparkleParticles(allLevel, pos, state, true, ParticleTypes.END_ROD, 6));
+        assertEquals(8, ButtonFeedbackHelper.spawnFallingDebrisParticles(allLevel, pos, state, sandDebris, 8));
+
+        ButtonFeedbackHelper.setClientParticleCountScaler(count -> ClientParticleHelper.scaleParticleCount(count, ParticleStatus.DECREASED));
+        RecordingClientLevel decreasedLevel = RecordingClientLevel.create(Level.OVERWORLD, 100L, 19L);
+        assertEquals(3, ButtonFeedbackHelper.spawnFaceSparkleParticles(decreasedLevel, pos, state, true, ParticleTypes.END_ROD, 6));
+        assertEquals(4, ButtonFeedbackHelper.spawnFallingDebrisParticles(decreasedLevel, pos, state, sandDebris, 8));
+
+        ButtonFeedbackHelper.setClientParticleCountScaler(count -> ClientParticleHelper.scaleParticleCount(count, ParticleStatus.MINIMAL));
+        RecordingClientLevel minimalLevel = RecordingClientLevel.create(Level.OVERWORLD, 100L, 19L);
+        assertEquals(0, ButtonFeedbackHelper.spawnFaceSparkleParticles(minimalLevel, pos, state, true, ParticleTypes.END_ROD, 6));
+        assertEquals(0, ButtonFeedbackHelper.spawnFallingDebrisParticles(minimalLevel, pos, state, sandDebris, 8));
+        assertTrue(minimalLevel.particles().isEmpty());
+
+        ButtonFeedbackHelper.setClientParticleCountScaler(count -> ClientParticleHelper.scaleParticleCount(count, ParticleStatus.ALL));
+        InfinityButtonsConfig.saveClient(tempDir, new InfinityButtonsConfig.ClientConfig(false, true, true, true, false, true));
+        InfinityButtonsConfig.loadClient(tempDir);
+        RecordingClientLevel disabledLevel = RecordingClientLevel.create(Level.OVERWORLD, 100L, 19L);
+        assertEquals(0, ButtonFeedbackHelper.spawnFaceSparkleParticles(disabledLevel, pos, state, true, ParticleTypes.END_ROD, 6));
+        assertEquals(0, ButtonFeedbackHelper.spawnFallingDebrisParticles(disabledLevel, pos, state, sandDebris, 8));
+    }
+
+    @Test
+    void testFallingButtonTickAvoidsDuplicateDestroyFeedback() throws Exception {
+        Path fallingButtonPath = findRepositoryRoot().resolve(
+                "src/main/java/net/larsmans/infinitybuttons/block/custom/button/FallingButton.java"
+        );
+        String source = Files.readString(fallingButtonPath, StandardCharsets.UTF_8);
+        int tickIndex = source.indexOf("protected void tick(");
+        assertTrue(tickIndex >= 0, "FallingButton.tick must exist");
+        String tickBody = source.substring(tickIndex);
+        assertTrue(tickBody.contains("destroyBlock(pos, false)"),
+                "FallingButton.tick must delegate break sound and particles to destroyBlock(pos, false)");
+        assertFalse(tickBody.contains("playClickSound("),
+                "FallingButton.tick must not duplicate break sound via playClickSound");
+        assertFalse(tickBody.contains("sendServerInteractionParticles("),
+                "FallingButton.tick must not duplicate destroy particles via sendServerInteractionParticles");
+        assertFalse(tickBody.contains("sendServerFallingDebrisParticles("),
+                "FallingButton.tick must not duplicate destroy particles via sendServerFallingDebrisParticles");
+
+        assertNotNull(ButtonFeedbackHelper.class.getMethod(
+                "sendServerInteractionParticles",
+                net.minecraft.server.level.ServerLevel.class, BlockPos.class, BlockState.class,
+                MaterialFeedbackType.class, boolean.class
+        ));
+        assertNotNull(ButtonFeedbackHelper.class.getMethod(
+                "sendServerFallingDebrisParticles",
+                net.minecraft.server.level.ServerLevel.class, BlockPos.class, BlockState.class,
+                ParticleOptions.class, int.class
+        ));
+    }
+
+    @Test
+    void testDecorativePropButtonUsesProfileOverrideAndGuardsEnhancedSounds(@TempDir Path tempDir) throws Exception {
+        AtomicInteger additionalSoundCalls = new AtomicInteger();
+        VoxelShape propShape = Block.box(4, 0, 4, 12, 8, 12);
+        DecorativePropButton customProp = constructTestBlock(() -> new DecorativePropButton(
+                testBlockProperties("test_custom_prop"),
+                propShape,
+                propShape,
+                10,
+                DecorativePropButton.PropRenderLayer.CUTOUT
+        ) {
+            @Override
+            protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
+                return null;
+            }
+
+            @Override
+            protected SoundEvent getClickSound(boolean pressed) {
+                return pressed ? SoundEvents.WOODEN_BUTTON_CLICK_ON : SoundEvents.WOODEN_BUTTON_CLICK_OFF;
+            }
+
+            @Override
+            public ButtonFeedbackProfile getFeedbackProfile(BlockState state) {
+                return ButtonFeedbackProfiles.SECRET_CRYSTAL;
+            }
+
+            @Override
+            protected void playAdditionalClientEnhancedSounds(LevelAccessor world, BlockPos pos, BlockState state, boolean pressed) {
+                additionalSoundCalls.incrementAndGet();
+            }
+        });
+
+        Method playClickSound = DecorativePropButton.class.getDeclaredMethod(
+                "playClickSound", Player.class, LevelAccessor.class, BlockPos.class, boolean.class
+        );
+        playClickSound.setAccessible(true);
+
+        List<RecordedSound> enabledSounds = new ArrayList<>();
+        LevelAccessor enabledClient = createSoundRecordingLevel(true, RandomSource.create(23L), enabledSounds);
+        playClickSound.invoke(customProp, null, enabledClient, BlockPos.ZERO, true);
+        assertEquals(2, enabledSounds.size());
+        assertSame(ButtonFeedbackProfiles.SECRET_CRYSTAL.resolveSecondarySound(), enabledSounds.get(1).sound(),
+                "DecorativePropButton.playClickSound must use overridden getFeedbackProfile");
+        assertEquals(1, additionalSoundCalls.get(),
+                "DecorativePropButton.playClickSound must invoke additional enhanced sounds when enabled");
+
+        InfinityButtonsConfig.saveClient(tempDir, new InfinityButtonsConfig.ClientConfig(false, true, true, true, true, false));
+        InfinityButtonsConfig.loadClient(tempDir);
+        List<RecordedSound> disabledSounds = new ArrayList<>();
+        LevelAccessor disabledClient = createSoundRecordingLevel(true, RandomSource.create(23L), disabledSounds);
+        playClickSound.invoke(customProp, null, disabledClient, BlockPos.ZERO, true);
+        assertEquals(1, disabledSounds.size());
+        assertEquals(1, additionalSoundCalls.get(),
+                "DecorativePropButton.playClickSound must guard playAdditionalClientEnhancedSounds when enhancedButtonSounds is false");
+    }
+
+    @Test
+    void testTorchAndLanternButtonsUsePostToggleStateForFeedback() throws Exception {
+        Path torchPath = findRepositoryRoot().resolve(
+                "src/main/java/net/larsmans/infinitybuttons/block/custom/torch/TorchButton.java"
+        );
+        String torchSource = Files.readString(torchPath, StandardCharsets.UTF_8);
+        assertTrue(
+                torchSource.contains("BlockState updatedState = state.setValue(PRESSED, false);")
+                        && torchSource.contains("BlockState updatedState = state.setValue(PRESSED, true);")
+                        && torchSource.contains("level, pos, updatedState, this, this.getMaterialFeedbackType()"),
+                "TorchButton must dispatch interaction particles with post-toggle updatedState"
+        );
+
+        Path lanternPath = findRepositoryRoot().resolve(
+                "src/main/java/net/larsmans/infinitybuttons/block/custom/LanternButton.java"
+        );
+        String lanternSource = Files.readString(lanternPath, StandardCharsets.UTF_8);
+        assertTrue(
+                lanternSource.contains("BlockState updatedState = state.setValue(PRESSED, ")
+                        && lanternSource.contains("updatedState, this, this.getMaterialFeedbackType()"),
+                "LanternButton must dispatch interaction particles with post-toggle updatedState"
+        );
+
+        LanternButton lantern = (LanternButton) InfinityButtonsBlocks.LANTERN_BUTTON.get();
+        BlockState unpressed = lantern.defaultBlockState().setValue(LanternButton.PRESSED, false);
+        BlockState pressed = lantern.defaultBlockState().setValue(LanternButton.PRESSED, true);
+        RecordingClientLevel anchorLevel = RecordingClientLevel.create(Level.OVERWORLD, 100L, 27L);
+        Method resolveParticleAnchor = ButtonFeedbackHelper.class.getDeclaredMethod(
+                "resolveParticleAnchor", Level.class, BlockPos.class, BlockState.class
+        );
+        resolveParticleAnchor.setAccessible(true);
+        assertNotEquals(
+                resolveParticleAnchor.invoke(null, anchorLevel, BlockPos.ZERO, unpressed),
+                resolveParticleAnchor.invoke(null, anchorLevel, BlockPos.ZERO, pressed),
+                "LanternButton unpressed and pressed states have distinct particle anchors"
+        );
+    }
+
+    @Test
+    void testMultiplayerManualUseAndTriggerEventAvoidDoublePlayback(@TempDir Path tempDir) throws Exception {
+        // 1. SafeEmergencyButton cover open/close via triggerEvent
+        SafeEmergencyButton safe = (SafeEmergencyButton) InfinityButtonsBlocks.WHITE_SAFE_EMERGENCY_BUTTON.get();
+        BlockState safeState = safe.defaultBlockState();
+        RecordingClientLevel clientLevel = RecordingClientLevel.create(Level.OVERWORLD, 100L, 31L);
+
+        assertTrue(safeState.triggerEvent(clientLevel, BlockPos.ZERO, ButtonFeedbackHelper.BLOCK_EVENT_COVER_OPEN, 0));
+        assertEquals(1, clientLevel.localSounds().size(), "Cover open blockEvent must play glass sound once");
+        assertSame(SoundEvents.GLASS_HIT, clientLevel.localSounds().get(0).sound());
+        assertEquals(SafeEmergencyButton.COVER_OPEN_PARTICLE_BASE_COUNT, clientLevel.particles().size());
+
+        clientLevel.clearRecorded();
+        assertTrue(safeState.triggerEvent(clientLevel, BlockPos.ZERO, ButtonFeedbackHelper.BLOCK_EVENT_COVER_CLOSE, 0));
+        assertEquals(1, clientLevel.localSounds().size(), "Cover close blockEvent must play glass sound once");
+        assertSame(SoundEvents.GLASS_HIT, clientLevel.localSounds().get(0).sound());
+        assertEquals(SafeEmergencyButton.COVER_CLOSE_PARTICLE_BASE_COUNT, clientLevel.particles().size());
+
+        // 2. When enhancedButtonSounds is disabled, cover open/close still spawns particles but suppresses glass sound
+        InfinityButtonsConfig.saveClient(tempDir, new InfinityButtonsConfig.ClientConfig(false, true, true, true, true, false));
+        InfinityButtonsConfig.loadClient(tempDir);
+        clientLevel.clearRecorded();
+        assertTrue(safeState.triggerEvent(clientLevel, BlockPos.ZERO, ButtonFeedbackHelper.BLOCK_EVENT_COVER_OPEN, 0));
+        assertTrue(clientLevel.localSounds().isEmpty(), "Cover open glass sound must respect enhancedButtonSounds=false");
+        assertEquals(SafeEmergencyButton.COVER_OPEN_PARTICLE_BASE_COUNT, clientLevel.particles().size());
+    }
+
+    @Test
+    void testSpawnParticleBurstVelocityModesAndGuards(@TempDir Path tempDir) throws IOException {
+        RecordingClientLevel clientLevel = RecordingClientLevel.create(Level.OVERWORLD, 100L, 37L);
+
+        int isoCount = ButtonFeedbackHelper.spawnParticleBurst(
+                clientLevel, ParticleTypes.CRIT, 1.5, 65.5, 2.5, 10, 0.1, 0.1, 0.05, 0.05,
+                ButtonFeedbackHelper.BurstVelocityMode.ISOTROPIC
+        );
+        assertEquals(10, isoCount);
+        assertEquals(10, clientLevel.particles().size());
+        for (RecordingClientLevel.RecordedParticle p : clientLevel.particles()) {
+            assertTrue(Math.abs(p.xSpeed()) <= 0.05001);
+            assertTrue(Math.abs(p.ySpeed()) <= 0.05001);
+            assertTrue(Math.abs(p.zSpeed()) <= 0.05001);
+        }
+
+        clientLevel.clearRecorded();
+        int upwardCount = ButtonFeedbackHelper.spawnParticleBurst(
+                clientLevel, ParticleTypes.FLAME, 1.5, 65.5, 2.5, 8, 0.1, 0.1, 0.06, 0.06,
+                ButtonFeedbackHelper.BurstVelocityMode.UPWARD
+        );
+        assertEquals(8, upwardCount);
+        for (RecordingClientLevel.RecordedParticle p : clientLevel.particles()) {
+            assertTrue(p.ySpeed() >= -1e-6 && p.ySpeed() <= 0.06 + 1e-6);
+        }
+
+        clientLevel.clearRecorded();
+        int narrowCount = ButtonFeedbackHelper.spawnParticleBurst(
+                clientLevel, ParticleTypes.END_ROD, 1.5, 65.5, 2.5, 8, 0.1, 0.1, 0.08, 0.08,
+                ButtonFeedbackHelper.BurstVelocityMode.UPWARD_NARROW
+        );
+        assertEquals(8, narrowCount);
+        for (RecordingClientLevel.RecordedParticle p : clientLevel.particles()) {
+            assertTrue(Math.abs(p.xSpeed()) <= 0.08 * 0.5 + 1e-6);
+            assertTrue(Math.abs(p.zSpeed()) <= 0.08 * 0.5 + 1e-6);
+            assertTrue(p.ySpeed() >= -1e-6 && p.ySpeed() <= 0.08 + 1e-6);
+        }
+
+        // Guard checks: baseCount <= 0, null inputs, ParticleStatus.MINIMAL, interactionParticles=false
+        assertEquals(0, ButtonFeedbackHelper.spawnParticleBurst(
+                clientLevel, ParticleTypes.CRIT, 1.5, 65.5, 2.5, 0, 0.1, 0.1, 0.05, 0.05,
+                ButtonFeedbackHelper.BurstVelocityMode.ISOTROPIC
+        ));
+        assertEquals(0, ButtonFeedbackHelper.spawnParticleBurst(
+                null, ParticleTypes.CRIT, 1.5, 65.5, 2.5, 4, 0.1, 0.1, 0.05, 0.05,
+                ButtonFeedbackHelper.BurstVelocityMode.ISOTROPIC
+        ));
+        assertEquals(0, ButtonFeedbackHelper.spawnParticleBurst(
+                clientLevel, null, 1.5, 65.5, 2.5, 4, 0.1, 0.1, 0.05, 0.05,
+                ButtonFeedbackHelper.BurstVelocityMode.ISOTROPIC
+        ));
+
+        ButtonFeedbackHelper.setClientParticleCountScaler(count -> ClientParticleHelper.scaleParticleCount(count, ParticleStatus.MINIMAL));
+        assertEquals(0, ButtonFeedbackHelper.spawnParticleBurst(
+                clientLevel, ParticleTypes.CRIT, 1.5, 65.5, 2.5, 6, 0.1, 0.1, 0.05, 0.05,
+                ButtonFeedbackHelper.BurstVelocityMode.ISOTROPIC
+        ));
+
+        ButtonFeedbackHelper.setClientParticleCountScaler(count -> ClientParticleHelper.scaleParticleCount(count, ParticleStatus.ALL));
+        InfinityButtonsConfig.saveClient(tempDir, new InfinityButtonsConfig.ClientConfig(false, true, true, true, false, true));
+        InfinityButtonsConfig.loadClient(tempDir);
+        assertEquals(0, ButtonFeedbackHelper.spawnParticleBurst(
+                clientLevel, ParticleTypes.CRIT, 1.5, 65.5, 2.5, 6, 0.1, 0.1, 0.05, 0.05,
+                ButtonFeedbackHelper.BurstVelocityMode.ISOTROPIC
+        ));
+    }
+
+    private static Method findDeclaredMethodInHierarchy(Class<?> type, String name, Class<?>... parameterTypes)
+            throws NoSuchMethodException {
+        Class<?> current = type;
+        while (current != null) {
+            try {
+                return current.getDeclaredMethod(name, parameterTypes);
+            } catch (NoSuchMethodException ignored) {
+                current = current.getSuperclass();
+            }
+        }
+        throw new NoSuchMethodException(type.getName() + "#" + name);
     }
 
     private static void assertValidProfile(ButtonFeedbackProfile profile, String label) {

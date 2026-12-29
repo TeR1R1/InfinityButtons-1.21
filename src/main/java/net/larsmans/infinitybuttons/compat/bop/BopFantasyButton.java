@@ -248,7 +248,7 @@ public class BopFantasyButton extends AbstractAnimatedCompatButton {
     }
 
     @Override
-    protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
+    protected void playPrimaryClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
         BlockState state = level.getBlockState(pos);
         float primaryVolume = switch (this.variant) {
             case GLOWSHROOM -> 0.55f;
@@ -272,7 +272,12 @@ public class BopFantasyButton extends AbstractAnimatedCompatButton {
                 primaryPitch,
                 pressed
         );
+    }
 
+    @Override
+    protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
+        BlockState state = level.getBlockState(pos);
+        this.playPrimaryClickSound(player, level, pos, pressed);
         if (ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
             this.playAdditionalClientEnhancedSounds(level, pos, state, pressed);
         }

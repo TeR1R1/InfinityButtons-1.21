@@ -186,23 +186,10 @@ public abstract class TrophyButton extends AbstractWallButton {
             double dz,
             double speed
     ) {
-        if (!ButtonFeedbackHelper.areInteractionParticlesEnabled()) {
-            return;
-        }
-        int scaled = ButtonFeedbackHelper.resolveScaledParticleCount(count);
-        if (scaled <= 0) {
-            return;
-        }
-        RandomSource random = level.getRandom();
-        for (int i = 0; i < scaled; i++) {
-            double px = cx + (random.nextDouble() - 0.5) * 2.0 * dx;
-            double py = cy + (random.nextDouble() - 0.5) * 2.0 * dy;
-            double pz = cz + (random.nextDouble() - 0.5) * 2.0 * dz;
-            double vx = (random.nextDouble() - 0.5) * speed;
-            double vy = random.nextDouble() * speed;
-            double vz = (random.nextDouble() - 0.5) * speed;
-            SableCompat.addParticle(level, particle, px, py, pz, vx, vy, vz);
-        }
+        ButtonFeedbackHelper.spawnParticleBurst(
+                level, particle, cx, cy, cz, count, dx, dy, dz, speed,
+                ButtonFeedbackHelper.BurstVelocityMode.UPWARD_NARROW
+        );
     }
 
     protected static void spawnTrophyHalo(
@@ -260,6 +247,16 @@ public abstract class TrophyButton extends AbstractWallButton {
         } else {
             ButtonFeedbackHelper.playSecondaryClickSound(level, pos, profile, pressed);
         }
+    }
+
+    @Override
+    protected float getClickVolume(BlockState state, boolean pressed) {
+        return 0.35f;
+    }
+
+    @Override
+    protected float getClickBasePitch(BlockState state, boolean pressed) {
+        return this.getClickSoundPitch(pressed);
     }
 
     @Override

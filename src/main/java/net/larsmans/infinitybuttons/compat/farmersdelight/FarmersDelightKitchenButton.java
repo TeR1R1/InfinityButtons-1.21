@@ -377,6 +377,11 @@ public class FarmersDelightKitchenButton extends AbstractHorizontalButton implem
     }
 
     @Override
+    protected float getClickBasePitch(BlockState state, boolean pressed) {
+        return pressed ? this.utensilType.pressPitch() : this.utensilType.releasePitch();
+    }
+
+    @Override
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
         MaterialFeedbackType materialType = this.getMaterialFeedbackType();
         float basePitch = pressed ? this.utensilType.pressPitch() : this.utensilType.releasePitch();

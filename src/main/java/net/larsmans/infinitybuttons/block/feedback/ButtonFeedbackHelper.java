@@ -47,6 +47,20 @@ public final class ButtonFeedbackHelper {
 
     public static final int BLOCK_EVENT_PRESS = 100;
     public static final int BLOCK_EVENT_RELEASE = 101;
+    public static final int BLOCK_EVENT_COVER_OPEN = 102;
+    public static final int BLOCK_EVENT_COVER_CLOSE = 103;
+
+    /**
+     * Velocity distribution mode for {@link #spawnParticleBurst}.
+     */
+    public enum BurstVelocityMode {
+        /** Uniform velocity across {@code [-speed, +speed]} on all three axes. */
+        ISOTROPIC,
+        /** Full horizontal velocity {@code [-speed, +speed]} with upward vertical velocity {@code [0, +speed]}. */
+        UPWARD,
+        /** Narrow horizontal velocity {@code [-0.5*speed, +0.5*speed]} with upward vertical velocity {@code [0, +speed]}. */
+        UPWARD_NARROW
+    }
 
     private static final IntUnaryOperator IDENTITY_SCALER = count -> count;
     private static volatile IntUnaryOperator clientParticleCountScaler = IDENTITY_SCALER;
@@ -190,10 +204,19 @@ public final class ButtonFeedbackHelper {
             @Nullable ButtonFeedbackProfile profile,
             boolean pressed
     ) {
-        if (profile == null || !shouldPlayEnhancedSounds(level)) {
+        playSecondaryClickSound(level, pos, profile, pressed ? PRESS_BASE_PITCH : RELEASE_BASE_PITCH, pressed);
+    }
+
+    public static void playSecondaryClickSound(
+            @Nullable LevelAccessor level,
+            @Nullable BlockPos pos,
+            @Nullable ButtonFeedbackProfile profile,
+            float basePitch,
+            boolean pressed
+    ) {
+        if (profile == null || (!pressed && !profile.playSecondaryOnRelease()) || !shouldPlayEnhancedSounds(level)) {
             return;
         }
-        float basePitch = pressed ? PRESS_BASE_PITCH : RELEASE_BASE_PITCH;
         float referencePitch = computeRandomizedPitch(basePitch, profile.pitchJitter(), level.getRandom());
         playSecondaryClickSound(level, pos, profile, referencePitch);
     }
@@ -265,8 +288,8 @@ public final class ButtonFeedbackHelper {
         Objects.requireNonNull(profile, "profile");
         RandomSource random = level.getRandom();
         SoundEvent resolvedPrimary = primarySound != null ? primarySound : profile.resolvePrimarySound(pressed);
-        boolean enhancedSounds = shouldPlayEnhancedSounds(level);
-        float primaryPitch = enhancedSounds
+        boolean randomizePitch = !level.isClientSide() || areEnhancedButtonSoundsEnabled();
+        float primaryPitch = randomizePitch
                 ? computeRandomizedPitch(basePitch, profile.pitchJitter(), random)
                 : Math.max(MIN_PITCH, basePitch);
         level.playSound(player, pos, resolvedPrimary, SoundSource.BLOCKS, primaryVolume, primaryPitch);
@@ -294,7 +317,7 @@ public final class ButtonFeedbackHelper {
                 pressed
         );
 
-        if (shouldPlayEnhancedSounds(level)) {
+        if ((pressed || profile.playSecondaryOnRelease()) && shouldPlayEnhancedSounds(level)) {
             playSecondaryClickSound(level, pos, profile, primaryPitch);
         }
     }
@@ -370,11 +393,7 @@ public final class ButtonFeedbackHelper {
             boolean pressed,
             boolean fromManualUse
     ) {
-        if (level.isClientSide) {
-            if (fromManualUse) {
-                spawnClientParticles(level, pos, state, profile, pressed);
-            }
-        } else if (!fromManualUse) {
+        if (!level.isClientSide) {
             level.blockEvent(pos, block, pressed ? BLOCK_EVENT_PRESS : BLOCK_EVENT_RELEASE, 0);
         }
     }
@@ -472,14 +491,27 @@ public final class ButtonFeedbackHelper {
             int eventId,
             boolean playSecondarySound
     ) {
+        float basePitch = eventId == BLOCK_EVENT_PRESS ? PRESS_BASE_PITCH : RELEASE_BASE_PITCH;
+        return handleBlockEvent(state, level, pos, profile, eventId, playSecondarySound, basePitch);
+    }
+
+    public static boolean handleBlockEvent(
+            BlockState state,
+            Level level,
+            BlockPos pos,
+            ButtonFeedbackProfile profile,
+            int eventId,
+            boolean playSecondarySound,
+            float basePitch
+    ) {
         if (eventId != BLOCK_EVENT_PRESS && eventId != BLOCK_EVENT_RELEASE) {
             return false;
         }
         if (level.isClientSide) {
             boolean pressed = eventId == BLOCK_EVENT_PRESS;
             spawnClientParticles(level, pos, state, profile, pressed);
-            if (playSecondarySound) {
-                playSecondaryClickSound(level, pos, profile, pressed);
+            if (playSecondarySound && (pressed || profile.playSecondaryOnRelease())) {
+                playSecondaryClickSound(level, pos, profile, basePitch, pressed);
             }
         }
         return true;
@@ -569,7 +601,11 @@ public final class ButtonFeedbackHelper {
             ParticleOptions particle,
             int count
     ) {
-        if (!areInteractionParticlesEnabled() || count <= 0) {
+        if (!areInteractionParticlesEnabled()) {
+            return 0;
+        }
+        int scaledCount = resolveScaledParticleCount(count);
+        if (scaledCount <= 0) {
             return 0;
         }
         RandomSource random = level.getRandom();
@@ -646,19 +682,19 @@ public final class ButtonFeedbackHelper {
             }
         }
 
-        for (int i = 0; i < count; i++) {
+        for (int i = 0; i < scaledCount; i++) {
             double x = pos.getX() + (double) x1 / 16.0 + random.nextFloat() * (double) x2 / 16.0;
             double y = pos.getY() + (double) y1 / 16.0 + random.nextFloat() * (double) y2 / 16.0;
             double z = pos.getZ() + (double) z1 / 16.0 + random.nextFloat() * (double) z2 / 16.0;
             SableCompat.addParticle(level, particle, x, y, z, 0.0, 0.015, 0.0);
         }
-        return count;
+        return scaledCount;
     }
 
     /**
      * Spawns downward-drifting debris particles (e.g., sand/gravel crumble during countdown).
      *
-     * @return the number of particles spawned (0 when disabled)
+     * @return the number of particles spawned (0 when disabled or culled by {@code ParticleStatus})
      */
     public static int spawnFallingDebrisParticles(
             Level level,
@@ -667,12 +703,16 @@ public final class ButtonFeedbackHelper {
             ParticleOptions particle,
             int count
     ) {
-        if (!areInteractionParticlesEnabled() || count <= 0) {
+        if (!areInteractionParticlesEnabled()) {
+            return 0;
+        }
+        int scaledCount = resolveScaledParticleCount(count);
+        if (scaledCount <= 0) {
             return 0;
         }
         RandomSource random = level.getRandom();
         Vec3 anchor = resolveParticleAnchor(level, pos, state);
-        for (int i = 0; i < count; i++) {
+        for (int i = 0; i < scaledCount; i++) {
             double x = anchor.x + (random.nextDouble() - 0.5) * 0.32;
             double y = anchor.y - random.nextDouble() * 0.08;
             double z = anchor.z + (random.nextDouble() - 0.5) * 0.32;
@@ -680,6 +720,64 @@ public final class ButtonFeedbackHelper {
             double vy = -0.02 - random.nextDouble() * 0.03;
             double vz = (random.nextDouble() - 0.5) * 0.02;
             SableCompat.addParticle(level, particle, x, y, z, vx, vy, vz);
+        }
+        return scaledCount;
+    }
+
+    /**
+     * Spawns a scaled burst of particles sampled uniformly within {@code [-dx, +dx]},
+     * {@code [-dy, +dy]}, {@code [-dz, +dz]} around {@code (cx, cy, cz)} using the requested
+     * {@link BurstVelocityMode} velocity distribution.
+     *
+     * @return the number of particles spawned (0 when disabled, invalid, or culled by {@code ParticleStatus})
+     */
+    public static int spawnParticleBurst(
+            @Nullable Level level,
+            @Nullable ParticleOptions particle,
+            double cx,
+            double cy,
+            double cz,
+            int baseCount,
+            double dx,
+            double dy,
+            double dz,
+            double speed,
+            @Nullable BurstVelocityMode velocityMode
+    ) {
+        if (level == null || particle == null || velocityMode == null || !areInteractionParticlesEnabled()) {
+            return 0;
+        }
+        int count = resolveScaledParticleCount(baseCount);
+        if (count <= 0) {
+            return 0;
+        }
+        RandomSource random = level.getRandom();
+        for (int i = 0; i < count; i++) {
+            double px = cx + (random.nextDouble() - 0.5) * 2.0 * dx;
+            double py = cy + (random.nextDouble() - 0.5) * 2.0 * dy;
+            double pz = cz + (random.nextDouble() - 0.5) * 2.0 * dz;
+            double vx;
+            double vy;
+            double vz;
+            switch (velocityMode) {
+                case ISOTROPIC -> {
+                    vx = (random.nextDouble() - 0.5) * 2.0 * speed;
+                    vy = (random.nextDouble() - 0.5) * 2.0 * speed;
+                    vz = (random.nextDouble() - 0.5) * 2.0 * speed;
+                }
+                case UPWARD -> {
+                    vx = (random.nextDouble() - 0.5) * 2.0 * speed;
+                    vy = random.nextDouble() * speed;
+                    vz = (random.nextDouble() - 0.5) * 2.0 * speed;
+                }
+                case UPWARD_NARROW -> {
+                    vx = (random.nextDouble() - 0.5) * speed;
+                    vy = random.nextDouble() * speed;
+                    vz = (random.nextDouble() - 0.5) * speed;
+                }
+                default -> throw new IllegalStateException("Unexpected BurstVelocityMode: " + velocityMode);
+            }
+            SableCompat.addParticle(level, particle, px, py, pz, vx, vy, vz);
         }
         return count;
     }

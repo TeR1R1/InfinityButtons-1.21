@@ -25,7 +25,7 @@ public interface MaterialFeedbackProvider {
 
     /**
      * Optional override for the interaction particle spawned on press or release.
-     * Returning {@code null} falls back to the bound {@link MaterialFeedbackType} profile.
+     * Returning {@code null} falls back to the bound {@link ButtonFeedbackProfile} particle.
      */
     @Nullable
     default ParticleOptions resolveInteractionParticle(BlockState state, boolean pressed) {

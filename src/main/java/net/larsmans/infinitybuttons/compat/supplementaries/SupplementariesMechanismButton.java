@@ -92,6 +92,16 @@ public abstract class SupplementariesMechanismButton extends AbstractHorizontalB
     }
 
     @Override
+    protected float getClickVolume(BlockState state, boolean pressed) {
+        return this.getSoundVolume(pressed);
+    }
+
+    @Override
+    protected float getClickBasePitch(BlockState state, boolean pressed) {
+        return this.getSoundPitch(pressed);
+    }
+
+    @Override
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
         ButtonFeedbackHelper.playClickSound(
                 player,

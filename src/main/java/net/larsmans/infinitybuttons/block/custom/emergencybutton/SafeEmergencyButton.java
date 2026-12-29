@@ -152,12 +152,14 @@ public class SafeEmergencyButton extends FaceAttachedHorizontalDirectionalBlock 
             case OPEN -> {
                 if (player.isShiftKeyDown() && canModify) {
                     this.closeCase(state, level, pos);
-                    this.playToggleSound(player, level, pos, false);
-                    spawnCoverHingeParticles(level, pos, state, false);
+                    this.playPrimaryToggleSound(player, level, pos, false);
+                    if (!level.isClientSide) {
+                        level.blockEvent(pos, this, ButtonFeedbackHelper.BLOCK_EVENT_COVER_CLOSE, 0);
+                    }
                 } else {
                     this.powerOn(state, level, pos);
-                    this.playClickSound(player, level, pos, true);
-                    ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), true, true);
+                    this.playPrimaryClickSound(player, level, pos, true);
+                    ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state.setValue(STATE, SEBStateEnum.PRESSED), this, this.getMaterialFeedbackType(), true, true);
                     EmergencyButton.emergencySound(level, pos);
                     if (player instanceof ServerPlayer serverPlayer) {
                         InfinityButtonsTriggers.EMERGENCY_TRIGGER.get().trigger(serverPlayer);
@@ -174,8 +176,10 @@ public class SafeEmergencyButton extends FaceAttachedHorizontalDirectionalBlock 
             case CLOSED -> {
                 if (player.isShiftKeyDown() && canModify) {
                     this.openCase(state, level, pos);
-                    this.playToggleSound(player, level, pos, true);
-                    spawnCoverHingeParticles(level, pos, state, true);
+                    this.playPrimaryToggleSound(player, level, pos, true);
+                    if (!level.isClientSide) {
+                        level.blockEvent(pos, this, ButtonFeedbackHelper.BLOCK_EVENT_COVER_OPEN, 0);
+                    }
                     //? if >=1.21.4 {
                     /*yield InteractionResult.SUCCESS;
                     *///?} else {
@@ -204,15 +208,32 @@ public class SafeEmergencyButton extends FaceAttachedHorizontalDirectionalBlock 
         level.scheduleTick(pos, this, 10);
     }
 
+    protected void playPrimaryClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
+        ButtonFeedbackHelper.playPrimaryClickSound(
+                player,
+                level,
+                pos,
+                this.getMaterialFeedbackType().profile(),
+                SoundEvents.BONE_BLOCK_BREAK,
+                1.0f,
+                pressed ? ButtonFeedbackHelper.PRESS_BASE_PITCH : ButtonFeedbackHelper.RELEASE_BASE_PITCH,
+                pressed
+        );
+    }
+
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
         ButtonFeedbackHelper.playClickSound(player, level, pos, this.getMaterialFeedbackType(), SoundEvents.BONE_BLOCK_BREAK, 1.0f, pressed);
     }
 
-    protected void playToggleSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean open) {
-        float pitch = ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)
+    protected void playPrimaryToggleSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean open) {
+        boolean randomizePitch = !level.isClientSide() || ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled();
+        float pitch = randomizePitch
                 ? ButtonFeedbackHelper.computeRandomizedPitch(1.0f, this.getMaterialFeedbackType().profile().pitchJitter(), level.getRandom())
                 : 1.0f;
         level.playSound(player, pos, open ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 1.0f, pitch);
+    }
+
+    protected void playCoverGlassEnhancedSound(LevelAccessor level, BlockPos pos, boolean open) {
         if (ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
             float glassBasePitch = open ? COVER_OPEN_GLASS_BASE_PITCH : COVER_CLOSE_GLASS_BASE_PITCH;
             ButtonFeedbackHelper.playLocalEnhancedSound(
@@ -224,6 +245,11 @@ public class SafeEmergencyButton extends FaceAttachedHorizontalDirectionalBlock 
                     COVER_GLASS_PITCH_JITTER
             );
         }
+    }
+
+    protected void playToggleSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean open) {
+        this.playPrimaryToggleSound(player, level, pos, open);
+        this.playCoverGlassEnhancedSound(level, pos, open);
     }
 
     /**
@@ -282,6 +308,14 @@ public class SafeEmergencyButton extends FaceAttachedHorizontalDirectionalBlock 
 
     @Override
     protected boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int param) {
+        if (id == ButtonFeedbackHelper.BLOCK_EVENT_COVER_OPEN || id == ButtonFeedbackHelper.BLOCK_EVENT_COVER_CLOSE) {
+            if (level.isClientSide) {
+                boolean opening = id == ButtonFeedbackHelper.BLOCK_EVENT_COVER_OPEN;
+                spawnCoverHingeParticles(level, pos, state, opening);
+                this.playCoverGlassEnhancedSound(level, pos, opening);
+            }
+            return true;
+        }
         if (ButtonFeedbackHelper.handleBlockEvent(state, level, pos, this.getMaterialFeedbackType(), id)) {
             return true;
         }

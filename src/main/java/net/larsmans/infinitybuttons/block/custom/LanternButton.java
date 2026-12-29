@@ -159,13 +159,15 @@ public class LanternButton extends Block implements SimpleWaterloggedBlock, Hove
         if (isLever) {
             if (state.getValue(PRESSED)) {
                 this.powerOff(state, level, pos);
-                this.playClickSound(player, level, pos, false);
-                ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), false, true);
+                this.playPrimaryClickSound(player, level, pos, false);
+                BlockState updatedState = state.setValue(PRESSED, false);
+                ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, updatedState, this, this.getMaterialFeedbackType(), false, true);
                 level.gameEvent(player, GameEvent.BLOCK_DEACTIVATE, pos);
             } else {
                 this.powerOn(state, level, pos);
-                this.playClickSound(player, level, pos, true);
-                ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), true, true);
+                this.playPrimaryClickSound(player, level, pos, true);
+                BlockState updatedState = state.setValue(PRESSED, true);
+                ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, updatedState, this, this.getMaterialFeedbackType(), true, true);
                 level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
             }
         } else {
@@ -174,8 +176,9 @@ public class LanternButton extends Block implements SimpleWaterloggedBlock, Hove
             }
             this.powerOn(state, level, pos);
             level.scheduleTick(pos, this, this.getPressTicks());
-            this.playClickSound(player, level, pos, true);
-            ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), true, true);
+            this.playPrimaryClickSound(player, level, pos, true);
+            BlockState updatedState = state.setValue(PRESSED, true);
+            ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, updatedState, this, this.getMaterialFeedbackType(), true, true);
             level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
         }
         //? if >=1.21.4 {
@@ -193,6 +196,19 @@ public class LanternButton extends Block implements SimpleWaterloggedBlock, Hove
     public void powerOff(BlockState state, Level level, BlockPos pos) {
         level.setBlock(pos, state.setValue(PRESSED, false), Block.UPDATE_ALL);
         this.updateNeighbors(level, pos);
+    }
+
+    protected void playPrimaryClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
+        ButtonFeedbackHelper.playPrimaryClickSound(
+                player,
+                level,
+                pos,
+                this.getMaterialFeedbackType().profile(),
+                this.getClickSound(pressed),
+                ButtonFeedbackHelper.DEFAULT_CLICK_VOLUME,
+                pressed ? ButtonFeedbackHelper.PRESS_BASE_PITCH : ButtonFeedbackHelper.RELEASE_BASE_PITCH,
+                pressed
+        );
     }
 
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
@@ -289,10 +305,11 @@ public class LanternButton extends Block implements SimpleWaterloggedBlock, Hove
         if (!state.getValue(PRESSED)) {
             return;
         }
-        level.setBlock(pos, state.setValue(PRESSED, false), Block.UPDATE_ALL);
+        BlockState updatedState = state.setValue(PRESSED, false);
+        level.setBlock(pos, updatedState, Block.UPDATE_ALL);
         this.updateNeighbors(level, pos);
         this.playClickSound(null, level, pos, false);
-        ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), false, false);
+        ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, updatedState, this, this.getMaterialFeedbackType(), false, false);
         level.gameEvent(null, GameEvent.BLOCK_DEACTIVATE, pos);
     }
 

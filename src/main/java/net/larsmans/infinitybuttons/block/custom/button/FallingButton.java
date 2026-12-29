@@ -88,16 +88,6 @@ public class FallingButton extends AbstractSmallButton implements HoverTextBlock
         if (state.getValue(PRESSED)) {
             level.setBlock(pos, state.setValue(PRESSED, false), Block.UPDATE_ALL);
             this.updateNeighbors(state, level, pos);
-            this.playClickSound(null, level, pos, false);
-            ButtonFeedbackProfile profile = this.getFeedbackProfile(state);
-            ButtonFeedbackHelper.sendServerInteractionParticles(level, pos, state, profile, false);
-            ButtonFeedbackHelper.sendServerFallingDebrisParticles(
-                    level,
-                    pos,
-                    state,
-                    ButtonFeedbackHelper.resolveEffectiveParticle(state, profile, false),
-                    8
-            );
             level.destroyBlock(pos, false);
         }
     }

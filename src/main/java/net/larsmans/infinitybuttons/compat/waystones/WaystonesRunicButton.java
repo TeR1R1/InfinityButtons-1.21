@@ -266,7 +266,7 @@ public class WaystonesRunicButton extends AbstractAnimatedCompatButton {
     }
 
     @Override
-    protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
+    protected void playPrimaryClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
         BlockState state = level.getBlockState(pos);
         float primaryVolume = switch (this.variant) {
             case WAYSTONE, DEEPSLATE_WAYSTONE, BLACKSTONE_WAYSTONE, END_STONE_WAYSTONE -> 0.55f;
@@ -289,7 +289,12 @@ public class WaystonesRunicButton extends AbstractAnimatedCompatButton {
                 primaryPitch,
                 pressed
         );
+    }
 
+    @Override
+    protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
+        BlockState state = level.getBlockState(pos);
+        this.playPrimaryClickSound(player, level, pos, pressed);
         if (ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
             this.playAdditionalClientEnhancedSounds(level, pos, state, pressed);
         }
