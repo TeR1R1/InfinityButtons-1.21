@@ -7,7 +7,7 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3f;
 
 /**
- * Pure-vanilla stateless utility for emitting pixel-coordinate voxel boxes and horizontal planes
+ * Pure-vanilla stateless utility for emitting pixel-coordinate voxel boxes
  * into a Blaze3D {@link VertexConsumer}. Directional face shading uses uniform
  * {@code Math.round(channel * shade)} rounding across all callers.
  */
@@ -280,82 +280,6 @@ public final class PixelBoxRenderer {
                 eastSprite, eU1, eV1, eU2, eV2,
                 255, 255, 255, 255,
                 packedLight, packedOverlay, true);
-    }
-
-    @SuppressWarnings("checkstyle:ParameterNumber")
-    public static void renderBox(
-            PoseStack.Pose pose,
-            VertexConsumer consumer,
-            TextureAtlasSprite sprite,
-            float x1Px, float y1Px, float z1Px,
-            float x2Px, float y2Px, float z2Px,
-            float u1Px, float v1Px, float u2Px, float v2Px,
-            int r, int g, int b, int a,
-            int packedLight,
-            int packedOverlay,
-            boolean renderTop,
-            boolean renderBottom
-    ) {
-        float x1 = x1Px * PX;
-        float y1 = y1Px * PX;
-        float z1 = z1Px * PX;
-        float x2 = x2Px * PX;
-        float y2 = y2Px * PX;
-        float z2 = z2Px * PX;
-
-        // North (-Z)
-        emitQuad(pose, consumer, sprite, u1Px, v1Px, u2Px, v2Px,
-                x2, y2, z1, x2, y1, z1, x1, y1, z1, x1, y2, z1,
-                0.0f, 0.0f, -1.0f, r, g, b, a, 1.0f, packedLight, packedOverlay);
-        // South (+Z)
-        emitQuad(pose, consumer, sprite, u1Px, v1Px, u2Px, v2Px,
-                x1, y2, z2, x1, y1, z2, x2, y1, z2, x2, y2, z2,
-                0.0f, 0.0f, 1.0f, r, g, b, a, 1.0f, packedLight, packedOverlay);
-        // West (-X)
-        emitQuad(pose, consumer, sprite, u1Px, v1Px, u2Px, v2Px,
-                x1, y2, z1, x1, y1, z1, x1, y1, z2, x1, y2, z2,
-                -1.0f, 0.0f, 0.0f, r, g, b, a, 1.0f, packedLight, packedOverlay);
-        // East (+X)
-        emitQuad(pose, consumer, sprite, u1Px, v1Px, u2Px, v2Px,
-                x2, y2, z2, x2, y1, z2, x2, y1, z1, x2, y2, z1,
-                1.0f, 0.0f, 0.0f, r, g, b, a, 1.0f, packedLight, packedOverlay);
-
-        if (renderTop) {
-            // Up (+Y)
-            emitQuad(pose, consumer, sprite, u1Px, v1Px, u2Px, v2Px,
-                    x1, y2, z1, x1, y2, z2, x2, y2, z2, x2, y2, z1,
-                    0.0f, 1.0f, 0.0f, r, g, b, a, 1.0f, packedLight, packedOverlay);
-        }
-
-        if (renderBottom) {
-            // Down (-Y)
-            emitQuad(pose, consumer, sprite, u1Px, v1Px, u2Px, v2Px,
-                    x1, y1, z2, x1, y1, z1, x2, y1, z1, x2, y1, z2,
-                    0.0f, -1.0f, 0.0f, r, g, b, a, 1.0f, packedLight, packedOverlay);
-        }
-    }
-
-    @SuppressWarnings("checkstyle:ParameterNumber")
-    public static void renderHorizontalPlane(
-            PoseStack.Pose pose,
-            VertexConsumer consumer,
-            TextureAtlasSprite sprite,
-            float x1Px, float yPx, float z1Px,
-            float x2Px, float z2Px,
-            float u1Px, float v1Px, float u2Px, float v2Px,
-            int r, int g, int b, int a,
-            int packedLight,
-            int packedOverlay
-    ) {
-        float x1 = x1Px * PX;
-        float y = yPx * PX;
-        float z1 = z1Px * PX;
-        float x2 = x2Px * PX;
-        float z2 = z2Px * PX;
-
-        emitQuad(pose, consumer, sprite, u1Px, v1Px, u2Px, v2Px,
-                x1, y, z1, x1, y, z2, x2, y, z2, x2, y, z1,
-                0.0f, 1.0f, 0.0f, r, g, b, a, 1.0f, packedLight, packedOverlay);
     }
 
     /**

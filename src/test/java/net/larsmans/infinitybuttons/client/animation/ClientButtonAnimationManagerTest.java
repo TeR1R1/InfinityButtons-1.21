@@ -729,15 +729,14 @@ class ClientButtonAnimationManagerTest {
                 EasingCurves.EasingType.EASE_OUT_BACK
         );
 
-        ClientButtonAnimationRenderer.PressAnimationProfile[] profiles = {
-            ClientButtonAnimationRenderer.WOOD_OR_SOFT_PROFILE,
-            ClientButtonAnimationRenderer.STANDARD_RIGID_PROFILE,
-            ClientButtonAnimationRenderer.CONSOLE_PROFILE,
-            ClientButtonAnimationRenderer.DOORBELL_PROFILE,
-            ClientButtonAnimationRenderer.LETTER_PROFILE,
-            ClientButtonAnimationRenderer.EMERGENCY_PROFILE,
-            ClientButtonAnimationRenderer.LAMP_PROFILE
-        };
+        List<ClientButtonAnimationRenderer.PressAnimationProfile> profiles = new ArrayList<>();
+        for (ButtonAnimationCategory category : ButtonAnimationCategory.values()) {
+            profiles.add(category.profile().toPressAnimationProfile());
+        }
+        profiles.add(ClientButtonAnimationRenderer.CONSOLE_PROFILE);
+        profiles.add(ClientButtonAnimationRenderer.DOORBELL_PROFILE);
+        profiles.add(ClientButtonAnimationRenderer.LETTER_PROFILE);
+        profiles.add(ClientButtonAnimationRenderer.LAMP_PROFILE);
 
         for (ClientButtonAnimationRenderer.PressAnimationProfile profile : profiles) {
             for (int step = 0; step <= 20; step++) {
