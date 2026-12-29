@@ -35,8 +35,7 @@ public final class MechanismAnimationCurves {
      * Organic sinusoidal ease-in-out curve for sand flow and gentle breathing.
      */
     public static float easeInOutSine(float t) {
-        float x = clamp01(t);
-        return (float) (-(Math.cos(Math.PI * x) - 1.0) * 0.5);
+        return AnimationMath.easeInOutSine(t);
     }
 
     /**

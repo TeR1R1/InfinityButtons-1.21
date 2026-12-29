@@ -9,7 +9,6 @@ import net.larsmans.infinitybuttons.util.AnimationMath;
  */
 public final class DeeperDarkerAnimation {
 
-    private static final float DEFAULT_OVERSHOOT = 1.70158f;
     private static final int GLEAM_FRAME_COUNT = 7;
     /** Outer sculk button / gleam veil half-extent in block units ({@code 4.08 / 16}). */
     public static final float SCULK_OVERLAY_HALF_EXTENT_BLOCKS = 4.08f / 16.0f;
@@ -36,68 +35,46 @@ public final class DeeperDarkerAnimation {
      * Clamps {@code t} into {@code [0, 1]}, returning {@code 0} for NaN.
      */
     public static float clamp01(float t) {
-        if (Float.isNaN(t) || t <= 0.0f) {
-            return 0.0f;
-        }
-        return Math.min(t, 1.0f);
+        return AnimationMath.clamp01(t);
     }
 
     /**
      * Nonlinear ease-out-back curve producing a crisp tactile overshoot before settling at 1.
      */
     public static float easeOutBack(float t, float overshoot) {
-        float x = clamp01(t);
-        float c1 = Math.max(0.0f, Float.isNaN(overshoot) ? 0.0f : overshoot);
-        float c3 = c1 + 1.0f;
-        float shifted = x - 1.0f;
-        return 1.0f + c3 * shifted * shifted * shifted + c1 * shifted * shifted;
+        return AnimationMath.easeOutBack(t, overshoot);
     }
 
     public static float easeOutBack(float t) {
-        return easeOutBack(t, DEFAULT_OVERSHOOT);
+        return AnimationMath.easeOutBack(t);
     }
 
     /**
      * Smooth cubic ease-out curve.
      */
     public static float easeOutCubic(float t) {
-        float x = clamp01(t);
-        float inv = 1.0f - x;
-        return 1.0f - inv * inv * inv;
+        return AnimationMath.easeOutCubic(t);
     }
 
     /**
      * Smooth cubic ease-in-out curve for organic settle transitions.
      */
     public static float easeInOutCubic(float t) {
-        float x = clamp01(t);
-        if (x < 0.5f) {
-            return 4.0f * x * x * x;
-        }
-        float inv = -2.0f * x + 2.0f;
-        return 1.0f - (inv * inv * inv) * 0.5f;
+        return AnimationMath.easeInOutCubic(t);
     }
 
     /**
      * Damped harmonic spring impulse {@code exp(-damping * t) * sin(frequency * t)}.
      */
     public static float dampedSpringImpulse(float elapsedTicks, float frequency, float damping) {
-        if (Float.isNaN(elapsedTicks) || elapsedTicks <= 0.0f) {
-            return 0.0f;
-        }
-        double decay = Math.exp(-Math.max(0.0f, damping) * elapsedTicks);
-        return (float) (decay * Math.sin(frequency * elapsedTicks));
+        return AnimationMath.dampedSpringImpulse(elapsedTicks, frequency, damping);
     }
 
     /**
      * Smooth nonlinear breathing wave in {@code [0, 1]} for bioluminescent sculk gleam.
      */
     public static float breathingWave(float ticks, float periodTicks) {
-        float safeTicks = Float.isFinite(ticks) ? ticks : 0.0f;
-        float period = Math.max(1.0f, Float.isFinite(periodTicks) ? periodTicks : 1.0f);
-        double phase = (safeTicks / period) * Math.PI * 2.0;
-        double base = 0.5 - 0.5 * Math.cos(phase);
-        return clamp01((float) (base * base * (3.0 - 2.0 * base)));
+        return AnimationMath.breathingWave(ticks, periodTicks);
     }
 
     /**
