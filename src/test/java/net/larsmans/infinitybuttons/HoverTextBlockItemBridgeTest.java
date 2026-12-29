@@ -14,6 +14,8 @@ import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBloc
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureItems;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopItems;
+import net.larsmans.infinitybuttons.compat.bwg.BwgBlocks;
+import net.larsmans.infinitybuttons.compat.bwg.BwgItems;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonBlocks;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonItems;
 import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
@@ -226,7 +228,8 @@ class HoverTextBlockItemBridgeTest {
                 new RegistryPair("vinery", VineryBlocks.BLOCKS, VineryItems.ITEMS),
                 new RegistryPair("ad_astra", AdAstraBlocks.BLOCKS, AdAstraItems.ITEMS),
                 new RegistryPair("eternal_starlight", EternalStarlightBlocks.BLOCKS, EternalStarlightItems.ITEMS),
-                new RegistryPair("regions_unexplored", RegionsUnexploredBlocks.BLOCKS, RegionsUnexploredItems.ITEMS)
+                new RegistryPair("regions_unexplored", RegionsUnexploredBlocks.BLOCKS, RegionsUnexploredItems.ITEMS),
+                new RegistryPair("biomeswevegone", BwgBlocks.BLOCKS, BwgItems.ITEMS)
         ));
         //? if neoforge {
         registryPairs.add(new RegistryPair("twilightforest", TwilightForestBlocks.BLOCKS, TwilightForestItems.ITEMS));

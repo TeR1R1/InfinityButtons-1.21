@@ -533,5 +533,17 @@
   "infinitybuttons.tooltip.glowing_blue_bioshroom_button": "Emits a soft blue bioluminescent glow that brightens when pressed.",
   "infinitybuttons.tooltip.glowing_green_bioshroom_button": "Emits a soft green bioluminescent glow that brightens when pressed.",
   "infinitybuttons.tooltip.glowing_pink_bioshroom_button": "Emits a soft pink bioluminescent glow that brightens when pressed.",
-  "infinitybuttons.tooltip.glowing_yellow_bioshroom_button": "Emits a soft yellow bioluminescent glow that brightens when pressed."
+  "infinitybuttons.tooltip.glowing_yellow_bioshroom_button": "Emits a soft yellow bioluminescent glow that brightens when pressed.",
+  "block.infinitybuttons.blue_enchanted_imbued_button": "Blue Enchanted Imbued Button",
+  "block.infinitybuttons.green_enchanted_imbued_button": "Green Enchanted Imbued Button",
+  "block.infinitybuttons.frosted_amber_button": "Frosted Amber Button",
+  "block.infinitybuttons.blue_enchanted_bookshelf_secret_button": "Blue Enchanted Bookshelf Secret Button",
+  "block.infinitybuttons.chiseled_dacite_brick_secret_button": "Chiseled Dacite Brick Secret Button",
+  "block.infinitybuttons.chiseled_red_rock_brick_secret_button": "Chiseled Red Rock Brick Secret Button",
+  "block.infinitybuttons.chiseled_frosted_amber_brick_secret_button": "Chiseled Frosted Amber Brick Secret Button",
+  "block.infinitybuttons.bwg_black_sand_button": "BWG Black Sand Button",
+  "block.infinitybuttons.bwg_black_sand_large_button": "BWG Black Sand Large Button",
+  "infinitybuttons.tooltip.blue_enchanted_imbued_button": "Radiates blue arcane runes and luminous enchantment resonance when pressed.",
+  "infinitybuttons.tooltip.green_enchanted_imbued_button": "Radiates emerald arcane runes and luminous enchantment resonance when pressed.",
+  "infinitybuttons.tooltip.frosted_amber_button": "A translucent frosted amber crystal button that bursts with snowflakes and icy chimes."
 }

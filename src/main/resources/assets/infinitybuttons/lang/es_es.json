@@ -533,5 +533,17 @@
   "infinitybuttons.tooltip.glowing_blue_bioshroom_button": "Emite un suave brillo azul bioluminiscente que se intensifica al pulsar.",
   "infinitybuttons.tooltip.glowing_green_bioshroom_button": "Emite un suave brillo verde bioluminiscente que se intensifica al pulsar.",
   "infinitybuttons.tooltip.glowing_pink_bioshroom_button": "Emite un suave brillo rosa bioluminiscente que se intensifica al pulsar.",
-  "infinitybuttons.tooltip.glowing_yellow_bioshroom_button": "Emite un suave brillo amarillo bioluminiscente que se intensifica al pulsar."
+  "infinitybuttons.tooltip.glowing_yellow_bioshroom_button": "Emite un suave brillo amarillo bioluminiscente que se intensifica al pulsar.",
+  "block.infinitybuttons.blue_enchanted_imbued_button": "Botón imbuido encantado azul",
+  "block.infinitybuttons.green_enchanted_imbued_button": "Botón imbuido encantado verde",
+  "block.infinitybuttons.frosted_amber_button": "Botón de ámbar escarchado",
+  "block.infinitybuttons.blue_enchanted_bookshelf_secret_button": "Botón secreto de librería encantada azul",
+  "block.infinitybuttons.chiseled_dacite_brick_secret_button": "Botón secreto de ladrillos de dacita cincelados",
+  "block.infinitybuttons.chiseled_red_rock_brick_secret_button": "Botón secreto de ladrillos de roca roja cincelados",
+  "block.infinitybuttons.chiseled_frosted_amber_brick_secret_button": "Botón secreto de ladrillos de ámbar escarchado cincelados",
+  "block.infinitybuttons.bwg_black_sand_button": "Botón de arena negra (BWG)",
+  "block.infinitybuttons.bwg_black_sand_large_button": "Botón grande de arena negra (BWG)",
+  "infinitybuttons.tooltip.blue_enchanted_imbued_button": "Emite runas arcanas azules y resonancia luminosa al pulsarlo.",
+  "infinitybuttons.tooltip.green_enchanted_imbued_button": "Emite runas arcanas esmeralda y resonancia luminosa al pulsarlo.",
+  "infinitybuttons.tooltip.frosted_amber_button": "Un botón de cristal de ámbar escarchado translúcido que libera copos de nieve y tintineos helados."
 }

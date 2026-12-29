@@ -66,6 +66,7 @@
     "vinery": "*",
     "ad_astra": "*",
     "eternal_starlight": "*",
-    "regions_unexplored": "*"
+    "regions_unexplored": "*",
+    "biomeswevegone": "*"
   }
 }

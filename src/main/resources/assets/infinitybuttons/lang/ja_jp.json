@@ -533,5 +533,17 @@
   "infinitybuttons.tooltip.glowing_blue_bioshroom_button": "淡い青い生物発光を放ち、押すとさらに明るく輝きます。",
   "infinitybuttons.tooltip.glowing_green_bioshroom_button": "淡い緑の生物発光を放ち、押すとさらに明るく輝きます。",
   "infinitybuttons.tooltip.glowing_pink_bioshroom_button": "淡い桃色の生物発光を放ち、押すとさらに明るく輝きます。",
-  "infinitybuttons.tooltip.glowing_yellow_bioshroom_button": "淡い黄色の生物発光を放ち、押すとさらに明るく輝きます。"
+  "infinitybuttons.tooltip.glowing_yellow_bioshroom_button": "淡い黄色の生物発光を放ち、押すとさらに明るく輝きます。",
+  "block.infinitybuttons.blue_enchanted_imbued_button": "青いエンチャント注入ボタン",
+  "block.infinitybuttons.green_enchanted_imbued_button": "緑のエンチャント注入ボタン",
+  "block.infinitybuttons.frosted_amber_button": "霜降り琥珀のボタン",
+  "block.infinitybuttons.blue_enchanted_bookshelf_secret_button": "青いエンチャント本棚の隠しボタン",
+  "block.infinitybuttons.chiseled_dacite_brick_secret_button": "模様入りのデイサイトレンガの隠しボタン",
+  "block.infinitybuttons.chiseled_red_rock_brick_secret_button": "模様入りの赤い岩レンガの隠しボタン",
+  "block.infinitybuttons.chiseled_frosted_amber_brick_secret_button": "模様入りの霜降り琥珀レンガの隠しボタン",
+  "block.infinitybuttons.bwg_black_sand_button": "BWG黒い砂のボタン",
+  "block.infinitybuttons.bwg_black_sand_large_button": "BWG黒い砂の大きなボタン",
+  "infinitybuttons.tooltip.blue_enchanted_imbued_button": "押すと青い魔導ルーンと幻想的な輝きを放ちます。",
+  "infinitybuttons.tooltip.green_enchanted_imbued_button": "押すと翠緑の魔導ルーンと幻想的な輝きを放ちます。",
+  "infinitybuttons.tooltip.frosted_amber_button": "押すと雪の結晶と氷の響きを放つ半透明な霜降り琥珀のボタン。"
 }

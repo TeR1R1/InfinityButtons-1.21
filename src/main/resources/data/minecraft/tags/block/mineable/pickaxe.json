@@ -553,6 +553,22 @@
     {
       "id": "infinitybuttons:ash_vent_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:frosted_amber_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:chiseled_dacite_brick_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:chiseled_red_rock_brick_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:chiseled_frosted_amber_brick_secret_button",
+      "required": false
     }
   ]
 }

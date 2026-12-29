@@ -82,6 +82,10 @@
     {
       "id": "infinitybuttons:portstone_resonance_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:bwg_black_sand_large_button",
+      "required": false
     }
   ]
 }

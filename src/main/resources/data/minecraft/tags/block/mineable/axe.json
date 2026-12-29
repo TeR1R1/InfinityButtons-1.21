@@ -172,6 +172,18 @@
     {
       "id": "infinitybuttons:glowing_yellow_bioshroom_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:blue_enchanted_imbued_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:green_enchanted_imbued_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:blue_enchanted_bookshelf_secret_button",
+      "required": false
     }
   ]
 }
