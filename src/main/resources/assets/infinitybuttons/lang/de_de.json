@@ -516,5 +516,22 @@
   "infinitybuttons.tooltip.blue_starlight_crystal_button": "Ein resonanter blauer Sternenlichtkristallknopf mit ätherischem Klang.",
   "infinitybuttons.tooltip.red_starlight_crystal_button": "Ein resonanter roter Sternenlichtkristallknopf mit karmesinrotem Puls.",
   "infinitybuttons.tooltip.eclipse_core_button": "Ein einrastender Finsterniskern-Umschalter mit kreisender Sternenlichtenergie.",
-  "infinitybuttons.tooltip.blazing_starcore_button": "Ein flammender Sternenkernknopf, der beim Drücken Sternenfeuerfunken versprüht."
+  "infinitybuttons.tooltip.blazing_starcore_button": "Ein flammender Sternenkernknopf, der beim Drücken Sternenfeuerfunken versprüht.",
+  "block.infinitybuttons.ash_vent_button": "Ascheschlot-Knopf",
+  "block.infinitybuttons.brimwood_magma_button": "Schwefelholz-Magmaknopf",
+  "block.infinitybuttons.glowing_blue_bioshroom_button": "Leuchtender blauer Biopilzknopf",
+  "block.infinitybuttons.glowing_green_bioshroom_button": "Leuchtender grüner Biopilzknopf",
+  "block.infinitybuttons.glowing_pink_bioshroom_button": "Leuchtender rosa Biopilzknopf",
+  "block.infinitybuttons.glowing_yellow_bioshroom_button": "Leuchtender gelber Biopilzknopf",
+  "block.infinitybuttons.alpha_plank_secret_button": "Geheimer Alpha-Holzknopf",
+  "block.infinitybuttons.baobab_large_button": "Großer Baobabholzknopf",
+  "block.infinitybuttons.baobab_plank_secret_button": "Geheimer Baobabholzknopf",
+  "block.infinitybuttons.ru_redwood_large_button": "Großer Rotholzknopf (Regions Unexplored)",
+  "block.infinitybuttons.ru_redwood_plank_secret_button": "Geheimer Rotholzknopf (Regions Unexplored)",
+  "infinitybuttons.tooltip.ash_vent_button": "Gibt einen kurzen Redstone-Impuls mit einer Wolke aus Vulkanasche und Rauch ab.",
+  "infinitybuttons.tooltip.brimwood_magma_button": "Schaltet ein glühendes Redstone-Signal mit Magmafunken um.",
+  "infinitybuttons.tooltip.glowing_blue_bioshroom_button": "Strahlt ein sanftes blaues Biolumineszenzlicht aus, das beim Drücken heller wird.",
+  "infinitybuttons.tooltip.glowing_green_bioshroom_button": "Strahlt ein sanftes grünes Biolumineszenzlicht aus, das beim Drücken heller wird.",
+  "infinitybuttons.tooltip.glowing_pink_bioshroom_button": "Strahlt ein sanftes rosa Biolumineszenzlicht aus, das beim Drücken heller wird.",
+  "infinitybuttons.tooltip.glowing_yellow_bioshroom_button": "Strahlt ein sanftes gelbes Biolumineszenzlicht aus, das beim Drücken heller wird."
 }

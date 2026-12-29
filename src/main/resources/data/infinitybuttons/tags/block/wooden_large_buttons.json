@@ -63,6 +63,14 @@
     {
       "id": "infinitybuttons:empyreal_large_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:baobab_large_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:ru_redwood_large_button",
+      "required": false
     }
   ]
 }

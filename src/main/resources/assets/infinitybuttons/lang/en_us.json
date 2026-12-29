@@ -516,5 +516,22 @@
   "infinitybuttons.tooltip.blue_starlight_crystal_button": "A resonant blue starlight crystal button that chimes with ethereal energy.",
   "infinitybuttons.tooltip.red_starlight_crystal_button": "A resonant red starlight crystal button that pulses with crimson starlight.",
   "infinitybuttons.tooltip.eclipse_core_button": "A latching eclipse core toggle switch that orbits with starlight power.",
-  "infinitybuttons.tooltip.blazing_starcore_button": "A blazing starcore button that erupts with starfire sparks when pressed."
+  "infinitybuttons.tooltip.blazing_starcore_button": "A blazing starcore button that erupts with starfire sparks when pressed.",
+  "block.infinitybuttons.ash_vent_button": "Ash Vent Button",
+  "block.infinitybuttons.brimwood_magma_button": "Brimwood Magma Button",
+  "block.infinitybuttons.glowing_blue_bioshroom_button": "Glowing Blue Bioshroom Button",
+  "block.infinitybuttons.glowing_green_bioshroom_button": "Glowing Green Bioshroom Button",
+  "block.infinitybuttons.glowing_pink_bioshroom_button": "Glowing Pink Bioshroom Button",
+  "block.infinitybuttons.glowing_yellow_bioshroom_button": "Glowing Yellow Bioshroom Button",
+  "block.infinitybuttons.alpha_plank_secret_button": "Alpha Plank Secret Button",
+  "block.infinitybuttons.baobab_large_button": "Baobab Large Button",
+  "block.infinitybuttons.baobab_plank_secret_button": "Baobab Plank Secret Button",
+  "block.infinitybuttons.ru_redwood_large_button": "Redwood Large Button (Regions Unexplored)",
+  "block.infinitybuttons.ru_redwood_plank_secret_button": "Redwood Plank Secret Button (Regions Unexplored)",
+  "infinitybuttons.tooltip.ash_vent_button": "Releases a brief redstone pulse with a puff of volcanic ash and smoke.",
+  "infinitybuttons.tooltip.brimwood_magma_button": "Toggles a molten redstone signal with glowing magma embers.",
+  "infinitybuttons.tooltip.glowing_blue_bioshroom_button": "Emits a soft blue bioluminescent glow that brightens when pressed.",
+  "infinitybuttons.tooltip.glowing_green_bioshroom_button": "Emits a soft green bioluminescent glow that brightens when pressed.",
+  "infinitybuttons.tooltip.glowing_pink_bioshroom_button": "Emits a soft pink bioluminescent glow that brightens when pressed.",
+  "infinitybuttons.tooltip.glowing_yellow_bioshroom_button": "Emits a soft yellow bioluminescent glow that brightens when pressed."
 }

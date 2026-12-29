@@ -46,6 +46,9 @@ import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerCompat;
 import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightBlocks;
 import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightButton;
 import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightCompat;
+import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBiomeButton;
+import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBlocks;
+import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredCompat;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureBlocks;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureCompat;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureOpticalButton;
@@ -801,6 +804,41 @@ class BlockRenderLayerTest {
     }
 
     @Test
+    void testRegionsUnexploredBiomeButtonsClassifyAsCutoutAndWoodSecretsAsOpaque() {
+        assertEquals(11, RegionsUnexploredBlocks.BLOCKS.getEntries().size(),
+                "Expected 11 Regions Unexplored compat blocks");
+        assertEquals(
+                BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                BlockRenderLayerHelper.classifyType(RegionsUnexploredBiomeButton.class)
+        );
+        assertTrue(BlockRenderLayerHelper.isCutoutBlockType(RegionsUnexploredBiomeButton.class));
+
+        for (RegistryEntry<? extends Block> entry : RegionsUnexploredBlocks.BLOCKS.getEntries()) {
+            Block block = TestBlockFactory.constructCompatTestBlock(entry);
+            if (block instanceof RegionsUnexploredBiomeButton) {
+                assertEquals(
+                        BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                        BlockRenderLayerHelper.classify(block),
+                        () -> "Expected CUTOUT render layer for Regions Unexplored biome button " + entry.getId()
+                );
+                assertTrue(
+                        BlockRenderLayerHelper.isCutoutBlock(block),
+                        () -> "Expected isCutoutBlock=true for Regions Unexplored biome button " + entry.getId()
+                );
+            } else {
+                assertNull(
+                        BlockRenderLayerHelper.classify(block),
+                        () -> "Expected null render layer for opaque Regions Unexplored block " + entry.getId()
+                );
+                assertFalse(
+                        BlockRenderLayerHelper.isCutoutBlock(block),
+                        () -> "Expected isCutoutBlock=false for opaque Regions Unexplored block " + entry.getId()
+                );
+            }
+        }
+    }
+
+    @Test
     void testAllBlockModelsUseMinecraftNamespacedRenderType() throws IOException {
         Path blockModelsDir = resolveAssetsDirectory().resolve("models/block");
         assertTrue(Files.isDirectory(blockModelsDir), "Expected block models directory");
@@ -1130,14 +1168,15 @@ class BlockRenderLayerTest {
         compatBranches.put(VineryCompat.VINERY_MOD_ID, VineryBlocks.BLOCKS);
         compatBranches.put(AdAstraCompat.AD_ASTRA_MOD_ID, AdAstraBlocks.BLOCKS);
         compatBranches.put(EternalStarlightCompat.ETERNAL_STARLIGHT_MOD_ID, EternalStarlightBlocks.BLOCKS);
+        compatBranches.put(RegionsUnexploredCompat.REGIONS_UNEXPLORED_MOD_ID, RegionsUnexploredBlocks.BLOCKS);
         //? if neoforge {
         compatBranches.put(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, TwilightForestBlocks.BLOCKS);
         //?}
 
         //? if neoforge {
-        assertEquals(21, compatBranches.size(), "Expected all 21 compat branches on NeoForge");
+        assertEquals(22, compatBranches.size(), "Expected all 22 compat branches on NeoForge");
         //?} else {
-        /*assertEquals(20, compatBranches.size(), "Expected all 20 compat branches on Fabric");
+        /*assertEquals(21, compatBranches.size(), "Expected all 21 compat branches on Fabric");
         *///?}
 
         Set<String> coreEntryPaths = new HashSet<>();

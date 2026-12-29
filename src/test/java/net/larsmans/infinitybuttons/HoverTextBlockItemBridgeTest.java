@@ -42,6 +42,8 @@ import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsBlocks;
 import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsItems;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightItems;
+import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBlocks;
+import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredItems;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesItems;
 //? if neoforge {
@@ -223,7 +225,8 @@ class HoverTextBlockItemBridgeTest {
                 new RegistryPair("cobblemon", CobblemonBlocks.BLOCKS, CobblemonItems.ITEMS),
                 new RegistryPair("vinery", VineryBlocks.BLOCKS, VineryItems.ITEMS),
                 new RegistryPair("ad_astra", AdAstraBlocks.BLOCKS, AdAstraItems.ITEMS),
-                new RegistryPair("eternal_starlight", EternalStarlightBlocks.BLOCKS, EternalStarlightItems.ITEMS)
+                new RegistryPair("eternal_starlight", EternalStarlightBlocks.BLOCKS, EternalStarlightItems.ITEMS),
+                new RegistryPair("regions_unexplored", RegionsUnexploredBlocks.BLOCKS, RegionsUnexploredItems.ITEMS)
         ));
         //? if neoforge {
         registryPairs.add(new RegistryPair("twilightforest", TwilightForestBlocks.BLOCKS, TwilightForestItems.ITEMS));

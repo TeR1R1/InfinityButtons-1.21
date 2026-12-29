@@ -516,5 +516,22 @@
   "infinitybuttons.tooltip.blue_starlight_crystal_button": "Een resonerende blauwe sterrenlichtkristalknop met etherische energie.",
   "infinitybuttons.tooltip.red_starlight_crystal_button": "Een resonerende rode sterrenlichtkristalknop die karmozijnrood pulseert.",
   "infinitybuttons.tooltip.eclipse_core_button": "Een vergrendelende eclipskernschakelaar die draait op sterrenlichtkracht.",
-  "infinitybuttons.tooltip.blazing_starcore_button": "Een vlammende sterrenkernknop die bij het indrukken sterrenvuurvonken verspreidt."
+  "infinitybuttons.tooltip.blazing_starcore_button": "Een vlammende sterrenkernknop die bij het indrukken sterrenvuurvonken verspreidt.",
+  "block.infinitybuttons.ash_vent_button": "Askraterknop",
+  "block.infinitybuttons.brimwood_magma_button": "Zwavelhout-magmaknop",
+  "block.infinitybuttons.glowing_blue_bioshroom_button": "Gloeiende blauwe biopaddenstoelknop",
+  "block.infinitybuttons.glowing_green_bioshroom_button": "Gloeiende groene biopaddenstoelknop",
+  "block.infinitybuttons.glowing_pink_bioshroom_button": "Gloeiende roze biopaddenstoelknop",
+  "block.infinitybuttons.glowing_yellow_bioshroom_button": "Gloeiende gele biopaddenstoelknop",
+  "block.infinitybuttons.alpha_plank_secret_button": "Alpha planken verborgen knop",
+  "block.infinitybuttons.baobab_large_button": "Baobabhouten grote knop",
+  "block.infinitybuttons.baobab_plank_secret_button": "Baobabhouten planken verborgen knop",
+  "block.infinitybuttons.ru_redwood_large_button": "Sequoiaboomhouten grote knop (Regions Unexplored)",
+  "block.infinitybuttons.ru_redwood_plank_secret_button": "Sequoiaboomhouten planken verborgen knop (Regions Unexplored)",
+  "infinitybuttons.tooltip.ash_vent_button": "Geeft een korte redstonepuls af met een wolk vulkanische as en rook.",
+  "infinitybuttons.tooltip.brimwood_magma_button": "Schakelt een gloeiend redstonesignaal om met magmavonken.",
+  "infinitybuttons.tooltip.glowing_blue_bioshroom_button": "Straalt een zachte blauwe gloed uit die feller wordt bij indrukken.",
+  "infinitybuttons.tooltip.glowing_green_bioshroom_button": "Straalt een zachte groene gloed uit die feller wordt bij indrukken.",
+  "infinitybuttons.tooltip.glowing_pink_bioshroom_button": "Straalt een zachte roze gloed uit die feller wordt bij indrukken.",
+  "infinitybuttons.tooltip.glowing_yellow_bioshroom_button": "Straalt een zachte gele gloed uit die feller wordt bij indrukken."
 }

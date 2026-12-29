@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.larsmans.infinitybuttons.block.custom.button.DecorativePropButton;
 import net.larsmans.infinitybuttons.block.custom.button.TrophyButton;
+import net.larsmans.infinitybuttons.block.custom.button.WoodenButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
@@ -60,6 +61,11 @@ import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightBloc
 import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightButton;
 import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightCompat;
 import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightItems;
+import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBiomeButton;
+import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBlockEntities;
+import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBlocks;
+import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredCompat;
+import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredItems;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureBlockEntities;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureBlocks;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureCompat;
@@ -444,6 +450,52 @@ class ModCompatIsolationTest {
                         "Expected EternalStarlightButton for " + entry.getId());
                 assertTrue(block instanceof EntityBlock,
                         "Eternal Starlight animated buttons must implement EntityBlock: " + entry.getId());
+            }
+        }
+        assertEquals(11, RegionsUnexploredBlocks.BLOCKS.getEntries().size(),
+                "Expected 11 Regions Unexplored compat blocks");
+        assertEquals(11, RegionsUnexploredItems.ITEMS.getEntries().size(),
+                "Expected 11 Regions Unexplored compat items");
+        assertEquals(1, RegionsUnexploredBlockEntities.BLOCK_ENTITIES.getEntries().size(),
+                "Expected 1 Regions Unexplored biome button BlockEntityType");
+        assertEquals("infinitybuttons:regions_unexplored_biome_button",
+                RegionsUnexploredBlockEntities.REGIONS_UNEXPLORED_BIOME_BUTTON.getId().toString(),
+                "Expected regions_unexplored_biome_button BlockEntityType ID");
+        assertEquals(
+                Set.of(
+                        "ash_vent_button",
+                        "brimwood_magma_button",
+                        "glowing_blue_bioshroom_button",
+                        "glowing_green_bioshroom_button",
+                        "glowing_pink_bioshroom_button",
+                        "glowing_yellow_bioshroom_button",
+                        "alpha_plank_secret_button",
+                        "baobab_large_button",
+                        "baobab_plank_secret_button",
+                        "ru_redwood_large_button",
+                        "ru_redwood_plank_secret_button"
+                ),
+                blockPaths(RegionsUnexploredBlocks.BLOCKS.getEntries()),
+                "Expected exact Regions Unexplored compat block IDs"
+        );
+        for (RegistryEntry<? extends Block> entry : RegionsUnexploredBlocks.BLOCKS.getEntries()) {
+            Block block = TestBlockFactory.constructCompatTestBlock(entry);
+            String path = entry.getId().getPath();
+            if (path.endsWith("_secret_button")) {
+                assertTrue(block instanceof AbstractSecretButton,
+                        "Expected AbstractSecretButton for " + entry.getId());
+                assertFalse(block instanceof EntityBlock,
+                        "Regions Unexplored plank secret buttons must stay zero-BlockEntity: " + entry.getId());
+            } else if (path.endsWith("_large_button")) {
+                assertTrue(block instanceof WoodenButton,
+                        "Expected WoodenButton for " + entry.getId());
+                assertFalse(block instanceof EntityBlock,
+                        "Regions Unexplored wood large buttons must stay zero-BlockEntity: " + entry.getId());
+            } else {
+                assertTrue(block instanceof RegionsUnexploredBiomeButton,
+                        "Expected RegionsUnexploredBiomeButton for " + entry.getId());
+                assertTrue(block instanceof EntityBlock,
+                        "Regions Unexplored animated biome buttons must implement EntityBlock: " + entry.getId());
             }
         }
         //? if neoforge {
@@ -1267,6 +1319,13 @@ class ModCompatIsolationTest {
                 EternalStarlightCompat.ETERNAL_STARLIGHT_MOD_ID,
                 failures
         );
+        verifyDatapackConditions(
+                dataRoot,
+                itemPaths(RegionsUnexploredItems.ITEMS.getEntries()),
+                "compat/regions_unexplored/",
+                RegionsUnexploredCompat.REGIONS_UNEXPLORED_MOD_ID,
+                failures
+        );
         //? if neoforge {
         verifyDatapackConditions(dataRoot, itemPaths(TwilightForestItems.ITEMS.getEntries()), TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, failures);
         //?} else {
@@ -1305,12 +1364,13 @@ class ModCompatIsolationTest {
         allCompatBlocks.addAll(blockPaths(VineryBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(AdAstraBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(EternalStarlightBlocks.BLOCKS.getEntries()));
+        allCompatBlocks.addAll(blockPaths(RegionsUnexploredBlocks.BLOCKS.getEntries()));
         //? if neoforge {
         allCompatBlocks.addAll(blockPaths(TwilightForestBlocks.BLOCKS.getEntries()));
         //?} else {
         /*allCompatBlocks.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(219, allCompatBlocks.size(), "Expected 219 total compat blocks");
+        assertEquals(230, allCompatBlocks.size(), "Expected 230 total compat blocks");
 
         Set<String> allCompatItems = new TreeSet<>();
         allCompatItems.addAll(itemPaths(CreateItems.ITEMS.getEntries()));
@@ -1333,12 +1393,13 @@ class ModCompatIsolationTest {
         allCompatItems.addAll(itemPaths(VineryItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(AdAstraItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(EternalStarlightItems.ITEMS.getEntries()));
+        allCompatItems.addAll(itemPaths(RegionsUnexploredItems.ITEMS.getEntries()));
         //? if neoforge {
         allCompatItems.addAll(itemPaths(TwilightForestItems.ITEMS.getEntries()));
         //?} else {
         /*allCompatItems.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(214, allCompatItems.size(), "Expected 214 total compat items");
+        assertEquals(225, allCompatItems.size(), "Expected 225 total compat items");
 
         List<String> failures = new ArrayList<>();
 
@@ -1442,6 +1503,7 @@ class ModCompatIsolationTest {
         map.put("vinery", "vinery");
         map.put("ad_astra", "ad_astra");
         map.put("eternalstarlight", "eternal_starlight");
+        map.put("regionsunexplored", "regions_unexplored");
         return Map.copyOf(map);
     }
 
@@ -1475,6 +1537,7 @@ class ModCompatIsolationTest {
         map.put("vinery", "[Let's Do] Vinery");
         map.put("ad_astra", "Ad Astra");
         map.put("eternal_starlight", "Eternal Starlight");
+        map.put("regions_unexplored", "Regions Unexplored");
         return Map.copyOf(map);
     }
 
@@ -1498,8 +1561,8 @@ class ModCompatIsolationTest {
         Set<String> expectedFabricCompatIds = new TreeSet<>(expectedNeoForgeCompatIds);
         expectedFabricCompatIds.removeAll(NEOFORGE_ONLY_COMPAT_MOD_IDS);
 
-        assertEquals(28, expectedNeoForgeCompatIds.size(), "Expected 28 NeoForge optional compat mods");
-        assertEquals(26, expectedFabricCompatIds.size(), "Expected 26 Fabric optional compat mods");
+        assertEquals(29, expectedNeoForgeCompatIds.size(), "Expected 29 NeoForge optional compat mods");
+        assertEquals(27, expectedFabricCompatIds.size(), "Expected 27 Fabric optional compat mods");
 
         // 2. Verify src/main/templates/fabric.mod.json suggests block
         Path fabricModTemplate = repoRoot.resolve("src/main/templates/fabric.mod.json");
@@ -1675,6 +1738,7 @@ class ModCompatIsolationTest {
         map.put("net/satisfy/vinery/", "net/larsmans/infinitybuttons/compat/vinery/");
         map.put("earth/terrarium/adastra/", "net/larsmans/infinitybuttons/compat/ad_astra/");
         map.put("cn/leolezury/eternalstarlight/", "net/larsmans/infinitybuttons/compat/eternalstarlight/");
+        map.put("net/regions_unexplored/", "net/larsmans/infinitybuttons/compat/regionsunexplored/");
         return Map.copyOf(map);
     }
 
@@ -1720,6 +1784,8 @@ class ModCompatIsolationTest {
                 () -> Class.forName("earth.terrarium.adastra.AdAstra"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("cn.leolezury.eternalstarlight.common.EternalStarlight"));
+        assertThrows(ClassNotFoundException.class,
+                () -> Class.forName("net.regions_unexplored.RegionsUnexploredMod"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("snownee.jade.api.IWailaPlugin"));
         assertThrows(ClassNotFoundException.class,
@@ -1959,6 +2025,20 @@ class ModCompatIsolationTest {
         assertTrue(eternalStarlightViolations.get(0)
                         .contains("net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightCompat"),
                 "Expected violation message to report EternalStarlightCompat, got: " + eternalStarlightViolations);
+
+        CompiledClass leakingRegionsUnexploredCompat = new CompiledClass(
+                "net/larsmans/infinitybuttons/compat/regionsunexplored/RegionsUnexploredCompat",
+                new ConstantPoolSnapshot(
+                        List.of("net/regions_unexplored/RegionsUnexploredMod"),
+                        List.of("Lnet/regions_unexplored/RegionsUnexploredMod;")
+                )
+        );
+        List<String> regionsUnexploredViolations = findOptionalModViolations(List.of(leakingRegionsUnexploredCompat));
+        assertFalse(regionsUnexploredViolations.isEmpty(),
+                "Expected injected Regions Unexplored reference in always-loaded RegionsUnexploredCompat to be flagged");
+        assertTrue(regionsUnexploredViolations.get(0)
+                        .contains("net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredCompat"),
+                "Expected violation message to report RegionsUnexploredCompat, got: " + regionsUnexploredViolations);
 
         CompiledClass allowedCreateImpl = new CompiledClass(
                 "net/larsmans/infinitybuttons/compat/create/CreateContraptionCompat",
