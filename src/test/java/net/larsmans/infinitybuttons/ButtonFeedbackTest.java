@@ -51,11 +51,11 @@ import net.larsmans.infinitybuttons.client.RecordingClientLevel;
 import net.larsmans.infinitybuttons.compat.aether.AetherBlocks;
 import net.larsmans.infinitybuttons.compat.aether.AetherCelestialButton;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlocks;
-import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureMechanismButton;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.ServiceBellButton;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
 import net.larsmans.infinitybuttons.compat.core.AbstractAnimatedCompatButton;
+import net.larsmans.infinitybuttons.compat.core.AbstractMechanismCompatButton;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerButton;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureOpticalButton;
@@ -74,7 +74,6 @@ import net.larsmans.infinitybuttons.compat.supplementaries.CrankButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.FaucetButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.HourglassButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
-import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesMechanismButton;
 //? if neoforge {
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
 //?}
@@ -581,7 +580,7 @@ class ButtonFeedbackTest {
     void testSupplementariesLayeredSoundRespectsEnhancedButtonSoundsToggle(@TempDir Path tempDir) throws Exception {
         assertTrue(ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled(), "enhancedButtonSounds should default to true");
 
-        Method playLocalLayeredSound = SupplementariesMechanismButton.class.getDeclaredMethod(
+        Method playLocalLayeredSound = AbstractMechanismCompatButton.class.getDeclaredMethod(
                 "playLocalLayeredSound",
                 Level.class,
                 BlockPos.class,
@@ -595,6 +594,9 @@ class ButtonFeedbackTest {
         BlockPos pos = new BlockPos(4, 65, -3);
 
         RECORDED_LOCAL_SOUNDS.clear();
+        playLocalLayeredSound.invoke(null, null, pos, SoundEvents.TRIPWIRE_CLICK_ON, 0.26f, 1.45f);
+        assertTrue(RECORDED_LOCAL_SOUNDS.isEmpty(), "Expected null Level guard to return safely even when enhancedButtonSounds is enabled");
+
         playLocalLayeredSound.invoke(null, recordingLevel, pos, SoundEvents.TRIPWIRE_CLICK_ON, 0.26f, 1.45f);
         assertEquals(1, RECORDED_LOCAL_SOUNDS.size(), "Expected layered sound to play when enhancedButtonSounds is enabled");
         RecordedLocalSound recorded = RECORDED_LOCAL_SOUNDS.get(0);
@@ -626,7 +628,7 @@ class ButtonFeedbackTest {
     void testAnotherFurnitureLayeredSoundRespectsEnhancedButtonSoundsToggle(@TempDir Path tempDir) throws Exception {
         assertTrue(ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled(), "enhancedButtonSounds should default to true");
 
-        Method playLocalLayeredSound = AnotherFurnitureMechanismButton.class.getDeclaredMethod(
+        Method playLocalLayeredSound = AbstractMechanismCompatButton.class.getDeclaredMethod(
                 "playLocalLayeredSound",
                 Level.class,
                 BlockPos.class,

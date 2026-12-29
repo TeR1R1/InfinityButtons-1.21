@@ -16,10 +16,10 @@ import net.larsmans.infinitybuttons.compat.aether.AetherCelestialButton;
 import net.larsmans.infinitybuttons.compat.aether.AetherCompat;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlocks;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureCompat;
-import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureMechanismButton;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopCompat;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
+import net.larsmans.infinitybuttons.compat.core.AbstractMechanismCompatButton;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlocks;
@@ -40,7 +40,6 @@ import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBloc
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightCompat;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
-import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesMechanismButton;
 import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageBlocks;
 import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageCompat;
 //? if neoforge {
@@ -129,10 +128,9 @@ public final class BlockRenderLayerHelper {
                 || RedstoneTorchButton.class.isAssignableFrom(blockClass)
                 || DoorbellButton.class.isAssignableFrom(blockClass)
                 || BopFantasyButton.class.isAssignableFrom(blockClass)
-                || SupplementariesMechanismButton.class.isAssignableFrom(blockClass)
+                || AbstractMechanismCompatButton.class.isAssignableFrom(blockClass)
                 || FarmersDelightKitchenButton.class.isAssignableFrom(blockClass)
                 || WaystonesRunicButton.class.isAssignableFrom(blockClass)
-                || AnotherFurnitureMechanismButton.class.isAssignableFrom(blockClass)
                 || DeeperDarkerButton.class.isAssignableFrom(blockClass)
                 || ExposureOpticalButton.class.isAssignableFrom(blockClass)
                 || AetherCelestialButton.class.isAssignableFrom(blockClass)
