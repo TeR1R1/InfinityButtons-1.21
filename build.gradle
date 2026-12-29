@@ -352,7 +352,10 @@ def compatRuntimeCatalog = isNeoForge ? [
                 "maven.modrinth:waystones:${waystonesVersion}",
                 "maven.modrinth:balm:${balmVersion}",
         ] : []],
-        toms_storage     : [modId: 'toms_storage', coords: tomsStorageVersion ? ["maven.modrinth:toms-storage:${tomsStorageVersion}"] : []],
+        toms_storage     : [modId: 'toms_storage', coords: (tomsStorageVersion && clothConfigVersion) ? [
+                "maven.modrinth:toms-storage:${tomsStorageVersion}",
+                "maven.modrinth:cloth-config:${clothConfigVersion}",
+        ] : []],
         lootr            : [modId: 'lootr', coords: (lootrVersion && clothConfigVersion) ? [
                 "maven.modrinth:lootr:${lootrVersion}",
                 "maven.modrinth:cloth-config:${clothConfigVersion}",
