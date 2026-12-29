@@ -72,6 +72,8 @@ import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsCompat;
 import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsSecretButton;
 import net.larsmans.infinitybuttons.compat.galosphere.GalosphereCompat;
 import net.larsmans.infinitybuttons.compat.galosphere.GalosphereSecretButton;
+import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonCompat;
+import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonSecretButton;
 //? if neoforge {
 import net.larsmans.infinitybuttons.compat.twilightforest.CarminiteReactorButton;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
@@ -509,6 +511,18 @@ public final class CrossModCompatibilityGameTests {
                     GalosphereCompat.GALOSPHERE_MOD_ID,
                     ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, variant.blockId()),
                     ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "compat/galosphere/" + variant.blockId())
+            )) {
+                return;
+            }
+        }
+
+        for (CobblemonSecretButton.Variant variant : CobblemonSecretButton.Variant.values()) {
+            if (!verifyConditionalCompatEntry(
+                    helper,
+                    recipeManager,
+                    CobblemonCompat.COBBLEMON_MOD_ID,
+                    ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, variant.blockId()),
+                    ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "compat/cobblemon/" + variant.blockId())
             )) {
                 return;
             }

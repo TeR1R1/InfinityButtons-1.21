@@ -472,5 +472,10 @@
   "block.infinitybuttons.galosphere_chandelier_button": "Kronleuchter-Geheimknopf",
   "block.infinitybuttons.galosphere_pink_salt_lamp_button": "Rosa Salzlampe-Geheimknopf",
   "block.infinitybuttons.galosphere_lumiere_lamp_secret_button": "Lumiere-Lampe-Geheimknopf",
-  "block.infinitybuttons.galosphere_allurite_lamp_secret_button": "Allurit-Lampe-Geheimknopf"
+  "block.infinitybuttons.galosphere_allurite_lamp_secret_button": "Allurit-Lampe-Geheimknopf",
+  "block.infinitybuttons.cobblemon_healing_machine_secret_button": "Heilmaschine-Geheimknopf",
+  "block.infinitybuttons.cobblemon_fossil_analyzer_secret_button": "Fossilien-Analysator-Geheimknopf",
+  "block.infinitybuttons.cobblemon_monitor_secret_button": "Monitor-Geheimknopf",
+  "block.infinitybuttons.cobblemon_display_case_secret_button": "Vitrine-Geheimknopf",
+  "block.infinitybuttons.cobblemon_gilded_chest_secret_button": "Vergoldete-Truhe-Geheimknopf"
 }

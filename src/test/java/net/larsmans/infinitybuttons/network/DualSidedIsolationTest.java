@@ -132,6 +132,7 @@ class DualSidedIsolationTest {
                 "friendsandfoes",
                 "mcwlights",
                 "galosphere",
+                "cobblemon",
                 "tomsstorage",
                 "lootr"
         ));
@@ -231,7 +232,8 @@ class DualSidedIsolationTest {
                 "net/larsmans/infinitybuttons/compat/lootr/LootrCompat",
                 "net/larsmans/infinitybuttons/compat/friendsandfoes/FriendsAndFoesCompat",
                 "net/larsmans/infinitybuttons/compat/mcwlights/McwLightsCompat",
-                "net/larsmans/infinitybuttons/compat/galosphere/GalosphereCompat"
+                "net/larsmans/infinitybuttons/compat/galosphere/GalosphereCompat",
+                "net/larsmans/infinitybuttons/compat/cobblemon/CobblemonCompat"
         );
         for (String internalName : expectedCommon) {
             assertFalse(

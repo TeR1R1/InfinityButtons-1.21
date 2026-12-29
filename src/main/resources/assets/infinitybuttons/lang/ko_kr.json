@@ -472,5 +472,10 @@
   "block.infinitybuttons.galosphere_chandelier_button": "샹들리에 비밀 버튼",
   "block.infinitybuttons.galosphere_pink_salt_lamp_button": "분홍 소금 램프 비밀 버튼",
   "block.infinitybuttons.galosphere_lumiere_lamp_secret_button": "루미에르 램프 비밀 버튼",
-  "block.infinitybuttons.galosphere_allurite_lamp_secret_button": "알루라이트 램프 비밀 버튼"
+  "block.infinitybuttons.galosphere_allurite_lamp_secret_button": "알루라이트 램프 비밀 버튼",
+  "block.infinitybuttons.cobblemon_healing_machine_secret_button": "회복 기계 비밀 버튼",
+  "block.infinitybuttons.cobblemon_fossil_analyzer_secret_button": "화석 분석기 비밀 버튼",
+  "block.infinitybuttons.cobblemon_monitor_secret_button": "모니터 비밀 버튼",
+  "block.infinitybuttons.cobblemon_display_case_secret_button": "진열장 비밀 버튼",
+  "block.infinitybuttons.cobblemon_gilded_chest_secret_button": "도금된 상자 비밀 버튼"
 }

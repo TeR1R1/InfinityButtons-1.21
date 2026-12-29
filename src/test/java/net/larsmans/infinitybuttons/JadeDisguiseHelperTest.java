@@ -29,6 +29,8 @@ import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsBlocks;
 import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsSecretButton;
 import net.larsmans.infinitybuttons.compat.galosphere.GalosphereBlocks;
 import net.larsmans.infinitybuttons.compat.galosphere.GalosphereSecretButton;
+import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonBlocks;
+import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonSecretButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherStoveSecretButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.CrankButton;
 import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageBlocks;
@@ -747,6 +749,41 @@ class JadeDisguiseHelperTest {
     }
 
     @Test
+    void testCobblemonSecretButtonsDisguiseCategoryAndFacing() {
+        for (Block block : List.of(
+                constructTestBlock(CobblemonBlocks.COBBLEMON_HEALING_MACHINE_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(CobblemonBlocks.COBBLEMON_FOSSIL_ANALYZER_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(CobblemonBlocks.COBBLEMON_MONITOR_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(CobblemonBlocks.COBBLEMON_DISPLAY_CASE_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(CobblemonBlocks.COBBLEMON_GILDED_CHEST_SECRET_BUTTON::createUnregisteredInstance)
+        )) {
+            assertEquals(
+                    DisguiseHelper.Category.SECRET_BUTTON,
+                    DisguiseHelper.getCategory(block),
+                    () -> "Expected SECRET_BUTTON disguise category for " + block.getClass().getSimpleName()
+            );
+            assertNull(
+                    DisguiseHelper.resolveDisguiseState(block.defaultBlockState()),
+                    "Cobblemon button disguise should resolve to null when cobblemon is absent"
+            );
+        }
+
+        CobblemonSecretButton directionalMachine = constructTestBlock(() -> new CobblemonSecretButton(
+                testBlockProperties("cobblemon_healing_machine_disguise_test"),
+                CobblemonSecretButton.Variant.HEALING_MACHINE,
+                () -> Blocks.FURNACE
+        ));
+        BlockState northState = directionalMachine.defaultBlockState()
+                .setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH)
+                .setValue(AbstractSecretButton.PRESSED, true);
+        assertEquals(
+                Blocks.FURNACE.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH),
+                DisguiseHelper.resolveDisguiseState(northState),
+                "CobblemonSecretButton disguise target should preserve horizontal FACING direction"
+        );
+    }
+
+    @Test
     void testCrankButtonSyncsSixWayFacingDisguiseTarget() {
         CrankButton crankButton = constructTestBlock(() -> new CrankButton(
                 testBlockProperties("crank_six_way_disguise_test"),
@@ -837,6 +874,20 @@ class JadeDisguiseHelperTest {
         assertNull(
                 ((GalosphereSecretButton) rebuiltAnchor).getJadeBlock(),
                 "Codec-rebuilt GalosphereSecretButton must retain lazy galosphere mod lookup rather than degrading to fallbackDustBlock"
+        );
+
+        CobblemonSecretButton healingMachine = constructTestBlock(() -> new CobblemonSecretButton(
+                testBlockProperties("cobblemon_healing_machine_codec_test"),
+                CobblemonSecretButton.Variant.HEALING_MACHINE,
+                () -> Blocks.IRON_BLOCK
+        ));
+        Block rebuiltMachine = constructTestBlock(() -> healingMachine.codec().codec()
+                .parse(JsonOps.INSTANCE, payload)
+                .getOrThrow());
+        assertTrue(rebuiltMachine instanceof CobblemonSecretButton);
+        assertNull(
+                ((CobblemonSecretButton) rebuiltMachine).getJadeBlock(),
+                "Codec-rebuilt CobblemonSecretButton must retain lazy cobblemon mod lookup rather than degrading to fallbackDustBlock"
         );
         //?}
     }
