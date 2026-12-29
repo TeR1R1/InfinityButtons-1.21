@@ -685,6 +685,7 @@ if (isNeoForge) {
 
     tasks.named('runGametest').configure {
         def reportFileProvider = gametestReportFile
+        def eulaFileProvider = layout.buildDirectory.file('run/gametest/eula.txt')
         def expectedCount = expectedModGameTestCount
         def targetLabel = projectName
         def modNamespace = mod_id
@@ -694,6 +695,11 @@ if (isNeoForge) {
             def reportFile = reportFileProvider.get().asFile
             if (reportFile.exists()) {
                 reportFile.delete()
+            }
+            def eulaFile = eulaFileProvider.get().asFile
+            eulaFile.parentFile?.mkdirs()
+            if (!eulaFile.isFile() || !eulaFile.readLines('UTF-8').any { it.trim() == 'eula=true' }) {
+                eulaFile.setText('eula=true\n', 'UTF-8')
             }
         }
         doLast {
