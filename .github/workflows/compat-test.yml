@@ -156,7 +156,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          cache-read-only: ${{ github.event_name == 'pull_request' }}
+          cache-read-only: true
 
       - name: Run multi-mod compat GameTests (${{ matrix.mc_version }}-${{ matrix.loader }} [${{ matrix.compat_group }}])
         timeout-minutes: 10
