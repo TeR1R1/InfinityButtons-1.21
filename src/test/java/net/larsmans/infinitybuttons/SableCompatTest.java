@@ -43,7 +43,8 @@ class SableCompatTest {
     );
 
     private static final List<String> GUARDED_CORE_DIRECTORIES = List.of(
-            "src/main/java/net/larsmans/infinitybuttons/block"
+            "src/main/java/net/larsmans/infinitybuttons/block",
+            "src/main/java/net/larsmans/infinitybuttons/client"
     );
 
     @Test
@@ -254,7 +255,7 @@ class SableCompatTest {
         throw new IllegalStateException("Could not locate repository root from " + Path.of("").toAbsolutePath());
     }
 
-    private static String stripJavaComments(String source) {
+    static String stripJavaComments(String source) {
         StringBuilder out = new StringBuilder(source.length());
         int len = source.length();
         boolean inString = false;
