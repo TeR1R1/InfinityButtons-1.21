@@ -32,6 +32,9 @@ import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonBlocks;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonCompat;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonSecretButton;
+import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
+import net.larsmans.infinitybuttons.compat.vinery.VineryCompat;
+import net.larsmans.infinitybuttons.compat.vinery.VinerySecretButton;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlocks;
@@ -670,6 +673,39 @@ class BlockRenderLayerTest {
     }
 
     @Test
+    void testVinerySecretButtonsClassifyByVariantCutoutFlag() {
+        assertEquals(6, VineryBlocks.BLOCKS.getEntries().size(),
+                "Expected 6 Vinery secret buttons");
+
+        for (RegistryEntry<? extends Block> entry : VineryBlocks.BLOCKS.getEntries()) {
+            Block block = TestBlockFactory.constructCompatTestBlock(entry);
+            assertTrue(block instanceof VinerySecretButton,
+                    () -> "Expected VinerySecretButton for " + entry.getId());
+            VinerySecretButton vineryButton = (VinerySecretButton) block;
+            if (vineryButton.isCutout()) {
+                assertEquals(
+                        BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                        BlockRenderLayerHelper.classify(block),
+                        () -> "Expected CUTOUT render layer for " + entry.getId()
+                );
+                assertTrue(
+                        BlockRenderLayerHelper.isCutoutBlock(block),
+                        () -> "Expected isCutoutBlock=true for " + entry.getId()
+                );
+            } else {
+                assertNull(
+                        BlockRenderLayerHelper.classify(block),
+                        () -> "Expected null render layer for opaque Vinery block " + entry.getId()
+                );
+                assertFalse(
+                        BlockRenderLayerHelper.isCutoutBlock(block),
+                        () -> "Expected isCutoutBlock=false for opaque Vinery block " + entry.getId()
+                );
+            }
+        }
+    }
+
+    @Test
     void testAllBlockModelsUseMinecraftNamespacedRenderType() throws IOException {
         Path blockModelsDir = resolveAssetsDirectory().resolve("models/block");
         assertTrue(Files.isDirectory(blockModelsDir), "Expected block models directory");
@@ -735,6 +771,7 @@ class BlockRenderLayerTest {
         compatRegistries.add(McwLightsBlocks.BLOCKS);
         compatRegistries.add(GalosphereBlocks.BLOCKS);
         compatRegistries.add(CobblemonBlocks.BLOCKS);
+        compatRegistries.add(VineryBlocks.BLOCKS);
         //? if neoforge {
         compatRegistries.add(TwilightForestBlocks.BLOCKS);
         //?}
@@ -886,14 +923,15 @@ class BlockRenderLayerTest {
         compatBranches.put(McwLightsCompat.MCW_LIGHTS_MOD_ID, McwLightsBlocks.BLOCKS);
         compatBranches.put(GalosphereCompat.GALOSPHERE_MOD_ID, GalosphereBlocks.BLOCKS);
         compatBranches.put(CobblemonCompat.COBBLEMON_MOD_ID, CobblemonBlocks.BLOCKS);
+        compatBranches.put(VineryCompat.VINERY_MOD_ID, VineryBlocks.BLOCKS);
         //? if neoforge {
         compatBranches.put(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, TwilightForestBlocks.BLOCKS);
         //?}
 
         //? if neoforge {
-        assertEquals(18, compatBranches.size(), "Expected all 18 compat branches on NeoForge");
+        assertEquals(19, compatBranches.size(), "Expected all 19 compat branches on NeoForge");
         //?} else {
-        /*assertEquals(17, compatBranches.size(), "Expected all 17 compat branches on Fabric");
+        /*assertEquals(18, compatBranches.size(), "Expected all 18 compat branches on Fabric");
         *///?}
 
         Set<String> coreEntryPaths = new HashSet<>();

@@ -27,6 +27,7 @@ import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenA
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
 import net.larsmans.infinitybuttons.compat.galosphere.GalosphereBlocks;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonBlocks;
+import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
 import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
 import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsBlocks;
@@ -557,9 +558,15 @@ class AnimationAntiClippingEnvelopeTest {
                 TestBlockFactory.constructCompatTestBlock(CobblemonBlocks.COBBLEMON_FOSSIL_ANALYZER_SECRET_BUTTON),
                 TestBlockFactory.constructCompatTestBlock(CobblemonBlocks.COBBLEMON_MONITOR_SECRET_BUTTON),
                 TestBlockFactory.constructCompatTestBlock(CobblemonBlocks.COBBLEMON_DISPLAY_CASE_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(CobblemonBlocks.COBBLEMON_GILDED_CHEST_SECRET_BUTTON)
+                TestBlockFactory.constructCompatTestBlock(CobblemonBlocks.COBBLEMON_GILDED_CHEST_SECRET_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(VineryBlocks.VINERY_WINE_BOX_SECRET_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(VineryBlocks.VINERY_DARK_CHERRY_DRAWER_SECRET_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(VineryBlocks.VINERY_OAK_WINE_RACK_SECRET_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(VineryBlocks.VINERY_FERMENTATION_BARREL_SECRET_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(VineryBlocks.VINERY_GRAPEVINE_POT_SECRET_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(VineryBlocks.VINERY_STORAGE_POT_SECRET_BUTTON)
         );
-        assertEquals(27, nonRecessedBlocks.size(), "Expected all 27 non-recessed compat secret buttons");
+        assertEquals(33, nonRecessedBlocks.size(), "Expected all 33 non-recessed compat secret buttons");
 
         ClientButtonAnimationManager.AnimationEntry secretPress = new ClientButtonAnimationManager.AnimationEntry(
                 OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.SECRET_SLIDE,

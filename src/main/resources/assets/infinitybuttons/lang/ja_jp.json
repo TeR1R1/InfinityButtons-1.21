@@ -477,5 +477,11 @@
   "block.infinitybuttons.cobblemon_fossil_analyzer_secret_button": "化石分析装置の隠しボタン",
   "block.infinitybuttons.cobblemon_monitor_secret_button": "モニターの隠しボタン",
   "block.infinitybuttons.cobblemon_display_case_secret_button": "ディスプレイケースの隠しボタン",
-  "block.infinitybuttons.cobblemon_gilded_chest_secret_button": "金箔のチェストの隠しボタン"
+  "block.infinitybuttons.cobblemon_gilded_chest_secret_button": "金箔のチェストの隠しボタン",
+  "block.infinitybuttons.vinery_wine_box_secret_button": "ワインボックスの隠しボタン",
+  "block.infinitybuttons.vinery_dark_cherry_drawer_secret_button": "ダークチェリーの引き出しの隠しボタン",
+  "block.infinitybuttons.vinery_oak_wine_rack_secret_button": "オークのワインラックの隠しボタン",
+  "block.infinitybuttons.vinery_fermentation_barrel_secret_button": "熟成樽の隠しボタン",
+  "block.infinitybuttons.vinery_grapevine_pot_secret_button": "ブドウ踏み桶の隠しボタン",
+  "block.infinitybuttons.vinery_storage_pot_secret_button": "保存壺の隠しボタン"
 }
