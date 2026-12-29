@@ -8,6 +8,7 @@ import com.google.gson.stream.JsonToken;
 import net.larsmans.infinitybuttons.compat.RecipeViewerInfoHelper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -302,6 +303,24 @@ class LocalizationParityTest {
         assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("msg.missing")));
     }
 
+    @Test
+    void testLocaleParserRejectsLeadingAndTrailingWhitespace(@TempDir Path tempDir) throws IOException {
+        Path fixture = tempDir.resolve("fixture.json");
+        Files.writeString(fixture, """
+                {
+                  "block.infinitybuttons.clean": "Tuff Button",
+                  "block.infinitybuttons.leading": " Tuff Button",
+                  "block.infinitybuttons.trailing": "Tuff Button "
+                }
+                """, StandardCharsets.UTF_8);
+
+        List<String> failures = new ArrayList<>();
+        parseLocaleFile(fixture, failures);
+        assertEquals(2, failures.size(), () -> "Expected 2 whitespace failures, got: " + failures);
+        assertTrue(failures.stream().anyMatch(msg -> msg.contains("block.infinitybuttons.leading")));
+        assertTrue(failures.stream().anyMatch(msg -> msg.contains("block.infinitybuttons.trailing")));
+    }
+
     static List<String> validateBaseLocaleCoverage(
             Set<String> baseLocaleKeys,
             Set<String> registeredBlocks,
@@ -530,6 +549,8 @@ class LocalizationParityTest {
                     String value = jsonReader.nextString();
                     if (value.isBlank()) {
                         failures.add("Blank translation value in " + fileName + " for key " + key);
+                    } else if (!value.equals(value.strip())) {
+                        failures.add("Leading or trailing whitespace in " + fileName + " for key " + key);
                     }
                     entries.put(key, value);
                 }
