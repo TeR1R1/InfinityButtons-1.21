@@ -36,6 +36,22 @@
     {
       "id": "infinitybuttons:ambrosium_wall_torch_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:doomed_torch_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:doomed_wall_torch_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:doomed_redstone_torch_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:doomed_redstone_wall_torch_button",
+      "required": false
     }
   ]
 }

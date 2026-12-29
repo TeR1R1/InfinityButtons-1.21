@@ -43,6 +43,9 @@ import net.larsmans.infinitybuttons.compat.create.CreateCompat;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlocks;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerButton;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerCompat;
+import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightBlocks;
+import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightButton;
+import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightCompat;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureBlocks;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureCompat;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureOpticalButton;
@@ -761,6 +764,43 @@ class BlockRenderLayerTest {
     }
 
     @Test
+    void testEternalStarlightButtonsAndTorchesClassifyAsCutoutAndSecretsAsOpaque() {
+        assertEquals(11, EternalStarlightBlocks.BLOCKS.getEntries().size(),
+                "Expected 11 Eternal Starlight compat blocks");
+        assertEquals(
+                BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                BlockRenderLayerHelper.classifyType(EternalStarlightButton.class)
+        );
+        assertTrue(BlockRenderLayerHelper.isCutoutBlockType(EternalStarlightButton.class));
+
+        for (RegistryEntry<? extends Block> entry : EternalStarlightBlocks.BLOCKS.getEntries()) {
+            Block block = TestBlockFactory.constructCompatTestBlock(entry);
+            if (block instanceof EternalStarlightButton
+                    || block instanceof TorchButton
+                    || block instanceof RedstoneTorchButton) {
+                assertEquals(
+                        BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                        BlockRenderLayerHelper.classify(block),
+                        () -> "Expected CUTOUT render layer for Eternal Starlight block " + entry.getId()
+                );
+                assertTrue(
+                        BlockRenderLayerHelper.isCutoutBlock(block),
+                        () -> "Expected isCutoutBlock=true for Eternal Starlight block " + entry.getId()
+                );
+            } else {
+                assertNull(
+                        BlockRenderLayerHelper.classify(block),
+                        () -> "Expected null render layer for opaque Eternal Starlight secret block " + entry.getId()
+                );
+                assertFalse(
+                        BlockRenderLayerHelper.isCutoutBlock(block),
+                        () -> "Expected isCutoutBlock=false for opaque Eternal Starlight secret block " + entry.getId()
+                );
+            }
+        }
+    }
+
+    @Test
     void testAllBlockModelsUseMinecraftNamespacedRenderType() throws IOException {
         Path blockModelsDir = resolveAssetsDirectory().resolve("models/block");
         assertTrue(Files.isDirectory(blockModelsDir), "Expected block models directory");
@@ -857,6 +897,10 @@ class BlockRenderLayerTest {
         expected.put("vinery_oak_wine_rack_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
         expected.put("vinery_storage_pot_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
         expected.put("vinery_wine_box_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+
+        // Eternal Starlight pure-external-model redstone torch blocks
+        expected.put("doomed_redstone_torch_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("doomed_redstone_wall_torch_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
         return expected;
     }
 
@@ -1085,14 +1129,15 @@ class BlockRenderLayerTest {
         compatBranches.put(CobblemonCompat.COBBLEMON_MOD_ID, CobblemonBlocks.BLOCKS);
         compatBranches.put(VineryCompat.VINERY_MOD_ID, VineryBlocks.BLOCKS);
         compatBranches.put(AdAstraCompat.AD_ASTRA_MOD_ID, AdAstraBlocks.BLOCKS);
+        compatBranches.put(EternalStarlightCompat.ETERNAL_STARLIGHT_MOD_ID, EternalStarlightBlocks.BLOCKS);
         //? if neoforge {
         compatBranches.put(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, TwilightForestBlocks.BLOCKS);
         //?}
 
         //? if neoforge {
-        assertEquals(20, compatBranches.size(), "Expected all 20 compat branches on NeoForge");
+        assertEquals(21, compatBranches.size(), "Expected all 21 compat branches on NeoForge");
         //?} else {
-        /*assertEquals(19, compatBranches.size(), "Expected all 19 compat branches on Fabric");
+        /*assertEquals(20, compatBranches.size(), "Expected all 20 compat branches on Fabric");
         *///?}
 
         Set<String> coreEntryPaths = new HashSet<>();

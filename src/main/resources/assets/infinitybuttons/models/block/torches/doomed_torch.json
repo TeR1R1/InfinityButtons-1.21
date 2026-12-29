@@ -1,0 +1,7 @@
+{
+  "parent": "infinitybuttons:block/torch_pressed",
+  "textures": {
+    "torch": "eternal_starlight:block/doomed_torch"
+  },
+  "render_type": "minecraft:cutout"
+}

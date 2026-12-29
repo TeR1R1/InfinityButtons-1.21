@@ -1,0 +1,314 @@
+package net.larsmans.infinitybuttons.compat.eternalstarlight;
+
+import net.larsmans.infinitybuttons.MinecraftTestBootstrapExtension;
+import net.larsmans.infinitybuttons.TestBlockFactory;
+import net.larsmans.infinitybuttons.block.custom.button.AbstractButton;
+import net.larsmans.infinitybuttons.block.custom.secretbutton.BigBrickSecretButton;
+import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
+import net.larsmans.infinitybuttons.block.custom.torch.RedstoneWallTorchButton;
+import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
+import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
+import net.larsmans.infinitybuttons.client.RecordingClientLevel;
+import net.larsmans.infinitybuttons.client.animation.ButtonAnimationCategory;
+import net.larsmans.infinitybuttons.compat.DisguiseHelper;
+import net.larsmans.infinitybuttons.compat.RecipeViewerInfoHelper;
+import net.larsmans.infinitybuttons.compat.core.CompatBlockFactory;
+import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
+import net.larsmans.infinitybuttons.registry.RegistryEntry;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.phys.Vec3;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+
+import static net.larsmans.infinitybuttons.TestBlockFactory.constructTestBlock;
+import static net.larsmans.infinitybuttons.TestBlockFactory.constructTestBlockEntityType;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+@ExtendWith(MinecraftTestBootstrapExtension.class)
+class EternalStarlightBlockEntityTest {
+
+    private static final double IDLE_CULL_DIST_SQ = 32.0 * 32.0;
+
+    @AfterEach
+    void resetClientConfig() {
+        InfinityButtonsConfig.resetDefaults();
+    }
+
+    @Test
+    void testRegistryCountsAndSoundFallbacks() {
+        assertEquals("eternal_starlight", EternalStarlightCompat.ETERNAL_STARLIGHT_MOD_ID);
+        assertEquals(11, EternalStarlightBlocks.BLOCKS.getEntries().size());
+        assertEquals(9, EternalStarlightItems.ITEMS.getEntries().size());
+        assertEquals(1, EternalStarlightBlockEntities.BLOCK_ENTITIES.getEntries().size());
+
+        assertEquals("eternal_starlight:block.ether.transform", EternalStarlightSoundHelper.SOUND_ETHER_TRANSFORM.toString());
+        assertEquals("eternal_starlight:entity.starlight_golem.prepare_charge",
+                EternalStarlightSoundHelper.SOUND_GOLEM_PREPARE_CHARGE.toString());
+        assertEquals("eternal_starlight:entity.starlight_golem.prepare_beam",
+                EternalStarlightSoundHelper.SOUND_GOLEM_PREPARE_BEAM.toString());
+        assertEquals("eternal_starlight:entity.starfire.whoosh", EternalStarlightSoundHelper.SOUND_STARFIRE_WHOOSH.toString());
+
+        assertEquals(SoundEvents.AMETHYST_BLOCK_CHIME, EternalStarlightSoundHelper.resolveEtherTransformSound());
+        assertEquals(SoundEvents.BEACON_ACTIVATE, EternalStarlightSoundHelper.resolveGolemPrepareChargeSound());
+        assertEquals(SoundEvents.BEACON_DEACTIVATE, EternalStarlightSoundHelper.resolveGolemPrepareBeamSound());
+        assertEquals(SoundEvents.BLAZE_SHOOT, EternalStarlightSoundHelper.resolveStarfireWhooshSound());
+
+        RandomSource random = RandomSource.create(99L);
+        for (int i = 0; i < 20; i++) {
+            float pitch = EternalStarlightSoundHelper.randomPitch(random, 1.0f, 0.2f);
+            assertTrue(pitch >= 0.5f && pitch <= 2.0f, "Pitch out of range: " + pitch);
+        }
+    }
+
+    @Test
+    void testTooltipKeysAreBareSuffixesAndEclipseCoreIsToggleable() {
+        for (EternalStarlightButton.Variant variant : EternalStarlightButton.Variant.values()) {
+            EternalStarlightButton button = constructTestBlock(
+                    () -> new EternalStarlightButton(
+                            TestBlockFactory.withTestId(EternalStarlightButton.createProperties(variant), variant.blockId()),
+                            variant
+                    )
+            );
+            String key = button.getTooltipKey();
+            assertEquals(variant.blockId(), key);
+            assertFalse(key.startsWith("infinitybuttons.tooltip."),
+                    "Tooltip key must be bare suffix without prefix: " + key);
+            assertEquals(variant == EternalStarlightButton.Variant.ECLIPSE_CORE, button.isToggleable(),
+                    "Only eclipse_core_button should be toggleable");
+        }
+    }
+
+    @Test
+    void testAnimationCategoriesDisguiseAndRecipeViewerIntegration() {
+        for (RegistryEntry<? extends Block> entry : EternalStarlightBlocks.BLOCKS.getEntries()) {
+            String path = entry.getId().getPath();
+            Block block = TestBlockFactory.constructCompatTestBlock(entry);
+            if (path.endsWith("_secret_button")) {
+                assertTrue(block instanceof BigBrickSecretButton,
+                        "Expected BigBrickSecretButton for " + entry.getId());
+                assertEquals(ButtonAnimationCategory.SECRET_SLIDE, ButtonAnimationCategory.classify(block),
+                        "Expected SECRET_SLIDE category for " + entry.getId());
+                assertEquals(DisguiseHelper.Category.SECRET_BUTTON, DisguiseHelper.getCategory(block),
+                        "Expected SECRET_BUTTON disguise category for " + entry.getId());
+                assertTrue(RecipeViewerInfoHelper.isSecretButtonInfoBlock(block),
+                        "Expected RecipeViewerInfoHelper secret info inclusion for " + entry.getId());
+                assertNull(DisguiseHelper.resolveDisguiseState(block.defaultBlockState()),
+                        "Disguise state should resolve to null when eternal_starlight is absent");
+            } else if (path.contains("torch")) {
+                assertTrue(block instanceof TorchButton || block instanceof RedstoneTorchButton,
+                        "Expected torch button hierarchy for " + entry.getId());
+                assertEquals(DisguiseHelper.Category.TORCH_BUTTON, DisguiseHelper.getCategory(block),
+                        "Expected TORCH_BUTTON disguise category for " + entry.getId());
+                assertTrue(RecipeViewerInfoHelper.isTorchButtonInfoBlock(block),
+                        "Expected RecipeViewerInfoHelper torch info inclusion for " + entry.getId());
+                if (block instanceof TorchButton && !(block instanceof WallTorchButton)) {
+                    assertNull(DisguiseHelper.resolveDisguiseState(block.defaultBlockState()),
+                            "Doomed torch disguise should resolve to null when eternal_starlight is absent");
+                }
+                if (block instanceof RedstoneTorchButton && !(block instanceof RedstoneWallTorchButton)) {
+                    assertNull(DisguiseHelper.resolveDisguiseState(block.defaultBlockState()),
+                            "Doomed redstone torch disguise should resolve to null when eternal_starlight is absent");
+                }
+            } else {
+                assertTrue(block instanceof EternalStarlightButton,
+                        "Expected EternalStarlightButton for " + entry.getId());
+                assertEquals(ButtonAnimationCategory.ARTICULATED_MECHANISM, ButtonAnimationCategory.classify(block),
+                        "Expected ARTICULATED_MECHANISM category for " + entry.getId());
+            }
+        }
+
+        // Verify lazy RedstoneTorchButton and RedstoneWallTorchButton disguise resolution
+        AtomicReference<Block> target = new AtomicReference<>(Blocks.AIR);
+        AtomicInteger calls = new AtomicInteger();
+        RedstoneTorchButton lazyStanding = constructTestBlock(() -> new RedstoneTorchButton(
+                TestBlockFactory.testBlockProperties("lazy_doomed_redstone_torch_test"),
+                false,
+                () -> {
+                    calls.incrementAndGet();
+                    return target.get();
+                }
+        ));
+        assertEquals(0, calls.get(), "Lazy disguise supplier must not be evaluated during construction");
+        assertNull(lazyStanding.getJadeBlock());
+        assertNull(DisguiseHelper.resolveDisguiseState(lazyStanding.defaultBlockState()));
+
+        target.set(Blocks.REDSTONE_TORCH);
+        assertSame(Blocks.REDSTONE_TORCH, lazyStanding.getJadeBlock());
+        assertEquals(Blocks.REDSTONE_TORCH.defaultBlockState(),
+                DisguiseHelper.resolveDisguiseState(lazyStanding.defaultBlockState()));
+
+        // Verify BigBrickSecretButton disguise resolves cleanly when target block exists
+        BigBrickSecretButton withTarget = constructTestBlock(
+                () -> new BigBrickSecretButton(
+                        TestBlockFactory.withTestId(
+                                CompatBlockFactory.secretProperties(
+                                        MapColor.DEEPSLATE,
+                                        SoundType.DEEPSLATE,
+                                        true,
+                                        3.0f,
+                                        6.0f
+                                ),
+                                "test_eternal_starlight_secret_button"
+                        ),
+                        () -> Blocks.CHISELED_DEEPSLATE,
+                        EternalStarlightBlocks.STARLIGHT_SECRET_PROFILE
+                )
+        );
+        BlockState resolved = DisguiseHelper.resolveDisguiseState(withTarget.defaultBlockState());
+        assertNotNull(resolved);
+        assertEquals(Blocks.CHISELED_DEEPSLATE, resolved.getBlock());
+    }
+
+    @Test
+    void testAll24OrientationsAndLightLevels() {
+        for (EternalStarlightButton.Variant variant : EternalStarlightButton.Variant.values()) {
+            EternalStarlightButton button = constructTestBlock(
+                    () -> new EternalStarlightButton(
+                            TestBlockFactory.withTestId(EternalStarlightButton.createProperties(variant), variant.blockId()),
+                            variant
+                    )
+            );
+            int combinations = 0;
+            for (AttachFace face : AttachFace.values()) {
+                for (Direction dir : Direction.Plane.HORIZONTAL) {
+                    for (boolean pressed : new boolean[]{false, true}) {
+                        BlockState state = button.defaultBlockState()
+                                .setValue(EternalStarlightButton.FACE, face)
+                                .setValue(EternalStarlightButton.FACING, dir)
+                                .setValue(AbstractButton.PRESSED, pressed);
+                        assertEquals(variant.lightLevel(pressed), state.getLightEmission());
+                        combinations++;
+                    }
+                }
+            }
+            assertEquals(24, combinations, "Expected 24 (AttachFace, Direction, PRESSED) combinations");
+        }
+    }
+
+    @Test
+    void testPoseMathStaticFallbackIdleCullingAndAntiClipping(@TempDir Path tempDir) throws Exception {
+        for (EternalStarlightButton.Variant variant : EternalStarlightButton.Variant.values()) {
+            EternalStarlightAnimation.EternalStarlightPose rest =
+                    EternalStarlightAnimation.EternalStarlightPose.restFor(variant);
+            EternalStarlightAnimation.EternalStarlightPose staticPressed =
+                    EternalStarlightAnimation.EternalStarlightPose.staticFor(variant, true);
+
+            assertEquals(0.0f, rest.tiltXDeg());
+            assertEquals(0.0f, rest.tiltZDeg());
+            assertTrue(staticPressed.buttonHeightPx() < rest.buttonHeightPx(),
+                    "Pressed static pose should depress button height for " + variant);
+            assertTrue(staticPressed.glowAlpha() > rest.glowAlpha(),
+                    "Pressed static pose should brighten glow for " + variant);
+
+            for (float p : new float[]{0.0f, 0.35f, 0.7f, 1.0f}) {
+                for (float phase : new float[]{0.0f, 2.0f, 8.0f, 25.0f}) {
+                    EternalStarlightAnimation.EternalStarlightPose pose = EternalStarlightAnimation.solvePose(
+                            variant, p, phase, 12.0f, p > 0.5f, 0.4f
+                    );
+                    assertTrue(pose.buttonHeightPx() >= 0.85f, "Button height must remain non-degenerate");
+                    assertTrue(pose.glowAlpha() >= 0.0f && pose.glowAlpha() <= 1.0f);
+                    float lift = EternalStarlightAnimation.computeBaseLiftBlocks(pose);
+                    assertTrue(lift >= 0.0f, "Base lift compensation must be non-negative");
+                }
+            }
+        }
+
+        // Verify config toggle for buttonAnimations() static fallback
+        InfinityButtonsConfig.ClientConfig disabledConfig = new InfinityButtonsConfig.ClientConfig(
+                false, true, true, false, true, true
+        );
+        InfinityButtonsConfig.saveClient(tempDir, disabledConfig);
+        InfinityButtonsConfig.loadClient(tempDir);
+        assertFalse(InfinityButtonsConfig.client().buttonAnimations());
+
+        // Verify 32-block idle culling threshold math
+        BlockPos origin = BlockPos.ZERO;
+        Vec3 nearCam = new Vec3(10.0, 0.5, 0.5);
+        Vec3 farCam = new Vec3(40.0, 0.5, 0.5);
+        assertTrue(origin.distToCenterSqr(nearCam) <= IDLE_CULL_DIST_SQ);
+        assertTrue(origin.distToCenterSqr(farCam) > IDLE_CULL_DIST_SQ);
+    }
+
+    @Test
+    void testBlockEntityTickingAfterglowAndClientOnlyParticles() throws Exception {
+        for (EternalStarlightButton.Variant variant : EternalStarlightButton.Variant.values()) {
+            EternalStarlightButton button = constructTestBlock(
+                    () -> new EternalStarlightButton(
+                            TestBlockFactory.withTestId(EternalStarlightButton.createProperties(variant), variant.blockId()),
+                            variant
+                    )
+            );
+            BlockEntityType<EternalStarlightBlockEntity> type = constructTestBlockEntityType(button);
+            BlockPos pos = new BlockPos(2, 64, -3);
+            BlockState unpressed = button.defaultBlockState().setValue(AbstractButton.PRESSED, false);
+            BlockState pressed = button.defaultBlockState().setValue(AbstractButton.PRESSED, true);
+
+            RecordingClientLevel clientLevel = RecordingClientLevel.create(Level.OVERWORLD, 100L, 1337L);
+            RecordingClientLevel serverLevel = RecordingClientLevel.createServerSide(Level.OVERWORLD, 100L, 1337L);
+
+            EternalStarlightBlockEntity be = new EternalStarlightBlockEntity(type, pos, unpressed);
+            assertFalse(be.isPressedState());
+            assertEquals(0.0f, be.getInterpolatedProgress(1.0f));
+
+            // Pressing advances animation progress toward 1.0 and emits client particles
+            for (int i = 0; i < 12; i++) {
+                EternalStarlightBlockEntity.clientTick(clientLevel, pos, pressed, be);
+            }
+            assertTrue(be.isPressedState());
+            assertEquals(1.0f, be.getInterpolatedProgress(1.0f), 0.001f);
+
+            // Releasing triggers afterglow decay and returns progress toward 0.0
+            EternalStarlightBlockEntity.clientTick(clientLevel, pos, unpressed, be);
+            assertTrue(be.getAfterglowFactor(1.0f) > 0.0f, "Expected active afterglow right after release");
+            for (int i = 0; i < 20; i++) {
+                EternalStarlightBlockEntity.clientTick(clientLevel, pos, unpressed, be);
+            }
+            assertEquals(0.0f, be.getInterpolatedProgress(1.0f), 0.001f);
+            assertEquals(0.0f, be.getAfterglowFactor(1.0f), 0.001f);
+
+            // Verify expected particle types observed on client
+            assertFalse(clientLevel.particles().isEmpty(), "Expected client-side particles for " + variant);
+            Set<ParticleOptions> expectedActive = Set.of(
+                    ParticleTypes.END_ROD,
+                    ParticleTypes.PORTAL,
+                    ParticleTypes.FLAME,
+                    EternalStarlightButton.accentDustFor(variant)
+            );
+            assertTrue(clientLevel.particles().stream().map(RecordingClientLevel.RecordedParticle::particle)
+                            .anyMatch(expectedActive::contains),
+                    "Expected starlight particles for " + variant + ", observed: " + clientLevel.particles());
+
+            // Server level must never emit particles
+            EternalStarlightBlockEntity serverBe = new EternalStarlightBlockEntity(type, pos, unpressed);
+            for (int i = 0; i < 10; i++) {
+                EternalStarlightBlockEntity.clientTick(serverLevel, pos, pressed, serverBe);
+            }
+            assertTrue(serverLevel.particles().isEmpty(), "Server level must never emit particles");
+        }
+    }
+}

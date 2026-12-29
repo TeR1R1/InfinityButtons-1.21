@@ -116,7 +116,7 @@ public final class DisguiseHelper {
             return resolveHorizontalDisguiseState(originalState, torchButton.getJadeBlock());
         }
         if (block instanceof RedstoneTorchButton redstoneTorchButton) {
-            return resolveHorizontalDisguiseState(originalState, redstoneTorchButton.jadeBlock);
+            return resolveHorizontalDisguiseState(originalState, redstoneTorchButton.getJadeBlock());
         }
         if (block instanceof LanternButton lanternButton) {
             Block disguise = lanternButton.getJadeBlock();

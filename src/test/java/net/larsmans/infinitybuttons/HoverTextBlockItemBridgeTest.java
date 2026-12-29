@@ -24,6 +24,8 @@ import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateItems;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlocks;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerItems;
+import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightBlocks;
+import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightItems;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureBlocks;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureItems;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
@@ -220,7 +222,8 @@ class HoverTextBlockItemBridgeTest {
                 new RegistryPair("galosphere", GalosphereBlocks.BLOCKS, GalosphereItems.ITEMS),
                 new RegistryPair("cobblemon", CobblemonBlocks.BLOCKS, CobblemonItems.ITEMS),
                 new RegistryPair("vinery", VineryBlocks.BLOCKS, VineryItems.ITEMS),
-                new RegistryPair("ad_astra", AdAstraBlocks.BLOCKS, AdAstraItems.ITEMS)
+                new RegistryPair("ad_astra", AdAstraBlocks.BLOCKS, AdAstraItems.ITEMS),
+                new RegistryPair("eternal_starlight", EternalStarlightBlocks.BLOCKS, EternalStarlightItems.ITEMS)
         ));
         //? if neoforge {
         registryPairs.add(new RegistryPair("twilightforest", TwilightForestBlocks.BLOCKS, TwilightForestItems.ITEMS));

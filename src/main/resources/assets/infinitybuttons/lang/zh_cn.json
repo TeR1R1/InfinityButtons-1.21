@@ -501,5 +501,20 @@
   "infinitybuttons.tooltip.iron_airlock_console_button": "带有气动泄压音效与状态指示灯的轨道铁质气闸控制台按钮。",
   "infinitybuttons.tooltip.glowing_desh_pillar_button": "散发金色呼吸脉冲光芒的发光戴斯能量柱按钮。",
   "infinitybuttons.tooltip.glowing_ostrum_pillar_button": "散发紫罗兰呼吸脉冲光芒的发光紫金能量柱按钮。",
-  "infinitybuttons.tooltip.glowing_calorite_pillar_button": "散发绯红呼吸脉冲光芒的发光耐热金属能量柱按钮。"
+  "infinitybuttons.tooltip.glowing_calorite_pillar_button": "散发绯红呼吸脉冲光芒的发光耐热金属能量柱按钮。",
+  "block.infinitybuttons.blue_starlight_crystal_button": "蓝星光水晶按钮",
+  "block.infinitybuttons.red_starlight_crystal_button": "红星光水晶按钮",
+  "block.infinitybuttons.eclipse_core_button": "日蚀核心按钮",
+  "block.infinitybuttons.blazing_starcore_button": "炽焰星核按钮",
+  "block.infinitybuttons.doomed_torch_button": "厄运火把按钮",
+  "block.infinitybuttons.doomed_wall_torch_button": "墙上的厄运火把按钮",
+  "block.infinitybuttons.doomed_redstone_torch_button": "厄运红石火把按钮",
+  "block.infinitybuttons.doomed_redstone_wall_torch_button": "墙上的厄运红石火把按钮",
+  "block.infinitybuttons.chiseled_grimstone_secret_button": "雕纹阴森石秘密按钮",
+  "block.infinitybuttons.chiseled_voidstone_secret_button": "雕纹虚空石秘密按钮",
+  "block.infinitybuttons.chiseled_golem_steel_secret_button": "雕纹傀儡钢秘密按钮",
+  "infinitybuttons.tooltip.blue_starlight_crystal_button": "散发幽蓝星光共鸣与以太清音的水晶按钮。",
+  "infinitybuttons.tooltip.red_starlight_crystal_button": "散发绯红星光脉冲共鸣的水晶按钮。",
+  "infinitybuttons.tooltip.eclipse_core_button": "可锁存切换并环绕星光能量的日蚀核心开关。",
+  "infinitybuttons.tooltip.blazing_starcore_button": "按下时迸发星火粒子的炽焰星核按钮。"
 }

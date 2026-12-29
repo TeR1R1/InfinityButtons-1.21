@@ -501,5 +501,20 @@
   "infinitybuttons.tooltip.iron_airlock_console_button": "An orbital iron airlock console switch with pneumatic venting and a status indicator.",
   "infinitybuttons.tooltip.glowing_desh_pillar_button": "A luminous desh energy pillar button that pulses with golden light.",
   "infinitybuttons.tooltip.glowing_ostrum_pillar_button": "A luminous ostrum energy pillar button that pulses with violet light.",
-  "infinitybuttons.tooltip.glowing_calorite_pillar_button": "A luminous calorite energy pillar button that pulses with crimson light."
+  "infinitybuttons.tooltip.glowing_calorite_pillar_button": "A luminous calorite energy pillar button that pulses with crimson light.",
+  "block.infinitybuttons.blue_starlight_crystal_button": "Blue Starlight Crystal Button",
+  "block.infinitybuttons.red_starlight_crystal_button": "Red Starlight Crystal Button",
+  "block.infinitybuttons.eclipse_core_button": "Eclipse Core Button",
+  "block.infinitybuttons.blazing_starcore_button": "Blazing Starcore Button",
+  "block.infinitybuttons.doomed_torch_button": "Doomed Torch Button",
+  "block.infinitybuttons.doomed_wall_torch_button": "Doomed Wall Torch Button",
+  "block.infinitybuttons.doomed_redstone_torch_button": "Doomed Redstone Torch Button",
+  "block.infinitybuttons.doomed_redstone_wall_torch_button": "Doomed Redstone Wall Torch Button",
+  "block.infinitybuttons.chiseled_grimstone_secret_button": "Chiseled Grimstone Secret Button",
+  "block.infinitybuttons.chiseled_voidstone_secret_button": "Chiseled Voidstone Secret Button",
+  "block.infinitybuttons.chiseled_golem_steel_secret_button": "Chiseled Golem Steel Secret Button",
+  "infinitybuttons.tooltip.blue_starlight_crystal_button": "A resonant blue starlight crystal button that chimes with ethereal energy.",
+  "infinitybuttons.tooltip.red_starlight_crystal_button": "A resonant red starlight crystal button that pulses with crimson starlight.",
+  "infinitybuttons.tooltip.eclipse_core_button": "A latching eclipse core toggle switch that orbits with starlight power.",
+  "infinitybuttons.tooltip.blazing_starcore_button": "A blazing starcore button that erupts with starfire sparks when pressed."
 }

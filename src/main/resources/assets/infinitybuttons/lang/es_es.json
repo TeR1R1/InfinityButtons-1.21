@@ -501,5 +501,20 @@
   "infinitybuttons.tooltip.iron_airlock_console_button": "Un botón de consola de esclusa de hierro con purga neumática e indicador luminoso.",
   "infinitybuttons.tooltip.glowing_desh_pillar_button": "Un botón de pilar energético de desh que pulsa con luz dorada.",
   "infinitybuttons.tooltip.glowing_ostrum_pillar_button": "Un botón de pilar energético de ostrum que pulsa con luz violeta.",
-  "infinitybuttons.tooltip.glowing_calorite_pillar_button": "Un botón de pilar energético de calorita que pulsa con luz carmesí."
+  "infinitybuttons.tooltip.glowing_calorite_pillar_button": "Un botón de pilar energético de calorita que pulsa con luz carmesí.",
+  "block.infinitybuttons.blue_starlight_crystal_button": "Botón de cristal de luz estelar azul",
+  "block.infinitybuttons.red_starlight_crystal_button": "Botón de cristal de luz estelar rojo",
+  "block.infinitybuttons.eclipse_core_button": "Botón de núcleo de eclipse",
+  "block.infinitybuttons.blazing_starcore_button": "Botón de núcleo estelar ardiente",
+  "block.infinitybuttons.doomed_torch_button": "Botón de antorcha maldita",
+  "block.infinitybuttons.doomed_wall_torch_button": "Botón de antorcha maldita de pared",
+  "block.infinitybuttons.doomed_redstone_torch_button": "Botón de antorcha de redstone maldita",
+  "block.infinitybuttons.doomed_redstone_wall_torch_button": "Botón de antorcha de redstone maldita de pared",
+  "block.infinitybuttons.chiseled_grimstone_secret_button": "Botón secreto de piedra sombría cincelada",
+  "block.infinitybuttons.chiseled_voidstone_secret_button": "Botón secreto de piedra del vacío cincelada",
+  "block.infinitybuttons.chiseled_golem_steel_secret_button": "Botón secreto de acero de gólem cincelado",
+  "infinitybuttons.tooltip.blue_starlight_crystal_button": "Un botón resonante de cristal estelar azul con energía etérea.",
+  "infinitybuttons.tooltip.red_starlight_crystal_button": "Un botón resonante de cristal estelar rojo que pulsa con luz carmesí.",
+  "infinitybuttons.tooltip.eclipse_core_button": "Un interruptor de núcleo de eclipse con enclavamiento y energía orbital.",
+  "infinitybuttons.tooltip.blazing_starcore_button": "Un botón de núcleo estelar ardiente que libera chispas de fuego estelar al pulsarse."
 }

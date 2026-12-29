@@ -31,6 +31,9 @@ import net.larsmans.infinitybuttons.compat.create.CreateCompat;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlocks;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerButton;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerCompat;
+import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightBlocks;
+import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightButton;
+import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightCompat;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureBlocks;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureCompat;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureOpticalButton;
@@ -159,6 +162,7 @@ public final class BlockRenderLayerHelper {
                 || ExposureOpticalButton.class.isAssignableFrom(blockClass)
                 || AetherCelestialButton.class.isAssignableFrom(blockClass)
                 || AdAstraButton.class.isAssignableFrom(blockClass)
+                || EternalStarlightButton.class.isAssignableFrom(blockClass)
                 || CopperRodButton.class.isAssignableFrom(blockClass)
                 || HandcraftedTrophyButton.class.isAssignableFrom(blockClass)
                 || McwLightsSecretButton.class.isAssignableFrom(blockClass)
@@ -247,6 +251,9 @@ public final class BlockRenderLayerHelper {
         }
         if (modLoadedPredicate.test(AdAstraCompat.AD_ASTRA_MOD_ID)) {
             registerEntries(AdAstraBlocks.BLOCKS.getEntries(), blockResolver, registrar);
+        }
+        if (modLoadedPredicate.test(EternalStarlightCompat.ETERNAL_STARLIGHT_MOD_ID)) {
+            registerEntries(EternalStarlightBlocks.BLOCKS.getEntries(), blockResolver, registrar);
         }
         //? if neoforge {
         if (modLoadedPredicate.test(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID)) {

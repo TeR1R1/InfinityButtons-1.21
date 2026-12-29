@@ -501,5 +501,20 @@
   "infinitybuttons.tooltip.iron_airlock_console_button": "공압 배기와 상태 표시등이 달린 철 에어록 콘솔 스위치입니다.",
   "infinitybuttons.tooltip.glowing_desh_pillar_button": "황금빛으로 맥동하는 빛나는 데쉬 에너지 기둥 버튼입니다.",
   "infinitybuttons.tooltip.glowing_ostrum_pillar_button": "보라빛으로 맥동하는 빛나는 오스트럼 에너지 기둥 버튼입니다.",
-  "infinitybuttons.tooltip.glowing_calorite_pillar_button": "진홍빛으로 맥동하는 빛나는 칼로라이트 에너지 기둥 버튼입니다."
+  "infinitybuttons.tooltip.glowing_calorite_pillar_button": "진홍빛으로 맥동하는 빛나는 칼로라이트 에너지 기둥 버튼입니다.",
+  "block.infinitybuttons.blue_starlight_crystal_button": "푸른 별빛 수정 버튼",
+  "block.infinitybuttons.red_starlight_crystal_button": "붉은 별빛 수정 버튼",
+  "block.infinitybuttons.eclipse_core_button": "일식 코어 버튼",
+  "block.infinitybuttons.blazing_starcore_button": "타오르는 스타코어 버튼",
+  "block.infinitybuttons.doomed_torch_button": "파멸의 횃불 버튼",
+  "block.infinitybuttons.doomed_wall_torch_button": "벽 파멸의 횃불 버튼",
+  "block.infinitybuttons.doomed_redstone_torch_button": "파멸의 레드스톤 횃불 버튼",
+  "block.infinitybuttons.doomed_redstone_wall_torch_button": "벽 파멸의 레드스톤 횃불 버튼",
+  "block.infinitybuttons.chiseled_grimstone_secret_button": "조각된 그림스톤 비밀 버튼",
+  "block.infinitybuttons.chiseled_voidstone_secret_button": "조각된 보이드스톤 비밀 버튼",
+  "block.infinitybuttons.chiseled_golem_steel_secret_button": "조각된 골렘 강철 비밀 버튼",
+  "infinitybuttons.tooltip.blue_starlight_crystal_button": "에테르 에너지와 함께 울려 퍼지는 푸른 별빛 수정 버튼입니다.",
+  "infinitybuttons.tooltip.red_starlight_crystal_button": "진홍빛 별빛 파동으로 맥동하는 붉은 별빛 수정 버튼입니다.",
+  "infinitybuttons.tooltip.eclipse_core_button": "별빛 에너지가 공전하는 래치형 일식 코어 토글 스위치입니다.",
+  "infinitybuttons.tooltip.blazing_starcore_button": "누르면 별불꽃이 터져 나오는 타오르는 스타코어 버튼입니다."
 }

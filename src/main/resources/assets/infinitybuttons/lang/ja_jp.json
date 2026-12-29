@@ -501,5 +501,20 @@
   "infinitybuttons.tooltip.iron_airlock_console_button": "空気排気音とインジケーターを備えた鉄製エアロックコンソールボタン。",
   "infinitybuttons.tooltip.glowing_desh_pillar_button": "金色の光が脈打つ光るデッシュのエネルギー柱ボタン。",
   "infinitybuttons.tooltip.glowing_ostrum_pillar_button": "紫色の光が脈打つ光るオストラムのエネルギー柱ボタン。",
-  "infinitybuttons.tooltip.glowing_calorite_pillar_button": "深紅の光が脈打つ光るカロライトのエネルギー柱ボタン。"
+  "infinitybuttons.tooltip.glowing_calorite_pillar_button": "深紅の光が脈打つ光るカロライトのエネルギー柱ボタン。",
+  "block.infinitybuttons.blue_starlight_crystal_button": "青い星光クリスタルボタン",
+  "block.infinitybuttons.red_starlight_crystal_button": "赤い星光クリスタルボタン",
+  "block.infinitybuttons.eclipse_core_button": "エクリプスコアボタン",
+  "block.infinitybuttons.blazing_starcore_button": "灼熱スターコアボタン",
+  "block.infinitybuttons.doomed_torch_button": "破滅の松明ボタン",
+  "block.infinitybuttons.doomed_wall_torch_button": "壁掛け破滅の松明ボタン",
+  "block.infinitybuttons.doomed_redstone_torch_button": "破滅のレッドストーントーチボタン",
+  "block.infinitybuttons.doomed_redstone_wall_torch_button": "壁掛け破滅のレッドストーントーチボタン",
+  "block.infinitybuttons.chiseled_grimstone_secret_button": "模様入りのグリムストーン隠しボタン",
+  "block.infinitybuttons.chiseled_voidstone_secret_button": "模様入りのヴォイドストーン隠しボタン",
+  "block.infinitybuttons.chiseled_golem_steel_secret_button": "模様入りのゴーレム鋼隠しボタン",
+  "infinitybuttons.tooltip.blue_starlight_crystal_button": "エーテルの響きとともに脈打つ青い星光クリスタルボタン。",
+  "infinitybuttons.tooltip.red_starlight_crystal_button": "深紅の星光パルスを放つ赤い星光クリスタルボタン。",
+  "infinitybuttons.tooltip.eclipse_core_button": "星光の力で回転し状態を保持するエクリプスコア切替スイッチ。",
+  "infinitybuttons.tooltip.blazing_starcore_button": "押すと星火の火花が噴き出す灼熱スターコアボタン。"
 }

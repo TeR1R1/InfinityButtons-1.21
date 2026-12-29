@@ -521,6 +521,34 @@
     {
       "id": "infinitybuttons:chiseled_glacio_stone_brick_secret_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:blue_starlight_crystal_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:red_starlight_crystal_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:eclipse_core_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:blazing_starcore_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:chiseled_grimstone_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:chiseled_voidstone_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:chiseled_golem_steel_secret_button",
+      "required": false
     }
   ]
 }
