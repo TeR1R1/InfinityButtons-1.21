@@ -36,7 +36,6 @@ import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedCompat;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedTrophyButton;
 import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
 import net.larsmans.infinitybuttons.compat.lootr.LootrCompat;
-import net.larsmans.infinitybuttons.compat.lootr.LootrSecretButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightCompat;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
@@ -98,9 +97,6 @@ public final class BlockRenderLayerHelper {
         }
         if (block instanceof AetherCelestialButton celestialButton) {
             return celestialButton.isTranslucent() ? RenderLayer.TRANSLUCENT : RenderLayer.CUTOUT;
-        }
-        if (block instanceof LootrSecretButton lootrButton) {
-            return lootrButton.isCutout() ? RenderLayer.CUTOUT : null;
         }
         return classifyType(block.getClass());
     }

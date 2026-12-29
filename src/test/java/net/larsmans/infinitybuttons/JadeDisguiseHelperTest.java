@@ -1,5 +1,9 @@
 package net.larsmans.infinitybuttons;
 
+//? if <1.21.4 {
+import com.google.gson.JsonObject;
+import com.mojang.serialization.JsonOps;
+//?}
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
 import net.larsmans.infinitybuttons.block.custom.LanternButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
@@ -20,7 +24,9 @@ import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedOvenSecretButt
 import net.larsmans.infinitybuttons.compat.jade.JadeDisguiseHelper;
 import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
 import net.larsmans.infinitybuttons.compat.lootr.LootrSecretButton;
+import net.larsmans.infinitybuttons.compat.lootr.LootrTrophyButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherStoveSecretButton;
+import net.larsmans.infinitybuttons.compat.supplementaries.CrankButton;
 import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageBlocks;
 import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageSecretButton;
 import net.larsmans.infinitybuttons.config.AlarmEnum;
@@ -36,6 +42,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -626,19 +633,107 @@ class JadeDisguiseHelperTest {
             );
         }
 
-        LootrSecretButton horizontalBarrel = constructTestBlock(() -> new LootrSecretButton(
+        LootrSecretButton sixWayBarrel = constructTestBlock(() -> new LootrSecretButton(
                 testBlockProperties("lootr_barrel_disguise_test"),
                 LootrSecretButton.Variant.BARREL,
-                () -> Blocks.FURNACE
+                () -> Blocks.BARREL
         ));
-        BlockState southState = horizontalBarrel.defaultBlockState()
+        BlockState southState = sixWayBarrel.defaultBlockState()
                 .setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH)
                 .setValue(AbstractSecretButton.PRESSED, true);
         assertEquals(
-                Blocks.FURNACE.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH),
+                Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.SOUTH),
                 DisguiseHelper.resolveDisguiseState(southState),
-                "Horizontal disguise target should preserve FACING direction"
+                "6-way FACING disguise target (BarrelBlock) should preserve horizontal FACING direction"
         );
+
+        AtomicReference<Block> trophyTarget = new AtomicReference<>(Blocks.AIR);
+        AtomicInteger trophyCalls = new AtomicInteger();
+        LootrTrophyButton trophyButton = constructTestBlock(() -> new LootrTrophyButton(
+                testBlockProperties("lootr_trophy_disguise_test"),
+                () -> {
+                    trophyCalls.incrementAndGet();
+                    return trophyTarget.get();
+                }
+        ));
+        assertEquals(0, trophyCalls.get(), "LootrTrophyButton disguise supplier must be lazy");
+        assertNull(trophyButton.getJadeBlock());
+        trophyTarget.set(Blocks.FURNACE);
+        BlockState westTrophyState = trophyButton.defaultBlockState()
+                .setValue(HorizontalDirectionalBlock.FACING, Direction.WEST)
+                .setValue(LootrTrophyButton.PRESSED, true);
+        assertEquals(
+                Blocks.FURNACE.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.WEST),
+                DisguiseHelper.resolveDisguiseState(westTrophyState),
+                "LootrTrophyButton disguise should preserve horizontal FACING direction"
+        );
+    }
+
+    @Test
+    void testCrankButtonSyncsSixWayFacingDisguiseTarget() {
+        CrankButton crankButton = constructTestBlock(() -> new CrankButton(
+                testBlockProperties("crank_six_way_disguise_test"),
+                () -> Blocks.DISPENSER
+        ));
+        for (Direction facing : List.of(Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST)) {
+            BlockState crankState = crankButton.defaultBlockState()
+                    .setValue(HorizontalDirectionalBlock.FACING, facing)
+                    .setValue(CrankButton.PRESSED, true);
+            assertEquals(
+                    Blocks.DISPENSER.defaultBlockState().setValue(BlockStateProperties.FACING, facing),
+                    DisguiseHelper.resolveDisguiseState(crankState),
+                    () -> "CrankButton 6-way FACING disguise must sync facing=" + facing
+            );
+        }
+    }
+
+    @Test
+    void testLootrAndTomsStorageCodecsRetainLazyModDisguiseSuppliers() {
+        //? if <1.21.4 {
+        JsonObject payload = new JsonObject();
+        payload.add("properties", new JsonObject());
+
+        LootrSecretButton barrel = constructTestBlock(() -> new LootrSecretButton(
+                testBlockProperties("lootr_barrel_codec_test"),
+                LootrSecretButton.Variant.BARREL,
+                () -> Blocks.BARREL
+        ));
+        Block rebuiltBarrel = constructTestBlock(() -> barrel.codec().codec()
+                .parse(JsonOps.INSTANCE, payload)
+                .getOrThrow());
+        assertTrue(rebuiltBarrel instanceof LootrSecretButton);
+        assertNull(
+                ((LootrSecretButton) rebuiltBarrel).getJadeBlock(),
+                "Codec-rebuilt LootrSecretButton must retain lazy lootr mod lookup rather than degrading to fallbackDustBlock"
+        );
+
+        LootrTrophyButton trophy = constructTestBlock(() -> new LootrTrophyButton(
+                testBlockProperties("lootr_trophy_codec_test"),
+                () -> Blocks.GOLD_BLOCK
+        ));
+        Block rebuiltTrophy = constructTestBlock(() -> trophy.codec().codec()
+                .parse(JsonOps.INSTANCE, payload)
+                .getOrThrow());
+        assertTrue(rebuiltTrophy instanceof LootrTrophyButton);
+        assertNull(
+                ((LootrTrophyButton) rebuiltTrophy).getJadeBlock(),
+                "Codec-rebuilt LootrTrophyButton must retain lazy lootr mod lookup"
+        );
+
+        TomsStorageSecretButton cabinet = constructTestBlock(() -> new TomsStorageSecretButton(
+                testBlockProperties("toms_cabinet_codec_test"),
+                TomsStorageSecretButton.Variant.FILING_CABINET,
+                () -> Blocks.IRON_BLOCK
+        ));
+        Block rebuiltCabinet = constructTestBlock(() -> cabinet.codec().codec()
+                .parse(JsonOps.INSTANCE, payload)
+                .getOrThrow());
+        assertTrue(rebuiltCabinet instanceof TomsStorageSecretButton);
+        assertNull(
+                ((TomsStorageSecretButton) rebuiltCabinet).getJadeBlock(),
+                "Codec-rebuilt TomsStorageSecretButton must retain lazy toms_storage mod lookup rather than degrading to fallbackDustBlock"
+        );
+        //?}
     }
 
     private static void assertLazySecretButtonResolution(

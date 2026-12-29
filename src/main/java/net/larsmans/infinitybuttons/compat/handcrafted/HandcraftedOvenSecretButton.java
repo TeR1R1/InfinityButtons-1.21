@@ -30,6 +30,11 @@ public class HandcraftedOvenSecretButton extends AbstractSecretButton {
     }
 
     @Override
+    public boolean hasRecessedPressedModel() {
+        return false;
+    }
+
+    @Override
     public MapCodec<? extends HorizontalDirectionalBlock> codec() {
         return simpleCodec(props -> new HandcraftedOvenSecretButton(props, () -> Blocks.FURNACE));
     }

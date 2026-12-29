@@ -64,6 +64,7 @@ import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageCompat;
 import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageSecretButton;
 import net.larsmans.infinitybuttons.compat.lootr.LootrCompat;
 import net.larsmans.infinitybuttons.compat.lootr.LootrSecretButton;
+import net.larsmans.infinitybuttons.compat.lootr.LootrTrophyButton;
 //? if neoforge {
 import net.larsmans.infinitybuttons.compat.twilightforest.CarminiteReactorButton;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
@@ -450,6 +451,16 @@ public final class CrossModCompatibilityGameTests {
             )) {
                 return;
             }
+        }
+
+        if (!verifyConditionalCompatEntry(
+                helper,
+                recipeManager,
+                LootrCompat.LOOTR_MOD_ID,
+                ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, LootrTrophyButton.BLOCK_ID),
+                ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "compat/lootr/" + LootrTrophyButton.BLOCK_ID)
+        )) {
+            return;
         }
 
         for (LootrSecretButton.Variant variant : LootrSecretButton.Variant.values()) {

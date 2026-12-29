@@ -1,7 +1,12 @@
 package net.larsmans.infinitybuttons;
 
+import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
+import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfiles;
+import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationManager;
 import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationObserver;
+import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationRenderer;
 import net.larsmans.infinitybuttons.client.animation.DecorativePropArticulatedRenderer;
 import net.larsmans.infinitybuttons.client.animation.EasingCurves;
 import net.larsmans.infinitybuttons.client.animation.LanternButtonArticulatedRenderer;
@@ -20,6 +25,12 @@ import net.larsmans.infinitybuttons.compat.exposure.ExposureOpticalAnimation;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureOpticalButton;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenAnimation;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
+import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
+import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
+import net.larsmans.infinitybuttons.compat.lootr.LootrTrophyButton;
+import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
+import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageBlocks;
+import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageSecretButton;
 //? if neoforge {
 import net.larsmans.infinitybuttons.compat.twilightforest.client.TwilightMechanismArticulatedRenderer;
 //?}
@@ -27,13 +38,24 @@ import net.larsmans.infinitybuttons.compat.waystones.WaystonesRunicAnimation;
 import net.larsmans.infinitybuttons.compat.waystones.WaystonesRunicButton;
 import net.larsmans.infinitybuttons.util.AnimationMath;
 import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.lang.reflect.Method;
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -500,6 +522,137 @@ class AnimationAntiClippingEnvelopeTest {
                 assertTrue(Math.abs(disp) <= SecretButtonArticulatedRenderer.MAX_SLIDE_DISPLACEMENT + EPSILON,
                         "Secret slide displacement exceeded bound: " + disp);
             }
+        }
+    }
+
+    @Test
+    void testNonRecessedCompatSecretButtonsUseZeroEndpointInwardPulseCurve() {
+        List<Block> nonRecessedBlocks = List.of(
+                TestBlockFactory.constructCompatTestBlock(TomsStorageBlocks.TOMS_FILING_CABINET_SECRET_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(TomsStorageBlocks.TOMS_INVENTORY_CONNECTOR_SECRET_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(TomsStorageBlocks.TOMS_TRIM_SECRET_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(TomsStorageBlocks.TOMS_STORAGE_TERMINAL_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(TomsStorageBlocks.TOMS_CRAFTING_TERMINAL_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(LootrBlocks.LOOTR_BARREL_SECRET_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(LootrBlocks.LOOTR_OPENED_BARREL_SECRET_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(HandcraftedBlocks.OVEN_SECRET_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(MyNethersDelightBlocks.NETHER_STOVE_SECRET_BUTTON)
+        );
+        assertEquals(9, nonRecessedBlocks.size(), "Expected all 9 non-recessed compat full-block secret buttons");
+
+        ClientButtonAnimationManager.AnimationEntry secretPress = new ClientButtonAnimationManager.AnimationEntry(
+                OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.SECRET_SLIDE,
+                "IDLE", "PRESSED", 0.0f, 1.0f, 0L,
+                ClientButtonAnimationObserver.SECRET_PRESS_DURATION_TICKS, 0L, EasingCurves.EasingType.SECRET_SMOOTH_SLIDE
+        );
+        ClientButtonAnimationManager.AnimationEntry secretRelease = new ClientButtonAnimationManager.AnimationEntry(
+                OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.SECRET_SLIDE,
+                "PRESSED", "IDLE", 1.0f, 0.0f, 0L,
+                ClientButtonAnimationObserver.SECRET_RELEASE_DURATION_TICKS, 0L, EasingCurves.EasingType.SECRET_SMOOTH_SLIDE
+        );
+
+        for (Block block : nonRecessedBlocks) {
+            AbstractSecretButton secretButton = assertInstanceOf(AbstractSecretButton.class, block);
+            assertFalse(secretButton.hasRecessedPressedModel(),
+                    () -> "Expected non-recessed pressed model flag for " + block.getClass().getSimpleName());
+            BlockState state = block.defaultBlockState();
+            for (ClientButtonAnimationManager.AnimationEntry entry : new ClientButtonAnimationManager.AnimationEntry[]{secretPress, secretRelease}) {
+                assertEquals(0.0f, SecretButtonArticulatedRenderer.computeDisplacement(state, entry, 0.0f, 0.0f), EPSILON,
+                        "Non-recessed pulse must be strictly 0.0 at rawProgress=0.0");
+                assertEquals(0.0f, SecretButtonArticulatedRenderer.computeDisplacement(state, entry, 1.0f, 1.0f), EPSILON,
+                        "Non-recessed pulse must be strictly 0.0 at rawProgress=1.0");
+                float midDisp = SecretButtonArticulatedRenderer.computeDisplacement(state, entry, 0.5f, 0.5f);
+                assertTrue(midDisp > 0.0f && midDisp <= SecretButtonArticulatedRenderer.MAX_SLIDE_DISPLACEMENT + EPSILON,
+                        "Non-recessed pulse midpoint must be strictly inward and bounded: " + midDisp);
+                for (int step = 0; step <= 40; step++) {
+                    float raw = step / 40.0f;
+                    float eased = entry.easingType().evaluate(raw);
+                    float disp = SecretButtonArticulatedRenderer.computeDisplacement(state, entry, eased, raw);
+                    assertTrue(disp >= -EPSILON && disp <= SecretButtonArticulatedRenderer.MAX_SLIDE_DISPLACEMENT + EPSILON,
+                            "Non-recessed pulse must never jut outward or exceed bound at raw=" + raw + ", disp=" + disp);
+                }
+            }
+        }
+
+        AbstractSecretButton recessedBookshelf = assertInstanceOf(
+                AbstractSecretButton.class,
+                InfinityButtonsBlocks.BOOKSHELF_SECRET_BUTTON.get()
+        );
+        assertTrue(recessedBookshelf.hasRecessedPressedModel(), "Standard secret button must keep recessed pressed model");
+        assertEquals(
+                SecretButtonArticulatedRenderer.computeSlideDisplacement(secretPress, 0.0f),
+                SecretButtonArticulatedRenderer.computeDisplacement(recessedBookshelf.defaultBlockState(), secretPress, 0.0f, 0.0f),
+                EPSILON
+        );
+    }
+
+    @Test
+    void testLootrTrophyButtonPropRoutingAnchorAudioAndTomsStorageFeedbackProfiles() throws Exception {
+        Block trophyBlock = TestBlockFactory.constructCompatTestBlock(LootrBlocks.LOOTR_TROPHY_BUTTON);
+        LootrTrophyButton trophy = assertInstanceOf(LootrTrophyButton.class, trophyBlock);
+        BlockState trophyState = trophy.defaultBlockState();
+
+        // Routed to DecorativePropArticulatedRenderer (PROP_BOUNCE), not SecretButtonArticulatedRenderer
+        assertInstanceOf(
+                DecorativePropArticulatedRenderer.class,
+                ClientButtonAnimationRenderer.findArticulatedRenderer(trophyState)
+        );
+        assertTrue(ClientButtonAnimationObserver.isTrackedAnimatedBlock(trophy));
+
+        // Inherits omni-directional useWithoutItem from AbstractHorizontalButton (not front-face-only AbstractSecretButton)
+        assertFalse(trophyBlock instanceof AbstractSecretButton);
+        boolean trophyOverridesUse = false;
+        for (Method m : LootrTrophyButton.class.getDeclaredMethods()) {
+            if ("useWithoutItem".equals(m.getName())) {
+                trophyOverridesUse = true;
+            }
+        }
+        assertFalse(trophyOverridesUse, "LootrTrophyButton should inherit omni-directional useWithoutItem");
+
+        // Particle anchor strictly inside 12x15x12 trophy bounds [0.125, 0.875] x [0.0, 0.9375] x [0.125, 0.875]
+        Vec3 anchor = trophy.resolveParticleAnchor(null, BlockPos.ZERO, trophyState);
+        assertTrue(anchor.x >= 0.125d && anchor.x <= 0.875d, "Trophy anchor X out of bounds: " + anchor.x);
+        assertTrue(anchor.y >= 0.0d && anchor.y <= 0.9375d, "Trophy anchor Y out of bounds: " + anchor.y);
+        assertTrue(anchor.z >= 0.125d && anchor.z <= 0.875d, "Trophy anchor Z out of bounds: " + anchor.z);
+
+        // Metallic material feedback without STONE_STEP and amethyst accent without chest open/close
+        assertEquals(MaterialFeedbackType.METAL, trophy.getMaterialFeedbackType());
+        assertNotSame(SoundEvents.STONE_STEP, trophy.getFeedbackProfile(trophyState).resolveSecondarySound());
+        assertSame(SoundEvents.CHAIN_HIT, trophy.getFeedbackProfile(trophyState).resolveSecondarySound());
+        Method accentMethod = LootrTrophyButton.class.getDeclaredMethod("getAccentSound", boolean.class);
+        accentMethod.setAccessible(true);
+        assertSame(SoundEvents.AMETHYST_BLOCK_CHIME, accentMethod.invoke(trophy, true));
+        assertSame(SoundEvents.AMETHYST_BLOCK_CHIME, accentMethod.invoke(trophy, false));
+
+        // Legacy world-save safety: canSurvive returns true even without floor support
+        Method canSurviveMethod = LootrTrophyButton.class.getDeclaredMethod(
+                "canSurvive",
+                BlockState.class,
+                net.minecraft.world.level.LevelReader.class,
+                BlockPos.class
+        );
+        canSurviveMethod.setAccessible(true);
+        assertTrue((Boolean) canSurviveMethod.invoke(trophy, trophyState, null, BlockPos.ZERO));
+
+        // Tom's Storage feedback profiles: metal filing cabinet + wood terminals/connectors/trim, zero STONE_STEP
+        TomsStorageSecretButton filingCabinet = assertInstanceOf(
+                TomsStorageSecretButton.class,
+                TestBlockFactory.constructCompatTestBlock(TomsStorageBlocks.TOMS_FILING_CABINET_SECRET_BUTTON)
+        );
+        assertSame(ButtonFeedbackProfiles.SECRET_METAL, filingCabinet.getFeedbackProfile());
+        assertSame(SoundEvents.CHAIN_HIT, filingCabinet.getFeedbackProfile().resolveSecondarySound());
+        assertNotSame(SoundEvents.STONE_STEP, filingCabinet.getFeedbackProfile().resolveSecondarySound());
+
+        for (Block woodTomsBlock : List.of(
+                TestBlockFactory.constructCompatTestBlock(TomsStorageBlocks.TOMS_STORAGE_TERMINAL_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(TomsStorageBlocks.TOMS_CRAFTING_TERMINAL_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(TomsStorageBlocks.TOMS_INVENTORY_CONNECTOR_SECRET_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(TomsStorageBlocks.TOMS_TRIM_SECRET_BUTTON)
+        )) {
+            TomsStorageSecretButton secret = assertInstanceOf(TomsStorageSecretButton.class, woodTomsBlock);
+            assertSame(ButtonFeedbackProfiles.SECRET_WOOD, secret.getFeedbackProfile());
+            assertSame(SoundEvents.WOOD_STEP, secret.getFeedbackProfile().resolveSecondarySound());
+            assertNotSame(SoundEvents.STONE_STEP, secret.getFeedbackProfile().resolveSecondarySound());
         }
     }
 

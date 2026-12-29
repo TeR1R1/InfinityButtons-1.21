@@ -6,6 +6,7 @@ import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureMechanismButton;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
+import net.larsmans.infinitybuttons.compat.lootr.LootrTrophyButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesMechanismButton;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.platform.IBServices;
@@ -14,6 +15,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -53,6 +55,7 @@ public final class DisguiseHelper {
     @Nullable
     public static Category getCategory(@Nullable Block block) {
         if (block instanceof AbstractSecretButton
+                || block instanceof LootrTrophyButton
                 || block instanceof SupplementariesMechanismButton
                 || block instanceof FarmersDelightKitchenButton
                 || block instanceof AnotherFurnitureMechanismButton) {
@@ -83,6 +86,12 @@ public final class DisguiseHelper {
                     HorizontalDirectionalBlock.FACING,
                     originalState.getValue(HorizontalDirectionalBlock.FACING)
             );
+        } else if (target.hasProperty(BlockStateProperties.FACING)
+                && originalState.hasProperty(HorizontalDirectionalBlock.FACING)) {
+            target = target.setValue(
+                    BlockStateProperties.FACING,
+                    originalState.getValue(HorizontalDirectionalBlock.FACING)
+            );
         }
         return target;
     }
@@ -95,6 +104,9 @@ public final class DisguiseHelper {
         Block block = originalState.getBlock();
         if (block instanceof AbstractSecretButton secretButton) {
             return resolveHorizontalDisguiseState(originalState, secretButton.getJadeBlock());
+        }
+        if (block instanceof LootrTrophyButton trophyButton) {
+            return resolveHorizontalDisguiseState(originalState, trophyButton.getJadeBlock());
         }
         if (block instanceof SupplementariesMechanismButton mechanismButton) {
             return resolveHorizontalDisguiseState(originalState, mechanismButton.getJadeBlock());
