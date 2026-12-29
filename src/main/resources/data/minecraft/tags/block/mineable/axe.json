@@ -11,6 +11,8 @@
     },
     "infinitybuttons:letter_button",
     "infinitybuttons:letter_lever",
+    "infinitybuttons:doorbell",
+    "infinitybuttons:doorbell_button",
     {
       "id": "infinitybuttons:hoglin_trophy_button",
       "required": false

@@ -12,6 +12,10 @@ import net.larsmans.infinitybuttons.MinecraftTestBootstrapExtension;
 import net.larsmans.infinitybuttons.TestBlockFactory;
 import net.larsmans.infinitybuttons.advancement.InfinityButtonsTriggers;
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
+import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
+import net.larsmans.infinitybuttons.block.custom.torch.RedstoneWallTorchButton;
+import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
+import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
 import net.larsmans.infinitybuttons.compat.aether.AetherBlocks;
 import net.larsmans.infinitybuttons.compat.aether.AetherItems;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlocks;
@@ -420,6 +424,51 @@ class DatapackSemanticsTest {
     }
 
     @Test
+    void testFirstButtonAdvancementCoversAllRegisteredItemsAndDoorbells() throws IOException {
+        Path repoRoot = findRepositoryRoot();
+        List<Path> dataDirs = dataDirectories(repoRoot);
+        Path firstButtonFile = repoRoot.resolve("src/main/resources/data/infinitybuttons/advancement/first_button.json");
+        JsonObject root = parseJsonObject(firstButtonFile);
+
+        JsonObject criteria = root.getAsJsonObject("criteria");
+        assertNotNull(criteria, "Expected criteria object in first_button.json");
+        for (String expectedCriterion : List.of(
+                "buttons",
+                "large_buttons",
+                "secret_buttons",
+                "emergency_buttons",
+                "safe_emergency_buttons",
+                "torch_buttons",
+                "lantern_buttons",
+                "console_buttons",
+                "other_buttons",
+                "common_buttons"
+        )) {
+            assertTrue(criteria.has(expectedCriterion),
+                    "Expected backwards-compatible criterion '" + expectedCriterion + "' in first_button.json");
+        }
+
+        Map<String, JsonObject> itemTags = loadAllTagObjects(dataDirs, "item");
+        Set<String> coveredItems = expandAdvancementInventoryChangedModItems(root, itemTags);
+        Set<String> registeredItems = registeredItemPaths();
+        assertFalse(registeredItems.isEmpty(), "Expected registered mod items");
+
+        List<String> missingItems = new ArrayList<>();
+        for (String itemId : registeredItems) {
+            if (!coveredItems.contains(itemId)) {
+                missingItems.add(MOD_NAMESPACE + itemId);
+            }
+        }
+        assertTrue(missingItems.isEmpty(),
+                () -> "first_button.json does not cover all registered mod items:\n - "
+                        + String.join("\n - ", missingItems));
+        assertTrue(coveredItems.contains("doorbell"),
+                "Expected first_button.json to cover infinitybuttons:doorbell (parent of ding_dong)");
+        assertTrue(coveredItems.contains("doorbell_button"),
+                "Expected first_button.json to cover infinitybuttons:doorbell_button (parent of ding_dong)");
+    }
+
+    @Test
     void testRootAdvancementBackgroundMatchesTargetVersionAndTextureExists() throws IOException {
         String resourcePath = "data/infinitybuttons/advancement/root.json";
         String content;
@@ -706,6 +755,68 @@ class DatapackSemanticsTest {
 
         assertTrue(failures.isEmpty(),
                 () -> "Minecraft mineable tag coverage failures:\n - " + String.join("\n - ", failures));
+    }
+
+    @Test
+    void testMineableAxeIncludesDoorbellsAndWallPostOverrideCoversStandingTorches() throws IOException {
+        Path repoRoot = findRepositoryRoot();
+        List<Path> dataDirs = dataDirectories(repoRoot);
+        Map<String, JsonObject> blockTags = loadAllTagObjects(dataDirs, "block");
+        Set<String> compatBlocks = registeredCompatBlockPaths();
+
+        Set<String> axeMineableBlocks = expandTagModResources("minecraft:mineable/axe", blockTags, new LinkedHashSet<>());
+        assertTrue(axeMineableBlocks.contains("doorbell"),
+                "Expected minecraft:mineable/axe to include infinitybuttons:doorbell");
+        assertTrue(axeMineableBlocks.contains("doorbell_button"),
+                "Expected minecraft:mineable/axe to include infinitybuttons:doorbell_button");
+
+        JsonObject wallPostOverrideTag = blockTags.get("minecraft:wall_post_override");
+        assertNotNull(wallPostOverrideTag, "Expected minecraft:wall_post_override block tag file to exist");
+        assertTrue(wallPostOverrideTag.has("replace")
+                        && wallPostOverrideTag.get("replace").isJsonPrimitive()
+                        && !wallPostOverrideTag.get("replace").getAsBoolean(),
+                "minecraft:wall_post_override must explicitly set \"replace\": false");
+
+        Set<String> wallPostOverrideBlocks = expandTagModResources(
+                "minecraft:wall_post_override",
+                blockTags,
+                new LinkedHashSet<>()
+        );
+        Map<String, Block> constructedBlocks = TestBlockFactory.constructAllRegisteredBlocks();
+        Set<String> standingTorchBlocks = new TreeSet<>();
+        Set<String> wallTorchBlocks = new TreeSet<>();
+        for (Map.Entry<String, Block> entry : constructedBlocks.entrySet()) {
+            Block block = entry.getValue();
+            if (block instanceof WallTorchButton || block instanceof RedstoneWallTorchButton) {
+                wallTorchBlocks.add(entry.getKey());
+            } else if (block instanceof TorchButton || block instanceof RedstoneTorchButton) {
+                standingTorchBlocks.add(entry.getKey());
+            }
+        }
+        assertFalse(standingTorchBlocks.isEmpty(), "Expected registered standing torch button blocks");
+
+        List<String> failures = new ArrayList<>();
+        for (String standingTorch : standingTorchBlocks) {
+            if (!wallPostOverrideBlocks.contains(standingTorch)) {
+                failures.add("Standing torch block missing from minecraft:wall_post_override: "
+                        + MOD_NAMESPACE + standingTorch);
+            }
+        }
+        for (String wallTorch : wallTorchBlocks) {
+            if (wallPostOverrideBlocks.contains(wallTorch)) {
+                failures.add("Wall torch block must not be in minecraft:wall_post_override: "
+                        + MOD_NAMESPACE + wallTorch);
+            }
+        }
+        validateCompatTagEntriesAreOptional(
+                "block tag minecraft:wall_post_override",
+                wallPostOverrideTag,
+                compatBlocks,
+                failures
+        );
+
+        assertTrue(failures.isEmpty(),
+                () -> "minecraft:wall_post_override validation failures:\n - " + String.join("\n - ", failures));
     }
 
     @Test
@@ -1227,6 +1338,76 @@ class DatapackSemanticsTest {
             } else if (!mineableBlocks.contains(compatBlockId)) {
                 failures.add("Non-instant-break compat block is missing from minecraft:mineable/* tags: "
                         + MOD_NAMESPACE + compatBlockId);
+            }
+        }
+    }
+
+    private static Set<String> expandAdvancementInventoryChangedModItems(
+            JsonObject advancementRoot,
+            Map<String, JsonObject> itemTags
+    ) {
+        Set<String> covered = new TreeSet<>();
+        if (!advancementRoot.has("criteria") || !advancementRoot.get("criteria").isJsonObject()) {
+            return covered;
+        }
+        JsonObject criteria = advancementRoot.getAsJsonObject("criteria");
+        Set<String> candidateCriteria = new LinkedHashSet<>();
+        if (advancementRoot.has("requirements") && advancementRoot.get("requirements").isJsonArray()) {
+            JsonArray requirements = advancementRoot.getAsJsonArray("requirements");
+            if (requirements.size() == 1 && requirements.get(0).isJsonArray()) {
+                for (JsonElement element : requirements.get(0).getAsJsonArray()) {
+                    if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isString()) {
+                        candidateCriteria.add(element.getAsString());
+                    }
+                }
+            }
+        }
+        if (candidateCriteria.isEmpty()) {
+            candidateCriteria.addAll(criteria.keySet());
+        }
+
+        for (String criterionName : candidateCriteria) {
+            JsonElement criterionElement = criteria.get(criterionName);
+            if (criterionElement == null || !criterionElement.isJsonObject()) {
+                continue;
+            }
+            JsonObject criterion = criterionElement.getAsJsonObject();
+            if (!criterion.has("trigger")
+                    || !criterion.get("trigger").isJsonPrimitive()
+                    || !"minecraft:inventory_changed".equals(criterion.get("trigger").getAsString())) {
+                continue;
+            }
+            if (!criterion.has("conditions") || !criterion.get("conditions").isJsonObject()) {
+                continue;
+            }
+            JsonObject conditions = criterion.getAsJsonObject("conditions");
+            if (!conditions.has("items") || !conditions.get("items").isJsonArray()) {
+                continue;
+            }
+            for (JsonElement itemPredicate : conditions.getAsJsonArray("items")) {
+                if (itemPredicate.isJsonObject() && itemPredicate.getAsJsonObject().has("items")) {
+                    collectModItemsFromPredicateField(itemPredicate.getAsJsonObject().get("items"), itemTags, covered);
+                }
+            }
+        }
+        return covered;
+    }
+
+    private static void collectModItemsFromPredicateField(
+            JsonElement field,
+            Map<String, JsonObject> itemTags,
+            Set<String> out
+    ) {
+        if (field.isJsonPrimitive() && field.getAsJsonPrimitive().isString()) {
+            String value = field.getAsString();
+            if (value.startsWith("#")) {
+                out.addAll(expandTagModResources(value.substring(1), itemTags, new LinkedHashSet<>()));
+            } else if (value.startsWith(MOD_NAMESPACE)) {
+                out.add(value.substring(MOD_NAMESPACE.length()));
+            }
+        } else if (field.isJsonArray()) {
+            for (JsonElement element : field.getAsJsonArray()) {
+                collectModItemsFromPredicateField(element, itemTags, out);
             }
         }
     }

@@ -6,6 +6,18 @@
     "infinitybuttons:soul_torch_button",
     "infinitybuttons:soul_torch_lever",
     "infinitybuttons:redstone_torch_button",
-    "infinitybuttons:redstone_torch_lever"
+    "infinitybuttons:redstone_torch_lever",
+    {
+      "id": "infinitybuttons:ambrosium_torch_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:powdery_torch_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:powdery_torch_lever",
+      "required": false
+    }
   ]
 }

@@ -110,6 +110,16 @@
           }
         ]
       }
+    },
+    "common_buttons": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:buttons"
+          }
+        ]
+      }
     }
   },
   "requirements": [
@@ -122,7 +132,8 @@
       "torch_buttons",
       "lantern_buttons",
       "console_buttons",
-      "other_buttons"
+      "other_buttons",
+      "common_buttons"
     ]
   ]
 }
