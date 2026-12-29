@@ -204,7 +204,7 @@ public class CopperRodButton extends AbstractAnimatedCompatButton {
 
     @Override
     protected String getTooltipKey() {
-        return this.variant.tooltipKey();
+        return this.variant.blockId();
     }
 
     @Override
