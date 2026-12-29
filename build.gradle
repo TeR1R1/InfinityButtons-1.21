@@ -189,6 +189,9 @@ def exposureVersion = findProperty('exposure_version')?.toString()?.trim()
 def forgeConfigApiPortVersion = findProperty('forge_config_api_port_version')?.toString()?.trim()
 def waystonesVersion = findProperty('waystones_version')?.toString()?.trim()
 def balmVersion = findProperty('balm_version')?.toString()?.trim()
+def tomsStorageVersion = findProperty('toms_storage_version')?.toString()?.trim()
+def lootrVersion = findProperty('lootr_version')?.toString()?.trim()
+def clothConfigVersion = findProperty('cloth_config_version')?.toString()?.trim()
 
 // Opt-in multi-mod runtime testing via -PcompatRuntime=true, optional -PcompatRuntimeTarget=<target1,target2>,
 // optional -PcompatRuntimeGroup=<group>, and optional -PcompatRuntimeMods=<comma-separated mod keys or group names>.
@@ -226,10 +229,10 @@ if (compatRuntimeRequested) {
 def compatRuntimeEnabled = compatRuntimeRequested && compatRuntimeInScope
 def compatRuntimeGroups = [
         'utility'          : ['jade', 'jei', 'emi', 'rei', 'wthit', 'sable', 'top'],
-        'content-tech'     : ['create', 'supplementaries'],
+        'content-tech'     : ['create', 'supplementaries', 'toms_storage'],
         'content-world'    : ['biomesoplenty', 'twilightforest'],
         'content-decor'    : ['farmersdelight', 'mynethersdelight', 'handcrafted', 'another_furniture', 'exposure'],
-        'content-adventure': ['aether', 'deeperdarker', 'waystones'],
+        'content-adventure': ['aether', 'deeperdarker', 'waystones', 'lootr'],
 ]
 def compatRuntimeCatalog = isNeoForge ? [
         jade             : [modId: 'jade', coords: jadeVersion ? ["maven.modrinth:jade:${jadeVersion}"] : []],
@@ -271,6 +274,8 @@ def compatRuntimeCatalog = isNeoForge ? [
                 "maven.modrinth:waystones:${waystonesVersion}",
                 "maven.modrinth:balm:${balmVersion}",
         ] : []],
+        toms_storage     : [modId: 'toms_storage', coords: tomsStorageVersion ? ["maven.modrinth:toms-storage:${tomsStorageVersion}"] : []],
+        lootr            : [modId: 'lootr', coords: lootrVersion ? ["maven.modrinth:lootr:${lootrVersion}"] : []],
 ] : [
         jade             : [modId: 'jade', coords: jadeVersion ? ["maven.modrinth:jade:${jadeVersion}"] : []],
         jei              : [modId: 'jei', coords: (jeiVersion && mcVersion != '1.21.4') ? ["mezz.jei:jei-${mcVersion}-fabric:${jeiVersion}"] : []],
@@ -347,6 +352,11 @@ def compatRuntimeCatalog = isNeoForge ? [
                 "maven.modrinth:waystones:${waystonesVersion}",
                 "maven.modrinth:balm:${balmVersion}",
         ] : []],
+        toms_storage     : [modId: 'toms_storage', coords: tomsStorageVersion ? ["maven.modrinth:toms-storage:${tomsStorageVersion}"] : []],
+        lootr            : [modId: 'lootr', coords: (lootrVersion && clothConfigVersion) ? [
+                "maven.modrinth:lootr:${lootrVersion}",
+                "maven.modrinth:cloth-config:${clothConfigVersion}",
+        ] : []],
 ]
 
 def attachedCompatMods = []
@@ -413,8 +423,8 @@ if (compatRuntimeEnabled) {
     }
 }
 
-def expectedNeoForgeModGameTestCount = 86
-def expectedFabricModGameTestCount = 85
+def expectedNeoForgeModGameTestCount = 88
+def expectedFabricModGameTestCount = 87
 def expectedModGameTestCount = isNeoForge ? expectedNeoForgeModGameTestCount : expectedFabricModGameTestCount
 
 def explicitExpectedCompatMods = providers.gradleProperty('expectedCompatMods')

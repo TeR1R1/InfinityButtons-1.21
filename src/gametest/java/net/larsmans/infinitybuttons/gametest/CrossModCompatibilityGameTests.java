@@ -5,6 +5,7 @@ import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
 import net.larsmans.infinitybuttons.block.custom.LanternButton;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractButton;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
+import net.larsmans.infinitybuttons.block.custom.button.DecorativePropButton;
 import net.larsmans.infinitybuttons.block.custom.button.TrophyButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
@@ -60,8 +61,10 @@ import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesMechanismBlockEntity;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesMechanismButton;
+import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageBlocks;
 import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageCompat;
 import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageSecretButton;
+import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
 import net.larsmans.infinitybuttons.compat.lootr.LootrCompat;
 import net.larsmans.infinitybuttons.compat.lootr.LootrSecretButton;
 import net.larsmans.infinitybuttons.compat.lootr.LootrTrophyButton;
@@ -189,6 +192,14 @@ public final class CrossModCompatibilityGameTests {
             GameTestRegistrarSupport.test(
                     "waystones_runic_buttons_behavior_lighting_and_reset",
                     CrossModCompatibilityGameTests::waystonesRunicButtonsBehaviorLightingAndReset
+            ),
+            GameTestRegistrarSupport.test(
+                    "toms_storage_secret_buttons_behavior_and_disguise",
+                    CrossModCompatibilityGameTests::tomsStorageSecretButtonsBehaviorAndDisguise
+            ),
+            GameTestRegistrarSupport.test(
+                    "lootr_secret_buttons_behavior_and_disguise",
+                    CrossModCompatibilityGameTests::lootrSecretButtonsBehaviorAndDisguise
             )
     );
     *///?}
@@ -1534,6 +1545,266 @@ public final class CrossModCompatibilityGameTests {
         helper.runAtTickTime(42, () -> {
             if (!GameTestBlockSupport.checkProperty(helper, sharestonePos, AbstractButton.PRESSED, false, "Sharestone auto-released after 40t")
                     || !GameTestBlockSupport.checkSignal(helper, sharestonePos, Direction.UP, 0, 0, "Sharestone signal reset")) {
+                return;
+            }
+            helper.succeed();
+        });
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty")
+    //?}
+    public static void tomsStorageSecretButtonsBehaviorAndDisguise(GameTestHelper helper) {
+        if (TomsStorageBlocks.BLOCKS.getEntries().size() != 5) {
+            GameTestBlockSupport.fail(helper, "Expected 5 Tom's Storage compat blocks, found "
+                    + TomsStorageBlocks.BLOCKS.getEntries().size());
+            return;
+        }
+        for (TomsStorageSecretButton.Variant variant : TomsStorageSecretButton.Variant.values()) {
+            if (variant.blockId().isBlank()
+                    || variant.disguiseTargetPath().isBlank()
+                    || variant.pressTicks() <= 0
+                    || variant.feedbackProfile() == null
+                    || variant.fallbackDustBlock() == null) {
+                GameTestBlockSupport.fail(helper, "Invalid metadata for TomsStorageSecretButton variant " + variant);
+                return;
+            }
+        }
+
+        if (!assertExpectedCompatModLoaded(helper, TomsStorageCompat.TOMS_STORAGE_MOD_ID)) {
+            return;
+        }
+        if (!IBServices.PLATFORM.isModLoaded(TomsStorageCompat.TOMS_STORAGE_MOD_ID)) {
+            helper.succeed();
+            return;
+        }
+
+        BlockPos filingCabinetPos = new BlockPos(1, 2, 1);
+        BlockPos connectorPos = new BlockPos(2, 2, 1);
+        BlockPos trimPos = new BlockPos(3, 2, 1);
+        BlockPos storageTerminalPos = new BlockPos(1, 2, 3);
+        BlockPos craftingTerminalPos = new BlockPos(3, 2, 3);
+
+        helper.setBlock(filingCabinetPos, TomsStorageBlocks.TOMS_FILING_CABINET_SECRET_BUTTON.get().defaultBlockState()
+                .setValue(AbstractHorizontalButton.FACING, Direction.NORTH));
+        helper.setBlock(connectorPos, TomsStorageBlocks.TOMS_INVENTORY_CONNECTOR_SECRET_BUTTON.get().defaultBlockState()
+                .setValue(AbstractHorizontalButton.FACING, Direction.NORTH));
+        helper.setBlock(trimPos, TomsStorageBlocks.TOMS_TRIM_SECRET_BUTTON.get().defaultBlockState()
+                .setValue(AbstractHorizontalButton.FACING, Direction.NORTH));
+        helper.setBlock(storageTerminalPos, TomsStorageBlocks.TOMS_STORAGE_TERMINAL_BUTTON.get().defaultBlockState()
+                .setValue(AbstractHorizontalButton.FACING, Direction.NORTH));
+        helper.setBlock(craftingTerminalPos, TomsStorageBlocks.TOMS_CRAFTING_TERMINAL_BUTTON.get().defaultBlockState()
+                .setValue(AbstractHorizontalButton.FACING, Direction.NORTH));
+
+        Player player = GameTestBlockSupport.makePlayer(helper, GameType.SURVIVAL);
+        List<BlockPos> allPositions = List.of(
+                filingCabinetPos,
+                connectorPos,
+                trimPos,
+                storageTerminalPos,
+                craftingTerminalPos
+        );
+        for (BlockPos pos : allPositions) {
+            BlockState state = helper.getBlockState(pos);
+            if (!(state.getBlock() instanceof TomsStorageSecretButton secretButton)) {
+                GameTestBlockSupport.fail(helper, "Expected TomsStorageSecretButton at " + pos);
+                return;
+            }
+            if (JadeDisguiseHelper.getCategory(secretButton) != JadeDisguiseHelper.Category.SECRET_BUTTON) {
+                GameTestBlockSupport.fail(helper, "Expected SECRET_BUTTON Jade category for "
+                        + secretButton.getVariant().blockId());
+                return;
+            }
+            BlockState disguise = JadeDisguiseHelper.resolveDisguiseState(state);
+            ResourceLocation expectedDisguiseId = ResourceLocation.fromNamespaceAndPath(
+                    TomsStorageCompat.TOMS_STORAGE_MOD_ID,
+                    secretButton.getVariant().disguiseTargetPath()
+            );
+            if (disguise == null
+                    || !BuiltInRegistries.BLOCK.getKey(disguise.getBlock()).equals(expectedDisguiseId)) {
+                GameTestBlockSupport.fail(helper, "Expected disguise " + expectedDisguiseId
+                        + " for " + secretButton.getVariant().blockId() + ", got " + disguise);
+                return;
+            }
+            InteractionResult res = GameTestBlockSupport.useWithoutItemOnFace(helper, pos, player, Direction.NORTH);
+            if (!res.consumesAction()
+                    || !GameTestBlockSupport.checkProperty(helper, pos, AbstractHorizontalButton.PRESSED, true,
+                            secretButton.getVariant().blockId() + " pressed")
+                    || !GameTestBlockSupport.checkSignal(helper, pos, Direction.NORTH, 15, 15,
+                            secretButton.getVariant().blockId() + " active signal")) {
+                return;
+            }
+        }
+
+        helper.runAtTickTime(22, () -> {
+            if (!GameTestBlockSupport.checkProperty(helper, storageTerminalPos, AbstractHorizontalButton.PRESSED, false,
+                    "StorageTerminalButton auto-released after 20t")
+                    || !GameTestBlockSupport.checkSignal(helper, storageTerminalPos, Direction.NORTH, 0, 0,
+                            "StorageTerminalButton signal reset")
+                    || !GameTestBlockSupport.checkProperty(helper, craftingTerminalPos, AbstractHorizontalButton.PRESSED, false,
+                            "CraftingTerminalButton auto-released after 20t")
+                    || !GameTestBlockSupport.checkSignal(helper, craftingTerminalPos, Direction.NORTH, 0, 0,
+                            "CraftingTerminalButton signal reset")
+                    || !GameTestBlockSupport.checkProperty(helper, filingCabinetPos, AbstractHorizontalButton.PRESSED, true,
+                            "FilingCabinetSecretButton still active at 22t")
+                    || !GameTestBlockSupport.checkProperty(helper, connectorPos, AbstractHorizontalButton.PRESSED, true,
+                            "InventoryConnectorSecretButton still active at 22t")
+                    || !GameTestBlockSupport.checkProperty(helper, trimPos, AbstractHorizontalButton.PRESSED, true,
+                            "TrimSecretButton still active at 22t")) {
+                return;
+            }
+        });
+        helper.runAtTickTime(32, () -> {
+            if (!GameTestBlockSupport.checkProperty(helper, filingCabinetPos, AbstractHorizontalButton.PRESSED, false,
+                    "FilingCabinetSecretButton auto-released after 30t")
+                    || !GameTestBlockSupport.checkSignal(helper, filingCabinetPos, Direction.NORTH, 0, 0,
+                            "FilingCabinetSecretButton signal reset")
+                    || !GameTestBlockSupport.checkProperty(helper, connectorPos, AbstractHorizontalButton.PRESSED, false,
+                            "InventoryConnectorSecretButton auto-released after 30t")
+                    || !GameTestBlockSupport.checkSignal(helper, connectorPos, Direction.NORTH, 0, 0,
+                            "InventoryConnectorSecretButton signal reset")
+                    || !GameTestBlockSupport.checkProperty(helper, trimPos, AbstractHorizontalButton.PRESSED, false,
+                            "TrimSecretButton auto-released after 30t")
+                    || !GameTestBlockSupport.checkSignal(helper, trimPos, Direction.NORTH, 0, 0,
+                            "TrimSecretButton signal reset")) {
+                return;
+            }
+            helper.succeed();
+        });
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty")
+    //?}
+    public static void lootrSecretButtonsBehaviorAndDisguise(GameTestHelper helper) {
+        if (LootrBlocks.BLOCKS.getEntries().size() != 3) {
+            GameTestBlockSupport.fail(helper, "Expected 3 Lootr compat blocks, found "
+                    + LootrBlocks.BLOCKS.getEntries().size());
+            return;
+        }
+        if (!DecorativePropButton.class.isAssignableFrom(LootrTrophyButton.class)
+                || AbstractSecretButton.class.isAssignableFrom(LootrTrophyButton.class)
+                || LootrTrophyButton.TROPHY_SHAPE.isEmpty()
+                || LootrTrophyButton.PRESS_TICKS <= 0) {
+            GameTestBlockSupport.fail(helper, "Unexpected LootrTrophyButton hierarchy, shape, or pressTicks");
+            return;
+        }
+        for (LootrSecretButton.Variant variant : LootrSecretButton.Variant.values()) {
+            if (variant.blockId().isBlank()
+                    || variant.disguiseTargetPath().isBlank()
+                    || variant.pressTicks() <= 0
+                    || variant.feedbackProfile() == null
+                    || variant.fallbackDustBlock() == null) {
+                GameTestBlockSupport.fail(helper, "Invalid metadata for LootrSecretButton variant " + variant);
+                return;
+            }
+        }
+
+        if (!assertExpectedCompatModLoaded(helper, LootrCompat.LOOTR_MOD_ID)) {
+            return;
+        }
+        if (!IBServices.PLATFORM.isModLoaded(LootrCompat.LOOTR_MOD_ID)) {
+            helper.succeed();
+            return;
+        }
+
+        BlockPos trophyPos = new BlockPos(1, 2, 1);
+        BlockPos barrelPos = new BlockPos(2, 2, 1);
+        BlockPos openedBarrelPos = new BlockPos(3, 2, 1);
+        helper.setBlock(trophyPos.below(), Blocks.STONE);
+
+        helper.setBlock(trophyPos, LootrBlocks.LOOTR_TROPHY_BUTTON.get().defaultBlockState()
+                .setValue(AbstractHorizontalButton.FACING, Direction.NORTH));
+        helper.setBlock(barrelPos, LootrBlocks.LOOTR_BARREL_SECRET_BUTTON.get().defaultBlockState()
+                .setValue(AbstractHorizontalButton.FACING, Direction.NORTH));
+        helper.setBlock(openedBarrelPos, LootrBlocks.LOOTR_OPENED_BARREL_SECRET_BUTTON.get().defaultBlockState()
+                .setValue(AbstractHorizontalButton.FACING, Direction.NORTH));
+
+        BlockState trophyState = helper.getBlockState(trophyPos);
+        if (!(trophyState.getBlock() instanceof LootrTrophyButton trophyButton)
+                || trophyState.getBlock() instanceof AbstractSecretButton) {
+            GameTestBlockSupport.fail(helper, "Expected non-AbstractSecretButton LootrTrophyButton at " + trophyPos);
+            return;
+        }
+        if (JadeDisguiseHelper.getCategory(trophyButton) != JadeDisguiseHelper.Category.SECRET_BUTTON) {
+            GameTestBlockSupport.fail(helper, "Expected SECRET_BUTTON Jade category for lootr_trophy_button");
+            return;
+        }
+        BlockState trophyDisguise = JadeDisguiseHelper.resolveDisguiseState(trophyState);
+        ResourceLocation expectedTrophyId = ResourceLocation.fromNamespaceAndPath(
+                LootrCompat.LOOTR_MOD_ID,
+                LootrTrophyButton.DISGUISE_TARGET_PATH
+        );
+        if (trophyDisguise == null
+                || !BuiltInRegistries.BLOCK.getKey(trophyDisguise.getBlock()).equals(expectedTrophyId)) {
+            GameTestBlockSupport.fail(helper, "Expected disguise " + expectedTrophyId
+                    + " for lootr_trophy_button, got " + trophyDisguise);
+            return;
+        }
+
+        Player player = GameTestBlockSupport.makePlayer(helper, GameType.SURVIVAL);
+        InteractionResult trophyRes = GameTestBlockSupport.useWithoutItemOnFace(helper, trophyPos, player, Direction.UP);
+        if (!trophyRes.consumesAction()
+                || !GameTestBlockSupport.checkProperty(helper, trophyPos, AbstractHorizontalButton.PRESSED, true,
+                        "LootrTrophyButton pressed")
+                || !GameTestBlockSupport.checkSignal(helper, trophyPos, Direction.UP, 15, 15,
+                        "LootrTrophyButton active signal")) {
+            return;
+        }
+
+        for (BlockPos pos : List.of(barrelPos, openedBarrelPos)) {
+            BlockState state = helper.getBlockState(pos);
+            if (!(state.getBlock() instanceof LootrSecretButton secretButton)) {
+                GameTestBlockSupport.fail(helper, "Expected LootrSecretButton at " + pos);
+                return;
+            }
+            if (JadeDisguiseHelper.getCategory(secretButton) != JadeDisguiseHelper.Category.SECRET_BUTTON) {
+                GameTestBlockSupport.fail(helper, "Expected SECRET_BUTTON Jade category for "
+                        + secretButton.getVariant().blockId());
+                return;
+            }
+            BlockState disguise = JadeDisguiseHelper.resolveDisguiseState(state);
+            ResourceLocation expectedDisguiseId = ResourceLocation.fromNamespaceAndPath(
+                    LootrCompat.LOOTR_MOD_ID,
+                    secretButton.getVariant().disguiseTargetPath()
+            );
+            if (disguise == null
+                    || !BuiltInRegistries.BLOCK.getKey(disguise.getBlock()).equals(expectedDisguiseId)) {
+                GameTestBlockSupport.fail(helper, "Expected disguise " + expectedDisguiseId
+                        + " for " + secretButton.getVariant().blockId() + ", got " + disguise);
+                return;
+            }
+            InteractionResult res = GameTestBlockSupport.useWithoutItemOnFace(helper, pos, player, Direction.NORTH);
+            if (!res.consumesAction()
+                    || !GameTestBlockSupport.checkProperty(helper, pos, AbstractHorizontalButton.PRESSED, true,
+                            secretButton.getVariant().blockId() + " pressed")
+                    || !GameTestBlockSupport.checkSignal(helper, pos, Direction.NORTH, 15, 15,
+                            secretButton.getVariant().blockId() + " active signal")) {
+                return;
+            }
+        }
+
+        helper.runAtTickTime(22, () -> {
+            if (!GameTestBlockSupport.checkProperty(helper, trophyPos, AbstractHorizontalButton.PRESSED, false,
+                    "LootrTrophyButton auto-released after 20t")
+                    || !GameTestBlockSupport.checkSignal(helper, trophyPos, Direction.UP, 0, 0,
+                            "LootrTrophyButton signal reset")
+                    || !GameTestBlockSupport.checkProperty(helper, barrelPos, AbstractHorizontalButton.PRESSED, true,
+                            "LootrBarrelSecretButton still active at 22t")
+                    || !GameTestBlockSupport.checkProperty(helper, openedBarrelPos, AbstractHorizontalButton.PRESSED, true,
+                            "LootrOpenedBarrelSecretButton still active at 22t")) {
+                return;
+            }
+        });
+        helper.runAtTickTime(32, () -> {
+            if (!GameTestBlockSupport.checkProperty(helper, barrelPos, AbstractHorizontalButton.PRESSED, false,
+                    "LootrBarrelSecretButton auto-released after 30t")
+                    || !GameTestBlockSupport.checkSignal(helper, barrelPos, Direction.NORTH, 0, 0,
+                            "LootrBarrelSecretButton signal reset")
+                    || !GameTestBlockSupport.checkProperty(helper, openedBarrelPos, AbstractHorizontalButton.PRESSED, false,
+                            "LootrOpenedBarrelSecretButton auto-released after 30t")
+                    || !GameTestBlockSupport.checkSignal(helper, openedBarrelPos, Direction.NORTH, 0, 0,
+                            "LootrOpenedBarrelSecretButton signal reset")) {
                 return;
             }
             helper.succeed();

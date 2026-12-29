@@ -132,7 +132,9 @@ class DualSidedIsolationTest {
                 "friendsandfoes",
                 "mcwlights",
                 "galosphere",
-                "cobblemon"
+                "cobblemon",
+                "tomsstorage",
+                "lootr"
         ));
         //? if neoforge {
         expectedCompatSubpackages.add("twilightforest");
