@@ -598,6 +598,23 @@ class BlockRenderLayerTest {
     }
 
     @Test
+    void testTomsStorageSecretButtonsClassifyAsOpaque() {
+        assertEquals(5, TomsStorageBlocks.BLOCKS.getEntries().size(),
+                "Expected 5 Tom's Storage secret buttons");
+        for (RegistryEntry<? extends Block> entry : TomsStorageBlocks.BLOCKS.getEntries()) {
+            Block block = TestBlockFactory.constructCompatTestBlock(entry);
+            assertNull(
+                    BlockRenderLayerHelper.classify(block),
+                    () -> "Expected opaque (null) render layer for Tom's Storage block " + entry.getId()
+            );
+            assertFalse(
+                    BlockRenderLayerHelper.isCutoutBlock(block),
+                    () -> "Expected isCutoutBlock=false for Tom's Storage block " + entry.getId()
+            );
+        }
+    }
+
+    @Test
     void testMcwLightsSecretButtonsClassifyAsCutout() {
         assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT,
                 BlockRenderLayerHelper.classifyType(McwLightsSecretButton.class));
@@ -823,6 +840,70 @@ class BlockRenderLayerTest {
         );
     }
 
+    private static Map<String, BlockRenderLayerHelper.RenderLayer> buildPureExternalModelRenderLayers() {
+        Map<String, BlockRenderLayerHelper.RenderLayer> expected = new LinkedHashMap<>();
+        // Core redstone torch buttons/levers referencing vanilla minecraft:block/redstone_torch*
+        expected.put("redstone_torch_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("redstone_torch_lever", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("redstone_wall_torch_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("redstone_wall_torch_lever", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+
+        // My Nether's Delight pure-external-model blocks
+        expected.put("blazier_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("golden_trophy_button", null);
+        expected.put("hoglin_trophy_button", null);
+        expected.put("skoglin_trophy_button", null);
+        expected.put("zoglin_trophy_button", null);
+        expected.put("nether_stove_secret_button", null);
+
+        // Handcrafted pure-external-model block
+        expected.put("oven_secret_button", null);
+
+        // Tom's Storage pure-external-model terminal blocks
+        expected.put("toms_crafting_terminal_button", null);
+        expected.put("toms_storage_terminal_button", null);
+
+        // Lootr pure-external-model trophy block
+        expected.put("lootr_trophy_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+
+        // Macaw's Lights and Lamps pure-external-model blocks
+        expected.put("mcwlights_bell_lantern_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("mcwlights_ceiling_light_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("mcwlights_festive_lantern_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("mcwlights_framed_torch_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("mcwlights_golden_candle_holder_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("mcwlights_lava_lamp_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("mcwlights_white_lamp_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+
+        // Galosphere pure-external-model blocks
+        expected.put("galosphere_allurite_lamp_secret_button", null);
+        expected.put("galosphere_burrow_anchor_secret_button", null);
+        expected.put("galosphere_chandelier_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("galosphere_combustion_table_secret_button", null);
+        expected.put("galosphere_lumiere_lamp_secret_button", null);
+        expected.put("galosphere_pink_salt_lamp_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+
+        // Cobblemon pure-external-model blocks
+        expected.put("cobblemon_display_case_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("cobblemon_fossil_analyzer_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("cobblemon_gilded_chest_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("cobblemon_healing_machine_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("cobblemon_monitor_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+
+        // Vinery pure-external-model blocks
+        expected.put("vinery_dark_cherry_drawer_secret_button", null);
+        expected.put("vinery_fermentation_barrel_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("vinery_grapevine_pot_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("vinery_oak_wine_rack_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("vinery_storage_pot_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("vinery_wine_box_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+
+        // Eternal Starlight pure-external-model redstone torch blocks
+        expected.put("doomed_redstone_torch_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("doomed_redstone_wall_torch_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        return expected;
+    }
+
     @Test
     void testAllRegisteredBlocksMatchModelRenderType() throws IOException {
         Path assetsDir = resolveAssetsDirectory();
@@ -831,30 +912,9 @@ class BlockRenderLayerTest {
         assertTrue(Files.isDirectory(blockstatesDir), "Expected blockstates directory");
         assertTrue(Files.isDirectory(modelsDir), "Expected models directory");
 
-        List<IBRegistry<Block>> compatRegistries = new ArrayList<>();
-        compatRegistries.add(MyNethersDelightBlocks.BLOCKS);
-        compatRegistries.add(HandcraftedBlocks.BLOCKS);
-        compatRegistries.add(CreateBlocks.BLOCKS);
-        compatRegistries.add(BopBlocks.BLOCKS);
-        compatRegistries.add(SupplementariesBlocks.BLOCKS);
-        compatRegistries.add(FarmersDelightBlocks.BLOCKS);
-        compatRegistries.add(WaystonesBlocks.BLOCKS);
-        compatRegistries.add(AnotherFurnitureBlocks.BLOCKS);
-        compatRegistries.add(DeeperDarkerBlocks.BLOCKS);
-        compatRegistries.add(ExposureBlocks.BLOCKS);
-        compatRegistries.add(AetherBlocks.BLOCKS);
-        compatRegistries.add(TomsStorageBlocks.BLOCKS);
-        compatRegistries.add(LootrBlocks.BLOCKS);
-        compatRegistries.add(FriendsAndFoesBlocks.BLOCKS);
-        compatRegistries.add(McwLightsBlocks.BLOCKS);
-        compatRegistries.add(GalosphereBlocks.BLOCKS);
-        compatRegistries.add(CobblemonBlocks.BLOCKS);
-        compatRegistries.add(VineryBlocks.BLOCKS);
-        compatRegistries.add(AdAstraBlocks.BLOCKS);
-        compatRegistries.add(EternalStarlightBlocks.BLOCKS);
-        //? if neoforge {
-        compatRegistries.add(TwilightForestBlocks.BLOCKS);
-        //?}
+        List<IBRegistry<Block>> compatRegistries = TestBlockFactory.allCompatBlockRegistries();
+        Map<String, BlockRenderLayerHelper.RenderLayer> expectedExternalModelLayers = buildPureExternalModelRenderLayers();
+        Set<String> visitedExternalModelBlocks = new TreeSet<>();
 
         List<String> failures = new ArrayList<>();
         int checkedRenderLayerBlocks = 0;
@@ -865,6 +925,8 @@ class BlockRenderLayerTest {
                     entry.get(),
                     blockstatesDir,
                     modelsDir,
+                    expectedExternalModelLayers,
+                    visitedExternalModelBlocks,
                     failures
             );
         }
@@ -875,11 +937,18 @@ class BlockRenderLayerTest {
                         TestBlockFactory.constructCompatTestBlock(entry),
                         blockstatesDir,
                         modelsDir,
+                        expectedExternalModelLayers,
+                        visitedExternalModelBlocks,
                         failures
                 );
             }
         }
 
+        assertEquals(
+                new TreeSet<>(expectedExternalModelLayers.keySet()),
+                visitedExternalModelBlocks,
+                "Pure-external-model expected render layer table must match all pure-external-model blocks without stale entries"
+        );
         assertTrue(
                 checkedRenderLayerBlocks >= 90,
                 "Expected at least 90 blocks declaring cutout/translucent models, found " + checkedRenderLayerBlocks
@@ -896,6 +965,8 @@ class BlockRenderLayerTest {
             Block block,
             Path blockstatesDir,
             Path modelsDir,
+            Map<String, BlockRenderLayerHelper.RenderLayer> expectedExternalModelLayers,
+            Set<String> visitedExternalModelBlocks,
             List<String> failures
     ) throws IOException {
         String blockPath = entry.getId().getPath();
@@ -913,7 +984,15 @@ class BlockRenderLayerTest {
         boolean hasLocalModel = referencedModels.stream()
                 .anyMatch(ref -> ref.startsWith(InfinityButtons.MOD_ID + ":"));
         if (!hasLocalModel) {
-            return 0;
+            return verifyPureExternalModelRenderLayer(
+                    entry.getId().toString(),
+                    blockPath,
+                    block,
+                    referencedModels,
+                    expectedExternalModelLayers,
+                    visitedExternalModelBlocks,
+                    failures
+            );
         }
 
         Set<String> declaredRenderTypes = new LinkedHashSet<>();
@@ -930,6 +1009,51 @@ class BlockRenderLayerTest {
                 referencedModels,
                 failures
         );
+    }
+
+    private static int verifyPureExternalModelRenderLayer(
+            String blockId,
+            String blockPath,
+            Block block,
+            Set<String> referencedModels,
+            Map<String, BlockRenderLayerHelper.RenderLayer> expectedExternalModelLayers,
+            Set<String> visitedExternalModelBlocks,
+            List<String> failures
+    ) {
+        if (!expectedExternalModelLayers.containsKey(blockPath)) {
+            failures.add(blockId + " references only external models " + referencedModels
+                    + " and is not registered in buildPureExternalModelRenderLayers()");
+            return 0;
+        }
+        visitedExternalModelBlocks.add(blockPath);
+        BlockRenderLayerHelper.RenderLayer expectedLayer = expectedExternalModelLayers.get(blockPath);
+        return verifyBlockRenderLayerConsistency(
+                blockId,
+                block,
+                expectedLayer,
+                Set.of("<pure-external-model-declaration>"),
+                referencedModels,
+                failures
+        );
+    }
+
+    @Test
+    void testUnregisteredPureExternalModelBlockTriggersFailure() {
+        List<String> failures = new ArrayList<>();
+        Set<String> visited = new TreeSet<>();
+        int counted = verifyPureExternalModelRenderLayer(
+                "infinitybuttons:unregistered_external_test_block",
+                "unregistered_external_test_block",
+                TestBlockFactory.constructCompatTestBlock(LootrBlocks.LOOTR_TROPHY_BUTTON),
+                Set.of("lootr:block/trophy"),
+                Map.of(),
+                visited,
+                failures
+        );
+        assertEquals(0, counted);
+        assertTrue(visited.isEmpty());
+        assertEquals(1, failures.size(),
+                "Expected failure when a pure-external-model block is omitted from the explicit declaration table");
     }
 
     @Test

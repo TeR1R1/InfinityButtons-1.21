@@ -352,7 +352,10 @@ def compatRuntimeCatalog = isNeoForge ? [
                 "maven.modrinth:waystones:${waystonesVersion}",
                 "maven.modrinth:balm:${balmVersion}",
         ] : []],
-        toms_storage     : [modId: 'toms_storage', coords: tomsStorageVersion ? ["maven.modrinth:toms-storage:${tomsStorageVersion}"] : []],
+        toms_storage     : [modId: 'toms_storage', coords: (tomsStorageVersion && clothConfigVersion) ? [
+                "maven.modrinth:toms-storage:${tomsStorageVersion}",
+                "maven.modrinth:cloth-config:${clothConfigVersion}",
+        ] : []],
         lootr            : [modId: 'lootr', coords: (lootrVersion && clothConfigVersion) ? [
                 "maven.modrinth:lootr:${lootrVersion}",
                 "maven.modrinth:cloth-config:${clothConfigVersion}",
@@ -423,8 +426,8 @@ if (compatRuntimeEnabled) {
     }
 }
 
-def expectedNeoForgeModGameTestCount = 88
-def expectedFabricModGameTestCount = 87
+def expectedNeoForgeModGameTestCount = 94
+def expectedFabricModGameTestCount = 93
 def expectedModGameTestCount = isNeoForge ? expectedNeoForgeModGameTestCount : expectedFabricModGameTestCount
 
 def explicitExpectedCompatMods = providers.gradleProperty('expectedCompatMods')
@@ -536,22 +539,44 @@ if (isNeoForge) {
                 }
             }
 
+            def parseCompatFallbacks = { File logFile ->
+                def fallbacks = [] as LinkedHashSet<String>
+                if (logFile.isFile()) {
+                    def fallbackMatcher = (logFile.getText('UTF-8') =~ /\[IB_COMPAT_FALLBACK\]\s+test=([^\s]+)\s+missingMods=([^\s]+)/)
+                    while (fallbackMatcher.find()) {
+                        fallbacks.add("${fallbackMatcher.group(1)} (missing: ${fallbackMatcher.group(2)})")
+                    }
+                }
+                return fallbacks
+            }
+
             if (!xmlCandidates.isEmpty()) {
                 def factory = javax.xml.parsers.DocumentBuilderFactory.newInstance()
                 int totalTests = 0
                 int modTests = 0
                 int totalFailures = 0
                 int totalErrors = 0
+                int totalSkipped = 0
+                int modSkipped = 0
                 for (File xmlFile : xmlCandidates.sort { it.path }) {
                     def doc = factory.newDocumentBuilder().parse(xmlFile)
                     def testcases = doc.getElementsByTagName('testcase')
                     totalTests += testcases.length
                     for (int i = 0; i < testcases.length; i++) {
-                        def attrs = testcases.item(i).attributes
+                        def testcaseNode = testcases.item(i)
+                        def attrs = testcaseNode.attributes
                         def testName = (attrs?.getNamedItem('name')?.nodeValue ?: '').toLowerCase(Locale.ROOT)
                         def className = (attrs?.getNamedItem('classname')?.nodeValue ?: '').toLowerCase(Locale.ROOT)
-                        if (testName.startsWith("${modNamespace}:") || className.startsWith("${modNamespace}:")) {
+                        boolean isModTest = testName.startsWith("${modNamespace}:") || className.startsWith("${modNamespace}:")
+                        if (isModTest) {
                             modTests++
+                        }
+                        if (testcaseNode instanceof org.w3c.dom.Element
+                                && ((org.w3c.dom.Element) testcaseNode).getElementsByTagName('skipped').length > 0) {
+                            totalSkipped++
+                            if (isModTest) {
+                                modSkipped++
+                            }
                         }
                     }
                     totalFailures += doc.getElementsByTagName('failure').length
@@ -559,12 +584,19 @@ if (isNeoForge) {
                 }
                 def reportSummary = xmlCandidates.collect { it.absolutePath }.join(', ')
                 if (totalFailures > 0 || totalErrors > 0) {
-                    throw new GradleException("NeoForge GameTest run (${targetLabel}) failed: modTests=${modTests}, expected>=${expectedCount}, totalTests=${totalTests}, failures=${totalFailures}, errors=${totalErrors} (report: ${reportSummary})")
+                    throw new GradleException("NeoForge GameTest run (${targetLabel}) failed: modTests=${modTests}, expected=${expectedCount}, totalTests=${totalTests}, failures=${totalFailures}, errors=${totalErrors}, skipped=${modSkipped}/${totalSkipped} (report: ${reportSummary})")
                 }
-                if (modTests < expectedCount) {
-                    throw new GradleException("NeoForge GameTest run (${targetLabel}) executed too few mod tests: modTests=${modTests}, expected>=${expectedCount}, totalTests=${totalTests} (report: ${reportSummary})")
+                if (modSkipped > 0) {
+                    throw new GradleException("NeoForge GameTest run (${targetLabel}) skipped ${modSkipped} mod test(s) (totalSkipped=${totalSkipped}, modTests=${modTests}, expected=${expectedCount}, report: ${reportSummary})")
                 }
-                logger.lifecycle("NeoForge GameTests passed (${targetLabel}): ${modTests} mod tests (expected >= ${expectedCount}, total=${totalTests}, report: ${reportSummary})")
+                if (modTests != expectedCount) {
+                    throw new GradleException("NeoForge GameTest run (${targetLabel}) executed unexpected mod test count: modTests=${modTests}, expected=${expectedCount}, totalTests=${totalTests} (report: ${reportSummary})")
+                }
+                def compatFallbacks = parseCompatFallbacks(new File(runDir, 'logs/latest.log'))
+                def compatSummary = compatFallbacks.isEmpty()
+                        ? 'compatFallbacks=0'
+                        : "compatFallbacks=${compatFallbacks.size()} [${compatFallbacks.join(', ')}]"
+                logger.lifecycle("NeoForge GameTests passed (${targetLabel}): ${modTests} mod tests (expected=${expectedCount}, skipped=0, total=${totalTests}, ${compatSummary}, report: ${reportSummary})")
                 return
             }
 
@@ -580,7 +612,7 @@ if (isNeoForge) {
                 failedCount += Integer.parseInt(failedMatcher.group(1))
             }
             if (failedCount > 0) {
-                throw new GradleException("NeoForge GameTest run (${targetLabel}) reported ${failedCount} failed required test(s) (expected>=${expectedCount}, log: ${latestLog.absolutePath})")
+                throw new GradleException("NeoForge GameTest run (${targetLabel}) reported ${failedCount} failed required test(s) (expected=${expectedCount}, log: ${latestLog.absolutePath})")
             }
 
             Integer totalPassed = null
@@ -588,7 +620,7 @@ if (isNeoForge) {
                 totalPassed = Integer.parseInt(allPassedMatcher.group(1))
             }
             if (totalPassed == null) {
-                throw new GradleException("NeoForge GameTest run (${targetLabel}) did not emit a recognized GameTest completion summary in ${latestLog.absolutePath} (expected>=${expectedCount} mod tests for '${modNamespace}')")
+                throw new GradleException("NeoForge GameTest run (${targetLabel}) did not emit a recognized GameTest completion summary in ${latestLog.absolutePath} (expected=${expectedCount} mod tests for '${modNamespace}')")
             }
 
             int modTests
@@ -605,7 +637,7 @@ if (isNeoForge) {
                     }
                 }
                 if (envTotal <= 0) {
-                    throw new GradleException("NeoForge GameTest run (${targetLabel}) did not emit recognized 1.21.5+ test environment lines in ${latestLog.absolutePath} (totalPassed=${totalPassed}, expected>=${expectedCount})")
+                    throw new GradleException("NeoForge GameTest run (${targetLabel}) did not emit recognized 1.21.5+ test environment lines in ${latestLog.absolutePath} (totalPassed=${totalPassed}, expected=${expectedCount})")
                 }
                 modTests = modEnvTests
             } else {
@@ -615,13 +647,13 @@ if (isNeoForge) {
                     rawEnabledNamespaces = enabledNamespacesMatcher.group(1)
                 }
                 if (rawEnabledNamespaces == null) {
-                    throw new GradleException("NeoForge GameTest run (${targetLabel}) did not emit an 'Enabled Gametest Namespaces' record in ${latestLog.absolutePath} to attribute passed tests to '${modNamespace}' (totalPassed=${totalPassed}, expected>=${expectedCount})")
+                    throw new GradleException("NeoForge GameTest run (${targetLabel}) did not emit an 'Enabled Gametest Namespaces' record in ${latestLog.absolutePath} to attribute passed tests to '${modNamespace}' (totalPassed=${totalPassed}, expected=${expectedCount})")
                 }
                 def enabledNamespaces = rawEnabledNamespaces.split(',')
                         .collect { it.trim() }
                         .findAll { !it.isEmpty() }
                 if (enabledNamespaces.size() != 1 || enabledNamespaces[0] != modNamespace) {
-                    throw new GradleException("NeoForge GameTest run (${targetLabel}) enabled GameTest namespaces ${enabledNamespaces} do not strictly match ['${modNamespace}'] in ${latestLog.absolutePath} (totalPassed=${totalPassed}, expected>=${expectedCount})")
+                    throw new GradleException("NeoForge GameTest run (${targetLabel}) enabled GameTest namespaces ${enabledNamespaces} do not strictly match ['${modNamespace}'] in ${latestLog.absolutePath} (totalPassed=${totalPassed}, expected=${expectedCount})")
                 }
                 def batchMatcher = (logText =~ /Running test batch '[^']+' \((\d+) tests?\)/)
                 int batchTotal = 0
@@ -629,15 +661,19 @@ if (isNeoForge) {
                     batchTotal += Integer.parseInt(batchMatcher.group(1))
                 }
                 if (batchTotal <= 0) {
-                    throw new GradleException("NeoForge GameTest run (${targetLabel}) did not emit recognized test batch lines in ${latestLog.absolutePath} (totalPassed=${totalPassed}, expected>=${expectedCount})")
+                    throw new GradleException("NeoForge GameTest run (${targetLabel}) did not emit recognized test batch lines in ${latestLog.absolutePath} (totalPassed=${totalPassed}, expected=${expectedCount})")
                 }
                 modTests = Math.min(totalPassed, batchTotal)
             }
 
-            if (modTests < expectedCount) {
-                throw new GradleException("NeoForge GameTest run (${targetLabel}) executed too few mod tests: modTests=${modTests}, expected>=${expectedCount}, total=${totalPassed} (log: ${latestLog.absolutePath})")
+            if (modTests != expectedCount) {
+                throw new GradleException("NeoForge GameTest run (${targetLabel}) executed unexpected mod test count: modTests=${modTests}, expected=${expectedCount}, total=${totalPassed} (log: ${latestLog.absolutePath})")
             }
-            logger.lifecycle("NeoForge GameTests passed (${targetLabel}): ${modTests} mod tests (expected >= ${expectedCount}, total=${totalPassed}, log: ${latestLog.absolutePath})")
+            def compatFallbacks = parseCompatFallbacks(latestLog)
+            def compatSummary = compatFallbacks.isEmpty()
+                    ? 'compatFallbacks=0'
+                    : "compatFallbacks=${compatFallbacks.size()} [${compatFallbacks.join(', ')}]"
+            logger.lifecycle("NeoForge GameTests passed (${targetLabel}): ${modTests} mod tests (expected=${expectedCount}, skipped=0, total=${totalPassed}, ${compatSummary}, log: ${latestLog.absolutePath})")
         }
     }
 
@@ -685,6 +721,7 @@ if (isNeoForge) {
     tasks.named('runGametest').configure {
         def reportFileProvider = gametestReportFile
         def eulaFileProvider = layout.buildDirectory.file('run/gametest/eula.txt')
+        def latestLogFileProvider = layout.buildDirectory.file('run/gametest/logs/latest.log')
         def expectedCount = expectedModGameTestCount
         def targetLabel = projectName
         def modNamespace = mod_id
@@ -694,6 +731,10 @@ if (isNeoForge) {
             def reportFile = reportFileProvider.get().asFile
             if (reportFile.exists()) {
                 reportFile.delete()
+            }
+            def latestLog = latestLogFileProvider.get().asFile
+            if (latestLog.exists()) {
+                latestLog.delete()
             }
             def eulaFile = eulaFileProvider.get().asFile
             eulaFile.parentFile?.mkdirs()
@@ -711,8 +752,11 @@ if (isNeoForge) {
             def testcases = doc.getElementsByTagName('testcase')
             int totalTests = testcases.length
             int modTests = 0
+            int totalSkipped = 0
+            int modSkipped = 0
             for (int i = 0; i < totalTests; i++) {
-                def attrs = testcases.item(i).attributes
+                def testcaseNode = testcases.item(i)
+                def attrs = testcaseNode.attributes
                 def testName = (attrs?.getNamedItem('name')?.nodeValue ?: '').toLowerCase(Locale.ROOT)
                 def className = (attrs?.getNamedItem('classname')?.nodeValue ?: '').toLowerCase(Locale.ROOT)
                 def isModTest = testName.startsWith("${modNamespace}:")
@@ -724,16 +768,37 @@ if (isNeoForge) {
                 if (isModTest) {
                     modTests++
                 }
+                if (testcaseNode instanceof org.w3c.dom.Element
+                        && ((org.w3c.dom.Element) testcaseNode).getElementsByTagName('skipped').length > 0) {
+                    totalSkipped++
+                    if (isModTest) {
+                        modSkipped++
+                    }
+                }
             }
             int totalFailures = doc.getElementsByTagName('failure').length
             int totalErrors = doc.getElementsByTagName('error').length
             if (totalFailures > 0 || totalErrors > 0) {
-                throw new GradleException("Fabric GameTest run (${targetLabel}) failed: modTests=${modTests}, expected>=${expectedCount}, totalTests=${totalTests}, failures=${totalFailures}, errors=${totalErrors} (report: ${reportFile.absolutePath})")
+                throw new GradleException("Fabric GameTest run (${targetLabel}) failed: modTests=${modTests}, expected=${expectedCount}, totalTests=${totalTests}, failures=${totalFailures}, errors=${totalErrors}, skipped=${modSkipped}/${totalSkipped} (report: ${reportFile.absolutePath})")
             }
-            if (totalTests <= 0 || modTests < expectedCount) {
-                throw new GradleException("Fabric GameTest run (${targetLabel}) executed too few mod tests: modTests=${modTests}, expected>=${expectedCount}, totalTests=${totalTests} (report: ${reportFile.absolutePath})")
+            if (modSkipped > 0) {
+                throw new GradleException("Fabric GameTest run (${targetLabel}) skipped ${modSkipped} mod test(s) (totalSkipped=${totalSkipped}, modTests=${modTests}, expected=${expectedCount}, report: ${reportFile.absolutePath})")
             }
-            logger.lifecycle("Fabric GameTests passed (${targetLabel}): ${modTests} mod tests (expected >= ${expectedCount}, total=${totalTests}, report: ${reportFile.absolutePath})")
+            if (totalTests <= 0 || modTests != expectedCount) {
+                throw new GradleException("Fabric GameTest run (${targetLabel}) executed unexpected mod test count: modTests=${modTests}, expected=${expectedCount}, totalTests=${totalTests} (report: ${reportFile.absolutePath})")
+            }
+            def compatFallbacks = [] as LinkedHashSet<String>
+            def latestLog = latestLogFileProvider.get().asFile
+            if (latestLog.isFile()) {
+                def fallbackMatcher = (latestLog.getText('UTF-8') =~ /\[IB_COMPAT_FALLBACK\]\s+test=([^\s]+)\s+missingMods=([^\s]+)/)
+                while (fallbackMatcher.find()) {
+                    compatFallbacks.add("${fallbackMatcher.group(1)} (missing: ${fallbackMatcher.group(2)})")
+                }
+            }
+            def compatSummary = compatFallbacks.isEmpty()
+                    ? 'compatFallbacks=0'
+                    : "compatFallbacks=${compatFallbacks.size()} [${compatFallbacks.join(', ')}]"
+            logger.lifecycle("Fabric GameTests passed (${targetLabel}): ${modTests} mod tests (expected=${expectedCount}, skipped=0, total=${totalTests}, ${compatSummary}, report: ${reportFile.absolutePath})")
         }
     }
 }

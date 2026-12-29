@@ -19,11 +19,16 @@ import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationRender
 import net.larsmans.infinitybuttons.client.animation.EasingCurves;
 import net.larsmans.infinitybuttons.client.animation.SecretButtonArticulatedRenderer;
 import net.larsmans.infinitybuttons.client.animation.TorchButtonArticulatedRenderer;
+import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
+import net.larsmans.infinitybuttons.compat.galosphere.GalosphereBlocks;
+import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
+import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsBlocks;
 import net.larsmans.infinitybuttons.compat.supplementaries.CrankButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.FaucetButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.HourglassButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesMechanismButton;
+import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageBlocks;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.core.BlockPos;
@@ -173,6 +178,42 @@ class CoreMechanismAnimationAndVfxTest {
                 ClientButtonAnimationRenderer.findArticulatedRenderer(InfinityButtonsBlocks.BOOKSHELF_SECRET_BUTTON.get().defaultBlockState())
         );
         assertNull(secretRenderer.resolveRenderLayer(InfinityButtonsBlocks.BOOKSHELF_SECRET_BUTTON.get().defaultBlockState()));
+
+        Block mcwLampSecret = TestBlockFactory.constructCompatTestBlock(McwLightsBlocks.MCWLIGHTS_WHITE_LAMP_SECRET_BUTTON);
+        Block galosphereChandelier = TestBlockFactory.constructCompatTestBlock(GalosphereBlocks.GALOSPHERE_CHANDELIER_BUTTON);
+        Block cobblemonMonitor = TestBlockFactory.constructCompatTestBlock(CobblemonBlocks.COBBLEMON_MONITOR_SECRET_BUTTON);
+        for (Block cutoutSecret : List.of(mcwLampSecret, galosphereChandelier, cobblemonMonitor)) {
+            BlockState cutoutState = cutoutSecret.defaultBlockState();
+            assertTrue(secretRenderer.supports(cutoutState),
+                    () -> "Expected SecretButtonArticulatedRenderer to support CUTOUT secret button " + cutoutSecret);
+            assertEquals(
+                    BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                    secretRenderer.resolveRenderLayer(cutoutState),
+                    () -> "Expected CUTOUT render layer for " + cutoutSecret
+            );
+        }
+
+        Block lootrBarrel = TestBlockFactory.constructCompatTestBlock(LootrBlocks.LOOTR_BARREL_SECRET_BUTTON);
+        Block tomsFilingCabinet = TestBlockFactory.constructCompatTestBlock(TomsStorageBlocks.TOMS_FILING_CABINET_SECRET_BUTTON);
+        Block tomsStorageTerminal = TestBlockFactory.constructCompatTestBlock(TomsStorageBlocks.TOMS_STORAGE_TERMINAL_BUTTON);
+        for (Block opaqueSecret : List.of(lootrBarrel, tomsFilingCabinet, tomsStorageTerminal)) {
+            BlockState opaqueState = opaqueSecret.defaultBlockState();
+            assertTrue(secretRenderer.supports(opaqueState),
+                    () -> "Expected SecretButtonArticulatedRenderer to support opaque secret button " + opaqueSecret);
+            assertNull(
+                    secretRenderer.resolveRenderLayer(opaqueState),
+                    () -> "Expected null render layer for opaque secret button " + opaqueSecret
+            );
+        }
+
+        Block lootrTrophy = TestBlockFactory.constructCompatTestBlock(LootrBlocks.LOOTR_TROPHY_BUTTON);
+        assertFalse(secretRenderer.supports(lootrTrophy.defaultBlockState()),
+                "LootrTrophyButton extends DecorativePropButton and must not be supported by SecretButtonArticulatedRenderer");
+        assertEquals(
+                BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                secretRenderer.resolveRenderLayer(lootrTrophy.defaultBlockState())
+        );
+
         ClientButtonAnimationManager.AnimationEntry secretEntry = new ClientButtonAnimationManager.AnimationEntry(
                 OVERWORLD,
                 BlockPos.ZERO,

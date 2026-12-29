@@ -51,6 +51,10 @@ public final class NetworkPayloadGameTestsRegistrar {
             GameTestRegistrarSupport.test(
                     "emergency_button_global_mode_broadcasts_alarm_payload_beyond_range",
                     NetworkPayloadGameTests::emergencyButtonGlobalModeBroadcastsAlarmPayloadBeyondRange
+            ),
+            GameTestRegistrarSupport.test(
+                    "player_login_sends_config_sync_payload",
+                    NetworkPayloadGameTests::playerLoginSendsConfigSyncPayload
             )
     );
 

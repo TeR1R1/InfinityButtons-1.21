@@ -4,6 +4,9 @@ import com.mojang.authlib.GameProfile;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.embedded.EmbeddedChannel;
 import io.netty.util.ReferenceCountUtil;
+//? if neoforge {
+import net.larsmans.infinitybuttons.IBEvents;
+//?}
 //? if neoforge && <1.21.5 {
 import net.larsmans.infinitybuttons.InfinityButtons;
 //?}
@@ -34,7 +37,9 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 /*import net.minecraft.network.chat.Component;
 *///?}
 //? if fabric {
-/*import net.fabricmc.fabric.impl.networking.RegistrationPayload;
+/*import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.fabric.impl.networking.RegistrationPayload;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 *///?}
 import net.minecraft.network.protocol.Packet;
@@ -64,6 +69,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 //?}
 //? if neoforge {
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
 //?}
 
@@ -655,6 +661,73 @@ public class NetworkPayloadGameTests {
             helper.succeed();
         } catch (IOException e) {
             fail(helper, "Failed to set temporary server config for GLOBAL alarm payload test: " + e.getMessage());
+        } finally {
+            if (session != null) {
+                closePlayerSession(level, session);
+            }
+            if (tempConfigDir != null) {
+                try {
+                    InfinityButtonsConfig.saveServer(tempConfigDir, originalConfig);
+                    InfinityButtonsConfig.loadServer(tempConfigDir);
+                } catch (IOException ignored) {
+                    // Best-effort restore.
+                }
+                try {
+                    Files.deleteIfExists(tempConfigDir.resolve(InfinityButtonsConfig.SERVER_FILE_NAME));
+                    Files.deleteIfExists(tempConfigDir);
+                } catch (IOException ignored) {
+                    // Best-effort cleanup.
+                }
+            }
+        }
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty")
+    //?}
+    public static void playerLoginSendsConfigSyncPayload(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        InfinityButtonsConfig.ServerConfig originalConfig = InfinityButtonsConfig.server();
+        Path tempConfigDir = null;
+        TestPlayerSession session = null;
+        try {
+            tempConfigDir = Files.createTempDirectory("ib-login-config-sync-gametest");
+            InfinityButtonsConfig.ServerConfig customConfig = new InfinityButtonsConfig.ServerConfig(
+                    AlarmEnum.GLOBAL,
+                    42,
+                    false,
+                    true,
+                    true,
+                    true
+            );
+            InfinityButtonsConfig.saveServer(tempConfigDir, customConfig);
+            InfinityButtonsConfig.loadServer(tempConfigDir);
+
+            session = createRealServerPlayerSession(level, GameType.SURVIVAL);
+            ServerPlayer serverPlayer = session.player();
+            EmbeddedChannel channel = session.channel();
+            drainOutboundMessages(channel);
+
+            //? if neoforge {
+            IBEvents.onPlayerLoggedIn(new PlayerEvent.PlayerLoggedInEvent(serverPlayer));
+            //?} else {
+            /*ServerPlayConnectionEvents.JOIN.invoker().onPlayReady(
+                    serverPlayer.connection,
+                    ServerPlayNetworking.getSender(serverPlayer),
+                    level.getServer()
+            );
+            *///?}
+
+            List<CustomPacketPayload> payloads = drainOutboundCustomPayloads(channel);
+            ConfigSyncPayload expected = ConfigSyncPayload.fromServerConfig(customConfig);
+            if (!payloads.contains(expected)) {
+                fail(helper, "Expected player login to dispatch " + expected + ", got " + payloads);
+                return;
+            }
+
+            helper.succeed();
+        } catch (IOException e) {
+            fail(helper, "Failed to set temporary server config for login config sync test: " + e.getMessage());
         } finally {
             if (session != null) {
                 closePlayerSession(level, session);

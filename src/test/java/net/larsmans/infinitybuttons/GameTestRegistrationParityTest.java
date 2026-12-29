@@ -66,6 +66,21 @@ class GameTestRegistrationParityTest {
     private static final Pattern FABRIC_EMPTY_TEMPLATE_ARG = Pattern.compile(
             "\\btemplate\\s*=\\s*FabricGameTest\\.EMPTY_STRUCTURE\\b"
     );
+    private static final Pattern TEMPLATE_ARG_ANY = Pattern.compile(
+            "\\btemplate\\s*="
+    );
+    private static final Pattern FABRIC_GE_1215_STRUCTURE_ARG = Pattern.compile(
+            "\\bstructure\\s*=\\s*(\"[^\"]+\"|[^,)\\s]+)"
+    );
+    private static final Set<String> ALLOWED_FABRIC_GE_1215_EMPTY_STRUCTURES = Set.of(
+            "\"fabric-gametest-api-v1:empty\"",
+            "\"infinitybuttons:empty\""
+    );
+    private static final Pattern REGISTER_TEST_FUNCTIONS_BINDING = Pattern.compile(
+            "@SubscribeEvent\\s+public\\s+static\\s+void\\s+registerTestFunctions\\s*\\(\\s*RegisterEvent\\s+(\\w+)\\s*\\)"
+                    + "\\s*\\{[^}]*GameTestRegistrarSupport\\.registerTestFunctions\\s*\\(\\s*\\1\\s*,\\s*\\w+\\s*\\)\\s*;[^}]*\\}",
+            Pattern.DOTALL
+    );
     private static final Pattern INT_CONSTANT = Pattern.compile(
             "\\bstatic\\s+final\\s+int\\s+(\\w+)\\s*=\\s*(\\d+)\\s*;"
     );
@@ -90,6 +105,9 @@ class GameTestRegistrationParityTest {
         Path gametestDir = repoRoot.resolve("src/gametest/java/net/larsmans/infinitybuttons/gametest");
         Map<String, String> rawSources = loadJavaSources(gametestDir);
         assertFalse(rawSources.isEmpty(), "Expected GameTest sources under " + gametestDir);
+
+        Path emptyStructure = repoRoot.resolve("src/gametest/resources/data/infinitybuttons/structure/empty.nbt");
+        assertTrue(Files.isRegularFile(emptyStructure), "Missing GameTest empty structure file: " + emptyStructure);
 
         ExpectedCounts expectedCounts = parseExpectedCounts(repoRoot.resolve("build.gradle"));
         List<String> failures = verifyRegistrationParity(rawSources, expectedCounts);
@@ -301,6 +319,73 @@ class GameTestRegistrationParityTest {
                 "Expected failure message to report missing Fabric EMPTY_STRUCTURE template, got: " + failures);
     }
 
+    @Test
+    void testNegativeParserDetectsGe1215OnlyMethodDrift() {
+        Map<String, String> sources = createMinimalValidSources();
+        String original = sources.get("SampleGameTests.java");
+        String mutated = original.replace(
+                "    //? if neoforge && <1.21.5 {\n    @GameTest(template = \"empty\", timeoutTicks = 200)\n    //?}\n    public static void beta(GameTestHelper helper) {\n    }\n}",
+                "    //? if neoforge && <1.21.5 {\n    @GameTest(template = \"empty\", timeoutTicks = 200)\n    //?}\n    public static void beta(GameTestHelper helper) {\n    }\n\n"
+                        + "    //? if >=1.21.5 {\n    /*public static void gammaGeOnly(GameTestHelper helper) {\n    }\n    *///?}\n}"
+        );
+        assertFalse(original.equals(mutated), "Test fixture mutation must add >=1.21.5-only method");
+        sources.put("SampleGameTests.java", mutated);
+
+        List<String> failures = verifyRegistrationParity(sources, new ExpectedCounts(2, 2));
+        assertTrue(failures.stream().anyMatch(msg -> msg.contains("NeoForge >=1.21.5")
+                        && msg.contains("SampleGameTests.gammaGeOnly")),
+                "Expected NeoForge >=1.21.5 missing registration for SampleGameTests.gammaGeOnly, got: " + failures);
+        assertTrue(failures.stream().anyMatch(msg -> msg.contains("Fabric >=1.21.5")
+                        && msg.contains("SampleGameTests.gammaGeOnly")),
+                "Expected Fabric >=1.21.5 missing registration for SampleGameTests.gammaGeOnly, got: " + failures);
+    }
+
+    @Test
+    void testNegativeParserDetectsMissingRegisterTestFunctionsBinding() {
+        Map<String, String> sources = createMinimalValidSources();
+        String original = sources.get("SampleGameTestsRegistrar.java");
+        String mutated = original.replace(
+                "    @SubscribeEvent\n    public static void registerTestFunctions(RegisterEvent event) {\n        GameTestRegistrarSupport.registerTestFunctions(event, TESTS);\n    }\n",
+                ""
+        );
+        assertFalse(original.equals(mutated), "Test fixture mutation must remove registerTestFunctions binding");
+        sources.put("SampleGameTestsRegistrar.java", mutated);
+
+        List<String> failures = verifyRegistrationParity(sources, new ExpectedCounts(2, 2));
+        assertFalse(failures.isEmpty(), "Expected parity failure when registerTestFunctions binding is missing");
+        assertTrue(failures.stream().anyMatch(msg -> msg.contains("SampleGameTestsRegistrar.java")
+                        && msg.contains("registerTestFunctions")),
+                "Expected failure message to report missing registerTestFunctions binding, got: " + failures);
+    }
+
+    @Test
+    void testNegativeParserDetectsInvalidFabricGe1215StructureConfig() {
+        Map<String, String> sources = createMinimalValidSources();
+        String original = sources.get(FABRIC_WRAPPER_FILE);
+        String mutatedCustomStructure = original.replace(
+                "@GameTest(maxTicks = 200)",
+                "@GameTest(structure = \"infinitybuttons:nonexistent\", maxTicks = 200)"
+        );
+        assertFalse(original.equals(mutatedCustomStructure), "Test fixture mutation must set invalid structure");
+        sources.put(FABRIC_WRAPPER_FILE, mutatedCustomStructure);
+
+        List<String> customStructureFailures = verifyRegistrationParity(sources, new ExpectedCounts(2, 2));
+        assertTrue(customStructureFailures.stream().anyMatch(msg -> msg.contains("SampleGameTests.beta")
+                        && msg.contains("structure")),
+                "Expected failure message for invalid Fabric >=1.21.5 structure, got: " + customStructureFailures);
+
+        Map<String, String> legacyTemplateSources = createMinimalValidSources();
+        legacyTemplateSources.put(FABRIC_WRAPPER_FILE, original.replace(
+                "@GameTest(maxTicks = 200)",
+                "@GameTest(template = FabricGameTest.EMPTY_STRUCTURE, maxTicks = 200)"
+        ));
+
+        List<String> legacyTemplateFailures = verifyRegistrationParity(legacyTemplateSources, new ExpectedCounts(2, 2));
+        assertTrue(legacyTemplateFailures.stream().anyMatch(msg -> msg.contains("SampleGameTests.beta")
+                        && msg.contains("template")),
+                "Expected failure message for legacy template arg on Fabric >=1.21.5, got: " + legacyTemplateFailures);
+    }
+
     static List<String> verifyRegistrationParity(Map<String, String> rawSources, ExpectedCounts expectedCounts) {
         List<String> failures = new ArrayList<>();
 
@@ -310,19 +395,23 @@ class GameTestRegistrationParityTest {
         ParsedSurface fabricLt = extractFabricSurface(rawSources, Target.FABRIC_LT_1215, false, failures);
         ParsedSurface fabricGe = extractFabricSurface(rawSources, Target.FABRIC_GE_1215, true, failures);
 
-        Set<String> neoForgeAvailable = extractAvailableTestMethods(rawSources, Target.NEOFORGE_LT_1215);
-        Set<String> fabricAvailable = extractAvailableTestMethods(rawSources, Target.FABRIC_LT_1215);
+        Set<String> neoForgeLtAvailable = extractAvailableTestMethods(rawSources, Target.NEOFORGE_LT_1215);
+        Set<String> neoForgeGeAvailable = extractAvailableTestMethods(rawSources, Target.NEOFORGE_GE_1215);
+        Set<String> fabricLtAvailable = extractAvailableTestMethods(rawSources, Target.FABRIC_LT_1215);
+        Set<String> fabricGeAvailable = extractAvailableTestMethods(rawSources, Target.FABRIC_GE_1215);
 
         compareExactSurface("NeoForge <1.21.5", neoForgeLt, "NeoForge >=1.21.5", neoForgeGe, failures);
         compareExactSurface("Fabric <1.21.5", fabricLt, "Fabric >=1.21.5", fabricGe, failures);
 
-        compareAgainstAvailable("NeoForge <1.21.5", neoForgeLt.timeoutsByMethod().keySet(), neoForgeAvailable, failures);
-        compareAgainstAvailable("NeoForge >=1.21.5", neoForgeGe.timeoutsByMethod().keySet(), neoForgeAvailable, failures);
-        compareAgainstAvailable("Fabric <1.21.5", fabricLt.timeoutsByMethod().keySet(), fabricAvailable, failures);
-        compareAgainstAvailable("Fabric >=1.21.5", fabricGe.timeoutsByMethod().keySet(), fabricAvailable, failures);
+        compareAgainstAvailable("NeoForge <1.21.5", neoForgeLt.timeoutsByMethod().keySet(), neoForgeLtAvailable, failures);
+        compareAgainstAvailable("NeoForge >=1.21.5", neoForgeGe.timeoutsByMethod().keySet(), neoForgeGeAvailable, failures);
+        compareAgainstAvailable("Fabric <1.21.5", fabricLt.timeoutsByMethod().keySet(), fabricLtAvailable, failures);
+        compareAgainstAvailable("Fabric >=1.21.5", fabricGe.timeoutsByMethod().keySet(), fabricGeAvailable, failures);
 
-        Set<String> sharedMethods = new TreeSet<>(neoForgeAvailable);
-        sharedMethods.retainAll(fabricAvailable);
+        Set<String> sharedMethods = new TreeSet<>(neoForgeLtAvailable);
+        sharedMethods.retainAll(neoForgeGeAvailable);
+        sharedMethods.retainAll(fabricLtAvailable);
+        sharedMethods.retainAll(fabricGeAvailable);
         for (String method : sharedMethods) {
             Integer nfLtTicks = neoForgeLt.timeoutsByMethod().get(method);
             Integer nfGeTicks = neoForgeGe.timeoutsByMethod().get(method);
@@ -491,6 +580,11 @@ class GameTestRegistrationParityTest {
             if (!evaluated.contains("@EventBusSubscriber")) {
                 continue;
             }
+            if (!REGISTER_TEST_FUNCTIONS_BINDING.matcher(evaluated).find()) {
+                failures.add("NeoForge >=1.21.5 registrar " + fileName
+                        + " must declare @SubscribeEvent public static void registerTestFunctions(RegisterEvent event)"
+                        + " calling GameTestRegistrarSupport.registerTestFunctions(event, ...)");
+            }
 
             Map<String, Integer> constants = parseIntConstants(evaluated);
             int registrarMaxTicks = resolveRegistrarMaxTicks(fileName, evaluated, constants, defaultMaxTicks, failures);
@@ -547,6 +641,22 @@ class GameTestRegistrationParityTest {
                 failures.add(surfaceLabel + " @GameTest on wrapper '" + wrapperMethod + "' (" + key
                         + ") in " + FABRIC_WRAPPER_FILE
                         + " must specify template = FabricGameTest.EMPTY_STRUCTURE");
+            }
+            if (is1215OrNewer) {
+                if (TEMPLATE_ARG_ANY.matcher(annotationArgs).find()) {
+                    failures.add(surfaceLabel + " @GameTest on wrapper '" + wrapperMethod + "' (" + key
+                            + ") in " + FABRIC_WRAPPER_FILE
+                            + " must not use legacy template = ... parameter on >=1.21.5");
+                }
+                Matcher structureMatcher = FABRIC_GE_1215_STRUCTURE_ARG.matcher(annotationArgs);
+                if (structureMatcher.find()) {
+                    String structureExpr = structureMatcher.group(1).trim();
+                    if (!ALLOWED_FABRIC_GE_1215_EMPTY_STRUCTURES.contains(structureExpr)) {
+                        failures.add(surfaceLabel + " @GameTest on wrapper '" + wrapperMethod + "' (" + key
+                                + ") in " + FABRIC_WRAPPER_FILE
+                                + " specifies non-empty structure = " + structureExpr);
+                    }
+                }
             }
             Pattern argPattern = is1215OrNewer ? MAX_TICKS_ARG : TIMEOUT_TICKS_ARG;
             int timeoutTicks = parseNamedIntArg(annotationArgs, argPattern, DEFAULT_TIMEOUT_TICKS);
@@ -825,6 +935,11 @@ class GameTestRegistrationParityTest {
                     private static final List<GameTestRegistrarSupport.TestEntry> TESTS = List.of(
                             GameTestRegistrarSupport.test("alpha_test", SampleGameTests::alpha)
                     );
+                    @SubscribeEvent
+                    public static void registerTestFunctions(RegisterEvent event) {
+                        GameTestRegistrarSupport.registerTestFunctions(event, TESTS);
+                    }
+                    @SubscribeEvent
                     public static void registerGameTests(RegisterGameTestsEvent event) {
                         GameTestRegistrarSupport.registerGameTests(
                                 event,
@@ -844,6 +959,11 @@ class GameTestRegistrationParityTest {
                     private static final List<GameTestRegistrarSupport.TestEntry> TESTS = List.of(
                             GameTestRegistrarSupport.test("beta_test", SampleGameTests::beta)
                     );
+                    @SubscribeEvent
+                    public static void registerTestFunctions(RegisterEvent event) {
+                        GameTestRegistrarSupport.registerTestFunctions(event, TESTS);
+                    }
+                    @SubscribeEvent
                     public static void registerGameTests(RegisterGameTestsEvent event) {
                         GameTestRegistrarSupport.registerGameTests(event, "extended", MAX_TICKS, TESTS);
                     }
