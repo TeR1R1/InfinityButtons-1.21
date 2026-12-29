@@ -82,6 +82,42 @@
     {
       "id": "infinitybuttons:glowing_yellow_bioshroom_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:blue_enchanted_imbued_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:green_enchanted_imbued_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:frosted_amber_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:blue_enchanted_bookshelf_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:chiseled_dacite_brick_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:chiseled_red_rock_brick_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:chiseled_frosted_amber_brick_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:bwg_black_sand_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:bwg_black_sand_large_button",
+      "required": false
     }
   ]
 }

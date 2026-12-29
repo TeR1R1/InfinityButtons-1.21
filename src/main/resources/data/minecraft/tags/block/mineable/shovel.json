@@ -38,6 +38,14 @@
     {
       "id": "infinitybuttons:black_sand_large_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:bwg_black_sand_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:bwg_black_sand_large_button",
+      "required": false
     }
   ]
 }

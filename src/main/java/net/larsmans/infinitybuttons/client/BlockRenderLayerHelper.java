@@ -22,6 +22,9 @@ import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureComp
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopCompat;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
+import net.larsmans.infinitybuttons.compat.bwg.BwgArcaneButton;
+import net.larsmans.infinitybuttons.compat.bwg.BwgBlocks;
+import net.larsmans.infinitybuttons.compat.bwg.BwgCompat;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonBlocks;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonCompat;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonSecretButton;
@@ -121,6 +124,9 @@ public final class BlockRenderLayerHelper {
         if (block instanceof AetherCelestialButton celestialButton) {
             return celestialButton.isTranslucent() ? RenderLayer.TRANSLUCENT : RenderLayer.CUTOUT;
         }
+        if (block instanceof BwgArcaneButton arcaneButton) {
+            return arcaneButton.isTranslucent() ? RenderLayer.TRANSLUCENT : RenderLayer.CUTOUT;
+        }
         if (block instanceof GalosphereSecretButton galosphereButton) {
             return galosphereButton.isCutout() ? RenderLayer.CUTOUT : null;
         }
@@ -167,6 +173,7 @@ public final class BlockRenderLayerHelper {
                 || AdAstraButton.class.isAssignableFrom(blockClass)
                 || EternalStarlightButton.class.isAssignableFrom(blockClass)
                 || RegionsUnexploredBiomeButton.class.isAssignableFrom(blockClass)
+                || BwgArcaneButton.class.isAssignableFrom(blockClass)
                 || CopperRodButton.class.isAssignableFrom(blockClass)
                 || HandcraftedTrophyButton.class.isAssignableFrom(blockClass)
                 || McwLightsSecretButton.class.isAssignableFrom(blockClass)
@@ -261,6 +268,9 @@ public final class BlockRenderLayerHelper {
         }
         if (modLoadedPredicate.test(RegionsUnexploredCompat.REGIONS_UNEXPLORED_MOD_ID)) {
             registerEntries(RegionsUnexploredBlocks.BLOCKS.getEntries(), blockResolver, registrar);
+        }
+        if (modLoadedPredicate.test(BwgCompat.BWG_MOD_ID)) {
+            registerEntries(BwgBlocks.BLOCKS.getEntries(), blockResolver, registrar);
         }
         //? if neoforge {
         if (modLoadedPredicate.test(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID)) {

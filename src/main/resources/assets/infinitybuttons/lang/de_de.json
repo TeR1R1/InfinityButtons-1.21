@@ -533,5 +533,17 @@
   "infinitybuttons.tooltip.glowing_blue_bioshroom_button": "Strahlt ein sanftes blaues Biolumineszenzlicht aus, das beim Drücken heller wird.",
   "infinitybuttons.tooltip.glowing_green_bioshroom_button": "Strahlt ein sanftes grünes Biolumineszenzlicht aus, das beim Drücken heller wird.",
   "infinitybuttons.tooltip.glowing_pink_bioshroom_button": "Strahlt ein sanftes rosa Biolumineszenzlicht aus, das beim Drücken heller wird.",
-  "infinitybuttons.tooltip.glowing_yellow_bioshroom_button": "Strahlt ein sanftes gelbes Biolumineszenzlicht aus, das beim Drücken heller wird."
+  "infinitybuttons.tooltip.glowing_yellow_bioshroom_button": "Strahlt ein sanftes gelbes Biolumineszenzlicht aus, das beim Drücken heller wird.",
+  "block.infinitybuttons.blue_enchanted_imbued_button": "Blauer verzauberter durchdrungener Knopf",
+  "block.infinitybuttons.green_enchanted_imbued_button": "Grüner verzauberter durchdrungener Knopf",
+  "block.infinitybuttons.frosted_amber_button": "Frostbernsteinknopf",
+  "block.infinitybuttons.blue_enchanted_bookshelf_secret_button": "Blauer verzauberter Bücherregal-Geheimknopf",
+  "block.infinitybuttons.chiseled_dacite_brick_secret_button": "Gemeißelter Dazitziegel-Geheimknopf",
+  "block.infinitybuttons.chiseled_red_rock_brick_secret_button": "Gemeißelter Rotgesteinsziegel-Geheimknopf",
+  "block.infinitybuttons.chiseled_frosted_amber_brick_secret_button": "Gemeißelter Frostbernsteinziegel-Geheimknopf",
+  "block.infinitybuttons.bwg_black_sand_button": "BWG-Schwarzsandknopf",
+  "block.infinitybuttons.bwg_black_sand_large_button": "Großer BWG-Schwarzsandknopf",
+  "infinitybuttons.tooltip.blue_enchanted_imbued_button": "Strahlt beim Drücken blaue arkane Runen und leuchtende Verzauberungsresonanz aus.",
+  "infinitybuttons.tooltip.green_enchanted_imbued_button": "Strahlt beim Drücken smaragdgrüne arkane Runen und leuchtende Verzauberungsresonanz aus.",
+  "infinitybuttons.tooltip.frosted_amber_button": "Ein durchscheinender Frostbernstein-Kristallknopf, der Schneeflocken und eisige Klänge freisetzt."
 }

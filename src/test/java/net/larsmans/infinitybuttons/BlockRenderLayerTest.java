@@ -32,6 +32,9 @@ import net.larsmans.infinitybuttons.compat.anotherfurniture.ServiceBellButton;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopCompat;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
+import net.larsmans.infinitybuttons.compat.bwg.BwgArcaneButton;
+import net.larsmans.infinitybuttons.compat.bwg.BwgBlocks;
+import net.larsmans.infinitybuttons.compat.bwg.BwgCompat;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonBlocks;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonCompat;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonSecretButton;
@@ -839,6 +842,40 @@ class BlockRenderLayerTest {
     }
 
     @Test
+    void testBwgArcaneButtonsClassifyAsTranslucentAndCutoutAndOthersAsOpaque() {
+        assertEquals(9, BwgBlocks.BLOCKS.getEntries().size(),
+                "Expected 9 Oh The Biomes We've Gone compat blocks");
+        assertEquals(
+                BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                BlockRenderLayerHelper.classifyType(BwgArcaneButton.class)
+        );
+        assertTrue(BlockRenderLayerHelper.isCutoutBlockType(BwgArcaneButton.class));
+
+        for (RegistryEntry<? extends Block> entry : BwgBlocks.BLOCKS.getEntries()) {
+            Block block = TestBlockFactory.constructCompatTestBlock(entry);
+            if (block instanceof BwgArcaneButton arcaneButton) {
+                BlockRenderLayerHelper.RenderLayer expected = arcaneButton.isTranslucent()
+                        ? BlockRenderLayerHelper.RenderLayer.TRANSLUCENT
+                        : BlockRenderLayerHelper.RenderLayer.CUTOUT;
+                assertEquals(
+                        expected,
+                        BlockRenderLayerHelper.classify(block),
+                        () -> "Expected " + expected + " render layer for BWG arcane button " + entry.getId()
+                );
+            } else {
+                assertNull(
+                        BlockRenderLayerHelper.classify(block),
+                        () -> "Expected null render layer for opaque BWG block " + entry.getId()
+                );
+                assertFalse(
+                        BlockRenderLayerHelper.isCutoutBlock(block),
+                        () -> "Expected isCutoutBlock=false for opaque BWG block " + entry.getId()
+                );
+            }
+        }
+    }
+
+    @Test
     void testAllBlockModelsUseMinecraftNamespacedRenderType() throws IOException {
         Path blockModelsDir = resolveAssetsDirectory().resolve("models/block");
         assertTrue(Files.isDirectory(blockModelsDir), "Expected block models directory");
@@ -1169,14 +1206,15 @@ class BlockRenderLayerTest {
         compatBranches.put(AdAstraCompat.AD_ASTRA_MOD_ID, AdAstraBlocks.BLOCKS);
         compatBranches.put(EternalStarlightCompat.ETERNAL_STARLIGHT_MOD_ID, EternalStarlightBlocks.BLOCKS);
         compatBranches.put(RegionsUnexploredCompat.REGIONS_UNEXPLORED_MOD_ID, RegionsUnexploredBlocks.BLOCKS);
+        compatBranches.put(BwgCompat.BWG_MOD_ID, BwgBlocks.BLOCKS);
         //? if neoforge {
         compatBranches.put(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, TwilightForestBlocks.BLOCKS);
         //?}
 
         //? if neoforge {
-        assertEquals(22, compatBranches.size(), "Expected all 22 compat branches on NeoForge");
+        assertEquals(23, compatBranches.size(), "Expected all 23 compat branches on NeoForge");
         //?} else {
-        /*assertEquals(21, compatBranches.size(), "Expected all 21 compat branches on Fabric");
+        /*assertEquals(22, compatBranches.size(), "Expected all 22 compat branches on Fabric");
         *///?}
 
         Set<String> coreEntryPaths = new HashSet<>();

@@ -9,6 +9,8 @@ import net.larsmans.infinitybuttons.compat.aether.AetherCelestialAnimation;
 import net.larsmans.infinitybuttons.compat.aether.AetherCelestialButton;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyAnimation;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
+import net.larsmans.infinitybuttons.compat.bwg.BwgArcaneAnimation;
+import net.larsmans.infinitybuttons.compat.bwg.BwgArcaneButton;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerAnimation;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerButton;
 import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightAnimation;
@@ -46,6 +48,7 @@ class CompatRendererAnimationPolicyTest {
             "net.larsmans.infinitybuttons.compat.aether.client.AetherCelestialBlockEntityRenderer",
             "net.larsmans.infinitybuttons.compat.anotherfurniture.client.AnotherFurnitureMechanismBlockEntityRenderer",
             "net.larsmans.infinitybuttons.compat.bop.client.BopFantasyBlockEntityRenderer",
+            "net.larsmans.infinitybuttons.compat.bwg.client.BwgArcaneBlockEntityRenderer",
             "net.larsmans.infinitybuttons.compat.deeperdarker.client.DeeperDarkerBlockEntityRenderer",
             "net.larsmans.infinitybuttons.compat.eternalstarlight.client.EternalStarlightBlockEntityRenderer",
             "net.larsmans.infinitybuttons.compat.regionsunexplored.client.RegionsUnexploredBiomeBlockEntityRenderer",
@@ -60,6 +63,7 @@ class CompatRendererAnimationPolicyTest {
             "net.larsmans.infinitybuttons.compat.ad_astra.client.AdAstraButtonBlockEntityRenderer",
             "net.larsmans.infinitybuttons.compat.aether.client.AetherCelestialBlockEntityRenderer",
             "net.larsmans.infinitybuttons.compat.bop.client.BopFantasyBlockEntityRenderer",
+            "net.larsmans.infinitybuttons.compat.bwg.client.BwgArcaneBlockEntityRenderer",
             "net.larsmans.infinitybuttons.compat.deeperdarker.client.DeeperDarkerBlockEntityRenderer",
             "net.larsmans.infinitybuttons.compat.eternalstarlight.client.EternalStarlightBlockEntityRenderer",
             "net.larsmans.infinitybuttons.compat.regionsunexplored.client.RegionsUnexploredBiomeBlockEntityRenderer",
@@ -120,6 +124,32 @@ class CompatRendererAnimationPolicyTest {
                 assertEquals(0.0f, pose.tiltZDeg(), EPSILON);
                 assertEquals(0.0f, pose.accentSpinDeg(), EPSILON);
             }
+        }
+    }
+
+    @Test
+    void testBwgArcaneStaticAndRestPosesAreFiniteAndStill() {
+        for (BwgArcaneButton.Variant variant : BwgArcaneButton.Variant.values()) {
+            BwgArcaneAnimation.BwgArcanePose rest =
+                    BwgArcaneAnimation.BwgArcanePose.restFor(variant);
+            BwgArcaneAnimation.BwgArcanePose staticUnpressed =
+                    BwgArcaneAnimation.BwgArcanePose.staticFor(variant, false);
+            BwgArcaneAnimation.BwgArcanePose staticPressed =
+                    BwgArcaneAnimation.BwgArcanePose.staticFor(variant, true);
+
+            assertEquals(staticUnpressed, rest);
+            assertEquals(0.0f, staticUnpressed.tiltXDeg());
+            assertEquals(0.0f, staticUnpressed.tiltZDeg());
+            assertEquals(0.0f, staticPressed.tiltXDeg());
+            assertEquals(0.0f, staticPressed.tiltZDeg());
+            assertEquals(1.0f, staticUnpressed.scaleXZ());
+            assertEquals(1.0f, staticUnpressed.scaleY());
+            assertEquals(1.0f, staticPressed.scaleXZ());
+            assertEquals(1.0f, staticPressed.scaleY());
+            assertTrue(staticPressed.buttonHeightPx() < staticUnpressed.buttonHeightPx(),
+                    "Pressed static pose should sit lower than unpressed static pose for " + variant);
+            assertTrue(staticPressed.glowAlpha() > staticUnpressed.glowAlpha(),
+                    "Pressed static pose should glow brighter than unpressed static pose for " + variant);
         }
     }
 

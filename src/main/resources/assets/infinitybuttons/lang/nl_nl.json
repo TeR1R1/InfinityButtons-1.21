@@ -533,5 +533,17 @@
   "infinitybuttons.tooltip.glowing_blue_bioshroom_button": "Straalt een zachte blauwe gloed uit die feller wordt bij indrukken.",
   "infinitybuttons.tooltip.glowing_green_bioshroom_button": "Straalt een zachte groene gloed uit die feller wordt bij indrukken.",
   "infinitybuttons.tooltip.glowing_pink_bioshroom_button": "Straalt een zachte roze gloed uit die feller wordt bij indrukken.",
-  "infinitybuttons.tooltip.glowing_yellow_bioshroom_button": "Straalt een zachte gele gloed uit die feller wordt bij indrukken."
+  "infinitybuttons.tooltip.glowing_yellow_bioshroom_button": "Straalt een zachte gele gloed uit die feller wordt bij indrukken.",
+  "block.infinitybuttons.blue_enchanted_imbued_button": "Blauwe betoverde doordrenkte knop",
+  "block.infinitybuttons.green_enchanted_imbued_button": "Groene betoverde doordrenkte knop",
+  "block.infinitybuttons.frosted_amber_button": "Bevroren barnsteenknop",
+  "block.infinitybuttons.blue_enchanted_bookshelf_secret_button": "Blauwe betoverde boekenkast-geheime knop",
+  "block.infinitybuttons.chiseled_dacite_brick_secret_button": "Gebeitelde dacietbaksteen-geheime knop",
+  "block.infinitybuttons.chiseled_red_rock_brick_secret_button": "Gebeitelde rode-rotsbaksteen-geheime knop",
+  "block.infinitybuttons.chiseled_frosted_amber_brick_secret_button": "Gebeitelde bevroren-barnsteenbaksteen-geheime knop",
+  "block.infinitybuttons.bwg_black_sand_button": "BWG zwart-zandknop",
+  "block.infinitybuttons.bwg_black_sand_large_button": "Grote BWG zwart-zandknop",
+  "infinitybuttons.tooltip.blue_enchanted_imbued_button": "Straalt blauwe magische runen en lichtgevende resonantie uit wanneer ingedrukt.",
+  "infinitybuttons.tooltip.green_enchanted_imbued_button": "Straalt smaragdgroene magische runen en lichtgevende resonantie uit wanneer ingedrukt.",
+  "infinitybuttons.tooltip.frosted_amber_button": "Een doorschijnende bevroren barnsteenkristalknop die sneeuwvlokken en ijzige klanken verspreidt."
 }

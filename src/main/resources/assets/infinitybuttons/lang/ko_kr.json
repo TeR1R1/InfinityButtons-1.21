@@ -533,5 +533,17 @@
   "infinitybuttons.tooltip.glowing_blue_bioshroom_button": "부드러운 파란빛을 내며 누르면 더 밝게 빛납니다.",
   "infinitybuttons.tooltip.glowing_green_bioshroom_button": "부드러운 초록빛을 내며 누르면 더 밝게 빛납니다.",
   "infinitybuttons.tooltip.glowing_pink_bioshroom_button": "부드러운 분홍빛을 내며 누르면 더 밝게 빛납니다.",
-  "infinitybuttons.tooltip.glowing_yellow_bioshroom_button": "부드러운 노란빛을 내며 누르면 더 밝게 빛납니다."
+  "infinitybuttons.tooltip.glowing_yellow_bioshroom_button": "부드러운 노란빛을 내며 누르면 더 밝게 빛납니다.",
+  "block.infinitybuttons.blue_enchanted_imbued_button": "푸른 마법 주입 버튼",
+  "block.infinitybuttons.green_enchanted_imbued_button": "초록 마법 주입 버튼",
+  "block.infinitybuttons.frosted_amber_button": "서리 호박 버튼",
+  "block.infinitybuttons.blue_enchanted_bookshelf_secret_button": "푸른 마법 책장 비밀 버튼",
+  "block.infinitybuttons.chiseled_dacite_brick_secret_button": "조각된 데이사이트 벽돌 비밀 버튼",
+  "block.infinitybuttons.chiseled_red_rock_brick_secret_button": "조각된 붉은 암석 벽돌 비밀 버튼",
+  "block.infinitybuttons.chiseled_frosted_amber_brick_secret_button": "조각된 서리 호박 벽돌 비밀 버튼",
+  "block.infinitybuttons.bwg_black_sand_button": "BWG 검은 모래 버튼",
+  "block.infinitybuttons.bwg_black_sand_large_button": "BWG 대형 검은 모래 버튼",
+  "infinitybuttons.tooltip.blue_enchanted_imbued_button": "누르면 푸른 비전 룬과 빛나는 마법 공명이 퍼집니다.",
+  "infinitybuttons.tooltip.green_enchanted_imbued_button": "누르면 에메랄드빛 비전 룬과 빛나는 마법 공명이 퍼집니다.",
+  "infinitybuttons.tooltip.frosted_amber_button": "누르면 눈송이와 서리 종소리가 퍼지는 반투명 서리 호박 수정 버튼입니다."
 }

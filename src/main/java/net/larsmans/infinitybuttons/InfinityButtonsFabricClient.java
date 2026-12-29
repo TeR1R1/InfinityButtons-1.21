@@ -25,6 +25,9 @@ import net.larsmans.infinitybuttons.compat.anotherfurniture.client.AnotherFurnit
 import net.larsmans.infinitybuttons.compat.bop.BopBlockEntities;
 import net.larsmans.infinitybuttons.compat.bop.BopCompat;
 import net.larsmans.infinitybuttons.compat.bop.client.BopFantasyBlockEntityRenderer;
+import net.larsmans.infinitybuttons.compat.bwg.BwgBlockEntities;
+import net.larsmans.infinitybuttons.compat.bwg.BwgCompat;
+import net.larsmans.infinitybuttons.compat.bwg.client.BwgArcaneBlockEntityRenderer;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlockEntities;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerCompat;
 import net.larsmans.infinitybuttons.compat.deeperdarker.client.DeeperDarkerBlockEntityRenderer;
@@ -175,6 +178,12 @@ public class InfinityButtonsFabricClient implements ClientModInitializer {
             BlockEntityRenderers.register(
                     RegionsUnexploredBlockEntities.REGIONS_UNEXPLORED_BIOME_BUTTON.get(),
                     RegionsUnexploredBiomeBlockEntityRenderer::new
+            );
+        }
+        if (IBServices.PLATFORM.isModLoaded(BwgCompat.BWG_MOD_ID)) {
+            BlockEntityRenderers.register(
+                    BwgBlockEntities.BWG_ARCANE_BUTTON.get(),
+                    BwgArcaneBlockEntityRenderer::new
             );
         }
     }

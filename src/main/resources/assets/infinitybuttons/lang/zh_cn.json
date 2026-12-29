@@ -533,5 +533,17 @@
   "infinitybuttons.tooltip.glowing_blue_bioshroom_button": "散发柔和蓝色微光，按下时亮度增强并释放孢子。",
   "infinitybuttons.tooltip.glowing_green_bioshroom_button": "散发柔和绿色微光，按下时亮度增强并释放孢子。",
   "infinitybuttons.tooltip.glowing_pink_bioshroom_button": "散发柔和粉色微光，按下时亮度增强并释放孢子。",
-  "infinitybuttons.tooltip.glowing_yellow_bioshroom_button": "散发柔和黄色微光，按下时亮度增强并释放孢子。"
+  "infinitybuttons.tooltip.glowing_yellow_bioshroom_button": "散发柔和黄色微光，按下时亮度增强并释放孢子。",
+  "block.infinitybuttons.blue_enchanted_imbued_button": "蓝色附魔灌注按钮",
+  "block.infinitybuttons.green_enchanted_imbued_button": "绿色附魔灌注按钮",
+  "block.infinitybuttons.frosted_amber_button": "霜冻琥珀按钮",
+  "block.infinitybuttons.blue_enchanted_bookshelf_secret_button": "蓝色附魔书架秘密按钮",
+  "block.infinitybuttons.chiseled_dacite_brick_secret_button": "雕纹英安岩砖秘密按钮",
+  "block.infinitybuttons.chiseled_red_rock_brick_secret_button": "雕纹红岩砖秘密按钮",
+  "block.infinitybuttons.chiseled_frosted_amber_brick_secret_button": "雕纹霜冻琥珀砖秘密按钮",
+  "block.infinitybuttons.bwg_black_sand_button": "黑沙按钮（我们走过的群系）",
+  "block.infinitybuttons.bwg_black_sand_large_button": "大型黑沙按钮（我们走过的群系）",
+  "infinitybuttons.tooltip.blue_enchanted_imbued_button": "按下时释放蓝色奥术符文与微光共鸣。",
+  "infinitybuttons.tooltip.green_enchanted_imbued_button": "按下时释放翠绿奥术符文与微光共鸣。",
+  "infinitybuttons.tooltip.frosted_amber_button": "半透明霜冻琥珀晶体按钮，按下时迸发雪花粒子并奏响冰霜风铃。"
 }

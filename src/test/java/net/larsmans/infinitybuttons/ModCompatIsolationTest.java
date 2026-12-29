@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.larsmans.infinitybuttons.block.custom.button.DecorativePropButton;
+import net.larsmans.infinitybuttons.block.custom.button.FallingButton;
 import net.larsmans.infinitybuttons.block.custom.button.TrophyButton;
 import net.larsmans.infinitybuttons.block.custom.button.WoodenButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
@@ -66,6 +67,11 @@ import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBl
 import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBlocks;
 import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredCompat;
 import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredItems;
+import net.larsmans.infinitybuttons.compat.bwg.BwgArcaneButton;
+import net.larsmans.infinitybuttons.compat.bwg.BwgBlockEntities;
+import net.larsmans.infinitybuttons.compat.bwg.BwgBlocks;
+import net.larsmans.infinitybuttons.compat.bwg.BwgCompat;
+import net.larsmans.infinitybuttons.compat.bwg.BwgItems;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureBlockEntities;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureBlocks;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureCompat;
@@ -496,6 +502,50 @@ class ModCompatIsolationTest {
                         "Expected RegionsUnexploredBiomeButton for " + entry.getId());
                 assertTrue(block instanceof EntityBlock,
                         "Regions Unexplored animated biome buttons must implement EntityBlock: " + entry.getId());
+            }
+        }
+        assertEquals(9, BwgBlocks.BLOCKS.getEntries().size(),
+                "Expected 9 Oh The Biomes We've Gone compat blocks");
+        assertEquals(9, BwgItems.ITEMS.getEntries().size(),
+                "Expected 9 Oh The Biomes We've Gone compat items");
+        assertEquals(1, BwgBlockEntities.BLOCK_ENTITIES.getEntries().size(),
+                "Expected 1 BWG arcane button BlockEntityType");
+        assertEquals("infinitybuttons:bwg_arcane_button",
+                BwgBlockEntities.BWG_ARCANE_BUTTON.getId().toString(),
+                "Expected bwg_arcane_button BlockEntityType ID");
+        assertEquals(
+                Set.of(
+                        "blue_enchanted_imbued_button",
+                        "green_enchanted_imbued_button",
+                        "frosted_amber_button",
+                        "blue_enchanted_bookshelf_secret_button",
+                        "chiseled_dacite_brick_secret_button",
+                        "chiseled_red_rock_brick_secret_button",
+                        "chiseled_frosted_amber_brick_secret_button",
+                        "bwg_black_sand_button",
+                        "bwg_black_sand_large_button"
+                ),
+                blockPaths(BwgBlocks.BLOCKS.getEntries()),
+                "Expected exact Oh The Biomes We've Gone compat block IDs"
+        );
+        for (RegistryEntry<? extends Block> entry : BwgBlocks.BLOCKS.getEntries()) {
+            Block block = TestBlockFactory.constructCompatTestBlock(entry);
+            String path = entry.getId().getPath();
+            if (path.endsWith("_secret_button")) {
+                assertTrue(block instanceof AbstractSecretButton,
+                        "Expected AbstractSecretButton for " + entry.getId());
+                assertFalse(block instanceof EntityBlock,
+                        "BWG secret buttons must stay zero-BlockEntity: " + entry.getId());
+            } else if (path.startsWith("bwg_black_sand_")) {
+                assertTrue(block instanceof FallingButton,
+                        "Expected FallingButton for " + entry.getId());
+                assertFalse(block instanceof EntityBlock,
+                        "BWG black sand falling buttons must stay zero-BlockEntity: " + entry.getId());
+            } else {
+                assertTrue(block instanceof BwgArcaneButton,
+                        "Expected BwgArcaneButton for " + entry.getId());
+                assertTrue(block instanceof EntityBlock,
+                        "BWG animated arcane buttons must implement EntityBlock: " + entry.getId());
             }
         }
         //? if neoforge {
@@ -1326,6 +1376,13 @@ class ModCompatIsolationTest {
                 RegionsUnexploredCompat.REGIONS_UNEXPLORED_MOD_ID,
                 failures
         );
+        verifyDatapackConditions(
+                dataRoot,
+                itemPaths(BwgItems.ITEMS.getEntries()),
+                "compat/biomeswevegone/",
+                BwgCompat.BWG_MOD_ID,
+                failures
+        );
         //? if neoforge {
         verifyDatapackConditions(dataRoot, itemPaths(TwilightForestItems.ITEMS.getEntries()), TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, failures);
         //?} else {
@@ -1365,12 +1422,13 @@ class ModCompatIsolationTest {
         allCompatBlocks.addAll(blockPaths(AdAstraBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(EternalStarlightBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(RegionsUnexploredBlocks.BLOCKS.getEntries()));
+        allCompatBlocks.addAll(blockPaths(BwgBlocks.BLOCKS.getEntries()));
         //? if neoforge {
         allCompatBlocks.addAll(blockPaths(TwilightForestBlocks.BLOCKS.getEntries()));
         //?} else {
         /*allCompatBlocks.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(230, allCompatBlocks.size(), "Expected 230 total compat blocks");
+        assertEquals(239, allCompatBlocks.size(), "Expected 239 total compat blocks");
 
         Set<String> allCompatItems = new TreeSet<>();
         allCompatItems.addAll(itemPaths(CreateItems.ITEMS.getEntries()));
@@ -1394,12 +1452,13 @@ class ModCompatIsolationTest {
         allCompatItems.addAll(itemPaths(AdAstraItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(EternalStarlightItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(RegionsUnexploredItems.ITEMS.getEntries()));
+        allCompatItems.addAll(itemPaths(BwgItems.ITEMS.getEntries()));
         //? if neoforge {
         allCompatItems.addAll(itemPaths(TwilightForestItems.ITEMS.getEntries()));
         //?} else {
         /*allCompatItems.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(225, allCompatItems.size(), "Expected 225 total compat items");
+        assertEquals(234, allCompatItems.size(), "Expected 234 total compat items");
 
         List<String> failures = new ArrayList<>();
 
@@ -1410,9 +1469,8 @@ class ModCompatIsolationTest {
             } else {
                 JsonObject bsJson = parseJsonObject(blockstate);
                 JsonObject variants = bsJson.getAsJsonObject("variants");
-                if (variants == null || variants.isEmpty()) {
-                    failures.add("Empty variants in blockstate: " + blockstate);
-                } else {
+                JsonArray multipart = bsJson.getAsJsonArray("multipart");
+                if (variants != null && !variants.isEmpty()) {
                     for (Map.Entry<String, JsonElement> entry : variants.entrySet()) {
                         JsonObject variant = entry.getValue().getAsJsonObject();
                         String model = variant.get("model").getAsString();
@@ -1424,6 +1482,34 @@ class ModCompatIsolationTest {
                             }
                         }
                     }
+                } else if (multipart != null && !multipart.isEmpty()) {
+                    for (JsonElement partEl : multipart) {
+                        JsonElement applyEl = partEl.getAsJsonObject().get("apply");
+                        if (applyEl == null) {
+                            failures.add("Missing apply clause in multipart blockstate: " + blockstate);
+                            continue;
+                        }
+                        List<JsonObject> applies = new ArrayList<>();
+                        if (applyEl.isJsonArray()) {
+                            for (JsonElement a : applyEl.getAsJsonArray()) {
+                                applies.add(a.getAsJsonObject());
+                            }
+                        } else if (applyEl.isJsonObject()) {
+                            applies.add(applyEl.getAsJsonObject());
+                        }
+                        for (JsonObject apply : applies) {
+                            String model = apply.get("model").getAsString();
+                            if (model.startsWith("infinitybuttons:")) {
+                                String modelRel = model.substring("infinitybuttons:".length());
+                                Path modelFile = assetsRoot.resolve("models/" + modelRel + ".json");
+                                if (!Files.isRegularFile(modelFile)) {
+                                    failures.add("Missing referenced block model " + model + " from " + blockstate);
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    failures.add("Empty variants/multipart in blockstate: " + blockstate);
                 }
             }
 
@@ -1504,6 +1590,7 @@ class ModCompatIsolationTest {
         map.put("ad_astra", "ad_astra");
         map.put("eternalstarlight", "eternal_starlight");
         map.put("regionsunexplored", "regions_unexplored");
+        map.put("bwg", "biomeswevegone");
         return Map.copyOf(map);
     }
 
@@ -1538,6 +1625,7 @@ class ModCompatIsolationTest {
         map.put("ad_astra", "Ad Astra");
         map.put("eternal_starlight", "Eternal Starlight");
         map.put("regions_unexplored", "Regions Unexplored");
+        map.put("biomeswevegone", "Oh The Biomes We've Gone");
         return Map.copyOf(map);
     }
 
@@ -1561,8 +1649,8 @@ class ModCompatIsolationTest {
         Set<String> expectedFabricCompatIds = new TreeSet<>(expectedNeoForgeCompatIds);
         expectedFabricCompatIds.removeAll(NEOFORGE_ONLY_COMPAT_MOD_IDS);
 
-        assertEquals(29, expectedNeoForgeCompatIds.size(), "Expected 29 NeoForge optional compat mods");
-        assertEquals(27, expectedFabricCompatIds.size(), "Expected 27 Fabric optional compat mods");
+        assertEquals(30, expectedNeoForgeCompatIds.size(), "Expected 30 NeoForge optional compat mods");
+        assertEquals(28, expectedFabricCompatIds.size(), "Expected 28 Fabric optional compat mods");
 
         // 2. Verify src/main/templates/fabric.mod.json suggests block
         Path fabricModTemplate = repoRoot.resolve("src/main/templates/fabric.mod.json");
@@ -1739,6 +1827,7 @@ class ModCompatIsolationTest {
         map.put("earth/terrarium/adastra/", "net/larsmans/infinitybuttons/compat/ad_astra/");
         map.put("cn/leolezury/eternalstarlight/", "net/larsmans/infinitybuttons/compat/eternalstarlight/");
         map.put("net/regions_unexplored/", "net/larsmans/infinitybuttons/compat/regionsunexplored/");
+        map.put("net/potionstudios/biomeswevegone/", "net/larsmans/infinitybuttons/compat/bwg/");
         return Map.copyOf(map);
     }
 
@@ -1786,6 +1875,8 @@ class ModCompatIsolationTest {
                 () -> Class.forName("cn.leolezury.eternalstarlight.common.EternalStarlight"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("net.regions_unexplored.RegionsUnexploredMod"));
+        assertThrows(ClassNotFoundException.class,
+                () -> Class.forName("net.potionstudios.biomeswevegone.BiomesWeveGone"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("snownee.jade.api.IWailaPlugin"));
         assertThrows(ClassNotFoundException.class,
@@ -2039,6 +2130,20 @@ class ModCompatIsolationTest {
         assertTrue(regionsUnexploredViolations.get(0)
                         .contains("net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredCompat"),
                 "Expected violation message to report RegionsUnexploredCompat, got: " + regionsUnexploredViolations);
+
+        CompiledClass leakingBwgCompat = new CompiledClass(
+                "net/larsmans/infinitybuttons/compat/bwg/BwgCompat",
+                new ConstantPoolSnapshot(
+                        List.of("net/potionstudios/biomeswevegone/BiomesWeveGone"),
+                        List.of("Lnet/potionstudios/biomeswevegone/BiomesWeveGone;")
+                )
+        );
+        List<String> bwgViolations = findOptionalModViolations(List.of(leakingBwgCompat));
+        assertFalse(bwgViolations.isEmpty(),
+                "Expected injected BiomesWeveGone reference in always-loaded BwgCompat to be flagged");
+        assertTrue(bwgViolations.get(0)
+                        .contains("net.larsmans.infinitybuttons.compat.bwg.BwgCompat"),
+                "Expected violation message to report BwgCompat, got: " + bwgViolations);
 
         CompiledClass allowedCreateImpl = new CompiledClass(
                 "net/larsmans/infinitybuttons/compat/create/CreateContraptionCompat",
