@@ -59,6 +59,9 @@
     "aether": "*",
     "toms_storage": "*",
     "lootr": "*",
-    "friendsandfoes": "*"
+    "friendsandfoes": "*",
+    "mcwlights": "*",
+    "galosphere": "*",
+    "cobblemon": "*"
   }
 }

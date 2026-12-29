@@ -12,6 +12,8 @@ import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBloc
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureItems;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopItems;
+import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonBlocks;
+import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonItems;
 import net.larsmans.infinitybuttons.compat.core.CompatBlockFactory;
 import net.larsmans.infinitybuttons.compat.core.CompatMaterialSet;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
@@ -24,10 +26,14 @@ import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightItems;
 import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesBlocks;
 import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesItems;
+import net.larsmans.infinitybuttons.compat.galosphere.GalosphereBlocks;
+import net.larsmans.infinitybuttons.compat.galosphere.GalosphereItems;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedItems;
 import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
 import net.larsmans.infinitybuttons.compat.lootr.LootrItems;
+import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsBlocks;
+import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsItems;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightItems;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
@@ -205,7 +211,10 @@ class HoverTextBlockItemBridgeTest {
                 new RegistryPair("aether", AetherBlocks.BLOCKS, AetherItems.ITEMS),
                 new RegistryPair("tomsstorage", TomsStorageBlocks.BLOCKS, TomsStorageItems.ITEMS),
                 new RegistryPair("lootr", LootrBlocks.BLOCKS, LootrItems.ITEMS),
-                new RegistryPair("friendsandfoes", FriendsAndFoesBlocks.BLOCKS, FriendsAndFoesItems.ITEMS)
+                new RegistryPair("friendsandfoes", FriendsAndFoesBlocks.BLOCKS, FriendsAndFoesItems.ITEMS),
+                new RegistryPair("mcwlights", McwLightsBlocks.BLOCKS, McwLightsItems.ITEMS),
+                new RegistryPair("galosphere", GalosphereBlocks.BLOCKS, GalosphereItems.ITEMS),
+                new RegistryPair("cobblemon", CobblemonBlocks.BLOCKS, CobblemonItems.ITEMS)
         ));
         //? if neoforge {
         registryPairs.add(new RegistryPair("twilightforest", TwilightForestBlocks.BLOCKS, TwilightForestItems.ITEMS));

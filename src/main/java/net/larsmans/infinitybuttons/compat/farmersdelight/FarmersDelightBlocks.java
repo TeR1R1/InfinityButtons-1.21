@@ -9,6 +9,7 @@ import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import org.jetbrains.annotations.Nullable;
 
 public final class FarmersDelightBlocks {
@@ -94,7 +95,8 @@ public final class FarmersDelightBlocks {
     ) {
         RegistryEntry<Block> block = FACTORY.registerBlock(
                 blockId,
-                () -> CompatBlockFactory.secretProperties(mapColor, soundType, requiresCorrectTool, destroyTime, explosionResistance),
+                () -> CompatBlockFactory.secretProperties(mapColor, soundType, requiresCorrectTool, destroyTime, explosionResistance)
+                        .pushReaction(PushReaction.DESTROY),
                 props -> new FarmersDelightKitchenButton(props, utensilType)
         );
         FACTORY.registerBlockItem(blockId, block);

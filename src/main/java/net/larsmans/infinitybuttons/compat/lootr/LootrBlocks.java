@@ -7,6 +7,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 
 public final class LootrBlocks {
     static final CompatBlockFactory FACTORY = CompatBlockFactory.create(LootrCompat.LOOTR_MOD_ID);
@@ -39,7 +40,8 @@ public final class LootrBlocks {
                         .strength(3.0f)
                         .sound(SoundType.METAL)
                         .requiresCorrectToolForDrops()
-                        .noOcclusion(),
+                        .noOcclusion()
+                        .pushReaction(PushReaction.DESTROY),
                 props -> new LootrTrophyButton(
                         props,
                         FACTORY.lazyModBlock(LootrTrophyButton.DISGUISE_TARGET_PATH)

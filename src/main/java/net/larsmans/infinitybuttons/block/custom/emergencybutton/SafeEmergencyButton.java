@@ -325,14 +325,14 @@ public class SafeEmergencyButton extends FaceAttachedHorizontalDirectionalBlock 
     //? if >=1.21.5 {
     /*@Override
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
-        if (!movedByPiston && state.getValue(STATE) == SEBStateEnum.PRESSED) {
+        if (state.getValue(STATE) == SEBStateEnum.PRESSED) {
             this.updateNeighbors(state, level, pos);
         }
     }
     *///?} else {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (movedByPiston || state.is(newState.getBlock())) {
+        if (state.is(newState.getBlock())) {
             return;
         }
         if (state.getValue(STATE) == SEBStateEnum.PRESSED) {

@@ -13,6 +13,8 @@ import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBloc
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureItems;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopItems;
+import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonBlocks;
+import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonItems;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateItems;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlocks;
@@ -23,10 +25,14 @@ import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightItems;
 import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesBlocks;
 import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesItems;
+import net.larsmans.infinitybuttons.compat.galosphere.GalosphereBlocks;
+import net.larsmans.infinitybuttons.compat.galosphere.GalosphereItems;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedItems;
 import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
 import net.larsmans.infinitybuttons.compat.lootr.LootrItems;
+import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsBlocks;
+import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsItems;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightItems;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
@@ -81,7 +87,7 @@ public final class TestBlockFactory {
                 || entry == AetherBlocks.AMBROSIUM_WALL_TORCH_BUTTON) {
             boolean isLever = entry == MyNethersDelightBlocks.POWDERY_WALL_TORCH_LEVER;
             return constructTestBlock(() -> new WallTorchButton(
-                    testBlockProperties(entry.getId().getPath()),
+                    withTestId(IBRegistrationHelpers.torchProperties(14), entry.getId().getPath()),
                     ParticleTypes.FLAME,
                     isLever,
                     () -> Blocks.TORCH
@@ -100,8 +106,11 @@ public final class TestBlockFactory {
         registries.add(ExposureBlocks.BLOCKS);
         registries.add(FarmersDelightBlocks.BLOCKS);
         registries.add(FriendsAndFoesBlocks.BLOCKS);
+        registries.add(GalosphereBlocks.BLOCKS);
+        registries.add(CobblemonBlocks.BLOCKS);
         registries.add(HandcraftedBlocks.BLOCKS);
         registries.add(LootrBlocks.BLOCKS);
+        registries.add(McwLightsBlocks.BLOCKS);
         registries.add(MyNethersDelightBlocks.BLOCKS);
         registries.add(SupplementariesBlocks.BLOCKS);
         registries.add(TomsStorageBlocks.BLOCKS);
@@ -122,8 +131,11 @@ public final class TestBlockFactory {
         registries.add(ExposureItems.ITEMS);
         registries.add(FarmersDelightItems.ITEMS);
         registries.add(FriendsAndFoesItems.ITEMS);
+        registries.add(GalosphereItems.ITEMS);
+        registries.add(CobblemonItems.ITEMS);
         registries.add(HandcraftedItems.ITEMS);
         registries.add(LootrItems.ITEMS);
+        registries.add(McwLightsItems.ITEMS);
         registries.add(MyNethersDelightItems.ITEMS);
         registries.add(SupplementariesItems.ITEMS);
         registries.add(TomsStorageItems.ITEMS);
@@ -214,18 +226,12 @@ public final class TestBlockFactory {
         try {
             Field frozenField = MappedRegistry.class.getDeclaredField("frozen");
             frozenField.setAccessible(true);
-            boolean wasFrozen = frozenField.getBoolean(mappedRegistry);
             Field intrusiveField = MappedRegistry.class.getDeclaredField("unregisteredIntrusiveHolders");
             intrusiveField.setAccessible(true);
-            if (!wasFrozen) {
-                T entry = factory.get();
-                Object holders = intrusiveField.get(mappedRegistry);
-                if (holders instanceof Map<?, ?> holderMap) {
-                    holderMap.remove(entry);
-                }
-                return entry;
+            boolean wasFrozen = frozenField.getBoolean(mappedRegistry);
+            if (wasFrozen) {
+                frozenField.setBoolean(mappedRegistry, false);
             }
-            frozenField.setBoolean(mappedRegistry, false);
             try {
                 T entry = factory.get();
                 Object holders = intrusiveField.get(mappedRegistry);
@@ -234,7 +240,9 @@ public final class TestBlockFactory {
                 }
                 return entry;
             } finally {
-                frozenField.setBoolean(mappedRegistry, true);
+                if (wasFrozen) {
+                    frozenField.setBoolean(mappedRegistry, true);
+                }
             }
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("Failed to construct test entry on frozen registry", e);

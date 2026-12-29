@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -45,22 +46,22 @@ public final class MyNethersDelightBlocks {
     );
     public static final RegistryEntry<Block> HOGLIN_TROPHY_BUTTON = registerBlock(
             "hoglin_trophy_button",
-            () -> BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).noOcclusion().strength(0.5f).sound(SoundType.WOOD),
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).noOcclusion().pushReaction(PushReaction.DESTROY).strength(0.5f).sound(SoundType.WOOD),
             HoglinTrophyButton::new
     );
     public static final RegistryEntry<Block> ZOGLIN_TROPHY_BUTTON = registerBlock(
             "zoglin_trophy_button",
-            () -> BlockBehaviour.Properties.of().mapColor(MapColor.WARPED_STEM).noOcclusion().strength(0.5f).sound(SoundType.NETHER_WOOD),
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.WARPED_STEM).noOcclusion().pushReaction(PushReaction.DESTROY).strength(0.5f).sound(SoundType.NETHER_WOOD),
             props -> new NetherTrophyButton(props, NetherTrophyButton.Variant.ZOGLIN)
     );
     public static final RegistryEntry<Block> SKOGLIN_TROPHY_BUTTON = registerBlock(
             "skoglin_trophy_button",
-            () -> BlockBehaviour.Properties.of().mapColor(MapColor.SAND).noOcclusion().strength(0.5f).sound(SoundType.BONE_BLOCK),
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.SAND).noOcclusion().pushReaction(PushReaction.DESTROY).strength(0.5f).sound(SoundType.BONE_BLOCK),
             props -> new NetherTrophyButton(props, NetherTrophyButton.Variant.SKOGLIN)
     );
     public static final RegistryEntry<Block> GOLDEN_TROPHY_BUTTON = registerBlock(
             "golden_trophy_button",
-            () -> BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).noOcclusion().strength(0.6f).sound(SoundType.METAL),
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).noOcclusion().pushReaction(PushReaction.DESTROY).strength(0.6f).sound(SoundType.METAL),
             props -> new NetherTrophyButton(props, NetherTrophyButton.Variant.GOLDEN)
     );
     public static final RegistryEntry<Block> BLAZIER_BUTTON = registerBlock(
@@ -68,6 +69,7 @@ public final class MyNethersDelightBlocks {
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.NETHER)
                     .noOcclusion()
+                    .pushReaction(PushReaction.DESTROY)
                     .strength(0.8f)
                     .sound(SoundType.BASALT)
                     .lightLevel(state -> state.getValue(AbstractHorizontalButton.PRESSED) ? 15 : 4),
@@ -78,6 +80,7 @@ public final class MyNethersDelightBlocks {
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_ORANGE)
                     .noOcclusion()
+                    .pushReaction(PushReaction.DESTROY)
                     .strength(0.3f)
                     .sound(SoundType.DECORATED_POT),
             props -> new NetherPropButton(props, NetherPropButton.Style.POTTED_BULLET_PEPPER)

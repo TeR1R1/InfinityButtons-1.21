@@ -59,6 +59,10 @@ public final class BlockRedstoneGameTestsRegistrar {
                     CoreButtonRedstoneGameTests::abstractButtonPressedRemovalClearsRedstone
             ),
             GameTestRegistrarSupport.test(
+                    "piston_push_destroys_pressed_attached_buttons_and_clears_redstone",
+                    CoreButtonRedstoneGameTests::pistonPushDestroysPressedAttachedButtonsAndClearsRedstone
+            ),
+            GameTestRegistrarSupport.test(
                     "copper_button_random_tick_oxidation_and_pressed_pause",
                     CopperButtonLifecycleGameTests::copperButtonRandomTickOxidationAndPressedPause
             ),
@@ -105,6 +109,10 @@ public final class BlockRedstoneGameTestsRegistrar {
             GameTestRegistrarSupport.test(
                     "emergency_button_villager_panic_disabled_suppresses_bell_memory",
                     EmergencyAndSecretButtonGameTests::emergencyButtonVillagerPanicDisabledSuppressesBellMemory
+            ),
+            GameTestRegistrarSupport.test(
+                    "piston_push_moves_pressed_secret_button_clears_old_redstone_and_releases",
+                    EmergencyAndSecretButtonGameTests::pistonPushMovesPressedSecretButtonClearsOldRedstoneAndReleases
             ),
             GameTestRegistrarSupport.test(
                     "torch_button_and_wall_torch_button_signals_and_timing",

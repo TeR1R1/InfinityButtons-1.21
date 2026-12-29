@@ -40,12 +40,14 @@ import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.material.PushReaction;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.List;
+import java.util.Map;
 
 import static net.larsmans.infinitybuttons.TestBlockFactory.constructTestBlock;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -239,5 +241,39 @@ class AttachedButtonContractTest {
                         "AttachedButtonBlock parameter type must not reference Create: " + method);
             }
         }
+    }
+
+    @Test
+    void testAllRegisteredBlocksMatchAttachedPushReactionContract() {
+        Map<String, Block> allBlocks = TestBlockFactory.constructAllRegisteredBlocks();
+        assertFalse(allBlocks.isEmpty(), "Expected registered core and compat blocks");
+
+        int attachedCount = 0;
+        int movableCount = 0;
+        for (Map.Entry<String, Block> entry : allBlocks.entrySet()) {
+            String blockId = entry.getKey();
+            Block block = entry.getValue();
+            PushReaction pushReaction = block.defaultBlockState().getPistonPushReaction();
+            if (block instanceof AttachedButtonBlock) {
+                attachedCount++;
+                assertEquals(
+                        PushReaction.DESTROY,
+                        pushReaction,
+                        "AttachedButtonBlock '" + blockId + "' (" + block.getClass().getSimpleName()
+                                + ") must use PushReaction.DESTROY"
+                );
+            } else {
+                movableCount++;
+                assertEquals(
+                        PushReaction.NORMAL,
+                        pushReaction,
+                        "Non-attached block '" + blockId + "' (" + block.getClass().getSimpleName()
+                                + ") must preserve PushReaction.NORMAL"
+                );
+            }
+        }
+
+        assertTrue(attachedCount > 0, "Expected at least one AttachedButtonBlock");
+        assertTrue(movableCount > 0, "Expected at least one movable non-attached button block");
     }
 }

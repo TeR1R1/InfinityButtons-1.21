@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 
 public final class FriendsAndFoesBlocks {
 
@@ -91,6 +92,7 @@ public final class FriendsAndFoesBlocks {
                         .strength(0.5f)
                         .noCollission()
                         .noOcclusion()
+                        .pushReaction(PushReaction.DESTROY)
                         .sound(SoundType.METAL),
                 CrabEggSafeEmergencyButton::new
         );

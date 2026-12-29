@@ -4,10 +4,9 @@ import net.larsmans.infinitybuttons.block.custom.LanternButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
-import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureMechanismButton;
+import net.larsmans.infinitybuttons.compat.core.AbstractMechanismCompatButton;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
 import net.larsmans.infinitybuttons.compat.lootr.LootrTrophyButton;
-import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesMechanismButton;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.world.level.block.Block;
@@ -56,9 +55,8 @@ public final class DisguiseHelper {
     public static Category getCategory(@Nullable Block block) {
         if (block instanceof AbstractSecretButton
                 || block instanceof LootrTrophyButton
-                || block instanceof SupplementariesMechanismButton
-                || block instanceof FarmersDelightKitchenButton
-                || block instanceof AnotherFurnitureMechanismButton) {
+                || block instanceof AbstractMechanismCompatButton
+                || block instanceof FarmersDelightKitchenButton) {
             return Category.SECRET_BUTTON;
         }
         if (block instanceof TorchButton || block instanceof RedstoneTorchButton) {
@@ -108,14 +106,11 @@ public final class DisguiseHelper {
         if (block instanceof LootrTrophyButton trophyButton) {
             return resolveHorizontalDisguiseState(originalState, trophyButton.getJadeBlock());
         }
-        if (block instanceof SupplementariesMechanismButton mechanismButton) {
+        if (block instanceof AbstractMechanismCompatButton mechanismButton) {
             return resolveHorizontalDisguiseState(originalState, mechanismButton.getJadeBlock());
         }
         if (block instanceof FarmersDelightKitchenButton kitchenButton) {
             return resolveHorizontalDisguiseState(originalState, kitchenButton.getJadeBlock());
-        }
-        if (block instanceof AnotherFurnitureMechanismButton furnitureButton) {
-            return resolveHorizontalDisguiseState(originalState, furnitureButton.getJadeBlock());
         }
         if (block instanceof TorchButton torchButton) {
             return resolveHorizontalDisguiseState(originalState, torchButton.getJadeBlock());
