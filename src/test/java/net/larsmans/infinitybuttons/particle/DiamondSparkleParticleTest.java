@@ -8,6 +8,7 @@ import net.minecraft.util.RandomSource;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -82,5 +83,40 @@ class DiamondSparkleParticleTest {
         assertEquals(0.0f, DiamondSparkleParticle.computeAlpha(5, 0), 1e-6f);
         assertEquals(0.0f, DiamondSparkleParticle.computeAlpha(5, -10), 1e-6f);
         assertEquals(0.0f, DiamondSparkleParticle.computeAlpha(-1, -10), 1e-6f);
+    }
+
+    @Test
+    void testTickAdvancesAgeUpdatesAlphaAndMarksRemovedAtLifetime() {
+        RecordingClientLevel level = RecordingClientLevel.create();
+        int lifetime = 20;
+        DiamondSparkleParticle.Factory factory = new DiamondSparkleParticle.Factory(EMPTY_SPRITE_SET);
+        DiamondSparkleParticle particle = assertInstanceOf(
+                DiamondSparkleParticle.class,
+                factory.createParticle(null, level, 1.0d, 2.0d, 3.0d, 0.0d, 0.0d, 0.0d)
+        );
+        particle.setLifetime(lifetime);
+
+        assertEquals(0, particle.currentAge());
+        assertEquals(0.0f, particle.currentAlpha(), 1e-6f);
+        assertFalse(particle.isRemoved());
+        assertTrue(particle.isAlive());
+
+        for (int expectedAge = 1; expectedAge <= lifetime; expectedAge++) {
+            particle.tick();
+            assertEquals(expectedAge, particle.currentAge(), "Expected age to advance on tick " + expectedAge);
+            assertEquals(
+                    DiamondSparkleParticle.computeAlpha(expectedAge, lifetime),
+                    particle.currentAlpha(),
+                    1e-6f,
+                    "Expected instance alpha to match computeAlpha at age " + expectedAge
+            );
+            assertFalse(particle.isRemoved(), "Particle should remain alive through age " + expectedAge);
+        }
+
+        // Next tick reaches super.tick()'s `this.age++ >= this.lifetime` removal threshold
+        particle.tick();
+        assertTrue(particle.isRemoved(), "Particle should be marked removed once age exceeds lifetime");
+        assertFalse(particle.isAlive(), "Particle should report not alive once removed");
+        assertEquals(0.0f, particle.currentAlpha(), 1e-6f);
     }
 }

@@ -78,6 +78,18 @@ public class DiamondSparkleParticle extends TextureSheetParticle {
         return this.zd;
     }
 
+    int currentAge() {
+        return this.age;
+    }
+
+    float currentAlpha() {
+        return this.alpha;
+    }
+
+    boolean isRemoved() {
+        return this.removed;
+    }
+
     public static class Factory implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
 
