@@ -3,6 +3,7 @@ package net.larsmans.infinitybuttons;
 //? if neoforge {
 import net.larsmans.infinitybuttons.advancement.InfinityButtonsTriggers;
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
+import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraCompat;
 import net.larsmans.infinitybuttons.compat.aether.AetherCompat;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureCompat;
 import net.larsmans.infinitybuttons.compat.bop.BopCompat;
@@ -125,6 +126,9 @@ public class InfinityButtons {
         }
         if (IBServices.PLATFORM.isModLoaded(VineryCompat.VINERY_MOD_ID)) {
             VineryCompat.register(modBus);
+        }
+        if (IBServices.PLATFORM.isModLoaded(AdAstraCompat.AD_ASTRA_MOD_ID)) {
+            AdAstraCompat.register(modBus);
         }
         InfinityButtonsSounds.SOUNDS.register(modBus);
         InfinityButtonsParticleTypes.PARTICLES.register(modBus);

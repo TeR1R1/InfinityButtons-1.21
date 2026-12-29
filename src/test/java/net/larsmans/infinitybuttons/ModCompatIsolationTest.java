@@ -9,6 +9,11 @@ import net.larsmans.infinitybuttons.block.custom.button.TrophyButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
 import net.larsmans.infinitybuttons.compat.DisguiseHelper;
+import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraBlockEntities;
+import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraBlocks;
+import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraButton;
+import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraCompat;
+import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraItems;
 import net.larsmans.infinitybuttons.compat.aether.AetherBlockEntities;
 import net.larsmans.infinitybuttons.compat.aether.AetherBlocks;
 import net.larsmans.infinitybuttons.compat.aether.AetherCelestialAnimation;
@@ -349,6 +354,44 @@ class ModCompatIsolationTest {
                     "Expected AbstractSecretButton hierarchy for " + entry.getId());
             assertFalse(block instanceof EntityBlock,
                     "Vinery compat blocks must stay zero-BlockEntity: " + entry.getId());
+        }
+        assertEquals(11, AdAstraBlocks.BLOCKS.getEntries().size(), "Expected 11 Ad Astra compat blocks");
+        assertEquals(11, AdAstraItems.ITEMS.getEntries().size(), "Expected 11 Ad Astra compat items");
+        assertEquals(1, AdAstraBlockEntities.BLOCK_ENTITIES.getEntries().size(),
+                "Expected 1 Ad Astra button BlockEntityType");
+        assertEquals("infinitybuttons:ad_astra_button",
+                AdAstraBlockEntities.AD_ASTRA_BUTTON.getId().toString(),
+                "Expected ad_astra_button BlockEntityType ID");
+        assertEquals(
+                Set.of(
+                        "desh_airlock_console_button",
+                        "ostrum_airlock_console_button",
+                        "calorite_airlock_console_button",
+                        "iron_airlock_console_button",
+                        "glowing_desh_pillar_button",
+                        "glowing_ostrum_pillar_button",
+                        "glowing_calorite_pillar_button",
+                        "chiseled_moon_stone_brick_secret_button",
+                        "chiseled_mars_stone_brick_secret_button",
+                        "chiseled_venus_stone_brick_secret_button",
+                        "chiseled_glacio_stone_brick_secret_button"
+                ),
+                blockPaths(AdAstraBlocks.BLOCKS.getEntries()),
+                "Expected exact Ad Astra compat block IDs"
+        );
+        for (RegistryEntry<? extends Block> entry : AdAstraBlocks.BLOCKS.getEntries()) {
+            Block block = TestBlockFactory.constructCompatTestBlock(entry);
+            if (entry.getId().getPath().endsWith("_secret_button")) {
+                assertTrue(block instanceof AbstractSecretButton,
+                        "Expected AbstractSecretButton for " + entry.getId());
+                assertFalse(block instanceof EntityBlock,
+                        "Ad Astra chiseled secret buttons must stay zero-BlockEntity: " + entry.getId());
+            } else {
+                assertTrue(block instanceof AdAstraButton,
+                        "Expected AdAstraButton for " + entry.getId());
+                assertTrue(block instanceof EntityBlock,
+                        "Ad Astra animated buttons must implement EntityBlock: " + entry.getId());
+            }
         }
         //? if neoforge {
         assertEquals(14, TwilightForestBlocks.BLOCKS.getEntries().size(), "Expected 14 Twilight Forest compat blocks");
@@ -1157,6 +1200,13 @@ class ModCompatIsolationTest {
                 VineryCompat.VINERY_MOD_ID,
                 failures
         );
+        verifyDatapackConditions(
+                dataRoot,
+                itemPaths(AdAstraItems.ITEMS.getEntries()),
+                "compat/ad_astra/",
+                AdAstraCompat.AD_ASTRA_MOD_ID,
+                failures
+        );
         //? if neoforge {
         verifyDatapackConditions(dataRoot, itemPaths(TwilightForestItems.ITEMS.getEntries()), TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, failures);
         //?} else {
@@ -1193,12 +1243,13 @@ class ModCompatIsolationTest {
         allCompatBlocks.addAll(blockPaths(GalosphereBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(CobblemonBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(VineryBlocks.BLOCKS.getEntries()));
+        allCompatBlocks.addAll(blockPaths(AdAstraBlocks.BLOCKS.getEntries()));
         //? if neoforge {
         allCompatBlocks.addAll(blockPaths(TwilightForestBlocks.BLOCKS.getEntries()));
         //?} else {
         /*allCompatBlocks.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(197, allCompatBlocks.size(), "Expected 197 total compat blocks");
+        assertEquals(208, allCompatBlocks.size(), "Expected 208 total compat blocks");
 
         Set<String> allCompatItems = new TreeSet<>();
         allCompatItems.addAll(itemPaths(CreateItems.ITEMS.getEntries()));
@@ -1219,12 +1270,13 @@ class ModCompatIsolationTest {
         allCompatItems.addAll(itemPaths(GalosphereItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(CobblemonItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(VineryItems.ITEMS.getEntries()));
+        allCompatItems.addAll(itemPaths(AdAstraItems.ITEMS.getEntries()));
         //? if neoforge {
         allCompatItems.addAll(itemPaths(TwilightForestItems.ITEMS.getEntries()));
         //?} else {
         /*allCompatItems.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(194, allCompatItems.size(), "Expected 194 total compat items");
+        assertEquals(205, allCompatItems.size(), "Expected 205 total compat items");
 
         List<String> failures = new ArrayList<>();
 
@@ -1326,6 +1378,7 @@ class ModCompatIsolationTest {
         map.put("galosphere", "galosphere");
         map.put("cobblemon", "cobblemon");
         map.put("vinery", "vinery");
+        map.put("ad_astra", "ad_astra");
         return Map.copyOf(map);
     }
 
@@ -1357,6 +1410,7 @@ class ModCompatIsolationTest {
         map.put("galosphere", "Galosphere");
         map.put("cobblemon", "Cobblemon");
         map.put("vinery", "[Let's Do] Vinery");
+        map.put("ad_astra", "Ad Astra");
         return Map.copyOf(map);
     }
 
@@ -1380,8 +1434,8 @@ class ModCompatIsolationTest {
         Set<String> expectedFabricCompatIds = new TreeSet<>(expectedNeoForgeCompatIds);
         expectedFabricCompatIds.removeAll(NEOFORGE_ONLY_COMPAT_MOD_IDS);
 
-        assertEquals(26, expectedNeoForgeCompatIds.size(), "Expected 26 NeoForge optional compat mods");
-        assertEquals(24, expectedFabricCompatIds.size(), "Expected 24 Fabric optional compat mods");
+        assertEquals(27, expectedNeoForgeCompatIds.size(), "Expected 27 NeoForge optional compat mods");
+        assertEquals(25, expectedFabricCompatIds.size(), "Expected 25 Fabric optional compat mods");
 
         // 2. Verify src/main/templates/fabric.mod.json suggests block
         Path fabricModTemplate = repoRoot.resolve("src/main/templates/fabric.mod.json");
@@ -1555,6 +1609,7 @@ class ModCompatIsolationTest {
         map.put("net/orcinus/galosphere/", "net/larsmans/infinitybuttons/compat/galosphere/");
         map.put("com/cobblemon/", "net/larsmans/infinitybuttons/compat/cobblemon/");
         map.put("net/satisfy/vinery/", "net/larsmans/infinitybuttons/compat/vinery/");
+        map.put("earth/terrarium/adastra/", "net/larsmans/infinitybuttons/compat/ad_astra/");
         return Map.copyOf(map);
     }
 
@@ -1596,6 +1651,8 @@ class ModCompatIsolationTest {
                 () -> Class.forName("com.cobblemon.mod.common.Cobblemon"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("net.satisfy.vinery.core.Vinery"));
+        assertThrows(ClassNotFoundException.class,
+                () -> Class.forName("earth.terrarium.adastra.AdAstra"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("snownee.jade.api.IWailaPlugin"));
         assertThrows(ClassNotFoundException.class,
@@ -1808,6 +1865,19 @@ class ModCompatIsolationTest {
                 "Expected injected Vinery reference in always-loaded VineryCompat to be flagged");
         assertTrue(vineryViolations.get(0).contains("net.larsmans.infinitybuttons.compat.vinery.VineryCompat"),
                 "Expected violation message to report VineryCompat, got: " + vineryViolations);
+
+        CompiledClass leakingAdAstraCompat = new CompiledClass(
+                "net/larsmans/infinitybuttons/compat/ad_astra/AdAstraCompat",
+                new ConstantPoolSnapshot(
+                        List.of("earth/terrarium/adastra/AdAstra"),
+                        List.of("Learth/terrarium/adastra/AdAstra;")
+                )
+        );
+        List<String> adAstraViolations = findOptionalModViolations(List.of(leakingAdAstraCompat));
+        assertFalse(adAstraViolations.isEmpty(),
+                "Expected injected Ad Astra reference in always-loaded AdAstraCompat to be flagged");
+        assertTrue(adAstraViolations.get(0).contains("net.larsmans.infinitybuttons.compat.ad_astra.AdAstraCompat"),
+                "Expected violation message to report AdAstraCompat, got: " + adAstraViolations);
 
         CompiledClass allowedCreateImpl = new CompiledClass(
                 "net/larsmans/infinitybuttons/compat/create/CreateContraptionCompat",

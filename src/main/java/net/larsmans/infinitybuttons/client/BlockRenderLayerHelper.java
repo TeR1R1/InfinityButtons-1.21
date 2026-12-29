@@ -11,6 +11,9 @@ import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyBu
 import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButton;
 import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
+import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraBlocks;
+import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraButton;
+import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraCompat;
 import net.larsmans.infinitybuttons.compat.aether.AetherBlocks;
 import net.larsmans.infinitybuttons.compat.aether.AetherCelestialButton;
 import net.larsmans.infinitybuttons.compat.aether.AetherCompat;
@@ -155,6 +158,7 @@ public final class BlockRenderLayerHelper {
                 || DeeperDarkerButton.class.isAssignableFrom(blockClass)
                 || ExposureOpticalButton.class.isAssignableFrom(blockClass)
                 || AetherCelestialButton.class.isAssignableFrom(blockClass)
+                || AdAstraButton.class.isAssignableFrom(blockClass)
                 || CopperRodButton.class.isAssignableFrom(blockClass)
                 || HandcraftedTrophyButton.class.isAssignableFrom(blockClass)
                 || McwLightsSecretButton.class.isAssignableFrom(blockClass)
@@ -240,6 +244,9 @@ public final class BlockRenderLayerHelper {
         }
         if (modLoadedPredicate.test(VineryCompat.VINERY_MOD_ID)) {
             registerEntries(VineryBlocks.BLOCKS.getEntries(), blockResolver, registrar);
+        }
+        if (modLoadedPredicate.test(AdAstraCompat.AD_ASTRA_MOD_ID)) {
+            registerEntries(AdAstraBlocks.BLOCKS.getEntries(), blockResolver, registrar);
         }
         //? if neoforge {
         if (modLoadedPredicate.test(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID)) {

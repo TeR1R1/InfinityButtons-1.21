@@ -3,6 +3,8 @@ package net.larsmans.infinitybuttons.client.render;
 import net.larsmans.infinitybuttons.BytecodeConstantPoolScanner;
 import net.larsmans.infinitybuttons.BytecodeConstantPoolScanner.CompiledClass;
 import net.larsmans.infinitybuttons.BytecodeConstantPoolScanner.ConstantPoolSnapshot;
+import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraButton;
+import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraButtonAnimation;
 import net.larsmans.infinitybuttons.compat.aether.AetherCelestialAnimation;
 import net.larsmans.infinitybuttons.compat.aether.AetherCelestialButton;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyAnimation;
@@ -36,6 +38,7 @@ class CompatRendererAnimationPolicyTest {
     private static final float EPSILON = 1.0e-5f;
 
     private static final Set<String> ALL_COMPAT_RENDERERS = Set.of(
+            "net.larsmans.infinitybuttons.compat.ad_astra.client.AdAstraButtonBlockEntityRenderer",
             "net.larsmans.infinitybuttons.compat.aether.client.AetherCelestialBlockEntityRenderer",
             "net.larsmans.infinitybuttons.compat.anotherfurniture.client.AnotherFurnitureMechanismBlockEntityRenderer",
             "net.larsmans.infinitybuttons.compat.bop.client.BopFantasyBlockEntityRenderer",
@@ -48,6 +51,7 @@ class CompatRendererAnimationPolicyTest {
     );
 
     private static final Set<String> IDLE_CULLED_COMPAT_RENDERERS = Set.of(
+            "net.larsmans.infinitybuttons.compat.ad_astra.client.AdAstraButtonBlockEntityRenderer",
             "net.larsmans.infinitybuttons.compat.aether.client.AetherCelestialBlockEntityRenderer",
             "net.larsmans.infinitybuttons.compat.bop.client.BopFantasyBlockEntityRenderer",
             "net.larsmans.infinitybuttons.compat.deeperdarker.client.DeeperDarkerBlockEntityRenderer",
@@ -83,6 +87,31 @@ class CompatRendererAnimationPolicyTest {
         assertTrue(AbstractCompatBlockEntityRenderer.shouldAnimateIdle(origin, justOutside, false, 0.0f, 0.002f));
         assertTrue(AbstractCompatBlockEntityRenderer.shouldAnimateIdle(origin, exactBoundary, false, 0.0f, 0.0f));
         assertTrue(AbstractCompatBlockEntityRenderer.shouldAnimateIdle(origin, null, false, 0.0f, 0.0f));
+    }
+
+    @Test
+    void testAdAstraStaticAndRestPosesAreFiniteAndStill() {
+        for (AdAstraButton.Variant variant : AdAstraButton.Variant.values()) {
+            AdAstraButtonAnimation.AdAstraButtonPose rest =
+                    AdAstraButtonAnimation.AdAstraButtonPose.restFor(variant);
+            AdAstraButtonAnimation.AdAstraButtonPose staticUnpressed =
+                    AdAstraButtonAnimation.AdAstraButtonPose.staticFor(variant, false);
+            AdAstraButtonAnimation.AdAstraButtonPose staticPressed =
+                    AdAstraButtonAnimation.AdAstraButtonPose.staticFor(variant, true);
+
+            assertEquals(staticUnpressed, rest);
+            assertNotEquals(staticUnpressed, staticPressed);
+            assertTrue(staticPressed.buttonHeightPx() < staticUnpressed.buttonHeightPx(),
+                    "Pressed static Ad Astra pose should depress height for " + variant);
+            for (AdAstraButtonAnimation.AdAstraButtonPose pose : List.of(staticUnpressed, staticPressed)) {
+                assertFinite(pose.buttonHeightPx(), pose.scaleXZ(), pose.scaleY(), pose.tiltXDeg(), pose.tiltZDeg(),
+                        pose.indicatorAlpha(), pose.accentLiftPx());
+                assertEquals(1.0f, pose.scaleXZ(), EPSILON);
+                assertEquals(1.0f, pose.scaleY(), EPSILON);
+                assertEquals(0.0f, pose.tiltXDeg(), EPSILON);
+                assertEquals(0.0f, pose.tiltZDeg(), EPSILON);
+            }
+        }
     }
 
     @Test
