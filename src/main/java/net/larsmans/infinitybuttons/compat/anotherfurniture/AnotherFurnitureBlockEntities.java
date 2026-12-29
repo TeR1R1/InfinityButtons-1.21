@@ -1,18 +1,11 @@
 package net.larsmans.infinitybuttons.compat.anotherfurniture;
 
-//? if fabric {
-/*import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
-*///?}
 import net.larsmans.infinitybuttons.InfinityButtons;
+import net.larsmans.infinitybuttons.registry.IBRegistrationHelpers;
 import net.larsmans.infinitybuttons.registry.IBRegistry;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-
-//? if neoforge && >=1.21.4 {
-/*import java.util.Set;
-*///?}
 
 /**
  * Registers the {@link BlockEntityType} used by the Another Furniture interactive mechanism button
@@ -33,15 +26,9 @@ public final class AnotherFurnitureBlockEntities {
     }
 
     private static BlockEntityType<AnotherFurnitureMechanismBlockEntity> createMechanismBlockEntityType() {
-        Block[] validBlocks = new Block[]{
-            AnotherFurnitureBlocks.SERVICE_BELL_BUTTON.get()
-        };
-        //? if fabric {
-        /*return FabricBlockEntityTypeBuilder.create(AnotherFurnitureMechanismBlockEntity::new, validBlocks).build();
-        *///?} else if >=1.21.4 {
-        /*return new BlockEntityType<>(AnotherFurnitureMechanismBlockEntity::new, Set.of(validBlocks));
-        *///?} else {
-        return BlockEntityType.Builder.of(AnotherFurnitureMechanismBlockEntity::new, validBlocks).build(null);
-        //?}
+        return IBRegistrationHelpers.createBlockEntityType(
+                AnotherFurnitureMechanismBlockEntity::new,
+                AnotherFurnitureBlocks.SERVICE_BELL_BUTTON.get()
+        );
     }
 }

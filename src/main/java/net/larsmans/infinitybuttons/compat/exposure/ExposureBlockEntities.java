@@ -1,17 +1,11 @@
 package net.larsmans.infinitybuttons.compat.exposure;
 
-//? if fabric {
-/*import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
-*///?}
 import net.larsmans.infinitybuttons.InfinityButtons;
+import net.larsmans.infinitybuttons.registry.IBRegistrationHelpers;
 import net.larsmans.infinitybuttons.registry.IBRegistry;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-
-//? if neoforge && >=1.21.4 {
-/*import java.util.Set;
-*///?}
 
 /**
  * Conditional BlockEntityType registrations for Exposure optical-mechanical buttons.
@@ -28,23 +22,9 @@ public final class ExposureBlockEntities {
     }
 
     private static BlockEntityType<ExposureOpticalBlockEntity> createOpticalButtonType() {
-        //? if fabric {
-        /*return FabricBlockEntityTypeBuilder.create(
+        return IBRegistrationHelpers.createBlockEntityType(
                 ExposureOpticalBlockEntity::new,
                 ExposureBlocks.LIGHTROOM_PRINT_BUTTON.get()
-        ).build();
-        *///?} elif >=1.21.4 {
-        /*return new BlockEntityType<>(
-                ExposureOpticalBlockEntity::new,
-                Set.of(
-                        ExposureBlocks.LIGHTROOM_PRINT_BUTTON.get()
-                )
         );
-        *///?} else {
-        return BlockEntityType.Builder.of(
-                ExposureOpticalBlockEntity::new,
-                ExposureBlocks.LIGHTROOM_PRINT_BUTTON.get()
-        ).build(null);
-        //?}
     }
 }
