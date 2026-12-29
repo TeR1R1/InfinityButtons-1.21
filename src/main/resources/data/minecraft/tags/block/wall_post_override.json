@@ -18,6 +18,14 @@
     {
       "id": "infinitybuttons:powdery_torch_lever",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:doomed_torch_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:doomed_redstone_torch_button",
+      "required": false
     }
   ]
 }

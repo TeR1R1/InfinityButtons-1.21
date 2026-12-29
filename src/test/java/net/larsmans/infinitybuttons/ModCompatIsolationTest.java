@@ -7,6 +7,8 @@ import com.google.gson.JsonParser;
 import net.larsmans.infinitybuttons.block.custom.button.DecorativePropButton;
 import net.larsmans.infinitybuttons.block.custom.button.TrophyButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
+import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
+import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
 import net.larsmans.infinitybuttons.compat.DisguiseHelper;
 import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraBlockEntities;
@@ -53,6 +55,11 @@ import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerButton;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerCompat;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerItems;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerSoundHelper;
+import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightBlockEntities;
+import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightBlocks;
+import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightButton;
+import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightCompat;
+import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightItems;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureBlockEntities;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureBlocks;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureCompat;
@@ -391,6 +398,52 @@ class ModCompatIsolationTest {
                         "Expected AdAstraButton for " + entry.getId());
                 assertTrue(block instanceof EntityBlock,
                         "Ad Astra animated buttons must implement EntityBlock: " + entry.getId());
+            }
+        }
+        assertEquals(11, EternalStarlightBlocks.BLOCKS.getEntries().size(),
+                "Expected 11 Eternal Starlight compat blocks");
+        assertEquals(9, EternalStarlightItems.ITEMS.getEntries().size(),
+                "Expected 9 Eternal Starlight compat items");
+        assertEquals(1, EternalStarlightBlockEntities.BLOCK_ENTITIES.getEntries().size(),
+                "Expected 1 Eternal Starlight button BlockEntityType");
+        assertEquals("infinitybuttons:eternal_starlight_button",
+                EternalStarlightBlockEntities.ETERNAL_STARLIGHT_BUTTON.getId().toString(),
+                "Expected eternal_starlight_button BlockEntityType ID");
+        assertEquals(
+                Set.of(
+                        "blue_starlight_crystal_button",
+                        "red_starlight_crystal_button",
+                        "eclipse_core_button",
+                        "blazing_starcore_button",
+                        "doomed_torch_button",
+                        "doomed_wall_torch_button",
+                        "doomed_redstone_torch_button",
+                        "doomed_redstone_wall_torch_button",
+                        "chiseled_grimstone_secret_button",
+                        "chiseled_voidstone_secret_button",
+                        "chiseled_golem_steel_secret_button"
+                ),
+                blockPaths(EternalStarlightBlocks.BLOCKS.getEntries()),
+                "Expected exact Eternal Starlight compat block IDs"
+        );
+        for (RegistryEntry<? extends Block> entry : EternalStarlightBlocks.BLOCKS.getEntries()) {
+            Block block = TestBlockFactory.constructCompatTestBlock(entry);
+            String path = entry.getId().getPath();
+            if (path.endsWith("_secret_button")) {
+                assertTrue(block instanceof AbstractSecretButton,
+                        "Expected AbstractSecretButton for " + entry.getId());
+                assertFalse(block instanceof EntityBlock,
+                        "Eternal Starlight chiseled secret buttons must stay zero-BlockEntity: " + entry.getId());
+            } else if (path.contains("torch")) {
+                assertTrue(block instanceof TorchButton || block instanceof RedstoneTorchButton,
+                        "Expected torch button for " + entry.getId());
+                assertFalse(block instanceof EntityBlock,
+                        "Eternal Starlight torch buttons must stay zero-BlockEntity: " + entry.getId());
+            } else {
+                assertTrue(block instanceof EternalStarlightButton,
+                        "Expected EternalStarlightButton for " + entry.getId());
+                assertTrue(block instanceof EntityBlock,
+                        "Eternal Starlight animated buttons must implement EntityBlock: " + entry.getId());
             }
         }
         //? if neoforge {
@@ -1207,6 +1260,13 @@ class ModCompatIsolationTest {
                 AdAstraCompat.AD_ASTRA_MOD_ID,
                 failures
         );
+        verifyDatapackConditions(
+                dataRoot,
+                itemPaths(EternalStarlightItems.ITEMS.getEntries()),
+                "compat/eternal_starlight/",
+                EternalStarlightCompat.ETERNAL_STARLIGHT_MOD_ID,
+                failures
+        );
         //? if neoforge {
         verifyDatapackConditions(dataRoot, itemPaths(TwilightForestItems.ITEMS.getEntries()), TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, failures);
         //?} else {
@@ -1244,12 +1304,13 @@ class ModCompatIsolationTest {
         allCompatBlocks.addAll(blockPaths(CobblemonBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(VineryBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(AdAstraBlocks.BLOCKS.getEntries()));
+        allCompatBlocks.addAll(blockPaths(EternalStarlightBlocks.BLOCKS.getEntries()));
         //? if neoforge {
         allCompatBlocks.addAll(blockPaths(TwilightForestBlocks.BLOCKS.getEntries()));
         //?} else {
         /*allCompatBlocks.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(208, allCompatBlocks.size(), "Expected 208 total compat blocks");
+        assertEquals(219, allCompatBlocks.size(), "Expected 219 total compat blocks");
 
         Set<String> allCompatItems = new TreeSet<>();
         allCompatItems.addAll(itemPaths(CreateItems.ITEMS.getEntries()));
@@ -1271,12 +1332,13 @@ class ModCompatIsolationTest {
         allCompatItems.addAll(itemPaths(CobblemonItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(VineryItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(AdAstraItems.ITEMS.getEntries()));
+        allCompatItems.addAll(itemPaths(EternalStarlightItems.ITEMS.getEntries()));
         //? if neoforge {
         allCompatItems.addAll(itemPaths(TwilightForestItems.ITEMS.getEntries()));
         //?} else {
         /*allCompatItems.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(205, allCompatItems.size(), "Expected 205 total compat items");
+        assertEquals(214, allCompatItems.size(), "Expected 214 total compat items");
 
         List<String> failures = new ArrayList<>();
 
@@ -1379,6 +1441,7 @@ class ModCompatIsolationTest {
         map.put("cobblemon", "cobblemon");
         map.put("vinery", "vinery");
         map.put("ad_astra", "ad_astra");
+        map.put("eternalstarlight", "eternal_starlight");
         return Map.copyOf(map);
     }
 
@@ -1411,6 +1474,7 @@ class ModCompatIsolationTest {
         map.put("cobblemon", "Cobblemon");
         map.put("vinery", "[Let's Do] Vinery");
         map.put("ad_astra", "Ad Astra");
+        map.put("eternal_starlight", "Eternal Starlight");
         return Map.copyOf(map);
     }
 
@@ -1434,8 +1498,8 @@ class ModCompatIsolationTest {
         Set<String> expectedFabricCompatIds = new TreeSet<>(expectedNeoForgeCompatIds);
         expectedFabricCompatIds.removeAll(NEOFORGE_ONLY_COMPAT_MOD_IDS);
 
-        assertEquals(27, expectedNeoForgeCompatIds.size(), "Expected 27 NeoForge optional compat mods");
-        assertEquals(25, expectedFabricCompatIds.size(), "Expected 25 Fabric optional compat mods");
+        assertEquals(28, expectedNeoForgeCompatIds.size(), "Expected 28 NeoForge optional compat mods");
+        assertEquals(26, expectedFabricCompatIds.size(), "Expected 26 Fabric optional compat mods");
 
         // 2. Verify src/main/templates/fabric.mod.json suggests block
         Path fabricModTemplate = repoRoot.resolve("src/main/templates/fabric.mod.json");
@@ -1610,6 +1674,7 @@ class ModCompatIsolationTest {
         map.put("com/cobblemon/", "net/larsmans/infinitybuttons/compat/cobblemon/");
         map.put("net/satisfy/vinery/", "net/larsmans/infinitybuttons/compat/vinery/");
         map.put("earth/terrarium/adastra/", "net/larsmans/infinitybuttons/compat/ad_astra/");
+        map.put("cn/leolezury/eternalstarlight/", "net/larsmans/infinitybuttons/compat/eternalstarlight/");
         return Map.copyOf(map);
     }
 
@@ -1653,6 +1718,8 @@ class ModCompatIsolationTest {
                 () -> Class.forName("net.satisfy.vinery.core.Vinery"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("earth.terrarium.adastra.AdAstra"));
+        assertThrows(ClassNotFoundException.class,
+                () -> Class.forName("cn.leolezury.eternalstarlight.common.EternalStarlight"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("snownee.jade.api.IWailaPlugin"));
         assertThrows(ClassNotFoundException.class,
@@ -1878,6 +1945,20 @@ class ModCompatIsolationTest {
                 "Expected injected Ad Astra reference in always-loaded AdAstraCompat to be flagged");
         assertTrue(adAstraViolations.get(0).contains("net.larsmans.infinitybuttons.compat.ad_astra.AdAstraCompat"),
                 "Expected violation message to report AdAstraCompat, got: " + adAstraViolations);
+
+        CompiledClass leakingEternalStarlightCompat = new CompiledClass(
+                "net/larsmans/infinitybuttons/compat/eternalstarlight/EternalStarlightCompat",
+                new ConstantPoolSnapshot(
+                        List.of("cn/leolezury/eternalstarlight/common/EternalStarlight"),
+                        List.of("Lcn/leolezury/eternalstarlight/common/EternalStarlight;")
+                )
+        );
+        List<String> eternalStarlightViolations = findOptionalModViolations(List.of(leakingEternalStarlightCompat));
+        assertFalse(eternalStarlightViolations.isEmpty(),
+                "Expected injected Eternal Starlight reference in always-loaded EternalStarlightCompat to be flagged");
+        assertTrue(eternalStarlightViolations.get(0)
+                        .contains("net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightCompat"),
+                "Expected violation message to report EternalStarlightCompat, got: " + eternalStarlightViolations);
 
         CompiledClass allowedCreateImpl = new CompiledClass(
                 "net/larsmans/infinitybuttons/compat/create/CreateContraptionCompat",

@@ -501,5 +501,20 @@
   "infinitybuttons.tooltip.iron_airlock_console_button": "Een ijzeren luchtsluisconsoleschakelaar met pneumatische ontluchting en statuslampje.",
   "infinitybuttons.tooltip.glowing_desh_pillar_button": "Een lichtgevende desh-energiepilaarknop met een gouden lichtpuls.",
   "infinitybuttons.tooltip.glowing_ostrum_pillar_button": "Een lichtgevende ostrum-energiepilaarknop met een paarse lichtpuls.",
-  "infinitybuttons.tooltip.glowing_calorite_pillar_button": "Een lichtgevende caloriet-energiepilaarknop met een karmozijnrode lichtpuls."
+  "infinitybuttons.tooltip.glowing_calorite_pillar_button": "Een lichtgevende caloriet-energiepilaarknop met een karmozijnrode lichtpuls.",
+  "block.infinitybuttons.blue_starlight_crystal_button": "Blauwe Sterrenlichtkristalknop",
+  "block.infinitybuttons.red_starlight_crystal_button": "Rode Sterrenlichtkristalknop",
+  "block.infinitybuttons.eclipse_core_button": "Eclipskernknop",
+  "block.infinitybuttons.blazing_starcore_button": "Vlammende Sterrenkernknop",
+  "block.infinitybuttons.doomed_torch_button": "Vervloekte Fakkelknop",
+  "block.infinitybuttons.doomed_wall_torch_button": "Vervloekte Muurfakkelknop",
+  "block.infinitybuttons.doomed_redstone_torch_button": "Vervloekte Redstonefakkelknop",
+  "block.infinitybuttons.doomed_redstone_wall_torch_button": "Vervloekte Redstonemuurfakkelknop",
+  "block.infinitybuttons.chiseled_grimstone_secret_button": "Gebeitelde Grimsteen Geheime Knop",
+  "block.infinitybuttons.chiseled_voidstone_secret_button": "Gebeitelde Leegtesteen Geheime Knop",
+  "block.infinitybuttons.chiseled_golem_steel_secret_button": "Gebeitelde Golemstaal Geheime Knop",
+  "infinitybuttons.tooltip.blue_starlight_crystal_button": "Een resonerende blauwe sterrenlichtkristalknop met etherische energie.",
+  "infinitybuttons.tooltip.red_starlight_crystal_button": "Een resonerende rode sterrenlichtkristalknop die karmozijnrood pulseert.",
+  "infinitybuttons.tooltip.eclipse_core_button": "Een vergrendelende eclipskernschakelaar die draait op sterrenlichtkracht.",
+  "infinitybuttons.tooltip.blazing_starcore_button": "Een vlammende sterrenkernknop die bij het indrukken sterrenvuurvonken verspreidt."
 }

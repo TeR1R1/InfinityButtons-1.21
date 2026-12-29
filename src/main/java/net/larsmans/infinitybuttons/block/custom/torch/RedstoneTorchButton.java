@@ -36,6 +36,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.function.Supplier;
+
 public class RedstoneTorchButton extends TorchBlock implements MaterialFeedbackProvider, AttachedButtonBlock {
     @Override
     public MapCodec<? extends TorchBlock> codec() {
@@ -43,17 +45,41 @@ public class RedstoneTorchButton extends TorchBlock implements MaterialFeedbackP
     }
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
     public final boolean lever;
-    public final Block jadeBlock;
+    @Nullable
+    private final Supplier<Block> jadeBlockSupplier;
+    @Nullable
+    private volatile Block resolvedJadeBlock;
 
     public RedstoneTorchButton(Properties properties, boolean lever) {
         this(properties, lever, Blocks.REDSTONE_TORCH);
     }
 
-    public RedstoneTorchButton(Properties properties, boolean lever, Block jadeBlock) {
+    public RedstoneTorchButton(Properties properties, boolean lever, @Nullable Block jadeBlock) {
+        this(properties, lever, () -> jadeBlock);
+    }
+
+    public RedstoneTorchButton(Properties properties, boolean lever, @Nullable Supplier<Block> jadeBlockSupplier) {
         super(ParticleTypes.FLAME, properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(LIT, false));
         this.lever = lever;
-        this.jadeBlock = jadeBlock;
+        this.jadeBlockSupplier = jadeBlockSupplier;
+    }
+
+    @Nullable
+    public Block getJadeBlock() {
+        Block cached = this.resolvedJadeBlock;
+        if (cached != null) {
+            return cached;
+        }
+        if (this.jadeBlockSupplier == null) {
+            return null;
+        }
+        Block resolved = this.jadeBlockSupplier.get();
+        if (resolved != null && resolved != Blocks.AIR) {
+            this.resolvedJadeBlock = resolved;
+            return resolved;
+        }
+        return null;
     }
 
     @Override

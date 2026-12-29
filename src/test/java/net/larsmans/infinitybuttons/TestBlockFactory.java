@@ -6,6 +6,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 *///?}
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
+import net.larsmans.infinitybuttons.block.custom.torch.RedstoneWallTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
 import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraBlocks;
 import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraItems;
@@ -23,6 +24,8 @@ import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateItems;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlocks;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerItems;
+import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightBlocks;
+import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightItems;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureBlocks;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureItems;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
@@ -88,13 +91,21 @@ public final class TestBlockFactory {
     public static Block constructCompatTestBlock(RegistryEntry<? extends Block> entry) {
         if (entry == MyNethersDelightBlocks.POWDERY_WALL_TORCH_BUTTON
                 || entry == MyNethersDelightBlocks.POWDERY_WALL_TORCH_LEVER
-                || entry == AetherBlocks.AMBROSIUM_WALL_TORCH_BUTTON) {
+                || entry == AetherBlocks.AMBROSIUM_WALL_TORCH_BUTTON
+                || entry == EternalStarlightBlocks.DOOMED_WALL_TORCH_BUTTON) {
             boolean isLever = entry == MyNethersDelightBlocks.POWDERY_WALL_TORCH_LEVER;
             return constructTestBlock(() -> new WallTorchButton(
                     withTestId(IBRegistrationHelpers.torchProperties(14), entry.getId().getPath()),
                     ParticleTypes.FLAME,
                     isLever,
                     () -> Blocks.TORCH
+            ));
+        }
+        if (entry == EternalStarlightBlocks.DOOMED_REDSTONE_WALL_TORCH_BUTTON) {
+            return constructTestBlock(() -> new RedstoneWallTorchButton(
+                    withTestId(IBRegistrationHelpers.torchProperties(7), entry.getId().getPath()),
+                    false,
+                    () -> Blocks.REDSTONE_TORCH
             ));
         }
         return constructTestBlock(entry::createUnregisteredInstance);
@@ -114,6 +125,7 @@ public final class TestBlockFactory {
         registries.add(CobblemonBlocks.BLOCKS);
         registries.add(VineryBlocks.BLOCKS);
         registries.add(AdAstraBlocks.BLOCKS);
+        registries.add(EternalStarlightBlocks.BLOCKS);
         registries.add(HandcraftedBlocks.BLOCKS);
         registries.add(LootrBlocks.BLOCKS);
         registries.add(McwLightsBlocks.BLOCKS);
@@ -141,6 +153,7 @@ public final class TestBlockFactory {
         registries.add(CobblemonItems.ITEMS);
         registries.add(VineryItems.ITEMS);
         registries.add(AdAstraItems.ITEMS);
+        registries.add(EternalStarlightItems.ITEMS);
         registries.add(HandcraftedItems.ITEMS);
         registries.add(LootrItems.ITEMS);
         registries.add(McwLightsItems.ITEMS);

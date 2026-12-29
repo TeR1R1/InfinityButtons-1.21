@@ -13,12 +13,14 @@ import net.larsmans.infinitybuttons.block.custom.secretbutton.ChiseledStoneBrick
 import net.larsmans.infinitybuttons.block.custom.secretbutton.FullBlockBrickSecretButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.TileSecretButton;
 import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
+import net.larsmans.infinitybuttons.block.custom.torch.RedstoneWallTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
 import net.larsmans.infinitybuttons.compat.DisguiseHelper;
 import net.larsmans.infinitybuttons.compat.aether.AetherBlocks;
 import net.larsmans.infinitybuttons.compat.core.CompatBlockFactory;
 import net.larsmans.infinitybuttons.compat.core.CompatSecretButtonStyle;
+import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedOvenSecretButton;
 import net.larsmans.infinitybuttons.compat.jade.JadeDisguiseHelper;
@@ -481,8 +483,10 @@ class JadeDisguiseHelperTest {
 
         WallTorchButton airWallTorch = constructTestBlock(() -> new WallTorchButton(testBlockProperties("air_wall_torch_button"), ParticleTypes.FLAME, true, Blocks.AIR));
 
-        RedstoneTorchButton nullRedstoneTorch = constructTestBlock(() -> new RedstoneTorchButton(testBlockProperties("null_redstone_torch_button"), false, null));
-        RedstoneTorchButton airRedstoneTorch = constructTestBlock(() -> new RedstoneTorchButton(testBlockProperties("air_redstone_torch_button"), false, Blocks.AIR));
+        RedstoneTorchButton nullRedstoneTorch = constructTestBlock(
+                () -> new RedstoneTorchButton(testBlockProperties("null_redstone_torch_button"), false, (Block) null));
+        RedstoneTorchButton airRedstoneTorch = constructTestBlock(
+                () -> new RedstoneTorchButton(testBlockProperties("air_redstone_torch_button"), false, Blocks.AIR));
 
         LanternButton nullLantern = constructTestBlock(() -> new LanternButton(testBlockProperties("null_lantern_button"), false, null));
         LanternButton airLantern = constructTestBlock(() -> new LanternButton(testBlockProperties("air_lantern_button"), false, Blocks.AIR));
@@ -546,6 +550,61 @@ class JadeDisguiseHelperTest {
         assertEquals(1.0f, lazyBookshelf.getEnchantPowerBonus(lazyBookshelf.defaultBlockState(), null, BlockPos.ZERO));
     }
     //?}
+
+    @Test
+    void testLazyRedstoneTorchAndEternalStarlightButtonsDisguiseCategories() {
+        AtomicReference<Block> standingTarget = new AtomicReference<>(Blocks.AIR);
+        AtomicInteger standingCalls = new AtomicInteger();
+        RedstoneTorchButton lazyStanding = constructTestBlock(() -> new RedstoneTorchButton(
+                testBlockProperties("lazy_redstone_torch_button"),
+                false,
+                () -> {
+                    standingCalls.incrementAndGet();
+                    return standingTarget.get();
+                }
+        ));
+        assertEquals(0, standingCalls.get(), "RedstoneTorchButton supplier must be lazy");
+        assertNull(lazyStanding.getJadeBlock());
+        assertNull(DisguiseHelper.resolveDisguiseState(lazyStanding.defaultBlockState()));
+
+        standingTarget.set(Blocks.REDSTONE_TORCH);
+        assertSame(Blocks.REDSTONE_TORCH, lazyStanding.getJadeBlock());
+        assertEquals(Blocks.REDSTONE_TORCH.defaultBlockState(),
+                DisguiseHelper.resolveDisguiseState(lazyStanding.defaultBlockState()));
+
+        AtomicReference<Block> wallTarget = new AtomicReference<>(Blocks.AIR);
+        RedstoneWallTorchButton lazyWall = constructTestBlock(() -> new RedstoneWallTorchButton(
+                testBlockProperties("lazy_redstone_wall_torch_button"),
+                false,
+                wallTarget::get
+        ));
+        assertNull(lazyWall.getJadeBlock());
+        wallTarget.set(Blocks.REDSTONE_WALL_TORCH);
+        BlockState eastWall = lazyWall.defaultBlockState()
+                .setValue(HorizontalDirectionalBlock.FACING, Direction.EAST)
+                .setValue(RedstoneTorchButton.LIT, false);
+        assertEquals(
+                Blocks.REDSTONE_WALL_TORCH.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.EAST),
+                DisguiseHelper.resolveDisguiseState(eastWall)
+        );
+
+        for (Block secretButton : List.of(
+                constructTestBlock(EternalStarlightBlocks.CHISELED_GRIMSTONE_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(EternalStarlightBlocks.CHISELED_VOIDSTONE_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(EternalStarlightBlocks.CHISELED_GOLEM_STEEL_SECRET_BUTTON::createUnregisteredInstance)
+        )) {
+            assertEquals(DisguiseHelper.Category.SECRET_BUTTON, DisguiseHelper.getCategory(secretButton));
+            assertNull(DisguiseHelper.resolveDisguiseState(secretButton.defaultBlockState()));
+        }
+
+        Block doomedTorch = constructTestBlock(EternalStarlightBlocks.DOOMED_TORCH_BUTTON::createUnregisteredInstance);
+        Block doomedRedstoneTorch = constructTestBlock(
+                EternalStarlightBlocks.DOOMED_REDSTONE_TORCH_BUTTON::createUnregisteredInstance);
+        assertEquals(DisguiseHelper.Category.TORCH_BUTTON, DisguiseHelper.getCategory(doomedTorch));
+        assertEquals(DisguiseHelper.Category.TORCH_BUTTON, DisguiseHelper.getCategory(doomedRedstoneTorch));
+        assertNull(DisguiseHelper.resolveDisguiseState(doomedTorch.defaultBlockState()));
+        assertNull(DisguiseHelper.resolveDisguiseState(doomedRedstoneTorch.defaultBlockState()));
+    }
 
     @Test
     void testAetherSecretAndAmbrosiumTorchButtonsDisguiseCategories() {

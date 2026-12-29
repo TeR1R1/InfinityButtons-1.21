@@ -35,6 +35,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.function.Supplier;
+
 public class RedstoneWallTorchButton extends RedstoneTorchButton {
     //? if >=1.21.4 {
     /*public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
@@ -46,8 +48,12 @@ public class RedstoneWallTorchButton extends RedstoneTorchButton {
         this(properties, lever, Blocks.REDSTONE_WALL_TORCH);
     }
 
-    public RedstoneWallTorchButton(Properties properties, boolean lever, Block jadeBlock) {
-        super(properties, lever, jadeBlock);
+    public RedstoneWallTorchButton(Properties properties, boolean lever, @Nullable Block jadeBlock) {
+        this(properties, lever, () -> jadeBlock);
+    }
+
+    public RedstoneWallTorchButton(Properties properties, boolean lever, @Nullable Supplier<Block> jadeBlockSupplier) {
+        super(properties, lever, jadeBlockSupplier);
         this.registerDefaultState(this.stateDefinition.any().setValue(LIT, false).setValue(FACING, Direction.NORTH));
     }
 

@@ -11,6 +11,7 @@ import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraBlocks;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonBlocks;
+import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightBlocks;
 import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
@@ -167,6 +168,8 @@ class RecipeViewerCompatTest {
         Block cobblemonSecret = constructTestBlock(CobblemonBlocks.COBBLEMON_HEALING_MACHINE_SECRET_BUTTON::createUnregisteredInstance);
         Block vinerySecret = constructTestBlock(VineryBlocks.VINERY_WINE_BOX_SECRET_BUTTON::createUnregisteredInstance);
         Block adAstraSecret = constructTestBlock(AdAstraBlocks.CHISELED_MOON_STONE_BRICK_SECRET_BUTTON::createUnregisteredInstance);
+        Block eternalStarlightSecret = constructTestBlock(
+                EternalStarlightBlocks.CHISELED_GRIMSTONE_SECRET_BUTTON::createUnregisteredInstance);
         Block foreignSecret = constructTestBlock(InfinityButtonsBlocks.OAK_PLANK_SECRET_BUTTON::createUnregisteredInstance);
         Block airItemSecret = constructTestBlock(InfinityButtonsBlocks.BRICK_SECRET_BUTTON::createUnregisteredInstance);
 
@@ -213,6 +216,8 @@ class RecipeViewerCompatTest {
         items.put(vinerySecret, Items.SWEET_BERRIES);
         ids.put(adAstraSecret, AdAstraBlocks.CHISELED_MOON_STONE_BRICK_SECRET_BUTTON.getId());
         items.put(adAstraSecret, Items.END_STONE_BRICKS);
+        ids.put(eternalStarlightSecret, EternalStarlightBlocks.CHISELED_GRIMSTONE_SECRET_BUTTON.getId());
+        items.put(eternalStarlightSecret, Items.DEEPSLATE_BRICKS);
 
         //? if neoforge {
         Block tfSecret = constructTestBlock(TwilightForestBlocks.MAZESTONE_BRICK_SECRET_BUTTON::createUnregisteredInstance);
@@ -233,13 +238,15 @@ class RecipeViewerCompatTest {
         );
 
         //? if neoforge {
-        assertEquals(20, secretStacks.size(),
+        assertEquals(21, secretStacks.size(),
                 "Expected core + all compat secret/kitchen/mechanism buttons, excluding foreign namespace and AIR items");
         //?} else {
-        /*assertEquals(19, secretStacks.size(),
+        /*assertEquals(20, secretStacks.size(),
                 "Expected core + all Fabric compat secret/kitchen/mechanism buttons, excluding foreign namespace and AIR items");
         *///?}
         List<Item> collectedItems = secretStacks.stream().map(ItemStack::getItem).toList();
+        assertTrue(collectedItems.contains(Items.DEEPSLATE_BRICKS),
+                "Eternal Starlight grimstone secret button must be included");
         assertTrue(collectedItems.contains(Items.END_STONE_BRICKS), "Ad Astra moon stone brick secret button must be included");
         assertTrue(collectedItems.contains(Items.SWEET_BERRIES), "Vinery wine box secret button must be included");
         assertTrue(collectedItems.contains(Items.ENDER_PEARL), "Cobblemon healing machine secret button must be included");
@@ -269,7 +276,8 @@ class RecipeViewerCompatTest {
                 constructTestBlock(GalosphereBlocks.GALOSPHERE_BURROW_ANCHOR_SECRET_BUTTON::createUnregisteredInstance),
                 constructTestBlock(CobblemonBlocks.COBBLEMON_HEALING_MACHINE_SECRET_BUTTON::createUnregisteredInstance),
                 constructTestBlock(VineryBlocks.VINERY_WINE_BOX_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(AdAstraBlocks.CHISELED_MOON_STONE_BRICK_SECRET_BUTTON::createUnregisteredInstance)
+                constructTestBlock(AdAstraBlocks.CHISELED_MOON_STONE_BRICK_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(EternalStarlightBlocks.CHISELED_GRIMSTONE_SECRET_BUTTON::createUnregisteredInstance)
         );
         for (Block block : secretBlocks) {
             assertEquals(DisguiseHelper.Category.SECRET_BUTTON, DisguiseHelper.getCategory(block),

@@ -71,6 +71,7 @@ class DualSidedIsolationTest {
         "net.larsmans.infinitybuttons.compat.anotherfurniture.client.AnotherFurnitureMechanismBlockEntityRenderer",
         "net.larsmans.infinitybuttons.compat.bop.client.BopFantasyBlockEntityRenderer",
         "net.larsmans.infinitybuttons.compat.deeperdarker.client.DeeperDarkerBlockEntityRenderer",
+        "net.larsmans.infinitybuttons.compat.eternalstarlight.client.EternalStarlightBlockEntityRenderer",
         "net.larsmans.infinitybuttons.compat.exposure.client.ExposureClientCompat",
         "net.larsmans.infinitybuttons.compat.exposure.client.ExposureOpticalBlockEntityRenderer",
         "net.larsmans.infinitybuttons.compat.farmersdelight.client.FarmersDelightKitchenBlockEntityRenderer",
@@ -137,7 +138,8 @@ class DualSidedIsolationTest {
                 "tomsstorage",
                 "lootr",
                 "vinery",
-                "ad_astra"
+                "ad_astra",
+                "eternalstarlight"
         ));
         //? if neoforge {
         expectedCompatSubpackages.add("twilightforest");
@@ -202,6 +204,7 @@ class DualSidedIsolationTest {
                 "net/larsmans/infinitybuttons/compat/anotherfurniture/client/AnotherFurnitureClientCompat",
                 "net/larsmans/infinitybuttons/compat/anotherfurniture/client/AnotherFurnitureMechanismBlockEntityRenderer",
                 "net/larsmans/infinitybuttons/compat/deeperdarker/client/DeeperDarkerBlockEntityRenderer",
+                "net/larsmans/infinitybuttons/compat/eternalstarlight/client/EternalStarlightBlockEntityRenderer",
                 "net/larsmans/infinitybuttons/compat/exposure/client/ExposureClientCompat",
                 "net/larsmans/infinitybuttons/compat/exposure/client/ExposureOpticalBlockEntityRenderer",
                 "net/larsmans/infinitybuttons/compat/friendsandfoes/client/CopperRodBlockEntityRenderer",
@@ -239,7 +242,8 @@ class DualSidedIsolationTest {
                 "net/larsmans/infinitybuttons/compat/galosphere/GalosphereCompat",
                 "net/larsmans/infinitybuttons/compat/cobblemon/CobblemonCompat",
                 "net/larsmans/infinitybuttons/compat/vinery/VineryCompat",
-                "net/larsmans/infinitybuttons/compat/ad_astra/AdAstraCompat"
+                "net/larsmans/infinitybuttons/compat/ad_astra/AdAstraCompat",
+                "net/larsmans/infinitybuttons/compat/eternalstarlight/EternalStarlightCompat"
         );
         for (String internalName : expectedCommon) {
             assertFalse(

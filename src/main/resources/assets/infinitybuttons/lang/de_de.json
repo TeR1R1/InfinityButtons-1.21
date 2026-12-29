@@ -501,5 +501,20 @@
   "infinitybuttons.tooltip.iron_airlock_console_button": "Ein Eisen-Luftschleusen-Konsolenschalter mit pneumatischer Entlüftung und Statusanzeige.",
   "infinitybuttons.tooltip.glowing_desh_pillar_button": "Ein leuchtender Desh-Energiesäulenknopf mit goldenem Lichtpuls.",
   "infinitybuttons.tooltip.glowing_ostrum_pillar_button": "Ein leuchtender Ostrum-Energiesäulenknopf mit violettem Lichtpuls.",
-  "infinitybuttons.tooltip.glowing_calorite_pillar_button": "Ein leuchtender Calorit-Energiesäulenknopf mit karmesinrotem Lichtpuls."
+  "infinitybuttons.tooltip.glowing_calorite_pillar_button": "Ein leuchtender Calorit-Energiesäulenknopf mit karmesinrotem Lichtpuls.",
+  "block.infinitybuttons.blue_starlight_crystal_button": "Blauer Sternenlichtkristallknopf",
+  "block.infinitybuttons.red_starlight_crystal_button": "Roter Sternenlichtkristallknopf",
+  "block.infinitybuttons.eclipse_core_button": "Finsterniskernknopf",
+  "block.infinitybuttons.blazing_starcore_button": "Flammender Sternenkernknopf",
+  "block.infinitybuttons.doomed_torch_button": "Verfluchter Fackelknopf",
+  "block.infinitybuttons.doomed_wall_torch_button": "Verfluchter Wandfackelknopf",
+  "block.infinitybuttons.doomed_redstone_torch_button": "Verfluchter Redstone-Fackelknopf",
+  "block.infinitybuttons.doomed_redstone_wall_torch_button": "Verfluchter Redstone-Wandfackelknopf",
+  "block.infinitybuttons.chiseled_grimstone_secret_button": "Gemeißelter Düsterstein-Geheimknopf",
+  "block.infinitybuttons.chiseled_voidstone_secret_button": "Gemeißelter Leerenstein-Geheimknopf",
+  "block.infinitybuttons.chiseled_golem_steel_secret_button": "Gemeißelter Golem-Stahl-Geheimknopf",
+  "infinitybuttons.tooltip.blue_starlight_crystal_button": "Ein resonanter blauer Sternenlichtkristallknopf mit ätherischem Klang.",
+  "infinitybuttons.tooltip.red_starlight_crystal_button": "Ein resonanter roter Sternenlichtkristallknopf mit karmesinrotem Puls.",
+  "infinitybuttons.tooltip.eclipse_core_button": "Ein einrastender Finsterniskern-Umschalter mit kreisender Sternenlichtenergie.",
+  "infinitybuttons.tooltip.blazing_starcore_button": "Ein flammender Sternenkernknopf, der beim Drücken Sternenfeuerfunken versprüht."
 }

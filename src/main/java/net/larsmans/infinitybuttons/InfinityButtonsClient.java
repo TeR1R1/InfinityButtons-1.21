@@ -20,6 +20,9 @@ import net.larsmans.infinitybuttons.compat.bop.client.BopFantasyBlockEntityRende
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlockEntities;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerCompat;
 import net.larsmans.infinitybuttons.compat.deeperdarker.client.DeeperDarkerBlockEntityRenderer;
+import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightBlockEntities;
+import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightCompat;
+import net.larsmans.infinitybuttons.compat.eternalstarlight.client.EternalStarlightBlockEntityRenderer;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureCompat;
 import net.larsmans.infinitybuttons.compat.exposure.client.ExposureClientCompat;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlockEntities;
@@ -126,6 +129,12 @@ public class InfinityButtonsClient {
             event.registerBlockEntityRenderer(
                     AdAstraBlockEntities.AD_ASTRA_BUTTON.get(),
                     AdAstraButtonBlockEntityRenderer::new
+            );
+        }
+        if (IBServices.PLATFORM.isModLoaded(EternalStarlightCompat.ETERNAL_STARLIGHT_MOD_ID)) {
+            event.registerBlockEntityRenderer(
+                    EternalStarlightBlockEntities.ETERNAL_STARLIGHT_BUTTON.get(),
+                    EternalStarlightBlockEntityRenderer::new
             );
         }
     }

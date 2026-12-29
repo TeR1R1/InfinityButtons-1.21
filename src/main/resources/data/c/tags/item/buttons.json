@@ -230,6 +230,22 @@
     {
       "id": "infinitybuttons:glowing_calorite_pillar_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:blue_starlight_crystal_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:red_starlight_crystal_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:eclipse_core_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:blazing_starcore_button",
+      "required": false
     }
   ]
 }

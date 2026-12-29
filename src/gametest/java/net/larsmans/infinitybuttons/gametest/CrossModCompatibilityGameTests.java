@@ -33,6 +33,8 @@ import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlockEntity;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlocks;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerButton;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerCompat;
+import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightCompat;
+import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightItems;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureBlockEntities;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureBlocks;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureCompat;
@@ -552,6 +554,22 @@ public final class CrossModCompatibilityGameTests {
                     AdAstraCompat.AD_ASTRA_MOD_ID,
                     entry.getId(),
                     ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "compat/ad_astra/" + blockPath)
+            )) {
+                return;
+            }
+        }
+
+        for (var entry : EternalStarlightItems.ITEMS.getEntries()) {
+            String itemPath = entry.getId().getPath();
+            if (!verifyConditionalCompatEntry(
+                    helper,
+                    recipeManager,
+                    EternalStarlightCompat.ETERNAL_STARLIGHT_MOD_ID,
+                    entry.getId(),
+                    ResourceLocation.fromNamespaceAndPath(
+                            InfinityButtons.MOD_ID,
+                            "compat/eternal_starlight/" + itemPath
+                    )
             )) {
                 return;
             }
