@@ -10,6 +10,7 @@ import net.larsmans.infinitybuttons.compat.create.CreateCompat;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerCompat;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureCompat;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
+import net.larsmans.infinitybuttons.compat.galosphere.GalosphereCompat;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedCompat;
 import net.larsmans.infinitybuttons.compat.lootr.LootrCompat;
 import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsCompat;
@@ -113,6 +114,9 @@ public class InfinityButtons {
         }
         if (IBServices.PLATFORM.isModLoaded(McwLightsCompat.MCW_LIGHTS_MOD_ID)) {
             McwLightsCompat.register(modBus);
+        }
+        if (IBServices.PLATFORM.isModLoaded(GalosphereCompat.GALOSPHERE_MOD_ID)) {
+            GalosphereCompat.register(modBus);
         }
         InfinityButtonsSounds.SOUNDS.register(modBus);
         InfinityButtonsParticleTypes.PARTICLES.register(modBus);

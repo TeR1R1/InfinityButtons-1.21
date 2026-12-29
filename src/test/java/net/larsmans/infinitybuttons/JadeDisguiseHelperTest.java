@@ -27,6 +27,8 @@ import net.larsmans.infinitybuttons.compat.lootr.LootrSecretButton;
 import net.larsmans.infinitybuttons.compat.lootr.LootrTrophyButton;
 import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsBlocks;
 import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsSecretButton;
+import net.larsmans.infinitybuttons.compat.galosphere.GalosphereBlocks;
+import net.larsmans.infinitybuttons.compat.galosphere.GalosphereSecretButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherStoveSecretButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.CrankButton;
 import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageBlocks;
@@ -709,6 +711,42 @@ class JadeDisguiseHelperTest {
     }
 
     @Test
+    void testGalosphereSecretButtonsDisguiseCategoryAndFacing() {
+        for (Block block : List.of(
+                constructTestBlock(GalosphereBlocks.GALOSPHERE_BURROW_ANCHOR_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(GalosphereBlocks.GALOSPHERE_COMBUSTION_TABLE_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(GalosphereBlocks.GALOSPHERE_CHANDELIER_BUTTON::createUnregisteredInstance),
+                constructTestBlock(GalosphereBlocks.GALOSPHERE_PINK_SALT_LAMP_BUTTON::createUnregisteredInstance),
+                constructTestBlock(GalosphereBlocks.GALOSPHERE_LUMIERE_LAMP_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(GalosphereBlocks.GALOSPHERE_ALLURITE_LAMP_SECRET_BUTTON::createUnregisteredInstance)
+        )) {
+            assertEquals(
+                    DisguiseHelper.Category.SECRET_BUTTON,
+                    DisguiseHelper.getCategory(block),
+                    () -> "Expected SECRET_BUTTON disguise category for " + block.getClass().getSimpleName()
+            );
+            assertNull(
+                    DisguiseHelper.resolveDisguiseState(block.defaultBlockState()),
+                    "Galosphere button disguise should resolve to null when galosphere is absent"
+            );
+        }
+
+        GalosphereSecretButton directionalAnchor = constructTestBlock(() -> new GalosphereSecretButton(
+                testBlockProperties("galosphere_burrow_anchor_disguise_test"),
+                GalosphereSecretButton.Variant.BURROW_ANCHOR,
+                () -> Blocks.FURNACE
+        ));
+        BlockState northState = directionalAnchor.defaultBlockState()
+                .setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH)
+                .setValue(AbstractSecretButton.PRESSED, true);
+        assertEquals(
+                Blocks.FURNACE.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH),
+                DisguiseHelper.resolveDisguiseState(northState),
+                "GalosphereSecretButton disguise target should preserve horizontal FACING direction"
+        );
+    }
+
+    @Test
     void testCrankButtonSyncsSixWayFacingDisguiseTarget() {
         CrankButton crankButton = constructTestBlock(() -> new CrankButton(
                 testBlockProperties("crank_six_way_disguise_test"),
@@ -785,6 +823,20 @@ class JadeDisguiseHelperTest {
         assertNull(
                 ((McwLightsSecretButton) rebuiltLamp).getJadeBlock(),
                 "Codec-rebuilt McwLightsSecretButton must retain lazy mcwlights mod lookup rather than degrading to fallbackDustBlock"
+        );
+
+        GalosphereSecretButton burrowAnchor = constructTestBlock(() -> new GalosphereSecretButton(
+                testBlockProperties("galosphere_anchor_codec_test"),
+                GalosphereSecretButton.Variant.BURROW_ANCHOR,
+                () -> Blocks.DEEPSLATE
+        ));
+        Block rebuiltAnchor = constructTestBlock(() -> burrowAnchor.codec().codec()
+                .parse(JsonOps.INSTANCE, payload)
+                .getOrThrow());
+        assertTrue(rebuiltAnchor instanceof GalosphereSecretButton);
+        assertNull(
+                ((GalosphereSecretButton) rebuiltAnchor).getJadeBlock(),
+                "Codec-rebuilt GalosphereSecretButton must retain lazy galosphere mod lookup rather than degrading to fallbackDustBlock"
         );
         //?}
     }

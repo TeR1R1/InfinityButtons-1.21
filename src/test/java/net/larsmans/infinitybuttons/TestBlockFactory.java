@@ -23,6 +23,8 @@ import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightItems;
 import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesBlocks;
 import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesItems;
+import net.larsmans.infinitybuttons.compat.galosphere.GalosphereBlocks;
+import net.larsmans.infinitybuttons.compat.galosphere.GalosphereItems;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedItems;
 import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
@@ -99,6 +101,7 @@ public final class TestBlockFactory {
         registries.add(ExposureBlocks.BLOCKS);
         registries.add(FarmersDelightBlocks.BLOCKS);
         registries.add(FriendsAndFoesBlocks.BLOCKS);
+        registries.add(GalosphereBlocks.BLOCKS);
         registries.add(HandcraftedBlocks.BLOCKS);
         registries.add(LootrBlocks.BLOCKS);
         registries.add(McwLightsBlocks.BLOCKS);
@@ -122,6 +125,7 @@ public final class TestBlockFactory {
         registries.add(ExposureItems.ITEMS);
         registries.add(FarmersDelightItems.ITEMS);
         registries.add(FriendsAndFoesItems.ITEMS);
+        registries.add(GalosphereItems.ITEMS);
         registries.add(HandcraftedItems.ITEMS);
         registries.add(LootrItems.ITEMS);
         registries.add(McwLightsItems.ITEMS);

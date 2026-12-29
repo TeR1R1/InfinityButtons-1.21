@@ -466,5 +466,11 @@
   "block.infinitybuttons.mcwlights_bell_lantern_button": "钟形提灯秘密按钮",
   "block.infinitybuttons.mcwlights_festive_lantern_button": "节日灯笼秘密按钮",
   "block.infinitybuttons.mcwlights_framed_torch_button": "镶框火把秘密按钮",
-  "block.infinitybuttons.mcwlights_golden_candle_holder_button": "金色烛台秘密按钮"
+  "block.infinitybuttons.mcwlights_golden_candle_holder_button": "金色烛台秘密按钮",
+  "block.infinitybuttons.galosphere_burrow_anchor_secret_button": "地洞锚点秘密按钮",
+  "block.infinitybuttons.galosphere_combustion_table_secret_button": "爆燃炼金台秘密按钮",
+  "block.infinitybuttons.galosphere_chandelier_button": "吊灯秘密按钮",
+  "block.infinitybuttons.galosphere_pink_salt_lamp_button": "粉盐灯秘密按钮",
+  "block.infinitybuttons.galosphere_lumiere_lamp_secret_button": "流明灯秘密按钮",
+  "block.infinitybuttons.galosphere_allurite_lamp_secret_button": "引晶灯秘密按钮"
 }
