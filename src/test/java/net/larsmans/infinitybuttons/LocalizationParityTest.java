@@ -6,16 +6,19 @@ import com.google.gson.JsonParser;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
 import net.larsmans.infinitybuttons.compat.RecipeViewerInfoHelper;
+import net.minecraft.world.level.block.Block;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
 import java.io.Reader;
+import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -38,48 +41,18 @@ class LocalizationParityTest {
     private static final String ITEM_TAG_KEY_PREFIX = "tag.item.infinitybuttons.";
     private static final String BLOCK_KEY_PREFIX = "block." + InfinityButtons.MOD_ID + ".";
     private static final String ITEM_KEY_PREFIX = "item." + InfinityButtons.MOD_ID + ".";
+    private static final String TOOLTIP_KEY_PREFIX = InfinityButtons.MOD_ID + ".tooltip.";
     private static final Pattern FORMAT_PLACEHOLDER_PATTERN = Pattern.compile(
             "%(?:([1-9]\\d*)\\$)?(?:[-#+ 0,(]*)?(?:\\d+)?(?:\\.\\d+)?([a-zA-Z%])"
     );
-    private static final Set<String> EXPECTED_TOOLTIP_KEYS = Set.of(
-            "infinitybuttons.tooltip.hold_shift",
-            "infinitybuttons.tooltip.sticky_copper_button",
-            "infinitybuttons.tooltip.emerald_button1",
-            "infinitybuttons.tooltip.emerald_button2",
-            "infinitybuttons.tooltip.arrow_button",
-            "infinitybuttons.tooltip.diamond_button",
-            "infinitybuttons.tooltip.prismarine_button",
-            "infinitybuttons.tooltip.falling_button",
-            "infinitybuttons.tooltip.safe_emergency_button",
-            "infinitybuttons.tooltip.doorbell_button",
-            "infinitybuttons.tooltip.letter_button",
-            "infinitybuttons.tooltip.lantern_button",
-            "infinitybuttons.tooltip.glowshroom_button",
-            "infinitybuttons.tooltip.rose_quartz_button",
-            "infinitybuttons.tooltip.flesh_button",
-            "infinitybuttons.tooltip.brimstone_fumarole_button",
-            "infinitybuttons.tooltip.faucet_button",
-            "infinitybuttons.tooltip.crank_button",
-            "infinitybuttons.tooltip.hourglass_button",
-            "infinitybuttons.tooltip.waystone_runic_button",
-            "infinitybuttons.tooltip.deepslate_waystone_runic_button",
-            "infinitybuttons.tooltip.blackstone_waystone_runic_button",
-            "infinitybuttons.tooltip.end_stone_waystone_runic_button",
-            "infinitybuttons.tooltip.warp_plate_lock_button",
-            "infinitybuttons.tooltip.sharestone_resonance_button",
-            "infinitybuttons.tooltip.portstone_resonance_button",
-            "infinitybuttons.tooltip.service_bell_button",
-            "infinitybuttons.tooltip.sculk_jaw_button",
-            "infinitybuttons.tooltip.sculk_transmitter_button",
-            "infinitybuttons.tooltip.porous_sculk_gleam_button",
-            "infinitybuttons.tooltip.ancient_vase_button",
-            "infinitybuttons.tooltip.lightroom_print_button",
-            "infinitybuttons.tooltip.blue_aercloud_button",
-            "infinitybuttons.tooltip.aether_altar_button",
-            "infinitybuttons.tooltip.chest_mimic_button",
-            "infinitybuttons.tooltip.exposed_lightning_rod_button",
-            "infinitybuttons.tooltip.weathered_lightning_rod_button",
-            "infinitybuttons.tooltip.oxidized_lightning_rod_button"
+    private static final Pattern CLIENT_TOOLTIP_CALL_PATTERN = Pattern.compile(
+            "ClientTooltipHelper\\.tooltip\\s*\\([^,]+,\\s*\"([^\"]+)\"(?:\\s*,\\s*\"([^\"]+)\")?\\s*\\)"
+    );
+    private static final Pattern DIRECT_TOOLTIP_TRANSLATABLE_PATTERN = Pattern.compile(
+            "Component\\.translatable\\s*\\(\\s*\"(infinitybuttons\\.tooltip\\.[^\"]+)\"\\s*\\)"
+    );
+    private static final Pattern PLUGIN_CONFIG_ID_PATTERN = Pattern.compile(
+            "ResourceLocation\\.fromNamespaceAndPath\\s*\\(\\s*InfinityButtons\\.MOD_ID\\s*,\\s*\"([a-z0-9_]+)\"\\s*\\)"
     );
     private static final Set<String> EXPECTED_UI_KEYS = Set.of(
             "infinitybuttons.actionbar.closed_safety_button",
@@ -189,13 +162,25 @@ class LocalizationParityTest {
 
         Set<String> advancementKeys = collectAdvancementTranslationKeys(resolveAdvancementsDirectory());
         assertEquals(16, advancementKeys.size(), "Expected 16 advancement title/description translation keys");
-        assertEquals(38, EXPECTED_TOOLTIP_KEYS.size(), "Expected 38 tooltip translation keys");
+
+        Path javaSourceRoot = resolveJavaSourceRoot();
+        Map<String, Block> constructedBlocks = TestBlockFactory.constructAllRegisteredBlocks();
+        Set<String> derivedTooltipKeys = collectDerivedTooltipKeys(javaSourceRoot, constructedBlocks.values());
+        assertFalse(derivedTooltipKeys.isEmpty(), "Expected derived tooltip translation keys from source & blocks");
+        assertTrue(derivedTooltipKeys.contains("infinitybuttons.tooltip.hold_shift"),
+                "Expected derived tooltip keys to include hold_shift");
+
+        Set<String> itemTagKeys = collectItemTagTranslationKeys(resolveItemTagsDirectory());
+        Set<String> pluginConfigKeys = collectPluginConfigTranslationKeys(javaSourceRoot);
+        assertFalse(pluginConfigKeys.isEmpty(), "Expected Jade/WTHIT plugin config translation keys");
 
         Set<String> requiredUiKeys = new TreeSet<>();
         requiredUiKeys.addAll(advancementKeys);
-        requiredUiKeys.addAll(EXPECTED_TOOLTIP_KEYS);
+        requiredUiKeys.addAll(derivedTooltipKeys);
         requiredUiKeys.addAll(RecipeViewerInfoHelper.getAllTranslationKeys());
         requiredUiKeys.addAll(EXPECTED_UI_KEYS);
+        requiredUiKeys.addAll(itemTagKeys);
+        requiredUiKeys.addAll(pluginConfigKeys);
 
         List<String> failures = validateBaseLocaleCoverage(
                 baseLocale.keys(),
@@ -218,10 +203,18 @@ class LocalizationParityTest {
                 "item.infinitybuttons.present_widget",
                 "item.infinitybuttons.orphan_widget",
                 "infinitybuttons.subtitle.present",
+                "infinitybuttons.subtitle.orphan_sound",
                 "advancement.infinitybuttons.root",
+                "advancement.infinitybuttons.orphan_adv",
                 "infinitybuttons.tooltip.hold_shift",
+                "infinitybuttons.tooltip.orphan_tip",
                 "infinitybuttons.info.copper_buttons",
+                "infinitybuttons.info.orphan_info",
                 "infinitybuttons.actionbar.closed_safety_button",
+                "infinitybuttons.configuration.stale_option",
+                "config.jade.plugin_infinitybuttons.orphan_jade",
+                "config.waila.plugin_infinitybuttons.orphan_waila",
+                "tag.item.infinitybuttons.orphan_tag",
                 "itemGroup.infinitybuttons"
         );
         Set<String> cleanBaseKeys = Set.of(
@@ -260,7 +253,11 @@ class LocalizationParityTest {
                 Set.of(
                         "advancement.infinitybuttons.root",
                         "advancement.infinitybuttons.missing_adv",
-                        "infinitybuttons.tooltip.missing_tip"
+                        "infinitybuttons.tooltip.hold_shift",
+                        "infinitybuttons.tooltip.missing_tip",
+                        "infinitybuttons.info.copper_buttons",
+                        "infinitybuttons.actionbar.closed_safety_button",
+                        "itemGroup.infinitybuttons"
                 ),
                 Set.of("exempt_tf_button")
         );
@@ -271,6 +268,14 @@ class LocalizationParityTest {
         assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("infinitybuttons.tooltip.missing_tip")));
         assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("block.infinitybuttons.orphan_button")));
         assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("item.infinitybuttons.orphan_widget")));
+        assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("infinitybuttons.subtitle.orphan_sound")));
+        assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("advancement.infinitybuttons.orphan_adv")));
+        assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("infinitybuttons.tooltip.orphan_tip")));
+        assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("infinitybuttons.info.orphan_info")));
+        assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("infinitybuttons.configuration.stale_option")));
+        assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("config.jade.plugin_infinitybuttons.orphan_jade")));
+        assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("config.waila.plugin_infinitybuttons.orphan_waila")));
+        assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("tag.item.infinitybuttons.orphan_tag")));
         assertFalse(invalidFailures.stream().anyMatch(msg -> msg.contains("exempt_tf_button")));
     }
 
@@ -386,6 +391,8 @@ class LocalizationParityTest {
                 if (!isStandaloneItem && !loaderExemptIds.contains(itemId)) {
                     failures.add("Orphan item translation key in " + BASE_LOCALE_FILE + ": " + key);
                 }
+            } else if (!soundSubtitleKeys.contains(key) && !requiredUiKeys.contains(key)) {
+                failures.add("Orphan translation key in " + BASE_LOCALE_FILE + ": " + key);
             }
         }
         return failures;
@@ -477,6 +484,97 @@ class LocalizationParityTest {
             }
         }
         return subtitles;
+    }
+
+    private static Set<String> collectDerivedTooltipKeys(
+            Path javaSourceRoot,
+            Collection<Block> constructedBlocks
+    ) throws IOException {
+        Set<String> keys = new TreeSet<>();
+        try (Stream<Path> stream = Files.walk(javaSourceRoot)) {
+            List<Path> javaFiles = stream
+                    .filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString().endsWith(".java"))
+                    .sorted()
+                    .toList();
+            for (Path javaFile : javaFiles) {
+                String source = Files.readString(javaFile, StandardCharsets.UTF_8);
+                Matcher callMatcher = CLIENT_TOOLTIP_CALL_PATTERN.matcher(source);
+                while (callMatcher.find()) {
+                    keys.add(TOOLTIP_KEY_PREFIX + callMatcher.group(1));
+                    if (callMatcher.group(2) != null) {
+                        keys.add(TOOLTIP_KEY_PREFIX + callMatcher.group(2));
+                    }
+                }
+                Matcher directMatcher = DIRECT_TOOLTIP_TRANSLATABLE_PATTERN.matcher(source);
+                while (directMatcher.find()) {
+                    keys.add(directMatcher.group(1));
+                }
+            }
+        }
+        for (Block block : constructedBlocks) {
+            String tooltipKey = invokeTooltipKeyGetter(block);
+            if (tooltipKey != null && !tooltipKey.isBlank()) {
+                keys.add(TOOLTIP_KEY_PREFIX + tooltipKey);
+            }
+        }
+        return keys;
+    }
+
+    private static String invokeTooltipKeyGetter(Block block) {
+        Class<?> current = block.getClass();
+        while (current != null && current != Object.class) {
+            try {
+                Method method = current.getDeclaredMethod("getTooltipKey");
+                if (method.getReturnType() == String.class) {
+                    method.setAccessible(true);
+                    return (String) method.invoke(block);
+                }
+            } catch (NoSuchMethodException ignored) {
+                current = current.getSuperclass();
+                continue;
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException("Failed to invoke getTooltipKey() on " + block.getClass().getName(), e);
+            }
+            current = current.getSuperclass();
+        }
+        return null;
+    }
+
+    private static Set<String> collectItemTagTranslationKeys(Path itemTagsDir) throws IOException {
+        Set<String> keys = new TreeSet<>();
+        for (Path tagFile : listJsonFiles(itemTagsDir)) {
+            String fileName = tagFile.getFileName().toString();
+            String tagName = fileName.substring(0, fileName.length() - ".json".length());
+            keys.add(ITEM_TAG_KEY_PREFIX + tagName);
+        }
+        return keys;
+    }
+
+    private static Set<String> collectPluginConfigTranslationKeys(Path javaSourceRoot) throws IOException {
+        Set<String> keys = new TreeSet<>();
+        Map<Path, String> pluginFiles = Map.of(
+                javaSourceRoot.resolve("net/larsmans/infinitybuttons/compat/jade/InfinityButtonsJadePlugin.java"),
+                "config.jade.plugin_infinitybuttons.",
+                javaSourceRoot.resolve("net/larsmans/infinitybuttons/compat/wthit/InfinityButtonsWthitCommonPlugin.java"),
+                "config.waila.plugin_infinitybuttons."
+        );
+        for (Map.Entry<Path, String> entry : pluginFiles.entrySet()) {
+            Path file = entry.getKey();
+            if (!Files.isRegularFile(file)) {
+                continue;
+            }
+            String source = Files.readString(file, StandardCharsets.UTF_8);
+            Matcher matcher = PLUGIN_CONFIG_ID_PATTERN.matcher(source);
+            while (matcher.find()) {
+                keys.add(entry.getValue() + matcher.group(1));
+            }
+        }
+        return keys;
+    }
+
+    static Path resolveJavaSourceRoot() {
+        return resolveResourceDirectory("src/main/java");
     }
 
     static Path resolveLangDirectory() {

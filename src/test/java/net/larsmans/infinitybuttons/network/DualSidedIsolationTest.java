@@ -133,6 +133,8 @@ class DualSidedIsolationTest {
                 "mcwlights",
                 "galosphere",
                 "cobblemon",
+                "tomsstorage",
+                "lootr",
                 "vinery"
         ));
         //? if neoforge {

@@ -789,6 +789,24 @@ public final class FabricInfinityButtonsGameTests {
     public void waystonesRunicButtonsBehaviorLightingAndReset(GameTestHelper helper) {
         CrossModCompatibilityGameTests.waystonesRunicButtonsBehaviorLightingAndReset(helper);
     }
+
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 100)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
+    //?}
+    public void tomsStorageSecretButtonsBehaviorAndDisguise(GameTestHelper helper) {
+        CrossModCompatibilityGameTests.tomsStorageSecretButtonsBehaviorAndDisguise(helper);
+    }
+
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 100)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
+    //?}
+    public void lootrSecretButtonsBehaviorAndDisguise(GameTestHelper helper) {
+        CrossModCompatibilityGameTests.lootrSecretButtonsBehaviorAndDisguise(helper);
+    }
 }
 *///?} else {
 public final class FabricInfinityButtonsGameTests {
