@@ -7,7 +7,6 @@ import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractSmallButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.client.ClientTooltipHelper;
-import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.larsmans.infinitybuttons.platform.IBServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -168,12 +167,9 @@ public abstract class AbstractAnimatedCompatButton extends AbstractSmallButton
             } else {
                 this.powerOff(state, level, pos);
             }
-            this.playClickSound(player, level, pos, nowPressed);
+            this.playPrimaryClickSound(player, level, pos, nowPressed);
             ButtonFeedbackHelper.dispatchInteractionParticles(
-                    level, pos, state, this, this.getFeedbackProfile(state), nowPressed, true);
-            if (level.isClientSide) {
-                this.spawnAdditionalInteractionParticles(level, pos, state, nowPressed);
-            }
+                    level, pos, state.setValue(PRESSED, nowPressed), this, this.getFeedbackProfile(state), nowPressed, true);
             level.gameEvent(player, nowPressed ? GameEvent.BLOCK_ACTIVATE : GameEvent.BLOCK_DEACTIVATE, pos);
             //? if >=1.21.4 {
             /*return InteractionResult.SUCCESS;
@@ -374,16 +370,9 @@ public abstract class AbstractAnimatedCompatButton extends AbstractSmallButton
             double dz,
             double speed
     ) {
-        int count = ButtonFeedbackHelper.resolveScaledParticleCount(baseCount);
-        RandomSource random = level.getRandom();
-        for (int i = 0; i < count; i++) {
-            double ox = (random.nextDouble() - 0.5) * 2.0 * dx;
-            double oy = (random.nextDouble() - 0.5) * 2.0 * dy;
-            double oz = (random.nextDouble() - 0.5) * 2.0 * dz;
-            double vx = (random.nextDouble() - 0.5) * 2.0 * speed;
-            double vy = (random.nextDouble() - 0.5) * 2.0 * speed;
-            double vz = (random.nextDouble() - 0.5) * 2.0 * speed;
-            SableCompat.addParticle(level, particle, cx + ox, cy + oy, cz + oz, vx, vy, vz);
-        }
+        ButtonFeedbackHelper.spawnParticleBurst(
+                level, particle, cx, cy, cz, baseCount, dx, dy, dz, speed,
+                ButtonFeedbackHelper.BurstVelocityMode.ISOTROPIC
+        );
     }
 }

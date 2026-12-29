@@ -88,13 +88,15 @@ public class TorchButton extends AbstractHorizontalButton implements AttachedBut
         if (this.lever) {
             if (state.getValue(PRESSED)) {
                 this.powerOff(state, level, pos);
-                this.playClickSound(player, level, pos, false);
-                ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), false, true);
+                this.playPrimaryClickSound(player, level, pos, false);
+                BlockState updatedState = state.setValue(PRESSED, false);
+                ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, updatedState, this, this.getMaterialFeedbackType(), false, true);
                 level.gameEvent(player, GameEvent.BLOCK_DEACTIVATE, pos);
             } else {
                 this.powerOn(state, level, pos);
-                this.playClickSound(player, level, pos, true);
-                ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), true, true);
+                this.playPrimaryClickSound(player, level, pos, true);
+                BlockState updatedState = state.setValue(PRESSED, true);
+                ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, updatedState, this, this.getMaterialFeedbackType(), true, true);
                 level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
             }
             //? if >=1.21.4 {

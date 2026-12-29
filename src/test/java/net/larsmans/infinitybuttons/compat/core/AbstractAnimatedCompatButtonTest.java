@@ -128,17 +128,25 @@ class AbstractAnimatedCompatButtonTest {
         assertEquals(InteractionResult.SUCCESS, activateResult);
         assertTrue(clientLevel.getBlockState(pos).getValue(AbstractButton.PRESSED));
         assertEquals(0, clientLevel.scheduledTicks().size(), "Toggleable button must not schedule auto-release tick");
-        assertEquals(1, button.activationBurstCalls());
+        assertEquals(0, button.activationBurstCalls(), "Client useWithoutItem must defer activation burst to triggerEvent");
         assertEquals(0, button.deactivationShimmerCalls());
         assertTrue(clientLevel.gameEvents().contains(GameEvent.BLOCK_ACTIVATE));
 
         BlockState pressed = clientLevel.getBlockState(pos);
+        assertTrue(pressed.triggerEvent(clientLevel, pos, ButtonFeedbackHelper.BLOCK_EVENT_PRESS, 0));
+        assertEquals(1, button.activationBurstCalls(), "BLOCK_EVENT_PRESS must trigger client activation burst");
+        assertEquals(0, button.deactivationShimmerCalls());
+
         InteractionResult deactivateResult = button.useWithoutItem(pressed, clientLevel, pos, null, hitResult);
         assertEquals(InteractionResult.SUCCESS, deactivateResult);
         assertFalse(clientLevel.getBlockState(pos).getValue(AbstractButton.PRESSED));
         assertEquals(1, button.activationBurstCalls());
-        assertEquals(1, button.deactivationShimmerCalls());
+        assertEquals(0, button.deactivationShimmerCalls(), "Client useWithoutItem must defer deactivation shimmer to triggerEvent");
         assertTrue(clientLevel.gameEvents().contains(GameEvent.BLOCK_DEACTIVATE));
+
+        assertTrue(clientLevel.getBlockState(pos).triggerEvent(clientLevel, pos, ButtonFeedbackHelper.BLOCK_EVENT_RELEASE, 0));
+        assertEquals(1, button.activationBurstCalls());
+        assertEquals(1, button.deactivationShimmerCalls(), "BLOCK_EVENT_RELEASE must trigger client deactivation shimmer");
 
         // Server-side toggleable interaction
         InteractiveTestLevel serverLevel = InteractiveTestLevel.create(false, 200L);

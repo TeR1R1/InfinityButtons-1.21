@@ -32,7 +32,8 @@ public final class ButtonFeedbackProfiles {
             0.04,
             () -> ParticleTypes.SMOKE,
             2,
-            0.015
+            0.015,
+            false
     );
 
     public static final ButtonFeedbackProfile LAMP = new ButtonFeedbackProfile(

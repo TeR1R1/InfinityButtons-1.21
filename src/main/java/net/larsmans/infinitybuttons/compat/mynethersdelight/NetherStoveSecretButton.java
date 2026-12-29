@@ -3,14 +3,11 @@ package net.larsmans.infinitybuttons.compat.mynethersdelight;
 import com.mojang.serialization.MapCodec;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
-import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
@@ -54,39 +51,18 @@ public class NetherStoveSecretButton extends AbstractSecretButton {
             double cx = pos.getX() + 0.5 + facing.getStepX() * 0.56;
             double cy = pos.getY() + 0.5;
             double cz = pos.getZ() + 0.5 + facing.getStepZ() * 0.56;
-            spawnStoveBurst(level, ParticleTypes.FLAME, cx, cy, cz, 8, 0.18, 0.16, 0.18, 0.025);
-            spawnStoveBurst(level, ParticleTypes.LAVA, cx, cy - 0.05, cz, 2, 0.12, 0.08, 0.12, 0.015);
-            spawnStoveBurst(level, ParticleTypes.SMOKE, cx, cy + 0.14, cz, 6, 0.16, 0.14, 0.16, 0.018);
+            ButtonFeedbackHelper.spawnParticleBurst(level, ParticleTypes.FLAME, cx, cy, cz, 8, 0.18, 0.16, 0.18, 0.025,
+                    ButtonFeedbackHelper.BurstVelocityMode.UPWARD);
+            ButtonFeedbackHelper.spawnParticleBurst(level, ParticleTypes.LAVA, cx, cy - 0.05, cz, 2, 0.12, 0.08, 0.12, 0.015,
+                    ButtonFeedbackHelper.BurstVelocityMode.UPWARD);
+            ButtonFeedbackHelper.spawnParticleBurst(level, ParticleTypes.SMOKE, cx, cy + 0.14, cz, 6, 0.16, 0.14, 0.16, 0.018,
+                    ButtonFeedbackHelper.BurstVelocityMode.UPWARD);
         } else {
             double cx = pos.getX() + 0.5 + facing.getStepX() * 0.54;
             double cy = pos.getY() + 0.55;
             double cz = pos.getZ() + 0.5 + facing.getStepZ() * 0.54;
-            spawnStoveBurst(level, ParticleTypes.SMOKE, cx, cy, cz, 5, 0.14, 0.12, 0.14, 0.014);
-        }
-    }
-
-    private static void spawnStoveBurst(
-            Level level,
-            ParticleOptions particle,
-            double cx,
-            double cy,
-            double cz,
-            int baseCount,
-            double dx,
-            double dy,
-            double dz,
-            double speed
-    ) {
-        int count = ButtonFeedbackHelper.resolveScaledParticleCount(baseCount);
-        RandomSource random = level.getRandom();
-        for (int i = 0; i < count; i++) {
-            double ox = (random.nextDouble() - 0.5) * 2.0 * dx;
-            double oy = (random.nextDouble() - 0.5) * 2.0 * dy;
-            double oz = (random.nextDouble() - 0.5) * 2.0 * dz;
-            double vx = (random.nextDouble() - 0.5) * 2.0 * speed;
-            double vy = random.nextDouble() * speed;
-            double vz = (random.nextDouble() - 0.5) * 2.0 * speed;
-            SableCompat.addParticle(level, particle, cx + ox, cy + oy, cz + oz, vx, vy, vz);
+            ButtonFeedbackHelper.spawnParticleBurst(level, ParticleTypes.SMOKE, cx, cy, cz, 5, 0.14, 0.12, 0.14, 0.014,
+                    ButtonFeedbackHelper.BurstVelocityMode.UPWARD);
         }
     }
 

@@ -23,7 +23,8 @@ public record ButtonFeedbackProfile(
         double pressParticleSpeed,
         Supplier<ParticleOptions> releaseParticle,
         int releaseParticleCount,
-        double releaseParticleSpeed
+        double releaseParticleSpeed,
+        boolean playSecondaryOnRelease
 ) {
     public ButtonFeedbackProfile {
         Objects.requireNonNull(pressSound, "pressSound");
@@ -43,6 +44,37 @@ public record ButtonFeedbackProfile(
         if (releaseParticleCount <= 0) {
             throw new IllegalArgumentException("releaseParticleCount must be positive: " + releaseParticleCount);
         }
+    }
+
+    public ButtonFeedbackProfile(
+            Supplier<SoundEvent> pressSound,
+            Supplier<SoundEvent> releaseSound,
+            Supplier<SoundEvent> secondarySound,
+            float secondaryVolume,
+            float secondaryPitchOffset,
+            float pitchJitter,
+            Supplier<ParticleOptions> pressParticle,
+            int pressParticleCount,
+            double pressParticleSpeed,
+            Supplier<ParticleOptions> releaseParticle,
+            int releaseParticleCount,
+            double releaseParticleSpeed
+    ) {
+        this(
+                pressSound,
+                releaseSound,
+                secondarySound,
+                secondaryVolume,
+                secondaryPitchOffset,
+                pitchJitter,
+                pressParticle,
+                pressParticleCount,
+                pressParticleSpeed,
+                releaseParticle,
+                releaseParticleCount,
+                releaseParticleSpeed,
+                true
+        );
     }
 
     public SoundEvent resolvePrimarySound(boolean pressed) {

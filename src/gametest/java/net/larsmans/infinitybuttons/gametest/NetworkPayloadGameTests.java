@@ -10,6 +10,8 @@ import net.larsmans.infinitybuttons.InfinityButtons;
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractButton;
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.EmergencyButton;
+import net.larsmans.infinitybuttons.block.custom.emergencybutton.SEBStateEnum;
+import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
 import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButton;
 import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButtonEnum;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
@@ -483,18 +485,21 @@ public class NetworkPayloadGameTests {
         serverPlayer.setPos(absButtonPos.getX() + 0.5, absButtonPos.getY(), absButtonPos.getZ() + 0.5);
         drainOutboundMessages(channel);
 
-        // 1. Manual click must not emit a server-side ClientboundBlockEventPacket
+        // 1. Manual click must emit a server-side ClientboundBlockEventPacket with BLOCK_EVENT_PRESS (100)
         GameTestBlockSupport.useWithoutItemOnFace(helper, buttonPos, serverPlayer, Direction.UP);
         if (!GameTestBlockSupport.checkProperty(helper, buttonPos, AbstractButton.PRESSED, true, "Wooden button manual press")) {
             closePlayerSession(level, session);
             return;
         }
 
-        helper.runAfterDelay(1, () -> {
+        helper.runAfterDelay(2, () -> {
             List<ClientboundBlockEventPacket> manualEvents = drainOutboundBlockEventsAt(channel, absButtonPos);
-            if (!manualEvents.isEmpty()) {
+            boolean sawManualPress = manualEvents.stream().anyMatch(packet ->
+                    packet.getBlock() == buttonBlock
+                            && packet.getB0() == ButtonFeedbackHelper.BLOCK_EVENT_PRESS);
+            if (!sawManualPress) {
                 closePlayerSession(level, session);
-                fail(helper, "Expected no ClientboundBlockEventPacket for manual button press, got " + manualEvents.size());
+                fail(helper, "Expected ClientboundBlockEventPacket with BLOCK_EVENT_PRESS (100) for manual button press, got " + manualEvents.size() + " packet(s)");
                 return;
             }
 
@@ -520,6 +525,7 @@ public class NetworkPayloadGameTests {
                 helper.runAfterDelay(4, () -> {
                     try {
                         if (!GameTestBlockSupport.checkProperty(helper, buttonPos, AbstractButton.PRESSED, true, "Wooden button arrow press")) {
+                            closePlayerSession(level, session);
                             return;
                         }
                         List<ClientboundBlockEventPacket> arrowEvents = drainOutboundBlockEventsAt(channel, absButtonPos);
@@ -527,14 +533,69 @@ public class NetworkPayloadGameTests {
                                 packet.getBlock() == buttonBlock
                                         && packet.getB0() == ButtonFeedbackHelper.BLOCK_EVENT_PRESS);
                         if (!sawPress) {
+                            closePlayerSession(level, session);
                             fail(helper, "Expected ClientboundBlockEventPacket with BLOCK_EVENT_PRESS (100) on arrow trigger, got " + arrowEvents.size() + " packet(s)");
                             return;
                         }
-                        helper.succeed();
                     } finally {
                         arrow.discard();
-                        closePlayerSession(level, session);
                     }
+
+                    // 4. SafeEmergencyButton cover open/close must emit BLOCK_EVENT_COVER_OPEN (102) and BLOCK_EVENT_COVER_CLOSE (103)
+                    BlockPos safeSupportPos = new BlockPos(3, 1, 1);
+                    BlockPos safePos = new BlockPos(3, 2, 1);
+                    Block safeBlock = InfinityButtonsBlocks.WHITE_SAFE_EMERGENCY_BUTTON.get();
+                    GameTestBlockSupport.placeFloorButton(helper, safeSupportPos, safePos, safeBlock);
+                    BlockPos absSafePos = helper.absolutePos(safePos);
+                    drainOutboundMessages(channel);
+
+                    serverPlayer.setShiftKeyDown(true);
+                    GameTestBlockSupport.useWithoutItemOnFace(helper, safePos, serverPlayer, Direction.UP);
+                    if (!GameTestBlockSupport.checkProperty(helper, safePos, SafeEmergencyButton.STATE,
+                            SEBStateEnum.OPEN,
+                            "SafeEmergencyButton cover open")) {
+                        serverPlayer.setShiftKeyDown(false);
+                        closePlayerSession(level, session);
+                        return;
+                    }
+
+                    helper.runAfterDelay(2, () -> {
+                        List<ClientboundBlockEventPacket> openEvents = drainOutboundBlockEventsAt(channel, absSafePos);
+                        boolean sawCoverOpen = openEvents.stream().anyMatch(packet ->
+                                packet.getBlock() == safeBlock
+                                        && packet.getB0() == ButtonFeedbackHelper.BLOCK_EVENT_COVER_OPEN);
+                        if (!sawCoverOpen) {
+                            serverPlayer.setShiftKeyDown(false);
+                            closePlayerSession(level, session);
+                            fail(helper, "Expected ClientboundBlockEventPacket with BLOCK_EVENT_COVER_OPEN (102), got " + openEvents.size() + " packet(s)");
+                            return;
+                        }
+
+                        GameTestBlockSupport.useWithoutItemOnFace(helper, safePos, serverPlayer, Direction.UP);
+                        serverPlayer.setShiftKeyDown(false);
+                        if (!GameTestBlockSupport.checkProperty(helper, safePos, SafeEmergencyButton.STATE,
+                                SEBStateEnum.CLOSED,
+                                "SafeEmergencyButton cover close")) {
+                            closePlayerSession(level, session);
+                            return;
+                        }
+
+                        helper.runAfterDelay(2, () -> {
+                            try {
+                                List<ClientboundBlockEventPacket> closeEvents = drainOutboundBlockEventsAt(channel, absSafePos);
+                                boolean sawCoverClose = closeEvents.stream().anyMatch(packet ->
+                                        packet.getBlock() == safeBlock
+                                                && packet.getB0() == ButtonFeedbackHelper.BLOCK_EVENT_COVER_CLOSE);
+                                if (!sawCoverClose) {
+                                    fail(helper, "Expected ClientboundBlockEventPacket with BLOCK_EVENT_COVER_CLOSE (103), got " + closeEvents.size() + " packet(s)");
+                                    return;
+                                }
+                                helper.succeed();
+                            } finally {
+                                closePlayerSession(level, session);
+                            }
+                        });
+                    });
                 });
             });
         });

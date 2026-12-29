@@ -8,7 +8,6 @@ import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
@@ -240,7 +239,8 @@ public class TwilightJarButton extends AbstractHorizontalButton implements Simpl
                         cx - Math.cos(angle) * radius, y, cz - Math.sin(angle) * radius,
                         0.0, 0.02, 0.0);
             }
-            spawnJarBurst(level, ParticleTypes.WAX_ON, cx, pos.getY() + 0.72, cz, 4, 0.18, 0.16, 0.18, 0.02);
+            ButtonFeedbackHelper.spawnParticleBurst(level, ParticleTypes.WAX_ON, cx, pos.getY() + 0.72, cz,
+                    4, 0.18, 0.16, 0.18, 0.02, ButtonFeedbackHelper.BurstVelocityMode.UPWARD);
         } else {
             // Expanding colorful musical note ring + acoustic shimmer
             int ringPoints = ButtonFeedbackHelper.resolveScaledParticleCount(6);
@@ -251,32 +251,8 @@ public class TwilightJarButton extends AbstractHorizontalButton implements Simpl
                 double noteColor = (i * 4.0) / 24.0;
                 SableCompat.addParticle(level, ParticleTypes.NOTE, x, pos.getY() + 0.88, z, noteColor, 0.0, 0.0);
             }
-            spawnJarBurst(level, ParticleTypes.HAPPY_VILLAGER, cx, pos.getY() + 0.65, cz, 6, 0.20, 0.18, 0.20, 0.02);
-        }
-    }
-
-    private static void spawnJarBurst(
-            Level level,
-            ParticleOptions particle,
-            double cx,
-            double cy,
-            double cz,
-            int baseCount,
-            double dx,
-            double dy,
-            double dz,
-            double speed
-    ) {
-        int count = ButtonFeedbackHelper.resolveScaledParticleCount(baseCount);
-        RandomSource random = level.getRandom();
-        for (int i = 0; i < count; i++) {
-            double ox = (random.nextDouble() - 0.5) * 2.0 * dx;
-            double oy = (random.nextDouble() - 0.5) * 2.0 * dy;
-            double oz = (random.nextDouble() - 0.5) * 2.0 * dz;
-            double vx = (random.nextDouble() - 0.5) * 2.0 * speed;
-            double vy = random.nextDouble() * speed;
-            double vz = (random.nextDouble() - 0.5) * 2.0 * speed;
-            SableCompat.addParticle(level, particle, cx + ox, cy + oy, cz + oz, vx, vy, vz);
+            ButtonFeedbackHelper.spawnParticleBurst(level, ParticleTypes.HAPPY_VILLAGER, cx, pos.getY() + 0.65, cz,
+                    6, 0.20, 0.18, 0.20, 0.02, ButtonFeedbackHelper.BurstVelocityMode.UPWARD);
         }
     }
 
@@ -291,18 +267,23 @@ public class TwilightJarButton extends AbstractHorizontalButton implements Simpl
     }
 
     @Override
-    protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
+    protected void playPrimaryClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
         RandomSource random = level.getRandom();
-        boolean enhanced = ButtonFeedbackHelper.shouldPlayEnhancedSounds(level);
+        boolean randomizePitch = !level.isClientSide() || ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled();
         if (pressed) {
             // Verified Twilight Forest jar wiggle / cicada chirp (with vanilla fallback)
             level.playSound(player, pos, this.getClickSound(true), SoundSource.BLOCKS,
-                    0.74f, enhanced ? TwilightSoundHelper.randomPitch(random, this.jarType.pressPitch(), 0.14f) : this.jarType.pressPitch());
+                    0.74f, randomizePitch ? TwilightSoundHelper.randomPitch(random, this.jarType.pressPitch(), 0.14f) : this.jarType.pressPitch());
         } else {
             level.playSound(player, pos, this.getClickSound(false), SoundSource.BLOCKS,
-                    0.42f, enhanced ? TwilightSoundHelper.randomPitch(random, 0.88f, 0.10f) : 0.88f);
+                    0.42f, randomizePitch ? TwilightSoundHelper.randomPitch(random, 0.88f, 0.10f) : 0.88f);
         }
-        if (enhanced) {
+    }
+
+    @Override
+    protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
+        this.playPrimaryClickSound(player, level, pos, pressed);
+        if (ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
             this.playAdditionalClientEnhancedSounds(level, pos, level.getBlockState(pos), pressed);
         }
     }

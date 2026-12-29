@@ -8,7 +8,6 @@ import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
@@ -100,34 +99,12 @@ public class CarminiteReactorButton extends AbstractSecretButton {
             SableCompat.addParticle(level, DustParticleOptions.REDSTONE, cx + ox, cy + oy, cz + oz, 0.0, 0.02, 0.0);
         }
         // Portal vortex + bright energy core spark
-        spawnReactorBurst(level, ParticleTypes.PORTAL, pos.getX() + 0.5, cy, pos.getZ() + 0.5, 12, 0.32, 0.32, 0.32, 0.16);
-        spawnReactorBurst(level, ParticleTypes.REVERSE_PORTAL, cx, cy, cz, 6, 0.18, 0.18, 0.18, 0.04);
-        spawnReactorBurst(level, ParticleTypes.END_ROD, cx, cy, cz, 4, 0.12, 0.12, 0.12, 0.03);
-    }
-
-    private static void spawnReactorBurst(
-            Level level,
-            ParticleOptions particle,
-            double cx,
-            double cy,
-            double cz,
-            int baseCount,
-            double dx,
-            double dy,
-            double dz,
-            double speed
-    ) {
-        int count = ButtonFeedbackHelper.resolveScaledParticleCount(baseCount);
-        RandomSource random = level.getRandom();
-        for (int i = 0; i < count; i++) {
-            double ox = (random.nextDouble() - 0.5) * 2.0 * dx;
-            double oy = (random.nextDouble() - 0.5) * 2.0 * dy;
-            double oz = (random.nextDouble() - 0.5) * 2.0 * dz;
-            double vx = (random.nextDouble() - 0.5) * 2.0 * speed;
-            double vy = (random.nextDouble() - 0.5) * 2.0 * speed;
-            double vz = (random.nextDouble() - 0.5) * 2.0 * speed;
-            SableCompat.addParticle(level, particle, cx + ox, cy + oy, cz + oz, vx, vy, vz);
-        }
+        ButtonFeedbackHelper.spawnParticleBurst(level, ParticleTypes.PORTAL, pos.getX() + 0.5, cy, pos.getZ() + 0.5,
+                12, 0.32, 0.32, 0.32, 0.16, ButtonFeedbackHelper.BurstVelocityMode.ISOTROPIC);
+        ButtonFeedbackHelper.spawnParticleBurst(level, ParticleTypes.REVERSE_PORTAL, cx, cy, cz,
+                6, 0.18, 0.18, 0.18, 0.04, ButtonFeedbackHelper.BurstVelocityMode.ISOTROPIC);
+        ButtonFeedbackHelper.spawnParticleBurst(level, ParticleTypes.END_ROD, cx, cy, cz,
+                4, 0.12, 0.12, 0.12, 0.03, ButtonFeedbackHelper.BurstVelocityMode.ISOTROPIC);
     }
 
     @Override
@@ -143,18 +120,23 @@ public class CarminiteReactorButton extends AbstractSecretButton {
     }
 
     @Override
-    protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
+    protected void playPrimaryClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
         RandomSource random = level.getRandom();
-        boolean enhanced = ButtonFeedbackHelper.shouldPlayEnhancedSounds(level);
+        boolean randomizePitch = !level.isClientSide() || ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled();
         if (pressed) {
             // Verified Twilight Forest Carminite Reactor hum (with vanilla beacon fallback)
             level.playSound(player, pos, this.getClickSound(true), SoundSource.BLOCKS,
-                    0.82f, enhanced ? TwilightSoundHelper.randomPitch(random, 1.12f, 0.14f) : 1.12f);
+                    0.82f, randomizePitch ? TwilightSoundHelper.randomPitch(random, 1.12f, 0.14f) : 1.12f);
         } else {
             level.playSound(null, pos, this.getClickSound(false), SoundSource.BLOCKS,
-                    0.58f, enhanced ? TwilightSoundHelper.randomPitch(random, 0.90f, 0.10f) : 0.90f);
+                    0.58f, randomizePitch ? TwilightSoundHelper.randomPitch(random, 0.90f, 0.10f) : 0.90f);
         }
-        if (enhanced) {
+    }
+
+    @Override
+    protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
+        this.playPrimaryClickSound(player, level, pos, pressed);
+        if (ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
             this.playAdditionalClientEnhancedSounds(level, pos, level.getBlockState(pos), pressed);
         }
     }

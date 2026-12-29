@@ -153,23 +153,10 @@ public abstract class DecorativePropButton extends AbstractHorizontalButton impl
             double dz,
             double speed
     ) {
-        if (!ButtonFeedbackHelper.areInteractionParticlesEnabled()) {
-            return;
-        }
-        int scaled = ButtonFeedbackHelper.resolveScaledParticleCount(count);
-        if (scaled <= 0) {
-            return;
-        }
-        RandomSource random = level.getRandom();
-        for (int i = 0; i < scaled; i++) {
-            double px = cx + (random.nextDouble() - 0.5) * 2.0 * dx;
-            double py = cy + (random.nextDouble() - 0.5) * 2.0 * dy;
-            double pz = cz + (random.nextDouble() - 0.5) * 2.0 * dz;
-            double vx = (random.nextDouble() - 0.5) * speed;
-            double vy = random.nextDouble() * speed;
-            double vz = (random.nextDouble() - 0.5) * speed;
-            SableCompat.addParticle(level, particle, px, py, pz, vx, vy, vz);
-        }
+        ButtonFeedbackHelper.spawnParticleBurst(
+                level, particle, cx, cy, cz, count, dx, dy, dz, speed,
+                ButtonFeedbackHelper.BurstVelocityMode.UPWARD_NARROW
+        );
     }
 
     protected static void spawnPropRing(
@@ -211,18 +198,31 @@ public abstract class DecorativePropButton extends AbstractHorizontalButton impl
     }
 
     @Override
+    protected float getClickVolume(BlockState state, boolean pressed) {
+        return 0.35f;
+    }
+
+    @Override
+    protected float getClickBasePitch(BlockState state, boolean pressed) {
+        return this.getClickSoundPitch(pressed);
+    }
+
+    @Override
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
+        BlockState state = level.getBlockState(pos);
         ButtonFeedbackHelper.playClickSound(
                 player,
                 level,
                 pos,
-                this.getMaterialFeedbackType(),
+                this.getFeedbackProfile(state),
                 this.getClickSound(pressed),
-                0.35f,
-                this.getClickSoundPitch(pressed),
+                this.getClickVolume(state, pressed),
+                this.getClickBasePitch(state, pressed),
                 pressed
         );
-        this.playAdditionalClientEnhancedSounds(level, pos, level.getBlockState(pos), pressed);
+        if (ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
+            this.playAdditionalClientEnhancedSounds(level, pos, state, pressed);
+        }
     }
 
     @Override

@@ -74,11 +74,9 @@ public abstract class AbstractHorizontalButton extends HorizontalDirectionalBloc
             return InteractionResult.CONSUME;
         }
         this.powerOn(state, level, pos);
-        this.playClickSound(player, level, pos, true);
-        ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getFeedbackProfile(state), true, true);
-        if (level.isClientSide) {
-            this.spawnAdditionalInteractionParticles(level, pos, state, true);
-        }
+        this.playPrimaryClickSound(player, level, pos, true);
+        BlockState updatedState = state.setValue(PRESSED, true);
+        ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, updatedState, this, this.getFeedbackProfile(updatedState), true, true);
         level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
         //? if >=1.21.4 {
         /*return InteractionResult.SUCCESS;
@@ -113,6 +111,20 @@ public abstract class AbstractHorizontalButton extends HorizontalDirectionalBloc
     protected void playAdditionalClientEnhancedSounds(LevelAccessor level, BlockPos pos, BlockState state, boolean pressed) {
     }
 
+    protected void playPrimaryClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
+        BlockState state = level.getBlockState(pos);
+        ButtonFeedbackHelper.playPrimaryClickSound(
+                player,
+                level,
+                pos,
+                this.getFeedbackProfile(state),
+                this.getClickSound(pressed),
+                this.getClickVolume(state, pressed),
+                this.getClickBasePitch(state, pressed),
+                pressed
+        );
+    }
+
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
         BlockState state = level.getBlockState(pos);
         ButtonFeedbackHelper.playClickSound(
@@ -137,16 +149,17 @@ public abstract class AbstractHorizontalButton extends HorizontalDirectionalBloc
 
     @Override
     protected boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int param) {
+        boolean pressed = id == ButtonFeedbackHelper.BLOCK_EVENT_PRESS;
         if (ButtonFeedbackHelper.handleBlockEvent(
                 state,
                 level,
                 pos,
                 this.getFeedbackProfile(state),
                 id,
-                this.shouldPlayDefaultSecondarySoundOnBlockEvent(state)
+                this.shouldPlayDefaultSecondarySoundOnBlockEvent(state),
+                this.getClickBasePitch(state, pressed)
         )) {
             if (level.isClientSide) {
-                boolean pressed = id == ButtonFeedbackHelper.BLOCK_EVENT_PRESS;
                 this.spawnAdditionalInteractionParticles(level, pos, state, pressed);
                 if (ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
                     this.playAdditionalClientEnhancedSounds(level, pos, state, pressed);
@@ -198,10 +211,11 @@ public abstract class AbstractHorizontalButton extends HorizontalDirectionalBloc
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (state.getValue(PRESSED)) {
-            level.setBlock(pos, state.setValue(PRESSED, false), Block.UPDATE_ALL);
+            BlockState updatedState = state.setValue(PRESSED, false);
+            level.setBlock(pos, updatedState, Block.UPDATE_ALL);
             this.updateNeighbors(state, level, pos);
             this.playClickSound(null, level, pos, false);
-            ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getFeedbackProfile(state), false, false);
+            ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, updatedState, this, this.getFeedbackProfile(updatedState), false, false);
             level.gameEvent(null, GameEvent.BLOCK_DEACTIVATE, pos);
         }
     }

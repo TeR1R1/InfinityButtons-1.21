@@ -9,7 +9,7 @@ import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButt
 import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
-import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackProvider;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfile;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
 import net.larsmans.infinitybuttons.client.ClientParticleHelper;
 import net.larsmans.infinitybuttons.client.animation.ClientAlarmPulseManager;
@@ -295,21 +295,32 @@ class CoreMechanismAnimationAndVfxTest {
                 ButtonFeedbackHelper.resolveEffectiveParticle(soulLantern.defaultBlockState(), soulLantern.getMaterialFeedbackType(), true)
         );
 
-        // All 31 secret buttons emit BlockParticleOption matching their disguised block
+        // Secret buttons with generic CRIT profile emit BlockParticleOption matching their disguised block;
+        // secret buttons with custom non-CRIT profile particles preserve their profile particle.
         int secretChecked = 0;
         for (RegistryEntry<? extends Block> entry : InfinityButtonsBlocks.BLOCKS.getEntries()) {
             if (entry.get() instanceof AbstractSecretButton secretButton) {
+                ButtonFeedbackProfile profile = secretButton.getFeedbackProfile(secretButton.defaultBlockState());
                 ParticleOptions pressParticle = ButtonFeedbackHelper.resolveEffectiveParticle(
                         secretButton.defaultBlockState(),
-                        ((MaterialFeedbackProvider) secretButton).getMaterialFeedbackType(),
+                        profile,
                         true
                 );
-                BlockParticleOption dustOption = assertInstanceOf(BlockParticleOption.class, pressParticle);
-                assertEquals(
-                        secretButton.resolveDustBlock(),
-                        dustOption.getState().getBlock(),
-                        () -> "Secret button dust block mismatch for " + entry.getId()
-                );
+                ParticleOptions profilePress = profile.resolveParticle(true);
+                if (profilePress != ParticleTypes.CRIT) {
+                    assertEquals(
+                            profilePress,
+                            pressParticle,
+                            () -> "Secret button should preserve custom profile particle for " + entry.getId()
+                    );
+                } else {
+                    BlockParticleOption dustOption = assertInstanceOf(BlockParticleOption.class, pressParticle);
+                    assertEquals(
+                            secretButton.resolveDustBlock(),
+                            dustOption.getState().getBlock(),
+                            () -> "Secret button dust block mismatch for " + entry.getId()
+                    );
+                }
                 secretChecked++;
             }
         }

@@ -77,11 +77,9 @@ public abstract class AbstractSecretButton extends AbstractHorizontalButton {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!state.getValue(PRESSED) && hit.getDirection() == state.getValue(FACING)) {
             this.powerOn(state, level, pos);
-            this.playClickSound(player, level, pos, true);
-            ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getFeedbackProfile(state), true, true);
-            if (level.isClientSide) {
-                this.spawnAdditionalInteractionParticles(level, pos, state, true);
-            }
+            this.playPrimaryClickSound(player, level, pos, true);
+            BlockState updatedState = state.setValue(PRESSED, true);
+            ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, updatedState, this, this.getFeedbackProfile(updatedState), true, true);
             level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
             //? if >=1.21.4 {
             /*return InteractionResult.SUCCESS;
@@ -90,6 +88,26 @@ public abstract class AbstractSecretButton extends AbstractHorizontalButton {
             //?}
         }
         return InteractionResult.FAIL;
+    }
+
+    @Override
+    protected float getClickVolume(BlockState state, boolean pressed) {
+        return 1.0f;
+    }
+
+    @Override
+    protected void playPrimaryClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
+        BlockState state = level.getBlockState(pos);
+        ButtonFeedbackHelper.playPrimaryClickSound(
+                pressed ? player : null,
+                level,
+                pos,
+                this.getFeedbackProfile(state),
+                this.getClickSound(pressed),
+                this.getClickVolume(state, pressed),
+                this.getClickBasePitch(state, pressed),
+                pressed
+        );
     }
 
     @Override
@@ -161,7 +179,12 @@ public abstract class AbstractSecretButton extends AbstractHorizontalButton {
     }
 
     @Override
+    @Nullable
     public ParticleOptions resolveInteractionParticle(BlockState state, boolean pressed) {
+        ButtonFeedbackProfile profile = this.getFeedbackProfile(state);
+        if (profile.resolveParticle(pressed) != ParticleTypes.CRIT) {
+            return null;
+        }
         return new BlockParticleOption(ParticleTypes.BLOCK, this.resolveDustBlock().defaultBlockState());
     }
 

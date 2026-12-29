@@ -61,13 +61,13 @@ public class RedstoneTorchButton extends TorchBlock implements MaterialFeedbackP
         if (this.lever) {
             if (state.getValue(LIT)) {
                 this.powerOff(state, level, pos);
-                this.playClickSound(player, level, pos, false);
-                ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), false, true);
+                this.playPrimaryClickSound(player, level, pos, false);
+                ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state.setValue(LIT, false), this, this.getMaterialFeedbackType(), false, true);
                 level.gameEvent(player, GameEvent.BLOCK_DEACTIVATE, pos);
             } else {
                 this.powerOn(state, level, pos);
-                this.playClickSound(player, level, pos, true);
-                ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), true, true);
+                this.playPrimaryClickSound(player, level, pos, true);
+                ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state.setValue(LIT, true), this, this.getMaterialFeedbackType(), true, true);
                 level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
             }
             //? if >=1.21.4 {
@@ -80,8 +80,8 @@ public class RedstoneTorchButton extends TorchBlock implements MaterialFeedbackP
             return InteractionResult.CONSUME;
         }
         this.powerOn(state, level, pos);
-        this.playClickSound(player, level, pos, true);
-        ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), true, true);
+        this.playPrimaryClickSound(player, level, pos, true);
+        ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state.setValue(LIT, true), this, this.getMaterialFeedbackType(), true, true);
         level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
         //? if >=1.21.4 {
         /*return InteractionResult.SUCCESS;
@@ -112,6 +112,19 @@ public class RedstoneTorchButton extends TorchBlock implements MaterialFeedbackP
     public void powerOff(BlockState state, Level level, BlockPos pos) {
         level.setBlock(pos, state.setValue(LIT, false), Block.UPDATE_ALL);
         this.updateNeighbors(state, level, pos);
+    }
+
+    protected void playPrimaryClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean powered) {
+        ButtonFeedbackHelper.playPrimaryClickSound(
+                player,
+                level,
+                pos,
+                this.getMaterialFeedbackType().profile(),
+                this.getClickSound(powered),
+                ButtonFeedbackHelper.DEFAULT_CLICK_VOLUME,
+                powered ? ButtonFeedbackHelper.PRESS_BASE_PITCH : ButtonFeedbackHelper.RELEASE_BASE_PITCH,
+                powered
+        );
     }
 
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean powered) {

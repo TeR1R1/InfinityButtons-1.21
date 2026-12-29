@@ -92,8 +92,8 @@ public class EmergencyButton extends AbstractButton {
             return InteractionResult.CONSUME;
         }
         this.powerOn(state, level, pos);
-        this.playClickSound(player, level, pos, true);
-        ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state, this, this.getMaterialFeedbackType(), true, true);
+        this.playPrimaryClickSound(player, level, pos, true);
+        ButtonFeedbackHelper.dispatchInteractionParticles(level, pos, state.setValue(PRESSED, true), this, this.getMaterialFeedbackType(), true, true);
         emergencySound(level, pos);
         if (player instanceof ServerPlayer serverPlayer) {
             InfinityButtonsTriggers.EMERGENCY_TRIGGER.get().trigger(serverPlayer);
@@ -140,6 +140,26 @@ public class EmergencyButton extends AbstractButton {
     @Override
     public int getPressTicks() {
         return 10;
+    }
+
+    @Override
+    protected float getClickVolume(BlockState state, boolean pressed) {
+        return 1.0f;
+    }
+
+    @Override
+    protected void playPrimaryClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
+        BlockState state = level.getBlockState(pos);
+        ButtonFeedbackHelper.playPrimaryClickSound(
+                pressed ? player : null,
+                level,
+                pos,
+                this.getMaterialFeedbackType().profile(),
+                this.getClickSound(pressed),
+                this.getClickVolume(state, pressed),
+                this.getClickBasePitch(state, pressed),
+                pressed
+        );
     }
 
     @Override

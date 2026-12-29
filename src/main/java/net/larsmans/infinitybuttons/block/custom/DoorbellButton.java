@@ -61,18 +61,41 @@ public class DoorbellButton extends AbstractWallButton implements HoverTextBlock
     }
 
     @Override
+    protected float getClickVolume(BlockState state, boolean pressed) {
+        return pressed ? 0.3f : 0.18f;
+    }
+
+    @Override
+    protected float getClickBasePitch(BlockState state, boolean pressed) {
+        return pressed ? 1.0f : 0.65f;
+    }
+
+    @Override
+    protected void playPrimaryClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
+        BlockState state = level.getBlockState(pos);
+        ButtonFeedbackHelper.playPrimaryClickSound(
+                pressed ? player : null,
+                level,
+                pos,
+                this.getFeedbackProfile(state),
+                this.getClickSound(pressed),
+                this.getClickVolume(state, pressed),
+                this.getClickBasePitch(state, pressed),
+                pressed
+        );
+    }
+
+    @Override
     protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
         BlockState state = level.getBlockState(pos);
-        float volume = pressed ? 0.3f : 0.18f;
-        float basePitch = pressed ? 1.0f : 0.65f;
         ButtonFeedbackHelper.playClickSound(
                 pressed ? player : null,
                 level,
                 pos,
                 this.getFeedbackProfile(state),
                 this.getClickSound(pressed),
-                volume,
-                basePitch,
+                this.getClickVolume(state, pressed),
+                this.getClickBasePitch(state, pressed),
                 pressed
         );
     }
