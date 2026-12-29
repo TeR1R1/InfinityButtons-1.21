@@ -52,6 +52,10 @@ import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightItems;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenAnimation;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
+import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesBlockEntities;
+import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesBlocks;
+import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesCompat;
+import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesItems;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedCompat;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedItems;
@@ -230,6 +234,13 @@ class ModCompatIsolationTest {
             assertFalse(block instanceof EntityBlock,
                     "Lootr compat blocks must stay zero-BlockEntity: " + entry.getId());
         }
+        assertEquals(14, FriendsAndFoesBlocks.BLOCKS.getEntries().size(), "Expected 14 Friends&Foes compat blocks");
+        assertEquals(14, FriendsAndFoesItems.ITEMS.getEntries().size(), "Expected 14 Friends&Foes compat items");
+        assertEquals(1, FriendsAndFoesBlockEntities.BLOCK_ENTITIES.getEntries().size(),
+                "Expected 1 Friends&Foes copper rod button BlockEntityType");
+        assertEquals("infinitybuttons:friendsandfoes_copper_rod_button",
+                FriendsAndFoesBlockEntities.COPPER_ROD_BUTTON.getId().toString(),
+                "Expected friendsandfoes_copper_rod_button BlockEntityType ID");
         //? if neoforge {
         assertEquals(14, TwilightForestBlocks.BLOCKS.getEntries().size(), "Expected 14 Twilight Forest compat blocks");
         assertEquals(14, TwilightForestItems.ITEMS.getEntries().size(), "Expected 14 Twilight Forest compat items");
@@ -1002,6 +1013,13 @@ class ModCompatIsolationTest {
                 LootrCompat.LOOTR_MOD_ID,
                 failures
         );
+        verifyDatapackConditions(
+                dataRoot,
+                itemPaths(FriendsAndFoesItems.ITEMS.getEntries()),
+                "compat/friendsandfoes/",
+                FriendsAndFoesCompat.FRIENDS_AND_FOES_MOD_ID,
+                failures
+        );
         //? if neoforge {
         verifyDatapackConditions(dataRoot, itemPaths(TwilightForestItems.ITEMS.getEntries()), TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, failures);
         //?} else {
@@ -1033,12 +1051,13 @@ class ModCompatIsolationTest {
         allCompatBlocks.addAll(blockPaths(AetherBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(TomsStorageBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(LootrBlocks.BLOCKS.getEntries()));
+        allCompatBlocks.addAll(blockPaths(FriendsAndFoesBlocks.BLOCKS.getEntries()));
         //? if neoforge {
         allCompatBlocks.addAll(blockPaths(TwilightForestBlocks.BLOCKS.getEntries()));
         //?} else {
         /*allCompatBlocks.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(159, allCompatBlocks.size(), "Expected 159 total compat blocks");
+        assertEquals(173, allCompatBlocks.size(), "Expected 173 total compat blocks");
 
         Set<String> allCompatItems = new TreeSet<>();
         allCompatItems.addAll(itemPaths(CreateItems.ITEMS.getEntries()));
@@ -1054,12 +1073,13 @@ class ModCompatIsolationTest {
         allCompatItems.addAll(itemPaths(AetherItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(TomsStorageItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(LootrItems.ITEMS.getEntries()));
+        allCompatItems.addAll(itemPaths(FriendsAndFoesItems.ITEMS.getEntries()));
         //? if neoforge {
         allCompatItems.addAll(itemPaths(TwilightForestItems.ITEMS.getEntries()));
         //?} else {
         /*allCompatItems.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(156, allCompatItems.size(), "Expected 156 total compat items");
+        assertEquals(170, allCompatItems.size(), "Expected 170 total compat items");
 
         List<String> failures = new ArrayList<>();
 
@@ -1156,6 +1176,7 @@ class ModCompatIsolationTest {
         map.put("aether", "aether");
         map.put("tomsstorage", "toms_storage");
         map.put("lootr", "lootr");
+        map.put("friendsandfoes", "friendsandfoes");
         return Map.copyOf(map);
     }
 
@@ -1182,6 +1203,7 @@ class ModCompatIsolationTest {
         map.put("aether", "The Aether");
         map.put("toms_storage", "Tom's Simple Storage Mod");
         map.put("lootr", "Lootr");
+        map.put("friendsandfoes", "Friends&Foes");
         return Map.copyOf(map);
     }
 
@@ -1205,8 +1227,8 @@ class ModCompatIsolationTest {
         Set<String> expectedFabricCompatIds = new TreeSet<>(expectedNeoForgeCompatIds);
         expectedFabricCompatIds.removeAll(NEOFORGE_ONLY_COMPAT_MOD_IDS);
 
-        assertEquals(21, expectedNeoForgeCompatIds.size(), "Expected 21 NeoForge optional compat mods");
-        assertEquals(19, expectedFabricCompatIds.size(), "Expected 19 Fabric optional compat mods");
+        assertEquals(22, expectedNeoForgeCompatIds.size(), "Expected 22 NeoForge optional compat mods");
+        assertEquals(20, expectedFabricCompatIds.size(), "Expected 20 Fabric optional compat mods");
 
         // 2. Verify src/main/templates/fabric.mod.json suggests block
         Path fabricModTemplate = repoRoot.resolve("src/main/templates/fabric.mod.json");

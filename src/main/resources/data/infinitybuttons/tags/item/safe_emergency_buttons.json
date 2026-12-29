@@ -17,6 +17,10 @@
     "infinitybuttons:purple_safe_emergency_button",
     "infinitybuttons:magenta_safe_emergency_button",
     "infinitybuttons:pink_safe_emergency_button",
-    "infinitybuttons:fancy_safe_emergency_button"
+    "infinitybuttons:fancy_safe_emergency_button",
+    {
+      "id": "infinitybuttons:crab_egg_safe_emergency_button",
+      "required": false
+    }
   ]
 }

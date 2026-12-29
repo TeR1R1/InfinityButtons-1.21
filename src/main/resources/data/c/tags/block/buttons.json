@@ -190,6 +190,18 @@
     {
       "id": "infinitybuttons:chest_mimic_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:exposed_lightning_rod_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:weathered_lightning_rod_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:oxidized_lightning_rod_button",
+      "required": false
     }
   ]
 }

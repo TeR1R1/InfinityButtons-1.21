@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#infinitybuttons:copper_buttons",
+      "required": false
+    },
+    {
+      "id": "#infinitybuttons:copper_large_buttons",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:exposed_lightning_rod_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:weathered_lightning_rod_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:oxidized_lightning_rod_button",
+      "required": false
+    }
+  ]
+}

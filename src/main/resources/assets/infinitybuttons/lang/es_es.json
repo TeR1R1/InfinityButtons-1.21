@@ -442,5 +442,22 @@
   "block.infinitybuttons.toms_crafting_terminal_button": "Botón interruptor de terminal de fabricación",
   "block.infinitybuttons.lootr_trophy_button": "Botón de trofeo de Lootr",
   "block.infinitybuttons.lootr_barrel_secret_button": "Botón secreto de barril de Lootr",
-  "block.infinitybuttons.lootr_opened_barrel_secret_button": "Botón secreto de barril de Lootr abierto"
+  "block.infinitybuttons.lootr_opened_barrel_secret_button": "Botón secreto de barril de Lootr abierto",
+  "block.infinitybuttons.exposed_lightning_rod_button": "Botón de pararrayos expuesto",
+  "block.infinitybuttons.weathered_lightning_rod_button": "Botón de pararrayos degradado",
+  "block.infinitybuttons.oxidized_lightning_rod_button": "Botón de pararrayos oxidado",
+  "block.infinitybuttons.acacia_beehive_secret_button": "Botón secreto de colmena de acacia",
+  "block.infinitybuttons.bamboo_beehive_secret_button": "Botón secreto de colmena de bambú",
+  "block.infinitybuttons.birch_beehive_secret_button": "Botón secreto de colmena de abedul",
+  "block.infinitybuttons.cherry_beehive_secret_button": "Botón secreto de colmena de cerezo",
+  "block.infinitybuttons.crimson_beehive_secret_button": "Botón secreto de colmena carmesí",
+  "block.infinitybuttons.dark_oak_beehive_secret_button": "Botón secreto de colmena de roble oscuro",
+  "block.infinitybuttons.jungle_beehive_secret_button": "Botón secreto de colmena de jungla",
+  "block.infinitybuttons.mangrove_beehive_secret_button": "Botón secreto de colmena de mangle",
+  "block.infinitybuttons.spruce_beehive_secret_button": "Botón secreto de colmena de abeto",
+  "block.infinitybuttons.warped_beehive_secret_button": "Botón secreto de colmena distorsionada",
+  "block.infinitybuttons.crab_egg_safe_emergency_button": "Botón de emergencia seguro de huevo de cangrejo",
+  "infinitybuttons.tooltip.exposed_lightning_rod_button": "Chispea con carga de cobre expuesto y pueden pulsarlo los gólems de cobre.",
+  "infinitybuttons.tooltip.weathered_lightning_rod_button": "Mantiene su pulso de cobre degradado más tiempo y pueden pulsarlo los gólems de cobre.",
+  "infinitybuttons.tooltip.oxidized_lightning_rod_button": "Sostiene un pulso lento de cobre oxidado y pueden pulsarlo los gólems de cobre."
 }

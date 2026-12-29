@@ -22,6 +22,9 @@ import net.larsmans.infinitybuttons.compat.exposure.client.ExposureClientCompat;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlockEntities;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
 import net.larsmans.infinitybuttons.compat.farmersdelight.client.FarmersDelightKitchenBlockEntityRenderer;
+import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesBlockEntities;
+import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesCompat;
+import net.larsmans.infinitybuttons.compat.friendsandfoes.client.CopperRodBlockEntityRenderer;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
 import net.larsmans.infinitybuttons.compat.supplementaries.client.SupplementariesClientCompat;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestCompat;
@@ -108,6 +111,12 @@ public class InfinityButtonsClient {
             event.registerBlockEntityRenderer(
                     AetherBlockEntities.CELESTIAL_BUTTON.get(),
                     AetherCelestialBlockEntityRenderer::new
+            );
+        }
+        if (IBServices.PLATFORM.isModLoaded(FriendsAndFoesCompat.FRIENDS_AND_FOES_MOD_ID)) {
+            event.registerBlockEntityRenderer(
+                    FriendsAndFoesBlockEntities.COPPER_ROD_BUTTON.get(),
+                    CopperRodBlockEntityRenderer::new
             );
         }
     }

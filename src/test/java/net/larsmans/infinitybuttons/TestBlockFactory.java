@@ -21,6 +21,8 @@ import net.larsmans.infinitybuttons.compat.exposure.ExposureBlocks;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureItems;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightItems;
+import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesBlocks;
+import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesItems;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedItems;
 import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
@@ -94,6 +96,7 @@ public final class TestBlockFactory {
         registries.add(DeeperDarkerBlocks.BLOCKS);
         registries.add(ExposureBlocks.BLOCKS);
         registries.add(FarmersDelightBlocks.BLOCKS);
+        registries.add(FriendsAndFoesBlocks.BLOCKS);
         registries.add(HandcraftedBlocks.BLOCKS);
         registries.add(LootrBlocks.BLOCKS);
         registries.add(MyNethersDelightBlocks.BLOCKS);
@@ -115,6 +118,7 @@ public final class TestBlockFactory {
         registries.add(DeeperDarkerItems.ITEMS);
         registries.add(ExposureItems.ITEMS);
         registries.add(FarmersDelightItems.ITEMS);
+        registries.add(FriendsAndFoesItems.ITEMS);
         registries.add(HandcraftedItems.ITEMS);
         registries.add(LootrItems.ITEMS);
         registries.add(MyNethersDelightItems.ITEMS);

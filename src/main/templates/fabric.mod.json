@@ -58,6 +58,7 @@
     "exposure": "*",
     "aether": "*",
     "toms_storage": "*",
-    "lootr": "*"
+    "lootr": "*",
+    "friendsandfoes": "*"
   }
 }

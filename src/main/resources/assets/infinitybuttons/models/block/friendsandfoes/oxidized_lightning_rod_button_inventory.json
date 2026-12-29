@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/button_inventory",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "texture": "friendsandfoes:block/oxidized_lightning_rod"
+  }
+}

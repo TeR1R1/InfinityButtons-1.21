@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "friendsandfoes"
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "friendsandfoes"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "friendsandfoes:crab_egg"
+    },
+    {
+      "item": "infinitybuttons:red_safe_emergency_button"
+    }
+  ],
+  "result": {
+    "id": "infinitybuttons:crab_egg_safe_emergency_button",
+    "count": 1
+  }
+}
