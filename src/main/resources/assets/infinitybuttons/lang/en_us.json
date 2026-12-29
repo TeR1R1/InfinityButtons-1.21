@@ -442,5 +442,22 @@
   "block.infinitybuttons.toms_crafting_terminal_button": "Crafting Terminal Switch Button",
   "block.infinitybuttons.lootr_trophy_button": "Lootr Trophy Button",
   "block.infinitybuttons.lootr_barrel_secret_button": "Lootr Barrel Secret Button",
-  "block.infinitybuttons.lootr_opened_barrel_secret_button": "Opened Lootr Barrel Secret Button"
+  "block.infinitybuttons.lootr_opened_barrel_secret_button": "Opened Lootr Barrel Secret Button",
+  "block.infinitybuttons.exposed_lightning_rod_button": "Exposed Lightning Rod Button",
+  "block.infinitybuttons.weathered_lightning_rod_button": "Weathered Lightning Rod Button",
+  "block.infinitybuttons.oxidized_lightning_rod_button": "Oxidized Lightning Rod Button",
+  "block.infinitybuttons.acacia_beehive_secret_button": "Acacia Beehive Secret Button",
+  "block.infinitybuttons.bamboo_beehive_secret_button": "Bamboo Beehive Secret Button",
+  "block.infinitybuttons.birch_beehive_secret_button": "Birch Beehive Secret Button",
+  "block.infinitybuttons.cherry_beehive_secret_button": "Cherry Beehive Secret Button",
+  "block.infinitybuttons.crimson_beehive_secret_button": "Crimson Beehive Secret Button",
+  "block.infinitybuttons.dark_oak_beehive_secret_button": "Dark Oak Beehive Secret Button",
+  "block.infinitybuttons.jungle_beehive_secret_button": "Jungle Beehive Secret Button",
+  "block.infinitybuttons.mangrove_beehive_secret_button": "Mangrove Beehive Secret Button",
+  "block.infinitybuttons.spruce_beehive_secret_button": "Spruce Beehive Secret Button",
+  "block.infinitybuttons.warped_beehive_secret_button": "Warped Beehive Secret Button",
+  "block.infinitybuttons.crab_egg_safe_emergency_button": "Crab Egg Safety Button",
+  "infinitybuttons.tooltip.exposed_lightning_rod_button": "Crackles with exposed copper charge and can be pressed by Copper Golems.",
+  "infinitybuttons.tooltip.weathered_lightning_rod_button": "Holds its weathered copper pulse longer and can be pressed by Copper Golems.",
+  "infinitybuttons.tooltip.oxidized_lightning_rod_button": "Sustains a slow oxidized copper pulse and can be pressed by Copper Golems."
 }

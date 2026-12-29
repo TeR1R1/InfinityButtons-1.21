@@ -442,5 +442,22 @@
   "block.infinitybuttons.toms_crafting_terminal_button": "크래프팅 터미널 스위치 버튼",
   "block.infinitybuttons.lootr_trophy_button": "전리품 트로피 버튼",
   "block.infinitybuttons.lootr_barrel_secret_button": "전리품 통 비밀 버튼",
-  "block.infinitybuttons.lootr_opened_barrel_secret_button": "열린 전리품 통 비밀 버튼"
+  "block.infinitybuttons.lootr_opened_barrel_secret_button": "열린 전리품 통 비밀 버튼",
+  "block.infinitybuttons.exposed_lightning_rod_button": "약간 녹슨 피뢰침 버튼",
+  "block.infinitybuttons.weathered_lightning_rod_button": "녹슨 피뢰침 버튼",
+  "block.infinitybuttons.oxidized_lightning_rod_button": "산화된 피뢰침 버튼",
+  "block.infinitybuttons.acacia_beehive_secret_button": "아카시아나무 벌통 비밀 버튼",
+  "block.infinitybuttons.bamboo_beehive_secret_button": "대나무 벌통 비밀 버튼",
+  "block.infinitybuttons.birch_beehive_secret_button": "자작나무 벌통 비밀 버튼",
+  "block.infinitybuttons.cherry_beehive_secret_button": "벚나무 벌통 비밀 버튼",
+  "block.infinitybuttons.crimson_beehive_secret_button": "진홍빛 벌통 비밀 버튼",
+  "block.infinitybuttons.dark_oak_beehive_secret_button": "짙은 참나무 벌통 비밀 버튼",
+  "block.infinitybuttons.jungle_beehive_secret_button": "정글나무 벌통 비밀 버튼",
+  "block.infinitybuttons.mangrove_beehive_secret_button": "맹그로브나무 벌통 비밀 버튼",
+  "block.infinitybuttons.spruce_beehive_secret_button": "가문비나무 벌통 비밀 버튼",
+  "block.infinitybuttons.warped_beehive_secret_button": "뒤틀린 벌통 비밀 버튼",
+  "block.infinitybuttons.crab_egg_safe_emergency_button": "게 알 안전 비상 버튼",
+  "infinitybuttons.tooltip.exposed_lightning_rod_button": "약간 녹슨 구리 불꽃이 튀며 구리 골렘이 누를 수 있습니다.",
+  "infinitybuttons.tooltip.weathered_lightning_rod_button": "녹슨 구리 펄스를 더 오래 유지하며 구리 골렘이 누를 수 있습니다.",
+  "infinitybuttons.tooltip.oxidized_lightning_rod_button": "산화된 구리의 느린 펄스를 지속하며 구리 골렘이 누를 수 있습니다."
 }

@@ -442,5 +442,22 @@
   "block.infinitybuttons.toms_crafting_terminal_button": "Werkbankterminal-Schaltknopf",
   "block.infinitybuttons.lootr_trophy_button": "Lootr-Trophäenknopf",
   "block.infinitybuttons.lootr_barrel_secret_button": "Lootr-Fass-Geheimknopf",
-  "block.infinitybuttons.lootr_opened_barrel_secret_button": "Geöffneter Lootr-Fass-Geheimknopf"
+  "block.infinitybuttons.lootr_opened_barrel_secret_button": "Geöffneter Lootr-Fass-Geheimknopf",
+  "block.infinitybuttons.exposed_lightning_rod_button": "Angelaufener Blitzableiterknopf",
+  "block.infinitybuttons.weathered_lightning_rod_button": "Verwitterter Blitzableiterknopf",
+  "block.infinitybuttons.oxidized_lightning_rod_button": "Oxidierter Blitzableiterknopf",
+  "block.infinitybuttons.acacia_beehive_secret_button": "Akazien-Bienenstock-Geheimknopf",
+  "block.infinitybuttons.bamboo_beehive_secret_button": "Bambus-Bienenstock-Geheimknopf",
+  "block.infinitybuttons.birch_beehive_secret_button": "Birken-Bienenstock-Geheimknopf",
+  "block.infinitybuttons.cherry_beehive_secret_button": "Kirsch-Bienenstock-Geheimknopf",
+  "block.infinitybuttons.crimson_beehive_secret_button": "Karmesin-Bienenstock-Geheimknopf",
+  "block.infinitybuttons.dark_oak_beehive_secret_button": "Schwarzeichen-Bienenstock-Geheimknopf",
+  "block.infinitybuttons.jungle_beehive_secret_button": "Tropenholz-Bienenstock-Geheimknopf",
+  "block.infinitybuttons.mangrove_beehive_secret_button": "Mangroven-Bienenstock-Geheimknopf",
+  "block.infinitybuttons.spruce_beehive_secret_button": "Fichten-Bienenstock-Geheimknopf",
+  "block.infinitybuttons.warped_beehive_secret_button": "Wirr-Bienenstock-Geheimknopf",
+  "block.infinitybuttons.crab_egg_safe_emergency_button": "Krabbenei-Sicherheitsnotknopf",
+  "infinitybuttons.tooltip.exposed_lightning_rod_button": "Knistern angelaufener Kupferladung; kann von Kupfergolems gedrückt werden.",
+  "infinitybuttons.tooltip.weathered_lightning_rod_button": "Hält seinen verwitterten Kupferimpuls länger; kann von Kupfergolems gedrückt werden.",
+  "infinitybuttons.tooltip.oxidized_lightning_rod_button": "Hält einen langsamen oxidierten Kupferimpuls; kann von Kupfergolems gedrückt werden."
 }

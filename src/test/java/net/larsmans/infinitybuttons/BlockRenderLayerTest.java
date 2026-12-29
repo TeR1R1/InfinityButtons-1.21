@@ -39,6 +39,8 @@ import net.larsmans.infinitybuttons.compat.exposure.ExposureCompat;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureOpticalButton;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
+import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesBlocks;
+import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesCompat;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedCompat;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedPropButton;
@@ -639,6 +641,7 @@ class BlockRenderLayerTest {
         compatRegistries.add(AetherBlocks.BLOCKS);
         compatRegistries.add(TomsStorageBlocks.BLOCKS);
         compatRegistries.add(LootrBlocks.BLOCKS);
+        compatRegistries.add(FriendsAndFoesBlocks.BLOCKS);
         //? if neoforge {
         compatRegistries.add(TwilightForestBlocks.BLOCKS);
         //?}
@@ -786,14 +789,15 @@ class BlockRenderLayerTest {
         compatBranches.put(AetherCompat.AETHER_MOD_ID, AetherBlocks.BLOCKS);
         compatBranches.put(TomsStorageCompat.TOMS_STORAGE_MOD_ID, TomsStorageBlocks.BLOCKS);
         compatBranches.put(LootrCompat.LOOTR_MOD_ID, LootrBlocks.BLOCKS);
+        compatBranches.put(FriendsAndFoesCompat.FRIENDS_AND_FOES_MOD_ID, FriendsAndFoesBlocks.BLOCKS);
         //? if neoforge {
         compatBranches.put(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, TwilightForestBlocks.BLOCKS);
         //?}
 
         //? if neoforge {
-        assertEquals(14, compatBranches.size(), "Expected all 14 compat branches on NeoForge");
+        assertEquals(15, compatBranches.size(), "Expected all 15 compat branches on NeoForge");
         //?} else {
-        /*assertEquals(13, compatBranches.size(), "Expected all 13 compat branches on Fabric");
+        /*assertEquals(14, compatBranches.size(), "Expected all 14 compat branches on Fabric");
         *///?}
 
         Set<String> coreEntryPaths = new HashSet<>();

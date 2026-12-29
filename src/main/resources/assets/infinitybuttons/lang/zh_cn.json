@@ -442,5 +442,22 @@
   "block.infinitybuttons.toms_crafting_terminal_button": "合成终端开关按钮",
   "block.infinitybuttons.lootr_trophy_button": "战利品奖杯机关按钮",
   "block.infinitybuttons.lootr_barrel_secret_button": "战利品木桶秘密按钮",
-  "block.infinitybuttons.lootr_opened_barrel_secret_button": "已开启战利品木桶秘密按钮"
+  "block.infinitybuttons.lootr_opened_barrel_secret_button": "已开启战利品木桶秘密按钮",
+  "block.infinitybuttons.exposed_lightning_rod_button": "斑驳避雷针按钮",
+  "block.infinitybuttons.weathered_lightning_rod_button": "锈蚀避雷针按钮",
+  "block.infinitybuttons.oxidized_lightning_rod_button": "氧化避雷针按钮",
+  "block.infinitybuttons.acacia_beehive_secret_button": "金合欢蜂箱秘密按钮",
+  "block.infinitybuttons.bamboo_beehive_secret_button": "竹蜂箱秘密按钮",
+  "block.infinitybuttons.birch_beehive_secret_button": "白桦蜂箱秘密按钮",
+  "block.infinitybuttons.cherry_beehive_secret_button": "樱花蜂箱秘密按钮",
+  "block.infinitybuttons.crimson_beehive_secret_button": "绯红蜂箱秘密按钮",
+  "block.infinitybuttons.dark_oak_beehive_secret_button": "深色橡木蜂箱秘密按钮",
+  "block.infinitybuttons.jungle_beehive_secret_button": "丛林蜂箱秘密按钮",
+  "block.infinitybuttons.mangrove_beehive_secret_button": "红树林蜂箱秘密按钮",
+  "block.infinitybuttons.spruce_beehive_secret_button": "云杉蜂箱秘密按钮",
+  "block.infinitybuttons.warped_beehive_secret_button": "诡异蜂箱秘密按钮",
+  "block.infinitybuttons.crab_egg_safe_emergency_button": "螃蟹蛋安全紧急按钮",
+  "infinitybuttons.tooltip.exposed_lightning_rod_button": "迸发斑驳铜电火花，可被铜傀儡按下。",
+  "infinitybuttons.tooltip.weathered_lightning_rod_button": "保持更长的锈蚀铜脉冲，可被铜傀儡按下。",
+  "infinitybuttons.tooltip.oxidized_lightning_rod_button": "维持缓慢而持久的氧化铜脉冲，可被铜傀儡按下。"
 }

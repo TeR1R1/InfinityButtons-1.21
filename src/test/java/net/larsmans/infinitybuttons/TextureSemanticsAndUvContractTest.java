@@ -22,6 +22,7 @@ import net.larsmans.infinitybuttons.compat.bop.client.BopFantasyBlockEntityRende
 import net.larsmans.infinitybuttons.compat.deeperdarker.client.DeeperDarkerBlockEntityRenderer;
 import net.larsmans.infinitybuttons.compat.exposure.client.ExposureOpticalBlockEntityRenderer;
 import net.larsmans.infinitybuttons.compat.farmersdelight.client.FarmersDelightKitchenBlockEntityRenderer;
+import net.larsmans.infinitybuttons.compat.friendsandfoes.client.CopperRodBlockEntityRenderer;
 import net.larsmans.infinitybuttons.compat.supplementaries.client.SupplementariesMechanismBlockEntityRenderer;
 //? if neoforge {
 import net.larsmans.infinitybuttons.compat.twilightforest.client.TwilightMechanismArticulatedRenderer;
@@ -311,6 +312,7 @@ class TextureSemanticsAndUvContractTest {
                 DeeperDarkerBlockEntityRenderer.class,
                 ExposureOpticalBlockEntityRenderer.class,
                 FarmersDelightKitchenBlockEntityRenderer.class,
+                CopperRodBlockEntityRenderer.class,
                 SupplementariesMechanismBlockEntityRenderer.class,
                 WaystonesRunicBlockEntityRenderer.class
         );
@@ -438,6 +440,14 @@ class TextureSemanticsAndUvContractTest {
     ) {
         // 1. Colored emergency & safe emergency buttons
         if (blockId.endsWith("_emergency_button") || blockId.endsWith("_safe_emergency_button")) {
+            if ("crab_egg_safe_emergency_button".equals(blockId)) {
+                String expectedTex = "friendsandfoes:block/crab_egg";
+                if (!allRefsAndTextures.contains(expectedTex)) {
+                    failures.add(blockId + ": expected crab egg texture '" + expectedTex
+                            + "', got " + allRefsAndTextures);
+                }
+                return;
+            }
             String color = blockId.endsWith("_safe_emergency_button")
                     ? blockId.substring(0, blockId.length() - "_safe_emergency_button".length())
                     : blockId.substring(0, blockId.length() - "_emergency_button".length());

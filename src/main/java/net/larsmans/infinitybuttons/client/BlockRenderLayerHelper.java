@@ -31,6 +31,9 @@ import net.larsmans.infinitybuttons.compat.exposure.ExposureOpticalButton;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
+import net.larsmans.infinitybuttons.compat.friendsandfoes.CopperRodButton;
+import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesBlocks;
+import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesCompat;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedCompat;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedTrophyButton;
@@ -136,6 +139,7 @@ public final class BlockRenderLayerHelper {
                 || DeeperDarkerButton.class.isAssignableFrom(blockClass)
                 || ExposureOpticalButton.class.isAssignableFrom(blockClass)
                 || AetherCelestialButton.class.isAssignableFrom(blockClass)
+                || CopperRodButton.class.isAssignableFrom(blockClass)
                 || HandcraftedTrophyButton.class.isAssignableFrom(blockClass)
                 //? if neoforge {
                 || CarminiteReactorButton.class.isAssignableFrom(blockClass)
@@ -203,6 +207,9 @@ public final class BlockRenderLayerHelper {
         }
         if (modLoadedPredicate.test(LootrCompat.LOOTR_MOD_ID)) {
             registerEntries(LootrBlocks.BLOCKS.getEntries(), blockResolver, registrar);
+        }
+        if (modLoadedPredicate.test(FriendsAndFoesCompat.FRIENDS_AND_FOES_MOD_ID)) {
+            registerEntries(FriendsAndFoesBlocks.BLOCKS.getEntries(), blockResolver, registrar);
         }
         //? if neoforge {
         if (modLoadedPredicate.test(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID)) {

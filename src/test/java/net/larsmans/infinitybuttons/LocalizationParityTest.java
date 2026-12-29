@@ -76,7 +76,10 @@ class LocalizationParityTest {
             "infinitybuttons.tooltip.lightroom_print_button",
             "infinitybuttons.tooltip.blue_aercloud_button",
             "infinitybuttons.tooltip.aether_altar_button",
-            "infinitybuttons.tooltip.chest_mimic_button"
+            "infinitybuttons.tooltip.chest_mimic_button",
+            "infinitybuttons.tooltip.exposed_lightning_rod_button",
+            "infinitybuttons.tooltip.weathered_lightning_rod_button",
+            "infinitybuttons.tooltip.oxidized_lightning_rod_button"
     );
     private static final Set<String> EXPECTED_UI_KEYS = Set.of(
             "infinitybuttons.actionbar.closed_safety_button",
@@ -186,7 +189,7 @@ class LocalizationParityTest {
 
         Set<String> advancementKeys = collectAdvancementTranslationKeys(resolveAdvancementsDirectory());
         assertEquals(16, advancementKeys.size(), "Expected 16 advancement title/description translation keys");
-        assertEquals(35, EXPECTED_TOOLTIP_KEYS.size(), "Expected 35 tooltip translation keys");
+        assertEquals(38, EXPECTED_TOOLTIP_KEYS.size(), "Expected 38 tooltip translation keys");
 
         Set<String> requiredUiKeys = new TreeSet<>();
         requiredUiKeys.addAll(advancementKeys);

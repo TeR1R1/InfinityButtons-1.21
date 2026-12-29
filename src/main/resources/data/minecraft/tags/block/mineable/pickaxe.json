@@ -389,6 +389,22 @@
     {
       "id": "infinitybuttons:lootr_trophy_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:exposed_lightning_rod_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:weathered_lightning_rod_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:oxidized_lightning_rod_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:crab_egg_safe_emergency_button",
+      "required": false
     }
   ]
 }

@@ -21,15 +21,17 @@ import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.item.InfinityButtonsItemGroup;
 //?}
 //? if neoforge || <1.21.4 {
+import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesCompat;
 import net.larsmans.infinitybuttons.item.InfinityButtonsItems;
+import net.larsmans.infinitybuttons.platform.IBServices;
 //?}
 //? if <1.21.4 {
+import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesItems;
 import net.larsmans.infinitybuttons.item.SafeEmergencyButtonItem;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 //?}
 //? if neoforge {
 import net.larsmans.infinitybuttons.particle.InfinityButtonsParticleTypes;
-import net.larsmans.infinitybuttons.platform.IBServices;
 import net.larsmans.infinitybuttons.sounds.InfinityButtonsSounds;
 //?}
 //? if <1.21.4 {
@@ -105,6 +107,9 @@ public class InfinityButtons {
         if (IBServices.PLATFORM.isModLoaded(LootrCompat.LOOTR_MOD_ID)) {
             LootrCompat.register(modBus);
         }
+        if (IBServices.PLATFORM.isModLoaded(FriendsAndFoesCompat.FRIENDS_AND_FOES_MOD_ID)) {
+            FriendsAndFoesCompat.register(modBus);
+        }
         InfinityButtonsSounds.SOUNDS.register(modBus);
         InfinityButtonsParticleTypes.PARTICLES.register(modBus);
         InfinityButtonsTriggers.TRIGGERS.register(modBus);
@@ -148,6 +153,19 @@ public class InfinityButtons {
                         return stack;
                     }
                 });
+            }
+        }
+        if (IBServices.PLATFORM.isModLoaded(FriendsAndFoesCompat.FRIENDS_AND_FOES_MOD_ID)) {
+            for (RegistryEntry<? extends Item> holder : FriendsAndFoesItems.ITEMS.getEntries()) {
+                if (holder.get() instanceof SafeEmergencyButtonItem item) {
+                    DispenserBlock.registerBehavior(item, new OptionalDispenseItemBehavior() {
+                        @Override
+                        protected ItemStack execute(BlockSource source, ItemStack stack) {
+                            this.setSuccess(ArmorItem.dispenseArmor(source, stack));
+                            return stack;
+                        }
+                    });
+                }
             }
         }
         //?}

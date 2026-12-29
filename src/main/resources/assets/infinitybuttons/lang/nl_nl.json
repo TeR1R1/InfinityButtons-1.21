@@ -442,5 +442,22 @@
   "block.infinitybuttons.toms_crafting_terminal_button": "Werkbankterminal schakelknop",
   "block.infinitybuttons.lootr_trophy_button": "Lootr-trofeeknop",
   "block.infinitybuttons.lootr_barrel_secret_button": "Lootr-vat geheime knop",
-  "block.infinitybuttons.lootr_opened_barrel_secret_button": "Geopend Lootr-vat geheime knop"
+  "block.infinitybuttons.lootr_opened_barrel_secret_button": "Geopend Lootr-vat geheime knop",
+  "block.infinitybuttons.exposed_lightning_rod_button": "Blootgestelde bliksemafleiderknop",
+  "block.infinitybuttons.weathered_lightning_rod_button": "Verweerde bliksemafleiderknop",
+  "block.infinitybuttons.oxidized_lightning_rod_button": "Geoxideerde bliksemafleiderknop",
+  "block.infinitybuttons.acacia_beehive_secret_button": "Acacia-bijenkast geheime knop",
+  "block.infinitybuttons.bamboo_beehive_secret_button": "Bamboe-bijenkast geheime knop",
+  "block.infinitybuttons.birch_beehive_secret_button": "Berken-bijenkast geheime knop",
+  "block.infinitybuttons.cherry_beehive_secret_button": "Kersen-bijenkast geheime knop",
+  "block.infinitybuttons.crimson_beehive_secret_button": "Helrode-bijenkast geheime knop",
+  "block.infinitybuttons.dark_oak_beehive_secret_button": "Donkereiken-bijenkast geheime knop",
+  "block.infinitybuttons.jungle_beehive_secret_button": "Oerwoud-bijenkast geheime knop",
+  "block.infinitybuttons.mangrove_beehive_secret_button": "Mangrove-bijenkast geheime knop",
+  "block.infinitybuttons.spruce_beehive_secret_button": "Sparren-bijenkast geheime knop",
+  "block.infinitybuttons.warped_beehive_secret_button": "Spookachtige-bijenkast geheime knop",
+  "block.infinitybuttons.crab_egg_safe_emergency_button": "Krabbenei-veiligheidsnoodknop",
+  "infinitybuttons.tooltip.exposed_lightning_rod_button": "Knettert met blootgestelde koperlading en kan door koperen golems worden ingedrukt.",
+  "infinitybuttons.tooltip.weathered_lightning_rod_button": "Houdt zijn verweerde koperpuls langer vast en kan door koperen golems worden ingedrukt.",
+  "infinitybuttons.tooltip.oxidized_lightning_rod_button": "Behoudt een trage geoxideerde koperpuls en kan door koperen golems worden ingedrukt."
 }

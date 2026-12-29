@@ -442,5 +442,22 @@
   "block.infinitybuttons.toms_crafting_terminal_button": "クラフティングターミナルスイッチボタン",
   "block.infinitybuttons.lootr_trophy_button": "戦利品トロフィーボタン",
   "block.infinitybuttons.lootr_barrel_secret_button": "戦利品樽の隠しボタン",
-  "block.infinitybuttons.lootr_opened_barrel_secret_button": "開封済み戦利品樽の隠しボタン"
+  "block.infinitybuttons.lootr_opened_barrel_secret_button": "開封済み戦利品樽の隠しボタン",
+  "block.infinitybuttons.exposed_lightning_rod_button": "風化した避雷針のボタン",
+  "block.infinitybuttons.weathered_lightning_rod_button": "錆びた避雷針のボタン",
+  "block.infinitybuttons.oxidized_lightning_rod_button": "酸化した避雷針のボタン",
+  "block.infinitybuttons.acacia_beehive_secret_button": "アカシアの養蜂箱の隠しボタン",
+  "block.infinitybuttons.bamboo_beehive_secret_button": "竹の養蜂箱の隠しボタン",
+  "block.infinitybuttons.birch_beehive_secret_button": "シラカバの養蜂箱の隠しボタン",
+  "block.infinitybuttons.cherry_beehive_secret_button": "サクラの養蜂箱の隠しボタン",
+  "block.infinitybuttons.crimson_beehive_secret_button": "真紅の養蜂箱の隠しボタン",
+  "block.infinitybuttons.dark_oak_beehive_secret_button": "ダークオークの養蜂箱の隠しボタン",
+  "block.infinitybuttons.jungle_beehive_secret_button": "ジャングルの養蜂箱の隠しボタン",
+  "block.infinitybuttons.mangrove_beehive_secret_button": "マングローブの養蜂箱の隠しボタン",
+  "block.infinitybuttons.spruce_beehive_secret_button": "トウヒの養蜂箱の隠しボタン",
+  "block.infinitybuttons.warped_beehive_secret_button": "歪んだ養蜂箱の隠しボタン",
+  "block.infinitybuttons.crab_egg_safe_emergency_button": "カニの卵の安全非常ボタン",
+  "infinitybuttons.tooltip.exposed_lightning_rod_button": "風化した銅の火花を放ち、銅ゴーレムが押すことができます。",
+  "infinitybuttons.tooltip.weathered_lightning_rod_button": "錆びた銅のパルスを長く保ち、銅ゴーレムが押すことができます。",
+  "infinitybuttons.tooltip.oxidized_lightning_rod_button": "酸化した銅のゆっくりとしたパルスを維持し、銅ゴーレムが押すことができます。"
 }
