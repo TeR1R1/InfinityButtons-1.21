@@ -20,6 +20,7 @@ import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
@@ -267,6 +268,26 @@ class CompatRendererAnimationPolicyTest {
             ConstantPoolSnapshot pool = BytecodeConstantPoolScanner.readConstantPoolForClass(culledRendererClassName);
             assertFalse(pool.findReferencesContaining("shouldAnimateIdle").isEmpty(),
                     culledRendererClassName + " must use AbstractCompatBlockEntityRenderer.shouldAnimateIdle(...)");
+        }
+    }
+
+    @Test
+    void testAllEightCompatRenderersDelegateToPixelBoxRenderer() throws IOException, ClassNotFoundException {
+        ClassLoader loader = CompatRendererAnimationPolicyTest.class.getClassLoader();
+        for (String rendererClassName : ALL_COMPAT_RENDERERS) {
+            ConstantPoolSnapshot pool = BytecodeConstantPoolScanner.readConstantPoolForClass(rendererClassName);
+            assertTrue(pool.classNames().contains("net/larsmans/infinitybuttons/client/render/PixelBoxRenderer"),
+                    rendererClassName + " must delegate box rendering to PixelBoxRenderer");
+            assertTrue(pool.findReferencesContaining("emitQuad").isEmpty(),
+                    rendererClassName + " must not define or reference a private emitQuad copy");
+
+            Class<?> rendererClass = Class.forName(rendererClassName, false, loader);
+            for (Method method : rendererClass.getDeclaredMethods()) {
+                assertNotEquals("renderBox", method.getName(),
+                        rendererClassName + " must not define a private renderBox copy");
+                assertNotEquals("emitQuad", method.getName(),
+                        rendererClassName + " must not define a private emitQuad copy");
+            }
         }
     }
 

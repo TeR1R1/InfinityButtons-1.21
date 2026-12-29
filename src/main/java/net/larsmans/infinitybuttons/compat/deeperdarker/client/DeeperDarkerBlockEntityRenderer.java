@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractButton;
 import net.larsmans.infinitybuttons.client.render.AbstractCompatBlockEntityRenderer;
+import net.larsmans.infinitybuttons.client.render.PixelBoxRenderer;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerAnimation;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlockEntity;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerButton;
@@ -171,7 +172,7 @@ public class DeeperDarkerBlockEntityRenderer extends AbstractCompatBlockEntityRe
         );
         float h = pose.buttonHeightPx();
         float sideV1 = Math.max(0.0f, 16.0f - h);
-        renderBox(poseStack, consumer, 4.0f, 0.0f, 4.0f, 12.0f, h, 12.0f,
+        PixelBoxRenderer.renderBox(poseStack, consumer, 4.0f, 0.0f, 4.0f, 12.0f, h, 12.0f,
                 topSprite, 4.0f, 4.0f, 12.0f, 12.0f,
                 sideSprite, 4.0f, 4.0f, 12.0f, 12.0f,
                 sideSprite, 4.0f, sideV1, 12.0f, 16.0f,
@@ -204,7 +205,7 @@ public class DeeperDarkerBlockEntityRenderer extends AbstractCompatBlockEntityRe
                         RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS)
                 );
                 float clampIn = Math.min(1.2f, lift * 2.2f);
-                renderBox(poseStack, consumer,
+                PixelBoxRenderer.renderBox(poseStack, consumer,
                         4.8f, h, 4.6f + clampIn * 0.5f, 11.2f, h + 0.42f, 6.2f + clampIn * 0.5f,
                         jawSprite, 5.0f, 5.0f, 11.0f, 7.0f,
                         jawSprite, 5.0f, 5.0f, 11.0f, 7.0f,
@@ -214,7 +215,7 @@ public class DeeperDarkerBlockEntityRenderer extends AbstractCompatBlockEntityRe
                         jawSprite, 5.0f, 14.0f, 7.0f, 16.0f,
                         245, 255, 255, 255,
                         packedLight, packedOverlay, true);
-                renderBox(poseStack, consumer,
+                PixelBoxRenderer.renderBox(poseStack, consumer,
                         4.8f, h, 9.8f - clampIn * 0.5f, 11.2f, h + 0.42f, 11.4f - clampIn * 0.5f,
                         jawSprite, 5.0f, 9.0f, 11.0f, 11.0f,
                         jawSprite, 5.0f, 9.0f, 11.0f, 11.0f,
@@ -237,7 +238,7 @@ public class DeeperDarkerBlockEntityRenderer extends AbstractCompatBlockEntityRe
                 poseStack.mulPose(Axis.YP.rotationDegrees(pose.accentSpinDeg()));
                 poseStack.scale(pose.glowScale(), 1.0f, pose.glowScale());
                 poseStack.translate(-0.5f, -baseY * PX, -0.5f);
-                renderBox(poseStack, consumer,
+                PixelBoxRenderer.renderBox(poseStack, consumer,
                         5.8f, baseY, 5.8f, 10.2f, baseY + 0.55f, 10.2f,
                         coreSprite, 5.0f, 5.0f, 11.0f, 11.0f,
                         coreSprite, 5.0f, 5.0f, 11.0f, 11.0f,
@@ -259,7 +260,7 @@ public class DeeperDarkerBlockEntityRenderer extends AbstractCompatBlockEntityRe
                 poseStack.translate(0.5f, 0.0f, 0.5f);
                 poseStack.scale(pose.glowScale(), 1.0f, pose.glowScale());
                 poseStack.translate(-0.5f, 0.0f, -0.5f);
-                renderBox(poseStack, consumer,
+                PixelBoxRenderer.renderBox(poseStack, consumer,
                         3.92f, 0.04f, 3.92f, 12.08f, h + 0.12f + lift * 0.4f, 12.08f,
                         gleamSprite, 4.0f, 4.0f, 12.0f, 12.0f,
                         gleamSprite, 4.0f, 4.0f, 12.0f, 12.0f,
@@ -296,7 +297,7 @@ public class DeeperDarkerBlockEntityRenderer extends AbstractCompatBlockEntityRe
         float rimTop = neckTop + 0.9f;
 
         // Vase body
-        renderBox(poseStack, consumer, 4.8f, 0.0f, 4.8f, 11.2f, bodyTop, 11.2f,
+        PixelBoxRenderer.renderBox(poseStack, consumer, 4.8f, 0.0f, 4.8f, 11.2f, bodyTop, 11.2f,
                 vaseSprite, 4.0f, 4.0f, 12.0f, 12.0f,
                 vaseSprite, 4.0f, 4.0f, 12.0f, 12.0f,
                 vaseSprite, 4.0f, 6.0f, 12.0f, 16.0f,
@@ -307,7 +308,7 @@ public class DeeperDarkerBlockEntityRenderer extends AbstractCompatBlockEntityRe
                 packedLight, packedOverlay, true);
 
         // Vase neck
-        renderBox(poseStack, consumer, 5.8f, bodyTop, 5.8f, 10.2f, neckTop, 10.2f,
+        PixelBoxRenderer.renderBox(poseStack, consumer, 5.8f, bodyTop, 5.8f, 10.2f, neckTop, 10.2f,
                 vaseSprite, 6.0f, 6.0f, 10.0f, 10.0f,
                 vaseSprite, 6.0f, 6.0f, 10.0f, 10.0f,
                 vaseSprite, 6.0f, 3.0f, 10.0f, 6.0f,
@@ -318,7 +319,7 @@ public class DeeperDarkerBlockEntityRenderer extends AbstractCompatBlockEntityRe
                 packedLight, packedOverlay, true);
 
         // Vase rim
-        renderBox(poseStack, consumer, 5.2f, neckTop, 5.2f, 10.8f, rimTop, 10.8f,
+        PixelBoxRenderer.renderBox(poseStack, consumer, 5.2f, neckTop, 5.2f, 10.8f, rimTop, 10.8f,
                 vaseSprite, 5.0f, 5.0f, 11.0f, 11.0f,
                 vaseSprite, 5.0f, 5.0f, 11.0f, 11.0f,
                 vaseSprite, 5.0f, 1.0f, 11.0f, 3.0f,
@@ -334,7 +335,7 @@ public class DeeperDarkerBlockEntityRenderer extends AbstractCompatBlockEntityRe
                     RenderType.entityTranslucent(TextureAtlas.LOCATION_BLOCKS)
             );
             int glowAlpha = Math.max(30, Math.min(220, Math.round(pose.glowAlpha() * 235.0f)));
-            renderBox(poseStack, glowConsumer, 6.2f, rimTop - 0.2f, 6.2f, 9.8f, rimTop + 0.15f + pose.accentLiftPx(), 9.8f,
+            PixelBoxRenderer.renderBox(poseStack, glowConsumer, 6.2f, rimTop - 0.2f, 6.2f, 9.8f, rimTop + 0.15f + pose.accentLiftPx(), 9.8f,
                     soulGlow, 6.0f, 6.0f, 10.0f, 10.0f,
                     soulGlow, 6.0f, 6.0f, 10.0f, 10.0f,
                     soulGlow, 6.0f, 14.0f, 10.0f, 16.0f,
@@ -344,87 +345,5 @@ public class DeeperDarkerBlockEntityRenderer extends AbstractCompatBlockEntityRe
                     90, 235, 235, glowAlpha,
                     LightTexture.FULL_BRIGHT, packedOverlay, false);
         }
-    }
-
-    private static void renderBox(
-            PoseStack poseStack,
-            VertexConsumer consumer,
-            float x1Px, float y1Px, float z1Px,
-            float x2Px, float y2Px, float z2Px,
-            TextureAtlasSprite upSprite, float upU1, float upV1, float upU2, float upV2,
-            TextureAtlasSprite downSprite, float dnU1, float dnV1, float dnU2, float dnV2,
-            TextureAtlasSprite northSprite, float nU1, float nV1, float nU2, float nV2,
-            TextureAtlasSprite southSprite, float sU1, float sV1, float sU2, float sV2,
-            TextureAtlasSprite westSprite, float wU1, float wV1, float wU2, float wV2,
-            TextureAtlasSprite eastSprite, float eU1, float eV1, float eU2, float eV2,
-            int r, int g, int b, int a,
-            int packedLight,
-            int packedOverlay,
-            boolean shadeFaces
-    ) {
-        float x1 = x1Px * PX;
-        float y1 = y1Px * PX;
-        float z1 = z1Px * PX;
-        float x2 = x2Px * PX;
-        float y2 = y2Px * PX;
-        float z2 = z2Px * PX;
-        PoseStack.Pose pose = poseStack.last();
-
-        float sUp = 1.0f;
-        float sDown = shadeFaces ? 0.5f : 1.0f;
-        float sNs = shadeFaces ? 0.8f : 1.0f;
-        float sEw = shadeFaces ? 0.6f : 1.0f;
-
-        emitQuad(pose, consumer, upSprite, upU1, upV1, upU2, upV2,
-                x1, y2, z1, x1, y2, z2, x2, y2, z2, x2, y2, z1,
-                0, 1, 0, r, g, b, a, sUp, packedLight, packedOverlay);
-        emitQuad(pose, consumer, downSprite, dnU1, dnV1, dnU2, dnV2,
-                x1, y1, z2, x1, y1, z1, x2, y1, z1, x2, y1, z2,
-                0, -1, 0, r, g, b, a, sDown, packedLight, packedOverlay);
-        emitQuad(pose, consumer, northSprite, nU1, nV1, nU2, nV2,
-                x2, y2, z1, x2, y1, z1, x1, y1, z1, x1, y2, z1,
-                0, 0, -1, r, g, b, a, sNs, packedLight, packedOverlay);
-        emitQuad(pose, consumer, southSprite, sU1, sV1, sU2, sV2,
-                x1, y2, z2, x1, y1, z2, x2, y1, z2, x2, y2, z2,
-                0, 0, 1, r, g, b, a, sNs, packedLight, packedOverlay);
-        emitQuad(pose, consumer, westSprite, wU1, wV1, wU2, wV2,
-                x1, y2, z1, x1, y1, z1, x1, y1, z2, x1, y2, z2,
-                -1, 0, 0, r, g, b, a, sEw, packedLight, packedOverlay);
-        emitQuad(pose, consumer, eastSprite, eU1, eV1, eU2, eV2,
-                x2, y2, z2, x2, y1, z2, x2, y1, z1, x2, y2, z1,
-                1, 0, 0, r, g, b, a, sEw, packedLight, packedOverlay);
-    }
-
-    private static void emitQuad(
-            PoseStack.Pose pose,
-            VertexConsumer consumer,
-            TextureAtlasSprite sprite,
-            float u1Px, float v1Px, float u2Px, float v2Px,
-            float x1, float y1, float z1,
-            float x2, float y2, float z2,
-            float x3, float y3, float z3,
-            float x4, float y4, float z4,
-            float nx, float ny, float nz,
-            int r, int g, int b, int a,
-            float shade,
-            int packedLight,
-            int packedOverlay
-    ) {
-        float u1 = sprite.getU(u1Px * PX);
-        float v1 = sprite.getV(v1Px * PX);
-        float u2 = sprite.getU(u2Px * PX);
-        float v2 = sprite.getV(v2Px * PX);
-        int cr = Math.round(r * shade);
-        int cg = Math.round(g * shade);
-        int cb = Math.round(b * shade);
-
-        consumer.addVertex(pose, x1, y1, z1).setColor(cr, cg, cb, a).setUv(u1, v1)
-                .setOverlay(packedOverlay).setLight(packedLight).setNormal(pose, nx, ny, nz);
-        consumer.addVertex(pose, x2, y2, z2).setColor(cr, cg, cb, a).setUv(u1, v2)
-                .setOverlay(packedOverlay).setLight(packedLight).setNormal(pose, nx, ny, nz);
-        consumer.addVertex(pose, x3, y3, z3).setColor(cr, cg, cb, a).setUv(u2, v2)
-                .setOverlay(packedOverlay).setLight(packedLight).setNormal(pose, nx, ny, nz);
-        consumer.addVertex(pose, x4, y4, z4).setColor(cr, cg, cb, a).setUv(u2, v1)
-                .setOverlay(packedOverlay).setLight(packedLight).setNormal(pose, nx, ny, nz);
     }
 }
