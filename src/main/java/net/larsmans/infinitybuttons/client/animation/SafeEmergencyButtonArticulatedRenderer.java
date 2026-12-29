@@ -80,7 +80,6 @@ public final class SafeEmergencyButtonArticulatedRenderer implements Articulated
             float coverHingeDegrees,
             float coverAntiClipLift
     ) {
-        public static final SafeEmergencyPose CLOSED_REST = new SafeEmergencyPose(0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
     }
 
     /**

@@ -61,18 +61,13 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class ClientButtonAnimationRenderer {
 
     public static final double MAX_RENDER_DISTANCE = 64.0d;
-    public static final float SIMPLE_BUTTON_PRESS_DISPLACEMENT = 1.0f / 16.0f;
-    public static final float SIMPLE_BUTTON_SCALE_COMPRESSION = 0.06f;
 
     public static final float MIN_SURFACE_AXIS_SCALE = 0.55f;
     public static final float MAX_SURFACE_AXIS_SCALE = 1.60f;
 
-    public static final PressAnimationProfile WOOD_OR_SOFT_PROFILE = new PressAnimationProfile(0.45f, 0.38f, 0.035f);
-    public static final PressAnimationProfile STANDARD_RIGID_PROFILE = new PressAnimationProfile(0.40f, 0.34f, 0.025f);
     public static final PressAnimationProfile CONSOLE_PROFILE = new PressAnimationProfile(0.38f, 0.32f, 0.02f);
     public static final PressAnimationProfile DOORBELL_PROFILE = new PressAnimationProfile(0.36f, 0.32f, 0.02f);
     public static final PressAnimationProfile LETTER_PROFILE = new PressAnimationProfile(0.40f, 0.34f, 0.025f);
-    public static final PressAnimationProfile EMERGENCY_PROFILE = new PressAnimationProfile(0.24f, 0.22f, 0.025f);
     public static final PressAnimationProfile LAMP_PROFILE = new PressAnimationProfile(0.22f, 0.20f, 0.025f);
 
     private static final List<ArticulatedButtonRenderer> ARTICULATED_RENDERERS = new CopyOnWriteArrayList<>();
@@ -112,9 +107,6 @@ public final class ClientButtonAnimationRenderer {
             float scaleY,
             float scaleZ
     ) {
-        public static final SurfaceAnchoredPressTransform IDENTITY =
-                new SurfaceAnchoredPressTransform(0.5f, 0.5f, 0.5f, 1.0f, 1.0f, 1.0f);
-
         public float transformX(float x) {
             return this.anchorX + (x - this.anchorX) * this.scaleX;
         }
@@ -454,21 +446,6 @@ public final class ClientButtonAnimationRenderer {
             float partialTick
     ) {
         return renderPass(RenderPass.TRANSLUCENT, level, poseStack, bufferSource, camera, partialTick);
-    }
-
-    /**
-     * Renders all active button animations and alarm glow pulses for the current client level
-     * across both opaque and translucent passes.
-     */
-    public static void render(
-            @Nullable ClientLevel level,
-            @Nullable PoseStack poseStack,
-            @Nullable MultiBufferSource bufferSource,
-            @Nullable Camera camera,
-            float partialTick
-    ) {
-        renderOpaque(level, poseStack, bufferSource, camera, partialTick);
-        renderTranslucent(level, poseStack, bufferSource, camera, partialTick);
     }
 
     /**
