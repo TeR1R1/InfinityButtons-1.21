@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import net.larsmans.infinitybuttons.compat.supplementaries.client.SupplementariesMechanismBlockEntityRenderer;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
@@ -209,6 +210,75 @@ class PixelBoxRendererTest {
             assertEquals(72, v.g());
             assertEquals(56, v.b());
             assertEquals(200, v.a());
+        }
+    }
+
+    @Test
+    void testWorldSpaceNormalShadingAdaptsToCeiling180AndWall270Rotations() {
+        // 1. CEILING orientation: rotate 180 deg around X -> local +Y becomes world -Y (shade 0.5 -> 128),
+        //    local -Y becomes world +Y (shade 1.0 -> 255), ±Z stays 0.8 (204), ±X stays 0.6 (153).
+        PoseStack ceilingPose = new PoseStack();
+        ceilingPose.mulPose(Axis.XP.rotationDegrees(-180.0f));
+        VertexRecorder ceilingRecorder = new VertexRecorder();
+        PixelBoxRenderer.renderBox(
+                ceilingPose.last(), ceilingRecorder.asProxy(), LINEAR_UV_MAPPER,
+                4.0f, 0.0f, 4.0f, 12.0f, 2.0f, 12.0f,
+                PixelBoxRenderer.BoxFaceUvs.all(PixelBoxRenderer.FaceUv.full()),
+                255, 255, 255, 255, 240, 0, true
+        );
+        List<RecordedVertex> ceilingVerts = ceilingRecorder.vertices();
+        assertEquals(24, ceilingVerts.size());
+        // Local Up (+Y) -> world -Y -> shade 0.5 (128)
+        assertQuadColor(ceilingVerts, 0, 128, 128, 128, 255);
+        // Local Down (-Y) -> world +Y -> shade 1.0 (255)
+        assertQuadColor(ceilingVerts, 4, 255, 255, 255, 255);
+        // Local North (-Z) & South (+Z) -> world ±Z -> shade 0.8 (204)
+        assertQuadColor(ceilingVerts, 8, 204, 204, 204, 255);
+        assertQuadColor(ceilingVerts, 12, 204, 204, 204, 255);
+        // Local West (-X) & East (+X) -> world ±X -> shade 0.6 (153)
+        assertQuadColor(ceilingVerts, 16, 153, 153, 153, 255);
+        assertQuadColor(ceilingVerts, 20, 153, 153, 153, 255);
+
+        // 2. WALL orientation: rotate 270 deg around X -> local +Y and -Y become world ±Z (shade 0.8 -> 204),
+        //    one of local ±Z becomes world +Y (255) and the other becomes world -Y (128), ±X stays 0.6 (153).
+        PoseStack wallPose = new PoseStack();
+        wallPose.mulPose(Axis.XP.rotationDegrees(-270.0f));
+        VertexRecorder wallRecorder = new VertexRecorder();
+        PixelBoxRenderer.renderBox(
+                wallPose.last(), wallRecorder.asProxy(), LINEAR_UV_MAPPER,
+                4.0f, 0.0f, 4.0f, 12.0f, 2.0f, 12.0f,
+                PixelBoxRenderer.BoxFaceUvs.all(PixelBoxRenderer.FaceUv.full()),
+                255, 255, 255, 255, 240, 0, true
+        );
+        List<RecordedVertex> wallVerts = wallRecorder.vertices();
+        assertEquals(24, wallVerts.size());
+        // Local Up (+Y) & Down (-Y) -> world ±Z -> shade 0.8 (204)
+        assertQuadColor(wallVerts, 0, 204, 204, 204, 255);
+        assertQuadColor(wallVerts, 4, 204, 204, 204, 255);
+        // Local North (-Z) -> world +Y (255), Local South (+Z) -> world -Y (128)
+        assertQuadColor(wallVerts, 8, 255, 255, 255, 255);
+        assertQuadColor(wallVerts, 12, 128, 128, 128, 255);
+        // Local West (-X) & East (+X) -> world ±X -> shade 0.6 (153)
+        assertQuadColor(wallVerts, 16, 153, 153, 153, 255);
+        assertQuadColor(wallVerts, 20, 153, 153, 153, 255);
+
+        // 3. Oblique 45 deg rotation around X smoothly interpolates local +Y between +Y (1.0) and ±Z (0.8) -> 0.9
+        PoseStack obliquePose = new PoseStack();
+        obliquePose.mulPose(Axis.XP.rotationDegrees(-45.0f));
+        assertEquals(0.9f, PixelBoxRenderer.computeDirectionalShade(obliquePose.last(), 0.0f, 1.0f, 0.0f), EPSILON);
+    }
+
+    private static void assertQuadColor(
+            List<RecordedVertex> verts,
+            int offset,
+            int r, int g, int b, int a
+    ) {
+        for (int i = 0; i < 4; i++) {
+            RecordedVertex v = verts.get(offset + i);
+            assertEquals(r, v.r());
+            assertEquals(g, v.g());
+            assertEquals(b, v.b());
+            assertEquals(a, v.a());
         }
     }
 

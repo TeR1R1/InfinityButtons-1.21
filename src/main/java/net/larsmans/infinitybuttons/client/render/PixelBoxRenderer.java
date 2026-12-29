@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix3f;
 
 /**
  * Pure-vanilla stateless utility for emitting pixel-coordinate voxel boxes and horizontal planes
@@ -153,46 +154,47 @@ public final class PixelBoxRenderer {
         float y2 = y2Px * PX;
         float z2 = z2Px * PX;
 
-        float sUp = SHADE_UP;
-        float sDown = shadeFaces ? SHADE_DOWN : 1.0f;
-        float sNs = shadeFaces ? SHADE_NORTH_SOUTH : 1.0f;
-        float sEw = shadeFaces ? SHADE_EAST_WEST : 1.0f;
-
         if (faceUvs.up() != null) {
             FaceUv uv = faceUvs.up();
+            float shade = shadeFaces ? computeDirectionalShade(pose, 0.0f, 1.0f, 0.0f) : 1.0f;
             emitQuad(pose, consumer, uvMapper, uv.u1Px(), uv.v1Px(), uv.u2Px(), uv.v2Px(),
                     x1, y2, z1, x1, y2, z2, x2, y2, z2, x2, y2, z1,
-                    0.0f, 1.0f, 0.0f, r, g, b, a, sUp, packedLight, packedOverlay);
+                    0.0f, 1.0f, 0.0f, r, g, b, a, shade, packedLight, packedOverlay);
         }
         if (faceUvs.down() != null) {
             FaceUv uv = faceUvs.down();
+            float shade = shadeFaces ? computeDirectionalShade(pose, 0.0f, -1.0f, 0.0f) : 1.0f;
             emitQuad(pose, consumer, uvMapper, uv.u1Px(), uv.v1Px(), uv.u2Px(), uv.v2Px(),
                     x1, y1, z2, x1, y1, z1, x2, y1, z1, x2, y1, z2,
-                    0.0f, -1.0f, 0.0f, r, g, b, a, sDown, packedLight, packedOverlay);
+                    0.0f, -1.0f, 0.0f, r, g, b, a, shade, packedLight, packedOverlay);
         }
         if (faceUvs.north() != null) {
             FaceUv uv = faceUvs.north();
+            float shade = shadeFaces ? computeDirectionalShade(pose, 0.0f, 0.0f, -1.0f) : 1.0f;
             emitQuad(pose, consumer, uvMapper, uv.u1Px(), uv.v1Px(), uv.u2Px(), uv.v2Px(),
                     x2, y2, z1, x2, y1, z1, x1, y1, z1, x1, y2, z1,
-                    0.0f, 0.0f, -1.0f, r, g, b, a, sNs, packedLight, packedOverlay);
+                    0.0f, 0.0f, -1.0f, r, g, b, a, shade, packedLight, packedOverlay);
         }
         if (faceUvs.south() != null) {
             FaceUv uv = faceUvs.south();
+            float shade = shadeFaces ? computeDirectionalShade(pose, 0.0f, 0.0f, 1.0f) : 1.0f;
             emitQuad(pose, consumer, uvMapper, uv.u1Px(), uv.v1Px(), uv.u2Px(), uv.v2Px(),
                     x1, y2, z2, x1, y1, z2, x2, y1, z2, x2, y2, z2,
-                    0.0f, 0.0f, 1.0f, r, g, b, a, sNs, packedLight, packedOverlay);
+                    0.0f, 0.0f, 1.0f, r, g, b, a, shade, packedLight, packedOverlay);
         }
         if (faceUvs.west() != null) {
             FaceUv uv = faceUvs.west();
+            float shade = shadeFaces ? computeDirectionalShade(pose, -1.0f, 0.0f, 0.0f) : 1.0f;
             emitQuad(pose, consumer, uvMapper, uv.u1Px(), uv.v1Px(), uv.u2Px(), uv.v2Px(),
                     x1, y2, z1, x1, y1, z1, x1, y1, z2, x1, y2, z2,
-                    -1.0f, 0.0f, 0.0f, r, g, b, a, sEw, packedLight, packedOverlay);
+                    -1.0f, 0.0f, 0.0f, r, g, b, a, shade, packedLight, packedOverlay);
         }
         if (faceUvs.east() != null) {
             FaceUv uv = faceUvs.east();
+            float shade = shadeFaces ? computeDirectionalShade(pose, 1.0f, 0.0f, 0.0f) : 1.0f;
             emitQuad(pose, consumer, uvMapper, uv.u1Px(), uv.v1Px(), uv.u2Px(), uv.v2Px(),
                     x2, y2, z2, x2, y1, z2, x2, y1, z1, x2, y2, z1,
-                    1.0f, 0.0f, 0.0f, r, g, b, a, sEw, packedLight, packedOverlay);
+                    1.0f, 0.0f, 0.0f, r, g, b, a, shade, packedLight, packedOverlay);
         }
     }
 
@@ -221,35 +223,36 @@ public final class PixelBoxRenderer {
         float z2 = z2Px * PX;
         PoseStack.Pose pose = poseStack.last();
 
-        float sUp = SHADE_UP;
-        float sDown = shadeFaces ? SHADE_DOWN : 1.0f;
-        float sNs = shadeFaces ? SHADE_NORTH_SOUTH : 1.0f;
-        float sEw = shadeFaces ? SHADE_EAST_WEST : 1.0f;
-
         // Up (+Y)
         emitQuad(pose, consumer, upSprite, upU1, upV1, upU2, upV2,
                 x1, y2, z1, x1, y2, z2, x2, y2, z2, x2, y2, z1,
-                0, 1, 0, r, g, b, a, sUp, packedLight, packedOverlay);
+                0, 1, 0, r, g, b, a, shadeFaces ? computeDirectionalShade(pose, 0, 1, 0) : 1.0f,
+                packedLight, packedOverlay);
         // Down (-Y)
         emitQuad(pose, consumer, downSprite, dnU1, dnV1, dnU2, dnV2,
                 x1, y1, z2, x1, y1, z1, x2, y1, z1, x2, y1, z2,
-                0, -1, 0, r, g, b, a, sDown, packedLight, packedOverlay);
+                0, -1, 0, r, g, b, a, shadeFaces ? computeDirectionalShade(pose, 0, -1, 0) : 1.0f,
+                packedLight, packedOverlay);
         // North (-Z)
         emitQuad(pose, consumer, northSprite, nU1, nV1, nU2, nV2,
                 x2, y2, z1, x2, y1, z1, x1, y1, z1, x1, y2, z1,
-                0, 0, -1, r, g, b, a, sNs, packedLight, packedOverlay);
+                0, 0, -1, r, g, b, a, shadeFaces ? computeDirectionalShade(pose, 0, 0, -1) : 1.0f,
+                packedLight, packedOverlay);
         // South (+Z)
         emitQuad(pose, consumer, southSprite, sU1, sV1, sU2, sV2,
                 x1, y2, z2, x1, y1, z2, x2, y1, z2, x2, y2, z2,
-                0, 0, 1, r, g, b, a, sNs, packedLight, packedOverlay);
+                0, 0, 1, r, g, b, a, shadeFaces ? computeDirectionalShade(pose, 0, 0, 1) : 1.0f,
+                packedLight, packedOverlay);
         // West (-X)
         emitQuad(pose, consumer, westSprite, wU1, wV1, wU2, wV2,
                 x1, y2, z1, x1, y1, z1, x1, y1, z2, x1, y2, z2,
-                -1, 0, 0, r, g, b, a, sEw, packedLight, packedOverlay);
+                -1, 0, 0, r, g, b, a, shadeFaces ? computeDirectionalShade(pose, -1, 0, 0) : 1.0f,
+                packedLight, packedOverlay);
         // East (+X)
         emitQuad(pose, consumer, eastSprite, eU1, eV1, eU2, eV2,
                 x2, y2, z2, x2, y1, z2, x2, y1, z1, x2, y2, z1,
-                1, 0, 0, r, g, b, a, sEw, packedLight, packedOverlay);
+                1, 0, 0, r, g, b, a, shadeFaces ? computeDirectionalShade(pose, 1, 0, 0) : 1.0f,
+                packedLight, packedOverlay);
     }
 
     @SuppressWarnings("checkstyle:ParameterNumber")
@@ -353,6 +356,30 @@ public final class PixelBoxRenderer {
         emitQuad(pose, consumer, sprite, u1Px, v1Px, u2Px, v2Px,
                 x1, y, z1, x1, y, z2, x2, y, z2, x2, y, z1,
                 0.0f, 1.0f, 0.0f, r, g, b, a, 1.0f, packedLight, packedOverlay);
+    }
+
+    /**
+     * Transforms a local face normal into world space via {@link PoseStack.Pose#normal()} and computes
+     * smooth vanilla directional shading ({@code +Y = 1.0}, {@code -Y = 0.5}, {@code ±Z = 0.8}, {@code ±X = 0.6})
+     * with zero heap allocations.
+     */
+    public static float computeDirectionalShade(PoseStack.Pose pose, float nx, float ny, float nz) {
+        Matrix3f normalMatrix = pose.normal();
+        float wx = normalMatrix.m00() * nx + normalMatrix.m10() * ny + normalMatrix.m20() * nz;
+        float wy = normalMatrix.m01() * nx + normalMatrix.m11() * ny + normalMatrix.m21() * nz;
+        float wz = normalMatrix.m02() * nx + normalMatrix.m12() * ny + normalMatrix.m22() * nz;
+        float lenSq = wx * wx + wy * wy + wz * wz;
+        if (lenSq <= 1.0e-12f) {
+            return SHADE_UP;
+        }
+        float invLen = (float) (1.0d / Math.sqrt(lenSq));
+        wx *= invLen;
+        wy *= invLen;
+        wz *= invLen;
+        float yShade = wy >= 0.0f ? SHADE_UP : SHADE_DOWN;
+        return (wx * wx) * SHADE_EAST_WEST
+                + (wy * wy) * yShade
+                + (wz * wz) * SHADE_NORTH_SOUTH;
     }
 
     @SuppressWarnings("checkstyle:ParameterNumber")

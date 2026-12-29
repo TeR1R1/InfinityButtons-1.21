@@ -16,7 +16,9 @@ import net.larsmans.infinitybuttons.compat.anotherfurniture.ServiceBellButton;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -47,8 +49,10 @@ import java.lang.reflect.Field;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static net.larsmans.infinitybuttons.TestBlockFactory.constructTestBlock;
 import static net.larsmans.infinitybuttons.TestBlockFactory.testBlockProperties;
@@ -517,6 +521,58 @@ class ClientButtonAnimationRendererTest {
         assertEquals(0.0f, transformedNormal.x, EPSILON);
         assertEquals(0.0f, transformedNormal.y, EPSILON);
         assertEquals(-1.0f, transformedNormal.z, EPSILON);
+    }
+
+    @Test
+    void testFlushUsedRenderTypesPreservesOrderAndSafelyNoOpsOnIdleOrNonBufferSource() throws Exception {
+        List<RenderType> flushed = new ArrayList<>();
+        Class<?> unsafeClass = Class.forName("sun.misc.Unsafe");
+        Field theUnsafeField = unsafeClass.getDeclaredField("theUnsafe");
+        theUnsafeField.setAccessible(true);
+        Object unsafe = theUnsafeField.get(null);
+        TrackingBufferSource bufferSource = (TrackingBufferSource) unsafeClass
+                .getMethod("allocateInstance", Class.class)
+                .invoke(unsafe, TrackingBufferSource.class);
+        bufferSource.flushed = flushed;
+
+        // Null / empty sets and null / non-BufferSource consumers must safely no-op
+        ClientButtonAnimationRenderer.flushUsedRenderTypes(null, Set.of(Sheets.solidBlockSheet()));
+        ClientButtonAnimationRenderer.flushUsedRenderTypes(bufferSource, null);
+        ClientButtonAnimationRenderer.flushUsedRenderTypes(bufferSource, Set.of());
+        MultiBufferSource nonBufferSource = renderType -> new RecordingVertexConsumer();
+        ClientButtonAnimationRenderer.flushUsedRenderTypes(nonBufferSource, Set.of(Sheets.solidBlockSheet()));
+        assertTrue(flushed.isEmpty());
+
+        // Non-empty ordered set flushes each RenderType once in exact iteration order
+        Set<RenderType> ordered = new LinkedHashSet<>();
+        ordered.add(Sheets.solidBlockSheet());
+        ordered.add(Sheets.cutoutBlockSheet());
+        ordered.add(Sheets.translucentItemSheet());
+        ClientButtonAnimationRenderer.flushUsedRenderTypes(bufferSource, ordered);
+        assertEquals(
+                List.of(Sheets.solidBlockSheet(), Sheets.cutoutBlockSheet(), Sheets.translucentItemSheet()),
+                flushed
+        );
+    }
+
+    private static final class TrackingBufferSource extends MultiBufferSource.BufferSource {
+
+        private List<RenderType> flushed;
+
+        private TrackingBufferSource() {
+            super(null, null);
+            throw new AssertionError("Allocated via Unsafe");
+        }
+
+        @Override
+        public void endBatch() {
+            throw new AssertionError("Global endBatch() must never be invoked by flushUsedRenderTypes");
+        }
+
+        @Override
+        public void endBatch(RenderType renderType) {
+            this.flushed.add(renderType);
+        }
     }
 
     private static final class LightSamplingTestLevel implements BlockAndTintGetter {

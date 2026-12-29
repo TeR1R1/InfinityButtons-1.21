@@ -284,7 +284,7 @@ public final class ClientButtonAnimationObserver {
                     pressing ? 1.0f : 0.0f,
                     currentTick,
                     pressing ? SAFE_PRESS_DURATION_TICKS : SAFE_RELEASE_DURATION_TICKS,
-                    pressing ? EasingCurves.EasingType.EMERGENCY_SLAM : EasingCurves.EasingType.EASE_OUT_BACK
+                    pressing ? EasingCurves.EasingType.EMERGENCY_SLAM : EasingCurves.EasingType.HEAVY_STONE_SETTLE
             );
             if (pressing) {
                 ClientAlarmPulseManager.INSTANCE.triggerPulse(level.dimension(), pos, currentTick);

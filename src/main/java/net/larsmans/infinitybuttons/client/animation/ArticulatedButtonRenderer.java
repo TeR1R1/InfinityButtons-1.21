@@ -49,6 +49,14 @@ public interface ArticulatedButtonRenderer {
     }
 
     /**
+     * Returns {@code true} if this renderer participates in the given world {@link ClientButtonAnimationRenderer.RenderPass}.
+     * Single-pass renderers default to matching their {@link #resolveRenderLayer(BlockState)} classification.
+     */
+    default boolean supportsRenderPass(BlockState state, ClientButtonAnimationRenderer.RenderPass pass) {
+        return ClientButtonAnimationRenderer.matchesRenderPass(resolveRenderLayer(state), pass);
+    }
+
+    /**
      * Collects the block-atlas {@link RenderType}s actually written by {@link #render(ArticulatedRenderContext)}
      * in desired flush order so multi-material articulated renderers flush opaque geometry before translucent overlays.
      */
@@ -58,6 +66,33 @@ public interface ArticulatedButtonRenderer {
             Collection<RenderType> target
     ) {
         target.add(ClientButtonAnimationRenderer.resolveBlockSheetRenderType(resolvedBlockRenderType));
+    }
+
+    /**
+     * Collects the block-atlas {@link RenderType}s written during the specified
+     * {@link ClientButtonAnimationRenderer.RenderPass}. Single-pass renderers default to
+     * {@link #collectUsedRenderTypes(BlockState, RenderType, Collection)}.
+     */
+    default void collectUsedRenderTypesForPass(
+            BlockState state,
+            RenderType resolvedBlockRenderType,
+            ClientButtonAnimationRenderer.RenderPass pass,
+            Collection<RenderType> target
+    ) {
+        collectUsedRenderTypes(state, resolvedBlockRenderType, target);
+    }
+
+    /**
+     * Renders the articulated animated block parts for the specified {@link ClientButtonAnimationRenderer.RenderPass}
+     * and records any {@link RenderType}s actually written into {@code writtenTypes}.
+     */
+    default void renderForPass(
+            ArticulatedRenderContext context,
+            ClientButtonAnimationRenderer.RenderPass pass,
+            Collection<RenderType> writtenTypes
+    ) {
+        render(context);
+        collectUsedRenderTypesForPass(context.state(), context.renderType(), pass, writtenTypes);
     }
 
     /**

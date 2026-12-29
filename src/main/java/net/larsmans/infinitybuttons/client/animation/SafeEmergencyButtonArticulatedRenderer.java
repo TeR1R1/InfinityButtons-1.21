@@ -20,8 +20,11 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Objects;
 import java.util.function.Function;
 
 /**
@@ -33,7 +36,7 @@ import java.util.function.Function;
  */
 public final class SafeEmergencyButtonArticulatedRenderer implements ArticulatedButtonRenderer {
 
-    public static final float MAX_COVER_OPEN_DEGREES = 110.0f;
+    public static final float MAX_COVER_OPEN_DEGREES = 98.0f;
     public static final float WALL_MAX_COVER_OPEN_DEGREES = 67.5f;
     public static final float MAX_BUTTON_PRESS_OFFSET = 2.0f / 16.0f;
     public static final float COVER_HINGE_PIVOT_X = 8.0f / 16.0f;
@@ -46,6 +49,7 @@ public final class SafeEmergencyButtonArticulatedRenderer implements Articulated
             ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "block/emergency_buttons/glass");
 
     private static final String SAFE_EMERGENCY_SUFFIX = "_safe_emergency_button";
+    private static final float CLOSED_COVER_DOWN_FACE_THRESHOLD_DEGREES = -1.0f;
     private static final PixelBoxRenderer.BoxFaceUvs BASE_UVS = PixelBoxRenderer.BoxFaceUvs.sidesAndCaps(
             new PixelBoxRenderer.FaceUv(3.0f, 7.0f, 13.0f, 8.0f),
             new PixelBoxRenderer.FaceUv(3.0f, 3.0f, 13.0f, 13.0f),
@@ -53,7 +57,12 @@ public final class SafeEmergencyButtonArticulatedRenderer implements Articulated
     );
     private static final PixelBoxRenderer.FaceUv BUTTON_TOP_UV =
             new PixelBoxRenderer.FaceUv(10.0f, 0.0f, 16.0f, 6.0f);
-    private static final PixelBoxRenderer.BoxFaceUvs GLASS_COVER_UVS = PixelBoxRenderer.BoxFaceUvs.sidesAndCaps(
+    private static final PixelBoxRenderer.BoxFaceUvs GLASS_COVER_CLOSED_UVS = PixelBoxRenderer.BoxFaceUvs.sidesAndCaps(
+            new PixelBoxRenderer.FaceUv(0.0f, 0.0f, 8.0f, 7.0f),
+            new PixelBoxRenderer.FaceUv(8.0f, 0.0f, 16.0f, 8.0f),
+            null
+    );
+    private static final PixelBoxRenderer.BoxFaceUvs GLASS_COVER_OPEN_UVS = PixelBoxRenderer.BoxFaceUvs.sidesAndCaps(
             new PixelBoxRenderer.FaceUv(0.0f, 0.0f, 8.0f, 7.0f),
             new PixelBoxRenderer.FaceUv(8.0f, 0.0f, 16.0f, 8.0f),
             new PixelBoxRenderer.FaceUv(0.0f, 8.0f, 8.0f, 16.0f)
@@ -91,6 +100,12 @@ public final class SafeEmergencyButtonArticulatedRenderer implements Articulated
     }
 
     @Override
+    public boolean supportsRenderPass(BlockState state, ClientButtonAnimationRenderer.RenderPass pass) {
+        Objects.requireNonNull(pass, "pass");
+        return true;
+    }
+
+    @Override
     public void collectUsedRenderTypes(
             BlockState state,
             RenderType resolvedBlockRenderType,
@@ -98,6 +113,33 @@ public final class SafeEmergencyButtonArticulatedRenderer implements Articulated
     ) {
         target.add(Sheets.solidBlockSheet());
         target.add(Sheets.translucentItemSheet());
+    }
+
+    @Override
+    public void collectUsedRenderTypesForPass(
+            BlockState state,
+            RenderType resolvedBlockRenderType,
+            ClientButtonAnimationRenderer.RenderPass pass,
+            Collection<RenderType> target
+    ) {
+        Objects.requireNonNull(pass, "pass");
+        if (pass == ClientButtonAnimationRenderer.RenderPass.OPAQUE) {
+            target.add(Sheets.solidBlockSheet());
+        } else {
+            target.add(Sheets.translucentItemSheet());
+        }
+    }
+
+    /**
+     * Resolves the glass cover face UVs for the given hinge angle.
+     * Omits the bottom ({@code down}) face when resting closed at {@code y = 1} to prevent
+     * coplanar Z-fighting against the smooth-stone base top face, matching
+     * {@code safe_emergency_button_closed.json}.
+     */
+    public static PixelBoxRenderer.BoxFaceUvs resolveGlassCoverUvs(float coverHingeDegrees) {
+        return coverHingeDegrees > CLOSED_COVER_DOWN_FACE_THRESHOLD_DEGREES
+                ? GLASS_COVER_CLOSED_UVS
+                : GLASS_COVER_OPEN_UVS;
     }
 
     /**
@@ -265,14 +307,55 @@ public final class SafeEmergencyButtonArticulatedRenderer implements Articulated
 
     @Override
     public void render(ArticulatedRenderContext context) {
+        Collection<RenderType> ignored = new ArrayList<>(2);
+        renderForPass(context, ClientButtonAnimationRenderer.RenderPass.OPAQUE, ignored);
+        renderForPass(context, ClientButtonAnimationRenderer.RenderPass.TRANSLUCENT, ignored);
+    }
+
+    @Override
+    public void renderForPass(
+            ArticulatedRenderContext context,
+            ClientButtonAnimationRenderer.RenderPass pass,
+            Collection<RenderType> writtenTypes
+    ) {
+        Minecraft minecraft = Minecraft.getInstance();
+        Function<ResourceLocation, TextureAtlasSprite> blockAtlas = minecraft != null
+                ? minecraft.getTextureAtlas(TextureAtlas.LOCATION_BLOCKS)
+                : null;
+        Function<ResourceLocation, PixelBoxRenderer.UvMapper> uvLookup = blockAtlas == null
+                ? null
+                : location -> {
+                    TextureAtlasSprite sprite = blockAtlas.apply(location);
+                    return sprite != null ? PixelBoxRenderer.UvMapper.forSprite(sprite) : null;
+                };
+        renderForPass(
+                context,
+                pass,
+                writtenTypes,
+                uvLookup,
+                () -> ClientButtonAnimationRenderer.renderAnimatedBlockState(context)
+        );
+    }
+
+    void renderForPass(
+            ArticulatedRenderContext context,
+            ClientButtonAnimationRenderer.RenderPass pass,
+            Collection<RenderType> writtenTypes,
+            @Nullable Function<ResourceLocation, PixelBoxRenderer.UvMapper> uvLookup,
+            Runnable fallbackRenderer
+    ) {
+        Objects.requireNonNull(pass, "pass");
         BlockState state = context.state();
-        Function<ResourceLocation, TextureAtlasSprite> blockAtlas =
-                Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS);
-        TextureAtlasSprite smoothStoneSprite = blockAtlas.apply(SMOOTH_STONE_TEXTURE);
-        TextureAtlasSprite buttonSprite = blockAtlas.apply(resolveButtonTextureId(state.getBlock()));
-        TextureAtlasSprite glassSprite = blockAtlas.apply(GLASS_COVER_TEXTURE);
-        if (smoothStoneSprite == null || buttonSprite == null || glassSprite == null) {
-            ClientButtonAnimationRenderer.renderAnimatedBlockState(context);
+        PixelBoxRenderer.UvMapper smoothStoneUv = uvLookup != null ? uvLookup.apply(SMOOTH_STONE_TEXTURE) : null;
+        PixelBoxRenderer.UvMapper buttonUv = uvLookup != null
+                ? uvLookup.apply(resolveButtonTextureId(state.getBlock()))
+                : null;
+        PixelBoxRenderer.UvMapper glassUv = uvLookup != null ? uvLookup.apply(GLASS_COVER_TEXTURE) : null;
+        if (smoothStoneUv == null || buttonUv == null || glassUv == null) {
+            if (pass == ClientButtonAnimationRenderer.RenderPass.TRANSLUCENT) {
+                fallbackRenderer.run();
+                writtenTypes.add(ClientButtonAnimationRenderer.resolveBlockSheetRenderType(context.renderType()));
+            }
             return;
         }
 
@@ -288,55 +371,65 @@ public final class SafeEmergencyButtonArticulatedRenderer implements Articulated
         poseStack.pushPose();
         applyBlockstateLocalTransform(poseStack, rotation);
 
-        // 1. Fixed smooth-stone base [3, 0, 3] -> [13, 1, 13] (zero displacement, zero tilt)
-        VertexConsumer solidConsumer = context.bufferSource().getBuffer(Sheets.solidBlockSheet());
-        PixelBoxRenderer.renderBox(
-                poseStack,
-                solidConsumer,
-                smoothStoneSprite,
-                3.0f, 0.0f, 3.0f,
-                13.0f, 1.0f, 13.0f,
-                BASE_UVS,
-                packedLight,
-                packedOverlay
-        );
+        if (pass == ClientButtonAnimationRenderer.RenderPass.OPAQUE) {
+            // 1. Fixed smooth-stone base [3, 0, 3] -> [13, 1, 13] (zero displacement, zero tilt)
+            VertexConsumer solidConsumer = context.bufferSource().getBuffer(Sheets.solidBlockSheet());
+            PixelBoxRenderer.renderBox(
+                    poseStack.last(),
+                    solidConsumer,
+                    smoothStoneUv,
+                    3.0f, 0.0f, 3.0f,
+                    13.0f, 1.0f, 13.0f,
+                    BASE_UVS,
+                    255, 255, 255, 255,
+                    packedLight,
+                    packedOverlay,
+                    true
+            );
 
-        // 2. Inner colored emergency button [5, 1, 5] -> [11, 5 - pressPx, 11]
-        float buttonTopYPx = 5.0f - pose.buttonPressOffset() * 16.0f;
-        float buttonSideHeightPx = Math.max(0.5f, buttonTopYPx - 1.0f);
-        PixelBoxRenderer.BoxFaceUvs buttonUvs = PixelBoxRenderer.BoxFaceUvs.sidesAndCaps(
-                new PixelBoxRenderer.FaceUv(0.0f, 0.0f, 6.0f, buttonSideHeightPx),
-                BUTTON_TOP_UV,
-                null
-        );
-        PixelBoxRenderer.renderBox(
-                poseStack,
-                solidConsumer,
-                buttonSprite,
-                5.0f, 1.0f, 5.0f,
-                11.0f, buttonTopYPx, 11.0f,
-                buttonUvs,
-                packedLight,
-                packedOverlay
-        );
-
-        // 3. Rear-hinged translucent glass cover [4, 1, 4] -> [12, 8, 12] pivoting at (8/16, 1/16, 4/16)
-        poseStack.pushPose();
-        poseStack.translate(COVER_HINGE_PIVOT_X, COVER_HINGE_PIVOT_Y + pose.coverAntiClipLift(), COVER_HINGE_PIVOT_Z);
-        poseStack.mulPose(Axis.XP.rotationDegrees(pose.coverHingeDegrees()));
-        poseStack.translate(-COVER_HINGE_PIVOT_X, -COVER_HINGE_PIVOT_Y, -COVER_HINGE_PIVOT_Z);
-        VertexConsumer translucentConsumer = context.bufferSource().getBuffer(Sheets.translucentItemSheet());
-        PixelBoxRenderer.renderBox(
-                poseStack,
-                translucentConsumer,
-                glassSprite,
-                4.0f, 1.0f, 4.0f,
-                12.0f, 8.0f, 12.0f,
-                GLASS_COVER_UVS,
-                packedLight,
-                packedOverlay
-        );
-        poseStack.popPose();
+            // 2. Inner colored emergency button [5, 1, 5] -> [11, 5 - pressPx, 11]
+            float buttonTopYPx = 5.0f - pose.buttonPressOffset() * 16.0f;
+            float buttonSideHeightPx = Math.max(0.5f, buttonTopYPx - 1.0f);
+            PixelBoxRenderer.BoxFaceUvs buttonUvs = PixelBoxRenderer.BoxFaceUvs.sidesAndCaps(
+                    new PixelBoxRenderer.FaceUv(0.0f, 0.0f, 6.0f, buttonSideHeightPx),
+                    BUTTON_TOP_UV,
+                    null
+            );
+            PixelBoxRenderer.renderBox(
+                    poseStack.last(),
+                    solidConsumer,
+                    buttonUv,
+                    5.0f, 1.0f, 5.0f,
+                    11.0f, buttonTopYPx, 11.0f,
+                    buttonUvs,
+                    255, 255, 255, 255,
+                    packedLight,
+                    packedOverlay,
+                    true
+            );
+            writtenTypes.add(Sheets.solidBlockSheet());
+        } else {
+            // 3. Rear-hinged translucent glass cover [4, 1, 4] -> [12, 8, 12] pivoting at (8/16, 1/16, 4/16)
+            poseStack.pushPose();
+            poseStack.translate(COVER_HINGE_PIVOT_X, COVER_HINGE_PIVOT_Y + pose.coverAntiClipLift(), COVER_HINGE_PIVOT_Z);
+            poseStack.mulPose(Axis.XP.rotationDegrees(pose.coverHingeDegrees()));
+            poseStack.translate(-COVER_HINGE_PIVOT_X, -COVER_HINGE_PIVOT_Y, -COVER_HINGE_PIVOT_Z);
+            VertexConsumer translucentConsumer = context.bufferSource().getBuffer(Sheets.translucentItemSheet());
+            PixelBoxRenderer.renderBox(
+                    poseStack.last(),
+                    translucentConsumer,
+                    glassUv,
+                    4.0f, 1.0f, 4.0f,
+                    12.0f, 8.0f, 12.0f,
+                    resolveGlassCoverUvs(pose.coverHingeDegrees()),
+                    255, 255, 255, 255,
+                    packedLight,
+                    packedOverlay,
+                    true
+            );
+            poseStack.popPose();
+            writtenTypes.add(Sheets.translucentItemSheet());
+        }
 
         poseStack.popPose();
     }

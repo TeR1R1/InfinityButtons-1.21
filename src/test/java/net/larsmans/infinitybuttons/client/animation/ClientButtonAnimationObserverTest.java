@@ -232,9 +232,23 @@ class ClientButtonAnimationObserverTest {
                 safePos,
                 ClientButtonAnimationManager.AnimationKind.PRESS,
                 ClientButtonAnimationObserver.SAFE_RELEASE_DURATION_TICKS,
-                EasingCurves.EasingType.EASE_OUT_BACK,
+                EasingCurves.EasingType.HEAVY_STONE_SETTLE,
                 0.0f
         );
+        ClientButtonAnimationManager.AnimationEntry safeReleaseEntry =
+                ClientButtonAnimationManager.INSTANCE.get(Level.OVERWORLD, safePos);
+        assertNotNull(safeReleaseEntry);
+        float prevPressOffset = Float.POSITIVE_INFINITY;
+        for (int step = 0; step <= 20; step++) {
+            float raw = step / 20.0f;
+            float eased = safeReleaseEntry.easingType().evaluate(raw);
+            float interp = safeReleaseEntry.startValue()
+                    + (safeReleaseEntry.targetValue() - safeReleaseEntry.startValue()) * eased;
+            float offset = SafeEmergencyButtonArticulatedRenderer.computeButtonPressOffset(safeReleaseEntry, interp);
+            assertTrue(offset < prevPressOffset,
+                    "SafeEmergencyButton release offset must decrease strictly without flat plateau at raw=" + raw);
+            prevPressOffset = offset;
+        }
         assertNull(ClientAlarmPulseManager.INSTANCE.get(Level.OVERWORLD, safePos));
 
         level.setGameTime(130L);

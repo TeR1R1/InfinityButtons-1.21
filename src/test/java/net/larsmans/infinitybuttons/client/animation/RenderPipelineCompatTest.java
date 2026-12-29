@@ -11,11 +11,13 @@ import net.larsmans.infinitybuttons.block.custom.emergencybutton.SEBStateEnum;
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
 import net.larsmans.infinitybuttons.client.RecordingClientLevel;
+import net.larsmans.infinitybuttons.client.render.PixelBoxRenderer;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.Level;
@@ -335,20 +337,83 @@ class RenderPipelineCompatTest {
         assertTrue(idleTranslucent.isEmpty(), "Idle translucent pass must return empty RenderType set");
         assertTrue(buffers.requestedTypes().isEmpty(), "Idle passes must not touch MultiBufferSource");
 
-        // Active translucent button (SafeEmergencyButton) must be skipped during OPAQUE pass
+        // SafeEmergencyButton participates in BOTH OPAQUE (base + inner button -> solidBlockSheet)
+        // and TRANSLUCENT (hinged glass cover -> translucentItemSheet)
         BlockPos safePos = new BlockPos(0, 0, 2);
-        level.setBlockState(safePos, InfinityButtonsBlocks.WHITE_SAFE_EMERGENCY_BUTTON.get().defaultBlockState());
-        ClientButtonAnimationManager.INSTANCE.startOrUpdate(
+        BlockState safeState = InfinityButtonsBlocks.WHITE_SAFE_EMERGENCY_BUTTON.get().defaultBlockState();
+        level.setBlockState(safePos, safeState);
+        ClientButtonAnimationManager.AnimationEntry safeEntry = ClientButtonAnimationManager.INSTANCE.startOrUpdate(
                 Level.OVERWORLD, safePos, ClientButtonAnimationManager.AnimationKind.COVER_HINGE,
                 "CLOSED", "OPEN", 0.0f, 1.0f, 100L, 8, EasingCurves.EasingType.EASE_OUT_BACK
         );
         assertTrue(ClientButtonAnimationManager.INSTANCE.onSectionCompilerCheck(Level.OVERWORLD, safePos));
 
-        Set<RenderType> opaqueWithOnlyTranslucentButton =
-                ClientButtonAnimationRenderer.renderOpaque(level, poseStack, buffers, camera, 0.5f);
-        assertTrue(opaqueWithOnlyTranslucentButton.isEmpty(),
-                "OPAQUE pass must skip TRANSLUCENT SafeEmergencyButton");
-        assertTrue(buffers.requestedTypes().isEmpty());
+        SafeEmergencyButtonArticulatedRenderer safeRenderer =
+                (SafeEmergencyButtonArticulatedRenderer) ClientButtonAnimationRenderer.findArticulatedRenderer(safeState);
+        assertNotNull(safeRenderer);
+        assertTrue(safeRenderer.supportsRenderPass(safeState, ClientButtonAnimationRenderer.RenderPass.OPAQUE));
+        assertTrue(safeRenderer.supportsRenderPass(safeState, ClientButtonAnimationRenderer.RenderPass.TRANSLUCENT));
+
+        PixelBoxRenderer.UvMapper unitUv = new PixelBoxRenderer.UvMapper() {
+            @Override
+            public float getU(float uPx) {
+                return uPx / 16.0f;
+            }
+
+            @Override
+            public float getV(float vPx) {
+                return vPx / 16.0f;
+            }
+        };
+        ArticulatedButtonRenderer.ArticulatedRenderContext safeContext =
+                new ArticulatedButtonRenderer.ArticulatedRenderContext(
+                        level, safePos, safeState, safeEntry, 0.5f, 0.5f, 0.5f,
+                        poseStack, buffers, 240, OverlayTexture.NO_OVERLAY, RenderType.translucent()
+                );
+
+        AtomicInteger fallbackCount = new AtomicInteger();
+        Set<RenderType> safeOpaqueTypes = new LinkedHashSet<>();
+        safeRenderer.renderForPass(
+                safeContext, ClientButtonAnimationRenderer.RenderPass.OPAQUE,
+                safeOpaqueTypes, ignored -> unitUv, fallbackCount::incrementAndGet
+        );
+        assertEquals(Set.of(Sheets.solidBlockSheet()), safeOpaqueTypes,
+                "SafeEmergencyButton OPAQUE pass must report only solidBlockSheet");
+        assertEquals(List.of(Sheets.solidBlockSheet()), buffers.requestedTypes(),
+                "SafeEmergencyButton OPAQUE pass must write only to solidBlockSheet");
+        assertEquals(0, fallbackCount.get());
+
+        buffers.requestedTypes().clear();
+        Set<RenderType> safeTranslucentTypes = new LinkedHashSet<>();
+        safeRenderer.renderForPass(
+                safeContext, ClientButtonAnimationRenderer.RenderPass.TRANSLUCENT,
+                safeTranslucentTypes, ignored -> unitUv, fallbackCount::incrementAndGet
+        );
+        assertEquals(Set.of(Sheets.translucentItemSheet()), safeTranslucentTypes,
+                "SafeEmergencyButton TRANSLUCENT pass must report only translucentItemSheet");
+        assertEquals(List.of(Sheets.translucentItemSheet()), buffers.requestedTypes(),
+                "SafeEmergencyButton TRANSLUCENT pass must write only to translucentItemSheet");
+        assertEquals(0, fallbackCount.get());
+
+        // Missing sprites must trigger static fallback strictly once (in TRANSLUCENT only, never in OPAQUE)
+        buffers.requestedTypes().clear();
+        Set<RenderType> missingOpaqueTypes = new LinkedHashSet<>();
+        safeRenderer.renderForPass(
+                safeContext, ClientButtonAnimationRenderer.RenderPass.OPAQUE,
+                missingOpaqueTypes, ignored -> null, fallbackCount::incrementAndGet
+        );
+        assertTrue(missingOpaqueTypes.isEmpty(), "Missing-sprite OPAQUE pass must not emit or report any RenderType");
+        assertEquals(0, fallbackCount.get(), "Missing-sprite OPAQUE pass must not invoke static fallback");
+
+        Set<RenderType> missingTranslucentTypes = new LinkedHashSet<>();
+        safeRenderer.renderForPass(
+                safeContext, ClientButtonAnimationRenderer.RenderPass.TRANSLUCENT,
+                missingTranslucentTypes, ignored -> null, fallbackCount::incrementAndGet
+        );
+        assertEquals(Set.of(Sheets.translucentItemSheet()), missingTranslucentTypes,
+                "Missing-sprite TRANSLUCENT pass must report resolved fallback sheet");
+        assertEquals(1, fallbackCount.get(), "Missing-sprite fallback must execute strictly once in TRANSLUCENT");
+        buffers.requestedTypes().clear();
 
         // Active opaque button (OakLargeButton) must be skipped during TRANSLUCENT pass
         ClientButtonAnimationManager.INSTANCE.clearAll();
@@ -390,7 +455,26 @@ class RenderPipelineCompatTest {
         ArticulatedButtonRenderer safeRenderer = ClientButtonAnimationRenderer.findArticulatedRenderer(safeState);
         assertNotNull(safeRenderer, "Expected SafeEmergencyButtonArticulatedRenderer");
 
-        // 1. SafeEmergencyButton must collect solidBlockSheet strictly before translucentItemSheet
+        // 1. SafeEmergencyButton splits OPAQUE (solidBlockSheet) and TRANSLUCENT (translucentItemSheet)
+        assertTrue(safeRenderer.supportsRenderPass(safeState, ClientButtonAnimationRenderer.RenderPass.OPAQUE));
+        assertTrue(safeRenderer.supportsRenderPass(safeState, ClientButtonAnimationRenderer.RenderPass.TRANSLUCENT));
+
+        List<RenderType> safeOpaqueCollected = new ArrayList<>();
+        safeRenderer.collectUsedRenderTypesForPass(
+                safeState, RenderType.translucent(), ClientButtonAnimationRenderer.RenderPass.OPAQUE, safeOpaqueCollected
+        );
+        assertEquals(List.of(Sheets.solidBlockSheet()), safeOpaqueCollected,
+                "SafeEmergencyButton OPAQUE pass must collect only solidBlockSheet");
+
+        List<RenderType> safeTranslucentCollected = new ArrayList<>();
+        safeRenderer.collectUsedRenderTypesForPass(
+                safeState, RenderType.translucent(),
+                ClientButtonAnimationRenderer.RenderPass.TRANSLUCENT, safeTranslucentCollected
+        );
+        assertEquals(List.of(Sheets.translucentItemSheet()), safeTranslucentCollected,
+                "SafeEmergencyButton TRANSLUCENT pass must collect only translucentItemSheet");
+
+        // Legacy collectUsedRenderTypes still collects solidBlockSheet strictly before translucentItemSheet
         List<RenderType> safeCollected = new ArrayList<>();
         safeRenderer.collectUsedRenderTypes(safeState, RenderType.translucent(), safeCollected);
         assertEquals(
@@ -399,12 +483,18 @@ class RenderPipelineCompatTest {
                 "SafeEmergencyButton must collect solidBlockSheet before translucentItemSheet"
         );
 
-        // 2. Default ArticulatedButtonRenderer collects only the resolved block sheet
+        // 2. Default ArticulatedButtonRenderer participates only in its declared pass and collects its resolved sheet
         BlockState lanternState = InfinityButtonsBlocks.LANTERN_BUTTON.get().defaultBlockState();
         ArticulatedButtonRenderer lanternRenderer = ClientButtonAnimationRenderer.findArticulatedRenderer(lanternState);
         assertNotNull(lanternRenderer, "Expected LanternButtonArticulatedRenderer");
+        assertTrue(lanternRenderer.supportsRenderPass(lanternState, ClientButtonAnimationRenderer.RenderPass.OPAQUE));
+        assertFalse(lanternRenderer.supportsRenderPass(
+                lanternState, ClientButtonAnimationRenderer.RenderPass.TRANSLUCENT
+        ));
         List<RenderType> lanternCollected = new ArrayList<>();
-        lanternRenderer.collectUsedRenderTypes(lanternState, RenderType.cutout(), lanternCollected);
+        lanternRenderer.collectUsedRenderTypesForPass(
+                lanternState, RenderType.cutout(), ClientButtonAnimationRenderer.RenderPass.OPAQUE, lanternCollected
+        );
         assertEquals(
                 List.of(Sheets.cutoutBlockSheet()),
                 lanternCollected,
@@ -423,9 +513,16 @@ class RenderPipelineCompatTest {
                 "Multi-material frame must order solidBlockSheet before translucentItemSheet"
         );
 
-        //? if neoforge {
         List<RenderType> flushedTypes = new ArrayList<>();
         MultiBufferSource.BufferSource recordingBufferSource = createRecordingBufferSource(flushedTypes);
+        ClientButtonAnimationRenderer.flushUsedRenderTypes(recordingBufferSource, ordered);
+        assertEquals(
+                List.of(Sheets.solidBlockSheet(), Sheets.translucentItemSheet()),
+                flushedTypes,
+                "Shared flushUsedRenderTypes must flush solidBlockSheet before translucentItemSheet"
+        );
+        //? if neoforge {
+        flushedTypes.clear();
         net.larsmans.infinitybuttons.InfinityButtonsClient.flushUsedRenderTypes(recordingBufferSource, ordered);
         assertEquals(
                 List.of(Sheets.solidBlockSheet(), Sheets.translucentItemSheet()),
@@ -439,7 +536,18 @@ class RenderPipelineCompatTest {
     void testLoaderClientEntrypointsUseDualStageRenderingAndNoUnconditionalGlobalEndBatch() throws IOException {
         Path repoRoot = resolveRepoRoot();
 
-        // Check NeoForge client source for dual-stage hooks and targeted endBatch(renderType)
+        // Check shared renderer source for targeted endBatch(renderType) and no global endBatch()
+        String sharedRendererSource = Files.readString(
+                repoRoot.resolve("src/main/java/net/larsmans/infinitybuttons/client/animation/"
+                        + "ClientButtonAnimationRenderer.java"),
+                StandardCharsets.UTF_8
+        );
+        assertTrue(sharedRendererSource.contains("batchBufferSource.endBatch(renderType)"),
+                "Shared renderer must flush only used RenderTypes via endBatch(renderType)");
+        assertFalse(sharedRendererSource.contains("endBatch();"),
+                "Shared renderer must never call unconditional global endBatch()");
+
+        // Check NeoForge client source for dual-stage hooks and targeted flushUsedRenderTypes
         String neoforgeClientSource = Files.readString(
                 repoRoot.resolve("src/main/java/net/larsmans/infinitybuttons/InfinityButtonsClient.java"),
                 StandardCharsets.UTF_8
@@ -452,12 +560,12 @@ class RenderPipelineCompatTest {
                 "NeoForge client must invoke renderOpaque");
         assertTrue(neoforgeClientSource.contains("ClientButtonAnimationRenderer.renderTranslucent"),
                 "NeoForge client must invoke renderTranslucent");
-        assertTrue(neoforgeClientSource.contains("bufferSource.endBatch(renderType)"),
-                "NeoForge client must flush only used RenderTypes via endBatch(renderType)");
+        assertTrue(neoforgeClientSource.contains("ClientButtonAnimationRenderer.flushUsedRenderTypes"),
+                "NeoForge client must delegate targeted flushing to ClientButtonAnimationRenderer.flushUsedRenderTypes");
         assertFalse(neoforgeClientSource.contains("bufferSource.endBatch();"),
                 "NeoForge client must never call unconditional global bufferSource.endBatch()");
 
-        // Check Fabric client source for symmetric dual-stage hooks
+        // Check Fabric client source for symmetric dual-stage hooks and targeted flushUsedRenderTypes
         String fabricClientSource = Files.readString(
                 repoRoot.resolve("src/main/java/net/larsmans/infinitybuttons/InfinityButtonsFabricClient.java"),
                 StandardCharsets.UTF_8
@@ -470,6 +578,34 @@ class RenderPipelineCompatTest {
                 "Fabric client must invoke renderOpaque");
         assertTrue(fabricClientSource.contains("ClientButtonAnimationRenderer.renderTranslucent"),
                 "Fabric client must invoke renderTranslucent");
+        assertTrue(fabricClientSource.contains("ClientButtonAnimationRenderer.flushUsedRenderTypes"),
+                "Fabric client must flush used RenderTypes via ClientButtonAnimationRenderer.flushUsedRenderTypes");
+        assertFalse(fabricClientSource.contains("endBatch();"),
+                "Fabric client must never call unconditional global endBatch()");
+
+        // Bytecode verification of shared renderer targeted endBatch(RenderType)
+        ConstantPoolSnapshot sharedPool = BytecodeConstantPoolScanner.readConstantPoolForClass(
+                ClientButtonAnimationRenderer.class.getName()
+        );
+        assertFalse(sharedPool.findReferencesContaining("endBatch").isEmpty(),
+                "Compiled ClientButtonAnimationRenderer must reference endBatch");
+        assertFalse(sharedPool.findReferencesContaining("(Lnet/minecraft/client/renderer/RenderType;)V").isEmpty(),
+                "Compiled ClientButtonAnimationRenderer must call endBatch(RenderType)");
+
+        // Behavioral verification of shared per-RenderType batch flushing across both loaders
+        List<RenderType> flushedTypes = new ArrayList<>();
+        MultiBufferSource.BufferSource recordingBufferSource = createRecordingBufferSource(flushedTypes);
+        ClientButtonAnimationRenderer.flushUsedRenderTypes(recordingBufferSource, Set.of());
+        ClientButtonAnimationRenderer.flushUsedRenderTypes(recordingBufferSource, null);
+        ClientButtonAnimationRenderer.flushUsedRenderTypes(new RecordingBufferSource(), Set.of(RenderType.debugQuads()));
+        assertTrue(flushedTypes.isEmpty(), "Idle or non-BufferSource flushUsedRenderTypes must not flush any batch");
+
+        ClientButtonAnimationRenderer.flushUsedRenderTypes(
+                recordingBufferSource,
+                Set.of(RenderType.debugQuads())
+        );
+        assertEquals(List.of(RenderType.debugQuads()), flushedTypes,
+                "Active flushUsedRenderTypes must flush only the actually used RenderType");
 
         // Bytecode verification on the active loader target
         //? if neoforge {
@@ -478,23 +614,18 @@ class RenderPipelineCompatTest {
         );
         assertFalse(neoforgePool.findReferencesContaining("renderOpaque").isEmpty());
         assertFalse(neoforgePool.findReferencesContaining("renderTranslucent").isEmpty());
-        assertFalse(neoforgePool.findReferencesContaining("endBatch").isEmpty(),
-                "Compiled InfinityButtonsClient must reference endBatch");
-        assertFalse(neoforgePool.findReferencesContaining("(Lnet/minecraft/client/renderer/RenderType;)V").isEmpty(),
-                "Compiled InfinityButtonsClient must call endBatch(RenderType)");
+        assertFalse(neoforgePool.findReferencesContaining("flushUsedRenderTypes").isEmpty(),
+                "Compiled InfinityButtonsClient must call flushUsedRenderTypes");
 
-        // Behavioral verification of NeoForge per-RenderType batch flushing
-        List<RenderType> flushedTypes = new ArrayList<>();
-        MultiBufferSource.BufferSource recordingBufferSource = createRecordingBufferSource(flushedTypes);
+        flushedTypes.clear();
         net.larsmans.infinitybuttons.InfinityButtonsClient.flushUsedRenderTypes(recordingBufferSource, Set.of());
-        assertTrue(flushedTypes.isEmpty(), "Idle flushUsedRenderTypes must not flush any batch");
-
+        assertTrue(flushedTypes.isEmpty(), "Idle NeoForge flushUsedRenderTypes must not flush any batch");
         net.larsmans.infinitybuttons.InfinityButtonsClient.flushUsedRenderTypes(
                 recordingBufferSource,
                 Set.of(RenderType.debugQuads())
         );
         assertEquals(List.of(RenderType.debugQuads()), flushedTypes,
-                "Active flushUsedRenderTypes must flush only the actually used RenderType");
+                "Active NeoForge flushUsedRenderTypes must flush only the actually used RenderType");
         //?} else {
         /*ConstantPoolSnapshot fabricPool = BytecodeConstantPoolScanner.readConstantPoolForClass(
                 "net.larsmans.infinitybuttons.InfinityButtonsFabricClient"
@@ -503,10 +634,11 @@ class RenderPipelineCompatTest {
         assertFalse(fabricPool.findReferencesContaining("AFTER_TRANSLUCENT").isEmpty());
         assertFalse(fabricPool.findReferencesContaining("renderOpaque").isEmpty());
         assertFalse(fabricPool.findReferencesContaining("renderTranslucent").isEmpty());
+        assertFalse(fabricPool.findReferencesContaining("flushUsedRenderTypes").isEmpty(),
+                "Compiled InfinityButtonsFabricClient must call flushUsedRenderTypes");
         *///?}
     }
 
-    //? if neoforge {
     private static MultiBufferSource.BufferSource createRecordingBufferSource(List<RenderType> flushedTypes) {
         try {
             Class<?> unsafeClass = Class.forName("sun.misc.Unsafe");
@@ -542,7 +674,6 @@ class RenderPipelineCompatTest {
             this.flushedTypes.add(renderType);
         }
     }
-    //?}
 
     private static Path resolveRepoRoot() {
         Path current = Path.of("").toAbsolutePath().normalize();
