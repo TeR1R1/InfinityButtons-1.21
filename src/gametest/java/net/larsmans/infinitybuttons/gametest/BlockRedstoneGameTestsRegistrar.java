@@ -141,6 +141,10 @@ public final class BlockRedstoneGameTestsRegistrar {
             GameTestRegistrarSupport.test(
                     "redstone_torch_button_pressed_removal_clears_redstone",
                     TorchAndLanternChainGameTests::redstoneTorchButtonPressedRemovalClearsRedstone
+            ),
+            GameTestRegistrarSupport.test(
+                    "lantern_chain_axis_rotation_clears_redstone",
+                    TorchAndLanternChainGameTests::lanternChainAxisRotationClearsRedstone
             )
     );
 

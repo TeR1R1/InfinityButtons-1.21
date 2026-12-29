@@ -445,6 +445,15 @@ public final class FabricInfinityButtonsGameTests {
         TorchAndLanternChainGameTests.redstoneTorchButtonPressedRemovalClearsRedstone(helper);
     }
 
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 200)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200)
+    //?}
+    public void lanternChainAxisRotationClearsRedstone(GameTestHelper helper) {
+        TorchAndLanternChainGameTests.lanternChainAxisRotationClearsRedstone(helper);
+    }
+
     // Datapack Runtime
     //? if >=1.21.5 {
     /^@GameTest(maxTicks = 100)
