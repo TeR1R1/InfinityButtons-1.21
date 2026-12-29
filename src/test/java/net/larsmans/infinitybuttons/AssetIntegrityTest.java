@@ -4,13 +4,17 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-//? if >=1.21.5 {
+//? if >=1.21.4 {
 /*import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 *///?}
 import net.larsmans.infinitybuttons.particle.InfinityButtonsParticleTypes;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.larsmans.infinitybuttons.sounds.InfinityButtonsSounds;
+//? if >=1.21.4 {
+/*import net.minecraft.client.renderer.item.ClientItem;
+import net.minecraft.client.renderer.item.ItemModels;
+*///?}
 //? if >=1.21.5 {
 /*import net.minecraft.client.renderer.block.model.BlockModelDefinition;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
@@ -175,19 +179,106 @@ class AssetIntegrityTest {
                 }
                 JsonObject json = JsonParser.parseString(new String(stream.readAllBytes(), StandardCharsets.UTF_8))
                         .getAsJsonObject();
-                JsonObject modelObj = json.getAsJsonObject("model");
-                if (modelObj == null
-                        || !modelObj.has("type")
-                        || !"minecraft:model".equals(modelObj.get("type").getAsString())
-                        || !modelObj.has("model")
-                        || !(MOD_PREFIX + "item/" + itemId).equals(modelObj.get("model").getAsString())) {
-                    failures.add("Invalid generated client item definition in " + resourcePath + ": " + json);
-                }
+                validateClientItemDefinition(resourcePath, json, MOD_PREFIX + "item/" + itemId, failures);
+            }
+        }
+        Path processedItemsDir = resolveProcessedModAssetsRoot().resolve("items");
+        if (!Files.isDirectory(processedItemsDir)) {
+            failures.add("Missing generated 1.21.4+ client item definitions directory: " + processedItemsDir);
+        } else {
+            Set<String> generatedItemDefIds = listJsonFileStems(processedItemsDir);
+            for (String orphanItemDef : findOrphanIds(generatedItemDefIds, registeredItems, loaderExemptIds)) {
+                failures.add("Orphan generated 1.21.4+ client item definition not backed by any registered item: "
+                        + orphanItemDef + ".json");
             }
         }
         *///?}
 
         assertTrue(failures.isEmpty(), () -> "Registration/asset coverage failures:\n - " + String.join("\n - ", failures));
+    }
+
+    @Test
+    void testClientItemDefinitionValidatorDetectsMalformedJsonAndOrphans() {
+        List<String> orphanDefs = findOrphanIds(
+                Set.of("oak_large_button", "stale_client_item_def", "firefly_jar_button"),
+                Set.of("oak_large_button"),
+                Set.of("firefly_jar_button")
+        );
+        assertTrue(orphanDefs.contains("stale_client_item_def"),
+                "Expected orphan client item definition to be detected, got: " + orphanDefs);
+        assertFalse(orphanDefs.contains("oak_large_button"));
+        assertFalse(orphanDefs.contains("firefly_jar_button"));
+
+        //? if >=1.21.4 {
+        /*JsonObject validDef = JsonParser.parseString(
+                """
+                {
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "infinitybuttons:item/oak_large_button"
+                  }
+                }
+                """
+        ).getAsJsonObject();
+        List<String> validFailures = new ArrayList<>();
+        validateClientItemDefinition(
+                "assets/infinitybuttons/items/oak_large_button.json",
+                validDef,
+                "infinitybuttons:item/oak_large_button",
+                validFailures
+        );
+        assertTrue(validFailures.isEmpty(), () -> "Expected valid client item definition to pass, got: " + validFailures);
+
+        JsonObject missingModelField = JsonParser.parseString("{}").getAsJsonObject();
+        List<String> missingModelFailures = new ArrayList<>();
+        validateClientItemDefinition(
+                "assets/infinitybuttons/items/missing_model.json",
+                missingModelField,
+                "infinitybuttons:item/missing_model",
+                missingModelFailures
+        );
+        assertTrue(missingModelFailures.stream().anyMatch(msg -> msg.contains("ClientItem.CODEC")),
+                "Expected ClientItem.CODEC failure for missing model field, got: " + missingModelFailures);
+
+        JsonObject invalidTypeDef = JsonParser.parseString(
+                """
+                {
+                  "model": {
+                    "type": "minecraft:nonexistent_item_model_type",
+                    "model": "infinitybuttons:item/bad_type"
+                  }
+                }
+                """
+        ).getAsJsonObject();
+        List<String> invalidTypeFailures = new ArrayList<>();
+        validateClientItemDefinition(
+                "assets/infinitybuttons/items/bad_type.json",
+                invalidTypeDef,
+                "infinitybuttons:item/bad_type",
+                invalidTypeFailures
+        );
+        assertTrue(invalidTypeFailures.stream().anyMatch(msg -> msg.contains("ClientItem.CODEC")),
+                "Expected ClientItem.CODEC failure for unknown model type, got: " + invalidTypeFailures);
+
+        JsonObject missingModelRef = JsonParser.parseString(
+                """
+                {
+                  "model": {
+                    "type": "minecraft:model"
+                  }
+                }
+                """
+        ).getAsJsonObject();
+        List<String> missingRefFailures = new ArrayList<>();
+        validateClientItemDefinition(
+                "assets/infinitybuttons/items/missing_ref.json",
+                missingModelRef,
+                "infinitybuttons:item/missing_ref",
+                missingRefFailures
+        );
+        assertTrue(missingRefFailures.stream().anyMatch(msg -> msg.contains("ClientItem.CODEC")),
+                "Expected ClientItem.CODEC failure for missing model reference, got: " + missingRefFailures);
+        *///?}
     }
 
     @Test
@@ -388,98 +479,215 @@ class AssetIntegrityTest {
     }
 
     @Test
-    void testCompatBlockModelsHaveValidThreeDimensionalGeometryAndUvRanges() throws IOException {
+    void testAllBlockModelsHaveValidThreeDimensionalGeometryAndUvRanges() throws IOException {
         Path blockModelsRoot = resolveModAssetsRoot().resolve("models/block");
-        List<String> compatSubdirs = List.of(
-                "aether",
-                "anotherfurniture",
-                "bop",
-                "deeperdarker",
-                "exposure",
-                "farmersdelight",
-                "handcrafted",
-                "lootr",
-                "mynethersdelight",
-                "supplementaries",
-                "tomsstorage",
-                "twilightforest",
-                "waystones"
+        assertTrue(Files.isDirectory(blockModelsRoot), "Expected block models directory at " + blockModelsRoot);
+
+        List<String> failures = new ArrayList<>();
+        int checkedModels = 0;
+
+        for (Path modelFile : listJsonFilesRecursive(blockModelsRoot)) {
+            checkedModels++;
+            String rel = blockModelsRoot.relativize(modelFile).toString().replace('\\', '/');
+            JsonObject json = parseJsonObject(modelFile);
+            validateBlockModelGeometryAndUv(rel, json, AssetIntegrityTest::isAllowedFlatSpritePlaneModel, failures);
+        }
+
+        assertTrue(checkedModels > 0, "Expected block models to be validated");
+        assertTrue(failures.isEmpty(), () -> "Block model geometry/UV failures:\n - " + String.join("\n - ", failures));
+    }
+
+    @Test
+    void testBlockModelGeometryValidatorDetectsDegenerateCoreModelsAndOutOfRangeUv() {
+        JsonObject flatCoreModel = JsonParser.parseString(
+                """
+                {
+                  "elements": [
+                    {
+                      "from": [2, 2, 2],
+                      "to": [14, 2, 14],
+                      "faces": {
+                        "up": { "uv": [0, 0, 16, 16], "texture": "#0" }
+                      }
+                    }
+                  ]
+                }
+                """
+        ).getAsJsonObject();
+        List<String> flatFailures = new ArrayList<>();
+        validateBlockModelGeometryAndUv(
+                "core_flat_button.json",
+                flatCoreModel,
+                AssetIntegrityTest::isAllowedFlatSpritePlaneModel,
+                flatFailures
         );
-        // Upstream Blockbench cutout/translucent sprite planes (crossed plant planes, cloth flaps, cup handle, trophy sprites)
-        Set<String> allowedSpritePlaneModels = Set.of(
+        assertTrue(flatFailures.stream().anyMatch(msg -> msg.contains("unexpected 0-thickness flat plane")),
+                "Expected flat core model to be rejected, got: " + flatFailures);
+
+        JsonObject degenerateAndBadUv = JsonParser.parseString(
+                """
+                {
+                  "elements": [
+                    {
+                      "from": [4, 4, 4],
+                      "to": [4, 4, 12],
+                      "faces": {
+                        "north": { "uv": [-1, 0, 17, 16], "texture": "#0" },
+                        "south": { "uv": [0, 0, 16], "texture": "#0" }
+                      }
+                    },
+                    {
+                      "from": [10, 0, 0],
+                      "to": [2, 4, 4]
+                    }
+                  ]
+                }
+                """
+        ).getAsJsonObject();
+        List<String> badFailures = new ArrayList<>();
+        validateBlockModelGeometryAndUv(
+                "core_bad_geometry.json",
+                degenerateAndBadUv,
+                AssetIntegrityTest::isAllowedFlatSpritePlaneModel,
+                badFailures
+        );
+        assertTrue(badFailures.stream().anyMatch(msg -> msg.contains("degenerate line/point element")),
+                "Expected degenerate line/point element error, got: " + badFailures);
+        assertTrue(badFailures.stream().anyMatch(msg -> msg.contains("UV coordinate out of [0, 16] range (-1.0)")),
+                "Expected negative UV error, got: " + badFailures);
+        assertTrue(badFailures.stream().anyMatch(msg -> msg.contains("UV coordinate out of [0, 16] range (17.0)")),
+                "Expected >16 UV error, got: " + badFailures);
+        assertTrue(badFailures.stream().anyMatch(msg -> msg.contains("UV must have 4 entries")),
+                "Expected UV array length error, got: " + badFailures);
+        assertTrue(badFailures.stream().anyMatch(msg -> msg.contains("inverted axis 0")),
+                "Expected inverted axis error, got: " + badFailures);
+    }
+
+    private static boolean isAllowedFlatSpritePlaneModel(String rel) {
+        // Intentional 0-thickness cutout sprite/decal planes verified against vanilla & upstream Blockbench models:
+        // - lantern_button_pressed.json / soul_lantern_button_pressed.json: crossed 45-degree lantern chain links (matches vanilla template_lantern)
+        // - console_buttons/*.json: flat cutout front-flap/tab plane on console button models
+        // - letter_buttons/*.json: flat cutout glyph overlay decal hovering 0.01 above the button face
+        // - compat Blockbench cutout sprite planes: crossed plant planes, cloth flaps, cup handle, trophy sprites
+        if (rel.startsWith("letter_buttons/") || rel.startsWith("console_buttons/")) {
+            return true;
+        }
+        return Set.of(
+                "lantern_button_pressed.json",
+                "soul_lantern_button_pressed.json",
                 "handcrafted/props/berry_jam_jar_pressed.json",
                 "handcrafted/props/terracotta_cup_pressed.json",
                 "handcrafted/trophies/blaze_trophy_pressed.json",
                 "handcrafted/trophies/goat_trophy_pressed.json",
                 "mynethersdelight/potted_bullet_pepper_pressed.json"
-        );
+        ).contains(rel);
+    }
 
-        List<String> failures = new ArrayList<>();
-        int checkedModels = 0;
-
-        for (String subdir : compatSubdirs) {
-            Path dir = blockModelsRoot.resolve(subdir);
-            if (!Files.isDirectory(dir)) {
+    private static void validateBlockModelGeometryAndUv(
+            String rel,
+            JsonObject json,
+            Predicate<String> allowFlatSpritePlane,
+            List<String> failures
+    ) {
+        if (!json.has("elements") || !json.get("elements").isJsonArray()) {
+            return;
+        }
+        JsonArray elements = json.getAsJsonArray("elements");
+        for (int i = 0; i < elements.size(); i++) {
+            JsonObject elem = elements.get(i).getAsJsonObject();
+            JsonArray from = elem.getAsJsonArray("from");
+            JsonArray to = elem.getAsJsonArray("to");
+            if (from == null || to == null || from.size() != 3 || to.size() != 3) {
+                failures.add(rel + " elem[" + i + "]: missing 3D from/to bounds");
                 continue;
             }
-            for (Path modelFile : listJsonFilesRecursive(dir)) {
-                checkedModels++;
-                String rel = blockModelsRoot.relativize(modelFile).toString().replace('\\', '/');
-                JsonObject json = parseJsonObject(modelFile);
-                if (!json.has("elements") || !json.get("elements").isJsonArray()) {
-                    continue;
+            int zeroAxes = 0;
+            for (int axis = 0; axis < 3; axis++) {
+                float delta = to.get(axis).getAsFloat() - from.get(axis).getAsFloat();
+                if (delta < 0.0f) {
+                    failures.add(rel + " elem[" + i + "]: inverted axis " + axis + " (delta=" + delta + ")");
+                } else if (delta == 0.0f) {
+                    zeroAxes++;
                 }
-                JsonArray elements = json.getAsJsonArray("elements");
-                for (int i = 0; i < elements.size(); i++) {
-                    JsonObject elem = elements.get(i).getAsJsonObject();
-                    JsonArray from = elem.getAsJsonArray("from");
-                    JsonArray to = elem.getAsJsonArray("to");
-                    if (from == null || to == null || from.size() != 3 || to.size() != 3) {
-                        failures.add(rel + " elem[" + i + "]: missing 3D from/to bounds");
+            }
+            if (zeroAxes > 1) {
+                failures.add(rel + " elem[" + i + "]: degenerate line/point element (zeroAxes=" + zeroAxes + ")");
+            } else if (zeroAxes == 1 && !allowFlatSpritePlane.test(rel)) {
+                failures.add(rel + " elem[" + i + "]: unexpected 0-thickness flat plane element");
+            }
+
+            if (elem.has("faces") && elem.get("faces").isJsonObject()) {
+                for (Map.Entry<String, JsonElement> faceEntry : elem.getAsJsonObject("faces").entrySet()) {
+                    JsonObject faceObj = faceEntry.getValue().getAsJsonObject();
+                    if (!faceObj.has("uv")) {
                         continue;
                     }
-                    int zeroAxes = 0;
-                    for (int axis = 0; axis < 3; axis++) {
-                        float delta = to.get(axis).getAsFloat() - from.get(axis).getAsFloat();
-                        if (delta < 0.0f) {
-                            failures.add(rel + " elem[" + i + "]: inverted axis " + axis + " (delta=" + delta + ")");
-                        } else if (delta == 0.0f) {
-                            zeroAxes++;
-                        }
+                    JsonArray uv = faceObj.getAsJsonArray("uv");
+                    if (uv.size() != 4) {
+                        failures.add(rel + " elem[" + i + "]." + faceEntry.getKey() + ": UV must have 4 entries");
+                        continue;
                     }
-                    if (zeroAxes > 1) {
-                        failures.add(rel + " elem[" + i + "]: degenerate line/point element (zeroAxes=" + zeroAxes + ")");
-                    } else if (zeroAxes == 1 && !allowedSpritePlaneModels.contains(rel)) {
-                        failures.add(rel + " elem[" + i + "]: unexpected 0-thickness flat plane element");
-                    }
-
-                    if (elem.has("faces") && elem.get("faces").isJsonObject()) {
-                        for (Map.Entry<String, JsonElement> faceEntry : elem.getAsJsonObject("faces").entrySet()) {
-                            JsonObject faceObj = faceEntry.getValue().getAsJsonObject();
-                            if (!faceObj.has("uv")) {
-                                continue;
-                            }
-                            JsonArray uv = faceObj.getAsJsonArray("uv");
-                            if (uv.size() != 4) {
-                                failures.add(rel + " elem[" + i + "]." + faceEntry.getKey() + ": UV must have 4 entries");
-                                continue;
-                            }
-                            for (int u = 0; u < 4; u++) {
-                                float val = uv.get(u).getAsFloat();
-                                if (val < 0.0f || val > 16.0f) {
-                                    failures.add(rel + " elem[" + i + "]." + faceEntry.getKey()
-                                            + ": UV coordinate out of [0, 16] range (" + val + ")");
-                                }
-                            }
+                    for (int u = 0; u < 4; u++) {
+                        float val = uv.get(u).getAsFloat();
+                        if (val < 0.0f || val > 16.0f) {
+                            failures.add(rel + " elem[" + i + "]." + faceEntry.getKey()
+                                    + ": UV coordinate out of [0, 16] range (" + val + ")");
                         }
                     }
                 }
             }
         }
-
-        assertTrue(checkedModels > 0, "Expected compat block models to be validated");
-        assertTrue(failures.isEmpty(), () -> "Compat model geometry/UV failures:\n - " + String.join("\n - ", failures));
     }
+
+    //? if >=1.21.4 {
+    /*private static boolean clientItemModelsBootstrapped;
+
+    private static synchronized void ensureClientItemModelsBootstrapped() {
+        if (!clientItemModelsBootstrapped) {
+            ItemModels.bootstrap();
+            clientItemModelsBootstrapped = true;
+        }
+    }
+
+    private static void validateClientItemDefinition(
+            String resourcePath,
+            JsonObject json,
+            String expectedModelRef,
+            List<String> failures
+    ) {
+        ensureClientItemModelsBootstrapped();
+        DataResult<ClientItem> parsed = ClientItem.CODEC.parse(JsonOps.INSTANCE, json);
+        if (parsed.error().isPresent()) {
+            failures.add(resourcePath + " failed Minecraft 1.21.4+ ClientItem.CODEC: "
+                    + parsed.error().get().message());
+            return;
+        }
+        JsonObject modelObj = json.has("model") && json.get("model").isJsonObject()
+                ? json.getAsJsonObject("model")
+                : null;
+        if (modelObj == null
+                || !modelObj.has("type")
+                || !"minecraft:model".equals(modelObj.get("type").getAsString())
+                || !modelObj.has("model")
+                || !expectedModelRef.equals(modelObj.get("model").getAsString())) {
+            failures.add("Invalid generated client item definition in " + resourcePath
+                    + " (expected model '" + expectedModelRef + "'): " + json);
+        }
+    }
+
+    private static Path resolveProcessedModAssetsRoot() {
+        Path current = Path.of("").toAbsolutePath().normalize();
+        while (current != null) {
+            Path candidate = current.resolve("build/resources/main/assets/" + InfinityButtons.MOD_ID);
+            if (Files.isDirectory(candidate)) {
+                return candidate;
+            }
+            current = current.getParent();
+        }
+        throw new IllegalStateException("Could not locate build/resources/main/assets/" + InfinityButtons.MOD_ID
+                + " from " + Path.of("").toAbsolutePath());
+    }
+    *///?}
 
     @Test
     void testModelValidatorDetectsBlacklistedParentNonNamespacedRenderTypeOutOfBoundsGeometryAndOrphans() {

@@ -74,6 +74,8 @@ import net.larsmans.infinitybuttons.compat.galosphere.GalosphereCompat;
 import net.larsmans.infinitybuttons.compat.galosphere.GalosphereSecretButton;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonCompat;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonSecretButton;
+import net.larsmans.infinitybuttons.compat.vinery.VineryCompat;
+import net.larsmans.infinitybuttons.compat.vinery.VinerySecretButton;
 //? if neoforge {
 import net.larsmans.infinitybuttons.compat.twilightforest.CarminiteReactorButton;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
@@ -524,6 +526,18 @@ public final class CrossModCompatibilityGameTests {
                     CobblemonCompat.COBBLEMON_MOD_ID,
                     ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, variant.blockId()),
                     ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "compat/cobblemon/" + variant.blockId())
+            )) {
+                return;
+            }
+        }
+
+        for (VinerySecretButton.Variant variant : VinerySecretButton.Variant.values()) {
+            if (!verifyConditionalCompatEntry(
+                    helper,
+                    recipeManager,
+                    VineryCompat.VINERY_MOD_ID,
+                    ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, variant.blockId()),
+                    ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "compat/vinery/" + variant.blockId())
             )) {
                 return;
             }

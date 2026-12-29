@@ -33,6 +33,10 @@ import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonBlocks;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonCompat;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonItems;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonSecretButton;
+import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
+import net.larsmans.infinitybuttons.compat.vinery.VineryCompat;
+import net.larsmans.infinitybuttons.compat.vinery.VineryItems;
+import net.larsmans.infinitybuttons.compat.vinery.VinerySecretButton;
 import net.larsmans.infinitybuttons.compat.core.CompatSoundHelper;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
@@ -322,6 +326,29 @@ class ModCompatIsolationTest {
                     "Expected AbstractSecretButton hierarchy for " + entry.getId());
             assertFalse(block instanceof EntityBlock,
                     "Cobblemon compat blocks must stay zero-BlockEntity: " + entry.getId());
+        }
+        assertEquals(6, VineryBlocks.BLOCKS.getEntries().size(), "Expected 6 Vinery compat blocks");
+        assertEquals(6, VineryItems.ITEMS.getEntries().size(), "Expected 6 Vinery compat items");
+        assertEquals(
+                Set.of(
+                        "vinery_wine_box_secret_button",
+                        "vinery_dark_cherry_drawer_secret_button",
+                        "vinery_oak_wine_rack_secret_button",
+                        "vinery_fermentation_barrel_secret_button",
+                        "vinery_grapevine_pot_secret_button",
+                        "vinery_storage_pot_secret_button"
+                ),
+                blockPaths(VineryBlocks.BLOCKS.getEntries()),
+                "Expected exact Vinery compat block IDs"
+        );
+        for (RegistryEntry<? extends Block> entry : VineryBlocks.BLOCKS.getEntries()) {
+            Block block = TestBlockFactory.constructCompatTestBlock(entry);
+            assertTrue(block instanceof VinerySecretButton,
+                    "Expected VinerySecretButton for " + entry.getId());
+            assertTrue(block instanceof AbstractSecretButton,
+                    "Expected AbstractSecretButton hierarchy for " + entry.getId());
+            assertFalse(block instanceof EntityBlock,
+                    "Vinery compat blocks must stay zero-BlockEntity: " + entry.getId());
         }
         //? if neoforge {
         assertEquals(14, TwilightForestBlocks.BLOCKS.getEntries().size(), "Expected 14 Twilight Forest compat blocks");
@@ -1123,6 +1150,13 @@ class ModCompatIsolationTest {
                 CobblemonCompat.COBBLEMON_MOD_ID,
                 failures
         );
+        verifyDatapackConditions(
+                dataRoot,
+                itemPaths(VineryItems.ITEMS.getEntries()),
+                "compat/vinery/",
+                VineryCompat.VINERY_MOD_ID,
+                failures
+        );
         //? if neoforge {
         verifyDatapackConditions(dataRoot, itemPaths(TwilightForestItems.ITEMS.getEntries()), TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, failures);
         //?} else {
@@ -1158,12 +1192,13 @@ class ModCompatIsolationTest {
         allCompatBlocks.addAll(blockPaths(McwLightsBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(GalosphereBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(CobblemonBlocks.BLOCKS.getEntries()));
+        allCompatBlocks.addAll(blockPaths(VineryBlocks.BLOCKS.getEntries()));
         //? if neoforge {
         allCompatBlocks.addAll(blockPaths(TwilightForestBlocks.BLOCKS.getEntries()));
         //?} else {
         /*allCompatBlocks.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(191, allCompatBlocks.size(), "Expected 191 total compat blocks");
+        assertEquals(197, allCompatBlocks.size(), "Expected 197 total compat blocks");
 
         Set<String> allCompatItems = new TreeSet<>();
         allCompatItems.addAll(itemPaths(CreateItems.ITEMS.getEntries()));
@@ -1183,12 +1218,13 @@ class ModCompatIsolationTest {
         allCompatItems.addAll(itemPaths(McwLightsItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(GalosphereItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(CobblemonItems.ITEMS.getEntries()));
+        allCompatItems.addAll(itemPaths(VineryItems.ITEMS.getEntries()));
         //? if neoforge {
         allCompatItems.addAll(itemPaths(TwilightForestItems.ITEMS.getEntries()));
         //?} else {
         /*allCompatItems.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(188, allCompatItems.size(), "Expected 188 total compat items");
+        assertEquals(194, allCompatItems.size(), "Expected 194 total compat items");
 
         List<String> failures = new ArrayList<>();
 
@@ -1289,6 +1325,7 @@ class ModCompatIsolationTest {
         map.put("mcwlights", "mcwlights");
         map.put("galosphere", "galosphere");
         map.put("cobblemon", "cobblemon");
+        map.put("vinery", "vinery");
         return Map.copyOf(map);
     }
 
@@ -1319,6 +1356,7 @@ class ModCompatIsolationTest {
         map.put("mcwlights", "Macaw's Lights and Lamps");
         map.put("galosphere", "Galosphere");
         map.put("cobblemon", "Cobblemon");
+        map.put("vinery", "[Let's Do] Vinery");
         return Map.copyOf(map);
     }
 
@@ -1342,8 +1380,8 @@ class ModCompatIsolationTest {
         Set<String> expectedFabricCompatIds = new TreeSet<>(expectedNeoForgeCompatIds);
         expectedFabricCompatIds.removeAll(NEOFORGE_ONLY_COMPAT_MOD_IDS);
 
-        assertEquals(25, expectedNeoForgeCompatIds.size(), "Expected 25 NeoForge optional compat mods");
-        assertEquals(23, expectedFabricCompatIds.size(), "Expected 23 Fabric optional compat mods");
+        assertEquals(26, expectedNeoForgeCompatIds.size(), "Expected 26 NeoForge optional compat mods");
+        assertEquals(24, expectedFabricCompatIds.size(), "Expected 24 Fabric optional compat mods");
 
         // 2. Verify src/main/templates/fabric.mod.json suggests block
         Path fabricModTemplate = repoRoot.resolve("src/main/templates/fabric.mod.json");
@@ -1516,6 +1554,7 @@ class ModCompatIsolationTest {
         map.put("com/mcwlights/", "net/larsmans/infinitybuttons/compat/mcwlights/");
         map.put("net/orcinus/galosphere/", "net/larsmans/infinitybuttons/compat/galosphere/");
         map.put("com/cobblemon/", "net/larsmans/infinitybuttons/compat/cobblemon/");
+        map.put("net/satisfy/vinery/", "net/larsmans/infinitybuttons/compat/vinery/");
         return Map.copyOf(map);
     }
 
@@ -1555,6 +1594,8 @@ class ModCompatIsolationTest {
                 () -> Class.forName("net.orcinus.galosphere.Galosphere"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("com.cobblemon.mod.common.Cobblemon"));
+        assertThrows(ClassNotFoundException.class,
+                () -> Class.forName("net.satisfy.vinery.core.Vinery"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("snownee.jade.api.IWailaPlugin"));
         assertThrows(ClassNotFoundException.class,
@@ -1754,6 +1795,19 @@ class ModCompatIsolationTest {
                 "Expected injected Cobblemon reference in always-loaded CobblemonCompat to be flagged");
         assertTrue(cobblemonViolations.get(0).contains("net.larsmans.infinitybuttons.compat.cobblemon.CobblemonCompat"),
                 "Expected violation message to report CobblemonCompat, got: " + cobblemonViolations);
+
+        CompiledClass leakingVineryCompat = new CompiledClass(
+                "net/larsmans/infinitybuttons/compat/vinery/VineryCompat",
+                new ConstantPoolSnapshot(
+                        List.of("net/satisfy/vinery/core/Vinery"),
+                        List.of("Lnet/satisfy/vinery/core/Vinery;")
+                )
+        );
+        List<String> vineryViolations = findOptionalModViolations(List.of(leakingVineryCompat));
+        assertFalse(vineryViolations.isEmpty(),
+                "Expected injected Vinery reference in always-loaded VineryCompat to be flagged");
+        assertTrue(vineryViolations.get(0).contains("net.larsmans.infinitybuttons.compat.vinery.VineryCompat"),
+                "Expected violation message to report VineryCompat, got: " + vineryViolations);
 
         CompiledClass allowedCreateImpl = new CompiledClass(
                 "net/larsmans/infinitybuttons/compat/create/CreateContraptionCompat",

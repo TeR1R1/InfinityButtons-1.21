@@ -477,5 +477,11 @@
   "block.infinitybuttons.cobblemon_fossil_analyzer_secret_button": "Fossil Analyzer Secret Button",
   "block.infinitybuttons.cobblemon_monitor_secret_button": "Monitor Secret Button",
   "block.infinitybuttons.cobblemon_display_case_secret_button": "Display Case Secret Button",
-  "block.infinitybuttons.cobblemon_gilded_chest_secret_button": "Gilded Chest Secret Button"
+  "block.infinitybuttons.cobblemon_gilded_chest_secret_button": "Gilded Chest Secret Button",
+  "block.infinitybuttons.vinery_wine_box_secret_button": "Wine Box Secret Button",
+  "block.infinitybuttons.vinery_dark_cherry_drawer_secret_button": "Dark Cherry Drawer Secret Button",
+  "block.infinitybuttons.vinery_oak_wine_rack_secret_button": "Oak Wine Rack Secret Button",
+  "block.infinitybuttons.vinery_fermentation_barrel_secret_button": "Fermentation Barrel Secret Button",
+  "block.infinitybuttons.vinery_grapevine_pot_secret_button": "Grapevine Pot Secret Button",
+  "block.infinitybuttons.vinery_storage_pot_secret_button": "Storage Pot Secret Button"
 }

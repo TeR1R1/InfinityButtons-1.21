@@ -477,5 +477,11 @@
   "block.infinitybuttons.cobblemon_fossil_analyzer_secret_button": "Fossilien-Analysator-Geheimknopf",
   "block.infinitybuttons.cobblemon_monitor_secret_button": "Monitor-Geheimknopf",
   "block.infinitybuttons.cobblemon_display_case_secret_button": "Vitrine-Geheimknopf",
-  "block.infinitybuttons.cobblemon_gilded_chest_secret_button": "Vergoldete-Truhe-Geheimknopf"
+  "block.infinitybuttons.cobblemon_gilded_chest_secret_button": "Vergoldete-Truhe-Geheimknopf",
+  "block.infinitybuttons.vinery_wine_box_secret_button": "Weinkiste-Geheimknopf",
+  "block.infinitybuttons.vinery_dark_cherry_drawer_secret_button": "Dunkelkirsch-Schublade-Geheimknopf",
+  "block.infinitybuttons.vinery_oak_wine_rack_secret_button": "Eichen-Weinregal-Geheimknopf",
+  "block.infinitybuttons.vinery_fermentation_barrel_secret_button": "Gärfass-Geheimknopf",
+  "block.infinitybuttons.vinery_grapevine_pot_secret_button": "Weinrebentopf-Geheimknopf",
+  "block.infinitybuttons.vinery_storage_pot_secret_button": "Vorratstopf-Geheimknopf"
 }

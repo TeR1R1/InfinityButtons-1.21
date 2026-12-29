@@ -477,5 +477,11 @@
   "block.infinitybuttons.cobblemon_fossil_analyzer_secret_button": "Botón secreto de analizador de fósiles",
   "block.infinitybuttons.cobblemon_monitor_secret_button": "Botón secreto de monitor",
   "block.infinitybuttons.cobblemon_display_case_secret_button": "Botón secreto de vitrina",
-  "block.infinitybuttons.cobblemon_gilded_chest_secret_button": "Botón secreto de cofre dorado"
+  "block.infinitybuttons.cobblemon_gilded_chest_secret_button": "Botón secreto de cofre dorado",
+  "block.infinitybuttons.vinery_wine_box_secret_button": "Botón secreto de caja de vino",
+  "block.infinitybuttons.vinery_dark_cherry_drawer_secret_button": "Botón secreto de cajón de cerezo oscuro",
+  "block.infinitybuttons.vinery_oak_wine_rack_secret_button": "Botón secreto de botellero de roble",
+  "block.infinitybuttons.vinery_fermentation_barrel_secret_button": "Botón secreto de barril de fermentación",
+  "block.infinitybuttons.vinery_grapevine_pot_secret_button": "Botón secreto de tinaja de vid",
+  "block.infinitybuttons.vinery_storage_pot_secret_button": "Botón secreto de vasija de almacenamiento"
 }

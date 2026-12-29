@@ -477,5 +477,11 @@
   "block.infinitybuttons.cobblemon_fossil_analyzer_secret_button": "化石分析仪秘密按钮",
   "block.infinitybuttons.cobblemon_monitor_secret_button": "监控终端秘密按钮",
   "block.infinitybuttons.cobblemon_display_case_secret_button": "展示柜秘密按钮",
-  "block.infinitybuttons.cobblemon_gilded_chest_secret_button": "鎏金宝箱秘密按钮"
+  "block.infinitybuttons.cobblemon_gilded_chest_secret_button": "鎏金宝箱秘密按钮",
+  "block.infinitybuttons.vinery_wine_box_secret_button": "酒盒秘密按钮",
+  "block.infinitybuttons.vinery_dark_cherry_drawer_secret_button": "深色樱桃木抽屉秘密按钮",
+  "block.infinitybuttons.vinery_oak_wine_rack_secret_button": "橡木酒架秘密按钮",
+  "block.infinitybuttons.vinery_fermentation_barrel_secret_button": "发酵桶秘密按钮",
+  "block.infinitybuttons.vinery_grapevine_pot_secret_button": "葡萄盆秘密按钮",
+  "block.infinitybuttons.vinery_storage_pot_secret_button": "储物陶罐秘密按钮"
 }

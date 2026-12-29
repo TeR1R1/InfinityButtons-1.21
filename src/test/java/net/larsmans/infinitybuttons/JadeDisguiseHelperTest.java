@@ -31,6 +31,8 @@ import net.larsmans.infinitybuttons.compat.galosphere.GalosphereBlocks;
 import net.larsmans.infinitybuttons.compat.galosphere.GalosphereSecretButton;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonBlocks;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonSecretButton;
+import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
+import net.larsmans.infinitybuttons.compat.vinery.VinerySecretButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherStoveSecretButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.CrankButton;
 import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageBlocks;
@@ -784,6 +786,42 @@ class JadeDisguiseHelperTest {
     }
 
     @Test
+    void testVinerySecretButtonsDisguiseCategoryAndFacing() {
+        for (Block block : List.of(
+                constructTestBlock(VineryBlocks.VINERY_WINE_BOX_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(VineryBlocks.VINERY_DARK_CHERRY_DRAWER_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(VineryBlocks.VINERY_OAK_WINE_RACK_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(VineryBlocks.VINERY_FERMENTATION_BARREL_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(VineryBlocks.VINERY_GRAPEVINE_POT_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(VineryBlocks.VINERY_STORAGE_POT_SECRET_BUTTON::createUnregisteredInstance)
+        )) {
+            assertEquals(
+                    DisguiseHelper.Category.SECRET_BUTTON,
+                    DisguiseHelper.getCategory(block),
+                    () -> "Expected SECRET_BUTTON disguise category for " + block.getClass().getSimpleName()
+            );
+            assertNull(
+                    DisguiseHelper.resolveDisguiseState(block.defaultBlockState()),
+                    "Vinery button disguise should resolve to null when vinery is absent"
+            );
+        }
+
+        VinerySecretButton directionalBox = constructTestBlock(() -> new VinerySecretButton(
+                testBlockProperties("vinery_wine_box_disguise_test"),
+                VinerySecretButton.Variant.WINE_BOX,
+                () -> Blocks.FURNACE
+        ));
+        BlockState eastState = directionalBox.defaultBlockState()
+                .setValue(HorizontalDirectionalBlock.FACING, Direction.EAST)
+                .setValue(AbstractSecretButton.PRESSED, true);
+        assertEquals(
+                Blocks.FURNACE.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.EAST),
+                DisguiseHelper.resolveDisguiseState(eastState),
+                "VinerySecretButton disguise target should preserve horizontal FACING direction"
+        );
+    }
+
+    @Test
     void testCrankButtonSyncsSixWayFacingDisguiseTarget() {
         CrankButton crankButton = constructTestBlock(() -> new CrankButton(
                 testBlockProperties("crank_six_way_disguise_test"),
@@ -888,6 +926,20 @@ class JadeDisguiseHelperTest {
         assertNull(
                 ((CobblemonSecretButton) rebuiltMachine).getJadeBlock(),
                 "Codec-rebuilt CobblemonSecretButton must retain lazy cobblemon mod lookup rather than degrading to fallbackDustBlock"
+        );
+
+        VinerySecretButton wineBox = constructTestBlock(() -> new VinerySecretButton(
+                testBlockProperties("vinery_wine_box_codec_test"),
+                VinerySecretButton.Variant.WINE_BOX,
+                () -> Blocks.OAK_PLANKS
+        ));
+        Block rebuiltBox = constructTestBlock(() -> wineBox.codec().codec()
+                .parse(JsonOps.INSTANCE, payload)
+                .getOrThrow());
+        assertTrue(rebuiltBox instanceof VinerySecretButton);
+        assertNull(
+                ((VinerySecretButton) rebuiltBox).getJadeBlock(),
+                "Codec-rebuilt VinerySecretButton must retain lazy vinery mod lookup rather than degrading to fallbackDustBlock"
         );
         //?}
     }

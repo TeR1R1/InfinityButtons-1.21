@@ -36,6 +36,8 @@ import net.larsmans.infinitybuttons.compat.galosphere.GalosphereBlocks;
 import net.larsmans.infinitybuttons.compat.galosphere.GalosphereItems;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonBlocks;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonItems;
+import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
+import net.larsmans.infinitybuttons.compat.vinery.VineryItems;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedItems;
 import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
@@ -61,6 +63,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -92,6 +95,8 @@ class DatapackSemanticsTest {
     private static final String CONVENTION_TAG_PREFIX = "#c:";
     private static final String CHIPPED_INTEROP_RECIPE_PREFIX = MOD_NAMESPACE + "chipped/";
     private static final Set<String> BUILTIN_DATAPACK_NAMESPACES = Set.of("minecraft", InfinityButtons.MOD_ID, "c");
+    // Explicit alias table for third-party mods whose resource namespace differs from their declared modid.
+    private static final Map<String, String> EXTERNAL_NAMESPACE_TO_MOD_ID = Map.of();
     private static final List<String> MINEABLE_BLOCK_TAGS = List.of(
             "minecraft:mineable/pickaxe",
             "minecraft:mineable/axe",
@@ -531,42 +536,196 @@ class DatapackSemanticsTest {
 
     @Test
     void testRootAdvancementBackgroundMatchesTargetVersionAndTextureExists() throws IOException {
-        String resourcePath = "data/infinitybuttons/advancement/root.json";
-        String content;
-        try (InputStream stream = DatapackSemanticsTest.class.getClassLoader().getResourceAsStream(resourcePath)) {
-            assertNotNull(stream, "Expected processed advancement resource on classpath: " + resourcePath);
-            content = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
-        }
-
-        JsonObject root = JsonParser.parseString(content).getAsJsonObject();
-        JsonObject display = root.getAsJsonObject("display");
-        assertNotNull(display, "Expected display object in " + resourcePath);
-        assertTrue(display.has("background") && display.get("background").isJsonPrimitive(),
-                "Expected string display.background in " + resourcePath);
-
-        String background = display.get("background").getAsString();
-        //? if >=1.21.5 {
-        /*String expectedBackground = "infinitybuttons:block/copper_button";
-        *///?} else {
-        String expectedBackground = "infinitybuttons:textures/block/copper_button.png";
-        //?}
-        assertEquals(expectedBackground, background,
-                "Unexpected display.background format in processed " + resourcePath);
-
-        int colonIndex = background.indexOf(':');
-        String namespace = colonIndex >= 0 ? background.substring(0, colonIndex) : "minecraft";
-        String texturePath = colonIndex >= 0 ? background.substring(colonIndex + 1) : background;
-        if (texturePath.startsWith("textures/")) {
-            texturePath = texturePath.substring("textures/".length());
-        }
-        if (texturePath.endsWith(".png")) {
-            texturePath = texturePath.substring(0, texturePath.length() - ".png".length());
-        }
-
         Path repoRoot = findRepositoryRoot();
-        Path textureFile = repoRoot.resolve("src/main/resources/assets/" + namespace + "/textures/" + texturePath + ".png");
-        assertTrue(Files.isRegularFile(textureFile),
-                "Expected advancement background texture file to exist: " + relativePath(repoRoot, textureFile));
+        Path processedResourcesDir = findProcessedMainResourcesDir();
+        Path sourceAdvRoot = repoRoot.resolve("src/main/resources/data/infinitybuttons/advancement");
+        Path processedAdvRoot = processedResourcesDir.resolve("data/infinitybuttons/advancement");
+
+        //? if >=1.21.5 {
+        /*boolean is1215OrNewer = true;
+        String expectedRootBackground = "infinitybuttons:block/copper_button";
+        *///?} else {
+        boolean is1215OrNewer = false;
+        String expectedRootBackground = "infinitybuttons:textures/block/copper_button.png";
+        //?}
+
+        String rootResourcePath = "data/infinitybuttons/advancement/root.json";
+        String rootContent;
+        try (InputStream stream = DatapackSemanticsTest.class.getClassLoader().getResourceAsStream(rootResourcePath)) {
+            assertNotNull(stream, "Expected processed advancement resource on classpath: " + rootResourcePath);
+            rootContent = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
+        }
+        JsonObject rootAdv = JsonParser.parseString(rootContent).getAsJsonObject();
+        JsonObject rootDisplay = rootAdv.getAsJsonObject("display");
+        assertNotNull(rootDisplay, "Expected display object in " + rootResourcePath);
+        assertTrue(rootDisplay.has("background") && rootDisplay.get("background").isJsonPrimitive(),
+                "Expected string display.background in " + rootResourcePath);
+        assertEquals(expectedRootBackground, rootDisplay.get("background").getAsString(),
+                "Unexpected display.background format in processed " + rootResourcePath);
+
+        assertTrue(Files.isDirectory(processedAdvRoot),
+                "Expected processed advancements directory: " + processedAdvRoot);
+
+        Set<String> sourceAdvPaths = collectRelativeJsonPaths(sourceAdvRoot);
+        Set<String> processedAdvPaths = collectRelativeJsonPaths(processedAdvRoot);
+        assertFalse(sourceAdvPaths.isEmpty(), "Expected source advancement JSON files");
+        assertEquals(sourceAdvPaths, processedAdvPaths,
+                "Processed advancements on target classpath must match source advancement set");
+
+        List<String> failures = new ArrayList<>();
+        int gameplayCount = 0;
+        int recipeCount = 0;
+        ClassLoader classLoader = DatapackSemanticsTest.class.getClassLoader();
+        for (String relAdv : processedAdvPaths) {
+            String cpPath = "data/infinitybuttons/advancement/" + relAdv;
+            boolean isRecipeAdv = relAdv.startsWith("recipe/");
+            if (isRecipeAdv) {
+                recipeCount++;
+            } else {
+                gameplayCount++;
+            }
+            try (InputStream stream = classLoader.getResourceAsStream(cpPath)) {
+                if (stream == null) {
+                    failures.add("Processed advancement missing from classpath: " + cpPath);
+                    continue;
+                }
+                JsonObject advJson = JsonParser.parseString(new String(stream.readAllBytes(), StandardCharsets.UTF_8))
+                        .getAsJsonObject();
+                validateProcessedAdvancementObject(cpPath, advJson, is1215OrNewer, isRecipeAdv, repoRoot, failures);
+            }
+        }
+
+        assertTrue(gameplayCount > 0, "Expected processed gameplay advancements to be validated");
+        assertTrue(recipeCount > 0, "Expected processed recipe advancements to be validated");
+        assertTrue(failures.isEmpty(),
+                () -> "Processed advancement validation failures:\n - " + String.join("\n - ", failures));
+    }
+
+    @Test
+    void testProcessedAdvancementValidatorDetectsLegacyBackgroundMissingTextureAndInvalidStructure() {
+        Path repoRoot = findRepositoryRoot();
+
+        JsonObject legacyBgOn1215 = JsonParser.parseString("""
+                {
+                  "display": {
+                    "background": "infinitybuttons:textures/block/copper_button.png"
+                  },
+                  "criteria": {
+                    "tick": { "trigger": "minecraft:tick" }
+                  }
+                }
+                """).getAsJsonObject();
+        List<String> legacyBgFailures = new ArrayList<>();
+        validateProcessedAdvancementObject(
+                "data/infinitybuttons/advancement/root.json",
+                legacyBgOn1215,
+                true,
+                false,
+                repoRoot,
+                legacyBgFailures
+        );
+        assertTrue(legacyBgFailures.stream().anyMatch(msg -> msg.contains("1.21.5+ ClientAsset")),
+                "Expected 1.21.5+ ClientAsset background format error, got: " + legacyBgFailures);
+
+        JsonObject missingTextureAndCriteria = JsonParser.parseString("""
+                {
+                  "display": {
+                    "background": "infinitybuttons:block/does_not_exist_texture"
+                  }
+                }
+                """).getAsJsonObject();
+        List<String> missingFailures = new ArrayList<>();
+        validateProcessedAdvancementObject(
+                "data/infinitybuttons/advancement/recipe/redstone/broken.json",
+                missingTextureAndCriteria,
+                true,
+                true,
+                repoRoot,
+                missingFailures
+        );
+        assertTrue(missingFailures.stream().anyMatch(msg -> msg.contains("missing non-empty 'criteria'")),
+                "Expected missing criteria error, got: " + missingFailures);
+        assertTrue(missingFailures.stream().anyMatch(msg -> msg.contains("missing 'rewards.recipes'")),
+                "Expected missing rewards.recipes error, got: " + missingFailures);
+        assertTrue(missingFailures.stream().anyMatch(msg -> msg.contains("background texture does not exist")),
+                "Expected missing background texture error, got: " + missingFailures);
+    }
+
+    private static void validateProcessedAdvancementObject(
+            String rel,
+            JsonObject root,
+            boolean is1215OrNewer,
+            boolean isRecipeAdvancement,
+            Path repoRoot,
+            List<String> failures
+    ) {
+        if (!root.has("criteria") || !root.get("criteria").isJsonObject()
+                || root.getAsJsonObject("criteria").isEmpty()) {
+            failures.add("Processed advancement missing non-empty 'criteria' object: " + rel);
+        }
+        if (isRecipeAdvancement) {
+            boolean hasRecipes = root.has("rewards")
+                    && root.get("rewards").isJsonObject()
+                    && root.getAsJsonObject("rewards").has("recipes")
+                    && root.getAsJsonObject("rewards").get("recipes").isJsonArray()
+                    && !root.getAsJsonObject("rewards").getAsJsonArray("recipes").isEmpty();
+            if (!hasRecipes) {
+                failures.add("Processed recipe advancement missing 'rewards.recipes' array: " + rel);
+            }
+        }
+        if (root.has("display") && root.get("display").isJsonObject()) {
+            JsonObject display = root.getAsJsonObject("display");
+            if (display.has("background")) {
+                if (!display.get("background").isJsonPrimitive()
+                        || !display.get("background").getAsJsonPrimitive().isString()) {
+                    failures.add("Processed advancement has non-string display.background: " + rel);
+                    return;
+                }
+                String background = display.get("background").getAsString();
+                int colonIndex = background.indexOf(':');
+                String namespace = colonIndex >= 0 ? background.substring(0, colonIndex) : "minecraft";
+                String rawPath = colonIndex >= 0 ? background.substring(colonIndex + 1) : background;
+                boolean hasLegacyPrefixOrSuffix = rawPath.startsWith("textures/") || rawPath.endsWith(".png");
+                if (is1215OrNewer && hasLegacyPrefixOrSuffix) {
+                    failures.add("Processed advancement display.background '" + background
+                            + "' violates 1.21.5+ ClientAsset format (must strip 'textures/' and '.png'): " + rel);
+                } else if (!is1215OrNewer && (!rawPath.startsWith("textures/") || !rawPath.endsWith(".png"))) {
+                    failures.add("Processed advancement display.background '" + background
+                            + "' violates pre-1.21.5 texture path format: " + rel);
+                }
+                String normalizedPath = rawPath;
+                if (normalizedPath.startsWith("textures/")) {
+                    normalizedPath = normalizedPath.substring("textures/".length());
+                }
+                if (normalizedPath.endsWith(".png")) {
+                    normalizedPath = normalizedPath.substring(0, normalizedPath.length() - ".png".length());
+                }
+                if (InfinityButtons.MOD_ID.equals(namespace)) {
+                    Path textureFile = repoRoot.resolve(
+                            "src/main/resources/assets/" + namespace + "/textures/" + normalizedPath + ".png");
+                    if (!Files.isRegularFile(textureFile)) {
+                        failures.add("Processed advancement background texture does not exist (" + background
+                                + " -> " + relativePath(repoRoot, textureFile) + "): " + rel);
+                    }
+                } else if ("minecraft".equals(namespace)) {
+                    String vanillaTexture = "assets/minecraft/textures/" + normalizedPath + ".png";
+                    if (DatapackSemanticsTest.class.getClassLoader().getResource(vanillaTexture) == null) {
+                        failures.add("Processed advancement vanilla background texture does not exist ("
+                                + background + "): " + rel);
+                    }
+                }
+            }
+        }
+    }
+
+    private static Set<String> collectRelativeJsonPaths(Path rootDir) throws IOException {
+        Set<String> relPaths = new TreeSet<>();
+        try (Stream<Path> walk = Files.walk(rootDir)) {
+            walk.filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString().endsWith(".json"))
+                    .forEach(path -> relPaths.add(rootDir.relativize(path).toString().replace('\\', '/')));
+        }
+        return relPaths;
     }
 
     @Test
@@ -623,6 +782,19 @@ class DatapackSemanticsTest {
                 "Expected missing ingredient error, got: " + stonecuttingFailures);
         assertTrue(stonecuttingFailures.stream().anyMatch(msg -> msg.contains("positive integer result.count")),
                 "Expected positive result.count error, got: " + stonecuttingFailures);
+
+        JsonObject unknownRecipeType = JsonParser.parseString("""
+                {
+                  "type": "minecraft:crafting_shapd",
+                  "ingredients": [{"item": "minecraft:stone"}],
+                  "result": {"id": "infinitybuttons:copper_button", "count": 1}
+                }
+                """).getAsJsonObject();
+        List<String> unknownTypeFailures = new ArrayList<>();
+        validateRecipeObject(unknownRecipeType, items, tags, "unknown_type.json", unknownTypeFailures);
+        assertTrue(unknownTypeFailures.stream().anyMatch(msg -> msg.contains("Unsupported or unknown recipe type")
+                        && msg.contains("minecraft:crafting_shapd")),
+                "Expected unknown recipe type error, got: " + unknownTypeFailures);
     }
 
     @Test
@@ -1041,6 +1213,51 @@ class DatapackSemanticsTest {
                 mismatchFailures
         );
         assertFalse(mismatchFailures.isEmpty(), "Expected mismatched dual-loader mod IDs to fail validation");
+
+        JsonObject uncoveredExternalNamespace = JsonParser.parseString("""
+                {
+                  "neoforge:conditions": [
+                    { "type": "neoforge:mod_loaded", "modid": "create" }
+                  ],
+                  "fabric:load_conditions": [
+                    { "condition": "fabric:all_mods_loaded", "values": ["create"] }
+                  ],
+                  "ingredients": [
+                    { "item": "biomesoplenty:rose_quartz_block" }
+                  ]
+                }
+                """).getAsJsonObject();
+        List<String> uncoveredFailures = new ArrayList<>();
+        validateDualLoaderConditionConsistency(
+                "data/infinitybuttons/recipe/fixture_uncovered_ns.json",
+                uncoveredExternalNamespace,
+                uncoveredFailures
+        );
+        assertTrue(uncoveredFailures.stream().anyMatch(msg -> msg.contains("biomesoplenty")),
+                "Expected uncovered external namespace 'biomesoplenty' to fail validation, got: " + uncoveredFailures);
+
+        JsonObject aliasedExternalNamespace = JsonParser.parseString("""
+                {
+                  "neoforge:conditions": [
+                    { "type": "neoforge:mod_loaded", "modid": "example_mod_id" }
+                  ],
+                  "fabric:load_conditions": [
+                    { "condition": "fabric:all_mods_loaded", "values": ["example_mod_id"] }
+                  ],
+                  "ingredients": [
+                    { "item": "example_ns:custom_block" }
+                  ]
+                }
+                """).getAsJsonObject();
+        List<String> aliasValidFailures = new ArrayList<>();
+        validateDualLoaderConditionConsistency(
+                "data/infinitybuttons/recipe/fixture_alias_valid.json",
+                aliasedExternalNamespace,
+                Map.of("example_ns", "example_mod_id"),
+                aliasValidFailures
+        );
+        assertTrue(aliasValidFailures.isEmpty(),
+                () -> "Expected aliased external namespace to pass validation, got: " + aliasValidFailures);
     }
 
     @Test
@@ -1163,6 +1380,15 @@ class DatapackSemanticsTest {
     }
 
     private static void validateDualLoaderConditionConsistency(String rel, JsonObject root, List<String> failures) {
+        validateDualLoaderConditionConsistency(rel, root, EXTERNAL_NAMESPACE_TO_MOD_ID, failures);
+    }
+
+    private static void validateDualLoaderConditionConsistency(
+            String rel,
+            JsonObject root,
+            Map<String, String> namespaceToModIdAliases,
+            List<String> failures
+    ) {
         Set<String> neoForgeMods = extractNeoForgeModConditions(root);
         if (!root.has("neoforge:conditions") || !root.get("neoforge:conditions").isJsonArray()) {
             failures.add("Missing neoforge:conditions array in " + rel);
@@ -1180,6 +1406,50 @@ class DatapackSemanticsTest {
         if (!neoForgeMods.isEmpty() && !fabricMods.isEmpty() && !neoForgeMods.equals(fabricMods)) {
             failures.add("Mismatched dual-loader mod conditions in " + rel
                     + ": neoforge=" + neoForgeMods + ", fabric=" + fabricMods);
+        }
+
+        Set<String> referencedExternalNamespaces = new TreeSet<>();
+        extractReferencedExternalNamespaces(root, referencedExternalNamespaces);
+        for (String namespace : referencedExternalNamespaces) {
+            String requiredModId = namespaceToModIdAliases.getOrDefault(namespace, namespace);
+            if (!neoForgeMods.contains(requiredModId)) {
+                failures.add("External namespace '" + namespace + "' (modid '" + requiredModId
+                        + "') is not covered by neoforge:conditions " + neoForgeMods + " in " + rel);
+            }
+            if (!fabricMods.contains(requiredModId)) {
+                failures.add("External namespace '" + namespace + "' (modid '" + requiredModId
+                        + "') is not covered by fabric:load_conditions " + fabricMods + " in " + rel);
+            }
+        }
+    }
+
+    private static void extractReferencedExternalNamespaces(JsonElement node, Set<String> out) {
+        if (node.isJsonObject()) {
+            for (Map.Entry<String, JsonElement> entry : node.getAsJsonObject().entrySet()) {
+                String key = entry.getKey();
+                if ("neoforge:conditions".equals(key) || "fabric:load_conditions".equals(key)) {
+                    continue;
+                }
+                extractReferencedExternalNamespaces(entry.getValue(), out);
+            }
+            return;
+        }
+        if (node.isJsonArray()) {
+            for (JsonElement child : node.getAsJsonArray()) {
+                extractReferencedExternalNamespaces(child, out);
+            }
+            return;
+        }
+        if (node.isJsonPrimitive() && node.getAsJsonPrimitive().isString()) {
+            String raw = node.getAsString();
+            String normalized = raw.startsWith("#") ? raw.substring(1) : raw;
+            int colon = normalized.indexOf(':');
+            if (colon > 0 && colon < normalized.length() - 1) {
+                String namespace = normalized.substring(0, colon);
+                if (!BUILTIN_DATAPACK_NAMESPACES.contains(namespace)) {
+                    out.add(namespace);
+                }
+            }
         }
     }
 
@@ -1777,6 +2047,8 @@ class DatapackSemanticsTest {
             validateShapelessRecipeStructure(root, rel, failures);
         } else if ("minecraft:stonecutting".equals(type)) {
             validateStonecuttingRecipeStructure(root, rel, failures);
+        } else {
+            failures.add("Unsupported or unknown recipe type '" + type + "': " + rel);
         }
     }
 
@@ -2309,6 +2581,9 @@ class DatapackSemanticsTest {
         for (RegistryEntry<? extends Block> holder : CobblemonBlocks.BLOCKS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
+        for (RegistryEntry<? extends Block> holder : VineryBlocks.BLOCKS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
         //? if neoforge {
         for (RegistryEntry<? extends Block> holder : TwilightForestBlocks.BLOCKS.getEntries()) {
             paths.add(holder.getId().getPath());
@@ -2381,6 +2656,9 @@ class DatapackSemanticsTest {
         for (RegistryEntry<? extends Item> holder : CobblemonItems.ITEMS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
+        for (RegistryEntry<? extends Item> holder : VineryItems.ITEMS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
         //? if neoforge {
         for (RegistryEntry<? extends Item> holder : TwilightForestItems.ITEMS.getEntries()) {
             paths.add(holder.getId().getPath());
@@ -2399,18 +2677,41 @@ class DatapackSemanticsTest {
         return paths;
     }
 
+    @Test
+    void testFindDelegatedLootBlocksDiscoversAllBlocksSourcesDynamically(@TempDir Path tempDir) throws IOException {
+        Path nestedCompatBlocks = tempDir.resolve(
+                "src/main/java/net/larsmans/infinitybuttons/compat/synthetic/SyntheticBlocks.java");
+        Files.createDirectories(nestedCompatBlocks.getParent());
+        Files.writeString(nestedCompatBlocks, """
+                package net.larsmans.infinitybuttons.compat.synthetic;
+                class SyntheticBlocks {
+                    void reg() {
+                        registerBlock("synthetic_wall_torch_button",
+                                () -> new Block(wallTorchSettings(BASE_BLOCK)));
+                    }
+                }
+                """, StandardCharsets.UTF_8);
+
+        Set<String> discovered = findDelegatedLootBlocks(tempDir);
+        assertEquals(Set.of("synthetic_wall_torch_button"), discovered,
+                "Expected dynamic discovery of delegated loot block in nested *Blocks.java");
+    }
+
     private static Set<String> findDelegatedLootBlocks(Path repoRoot) throws IOException {
         Set<String> delegated = new TreeSet<>();
-        List<String> blockSources = List.of(
-                "src/main/java/net/larsmans/infinitybuttons/block/InfinityButtonsBlocks.java",
-                "src/main/java/net/larsmans/infinitybuttons/compat/mynethersdelight/MyNethersDelightBlocks.java",
-                "src/main/java/net/larsmans/infinitybuttons/compat/aether/AetherBlocks.java"
-        );
-        for (String relSource : blockSources) {
-            Path blocksSource = repoRoot.resolve(relSource);
-            if (!Files.isRegularFile(blocksSource)) {
-                continue;
-            }
+        Path javaSourceRoot = repoRoot.resolve("src/main/java");
+        if (!Files.isDirectory(javaSourceRoot)) {
+            return delegated;
+        }
+        List<Path> blockSources;
+        try (Stream<Path> walk = Files.walk(javaSourceRoot)) {
+            blockSources = walk
+                    .filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString().endsWith("Blocks.java"))
+                    .sorted()
+                    .toList();
+        }
+        for (Path blocksSource : blockSources) {
             String source = Files.readString(blocksSource, StandardCharsets.UTF_8);
             Matcher matcher = DELEGATED_LOOT_BLOCK_PATTERN.matcher(source);
             while (matcher.find()) {

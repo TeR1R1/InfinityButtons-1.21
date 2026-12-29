@@ -15,6 +15,8 @@ import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopItems;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonBlocks;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonItems;
+import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
+import net.larsmans.infinitybuttons.compat.vinery.VineryItems;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateItems;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlocks;
@@ -62,6 +64,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -70,6 +73,8 @@ import java.util.TreeSet;
 import java.util.function.Supplier;
 
 public final class TestBlockFactory {
+
+    private static Map<String, Block> cachedAllRegisteredBlocks;
 
     private TestBlockFactory() {
     }
@@ -105,6 +110,7 @@ public final class TestBlockFactory {
         registries.add(FriendsAndFoesBlocks.BLOCKS);
         registries.add(GalosphereBlocks.BLOCKS);
         registries.add(CobblemonBlocks.BLOCKS);
+        registries.add(VineryBlocks.BLOCKS);
         registries.add(HandcraftedBlocks.BLOCKS);
         registries.add(LootrBlocks.BLOCKS);
         registries.add(McwLightsBlocks.BLOCKS);
@@ -130,6 +136,7 @@ public final class TestBlockFactory {
         registries.add(FriendsAndFoesItems.ITEMS);
         registries.add(GalosphereItems.ITEMS);
         registries.add(CobblemonItems.ITEMS);
+        registries.add(VineryItems.ITEMS);
         registries.add(HandcraftedItems.ITEMS);
         registries.add(LootrItems.ITEMS);
         registries.add(McwLightsItems.ITEMS);
@@ -192,7 +199,10 @@ public final class TestBlockFactory {
         return ids;
     }
 
-    public static Map<String, Block> constructAllRegisteredBlocks() {
+    public static synchronized Map<String, Block> constructAllRegisteredBlocks() {
+        if (cachedAllRegisteredBlocks != null) {
+            return cachedAllRegisteredBlocks;
+        }
         Map<String, Block> blocks = new LinkedHashMap<>();
         for (RegistryEntry<? extends Block> entry : InfinityButtonsBlocks.BLOCKS.getEntries()) {
             blocks.put(entry.getId().getPath(), constructTestBlock(entry::get));
@@ -202,7 +212,8 @@ public final class TestBlockFactory {
                 blocks.put(entry.getId().getPath(), constructCompatTestBlock(entry));
             }
         }
-        return blocks;
+        cachedAllRegisteredBlocks = Collections.unmodifiableMap(blocks);
+        return cachedAllRegisteredBlocks;
     }
 
     public static <T extends BlockEntity> BlockEntityType<T> constructTestBlockEntityType(Block... validBlocks) {

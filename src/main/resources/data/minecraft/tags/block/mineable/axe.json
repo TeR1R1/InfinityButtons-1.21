@@ -132,6 +132,26 @@
     {
       "id": "infinitybuttons:mcwlights_framed_torch_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:vinery_wine_box_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:vinery_dark_cherry_drawer_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:vinery_oak_wine_rack_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:vinery_fermentation_barrel_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:vinery_grapevine_pot_secret_button",
+      "required": false
     }
   ]
 }

@@ -60,6 +60,9 @@ import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestCompat;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightJarButton;
 //?}
+import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
+import net.larsmans.infinitybuttons.compat.vinery.VineryCompat;
+import net.larsmans.infinitybuttons.compat.vinery.VinerySecretButton;
 import net.larsmans.infinitybuttons.compat.waystones.WaystonesBlocks;
 import net.larsmans.infinitybuttons.compat.waystones.WaystonesCompat;
 import net.larsmans.infinitybuttons.compat.waystones.WaystonesRunicButton;
@@ -111,6 +114,9 @@ public final class BlockRenderLayerHelper {
         }
         if (block instanceof GalosphereSecretButton galosphereButton) {
             return galosphereButton.isCutout() ? RenderLayer.CUTOUT : null;
+        }
+        if (block instanceof VinerySecretButton vineryButton) {
+            return vineryButton.isCutout() ? RenderLayer.CUTOUT : null;
         }
         return classifyType(block.getClass());
     }
@@ -231,6 +237,9 @@ public final class BlockRenderLayerHelper {
         }
         if (modLoadedPredicate.test(CobblemonCompat.COBBLEMON_MOD_ID)) {
             registerEntries(CobblemonBlocks.BLOCKS.getEntries(), blockResolver, registrar);
+        }
+        if (modLoadedPredicate.test(VineryCompat.VINERY_MOD_ID)) {
+            registerEntries(VineryBlocks.BLOCKS.getEntries(), blockResolver, registrar);
         }
         //? if neoforge {
         if (modLoadedPredicate.test(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID)) {
