@@ -19,6 +19,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 *///?}
 import org.spongepowered.asm.mixin.Mixin;
+//? if >=1.21.5 {
+/*import org.spongepowered.asm.mixin.Unique;
+*///?}
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -114,7 +117,7 @@ public abstract class ChainBlockMixin {
     }
     //?}
 
-    // Update the redstone power positions if a chain in a LanternButton column is removed.
+    // Update the redstone power positions if a chain in a LanternButton column is removed or rotated off the Y axis.
     //? if >=1.21.5 {
     /*@Inject(method = "affectNeighborsAfterRemoval", at = @At("TAIL"))
     private void infinitybuttons$affectNeighborsAfterRemoval(
@@ -125,8 +128,34 @@ public abstract class ChainBlockMixin {
             CallbackInfo ci
     ) {
         if (!((Object) this instanceof ChainBlock self)
-                || state.getValue(RotatedPillarBlock.AXIS) != Direction.Axis.Y
-                || InfinityButtonsUtil.findHangingLanternButton(level, pos) == null) {
+                || state.getValue(RotatedPillarBlock.AXIS) != Direction.Axis.Y) {
+            return;
+        }
+        this.infinitybuttons$updateTopChainNeighbors(level, pos, self);
+    }
+
+    @Inject(method = "onPlace", at = @At("TAIL"))
+    private void infinitybuttons$onPlace(
+            BlockState state,
+            Level level,
+            BlockPos pos,
+            BlockState oldState,
+            boolean movedByPiston,
+            CallbackInfo ci
+    ) {
+        if (level.isClientSide
+                || !((Object) this instanceof ChainBlock self)
+                || !oldState.is(self)
+                || oldState.getValue(RotatedPillarBlock.AXIS) != Direction.Axis.Y
+                || state.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.Y) {
+            return;
+        }
+        this.infinitybuttons$updateTopChainNeighbors(level, pos, self);
+    }
+
+    @Unique
+    private void infinitybuttons$updateTopChainNeighbors(Level level, BlockPos pos, ChainBlock self) {
+        if (InfinityButtonsUtil.findHangingLanternButton(level, pos) == null) {
             return;
         }
         int distance = checkChains(level, pos);

@@ -635,4 +635,82 @@ public class TorchAndLanternChainGameTests {
 
         helper.succeed();
     }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty", timeoutTicks = 200)
+    //?}
+    public static void lanternChainAxisRotationClearsRedstone(GameTestHelper helper) {
+        BlockState verticalChain = Blocks.CHAIN.defaultBlockState().setValue(ChainBlock.AXIS, Direction.Axis.Y);
+        BlockState horizontalXChain = Blocks.CHAIN.defaultBlockState().setValue(ChainBlock.AXIS, Direction.Axis.X);
+        BlockState horizontalZChain = Blocks.CHAIN.defaultBlockState().setValue(ChainBlock.AXIS, Direction.Axis.Z);
+
+        // Column 1 (x=2, z=2): rotate top vertical chain (distance == 0) in-place Y -> X -> Z
+        BlockPos topCeilingPos = new BlockPos(2, 4, 2);
+        BlockPos topColTopChain = new BlockPos(2, 3, 2);
+        BlockPos topColLowChain = new BlockPos(2, 2, 2);
+        BlockPos topColLantern = new BlockPos(2, 1, 2);
+        BlockPos topWireBase = new BlockPos(1, 3, 2);
+        BlockPos topWirePos = new BlockPos(1, 4, 2);
+
+        helper.setBlock(topCeilingPos, Blocks.STONE);
+        helper.setBlock(topColTopChain, verticalChain);
+        helper.setBlock(topColLowChain, verticalChain);
+        helper.setBlock(topColLantern, InfinityButtonsBlocks.LANTERN_LEVER.get().defaultBlockState());
+        helper.setBlock(topWireBase, Blocks.STONE);
+        helper.setBlock(topWirePos, Blocks.REDSTONE_WIRE);
+
+        // Column 2 (x=5, z=2): rotate middle vertical chain (distance == 1) in-place Y -> Z
+        BlockPos midCeilingPos = new BlockPos(5, 5, 2);
+        BlockPos midColTopChain = new BlockPos(5, 4, 2);
+        BlockPos midColMidChain = new BlockPos(5, 3, 2);
+        BlockPos midColLowChain = new BlockPos(5, 2, 2);
+        BlockPos midColLantern = new BlockPos(5, 1, 2);
+        BlockPos midWireBase = new BlockPos(4, 4, 2);
+        BlockPos midWirePos = new BlockPos(4, 5, 2);
+
+        helper.setBlock(midCeilingPos, Blocks.STONE);
+        helper.setBlock(midColTopChain, verticalChain);
+        helper.setBlock(midColMidChain, verticalChain);
+        helper.setBlock(midColLowChain, verticalChain);
+        helper.setBlock(midColLantern, InfinityButtonsBlocks.LANTERN_LEVER.get().defaultBlockState());
+        helper.setBlock(midWireBase, Blocks.STONE);
+        helper.setBlock(midWirePos, Blocks.REDSTONE_WIRE);
+
+        Player player = GameTestBlockSupport.makePlayer(helper, GameType.SURVIVAL);
+        GameTestBlockSupport.useWithoutItemOnFace(helper, topColLantern, player, Direction.NORTH);
+        GameTestBlockSupport.useWithoutItemOnFace(helper, midColLantern, player, Direction.NORTH);
+
+        if (!GameTestBlockSupport.checkProperty(helper, topColLantern, LanternButton.PRESSED, true, "Top-rotation lantern lever pressed")
+                || !GameTestBlockSupport.checkSignal(helper, topColTopChain, Direction.DOWN, 15, 15, "Top-rotation top chain powered")
+                || !GameTestBlockSupport.checkProperty(helper, topWirePos, RedStoneWireBlock.POWER, 15, "Top-rotation ceiling wire powered")
+                || !GameTestBlockSupport.checkProperty(helper, midColLantern, LanternButton.PRESSED, true, "Mid-rotation lantern lever pressed")
+                || !GameTestBlockSupport.checkSignal(helper, midColTopChain, Direction.DOWN, 15, 15, "Mid-rotation top chain powered")
+                || !GameTestBlockSupport.checkProperty(helper, midWirePos, RedStoneWireBlock.POWER, 15, "Mid-rotation ceiling wire powered")) {
+            return;
+        }
+
+        // Rotate top chain in-place from Y to X
+        helper.setBlock(topColTopChain, horizontalXChain);
+        if (!GameTestBlockSupport.checkProperty(helper, topColLantern, LanternButton.PRESSED, true, "Top-rotation lantern lever stays pressed")
+                || !GameTestBlockSupport.checkSignal(helper, topColTopChain, Direction.DOWN, 0, 0, "Rotated top chain stops emitting")
+                || !GameTestBlockSupport.checkProperty(helper, topWirePos, RedStoneWireBlock.POWER, 0, "Rotating top chain clears ceiling wire immediately")) {
+            return;
+        }
+
+        // Rotating between horizontal axes (X -> Z) keeps ceiling wire at 0
+        helper.setBlock(topColTopChain, horizontalZChain);
+        if (!GameTestBlockSupport.checkProperty(helper, topWirePos, RedStoneWireBlock.POWER, 0, "Horizontal X->Z chain rotation keeps ceiling wire at 0")) {
+            return;
+        }
+
+        // Rotate middle chain in-place from Y to Z
+        helper.setBlock(midColMidChain, horizontalZChain);
+        if (!GameTestBlockSupport.checkProperty(helper, midColLantern, LanternButton.PRESSED, true, "Mid-rotation lantern lever stays pressed")
+                || !GameTestBlockSupport.checkSignal(helper, midColTopChain, Direction.DOWN, 0, 0, "Top chain above rotated mid chain stops emitting")
+                || !GameTestBlockSupport.checkProperty(helper, midWirePos, RedStoneWireBlock.POWER, 0, "Rotating middle chain clears ceiling wire immediately")) {
+            return;
+        }
+
+        helper.succeed();
+    }
 }
