@@ -1,5 +1,7 @@
 package net.larsmans.infinitybuttons.compat.exposure;
 
+import net.larsmans.infinitybuttons.util.AnimationMath;
+
 /**
  * Pure mathematical easing curves and pose solvers for Exposure optical-mechanical buttons.
  * Free of any client-only imports so it can be unit-tested headlessly and shared safely.
@@ -23,37 +25,15 @@ public final class ExposureOpticalAnimation {
     }
 
     public static float clamp01(float value) {
-        if (value <= 0.0f) {
-            return 0.0f;
-        }
-        return Math.min(value, 1.0f);
+        return AnimationMath.clamp01(value);
     }
 
     public static float easeOutCubic(float t) {
-        float x = clamp01(t);
-        float inv = 1.0f - x;
-        return 1.0f - inv * inv * inv;
+        return AnimationMath.easeOutCubic(t);
     }
 
     public static float easeInOutSine(float t) {
-        float x = clamp01(t);
-        return (float) (-(Math.cos(Math.PI * x) - 1.0) * 0.5);
-    }
-
-    public static float easeOutBack(float t, float overshoot) {
-        float x = clamp01(t);
-        float c1 = Math.max(0.0f, overshoot);
-        float c3 = c1 + 1.0f;
-        float u = x - 1.0f;
-        return 1.0f + c3 * u * u * u + c1 * u * u;
-    }
-
-    public static float dampedSpringImpulse(float ticks, float frequency, float damping) {
-        if (ticks <= 0.0f) {
-            return 0.0f;
-        }
-        double env = Math.exp(-Math.max(0.0f, damping) * ticks);
-        return (float) (env * Math.sin(frequency * ticks));
+        return AnimationMath.easeInOutSine(t);
     }
 
     public static OpticalPose solvePose(

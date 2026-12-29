@@ -9,7 +9,6 @@ import net.larsmans.infinitybuttons.util.AnimationMath;
  */
 public final class BopFantasyAnimation {
 
-    private static final float TWO_PI = (float) (Math.PI * 2.0);
     /** Outer emissive overlay half-extent in block units ({@code 4.08 / 16}). */
     public static final float OVERLAY_HALF_EXTENT_BLOCKS = 4.08f / 16.0f;
 
@@ -49,17 +48,7 @@ public final class BopFantasyAnimation {
      * Damped elastic ease-out curve for squishy organic rebound (glowshroom cap & porous flesh).
      */
     public static float easeOutElastic(float t, float amplitude, float period) {
-        float x = clamp01(t);
-        if (x <= 0.0f) {
-            return 0.0f;
-        }
-        if (x >= 1.0f) {
-            return 1.0f;
-        }
-        float p = Math.max(0.05f, period);
-        float a = Math.max(1.0f, amplitude);
-        float s = (float) (p / TWO_PI * Math.asin(1.0f / a));
-        return (float) (a * Math.pow(2.0, -10.0 * x) * Math.sin((x - s) * TWO_PI / p) + 1.0);
+        return AnimationMath.easeOutElastic(t, amplitude, period);
     }
 
     /**

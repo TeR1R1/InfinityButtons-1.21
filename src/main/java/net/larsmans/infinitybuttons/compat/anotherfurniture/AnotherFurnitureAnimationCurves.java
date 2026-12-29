@@ -1,5 +1,7 @@
 package net.larsmans.infinitybuttons.compat.anotherfurniture;
 
+import net.larsmans.infinitybuttons.util.AnimationMath;
+
 /**
  * Pure-math nonlinear easing and animation curve evaluator for Another Furniture
  * interactive furniture mechanism buttons. Kept strictly in common code with zero client-only
@@ -14,28 +16,19 @@ public final class AnotherFurnitureAnimationCurves {
     }
 
     public static float clamp01(float t) {
-        if (t <= 0.0f) {
-            return 0.0f;
-        }
-        return Math.min(t, 1.0f);
+        return AnimationMath.clamp01(t);
     }
 
     public static float easeOutCubic(float t) {
-        float x = clamp01(t);
-        float inv = 1.0f - x;
-        return 1.0f - inv * inv * inv;
+        return AnimationMath.easeOutCubic(t);
     }
 
     public static float easeInOutSine(float t) {
-        float x = clamp01(t);
-        return (float) (-(Math.cos(Math.PI * x) - 1.0) * 0.5);
+        return AnimationMath.easeInOutSine(t);
     }
 
     public static float easeOutBack(float t, float overshoot) {
-        float x = clamp01(t);
-        float c3 = overshoot + 1.0f;
-        float xm1 = x - 1.0f;
-        return 1.0f + c3 * xm1 * xm1 * xm1 + overshoot * xm1 * xm1;
+        return AnimationMath.easeOutBack(t, overshoot);
     }
 
     /**
