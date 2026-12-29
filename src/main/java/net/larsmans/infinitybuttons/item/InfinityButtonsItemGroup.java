@@ -35,6 +35,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Function;
 
 public class InfinityButtonsItemGroup {
 
@@ -55,17 +56,26 @@ public class InfinityButtonsItemGroup {
             "deepslate_brick_secret_button", "cracked_deepslate_brick_secret_button",
             "deepslate_tile_secret_button", "cracked_deepslate_tile_secret_button");
 
-    private static void buildContents(CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output output) {
+    static void buildContents(CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output output) {
+        buildContents(BuiltInRegistries.ITEM, BuiltInRegistries.ITEM::getKey, BuiltInRegistries.BLOCK::getKey, output);
+    }
+
+    static void buildContents(
+            Iterable<Item> registryItems,
+            Function<Item, ResourceLocation> itemIdLookup,
+            Function<Block, ResourceLocation> blockIdLookup,
+            CreativeModeTab.Output output
+    ) {
         List<Item> items = new ArrayList<>();
-        for (Item item : BuiltInRegistries.ITEM) {
-            ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+        for (Item item : registryItems) {
+            ResourceLocation id = itemIdLookup.apply(item);
             if (id != null && id.getNamespace().equals(InfinityButtons.MOD_ID)) {
                 items.add(item);
             }
         }
-        items.sort(Comparator.comparing(InfinityButtonsItemGroup::rank)
+        items.sort(Comparator.comparing((Item item) -> rank(item, blockIdLookup))
                 .thenComparing(o -> {
-                    ResourceLocation id = BuiltInRegistries.ITEM.getKey(o);
+                    ResourceLocation id = itemIdLookup.apply(o);
                     return id != null ? id.getPath() : "";
                 }));
         for (Item item : items) {
@@ -73,7 +83,11 @@ public class InfinityButtonsItemGroup {
         }
     }
 
-    private static String rank(Item item) {
+    static String rank(Item item) {
+        return rank(item, BuiltInRegistries.BLOCK::getKey);
+    }
+
+    static String rank(Item item, Function<Block, ResourceLocation> blockIdLookup) {
         Block block = Block.byItem(item);
         if (block instanceof AbstractSmallButton smallButton) {
             if (smallButton.isLarge()) {
@@ -85,7 +99,7 @@ public class InfinityButtonsItemGroup {
         } else if (block instanceof AbstractSecretButton) {
             if (block instanceof BookshelfSecretButton) {
                 return "DA";
-            } else if (BEFORE_PLANKS.contains(Objects.requireNonNull(BuiltInRegistries.BLOCK.getKey(block)).getPath())) {
+            } else if (BEFORE_PLANKS.contains(Objects.requireNonNull(blockIdLookup.apply(block)).getPath())) {
                 return "DB";
             } else if (block instanceof PlankSecretButton) {
                 return "DC";

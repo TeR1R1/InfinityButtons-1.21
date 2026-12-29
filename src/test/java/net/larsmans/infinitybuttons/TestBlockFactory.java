@@ -235,4 +235,19 @@ public final class TestBlockFactory {
         *///?}
         return props;
     }
+
+    public static <T extends Item> T constructTestItem(Supplier<T> factory) {
+        return constructOnRegistry(BuiltInRegistries.ITEM, factory);
+    }
+
+    public static Item.Properties testItemProperties(String name) {
+        return withTestItemId(new Item.Properties(), name);
+    }
+
+    public static Item.Properties withTestItemId(Item.Properties props, String name) {
+        //? if >=1.21.4 {
+        /*props.setId(ResourceKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, name)));
+        *///?}
+        return props;
+    }
 }
