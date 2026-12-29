@@ -473,6 +473,10 @@
     {
       "id": "infinitybuttons:cobblemon_gilded_chest_secret_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:vinery_storage_pot_secret_button",
+      "required": false
     }
   ]
 }

@@ -477,5 +477,11 @@
   "block.infinitybuttons.cobblemon_fossil_analyzer_secret_button": "Fossielanalysator geheime knop",
   "block.infinitybuttons.cobblemon_monitor_secret_button": "Monitor geheime knop",
   "block.infinitybuttons.cobblemon_display_case_secret_button": "Vitrine geheime knop",
-  "block.infinitybuttons.cobblemon_gilded_chest_secret_button": "Vergulde kist geheime knop"
+  "block.infinitybuttons.cobblemon_gilded_chest_secret_button": "Vergulde kist geheime knop",
+  "block.infinitybuttons.vinery_wine_box_secret_button": "Wijnkist geheime knop",
+  "block.infinitybuttons.vinery_dark_cherry_drawer_secret_button": "Donkere kersenhouten lade geheime knop",
+  "block.infinitybuttons.vinery_oak_wine_rack_secret_button": "Eiken wijnrek geheime knop",
+  "block.infinitybuttons.vinery_fermentation_barrel_secret_button": "Fermentatievat geheime knop",
+  "block.infinitybuttons.vinery_grapevine_pot_secret_button": "Wijnstokpot geheime knop",
+  "block.infinitybuttons.vinery_storage_pot_secret_button": "Opslagpot geheime knop"
 }

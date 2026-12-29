@@ -132,7 +132,8 @@ class DualSidedIsolationTest {
                 "friendsandfoes",
                 "mcwlights",
                 "galosphere",
-                "cobblemon"
+                "cobblemon",
+                "vinery"
         ));
         //? if neoforge {
         expectedCompatSubpackages.add("twilightforest");
@@ -231,7 +232,8 @@ class DualSidedIsolationTest {
                 "net/larsmans/infinitybuttons/compat/friendsandfoes/FriendsAndFoesCompat",
                 "net/larsmans/infinitybuttons/compat/mcwlights/McwLightsCompat",
                 "net/larsmans/infinitybuttons/compat/galosphere/GalosphereCompat",
-                "net/larsmans/infinitybuttons/compat/cobblemon/CobblemonCompat"
+                "net/larsmans/infinitybuttons/compat/cobblemon/CobblemonCompat",
+                "net/larsmans/infinitybuttons/compat/vinery/VineryCompat"
         );
         for (String internalName : expectedCommon) {
             assertFalse(

@@ -477,5 +477,11 @@
   "block.infinitybuttons.cobblemon_fossil_analyzer_secret_button": "화석 분석기 비밀 버튼",
   "block.infinitybuttons.cobblemon_monitor_secret_button": "모니터 비밀 버튼",
   "block.infinitybuttons.cobblemon_display_case_secret_button": "진열장 비밀 버튼",
-  "block.infinitybuttons.cobblemon_gilded_chest_secret_button": "도금된 상자 비밀 버튼"
+  "block.infinitybuttons.cobblemon_gilded_chest_secret_button": "도금된 상자 비밀 버튼",
+  "block.infinitybuttons.vinery_wine_box_secret_button": "와인 상자 비밀 버튼",
+  "block.infinitybuttons.vinery_dark_cherry_drawer_secret_button": "어두운 벚나무 서랍 비밀 버튼",
+  "block.infinitybuttons.vinery_oak_wine_rack_secret_button": "참나무 와인 선반 비밀 버튼",
+  "block.infinitybuttons.vinery_fermentation_barrel_secret_button": "숙성 통 비밀 버튼",
+  "block.infinitybuttons.vinery_grapevine_pot_secret_button": "포도 덩굴 통 비밀 버튼",
+  "block.infinitybuttons.vinery_storage_pot_secret_button": "저장 항아리 비밀 버튼"
 }
