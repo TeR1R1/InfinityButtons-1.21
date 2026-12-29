@@ -466,5 +466,11 @@
   "block.infinitybuttons.mcwlights_bell_lantern_button": "Glockenlaternen-Geheimknopf",
   "block.infinitybuttons.mcwlights_festive_lantern_button": "Festlaternen-Geheimknopf",
   "block.infinitybuttons.mcwlights_framed_torch_button": "Gerahmter Fackel-Geheimknopf",
-  "block.infinitybuttons.mcwlights_golden_candle_holder_button": "Goldener Kerzenhalter-Geheimknopf"
+  "block.infinitybuttons.mcwlights_golden_candle_holder_button": "Goldener Kerzenhalter-Geheimknopf",
+  "block.infinitybuttons.galosphere_burrow_anchor_secret_button": "Bauanker-Geheimknopf",
+  "block.infinitybuttons.galosphere_combustion_table_secret_button": "Verbrennungstisch-Geheimknopf",
+  "block.infinitybuttons.galosphere_chandelier_button": "Kronleuchter-Geheimknopf",
+  "block.infinitybuttons.galosphere_pink_salt_lamp_button": "Rosa Salzlampe-Geheimknopf",
+  "block.infinitybuttons.galosphere_lumiere_lamp_secret_button": "Lumiere-Lampe-Geheimknopf",
+  "block.infinitybuttons.galosphere_allurite_lamp_secret_button": "Allurit-Lampe-Geheimknopf"
 }

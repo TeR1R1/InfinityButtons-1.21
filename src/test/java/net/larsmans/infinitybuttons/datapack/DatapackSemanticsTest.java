@@ -32,6 +32,8 @@ import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightItems;
 import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesBlocks;
 import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesItems;
+import net.larsmans.infinitybuttons.compat.galosphere.GalosphereBlocks;
+import net.larsmans.infinitybuttons.compat.galosphere.GalosphereItems;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedItems;
 import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
@@ -2299,6 +2301,9 @@ class DatapackSemanticsTest {
         for (RegistryEntry<? extends Block> holder : McwLightsBlocks.BLOCKS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
+        for (RegistryEntry<? extends Block> holder : GalosphereBlocks.BLOCKS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
         //? if neoforge {
         for (RegistryEntry<? extends Block> holder : TwilightForestBlocks.BLOCKS.getEntries()) {
             paths.add(holder.getId().getPath());
@@ -2363,6 +2368,9 @@ class DatapackSemanticsTest {
             paths.add(holder.getId().getPath());
         }
         for (RegistryEntry<? extends Item> holder : McwLightsItems.ITEMS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        for (RegistryEntry<? extends Item> holder : GalosphereItems.ITEMS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
         //? if neoforge {

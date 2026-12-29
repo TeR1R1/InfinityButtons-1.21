@@ -5,6 +5,7 @@ import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.compat.core.AbstractAnimatedCompatBlockEntity;
 import net.larsmans.infinitybuttons.compat.core.AbstractAnimatedCompatButton;
+import net.larsmans.infinitybuttons.compat.core.CompatSoundHelper;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -265,17 +266,17 @@ public class AetherCelestialButton extends AbstractAnimatedCompatButton {
     protected SoundEvent getClickSound(boolean pressed) {
         return switch (this.variant) {
             case BLUE_AERCLOUD -> pressed
-                    ? AetherSoundHelper.resolve(
+                    ? CompatSoundHelper.resolve(
                             AetherSoundHelper.SOUND_BLUE_AERCLOUD_BOUNCE,
                             SoundEvents.SLIME_BLOCK_FALL)
                     : SoundEvents.WOOL_PLACE;
             case AETHER_ALTAR -> pressed
-                    ? AetherSoundHelper.resolve(
+                    ? CompatSoundHelper.resolve(
                             AetherSoundHelper.SOUND_ALTAR_CRACKLE,
                             SoundEvents.ENCHANTMENT_TABLE_USE)
                     : SoundEvents.AMETHYST_BLOCK_CHIME;
             case CHEST_MIMIC -> pressed
-                    ? AetherSoundHelper.resolve(
+                    ? CompatSoundHelper.resolve(
                             AetherSoundHelper.SOUND_CHEST_MIMIC_OPEN,
                             SoundEvents.CHEST_OPEN)
                     : SoundEvents.CHEST_CLOSE;

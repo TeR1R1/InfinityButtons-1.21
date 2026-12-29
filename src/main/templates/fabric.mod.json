@@ -60,6 +60,7 @@
     "toms_storage": "*",
     "lootr": "*",
     "friendsandfoes": "*",
-    "mcwlights": "*"
+    "mcwlights": "*",
+    "galosphere": "*"
   }
 }

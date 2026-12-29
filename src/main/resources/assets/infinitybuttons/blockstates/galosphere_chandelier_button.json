@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "pressed=false,facing=north": {
+      "model": "galosphere:block/chandelier"
+    },
+    "pressed=false,facing=east": {
+      "model": "galosphere:block/chandelier",
+      "y": 90
+    },
+    "pressed=false,facing=south": {
+      "model": "galosphere:block/chandelier",
+      "y": 180
+    },
+    "pressed=false,facing=west": {
+      "model": "galosphere:block/chandelier",
+      "y": 270
+    },
+    "pressed=true,facing=north": {
+      "model": "galosphere:block/soul_chandelier"
+    },
+    "pressed=true,facing=east": {
+      "model": "galosphere:block/soul_chandelier",
+      "y": 90
+    },
+    "pressed=true,facing=south": {
+      "model": "galosphere:block/soul_chandelier",
+      "y": 180
+    },
+    "pressed=true,facing=west": {
+      "model": "galosphere:block/soul_chandelier",
+      "y": 270
+    }
+  }
+}

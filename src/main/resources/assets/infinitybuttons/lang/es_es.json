@@ -466,5 +466,11 @@
   "block.infinitybuttons.mcwlights_bell_lantern_button": "Botón secreto de farol campana",
   "block.infinitybuttons.mcwlights_festive_lantern_button": "Botón secreto de farol festivo",
   "block.infinitybuttons.mcwlights_framed_torch_button": "Botón secreto de antorcha enmarcada",
-  "block.infinitybuttons.mcwlights_golden_candle_holder_button": "Botón secreto de candelabro dorado"
+  "block.infinitybuttons.mcwlights_golden_candle_holder_button": "Botón secreto de candelabro dorado",
+  "block.infinitybuttons.galosphere_burrow_anchor_secret_button": "Botón secreto de ancla de madriguera",
+  "block.infinitybuttons.galosphere_combustion_table_secret_button": "Botón secreto de mesa de combustión",
+  "block.infinitybuttons.galosphere_chandelier_button": "Botón secreto de candelabro colgante",
+  "block.infinitybuttons.galosphere_pink_salt_lamp_button": "Botón secreto de lámpara de sal rosa",
+  "block.infinitybuttons.galosphere_lumiere_lamp_secret_button": "Botón secreto de lámpara de lumiere",
+  "block.infinitybuttons.galosphere_allurite_lamp_secret_button": "Botón secreto de lámpara de alurita"
 }

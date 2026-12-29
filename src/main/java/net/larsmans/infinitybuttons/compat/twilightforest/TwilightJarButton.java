@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
+import net.larsmans.infinitybuttons.compat.core.CompatSoundHelper;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -52,18 +53,18 @@ public class TwilightJarButton extends AbstractHorizontalButton implements Simpl
 
     public enum JarType {
         FIREFLY(
-                TwilightSoundHelper.tfSoundId("block.twilightforest.jar.wiggle"),
+                CompatSoundHelper.soundId(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, "block.twilightforest.jar.wiggle"),
                 SoundEvents.AMETHYST_BLOCK_CHIME,
-                TwilightSoundHelper.tfSoundId("block.twilightforest.jar.lid_swap"),
+                CompatSoundHelper.soundId(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, "block.twilightforest.jar.lid_swap"),
                 SoundEvents.WOODEN_BUTTON_CLICK_OFF,
                 10,
                 15,
                 1.15f
         ),
         CICADA(
-                TwilightSoundHelper.tfSoundId("block.twilightforest.cicada"),
+                CompatSoundHelper.soundId(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, "block.twilightforest.cicada"),
                 SoundEvents.NOTE_BLOCK_CHIME.value(),
-                TwilightSoundHelper.tfSoundId("block.twilightforest.jar.lid_swap"),
+                CompatSoundHelper.soundId(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, "block.twilightforest.jar.lid_swap"),
                 SoundEvents.WOODEN_BUTTON_CLICK_OFF,
                 0,
                 6,
@@ -117,11 +118,11 @@ public class TwilightJarButton extends AbstractHorizontalButton implements Simpl
         }
 
         public SoundEvent resolvePressSound() {
-            return TwilightSoundHelper.resolve(this.pressSoundId, this.pressFallbackSound);
+            return CompatSoundHelper.resolve(this.pressSoundId, this.pressFallbackSound);
         }
 
         public SoundEvent resolveReleaseSound() {
-            return TwilightSoundHelper.resolve(this.releaseSoundId, this.releaseFallbackSound);
+            return CompatSoundHelper.resolve(this.releaseSoundId, this.releaseFallbackSound);
         }
 
         public float pressPitch() {
@@ -273,10 +274,10 @@ public class TwilightJarButton extends AbstractHorizontalButton implements Simpl
         if (pressed) {
             // Verified Twilight Forest jar wiggle / cicada chirp (with vanilla fallback)
             level.playSound(player, pos, this.getClickSound(true), SoundSource.BLOCKS,
-                    0.74f, randomizePitch ? TwilightSoundHelper.randomPitch(random, this.jarType.pressPitch(), 0.14f) : this.jarType.pressPitch());
+                    0.74f, randomizePitch ? CompatSoundHelper.randomPitch(random, this.jarType.pressPitch(), 0.14f) : this.jarType.pressPitch());
         } else {
             level.playSound(player, pos, this.getClickSound(false), SoundSource.BLOCKS,
-                    0.42f, randomizePitch ? TwilightSoundHelper.randomPitch(random, 0.88f, 0.10f) : 0.88f);
+                    0.42f, randomizePitch ? CompatSoundHelper.randomPitch(random, 0.88f, 0.10f) : 0.88f);
         }
     }
 
@@ -294,16 +295,16 @@ public class TwilightJarButton extends AbstractHorizontalButton implements Simpl
         if (pressed) {
             // Tactile wooden cork depression pop
             ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.WOODEN_BUTTON_CLICK_ON,
-                    0.36f, TwilightSoundHelper.randomPitch(random, 1.28f, 0.10f));
+                    0.36f, CompatSoundHelper.randomPitch(random, 1.28f, 0.10f));
             // Delicate glass resonance chime
             SoundEvent chime = this.jarType == JarType.FIREFLY
                     ? SoundEvents.AMETHYST_CLUSTER_STEP
                     : SoundEvents.GLASS_HIT;
             ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, chime,
-                    0.24f, TwilightSoundHelper.randomPitch(random, 1.62f, 0.12f));
+                    0.24f, CompatSoundHelper.randomPitch(random, 1.62f, 0.12f));
         } else {
             ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.WOODEN_PRESSURE_PLATE_CLICK_OFF,
-                    0.22f, TwilightSoundHelper.randomPitch(random, 1.12f, 0.08f));
+                    0.22f, CompatSoundHelper.randomPitch(random, 1.12f, 0.08f));
         }
     }
 

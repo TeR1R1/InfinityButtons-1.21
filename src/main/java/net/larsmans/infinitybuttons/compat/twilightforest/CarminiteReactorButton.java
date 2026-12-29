@@ -4,6 +4,7 @@ package net.larsmans.infinitybuttons.compat.twilightforest;
 import com.mojang.serialization.MapCodec;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
+import net.larsmans.infinitybuttons.compat.core.CompatSoundHelper;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -36,9 +37,9 @@ import java.util.function.Supplier;
 public class CarminiteReactorButton extends AbstractSecretButton {
 
     public static final ResourceLocation PRESS_SOUND_ID =
-            TwilightSoundHelper.tfSoundId("block.twilightforest.reactor.ambient");
+            CompatSoundHelper.soundId(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, "block.twilightforest.reactor.ambient");
     public static final ResourceLocation RELEASE_SOUND_ID =
-            TwilightSoundHelper.tfSoundId("block.twilightforest.door.reappear");
+            CompatSoundHelper.soundId(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, "block.twilightforest.door.reappear");
 
     private static final VoxelShape FULL_BLOCK = Shapes.block();
     private static final VoxelShape PRESSED_NORTH = Shapes.or(
@@ -110,8 +111,8 @@ public class CarminiteReactorButton extends AbstractSecretButton {
     @Override
     protected SoundEvent getClickSound(boolean pressed) {
         return pressed
-                ? TwilightSoundHelper.resolve(PRESS_SOUND_ID, SoundEvents.BEACON_ACTIVATE)
-                : TwilightSoundHelper.resolve(RELEASE_SOUND_ID, SoundEvents.BEACON_DEACTIVATE);
+                ? CompatSoundHelper.resolve(PRESS_SOUND_ID, SoundEvents.BEACON_ACTIVATE)
+                : CompatSoundHelper.resolve(RELEASE_SOUND_ID, SoundEvents.BEACON_DEACTIVATE);
     }
 
     @Override
@@ -126,10 +127,10 @@ public class CarminiteReactorButton extends AbstractSecretButton {
         if (pressed) {
             // Verified Twilight Forest Carminite Reactor hum (with vanilla beacon fallback)
             level.playSound(player, pos, this.getClickSound(true), SoundSource.BLOCKS,
-                    0.82f, randomizePitch ? TwilightSoundHelper.randomPitch(random, 1.12f, 0.14f) : 1.12f);
+                    0.82f, randomizePitch ? CompatSoundHelper.randomPitch(random, 1.12f, 0.14f) : 1.12f);
         } else {
             level.playSound(null, pos, this.getClickSound(false), SoundSource.BLOCKS,
-                    0.58f, randomizePitch ? TwilightSoundHelper.randomPitch(random, 0.90f, 0.10f) : 0.90f);
+                    0.58f, randomizePitch ? CompatSoundHelper.randomPitch(random, 0.90f, 0.10f) : 0.90f);
         }
     }
 
@@ -147,13 +148,13 @@ public class CarminiteReactorButton extends AbstractSecretButton {
         if (pressed) {
             // Deep stone/redstone mechanism latch click
             ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.STONE_BUTTON_CLICK_ON,
-                    0.42f, TwilightSoundHelper.randomPitch(random, 0.82f, 0.12f));
+                    0.42f, CompatSoundHelper.randomPitch(random, 0.82f, 0.12f));
             // Arcane energy surge resonance
             ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.RESPAWN_ANCHOR_CHARGE,
-                    0.26f, TwilightSoundHelper.randomPitch(random, 1.48f, 0.12f));
+                    0.26f, CompatSoundHelper.randomPitch(random, 1.48f, 0.12f));
         } else {
             ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, SoundEvents.STONE_BUTTON_CLICK_OFF,
-                    0.30f, TwilightSoundHelper.randomPitch(random, 0.86f, 0.08f));
+                    0.30f, CompatSoundHelper.randomPitch(random, 0.86f, 0.08f));
         }
     }
 

@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "pressed=false,facing=north": {
+      "model": "galosphere:block/pink_salt_lamp"
+    },
+    "pressed=false,facing=east": {
+      "model": "galosphere:block/pink_salt_lamp",
+      "y": 90
+    },
+    "pressed=false,facing=south": {
+      "model": "galosphere:block/pink_salt_lamp",
+      "y": 180
+    },
+    "pressed=false,facing=west": {
+      "model": "galosphere:block/pink_salt_lamp",
+      "y": 270
+    },
+    "pressed=true,facing=north": {
+      "model": "galosphere:block/pink_salt_lamp"
+    },
+    "pressed=true,facing=east": {
+      "model": "galosphere:block/pink_salt_lamp",
+      "y": 90
+    },
+    "pressed=true,facing=south": {
+      "model": "galosphere:block/pink_salt_lamp",
+      "y": 180
+    },
+    "pressed=true,facing=west": {
+      "model": "galosphere:block/pink_salt_lamp",
+      "y": 270
+    }
+  }
+}

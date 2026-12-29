@@ -5,6 +5,7 @@ import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.compat.core.AbstractAnimatedCompatBlockEntity;
 import net.larsmans.infinitybuttons.compat.core.AbstractAnimatedCompatButton;
+import net.larsmans.infinitybuttons.compat.core.CompatSoundHelper;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -210,7 +211,7 @@ public class ExposureOpticalButton extends AbstractAnimatedCompatButton {
 
     @Override
     protected SoundEvent getClickSound(boolean pressed) {
-        return ExposureSoundHelper.resolve(
+        return CompatSoundHelper.resolve(
                 ExposureSoundHelper.SOUND_LIGHTROOM_PRINT,
                 pressed ? SoundEvents.WOODEN_BUTTON_CLICK_ON : SoundEvents.WOODEN_BUTTON_CLICK_OFF);
     }
@@ -227,17 +228,17 @@ public class ExposureOpticalButton extends AbstractAnimatedCompatButton {
         }
         RandomSource random = level.getRandom();
         if (pressed) {
-            SoundEvent shutterOpen = ExposureSoundHelper.resolve(
+            SoundEvent shutterOpen = CompatSoundHelper.resolve(
                     ExposureSoundHelper.SOUND_SHUTTER_OPEN,
                     SoundEvents.LEVER_CLICK);
             ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, shutterOpen,
-                    0.36f, ExposureSoundHelper.randomPitch(random, 0.92f, 0.08f));
+                    0.36f, CompatSoundHelper.randomPitch(random, 0.92f, 0.08f));
         } else {
-            SoundEvent filmAdvance = ExposureSoundHelper.resolve(
+            SoundEvent filmAdvance = CompatSoundHelper.resolve(
                     ExposureSoundHelper.SOUND_FILM_ADVANCE,
                     SoundEvents.WOODEN_PRESSURE_PLATE_CLICK_OFF);
             ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, filmAdvance,
-                    0.34f, ExposureSoundHelper.randomPitch(random, 0.90f, 0.08f));
+                    0.34f, CompatSoundHelper.randomPitch(random, 0.90f, 0.08f));
         }
     }
 
@@ -247,7 +248,7 @@ public class ExposureOpticalButton extends AbstractAnimatedCompatButton {
         float primaryVolume = pressed ? 0.62f : 0.45f;
         float basePitch = pressed ? 1.02f : 0.84f;
         float primaryPitch = randomizePitch
-                ? ExposureSoundHelper.randomPitch(level.getRandom(), basePitch, 0.12f)
+                ? CompatSoundHelper.randomPitch(level.getRandom(), basePitch, 0.12f)
                 : basePitch;
         level.playSound(player, pos, this.getClickSound(pressed), SoundSource.BLOCKS, primaryVolume, primaryPitch);
     }

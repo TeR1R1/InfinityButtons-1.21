@@ -5,6 +5,7 @@ import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfile;
 import net.larsmans.infinitybuttons.compat.core.CompatBlockFactory;
 import net.larsmans.infinitybuttons.compat.core.CompatSecretButtonStyle;
+import net.larsmans.infinitybuttons.compat.core.CompatSoundHelper;
 import net.larsmans.infinitybuttons.registry.IBRegistrationHelpers;
 import net.larsmans.infinitybuttons.registry.IBRegistry;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
@@ -23,7 +24,7 @@ public final class AetherBlocks {
     public static final ButtonFeedbackProfile AETHER_DUNGEON_SECRET_PROFILE = new ButtonFeedbackProfile(
             () -> SoundEvents.STONE_BUTTON_CLICK_ON,
             () -> SoundEvents.STONE_BUTTON_CLICK_OFF,
-            () -> AetherSoundHelper.resolve(
+            () -> CompatSoundHelper.resolve(
                     AetherSoundHelper.SOUND_DUNGEON_TRAP_TRIGGER,
                     SoundEvents.DEEPSLATE_BRICKS_STEP
             ),
