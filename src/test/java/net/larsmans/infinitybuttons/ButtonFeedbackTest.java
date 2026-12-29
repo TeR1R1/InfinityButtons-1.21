@@ -106,6 +106,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -1764,7 +1765,7 @@ class ButtonFeedbackTest {
         List<String> offendingFiles = new ArrayList<>();
         try (Stream<Path> paths = Files.walk(mainJavaRoot)) {
             for (Path path : paths.filter(p -> p.toString().endsWith(".java")).toList()) {
-                String content = Files.readString(path, StandardCharsets.UTF_8);
+                String content = SableCompatTest.stripJavaComments(Files.readString(path, StandardCharsets.UTF_8));
                 if (content.contains("SableCompat.sendParticles")
                         && !path.getFileName().toString().equals("ButtonFeedbackHelper.java")) {
                     offendingFiles.add(mainJavaRoot.relativize(path).toString());
@@ -2046,7 +2047,7 @@ class ButtonFeedbackTest {
     }
 
     @Test
-    void testToggleableCompatButtonsAvoidServerBlockEventEchoContract() throws IOException {
+    void testToggleableCompatButtonsAvoidServerBlockEventEchoContract() throws Exception {
         AetherCelestialButton mimic = constructTestBlock(
                 () -> new AetherCelestialButton(
                         AetherCelestialButton.createProperties(AetherCelestialButton.Variant.CHEST_MIMIC),
@@ -2066,28 +2067,90 @@ class ButtonFeedbackTest {
                 )
         );
 
+        Method useWithoutItem = AbstractAnimatedCompatButton.class.getDeclaredMethod(
+                "useWithoutItem",
+                BlockState.class,
+                Level.class,
+                BlockPos.class,
+                Player.class,
+                BlockHitResult.class
+        );
+        useWithoutItem.setAccessible(true);
+
+        BlockPos pos = new BlockPos(3, 66, -4);
         for (AbstractAnimatedCompatButton toggleButton : List.of(mimic, roseQuartz, warpPlateLock)) {
             assertTrue(toggleButton.isToggleable(),
                     () -> toggleButton.getClass().getSimpleName() + " variant must be toggleable");
-            RecordingClientLevel serverLevel = RecordingClientLevel.createServerSide(Level.OVERWORLD, 100L, 7L);
-            ButtonFeedbackHelper.dispatchInteractionParticles(
-                    serverLevel, BlockPos.ZERO, toggleButton.defaultBlockState(),
-                    toggleButton, toggleButton.getFeedbackProfile(toggleButton.defaultBlockState()), true, true
-            );
-            assertEquals(1, serverLevel.blockEvents().size(),
-                    "Manual toggle dispatch with fromManualUse=true must emit server blockEvent for multiplayer sync");
-            assertEquals(ButtonFeedbackHelper.BLOCK_EVENT_PRESS, serverLevel.blockEvents().get(0).eventId());
-        }
 
-        // Verify AbstractAnimatedCompatButton.useWithoutItem passes fromManualUse=true in toggleable branch
-        Path abstractAnimatedPath = findRepositoryRoot().resolve(
-                "src/main/java/net/larsmans/infinitybuttons/compat/core/AbstractAnimatedCompatButton.java"
-        );
-        String source = Files.readString(abstractAnimatedPath, StandardCharsets.UTF_8);
-        assertTrue(
-                source.contains("this.getFeedbackProfile(state), nowPressed, true);"),
-                "AbstractAnimatedCompatButton toggleable branch must pass fromManualUse = true"
-        );
+            // Server-side manual useWithoutItem toggles PRESSED, plays primary click sound, and emits blockEvent
+            RecordingClientLevel serverLevel = RecordingClientLevel.createServerSide(Level.OVERWORLD, 100L, 7L);
+            BlockState initialState = toggleButton.defaultBlockState();
+            assertFalse(initialState.getValue(AbstractAnimatedCompatButton.PRESSED));
+            serverLevel.setBlockState(pos, initialState);
+
+            useWithoutItem.invoke(toggleButton, initialState, serverLevel, pos, null, null);
+            BlockState pressedState = serverLevel.getBlockState(pos);
+            assertTrue(pressedState.getValue(AbstractAnimatedCompatButton.PRESSED),
+                    () -> "Expected server useWithoutItem to toggle " + toggleButton.getClass().getSimpleName() + " ON");
+            assertEquals(1, serverLevel.sounds().size(),
+                    "Server toggle press must play primary click sound once");
+            assertTrue(serverLevel.localSounds().isEmpty(),
+                    "Server toggle press must never play client-local enhanced sounds");
+            assertTrue(serverLevel.particles().isEmpty(),
+                    "Server toggle press must never spawn client particles directly");
+            assertEquals(1, serverLevel.blockEvents().size(),
+                    "Server manual toggle press must emit 1 blockEvent for multiplayer feedback sync");
+            assertEquals(ButtonFeedbackHelper.BLOCK_EVENT_PRESS, serverLevel.blockEvents().get(0).eventId());
+            assertSame(toggleButton, serverLevel.blockEvents().get(0).block());
+
+            serverLevel.clearRecorded();
+            useWithoutItem.invoke(toggleButton, pressedState, serverLevel, pos, null, null);
+            BlockState releasedState = serverLevel.getBlockState(pos);
+            assertFalse(releasedState.getValue(AbstractAnimatedCompatButton.PRESSED),
+                    () -> "Expected server useWithoutItem to toggle " + toggleButton.getClass().getSimpleName() + " OFF");
+            assertEquals(1, serverLevel.sounds().size(),
+                    "Server toggle release must play primary click sound once");
+            assertTrue(serverLevel.localSounds().isEmpty(),
+                    "Server toggle release must never play client-local enhanced sounds");
+            assertTrue(serverLevel.particles().isEmpty(),
+                    "Server toggle release must never spawn client particles directly");
+            assertEquals(1, serverLevel.blockEvents().size(),
+                    "Server manual toggle release must emit 1 blockEvent for multiplayer feedback sync");
+            assertEquals(ButtonFeedbackHelper.BLOCK_EVENT_RELEASE, serverLevel.blockEvents().get(0).eventId());
+            assertSame(toggleButton, serverLevel.blockEvents().get(0).block());
+
+            // Client-side manual useWithoutItem toggles state and plays primary click sound only,
+            // deferring particles and local enhanced sounds to triggerEvent via server blockEvent
+            RecordingClientLevel clientLevel = RecordingClientLevel.create(Level.OVERWORLD, 100L, 7L);
+            clientLevel.setBlockState(pos, initialState);
+
+            useWithoutItem.invoke(toggleButton, initialState, clientLevel, pos, null, null);
+            BlockState clientPressedState = clientLevel.getBlockState(pos);
+            assertTrue(clientPressedState.getValue(AbstractAnimatedCompatButton.PRESSED),
+                    () -> "Expected client useWithoutItem to toggle " + toggleButton.getClass().getSimpleName() + " ON");
+            assertEquals(1, clientLevel.sounds().size(),
+                    "Client toggle press must play primary click sound once");
+            assertTrue(clientLevel.localSounds().isEmpty(),
+                    "Client toggle press must defer enhanced local sounds to triggerEvent");
+            assertTrue(clientLevel.particles().isEmpty(),
+                    "Client toggle press must defer interaction particles to triggerEvent");
+            assertTrue(clientLevel.blockEvents().isEmpty(),
+                    "Client toggle press must not emit blockEvent");
+
+            clientLevel.clearRecorded();
+            useWithoutItem.invoke(toggleButton, clientPressedState, clientLevel, pos, null, null);
+            BlockState clientReleasedState = clientLevel.getBlockState(pos);
+            assertFalse(clientReleasedState.getValue(AbstractAnimatedCompatButton.PRESSED),
+                    () -> "Expected client useWithoutItem to toggle " + toggleButton.getClass().getSimpleName() + " OFF");
+            assertEquals(1, clientLevel.sounds().size(),
+                    "Client toggle release must play primary click sound once");
+            assertTrue(clientLevel.localSounds().isEmpty(),
+                    "Client toggle release must defer enhanced local sounds to triggerEvent");
+            assertTrue(clientLevel.particles().isEmpty(),
+                    "Client toggle release must defer interaction particles to triggerEvent");
+            assertTrue(clientLevel.blockEvents().isEmpty(),
+                    "Client toggle release must not emit blockEvent");
+        }
     }
 
     @Test

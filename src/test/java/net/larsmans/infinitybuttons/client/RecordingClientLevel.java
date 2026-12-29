@@ -2,16 +2,23 @@ package net.larsmans.infinitybuttons.client;
 
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+//? if <1.21.5 {
+import net.minecraft.world.entity.player.Player;
+//?}
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
+import org.jetbrains.annotations.Nullable;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -59,6 +66,15 @@ public final class RecordingClientLevel extends ClientLevel {
     ) {
     }
 
+    public record RecordedSound(
+            BlockPos pos,
+            SoundEvent sound,
+            SoundSource source,
+            float volume,
+            float pitch
+    ) {
+    }
+
     private ResourceKey<Level> dimensionKey;
     private long currentGameTime;
     private RandomSource fixedRandom;
@@ -67,6 +83,7 @@ public final class RecordingClientLevel extends ClientLevel {
     private List<RecordedParticle> recordedParticles;
     private List<RecordedBlockEvent> recordedBlockEvents;
     private List<RecordedLocalSound> recordedLocalSounds;
+    private List<RecordedSound> recordedSounds;
     private Map<BlockPos, BlockState> blockStates;
 
     private RecordingClientLevel() {
@@ -125,6 +142,7 @@ public final class RecordingClientLevel extends ClientLevel {
         this.recordedParticles = new ArrayList<>();
         this.recordedBlockEvents = new ArrayList<>();
         this.recordedLocalSounds = new ArrayList<>();
+        this.recordedSounds = new ArrayList<>();
         this.blockStates = new HashMap<>();
 
         Field isClientSideField = Level.class.getDeclaredField("isClientSide");
@@ -160,6 +178,7 @@ public final class RecordingClientLevel extends ClientLevel {
         this.recordedParticles.clear();
         this.recordedBlockEvents.clear();
         this.recordedLocalSounds.clear();
+        this.recordedSounds.clear();
     }
 
     public List<RecordedParticle> particles() {
@@ -172,6 +191,10 @@ public final class RecordingClientLevel extends ClientLevel {
 
     public List<RecordedLocalSound> localSounds() {
         return Collections.unmodifiableList(this.recordedLocalSounds);
+    }
+
+    public List<RecordedSound> sounds() {
+        return Collections.unmodifiableList(this.recordedSounds);
     }
 
     public long countParticles(ParticleOptions particle) {
@@ -214,6 +237,42 @@ public final class RecordingClientLevel extends ClientLevel {
     @Override
     public BlockState getBlockState(BlockPos pos) {
         return this.blockStates.getOrDefault(pos, Blocks.AIR.defaultBlockState());
+    }
+
+    @Override
+    public boolean setBlock(BlockPos pos, BlockState state, int flags) {
+        this.blockStates.put(pos.immutable(), state);
+        return true;
+    }
+
+    @Override
+    public boolean setBlock(BlockPos pos, BlockState state, int flags, int recursionLeft) {
+        this.blockStates.put(pos.immutable(), state);
+        return true;
+    }
+
+    @Override
+    public void updateNeighborsAt(BlockPos pos, Block block) {
+    }
+
+    @Override
+    public void gameEvent(@Nullable Entity entity, Holder<GameEvent> gameEvent, BlockPos pos) {
+    }
+
+    @Override
+    public void playSound(
+            //? if >=1.21.5 {
+            /*@Nullable Entity player,
+            *///?} else {
+            @Nullable Player player,
+            //?}
+            BlockPos pos,
+            SoundEvent sound,
+            SoundSource source,
+            float volume,
+            float pitch
+    ) {
+        this.recordedSounds.add(new RecordedSound(pos.immutable(), sound, source, volume, pitch));
     }
 
     @Override

@@ -243,9 +243,16 @@ class RenderPipelineCompatTest {
     @Test
     void testDegradedBackendSkipsAnimationRegistrationAndDirtyingWhileKeepingEmergencyAlarmPulses() {
         AtomicInteger dirtyCalls = new AtomicInteger(0);
-        ClientRenderPipelineCompat.setDefaultBackendForTesting(
-                new ClientRenderPipelineCompat.DegradedStaticBlockHidingBackend("sodium")
+        StaticBlockHidingBackend degradedBackend = ClientRenderPipelineCompat.createDefaultBackend(
+                "sodium"::equals,
+                (dim, pos) -> {
+                    dirtyCalls.incrementAndGet();
+                    return true;
+                }
         );
+        assertFalse(degradedBackend.supportsStaticBlockHiding(),
+                "Sodium default backend must disable static block hiding");
+        ClientRenderPipelineCompat.setDefaultBackendForTesting(degradedBackend);
         RecordingClientLevel level = RecordingClientLevel.create(Level.OVERWORLD, 100L, 42L);
 
         // 1. Standard wooden button: no animation entry, no alarm pulse
