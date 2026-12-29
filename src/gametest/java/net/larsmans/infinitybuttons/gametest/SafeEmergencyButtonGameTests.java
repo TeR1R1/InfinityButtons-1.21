@@ -32,6 +32,7 @@ import net.minecraft.world.item.Equipable;
 //?}
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
@@ -135,6 +136,37 @@ public class SafeEmergencyButtonGameTests {
             ItemStack remaining = dispenser.getItem(0);
             if (!remaining.is(safeButtonItem) || remaining.getCount() != 1) {
                 fail(helper, "Expected dispenser to retain 1 SafeEmergencyButtonItem after splitting stack, got " + remaining);
+                return;
+            }
+            helper.succeed();
+        });
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty")
+    //?}
+    public static void safeEmergencyButtonDispenseDoesNotOverwriteOccupiedHeadSlot(GameTestHelper helper) {
+        BlockPos dispenserPos = new BlockPos(1, 1, 2);
+        BlockPos targetPos = new BlockPos(1, 1, 1);
+        BlockPos powerPos = new BlockPos(2, 1, 2);
+
+        helper.setBlock(dispenserPos, Blocks.DISPENSER.defaultBlockState().setValue(DispenserBlock.FACING, Direction.NORTH));
+        //? if >=1.21.5 {
+        /*DispenserBlockEntity dispenser = helper.getBlockEntity(dispenserPos, DispenserBlockEntity.class);
+        *///?} else {
+        DispenserBlockEntity dispenser = helper.getBlockEntity(dispenserPos);
+        //?}
+        Item safeButtonItem = InfinityButtonsBlocks.RED_SAFE_EMERGENCY_BUTTON.get().asItem();
+        dispenser.setItem(0, new ItemStack(safeButtonItem, 1));
+
+        ArmorStand armorStand = helper.spawn(EntityType.ARMOR_STAND, targetPos);
+        armorStand.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+        helper.setBlock(powerPos, Blocks.REDSTONE_BLOCK);
+
+        helper.runAfterDelay(5, () -> {
+            ItemStack headStack = armorStand.getItemBySlot(EquipmentSlot.HEAD);
+            if (!headStack.is(Items.IRON_HELMET)) {
+                fail(helper, "Expected ArmorStand occupied head slot (IRON_HELMET) not to be overwritten, got " + headStack);
                 return;
             }
             helper.succeed();

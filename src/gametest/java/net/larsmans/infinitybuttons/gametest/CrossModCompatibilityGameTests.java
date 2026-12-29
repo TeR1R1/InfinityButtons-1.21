@@ -127,6 +127,8 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 //?}
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -143,6 +145,7 @@ import java.util.Set;
 *///?}
 public final class CrossModCompatibilityGameTests {
     public static final String EXPECTED_COMPAT_MODS_PROPERTY = "infinitybuttons.expectedCompatMods";
+    private static final Logger LOGGER = LoggerFactory.getLogger(CrossModCompatibilityGameTests.class);
 
     //? if neoforge && >=1.21.5 {
     /*private static final List<GameTestRegistrarSupport.TestEntry> TESTS = List.of(
@@ -747,7 +750,11 @@ public final class CrossModCompatibilityGameTests {
         }
 
         if (placedButtons.isEmpty()) {
-            helper.succeed();
+            succeedWithOptionalCompatFallback(
+                    helper,
+                    "immersiveCompatButtonsShapesSignalsAndReset",
+                    MyNethersDelightCompat.MY_NETHERS_DELIGHT_MOD_ID + "," + HandcraftedCompat.HANDCRAFTED_MOD_ID
+            );
             return;
         }
 
@@ -819,7 +826,11 @@ public final class CrossModCompatibilityGameTests {
             return;
         }
         if (!IBServices.PLATFORM.isModLoaded(BopCompat.BOP_MOD_ID)) {
-            helper.succeed();
+            succeedWithOptionalCompatFallback(
+                    helper,
+                    "bopFantasyBiomeButtonsBehaviorAndLighting",
+                    BopCompat.BOP_MOD_ID
+            );
             return;
         }
 
@@ -922,7 +933,11 @@ public final class CrossModCompatibilityGameTests {
             return;
         }
         if (!IBServices.PLATFORM.isModLoaded(FarmersDelightCompat.FARMERS_DELIGHT_MOD_ID)) {
-            helper.succeed();
+            succeedWithOptionalCompatFallback(
+                    helper,
+                    "farmersDelightKitchenButtonsInteractSignalAndReset",
+                    FarmersDelightCompat.FARMERS_DELIGHT_MOD_ID
+            );
             return;
         }
 
@@ -984,7 +999,11 @@ public final class CrossModCompatibilityGameTests {
             return;
         }
         if (!IBServices.PLATFORM.isModLoaded(SupplementariesCompat.SUPPLEMENTARIES_MOD_ID)) {
-            helper.succeed();
+            succeedWithOptionalCompatFallback(
+                    helper,
+                    "supplementariesMechanismButtonsInteractSignalAndReset",
+                    SupplementariesCompat.SUPPLEMENTARIES_MOD_ID
+            );
             return;
         }
 
@@ -1076,7 +1095,11 @@ public final class CrossModCompatibilityGameTests {
             return;
         }
         if (!IBServices.PLATFORM.isModLoaded(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID)) {
-            helper.succeed();
+            succeedWithOptionalCompatFallback(
+                    helper,
+                    "twilightForestButtonsBehaviorLightingAndReset",
+                    TwilightForestCompat.TWILIGHT_FOREST_MOD_ID
+            );
             return;
         }
 
@@ -1196,7 +1219,11 @@ public final class CrossModCompatibilityGameTests {
             return;
         }
         if (!IBServices.PLATFORM.isModLoaded(AetherCompat.AETHER_MOD_ID)) {
-            helper.succeed();
+            succeedWithOptionalCompatFallback(
+                    helper,
+                    "aetherCelestialButtonsBehaviorLightingAndReset",
+                    AetherCompat.AETHER_MOD_ID
+            );
             return;
         }
 
@@ -1272,7 +1299,11 @@ public final class CrossModCompatibilityGameTests {
             return;
         }
         if (!IBServices.PLATFORM.isModLoaded(AnotherFurnitureCompat.ANOTHER_FURNITURE_MOD_ID)) {
-            helper.succeed();
+            succeedWithOptionalCompatFallback(
+                    helper,
+                    "anotherFurnitureServiceBellButtonInteractSignalAndReset",
+                    AnotherFurnitureCompat.ANOTHER_FURNITURE_MOD_ID
+            );
             return;
         }
 
@@ -1338,7 +1369,11 @@ public final class CrossModCompatibilityGameTests {
             return;
         }
         if (!IBServices.PLATFORM.isModLoaded(DeeperDarkerCompat.DEEPER_DARKER_MOD_ID)) {
-            helper.succeed();
+            succeedWithOptionalCompatFallback(
+                    helper,
+                    "deeperDarkerButtonsBehaviorLightingAndReset",
+                    DeeperDarkerCompat.DEEPER_DARKER_MOD_ID
+            );
             return;
         }
 
@@ -1441,7 +1476,11 @@ public final class CrossModCompatibilityGameTests {
             return;
         }
         if (!IBServices.PLATFORM.isModLoaded(ExposureCompat.EXPOSURE_MOD_ID)) {
-            helper.succeed();
+            succeedWithOptionalCompatFallback(
+                    helper,
+                    "exposureLightroomButtonInteractLightingAndReset",
+                    ExposureCompat.EXPOSURE_MOD_ID
+            );
             return;
         }
 
@@ -1519,7 +1558,11 @@ public final class CrossModCompatibilityGameTests {
             return;
         }
         if (!IBServices.PLATFORM.isModLoaded(WaystonesCompat.WAYSTONES_MOD_ID)) {
-            helper.succeed();
+            succeedWithOptionalCompatFallback(
+                    helper,
+                    "waystonesRunicButtonsBehaviorLightingAndReset",
+                    WaystonesCompat.WAYSTONES_MOD_ID
+            );
             return;
         }
 
@@ -1605,7 +1648,11 @@ public final class CrossModCompatibilityGameTests {
             return;
         }
         if (!IBServices.PLATFORM.isModLoaded(TomsStorageCompat.TOMS_STORAGE_MOD_ID)) {
-            helper.succeed();
+            succeedWithOptionalCompatFallback(
+                    helper,
+                    "tomsStorageSecretButtonsBehaviorAndDisguise",
+                    TomsStorageCompat.TOMS_STORAGE_MOD_ID
+            );
             return;
         }
 
@@ -1735,7 +1782,11 @@ public final class CrossModCompatibilityGameTests {
             return;
         }
         if (!IBServices.PLATFORM.isModLoaded(LootrCompat.LOOTR_MOD_ID)) {
-            helper.succeed();
+            succeedWithOptionalCompatFallback(
+                    helper,
+                    "lootrSecretButtonsBehaviorAndDisguise",
+                    LootrCompat.LOOTR_MOD_ID
+            );
             return;
         }
 
@@ -1852,6 +1903,19 @@ public final class CrossModCompatibilityGameTests {
             }
             helper.succeed();
         });
+    }
+
+    private static void succeedWithOptionalCompatFallback(
+            GameTestHelper helper,
+            String testName,
+            String missingMods
+    ) {
+        LOGGER.info(
+                "[IB_COMPAT_FALLBACK] test={} missingMods={} reason=optional_compat_mod_not_loaded",
+                testName,
+                missingMods
+        );
+        helper.succeed();
     }
 
     private static Set<String> getExpectedCompatMods() {

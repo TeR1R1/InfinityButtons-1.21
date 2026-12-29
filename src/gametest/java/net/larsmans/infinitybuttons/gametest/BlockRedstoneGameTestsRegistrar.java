@@ -63,6 +63,10 @@ public final class BlockRedstoneGameTestsRegistrar {
                     CoreButtonRedstoneGameTests::pistonPushDestroysPressedAttachedButtonsAndClearsRedstone
             ),
             GameTestRegistrarSupport.test(
+                    "arrow_in_hitbox_extends_wooden_button_pulse_until_removed",
+                    CoreButtonRedstoneGameTests::arrowInHitboxExtendsWoodenButtonPulseUntilRemoved
+            ),
+            GameTestRegistrarSupport.test(
                     "copper_button_random_tick_oxidation_and_pressed_pause",
                     CopperButtonLifecycleGameTests::copperButtonRandomTickOxidationAndPressedPause
             ),
@@ -77,6 +81,10 @@ public final class BlockRedstoneGameTestsRegistrar {
             GameTestRegistrarSupport.test(
                     "sticky_copper_button_toggle_and_axe_unstick_resets_pressed",
                     CopperButtonLifecycleGameTests::stickyCopperButtonToggleAndAxeUnstickResetsPressed
+            ),
+            GameTestRegistrarSupport.test(
+                    "copper_button_full_oxidation_pressed_guard_and_sticky_manual_power_off",
+                    CopperButtonLifecycleGameTests::copperButtonFullOxidationPressedGuardAndStickyManualPowerOff
             ),
             GameTestRegistrarSupport.test(
                     "emergency_button_signal_trigger_and_villager_panic",

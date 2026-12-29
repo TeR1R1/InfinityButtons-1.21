@@ -19,11 +19,18 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+//? if >=1.21.4 {
+/*import net.minecraft.world.InteractionResult;
+*///?} else {
+import net.minecraft.world.ItemInteractionResult;
+//?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 //? if neoforge && <1.21.5 {
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -215,5 +222,129 @@ public class CopperButtonLifecycleGameTests {
 
             helper.succeed();
         });
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty", timeoutTicks = 200)
+    //?}
+    public static void copperButtonFullOxidationPressedGuardAndStickyManualPowerOff(GameTestHelper helper) {
+        // 1. Full oxidation chain: EXPOSED -> WEATHERED -> OXIDIZED
+        BlockPos oxSupport = new BlockPos(1, 1, 1);
+        BlockPos oxPos = new BlockPos(1, 2, 1);
+        GameTestBlockSupport.placeFloorButton(helper, oxSupport, oxPos, InfinityButtonsBlocks.EXPOSED_COPPER_BUTTON.get());
+
+        RandomSource random = RandomSource.create(12345L);
+        BlockPos absOxPos = helper.absolutePos(oxPos);
+        boolean reachedWeathered = false;
+        for (int i = 0; i < 1000; i++) {
+            BlockState current = helper.getBlockState(oxPos);
+            if (current.is(InfinityButtonsBlocks.WEATHERED_COPPER_BUTTON.get())) {
+                reachedWeathered = true;
+                break;
+            }
+            current.randomTick(helper.getLevel(), absOxPos, random);
+        }
+        if (!reachedWeathered) {
+            GameTestBlockSupport.fail(helper, "Expected EXPOSED_COPPER_BUTTON to oxidize to WEATHERED_COPPER_BUTTON");
+            return;
+        }
+
+        boolean reachedOxidized = false;
+        for (int i = 0; i < 1000; i++) {
+            BlockState current = helper.getBlockState(oxPos);
+            if (current.is(InfinityButtonsBlocks.OXIDIZED_COPPER_BUTTON.get())) {
+                reachedOxidized = true;
+                break;
+            }
+            current.randomTick(helper.getLevel(), absOxPos, random);
+        }
+        if (!reachedOxidized) {
+            GameTestBlockSupport.fail(helper, "Expected WEATHERED_COPPER_BUTTON to oxidize to OXIDIZED_COPPER_BUTTON");
+            return;
+        }
+        if (helper.getBlockState(oxPos).isRandomlyTicking()) {
+            GameTestBlockSupport.fail(helper, "Expected OXIDIZED_COPPER_BUTTON to stop random ticking");
+            return;
+        }
+
+        // 2. Pressed-state waxing and scraping rejection on CopperButton
+        BlockPos guardSupport = new BlockPos(2, 1, 1);
+        BlockPos guardPos = new BlockPos(2, 2, 1);
+        GameTestBlockSupport.placeFloorButton(helper, guardSupport, guardPos, InfinityButtonsBlocks.EXPOSED_COPPER_BUTTON.get());
+
+        Player player = GameTestBlockSupport.makePlayer(helper, GameType.SURVIVAL);
+        GameTestBlockSupport.useWithoutItemOnFace(helper, guardPos, player, Direction.UP);
+        if (!GameTestBlockSupport.checkProperty(helper, guardPos, AbstractButton.PRESSED, true, "CopperButton pressed for wax/scrape guard")) {
+            return;
+        }
+
+        BlockPos absGuardPos = helper.absolutePos(guardPos);
+        BlockHitResult guardHit = new BlockHitResult(Vec3.atCenterOf(absGuardPos), Direction.UP, absGuardPos, false);
+
+        ItemStack honeycomb = new ItemStack(Items.HONEYCOMB, 2);
+        player.setItemInHand(InteractionHand.MAIN_HAND, honeycomb);
+        var waxWhilePressed = helper.getBlockState(guardPos)
+                .useItemOn(honeycomb, helper.getLevel(), player, InteractionHand.MAIN_HAND, guardHit);
+        //? if >=1.21.4 {
+        /*if (waxWhilePressed != InteractionResult.CONSUME) {
+            GameTestBlockSupport.fail(helper, "Expected CONSUME when waxing pressed CopperButton, got " + waxWhilePressed);
+            return;
+        }
+        *///?} else {
+        if (waxWhilePressed != ItemInteractionResult.CONSUME) {
+            GameTestBlockSupport.fail(helper, "Expected CONSUME when waxing pressed CopperButton, got " + waxWhilePressed);
+            return;
+        }
+        //?}
+        if (!GameTestBlockSupport.checkBlock(helper, guardPos, InfinityButtonsBlocks.EXPOSED_COPPER_BUTTON.get(), "Pressed CopperButton rejects waxing")
+                || honeycomb.getCount() != 2) {
+            if (honeycomb.getCount() != 2) {
+                GameTestBlockSupport.fail(helper, "Expected honeycomb not to be consumed while CopperButton is pressed");
+            }
+            return;
+        }
+
+        ItemStack axe = new ItemStack(Items.IRON_AXE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, axe);
+        var scrapeWhilePressed = helper.getBlockState(guardPos)
+                .useItemOn(axe, helper.getLevel(), player, InteractionHand.MAIN_HAND, guardHit);
+        //? if >=1.21.4 {
+        /*if (scrapeWhilePressed != InteractionResult.CONSUME) {
+            GameTestBlockSupport.fail(helper, "Expected CONSUME when scraping pressed CopperButton, got " + scrapeWhilePressed);
+            return;
+        }
+        *///?} else {
+        if (scrapeWhilePressed != ItemInteractionResult.CONSUME) {
+            GameTestBlockSupport.fail(helper, "Expected CONSUME when scraping pressed CopperButton, got " + scrapeWhilePressed);
+            return;
+        }
+        //?}
+        if (!GameTestBlockSupport.checkBlock(helper, guardPos, InfinityButtonsBlocks.EXPOSED_COPPER_BUTTON.get(), "Pressed CopperButton rejects scraping")
+                || axe.getDamageValue() != 0) {
+            if (axe.getDamageValue() != 0) {
+                GameTestBlockSupport.fail(helper, "Expected axe not to take damage while CopperButton is pressed");
+            }
+            return;
+        }
+
+        // 3. StickyCopperButton second manual click triggers powerOff
+        BlockPos stickySupport = new BlockPos(3, 1, 1);
+        BlockPos stickyPos = new BlockPos(3, 2, 1);
+        GameTestBlockSupport.placeFloorButton(helper, stickySupport, stickyPos, InfinityButtonsBlocks.STICKY_COPPER_BUTTON.get());
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        GameTestBlockSupport.useWithoutItemOnFace(helper, stickyPos, player, Direction.UP);
+        if (!GameTestBlockSupport.checkProperty(helper, stickyPos, AbstractButton.PRESSED, true, "StickyCopperButton first click ON")
+                || !GameTestBlockSupport.checkSignal(helper, stickyPos, Direction.UP, 15, 15, "StickyCopperButton first click signal")) {
+            return;
+        }
+
+        GameTestBlockSupport.useWithoutItemOnFace(helper, stickyPos, player, Direction.UP);
+        if (!GameTestBlockSupport.checkProperty(helper, stickyPos, AbstractButton.PRESSED, false, "StickyCopperButton second click powerOff")
+                || !GameTestBlockSupport.checkSignal(helper, stickyPos, Direction.UP, 0, 0, "StickyCopperButton second click signal cleared")) {
+            return;
+        }
+
+        helper.succeed();
     }
 }
