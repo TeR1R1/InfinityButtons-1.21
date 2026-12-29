@@ -3,11 +3,17 @@ package net.larsmans.infinitybuttons.compat.core;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 /**
  * Shared base class for lightweight client-ticked compat button block entities
@@ -24,6 +30,7 @@ public abstract class AbstractAnimatedCompatBlockEntity extends BlockEntity {
 
     private final BooleanProperty pressedProperty;
     private final int releaseAfterglowTicks;
+    private final Set<Integer> activeToggleArrowIds = new HashSet<>();
 
     private float prevAnimProgress;
     private float animProgress;
@@ -155,5 +162,28 @@ public abstract class AbstractAnimatedCompatBlockEntity extends BlockEntity {
 
     public boolean isPressedState() {
         return this.lastPressed;
+    }
+
+    /**
+     * Tracks currently intersecting {@link AbstractArrow} entity IDs in transient server-only
+     * memory so lingering arrows do not re-trigger toggleable buttons every tick.
+     *
+     * @param intersectingArrows arrows currently intersecting the button shape
+     * @return the first newly entered arrow, or {@code null} if all intersecting arrows were already tracked
+     */
+    @Nullable
+    AbstractArrow trackIntersectingToggleArrows(List<AbstractArrow> intersectingArrows) {
+        Set<Integer> currentIds = new HashSet<>(intersectingArrows.size());
+        AbstractArrow firstNewArrow = null;
+        for (AbstractArrow arrow : intersectingArrows) {
+            int id = arrow.getId();
+            currentIds.add(id);
+            if (firstNewArrow == null && !this.activeToggleArrowIds.contains(id)) {
+                firstNewArrow = arrow;
+            }
+        }
+        this.activeToggleArrowIds.retainAll(currentIds);
+        this.activeToggleArrowIds.addAll(currentIds);
+        return firstNewArrow;
     }
 }

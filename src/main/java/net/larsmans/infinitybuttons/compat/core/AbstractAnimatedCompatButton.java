@@ -21,9 +21,15 @@ import net.minecraft.network.chat.Component;
 /*import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 *///?}
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+//? if >=1.21.5 {
+/*import net.minecraft.world.entity.InsideBlockEffectApplier;
+*///?}
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -191,6 +197,80 @@ public abstract class AbstractAnimatedCompatButton extends AbstractSmallButton
     public void powerOff(BlockState state, Level level, BlockPos pos) {
         level.setBlock(pos, state.setValue(PRESSED, false), Block.UPDATE_ALL);
         this.updateNeighbors(state, level, pos);
+    }
+
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (this.isToggleable()) {
+            return;
+        }
+        super.tick(state, level, pos, random);
+    }
+
+    //? if >=1.21.5 {
+    /*@Override
+    protected void entityInside(
+            BlockState state,
+            Level level,
+            BlockPos pos,
+            Entity entity,
+            InsideBlockEffectApplier effectApplier
+    ) {
+        if (!this.isToggleable()) {
+            super.entityInside(state, level, pos, entity, effectApplier);
+            return;
+        }
+        this.handleToggleProjectileEntityInside(state, level, pos);
+    }
+    *///?} else {
+    @Override
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+        if (!this.isToggleable()) {
+            super.entityInside(state, level, pos, entity);
+            return;
+        }
+        this.handleToggleProjectileEntityInside(state, level, pos);
+    }
+    //?}
+
+    private void handleToggleProjectileEntityInside(BlockState state, Level level, BlockPos pos) {
+        if (level.isClientSide || !this.projectile) {
+            return;
+        }
+        List<AbstractArrow> intersectingArrows = level.getEntitiesOfClass(
+                AbstractArrow.class,
+                state.getShape(level, pos).bounds().move(pos)
+        );
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        if (blockEntity instanceof AbstractAnimatedCompatBlockEntity animatedBlockEntity) {
+            AbstractArrow triggeringArrow = animatedBlockEntity.trackIntersectingToggleArrows(intersectingArrows);
+            if (triggeringArrow == null) {
+                return;
+            }
+            boolean nowPressed = !state.getValue(PRESSED);
+            if (nowPressed) {
+                this.powerOn(state, level, pos);
+            } else {
+                this.powerOff(state, level, pos);
+            }
+            this.playClickSound(null, level, pos, nowPressed);
+            ButtonFeedbackHelper.dispatchInteractionParticles(
+                    level, pos, state, this, this.getFeedbackProfile(state), nowPressed, false);
+            level.gameEvent(
+                    triggeringArrow,
+                    nowPressed ? GameEvent.BLOCK_ACTIVATE : GameEvent.BLOCK_DEACTIVATE,
+                    pos
+            );
+            return;
+        }
+
+        if (!intersectingArrows.isEmpty() && !state.getValue(PRESSED)) {
+            this.powerOn(state, level, pos);
+            this.playClickSound(null, level, pos, true);
+            ButtonFeedbackHelper.dispatchInteractionParticles(
+                    level, pos, state, this, this.getFeedbackProfile(state), true, false);
+            level.gameEvent(intersectingArrows.get(0), GameEvent.BLOCK_ACTIVATE, pos);
+        }
     }
 
     @Override
