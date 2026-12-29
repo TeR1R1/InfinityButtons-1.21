@@ -466,5 +466,11 @@
   "block.infinitybuttons.mcwlights_bell_lantern_button": "Bellantaarn geheime knop",
   "block.infinitybuttons.mcwlights_festive_lantern_button": "Feestlantaarn geheime knop",
   "block.infinitybuttons.mcwlights_framed_torch_button": "Ingelijste fakkel geheime knop",
-  "block.infinitybuttons.mcwlights_golden_candle_holder_button": "Gouden kandelaar geheime knop"
+  "block.infinitybuttons.mcwlights_golden_candle_holder_button": "Gouden kandelaar geheime knop",
+  "block.infinitybuttons.galosphere_burrow_anchor_secret_button": "Holanker geheime knop",
+  "block.infinitybuttons.galosphere_combustion_table_secret_button": "Verbrandingstafel geheime knop",
+  "block.infinitybuttons.galosphere_chandelier_button": "Kroonluchter geheime knop",
+  "block.infinitybuttons.galosphere_pink_salt_lamp_button": "Roze zoutlamp geheime knop",
+  "block.infinitybuttons.galosphere_lumiere_lamp_secret_button": "Lumiere-lamp geheime knop",
+  "block.infinitybuttons.galosphere_allurite_lamp_secret_button": "Alluriet-lamp geheime knop"
 }

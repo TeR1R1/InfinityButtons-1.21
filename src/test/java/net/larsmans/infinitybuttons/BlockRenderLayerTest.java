@@ -41,6 +41,9 @@ import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
 import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesBlocks;
 import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesCompat;
+import net.larsmans.infinitybuttons.compat.galosphere.GalosphereBlocks;
+import net.larsmans.infinitybuttons.compat.galosphere.GalosphereCompat;
+import net.larsmans.infinitybuttons.compat.galosphere.GalosphereSecretButton;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedCompat;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedPropButton;
@@ -605,6 +608,39 @@ class BlockRenderLayerTest {
     }
 
     @Test
+    void testGalosphereSecretButtonsClassifyByVariantCutoutFlag() {
+        assertEquals(6, GalosphereBlocks.BLOCKS.getEntries().size(),
+                "Expected 6 Galosphere secret buttons");
+
+        for (RegistryEntry<? extends Block> entry : GalosphereBlocks.BLOCKS.getEntries()) {
+            Block block = TestBlockFactory.constructCompatTestBlock(entry);
+            assertTrue(block instanceof GalosphereSecretButton,
+                    () -> "Expected GalosphereSecretButton for " + entry.getId());
+            GalosphereSecretButton galosphereButton = (GalosphereSecretButton) block;
+            if (galosphereButton.isCutout()) {
+                assertEquals(
+                        BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                        BlockRenderLayerHelper.classify(block),
+                        () -> "Expected CUTOUT render layer for " + entry.getId()
+                );
+                assertTrue(
+                        BlockRenderLayerHelper.isCutoutBlock(block),
+                        () -> "Expected isCutoutBlock=true for " + entry.getId()
+                );
+            } else {
+                assertNull(
+                        BlockRenderLayerHelper.classify(block),
+                        () -> "Expected null render layer for opaque Galosphere block " + entry.getId()
+                );
+                assertFalse(
+                        BlockRenderLayerHelper.isCutoutBlock(block),
+                        () -> "Expected isCutoutBlock=false for opaque Galosphere block " + entry.getId()
+                );
+            }
+        }
+    }
+
+    @Test
     void testAllBlockModelsUseMinecraftNamespacedRenderType() throws IOException {
         Path blockModelsDir = resolveAssetsDirectory().resolve("models/block");
         assertTrue(Files.isDirectory(blockModelsDir), "Expected block models directory");
@@ -668,6 +704,7 @@ class BlockRenderLayerTest {
         compatRegistries.add(LootrBlocks.BLOCKS);
         compatRegistries.add(FriendsAndFoesBlocks.BLOCKS);
         compatRegistries.add(McwLightsBlocks.BLOCKS);
+        compatRegistries.add(GalosphereBlocks.BLOCKS);
         //? if neoforge {
         compatRegistries.add(TwilightForestBlocks.BLOCKS);
         //?}
@@ -817,14 +854,15 @@ class BlockRenderLayerTest {
         compatBranches.put(LootrCompat.LOOTR_MOD_ID, LootrBlocks.BLOCKS);
         compatBranches.put(FriendsAndFoesCompat.FRIENDS_AND_FOES_MOD_ID, FriendsAndFoesBlocks.BLOCKS);
         compatBranches.put(McwLightsCompat.MCW_LIGHTS_MOD_ID, McwLightsBlocks.BLOCKS);
+        compatBranches.put(GalosphereCompat.GALOSPHERE_MOD_ID, GalosphereBlocks.BLOCKS);
         //? if neoforge {
         compatBranches.put(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, TwilightForestBlocks.BLOCKS);
         //?}
 
         //? if neoforge {
-        assertEquals(16, compatBranches.size(), "Expected all 16 compat branches on NeoForge");
+        assertEquals(17, compatBranches.size(), "Expected all 17 compat branches on NeoForge");
         //?} else {
-        /*assertEquals(15, compatBranches.size(), "Expected all 15 compat branches on Fabric");
+        /*assertEquals(16, compatBranches.size(), "Expected all 16 compat branches on Fabric");
         *///?}
 
         Set<String> coreEntryPaths = new HashSet<>();

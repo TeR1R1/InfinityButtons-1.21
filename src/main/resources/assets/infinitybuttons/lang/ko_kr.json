@@ -466,5 +466,11 @@
   "block.infinitybuttons.mcwlights_bell_lantern_button": "종 랜턴 비밀 버튼",
   "block.infinitybuttons.mcwlights_festive_lantern_button": "축제 랜턴 비밀 버튼",
   "block.infinitybuttons.mcwlights_framed_torch_button": "액자 횃불 비밀 버튼",
-  "block.infinitybuttons.mcwlights_golden_candle_holder_button": "황금 촛대 비밀 버튼"
+  "block.infinitybuttons.mcwlights_golden_candle_holder_button": "황금 촛대 비밀 버튼",
+  "block.infinitybuttons.galosphere_burrow_anchor_secret_button": "굴 닻 비밀 버튼",
+  "block.infinitybuttons.galosphere_combustion_table_secret_button": "연소대 비밀 버튼",
+  "block.infinitybuttons.galosphere_chandelier_button": "샹들리에 비밀 버튼",
+  "block.infinitybuttons.galosphere_pink_salt_lamp_button": "분홍 소금 램프 비밀 버튼",
+  "block.infinitybuttons.galosphere_lumiere_lamp_secret_button": "루미에르 램프 비밀 버튼",
+  "block.infinitybuttons.galosphere_allurite_lamp_secret_button": "알루라이트 램프 비밀 버튼"
 }

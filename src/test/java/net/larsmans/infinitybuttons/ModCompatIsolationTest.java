@@ -92,6 +92,10 @@ import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsBlocks;
 import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsCompat;
 import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsItems;
 import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsSecretButton;
+import net.larsmans.infinitybuttons.compat.galosphere.GalosphereBlocks;
+import net.larsmans.infinitybuttons.compat.galosphere.GalosphereCompat;
+import net.larsmans.infinitybuttons.compat.galosphere.GalosphereItems;
+import net.larsmans.infinitybuttons.compat.galosphere.GalosphereSecretButton;
 //? if neoforge {
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestCompat;
@@ -269,6 +273,29 @@ class ModCompatIsolationTest {
                     "Expected AbstractSecretButton hierarchy for " + entry.getId());
             assertFalse(block instanceof EntityBlock,
                     "Macaw's Lights and Lamps compat blocks must stay zero-BlockEntity: " + entry.getId());
+        }
+        assertEquals(6, GalosphereBlocks.BLOCKS.getEntries().size(), "Expected 6 Galosphere compat blocks");
+        assertEquals(6, GalosphereItems.ITEMS.getEntries().size(), "Expected 6 Galosphere compat items");
+        assertEquals(
+                Set.of(
+                        "galosphere_burrow_anchor_secret_button",
+                        "galosphere_combustion_table_secret_button",
+                        "galosphere_chandelier_button",
+                        "galosphere_pink_salt_lamp_button",
+                        "galosphere_lumiere_lamp_secret_button",
+                        "galosphere_allurite_lamp_secret_button"
+                ),
+                blockPaths(GalosphereBlocks.BLOCKS.getEntries()),
+                "Expected exact Galosphere compat block IDs"
+        );
+        for (RegistryEntry<? extends Block> entry : GalosphereBlocks.BLOCKS.getEntries()) {
+            Block block = TestBlockFactory.constructCompatTestBlock(entry);
+            assertTrue(block instanceof GalosphereSecretButton,
+                    "Expected GalosphereSecretButton for " + entry.getId());
+            assertTrue(block instanceof AbstractSecretButton,
+                    "Expected AbstractSecretButton hierarchy for " + entry.getId());
+            assertFalse(block instanceof EntityBlock,
+                    "Galosphere compat blocks must stay zero-BlockEntity: " + entry.getId());
         }
         //? if neoforge {
         assertEquals(14, TwilightForestBlocks.BLOCKS.getEntries().size(), "Expected 14 Twilight Forest compat blocks");
@@ -1056,6 +1083,13 @@ class ModCompatIsolationTest {
                 McwLightsCompat.MCW_LIGHTS_MOD_ID,
                 failures
         );
+        verifyDatapackConditions(
+                dataRoot,
+                itemPaths(GalosphereItems.ITEMS.getEntries()),
+                "compat/galosphere/",
+                GalosphereCompat.GALOSPHERE_MOD_ID,
+                failures
+        );
         //? if neoforge {
         verifyDatapackConditions(dataRoot, itemPaths(TwilightForestItems.ITEMS.getEntries()), TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, failures);
         //?} else {
@@ -1089,12 +1123,13 @@ class ModCompatIsolationTest {
         allCompatBlocks.addAll(blockPaths(LootrBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(FriendsAndFoesBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(McwLightsBlocks.BLOCKS.getEntries()));
+        allCompatBlocks.addAll(blockPaths(GalosphereBlocks.BLOCKS.getEntries()));
         //? if neoforge {
         allCompatBlocks.addAll(blockPaths(TwilightForestBlocks.BLOCKS.getEntries()));
         //?} else {
         /*allCompatBlocks.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(180, allCompatBlocks.size(), "Expected 180 total compat blocks");
+        assertEquals(186, allCompatBlocks.size(), "Expected 186 total compat blocks");
 
         Set<String> allCompatItems = new TreeSet<>();
         allCompatItems.addAll(itemPaths(CreateItems.ITEMS.getEntries()));
@@ -1112,12 +1147,13 @@ class ModCompatIsolationTest {
         allCompatItems.addAll(itemPaths(LootrItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(FriendsAndFoesItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(McwLightsItems.ITEMS.getEntries()));
+        allCompatItems.addAll(itemPaths(GalosphereItems.ITEMS.getEntries()));
         //? if neoforge {
         allCompatItems.addAll(itemPaths(TwilightForestItems.ITEMS.getEntries()));
         //?} else {
         /*allCompatItems.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(177, allCompatItems.size(), "Expected 177 total compat items");
+        assertEquals(183, allCompatItems.size(), "Expected 183 total compat items");
 
         List<String> failures = new ArrayList<>();
 
@@ -1216,6 +1252,7 @@ class ModCompatIsolationTest {
         map.put("lootr", "lootr");
         map.put("friendsandfoes", "friendsandfoes");
         map.put("mcwlights", "mcwlights");
+        map.put("galosphere", "galosphere");
         return Map.copyOf(map);
     }
 
@@ -1244,6 +1281,7 @@ class ModCompatIsolationTest {
         map.put("lootr", "Lootr");
         map.put("friendsandfoes", "Friends&Foes");
         map.put("mcwlights", "Macaw's Lights and Lamps");
+        map.put("galosphere", "Galosphere");
         return Map.copyOf(map);
     }
 
@@ -1267,8 +1305,8 @@ class ModCompatIsolationTest {
         Set<String> expectedFabricCompatIds = new TreeSet<>(expectedNeoForgeCompatIds);
         expectedFabricCompatIds.removeAll(NEOFORGE_ONLY_COMPAT_MOD_IDS);
 
-        assertEquals(23, expectedNeoForgeCompatIds.size(), "Expected 23 NeoForge optional compat mods");
-        assertEquals(21, expectedFabricCompatIds.size(), "Expected 21 Fabric optional compat mods");
+        assertEquals(24, expectedNeoForgeCompatIds.size(), "Expected 24 NeoForge optional compat mods");
+        assertEquals(22, expectedFabricCompatIds.size(), "Expected 22 Fabric optional compat mods");
 
         // 2. Verify src/main/templates/fabric.mod.json suggests block
         Path fabricModTemplate = repoRoot.resolve("src/main/templates/fabric.mod.json");
@@ -1439,6 +1477,7 @@ class ModCompatIsolationTest {
         map.put("com/tom/storagemod/", "net/larsmans/infinitybuttons/compat/tomsstorage/");
         map.put("noobanidus/mods/lootr/", "net/larsmans/infinitybuttons/compat/lootr/");
         map.put("com/mcwlights/", "net/larsmans/infinitybuttons/compat/mcwlights/");
+        map.put("net/orcinus/galosphere/", "net/larsmans/infinitybuttons/compat/galosphere/");
         return Map.copyOf(map);
     }
 
@@ -1474,6 +1513,8 @@ class ModCompatIsolationTest {
                 () -> Class.forName("noobanidus.mods.lootr.common.api.LootrAPI"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("com.mcwlights.McwLights"));
+        assertThrows(ClassNotFoundException.class,
+                () -> Class.forName("net.orcinus.galosphere.Galosphere"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("snownee.jade.api.IWailaPlugin"));
         assertThrows(ClassNotFoundException.class,
@@ -1647,6 +1688,19 @@ class ModCompatIsolationTest {
                 "Expected injected Macaw's Lights reference in always-loaded McwLightsCompat to be flagged");
         assertTrue(mcwLightsViolations.get(0).contains("net.larsmans.infinitybuttons.compat.mcwlights.McwLightsCompat"),
                 "Expected violation message to report McwLightsCompat, got: " + mcwLightsViolations);
+
+        CompiledClass leakingGalosphereCompat = new CompiledClass(
+                "net/larsmans/infinitybuttons/compat/galosphere/GalosphereCompat",
+                new ConstantPoolSnapshot(
+                        List.of("net/orcinus/galosphere/Galosphere"),
+                        List.of("Lnet/orcinus/galosphere/Galosphere;")
+                )
+        );
+        List<String> galosphereViolations = findOptionalModViolations(List.of(leakingGalosphereCompat));
+        assertFalse(galosphereViolations.isEmpty(),
+                "Expected injected Galosphere reference in always-loaded GalosphereCompat to be flagged");
+        assertTrue(galosphereViolations.get(0).contains("net.larsmans.infinitybuttons.compat.galosphere.GalosphereCompat"),
+                "Expected violation message to report GalosphereCompat, got: " + galosphereViolations);
 
         CompiledClass allowedCreateImpl = new CompiledClass(
                 "net/larsmans/infinitybuttons/compat/create/CreateContraptionCompat",

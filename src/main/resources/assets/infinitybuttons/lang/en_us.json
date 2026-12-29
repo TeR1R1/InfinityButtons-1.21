@@ -466,5 +466,11 @@
   "block.infinitybuttons.mcwlights_bell_lantern_button": "Bell Lantern Secret Button",
   "block.infinitybuttons.mcwlights_festive_lantern_button": "Festive Lantern Secret Button",
   "block.infinitybuttons.mcwlights_framed_torch_button": "Framed Torch Secret Button",
-  "block.infinitybuttons.mcwlights_golden_candle_holder_button": "Golden Candle Holder Secret Button"
+  "block.infinitybuttons.mcwlights_golden_candle_holder_button": "Golden Candle Holder Secret Button",
+  "block.infinitybuttons.galosphere_burrow_anchor_secret_button": "Burrow Anchor Secret Button",
+  "block.infinitybuttons.galosphere_combustion_table_secret_button": "Combustion Table Secret Button",
+  "block.infinitybuttons.galosphere_chandelier_button": "Chandelier Secret Button",
+  "block.infinitybuttons.galosphere_pink_salt_lamp_button": "Pink Salt Lamp Secret Button",
+  "block.infinitybuttons.galosphere_lumiere_lamp_secret_button": "Lumiere Lamp Secret Button",
+  "block.infinitybuttons.galosphere_allurite_lamp_secret_button": "Allurite Lamp Secret Button"
 }

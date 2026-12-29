@@ -34,6 +34,9 @@ import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenB
 import net.larsmans.infinitybuttons.compat.friendsandfoes.CopperRodButton;
 import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesBlocks;
 import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesCompat;
+import net.larsmans.infinitybuttons.compat.galosphere.GalosphereBlocks;
+import net.larsmans.infinitybuttons.compat.galosphere.GalosphereCompat;
+import net.larsmans.infinitybuttons.compat.galosphere.GalosphereSecretButton;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedCompat;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedTrophyButton;
@@ -102,6 +105,9 @@ public final class BlockRenderLayerHelper {
         }
         if (block instanceof AetherCelestialButton celestialButton) {
             return celestialButton.isTranslucent() ? RenderLayer.TRANSLUCENT : RenderLayer.CUTOUT;
+        }
+        if (block instanceof GalosphereSecretButton galosphereButton) {
+            return galosphereButton.isCutout() ? RenderLayer.CUTOUT : null;
         }
         return classifyType(block.getClass());
     }
@@ -215,6 +221,9 @@ public final class BlockRenderLayerHelper {
         }
         if (modLoadedPredicate.test(McwLightsCompat.MCW_LIGHTS_MOD_ID)) {
             registerEntries(McwLightsBlocks.BLOCKS.getEntries(), blockResolver, registrar);
+        }
+        if (modLoadedPredicate.test(GalosphereCompat.GALOSPHERE_MOD_ID)) {
+            registerEntries(GalosphereBlocks.BLOCKS.getEntries(), blockResolver, registrar);
         }
         //? if neoforge {
         if (modLoadedPredicate.test(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID)) {

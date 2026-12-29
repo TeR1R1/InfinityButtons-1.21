@@ -466,5 +466,11 @@
   "block.infinitybuttons.mcwlights_bell_lantern_button": "ベルランタンの隠しボタン",
   "block.infinitybuttons.mcwlights_festive_lantern_button": "祝祭ランタンの隠しボタン",
   "block.infinitybuttons.mcwlights_framed_torch_button": "枠付き松明の隠しボタン",
-  "block.infinitybuttons.mcwlights_golden_candle_holder_button": "金の燭台の隠しボタン"
+  "block.infinitybuttons.mcwlights_golden_candle_holder_button": "金の燭台の隠しボタン",
+  "block.infinitybuttons.galosphere_burrow_anchor_secret_button": "巣穴アンカーの隠しボタン",
+  "block.infinitybuttons.galosphere_combustion_table_secret_button": "燃焼台の隠しボタン",
+  "block.infinitybuttons.galosphere_chandelier_button": "シャンデリアの隠しボタン",
+  "block.infinitybuttons.galosphere_pink_salt_lamp_button": "ピンクソルトランプの隠しボタン",
+  "block.infinitybuttons.galosphere_lumiere_lamp_secret_button": "ルミエールランプの隠しボタン",
+  "block.infinitybuttons.galosphere_allurite_lamp_secret_button": "アリュライトランプの隠しボタン"
 }
