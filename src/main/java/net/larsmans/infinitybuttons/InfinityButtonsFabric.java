@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.larsmans.infinitybuttons.advancement.InfinityButtonsTriggers;
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
+import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraCompat;
 import net.larsmans.infinitybuttons.compat.aether.AetherCompat;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureCompat;
 import net.larsmans.infinitybuttons.compat.bop.BopCompat;
@@ -105,6 +106,9 @@ public class InfinityButtonsFabric implements ModInitializer {
         }
         if (IBServices.PLATFORM.isModLoaded(VineryCompat.VINERY_MOD_ID)) {
             VineryCompat.register();
+        }
+        if (IBServices.PLATFORM.isModLoaded(AdAstraCompat.AD_ASTRA_MOD_ID)) {
+            AdAstraCompat.register();
         }
         InfinityButtonsSounds.SOUNDS.register();
         InfinityButtonsParticleTypes.PARTICLES.register();

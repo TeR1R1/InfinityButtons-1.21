@@ -10,6 +10,8 @@ import net.larsmans.infinitybuttons.block.custom.button.TrophyButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
 import net.larsmans.infinitybuttons.compat.RecipeViewerInfoHelper;
+import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraBlocks;
+import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraCompat;
 import net.larsmans.infinitybuttons.compat.aether.AetherBlockEntities;
 import net.larsmans.infinitybuttons.compat.aether.AetherBlocks;
 import net.larsmans.infinitybuttons.compat.aether.AetherCelestialBlockEntity;
@@ -537,6 +539,19 @@ public final class CrossModCompatibilityGameTests {
                     VineryCompat.VINERY_MOD_ID,
                     ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, variant.blockId()),
                     ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "compat/vinery/" + variant.blockId())
+            )) {
+                return;
+            }
+        }
+
+        for (var entry : AdAstraBlocks.BLOCKS.getEntries()) {
+            String blockPath = entry.getId().getPath();
+            if (!verifyConditionalCompatEntry(
+                    helper,
+                    recipeManager,
+                    AdAstraCompat.AD_ASTRA_MOD_ID,
+                    entry.getId(),
+                    ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "compat/ad_astra/" + blockPath)
             )) {
                 return;
             }

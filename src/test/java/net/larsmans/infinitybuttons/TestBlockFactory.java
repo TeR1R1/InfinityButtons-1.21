@@ -7,6 +7,8 @@ import net.minecraft.resources.ResourceLocation;
 *///?}
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
 import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
+import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraBlocks;
+import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraItems;
 import net.larsmans.infinitybuttons.compat.aether.AetherBlocks;
 import net.larsmans.infinitybuttons.compat.aether.AetherItems;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlocks;
@@ -111,6 +113,7 @@ public final class TestBlockFactory {
         registries.add(GalosphereBlocks.BLOCKS);
         registries.add(CobblemonBlocks.BLOCKS);
         registries.add(VineryBlocks.BLOCKS);
+        registries.add(AdAstraBlocks.BLOCKS);
         registries.add(HandcraftedBlocks.BLOCKS);
         registries.add(LootrBlocks.BLOCKS);
         registries.add(McwLightsBlocks.BLOCKS);
@@ -137,6 +140,7 @@ public final class TestBlockFactory {
         registries.add(GalosphereItems.ITEMS);
         registries.add(CobblemonItems.ITEMS);
         registries.add(VineryItems.ITEMS);
+        registries.add(AdAstraItems.ITEMS);
         registries.add(HandcraftedItems.ITEMS);
         registries.add(LootrItems.ITEMS);
         registries.add(McwLightsItems.ITEMS);

@@ -14,6 +14,9 @@ import net.larsmans.infinitybuttons.client.ClientParticleHelper;
 import net.larsmans.infinitybuttons.client.animation.ClientAlarmPulseManager;
 import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationManager;
 import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationRenderer;
+import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraBlockEntities;
+import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraCompat;
+import net.larsmans.infinitybuttons.compat.ad_astra.client.AdAstraButtonBlockEntityRenderer;
 import net.larsmans.infinitybuttons.compat.aether.AetherBlockEntities;
 import net.larsmans.infinitybuttons.compat.aether.AetherCompat;
 import net.larsmans.infinitybuttons.compat.aether.client.AetherCelestialBlockEntityRenderer;
@@ -148,6 +151,12 @@ public class InfinityButtonsFabricClient implements ClientModInitializer {
             BlockEntityRenderers.register(
                     FriendsAndFoesBlockEntities.COPPER_ROD_BUTTON.get(),
                     CopperRodBlockEntityRenderer::new
+            );
+        }
+        if (IBServices.PLATFORM.isModLoaded(AdAstraCompat.AD_ASTRA_MOD_ID)) {
+            BlockEntityRenderers.register(
+                    AdAstraBlockEntities.AD_ASTRA_BUTTON.get(),
+                    AdAstraButtonBlockEntityRenderer::new
             );
         }
     }
