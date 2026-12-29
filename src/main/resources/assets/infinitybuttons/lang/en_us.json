@@ -545,5 +545,14 @@
   "block.infinitybuttons.bwg_black_sand_large_button": "BWG Black Sand Large Button",
   "infinitybuttons.tooltip.blue_enchanted_imbued_button": "Radiates blue arcane runes and luminous enchantment resonance when pressed.",
   "infinitybuttons.tooltip.green_enchanted_imbued_button": "Radiates emerald arcane runes and luminous enchantment resonance when pressed.",
-  "infinitybuttons.tooltip.frosted_amber_button": "A translucent frosted amber crystal button that bursts with snowflakes and icy chimes."
+  "infinitybuttons.tooltip.frosted_amber_button": "A translucent frosted amber crystal button that bursts with snowflakes and icy chimes.",
+  "block.infinitybuttons.glistering_honey_crystal_button": "Glistering Honey Crystal Button",
+  "block.infinitybuttons.royal_jelly_button": "Royal Jelly Button",
+  "block.infinitybuttons.luminescent_wax_button": "Luminescent Wax Button",
+  "block.infinitybuttons.ancient_wax_bricks_secret_button": "Ancient Wax Bricks Secret Button",
+  "block.infinitybuttons.ancient_wax_compound_eyes_secret_button": "Ancient Wax Compound Eyes Secret Button",
+  "block.infinitybuttons.ancient_wax_diamond_secret_button": "Ancient Wax Diamond Secret Button",
+  "infinitybuttons.tooltip.glistering_honey_crystal_button": "Chimes with golden honey crystal resonance and emits shimmering crystal particles when pressed.",
+  "infinitybuttons.tooltip.royal_jelly_button": "A viscous royal jelly button that holds a long redstone pulse and slowly rebounds.",
+  "infinitybuttons.tooltip.luminescent_wax_button": "A toggleable luminescent wax button that brightens from light level 7 to 14 when activated."
 }

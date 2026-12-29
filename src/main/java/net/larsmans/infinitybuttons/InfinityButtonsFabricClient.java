@@ -25,6 +25,9 @@ import net.larsmans.infinitybuttons.compat.anotherfurniture.client.AnotherFurnit
 import net.larsmans.infinitybuttons.compat.bop.BopBlockEntities;
 import net.larsmans.infinitybuttons.compat.bop.BopCompat;
 import net.larsmans.infinitybuttons.compat.bop.client.BopFantasyBlockEntityRenderer;
+import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneBlockEntities;
+import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneCompat;
+import net.larsmans.infinitybuttons.compat.bumblezone.client.BumblezoneBlockEntityRenderer;
 import net.larsmans.infinitybuttons.compat.bwg.BwgBlockEntities;
 import net.larsmans.infinitybuttons.compat.bwg.BwgCompat;
 import net.larsmans.infinitybuttons.compat.bwg.client.BwgArcaneBlockEntityRenderer;
@@ -184,6 +187,12 @@ public class InfinityButtonsFabricClient implements ClientModInitializer {
             BlockEntityRenderers.register(
                     BwgBlockEntities.BWG_ARCANE_BUTTON.get(),
                     BwgArcaneBlockEntityRenderer::new
+            );
+        }
+        if (IBServices.PLATFORM.isModLoaded(BumblezoneCompat.BUMBLEZONE_MOD_ID)) {
+            BlockEntityRenderers.register(
+                    BumblezoneBlockEntities.BUMBLEZONE_BUTTON.get(),
+                    BumblezoneBlockEntityRenderer::new
             );
         }
     }

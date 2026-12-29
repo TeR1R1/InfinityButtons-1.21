@@ -569,6 +569,22 @@
     {
       "id": "infinitybuttons:chiseled_frosted_amber_brick_secret_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:glistering_honey_crystal_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:ancient_wax_bricks_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:ancient_wax_compound_eyes_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:ancient_wax_diamond_secret_button",
+      "required": false
     }
   ]
 }

@@ -545,5 +545,14 @@
   "block.infinitybuttons.bwg_black_sand_large_button": "Grote BWG zwart-zandknop",
   "infinitybuttons.tooltip.blue_enchanted_imbued_button": "Straalt blauwe magische runen en lichtgevende resonantie uit wanneer ingedrukt.",
   "infinitybuttons.tooltip.green_enchanted_imbued_button": "Straalt smaragdgroene magische runen en lichtgevende resonantie uit wanneer ingedrukt.",
-  "infinitybuttons.tooltip.frosted_amber_button": "Een doorschijnende bevroren barnsteenkristalknop die sneeuwvlokken en ijzige klanken verspreidt."
+  "infinitybuttons.tooltip.frosted_amber_button": "Een doorschijnende bevroren barnsteenkristalknop die sneeuwvlokken en ijzige klanken verspreidt.",
+  "block.infinitybuttons.glistering_honey_crystal_button": "Glinsterende honingkristalknop",
+  "block.infinitybuttons.royal_jelly_button": "Koninginnengeleiknop",
+  "block.infinitybuttons.luminescent_wax_button": "Lichtgevende wasknop",
+  "block.infinitybuttons.ancient_wax_bricks_secret_button": "Geheime oude wasbakstenen knop",
+  "block.infinitybuttons.ancient_wax_compound_eyes_secret_button": "Geheime oude was-facetogenknop",
+  "block.infinitybuttons.ancient_wax_diamond_secret_button": "Geheime oude wasruitknop",
+  "infinitybuttons.tooltip.glistering_honey_crystal_button": "Klinkt met gouden honingkristalresonantie en straalt glinsterende deeltjes uit bij indrukken.",
+  "infinitybuttons.tooltip.royal_jelly_button": "Een stroperige koninginnengeleiknop die een lange redstone-puls vasthoudt en langzaam terugveert.",
+  "infinitybuttons.tooltip.luminescent_wax_button": "Een schakelbare lichtgevende wasknop die bij activatie oplicht van lichtniveau 7 naar 14."
 }

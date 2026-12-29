@@ -74,6 +74,7 @@ class DualSidedIsolationTest {
         "net.larsmans.infinitybuttons.compat.eternalstarlight.client.EternalStarlightBlockEntityRenderer",
         "net.larsmans.infinitybuttons.compat.regionsunexplored.client.RegionsUnexploredBiomeBlockEntityRenderer",
         "net.larsmans.infinitybuttons.compat.bwg.client.BwgArcaneBlockEntityRenderer",
+        "net.larsmans.infinitybuttons.compat.bumblezone.client.BumblezoneBlockEntityRenderer",
         "net.larsmans.infinitybuttons.compat.exposure.client.ExposureClientCompat",
         "net.larsmans.infinitybuttons.compat.exposure.client.ExposureOpticalBlockEntityRenderer",
         "net.larsmans.infinitybuttons.compat.farmersdelight.client.FarmersDelightKitchenBlockEntityRenderer",
@@ -143,7 +144,8 @@ class DualSidedIsolationTest {
                 "ad_astra",
                 "eternalstarlight",
                 "regionsunexplored",
-                "bwg"
+                "bwg",
+                "bumblezone"
         ));
         //? if neoforge {
         expectedCompatSubpackages.add("twilightforest");
@@ -211,6 +213,7 @@ class DualSidedIsolationTest {
                 "net/larsmans/infinitybuttons/compat/eternalstarlight/client/EternalStarlightBlockEntityRenderer",
                 "net/larsmans/infinitybuttons/compat/regionsunexplored/client/RegionsUnexploredBiomeBlockEntityRenderer",
                 "net/larsmans/infinitybuttons/compat/bwg/client/BwgArcaneBlockEntityRenderer",
+                "net/larsmans/infinitybuttons/compat/bumblezone/client/BumblezoneBlockEntityRenderer",
                 "net/larsmans/infinitybuttons/compat/exposure/client/ExposureClientCompat",
                 "net/larsmans/infinitybuttons/compat/exposure/client/ExposureOpticalBlockEntityRenderer",
                 "net/larsmans/infinitybuttons/compat/friendsandfoes/client/CopperRodBlockEntityRenderer",
@@ -251,7 +254,8 @@ class DualSidedIsolationTest {
                 "net/larsmans/infinitybuttons/compat/ad_astra/AdAstraCompat",
                 "net/larsmans/infinitybuttons/compat/eternalstarlight/EternalStarlightCompat",
                 "net/larsmans/infinitybuttons/compat/regionsunexplored/RegionsUnexploredCompat",
-                "net/larsmans/infinitybuttons/compat/bwg/BwgCompat"
+                "net/larsmans/infinitybuttons/compat/bwg/BwgCompat",
+                "net/larsmans/infinitybuttons/compat/bumblezone/BumblezoneCompat"
         );
         for (String internalName : expectedCommon) {
             assertFalse(

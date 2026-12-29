@@ -16,6 +16,8 @@ import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBloc
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureItems;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopItems;
+import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneBlocks;
+import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneItems;
 import net.larsmans.infinitybuttons.compat.bwg.BwgBlocks;
 import net.larsmans.infinitybuttons.compat.bwg.BwgItems;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonBlocks;
@@ -132,6 +134,7 @@ public final class TestBlockFactory {
         registries.add(EternalStarlightBlocks.BLOCKS);
         registries.add(RegionsUnexploredBlocks.BLOCKS);
         registries.add(BwgBlocks.BLOCKS);
+        registries.add(BumblezoneBlocks.BLOCKS);
         registries.add(HandcraftedBlocks.BLOCKS);
         registries.add(LootrBlocks.BLOCKS);
         registries.add(McwLightsBlocks.BLOCKS);
@@ -162,6 +165,7 @@ public final class TestBlockFactory {
         registries.add(EternalStarlightItems.ITEMS);
         registries.add(RegionsUnexploredItems.ITEMS);
         registries.add(BwgItems.ITEMS);
+        registries.add(BumblezoneItems.ITEMS);
         registries.add(HandcraftedItems.ITEMS);
         registries.add(LootrItems.ITEMS);
         registries.add(McwLightsItems.ITEMS);

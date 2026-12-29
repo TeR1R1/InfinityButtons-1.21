@@ -545,5 +545,14 @@
   "block.infinitybuttons.bwg_black_sand_large_button": "BWG黒い砂の大きなボタン",
   "infinitybuttons.tooltip.blue_enchanted_imbued_button": "押すと青い魔導ルーンと幻想的な輝きを放ちます。",
   "infinitybuttons.tooltip.green_enchanted_imbued_button": "押すと翠緑の魔導ルーンと幻想的な輝きを放ちます。",
-  "infinitybuttons.tooltip.frosted_amber_button": "押すと雪の結晶と氷の響きを放つ半透明な霜降り琥珀のボタン。"
+  "infinitybuttons.tooltip.frosted_amber_button": "押すと雪の結晶と氷の響きを放つ半透明な霜降り琥珀のボタン。",
+  "block.infinitybuttons.glistering_honey_crystal_button": "きらめくハニークリスタルボタン",
+  "block.infinitybuttons.royal_jelly_button": "ローヤルゼリーボタン",
+  "block.infinitybuttons.luminescent_wax_button": "発光蜜蝋ボタン",
+  "block.infinitybuttons.ancient_wax_bricks_secret_button": "古代の蜜蝋レンガの秘密のボタン",
+  "block.infinitybuttons.ancient_wax_compound_eyes_secret_button": "古代の蜜蝋複眼の秘密のボタン",
+  "block.infinitybuttons.ancient_wax_diamond_secret_button": "古代の蜜蝋ダイヤ模様の秘密のボタン",
+  "infinitybuttons.tooltip.glistering_honey_crystal_button": "押すと黄金色のハニークリスタルが共鳴し、きらめく粒子を放ちます。",
+  "infinitybuttons.tooltip.royal_jelly_button": "粘り気のあるローヤルゼリーのボタン。長いレッドストーン信号を維持し、ゆっくり戻ります。",
+  "infinitybuttons.tooltip.luminescent_wax_button": "トグル式の発光蜜蝋ボタン。作動すると明るさが 7 から 14 に上がります。"
 }

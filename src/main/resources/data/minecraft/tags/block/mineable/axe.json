@@ -184,6 +184,14 @@
     {
       "id": "infinitybuttons:blue_enchanted_bookshelf_secret_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:royal_jelly_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:luminescent_wax_button",
+      "required": false
     }
   ]
 }

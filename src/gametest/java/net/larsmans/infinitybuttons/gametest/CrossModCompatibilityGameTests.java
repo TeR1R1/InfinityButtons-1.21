@@ -27,6 +27,8 @@ import net.larsmans.infinitybuttons.compat.bop.BopCompat;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyAnimation;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyBlockEntity;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
+import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneCompat;
+import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneItems;
 import net.larsmans.infinitybuttons.compat.bwg.BwgCompat;
 import net.larsmans.infinitybuttons.compat.bwg.BwgItems;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
@@ -609,6 +611,22 @@ public final class CrossModCompatibilityGameTests {
                     ResourceLocation.fromNamespaceAndPath(
                             InfinityButtons.MOD_ID,
                             "compat/biomeswevegone/" + itemPath
+                    )
+            )) {
+                return;
+            }
+        }
+
+        for (var entry : BumblezoneItems.ITEMS.getEntries()) {
+            String itemPath = entry.getId().getPath();
+            if (!verifyConditionalCompatEntry(
+                    helper,
+                    recipeManager,
+                    BumblezoneCompat.BUMBLEZONE_MOD_ID,
+                    entry.getId(),
+                    ResourceLocation.fromNamespaceAndPath(
+                            InfinityButtons.MOD_ID,
+                            "compat/the_bumblezone/" + itemPath
                     )
             )) {
                 return;

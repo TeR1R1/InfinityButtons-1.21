@@ -1,0 +1,8 @@
+{
+  "parent": "infinitybuttons:block/bumblezone/bumblezone_button_translucent_pressed",
+  "textures": {
+    "top": "the_bumblezone:block/glistering_honey_crystal/glistering_honey_crystal_1",
+    "side": "the_bumblezone:block/glistering_honey_crystal/glistering_honey_crystal_1",
+    "bottom": "the_bumblezone:block/glistering_honey_crystal/glistering_honey_crystal_1"
+  }
+}

@@ -545,5 +545,14 @@
   "block.infinitybuttons.bwg_black_sand_large_button": "Großer BWG-Schwarzsandknopf",
   "infinitybuttons.tooltip.blue_enchanted_imbued_button": "Strahlt beim Drücken blaue arkane Runen und leuchtende Verzauberungsresonanz aus.",
   "infinitybuttons.tooltip.green_enchanted_imbued_button": "Strahlt beim Drücken smaragdgrüne arkane Runen und leuchtende Verzauberungsresonanz aus.",
-  "infinitybuttons.tooltip.frosted_amber_button": "Ein durchscheinender Frostbernstein-Kristallknopf, der Schneeflocken und eisige Klänge freisetzt."
+  "infinitybuttons.tooltip.frosted_amber_button": "Ein durchscheinender Frostbernstein-Kristallknopf, der Schneeflocken und eisige Klänge freisetzt.",
+  "block.infinitybuttons.glistering_honey_crystal_button": "Glitzernder Honigkristallknopf",
+  "block.infinitybuttons.royal_jelly_button": "Gelee-Royale-Knopf",
+  "block.infinitybuttons.luminescent_wax_button": "Leuchtwachsknopf",
+  "block.infinitybuttons.ancient_wax_bricks_secret_button": "Antiker Wachsziegel-Geheimknopf",
+  "block.infinitybuttons.ancient_wax_compound_eyes_secret_button": "Antiker Wachs-Facettenaugen-Geheimknopf",
+  "block.infinitybuttons.ancient_wax_diamond_secret_button": "Antiker Wachsrauten-Geheimknopf",
+  "infinitybuttons.tooltip.glistering_honey_crystal_button": "Erklingt beim Drücken mit goldener Honigkristall-Resonanz und schimmernden Partikeln.",
+  "infinitybuttons.tooltip.royal_jelly_button": "Ein zähflüssiger Gelee-Royale-Knopf mit langem Redstone-Impuls und langsamem Rückstoß.",
+  "infinitybuttons.tooltip.luminescent_wax_button": "Ein umschaltbarer Leuchtwachsknopf, dessen Lichtstärke bei Aktivierung von 7 auf 14 steigt."
 }

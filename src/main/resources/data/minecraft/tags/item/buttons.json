@@ -118,6 +118,30 @@
     {
       "id": "infinitybuttons:bwg_black_sand_large_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:glistering_honey_crystal_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:royal_jelly_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:luminescent_wax_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:ancient_wax_bricks_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:ancient_wax_compound_eyes_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:ancient_wax_diamond_secret_button",
+      "required": false
     }
   ]
 }
