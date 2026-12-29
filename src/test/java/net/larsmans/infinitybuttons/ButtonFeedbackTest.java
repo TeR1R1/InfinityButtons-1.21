@@ -48,16 +48,15 @@ import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackProvider;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.client.ClientParticleHelper;
 import net.larsmans.infinitybuttons.client.RecordingClientLevel;
-import net.larsmans.infinitybuttons.compat.aether.AetherBlocks;
 import net.larsmans.infinitybuttons.compat.aether.AetherCelestialButton;
-import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlocks;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.ServiceBellButton;
-import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
 import net.larsmans.infinitybuttons.compat.core.AbstractAnimatedCompatButton;
 import net.larsmans.infinitybuttons.compat.core.AbstractMechanismCompatButton;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
+import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlocks;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerButton;
+import net.larsmans.infinitybuttons.compat.exposure.ExposureBlocks;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureOpticalButton;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
@@ -65,6 +64,7 @@ import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedOvenSecretButton;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedPropButton;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedTrophyButton;
+import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.HoglinTrophyButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherPropButton;
@@ -73,11 +73,7 @@ import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherTrophyButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.CrankButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.FaucetButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.HourglassButton;
-import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
-//? if neoforge {
-import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
-//?}
-import net.larsmans.infinitybuttons.compat.waystones.WaystonesBlocks;
+import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageBlocks;
 import net.larsmans.infinitybuttons.compat.waystones.WaystonesRunicButton;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.registry.IBRegistry;
@@ -1593,36 +1589,11 @@ class ButtonFeedbackTest {
 
     @Test
     void testAllCompatModBlocksResolveValidFeedbackProfilesAndMaterialAccuracy() throws Exception {
-        List<IBRegistry<Block>> compatRegistries = new ArrayList<>();
-        compatRegistries.add(CreateBlocks.BLOCKS);
-        compatRegistries.add(MyNethersDelightBlocks.BLOCKS);
-        compatRegistries.add(BopBlocks.BLOCKS);
-        compatRegistries.add(SupplementariesBlocks.BLOCKS);
-        compatRegistries.add(FarmersDelightBlocks.BLOCKS);
-        compatRegistries.add(HandcraftedBlocks.BLOCKS);
-        compatRegistries.add(WaystonesBlocks.BLOCKS);
-        compatRegistries.add(AnotherFurnitureBlocks.BLOCKS);
-        compatRegistries.add(AetherBlocks.BLOCKS);
-        //? if neoforge {
-        compatRegistries.add(TwilightForestBlocks.BLOCKS);
-        //?}
+        List<IBRegistry<Block>> compatRegistries = TestBlockFactory.allCompatBlockRegistries();
         int totalCompatBlocks = 0;
         for (IBRegistry<Block> registry : compatRegistries) {
             for (RegistryEntry<? extends Block> entry : registry.getEntries()) {
-                Block block;
-                if (entry == MyNethersDelightBlocks.POWDERY_WALL_TORCH_BUTTON
-                        || entry == MyNethersDelightBlocks.POWDERY_WALL_TORCH_LEVER
-                        || entry == AetherBlocks.AMBROSIUM_WALL_TORCH_BUTTON) {
-                    boolean isLever = entry == MyNethersDelightBlocks.POWDERY_WALL_TORCH_LEVER;
-                    block = constructTestBlock(() -> new WallTorchButton(
-                            testBlockProperties(entry.getId().getPath()),
-                            ParticleTypes.FLAME,
-                            isLever,
-                            () -> Blocks.TORCH
-                    ));
-                } else {
-                    block = constructTestBlock(entry::createUnregisteredInstance);
-                }
+                Block block = TestBlockFactory.constructCompatTestBlock(entry);
                 assertTrue(
                         block instanceof MaterialFeedbackProvider,
                         () -> "Compat block " + entry.getId() + " must implement MaterialFeedbackProvider"
@@ -1634,7 +1605,7 @@ class ButtonFeedbackTest {
                 totalCompatBlocks++;
             }
         }
-        assertTrue(totalCompatBlocks >= 90, "Expected at least 90 compat blocks across all compat mods, got " + totalCompatBlocks);
+        assertTrue(totalCompatBlocks >= 100, "Expected at least 100 compat blocks across all compat mods, got " + totalCompatBlocks);
 
         // Farmer's Delight material-accurate overrides (hay != stone scrape, tatami != wood scrape)
         Block strawBale = constructTestBlock(FarmersDelightBlocks.STRAW_BALE_SECRET_BUTTON::createUnregisteredInstance);
@@ -1655,6 +1626,43 @@ class ButtonFeedbackTest {
         // Create rose quartz tiles use crystal secret profile
         assertSame(ButtonFeedbackProfiles.SECRET_CRYSTAL, ((MaterialFeedbackProvider) constructTestBlock(CreateBlocks.ROSE_QUARTZ_TILE_SECRET_BUTTON::createUnregisteredInstance)).getFeedbackProfile());
         assertSame(ButtonFeedbackProfiles.SECRET_CRYSTAL, ((MaterialFeedbackProvider) constructTestBlock(CreateBlocks.SMALL_ROSE_QUARTZ_TILE_SECRET_BUTTON::createUnregisteredInstance)).getFeedbackProfile());
+
+        // Tom's Storage feedback profiles and material-accurate click sounds
+        Block tomsFilingCabinet = TestBlockFactory.constructCompatTestBlock(TomsStorageBlocks.TOMS_FILING_CABINET_SECRET_BUTTON);
+        Block tomsConnector = TestBlockFactory.constructCompatTestBlock(TomsStorageBlocks.TOMS_INVENTORY_CONNECTOR_SECRET_BUTTON);
+        Block tomsTrim = TestBlockFactory.constructCompatTestBlock(TomsStorageBlocks.TOMS_TRIM_SECRET_BUTTON);
+        Block tomsStorageTerminal = TestBlockFactory.constructCompatTestBlock(TomsStorageBlocks.TOMS_STORAGE_TERMINAL_BUTTON);
+        Block tomsCraftingTerminal = TestBlockFactory.constructCompatTestBlock(TomsStorageBlocks.TOMS_CRAFTING_TERMINAL_BUTTON);
+        assertSame(ButtonFeedbackProfiles.SECRET_METAL, ((MaterialFeedbackProvider) tomsFilingCabinet).getFeedbackProfile());
+        assertSame(ButtonFeedbackProfiles.SECRET_WOOD, ((MaterialFeedbackProvider) tomsConnector).getFeedbackProfile());
+        assertSame(ButtonFeedbackProfiles.SECRET_WOOD, ((MaterialFeedbackProvider) tomsTrim).getFeedbackProfile());
+        assertSame(ButtonFeedbackProfiles.SECRET_WOOD, ((MaterialFeedbackProvider) tomsStorageTerminal).getFeedbackProfile());
+        assertSame(ButtonFeedbackProfiles.SECRET_WOOD, ((MaterialFeedbackProvider) tomsCraftingTerminal).getFeedbackProfile());
+        assertSame(SoundEvents.IRON_TRAPDOOR_OPEN, invokeClickSound(tomsFilingCabinet, true));
+        assertSame(SoundEvents.WOODEN_BUTTON_CLICK_ON, invokeClickSound(tomsConnector, true));
+        assertSame(SoundEvents.WOODEN_BUTTON_CLICK_ON, invokeClickSound(tomsTrim, true));
+        assertSame(SoundEvents.STONE_BUTTON_CLICK_ON, invokeClickSound(tomsStorageTerminal, true));
+        assertSame(SoundEvents.STONE_BUTTON_CLICK_ON, invokeClickSound(tomsCraftingTerminal, true));
+
+        // Lootr feedback profiles and material-accurate click sounds
+        Block lootrTrophy = TestBlockFactory.constructCompatTestBlock(LootrBlocks.LOOTR_TROPHY_BUTTON);
+        Block lootrBarrel = TestBlockFactory.constructCompatTestBlock(LootrBlocks.LOOTR_BARREL_SECRET_BUTTON);
+        Block lootrOpenedBarrel = TestBlockFactory.constructCompatTestBlock(LootrBlocks.LOOTR_OPENED_BARREL_SECRET_BUTTON);
+        assertEquals(MaterialFeedbackType.METAL, ((MaterialFeedbackProvider) lootrTrophy).getMaterialFeedbackType());
+        assertSame(ButtonFeedbackProfiles.SECRET_WOOD, ((MaterialFeedbackProvider) lootrBarrel).getFeedbackProfile());
+        assertSame(ButtonFeedbackProfiles.SECRET_WOOD, ((MaterialFeedbackProvider) lootrOpenedBarrel).getFeedbackProfile());
+        assertSame(SoundEvents.IRON_TRAPDOOR_OPEN, invokeClickSound(lootrTrophy, true));
+        assertSame(SoundEvents.WOODEN_BUTTON_CLICK_ON, invokeClickSound(lootrBarrel, true));
+        assertSame(SoundEvents.WOODEN_BUTTON_CLICK_ON, invokeClickSound(lootrOpenedBarrel, true));
+
+        // Deeper and Darker feedback types
+        assertEquals(MaterialFeedbackType.STONE, ((MaterialFeedbackProvider) TestBlockFactory.constructCompatTestBlock(DeeperDarkerBlocks.SCULK_JAW_BUTTON)).getMaterialFeedbackType());
+        assertEquals(MaterialFeedbackType.CRYSTAL, ((MaterialFeedbackProvider) TestBlockFactory.constructCompatTestBlock(DeeperDarkerBlocks.SCULK_TRANSMITTER_BUTTON)).getMaterialFeedbackType());
+        assertEquals(MaterialFeedbackType.CRYSTAL, ((MaterialFeedbackProvider) TestBlockFactory.constructCompatTestBlock(DeeperDarkerBlocks.POROUS_SCULK_GLEAM_BUTTON)).getMaterialFeedbackType());
+        assertEquals(MaterialFeedbackType.STONE, ((MaterialFeedbackProvider) TestBlockFactory.constructCompatTestBlock(DeeperDarkerBlocks.ANCIENT_VASE_BUTTON)).getMaterialFeedbackType());
+
+        // Exposure feedback type
+        assertEquals(MaterialFeedbackType.WOOD, ((MaterialFeedbackProvider) TestBlockFactory.constructCompatTestBlock(ExposureBlocks.LIGHTROOM_PRINT_BUTTON)).getMaterialFeedbackType());
     }
 
     @Test

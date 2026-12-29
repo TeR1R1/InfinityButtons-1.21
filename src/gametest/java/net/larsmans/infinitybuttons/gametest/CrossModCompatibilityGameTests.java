@@ -111,6 +111,7 @@ import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 //? if neoforge && >=1.21.5 {
 /*import net.neoforged.bus.api.SubscribeEvent;
@@ -1685,6 +1686,7 @@ public final class CrossModCompatibilityGameTests {
         if (!DecorativePropButton.class.isAssignableFrom(LootrTrophyButton.class)
                 || AbstractSecretButton.class.isAssignableFrom(LootrTrophyButton.class)
                 || LootrTrophyButton.TROPHY_SHAPE.isEmpty()
+                || LootrTrophyButton.TROPHY_SHAPE.equals(Shapes.block())
                 || LootrTrophyButton.PRESS_TICKS <= 0) {
             GameTestBlockSupport.fail(helper, "Unexpected LootrTrophyButton hierarchy, shape, or pressTicks");
             return;
@@ -1726,6 +1728,12 @@ public final class CrossModCompatibilityGameTests {
             GameTestBlockSupport.fail(helper, "Expected non-AbstractSecretButton LootrTrophyButton at " + trophyPos);
             return;
         }
+        VoxelShape trophyWorldShape = trophyState.getShape(helper.getLevel(), helper.absolutePos(trophyPos));
+        if (!LootrTrophyButton.TROPHY_SHAPE.equals(trophyWorldShape) || Shapes.block().equals(trophyWorldShape)) {
+            GameTestBlockSupport.fail(helper, "Expected non-full-block TROPHY_SHAPE for lootr_trophy_button, got "
+                    + trophyWorldShape);
+            return;
+        }
         if (JadeDisguiseHelper.getCategory(trophyButton) != JadeDisguiseHelper.Category.SECRET_BUTTON) {
             GameTestBlockSupport.fail(helper, "Expected SECRET_BUTTON Jade category for lootr_trophy_button");
             return;
@@ -1756,6 +1764,12 @@ public final class CrossModCompatibilityGameTests {
             BlockState state = helper.getBlockState(pos);
             if (!(state.getBlock() instanceof LootrSecretButton secretButton)) {
                 GameTestBlockSupport.fail(helper, "Expected LootrSecretButton at " + pos);
+                return;
+            }
+            VoxelShape barrelWorldShape = state.getShape(helper.getLevel(), helper.absolutePos(pos));
+            if (!Shapes.block().equals(barrelWorldShape)) {
+                GameTestBlockSupport.fail(helper, "Expected full-block shape for "
+                        + secretButton.getVariant().blockId() + ", got " + barrelWorldShape);
                 return;
             }
             if (JadeDisguiseHelper.getCategory(secretButton) != JadeDisguiseHelper.Category.SECRET_BUTTON) {
