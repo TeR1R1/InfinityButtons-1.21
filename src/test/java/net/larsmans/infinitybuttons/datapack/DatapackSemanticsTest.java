@@ -16,6 +16,8 @@ import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.RedstoneWallTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
+import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraBlocks;
+import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraItems;
 import net.larsmans.infinitybuttons.compat.aether.AetherBlocks;
 import net.larsmans.infinitybuttons.compat.aether.AetherItems;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlocks;
@@ -2584,6 +2586,9 @@ class DatapackSemanticsTest {
         for (RegistryEntry<? extends Block> holder : VineryBlocks.BLOCKS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
+        for (RegistryEntry<? extends Block> holder : AdAstraBlocks.BLOCKS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
         //? if neoforge {
         for (RegistryEntry<? extends Block> holder : TwilightForestBlocks.BLOCKS.getEntries()) {
             paths.add(holder.getId().getPath());
@@ -2657,6 +2662,9 @@ class DatapackSemanticsTest {
             paths.add(holder.getId().getPath());
         }
         for (RegistryEntry<? extends Item> holder : VineryItems.ITEMS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        for (RegistryEntry<? extends Item> holder : AdAstraItems.ITEMS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
         //? if neoforge {

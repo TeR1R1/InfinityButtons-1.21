@@ -19,6 +19,9 @@ import net.larsmans.infinitybuttons.block.custom.torch.RedstoneWallTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
+import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraBlocks;
+import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraButton;
+import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraCompat;
 import net.larsmans.infinitybuttons.compat.aether.AetherBlocks;
 import net.larsmans.infinitybuttons.compat.aether.AetherCelestialButton;
 import net.larsmans.infinitybuttons.compat.aether.AetherCompat;
@@ -706,6 +709,41 @@ class BlockRenderLayerTest {
     }
 
     @Test
+    void testAdAstraButtonsClassifyAsCutoutAndSecretsAsOpaque() {
+        assertEquals(11, AdAstraBlocks.BLOCKS.getEntries().size(),
+                "Expected 11 Ad Astra compat blocks");
+        assertEquals(
+                BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                BlockRenderLayerHelper.classifyType(AdAstraButton.class)
+        );
+        assertTrue(BlockRenderLayerHelper.isCutoutBlockType(AdAstraButton.class));
+
+        for (RegistryEntry<? extends Block> entry : AdAstraBlocks.BLOCKS.getEntries()) {
+            Block block = TestBlockFactory.constructCompatTestBlock(entry);
+            if (block instanceof AdAstraButton) {
+                assertEquals(
+                        BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                        BlockRenderLayerHelper.classify(block),
+                        () -> "Expected CUTOUT render layer for Ad Astra animated button " + entry.getId()
+                );
+                assertTrue(
+                        BlockRenderLayerHelper.isCutoutBlock(block),
+                        () -> "Expected isCutoutBlock=true for Ad Astra animated button " + entry.getId()
+                );
+            } else {
+                assertNull(
+                        BlockRenderLayerHelper.classify(block),
+                        () -> "Expected null render layer for opaque Ad Astra secret block " + entry.getId()
+                );
+                assertFalse(
+                        BlockRenderLayerHelper.isCutoutBlock(block),
+                        () -> "Expected isCutoutBlock=false for opaque Ad Astra secret block " + entry.getId()
+                );
+            }
+        }
+    }
+
+    @Test
     void testAllBlockModelsUseMinecraftNamespacedRenderType() throws IOException {
         Path blockModelsDir = resolveAssetsDirectory().resolve("models/block");
         assertTrue(Files.isDirectory(blockModelsDir), "Expected block models directory");
@@ -772,6 +810,7 @@ class BlockRenderLayerTest {
         compatRegistries.add(GalosphereBlocks.BLOCKS);
         compatRegistries.add(CobblemonBlocks.BLOCKS);
         compatRegistries.add(VineryBlocks.BLOCKS);
+        compatRegistries.add(AdAstraBlocks.BLOCKS);
         //? if neoforge {
         compatRegistries.add(TwilightForestBlocks.BLOCKS);
         //?}
@@ -924,14 +963,15 @@ class BlockRenderLayerTest {
         compatBranches.put(GalosphereCompat.GALOSPHERE_MOD_ID, GalosphereBlocks.BLOCKS);
         compatBranches.put(CobblemonCompat.COBBLEMON_MOD_ID, CobblemonBlocks.BLOCKS);
         compatBranches.put(VineryCompat.VINERY_MOD_ID, VineryBlocks.BLOCKS);
+        compatBranches.put(AdAstraCompat.AD_ASTRA_MOD_ID, AdAstraBlocks.BLOCKS);
         //? if neoforge {
         compatBranches.put(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, TwilightForestBlocks.BLOCKS);
         //?}
 
         //? if neoforge {
-        assertEquals(19, compatBranches.size(), "Expected all 19 compat branches on NeoForge");
+        assertEquals(20, compatBranches.size(), "Expected all 20 compat branches on NeoForge");
         //?} else {
-        /*assertEquals(18, compatBranches.size(), "Expected all 18 compat branches on Fabric");
+        /*assertEquals(19, compatBranches.size(), "Expected all 19 compat branches on Fabric");
         *///?}
 
         Set<String> coreEntryPaths = new HashSet<>();

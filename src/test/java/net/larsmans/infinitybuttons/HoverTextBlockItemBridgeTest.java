@@ -4,6 +4,8 @@ import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
 import net.larsmans.infinitybuttons.block.custom.HoverTextBlock;
 import net.larsmans.infinitybuttons.block.custom.button.ArrowButton;
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
+import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraBlocks;
+import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraItems;
 import net.larsmans.infinitybuttons.compat.aether.AetherBlocks;
 import net.larsmans.infinitybuttons.compat.aether.AetherItems;
 import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageBlocks;
@@ -217,7 +219,8 @@ class HoverTextBlockItemBridgeTest {
                 new RegistryPair("mcwlights", McwLightsBlocks.BLOCKS, McwLightsItems.ITEMS),
                 new RegistryPair("galosphere", GalosphereBlocks.BLOCKS, GalosphereItems.ITEMS),
                 new RegistryPair("cobblemon", CobblemonBlocks.BLOCKS, CobblemonItems.ITEMS),
-                new RegistryPair("vinery", VineryBlocks.BLOCKS, VineryItems.ITEMS)
+                new RegistryPair("vinery", VineryBlocks.BLOCKS, VineryItems.ITEMS),
+                new RegistryPair("ad_astra", AdAstraBlocks.BLOCKS, AdAstraItems.ITEMS)
         ));
         //? if neoforge {
         registryPairs.add(new RegistryPair("twilightforest", TwilightForestBlocks.BLOCKS, TwilightForestItems.ITEMS));

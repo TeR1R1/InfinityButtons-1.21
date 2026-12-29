@@ -214,3 +214,10 @@ config="infinitybuttons.neoforge.mixins.json"
     versionRange="[0,)"
     ordering="NONE"
     side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="ad_astra"
+    type="optional"
+    versionRange="[0,)"
+    ordering="NONE"
+    side="BOTH"

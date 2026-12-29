@@ -202,6 +202,34 @@
     {
       "id": "infinitybuttons:oxidized_lightning_rod_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:desh_airlock_console_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:ostrum_airlock_console_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:calorite_airlock_console_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:iron_airlock_console_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:glowing_desh_pillar_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:glowing_ostrum_pillar_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:glowing_calorite_pillar_button",
+      "required": false
     }
   ]
 }

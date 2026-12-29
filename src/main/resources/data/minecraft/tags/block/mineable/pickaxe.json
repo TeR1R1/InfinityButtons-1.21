@@ -477,6 +477,50 @@
     {
       "id": "infinitybuttons:vinery_storage_pot_secret_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:desh_airlock_console_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:ostrum_airlock_console_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:calorite_airlock_console_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:iron_airlock_console_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:glowing_desh_pillar_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:glowing_ostrum_pillar_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:glowing_calorite_pillar_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:chiseled_moon_stone_brick_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:chiseled_mars_stone_brick_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:chiseled_venus_stone_brick_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:chiseled_glacio_stone_brick_secret_button",
+      "required": false
     }
   ]
 }
