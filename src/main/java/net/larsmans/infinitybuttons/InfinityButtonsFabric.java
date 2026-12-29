@@ -2,6 +2,7 @@ package net.larsmans.infinitybuttons;
 
 //? if fabric {
 /*import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -27,6 +28,7 @@ import net.larsmans.infinitybuttons.network.IBNetwork;
 import net.larsmans.infinitybuttons.particle.InfinityButtonsParticleTypes;
 import net.larsmans.infinitybuttons.platform.IBServices;
 import net.larsmans.infinitybuttons.sounds.InfinityButtonsSounds;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -37,6 +39,9 @@ import net.minecraft.world.phys.BlockHitResult;
 import java.nio.file.Path;
 
 public class InfinityButtonsFabric implements ModInitializer {
+
+    public static final ResourceLocation CROUCH_CLICK_OVERRIDE_PHASE =
+            ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "crouch_click_override");
 
     @Override
     public void onInitialize() {
@@ -105,7 +110,12 @@ public class InfinityButtonsFabric implements ModInitializer {
                 IBNetwork.sendConfigSync(handler.player)
         );
 
-        UseBlockCallback.EVENT.register(InfinityButtonsFabric::onUseBlock);
+        registerUseBlockCallback(UseBlockCallback.EVENT);
+    }
+
+    static void registerUseBlockCallback(Event<UseBlockCallback> event) {
+        event.addPhaseOrdering(Event.DEFAULT_PHASE, CROUCH_CLICK_OVERRIDE_PHASE);
+        event.register(CROUCH_CLICK_OVERRIDE_PHASE, InfinityButtonsFabric::onUseBlock);
     }
 
     public static InteractionResult onUseBlock(
