@@ -459,5 +459,12 @@
   "block.infinitybuttons.crab_egg_safe_emergency_button": "게 알 안전 비상 버튼",
   "infinitybuttons.tooltip.exposed_lightning_rod_button": "약간 녹슨 구리 불꽃이 튀며 구리 골렘이 누를 수 있습니다.",
   "infinitybuttons.tooltip.weathered_lightning_rod_button": "녹슨 구리 펄스를 더 오래 유지하며 구리 골렘이 누를 수 있습니다.",
-  "infinitybuttons.tooltip.oxidized_lightning_rod_button": "산화된 구리의 느린 펄스를 지속하며 구리 골렘이 누를 수 있습니다."
+  "infinitybuttons.tooltip.oxidized_lightning_rod_button": "산화된 구리의 느린 펄스를 지속하며 구리 골렘이 누를 수 있습니다.",
+  "block.infinitybuttons.mcwlights_white_lamp_secret_button": "하얀 램프 비밀 버튼",
+  "block.infinitybuttons.mcwlights_ceiling_light_secret_button": "천장 조명 비밀 버튼",
+  "block.infinitybuttons.mcwlights_lava_lamp_button": "용암 램프 비밀 버튼",
+  "block.infinitybuttons.mcwlights_bell_lantern_button": "종 랜턴 비밀 버튼",
+  "block.infinitybuttons.mcwlights_festive_lantern_button": "축제 랜턴 비밀 버튼",
+  "block.infinitybuttons.mcwlights_framed_torch_button": "액자 횃불 비밀 버튼",
+  "block.infinitybuttons.mcwlights_golden_candle_holder_button": "황금 촛대 비밀 버튼"
 }

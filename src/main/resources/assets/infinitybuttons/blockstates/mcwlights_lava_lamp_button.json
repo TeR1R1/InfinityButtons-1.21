@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "pressed=false,facing=north": {
+      "model": "mcwlights:block/lava_lamp"
+    },
+    "pressed=false,facing=east": {
+      "model": "mcwlights:block/lava_lamp",
+      "y": 90
+    },
+    "pressed=false,facing=south": {
+      "model": "mcwlights:block/lava_lamp",
+      "y": 180
+    },
+    "pressed=false,facing=west": {
+      "model": "mcwlights:block/lava_lamp",
+      "y": 270
+    },
+    "pressed=true,facing=north": {
+      "model": "mcwlights:block/lava_lamp"
+    },
+    "pressed=true,facing=east": {
+      "model": "mcwlights:block/lava_lamp",
+      "y": 90
+    },
+    "pressed=true,facing=south": {
+      "model": "mcwlights:block/lava_lamp",
+      "y": 180
+    },
+    "pressed=true,facing=west": {
+      "model": "mcwlights:block/lava_lamp",
+      "y": 270
+    }
+  }
+}

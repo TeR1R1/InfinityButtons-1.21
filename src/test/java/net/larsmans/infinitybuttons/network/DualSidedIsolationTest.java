@@ -129,7 +129,8 @@ class DualSidedIsolationTest {
                 "deeperdarker",
                 "exposure",
                 "aether",
-                "friendsandfoes"
+                "friendsandfoes",
+                "mcwlights"
         ));
         //? if neoforge {
         expectedCompatSubpackages.add("twilightforest");
@@ -225,7 +226,8 @@ class DualSidedIsolationTest {
                 "net/larsmans/infinitybuttons/compat/aether/AetherCompat",
                 "net/larsmans/infinitybuttons/compat/tomsstorage/TomsStorageCompat",
                 "net/larsmans/infinitybuttons/compat/lootr/LootrCompat",
-                "net/larsmans/infinitybuttons/compat/friendsandfoes/FriendsAndFoesCompat"
+                "net/larsmans/infinitybuttons/compat/friendsandfoes/FriendsAndFoesCompat",
+                "net/larsmans/infinitybuttons/compat/mcwlights/McwLightsCompat"
         );
         for (String internalName : expectedCommon) {
             assertFalse(

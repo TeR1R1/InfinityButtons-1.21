@@ -13,6 +13,7 @@ import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
 import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
+import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsBlocks;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
 import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageBlocks;
@@ -157,6 +158,7 @@ class RecipeViewerCompatTest {
         Block mndSecret = constructTestBlock(MyNethersDelightBlocks.NETHER_STOVE_SECRET_BUTTON::createUnregisteredInstance);
         Block tomsSecret = constructTestBlock(TomsStorageBlocks.TOMS_STORAGE_TERMINAL_BUTTON::createUnregisteredInstance);
         Block lootrSecret = constructTestBlock(LootrBlocks.LOOTR_TROPHY_BUTTON::createUnregisteredInstance);
+        Block mcwLightsSecret = constructTestBlock(McwLightsBlocks.MCWLIGHTS_WHITE_LAMP_SECRET_BUTTON::createUnregisteredInstance);
         Block foreignSecret = constructTestBlock(InfinityButtonsBlocks.OAK_PLANK_SECRET_BUTTON::createUnregisteredInstance);
         Block airItemSecret = constructTestBlock(InfinityButtonsBlocks.BRICK_SECRET_BUTTON::createUnregisteredInstance);
 
@@ -193,6 +195,8 @@ class RecipeViewerCompatTest {
         items.put(tomsSecret, Items.CHEST);
         ids.put(lootrSecret, LootrBlocks.LOOTR_TROPHY_BUTTON.getId());
         items.put(lootrSecret, Items.GOLD_BLOCK);
+        ids.put(mcwLightsSecret, McwLightsBlocks.MCWLIGHTS_WHITE_LAMP_SECRET_BUTTON.getId());
+        items.put(mcwLightsSecret, Items.REDSTONE_LAMP);
 
         //? if neoforge {
         Block tfSecret = constructTestBlock(TwilightForestBlocks.MAZESTONE_BRICK_SECRET_BUTTON::createUnregisteredInstance);
@@ -213,13 +217,14 @@ class RecipeViewerCompatTest {
         );
 
         //? if neoforge {
-        assertEquals(15, secretStacks.size(),
+        assertEquals(16, secretStacks.size(),
                 "Expected core + all compat secret/kitchen/mechanism buttons, excluding foreign namespace and AIR items");
         //?} else {
-        /*assertEquals(14, secretStacks.size(),
+        /*assertEquals(15, secretStacks.size(),
                 "Expected core + all Fabric compat secret/kitchen/mechanism buttons, excluding foreign namespace and AIR items");
         *///?}
         List<Item> collectedItems = secretStacks.stream().map(ItemStack::getItem).toList();
+        assertTrue(collectedItems.contains(Items.REDSTONE_LAMP), "McwLights white lamp secret button must be included");
         assertTrue(collectedItems.contains(Items.GOLD_BLOCK), "Lootr trophy button must be included");
         assertTrue(collectedItems.contains(Items.CHEST), "Tom's Simple Storage terminal button must be included");
         assertTrue(collectedItems.contains(Items.IRON_INGOT), "Supplementaries FaucetButton must be included");
@@ -239,7 +244,8 @@ class RecipeViewerCompatTest {
                 constructTestBlock(SupplementariesBlocks.FAUCET_BUTTON::createUnregisteredInstance),
                 constructTestBlock(SupplementariesBlocks.CRANK_BUTTON::createUnregisteredInstance),
                 constructTestBlock(SupplementariesBlocks.HOURGLASS_BUTTON::createUnregisteredInstance),
-                constructTestBlock(AnotherFurnitureBlocks.SERVICE_BELL_BUTTON::createUnregisteredInstance)
+                constructTestBlock(AnotherFurnitureBlocks.SERVICE_BELL_BUTTON::createUnregisteredInstance),
+                constructTestBlock(McwLightsBlocks.MCWLIGHTS_WHITE_LAMP_SECRET_BUTTON::createUnregisteredInstance)
         );
         for (Block block : secretBlocks) {
             assertEquals(DisguiseHelper.Category.SECRET_BUTTON, DisguiseHelper.getCategory(block),

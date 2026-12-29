@@ -47,6 +47,9 @@ import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedPropButton;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedTrophyButton;
 import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
 import net.larsmans.infinitybuttons.compat.lootr.LootrCompat;
+import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsBlocks;
+import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsCompat;
+import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsSecretButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.HoglinTrophyButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightCompat;
@@ -580,6 +583,28 @@ class BlockRenderLayerTest {
     }
 
     @Test
+    void testMcwLightsSecretButtonsClassifyAsCutout() {
+        assertEquals(BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                BlockRenderLayerHelper.classifyType(McwLightsSecretButton.class));
+        assertTrue(BlockRenderLayerHelper.isCutoutBlockType(McwLightsSecretButton.class));
+        assertEquals(7, McwLightsBlocks.BLOCKS.getEntries().size(),
+                "Expected 7 Macaw's Lights and Lamps secret buttons");
+
+        for (RegistryEntry<? extends Block> entry : McwLightsBlocks.BLOCKS.getEntries()) {
+            Block block = TestBlockFactory.constructCompatTestBlock(entry);
+            assertEquals(
+                    BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                    BlockRenderLayerHelper.classify(block),
+                    () -> "Expected CUTOUT render layer for " + entry.getId()
+            );
+            assertTrue(
+                    BlockRenderLayerHelper.isCutoutBlock(block),
+                    () -> "Expected isCutoutBlock=true for " + entry.getId()
+            );
+        }
+    }
+
+    @Test
     void testAllBlockModelsUseMinecraftNamespacedRenderType() throws IOException {
         Path blockModelsDir = resolveAssetsDirectory().resolve("models/block");
         assertTrue(Files.isDirectory(blockModelsDir), "Expected block models directory");
@@ -642,6 +667,7 @@ class BlockRenderLayerTest {
         compatRegistries.add(TomsStorageBlocks.BLOCKS);
         compatRegistries.add(LootrBlocks.BLOCKS);
         compatRegistries.add(FriendsAndFoesBlocks.BLOCKS);
+        compatRegistries.add(McwLightsBlocks.BLOCKS);
         //? if neoforge {
         compatRegistries.add(TwilightForestBlocks.BLOCKS);
         //?}
@@ -790,14 +816,15 @@ class BlockRenderLayerTest {
         compatBranches.put(TomsStorageCompat.TOMS_STORAGE_MOD_ID, TomsStorageBlocks.BLOCKS);
         compatBranches.put(LootrCompat.LOOTR_MOD_ID, LootrBlocks.BLOCKS);
         compatBranches.put(FriendsAndFoesCompat.FRIENDS_AND_FOES_MOD_ID, FriendsAndFoesBlocks.BLOCKS);
+        compatBranches.put(McwLightsCompat.MCW_LIGHTS_MOD_ID, McwLightsBlocks.BLOCKS);
         //? if neoforge {
         compatBranches.put(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, TwilightForestBlocks.BLOCKS);
         //?}
 
         //? if neoforge {
-        assertEquals(15, compatBranches.size(), "Expected all 15 compat branches on NeoForge");
+        assertEquals(16, compatBranches.size(), "Expected all 16 compat branches on NeoForge");
         //?} else {
-        /*assertEquals(14, compatBranches.size(), "Expected all 14 compat branches on Fabric");
+        /*assertEquals(15, compatBranches.size(), "Expected all 15 compat branches on Fabric");
         *///?}
 
         Set<String> coreEntryPaths = new HashSet<>();

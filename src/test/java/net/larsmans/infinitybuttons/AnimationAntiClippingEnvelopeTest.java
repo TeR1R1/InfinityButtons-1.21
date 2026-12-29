@@ -27,6 +27,7 @@ import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenA
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
 import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
+import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsBlocks;
 import net.larsmans.infinitybuttons.compat.lootr.LootrTrophyButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageBlocks;
@@ -536,9 +537,16 @@ class AnimationAntiClippingEnvelopeTest {
                 TestBlockFactory.constructCompatTestBlock(LootrBlocks.LOOTR_BARREL_SECRET_BUTTON),
                 TestBlockFactory.constructCompatTestBlock(LootrBlocks.LOOTR_OPENED_BARREL_SECRET_BUTTON),
                 TestBlockFactory.constructCompatTestBlock(HandcraftedBlocks.OVEN_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(MyNethersDelightBlocks.NETHER_STOVE_SECRET_BUTTON)
+                TestBlockFactory.constructCompatTestBlock(MyNethersDelightBlocks.NETHER_STOVE_SECRET_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(McwLightsBlocks.MCWLIGHTS_WHITE_LAMP_SECRET_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(McwLightsBlocks.MCWLIGHTS_CEILING_LIGHT_SECRET_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(McwLightsBlocks.MCWLIGHTS_LAVA_LAMP_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(McwLightsBlocks.MCWLIGHTS_BELL_LANTERN_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(McwLightsBlocks.MCWLIGHTS_FESTIVE_LANTERN_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(McwLightsBlocks.MCWLIGHTS_FRAMED_TORCH_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(McwLightsBlocks.MCWLIGHTS_GOLDEN_CANDLE_HOLDER_BUTTON)
         );
-        assertEquals(9, nonRecessedBlocks.size(), "Expected all 9 non-recessed compat full-block secret buttons");
+        assertEquals(16, nonRecessedBlocks.size(), "Expected all 16 non-recessed compat secret buttons");
 
         ClientButtonAnimationManager.AnimationEntry secretPress = new ClientButtonAnimationManager.AnimationEntry(
                 OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.SECRET_SLIDE,
