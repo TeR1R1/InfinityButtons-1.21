@@ -549,6 +549,10 @@
     {
       "id": "infinitybuttons:chiseled_golem_steel_secret_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:ash_vent_button",
+      "required": false
     }
   ]
 }

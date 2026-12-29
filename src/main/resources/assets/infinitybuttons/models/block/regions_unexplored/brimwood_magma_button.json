@@ -1,0 +1,7 @@
+{
+  "parent": "infinitybuttons:block/regions_unexplored/regions_unexplored_button_cutout",
+  "textures": {
+    "top": "regions_unexplored:block/brimwood_log_magma",
+    "side": "regions_unexplored:block/brimwood_log_magma"
+  }
+}

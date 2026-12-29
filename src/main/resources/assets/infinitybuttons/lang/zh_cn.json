@@ -516,5 +516,22 @@
   "infinitybuttons.tooltip.blue_starlight_crystal_button": "散发幽蓝星光共鸣与以太清音的水晶按钮。",
   "infinitybuttons.tooltip.red_starlight_crystal_button": "散发绯红星光脉冲共鸣的水晶按钮。",
   "infinitybuttons.tooltip.eclipse_core_button": "可锁存切换并环绕星光能量的日蚀核心开关。",
-  "infinitybuttons.tooltip.blazing_starcore_button": "按下时迸发星火粒子的炽焰星核按钮。"
+  "infinitybuttons.tooltip.blazing_starcore_button": "按下时迸发星火粒子的炽焰星核按钮。",
+  "block.infinitybuttons.ash_vent_button": "火山灰喷口按钮",
+  "block.infinitybuttons.brimwood_magma_button": "硫木岩浆按钮",
+  "block.infinitybuttons.glowing_blue_bioshroom_button": "发光蓝色生态菌按钮",
+  "block.infinitybuttons.glowing_green_bioshroom_button": "发光绿色生态菌按钮",
+  "block.infinitybuttons.glowing_pink_bioshroom_button": "发光粉色生态菌按钮",
+  "block.infinitybuttons.glowing_yellow_bioshroom_button": "发光黄色生态菌按钮",
+  "block.infinitybuttons.alpha_plank_secret_button": "Alpha木板隐蔽按钮",
+  "block.infinitybuttons.baobab_large_button": "猴面包木大按钮",
+  "block.infinitybuttons.baobab_plank_secret_button": "猴面包木板隐蔽按钮",
+  "block.infinitybuttons.ru_redwood_large_button": "红木大按钮（未探索区域）",
+  "block.infinitybuttons.ru_redwood_plank_secret_button": "红木板隐蔽按钮（未探索区域）",
+  "infinitybuttons.tooltip.ash_vent_button": "按下后发出短促红石脉冲并喷出火山灰与烟雾。",
+  "infinitybuttons.tooltip.brimwood_magma_button": "可切换炽热红石信号并伴随岩浆余烬光效。",
+  "infinitybuttons.tooltip.glowing_blue_bioshroom_button": "散发柔和蓝色微光，按下时亮度增强并释放孢子。",
+  "infinitybuttons.tooltip.glowing_green_bioshroom_button": "散发柔和绿色微光，按下时亮度增强并释放孢子。",
+  "infinitybuttons.tooltip.glowing_pink_bioshroom_button": "散发柔和粉色微光，按下时亮度增强并释放孢子。",
+  "infinitybuttons.tooltip.glowing_yellow_bioshroom_button": "散发柔和黄色微光，按下时亮度增强并释放孢子。"
 }

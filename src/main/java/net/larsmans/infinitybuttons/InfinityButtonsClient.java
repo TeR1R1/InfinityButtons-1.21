@@ -31,6 +31,9 @@ import net.larsmans.infinitybuttons.compat.farmersdelight.client.FarmersDelightK
 import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesBlockEntities;
 import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesCompat;
 import net.larsmans.infinitybuttons.compat.friendsandfoes.client.CopperRodBlockEntityRenderer;
+import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBlockEntities;
+import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredCompat;
+import net.larsmans.infinitybuttons.compat.regionsunexplored.client.RegionsUnexploredBiomeBlockEntityRenderer;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
 import net.larsmans.infinitybuttons.compat.supplementaries.client.SupplementariesClientCompat;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestCompat;
@@ -135,6 +138,12 @@ public class InfinityButtonsClient {
             event.registerBlockEntityRenderer(
                     EternalStarlightBlockEntities.ETERNAL_STARLIGHT_BUTTON.get(),
                     EternalStarlightBlockEntityRenderer::new
+            );
+        }
+        if (IBServices.PLATFORM.isModLoaded(RegionsUnexploredCompat.REGIONS_UNEXPLORED_MOD_ID)) {
+            event.registerBlockEntityRenderer(
+                    RegionsUnexploredBlockEntities.REGIONS_UNEXPLORED_BIOME_BUTTON.get(),
+                    RegionsUnexploredBiomeBlockEntityRenderer::new
             );
         }
     }

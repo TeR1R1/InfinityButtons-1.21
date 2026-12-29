@@ -13,6 +13,8 @@ import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerAnimation;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerButton;
 import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightAnimation;
 import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightButton;
+import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBiomeAnimation;
+import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBiomeButton;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureOpticalAnimation;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureOpticalButton;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenAnimation;
@@ -46,6 +48,7 @@ class CompatRendererAnimationPolicyTest {
             "net.larsmans.infinitybuttons.compat.bop.client.BopFantasyBlockEntityRenderer",
             "net.larsmans.infinitybuttons.compat.deeperdarker.client.DeeperDarkerBlockEntityRenderer",
             "net.larsmans.infinitybuttons.compat.eternalstarlight.client.EternalStarlightBlockEntityRenderer",
+            "net.larsmans.infinitybuttons.compat.regionsunexplored.client.RegionsUnexploredBiomeBlockEntityRenderer",
             "net.larsmans.infinitybuttons.compat.exposure.client.ExposureOpticalBlockEntityRenderer",
             "net.larsmans.infinitybuttons.compat.farmersdelight.client.FarmersDelightKitchenBlockEntityRenderer",
             "net.larsmans.infinitybuttons.compat.friendsandfoes.client.CopperRodBlockEntityRenderer",
@@ -59,6 +62,7 @@ class CompatRendererAnimationPolicyTest {
             "net.larsmans.infinitybuttons.compat.bop.client.BopFantasyBlockEntityRenderer",
             "net.larsmans.infinitybuttons.compat.deeperdarker.client.DeeperDarkerBlockEntityRenderer",
             "net.larsmans.infinitybuttons.compat.eternalstarlight.client.EternalStarlightBlockEntityRenderer",
+            "net.larsmans.infinitybuttons.compat.regionsunexplored.client.RegionsUnexploredBiomeBlockEntityRenderer",
             "net.larsmans.infinitybuttons.compat.exposure.client.ExposureOpticalBlockEntityRenderer",
             "net.larsmans.infinitybuttons.compat.friendsandfoes.client.CopperRodBlockEntityRenderer",
             "net.larsmans.infinitybuttons.compat.waystones.client.WaystonesRunicBlockEntityRenderer"
@@ -115,6 +119,31 @@ class CompatRendererAnimationPolicyTest {
                 assertEquals(0.0f, pose.tiltXDeg(), EPSILON);
                 assertEquals(0.0f, pose.tiltZDeg(), EPSILON);
                 assertEquals(0.0f, pose.accentSpinDeg(), EPSILON);
+            }
+        }
+    }
+
+    @Test
+    void testRegionsUnexploredStaticAndRestPosesAreFiniteAndStill() {
+        for (RegionsUnexploredBiomeButton.Variant variant : RegionsUnexploredBiomeButton.Variant.values()) {
+            RegionsUnexploredBiomeAnimation.RegionsUnexploredBiomePose rest =
+                    RegionsUnexploredBiomeAnimation.RegionsUnexploredBiomePose.restFor(variant);
+            RegionsUnexploredBiomeAnimation.RegionsUnexploredBiomePose staticUnpressed =
+                    RegionsUnexploredBiomeAnimation.RegionsUnexploredBiomePose.staticFor(variant, false);
+            RegionsUnexploredBiomeAnimation.RegionsUnexploredBiomePose staticPressed =
+                    RegionsUnexploredBiomeAnimation.RegionsUnexploredBiomePose.staticFor(variant, true);
+
+            assertEquals(staticUnpressed, rest);
+            assertNotEquals(staticUnpressed, staticPressed);
+            assertTrue(staticPressed.buttonHeightPx() < staticUnpressed.buttonHeightPx(),
+                    "Pressed static Regions Unexplored pose should depress height for " + variant);
+            for (RegionsUnexploredBiomeAnimation.RegionsUnexploredBiomePose pose : List.of(staticUnpressed, staticPressed)) {
+                assertFinite(pose.buttonHeightPx(), pose.scaleXZ(), pose.scaleY(), pose.tiltXDeg(), pose.tiltZDeg(),
+                        pose.glowAlpha(), pose.accentLiftPx());
+                assertEquals(1.0f, pose.scaleXZ(), EPSILON);
+                assertEquals(1.0f, pose.scaleY(), EPSILON);
+                assertEquals(0.0f, pose.tiltXDeg(), EPSILON);
+                assertEquals(0.0f, pose.tiltZDeg(), EPSILON);
             }
         }
     }

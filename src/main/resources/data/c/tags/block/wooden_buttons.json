@@ -8,6 +8,26 @@
     {
       "id": "#infinitybuttons:wooden_large_buttons",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:brimwood_magma_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:glowing_blue_bioshroom_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:glowing_green_bioshroom_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:glowing_pink_bioshroom_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:glowing_yellow_bioshroom_button",
+      "required": false
     }
   ]
 }

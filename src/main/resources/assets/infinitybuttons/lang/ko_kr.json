@@ -516,5 +516,22 @@
   "infinitybuttons.tooltip.blue_starlight_crystal_button": "에테르 에너지와 함께 울려 퍼지는 푸른 별빛 수정 버튼입니다.",
   "infinitybuttons.tooltip.red_starlight_crystal_button": "진홍빛 별빛 파동으로 맥동하는 붉은 별빛 수정 버튼입니다.",
   "infinitybuttons.tooltip.eclipse_core_button": "별빛 에너지가 공전하는 래치형 일식 코어 토글 스위치입니다.",
-  "infinitybuttons.tooltip.blazing_starcore_button": "누르면 별불꽃이 터져 나오는 타오르는 스타코어 버튼입니다."
+  "infinitybuttons.tooltip.blazing_starcore_button": "누르면 별불꽃이 터져 나오는 타오르는 스타코어 버튼입니다.",
+  "block.infinitybuttons.ash_vent_button": "화산재 분출구 버튼",
+  "block.infinitybuttons.brimwood_magma_button": "유황목 마그마 버튼",
+  "block.infinitybuttons.glowing_blue_bioshroom_button": "빛나는 파란 바이오버섯 버튼",
+  "block.infinitybuttons.glowing_green_bioshroom_button": "빛나는 초록 바이오버섯 버튼",
+  "block.infinitybuttons.glowing_pink_bioshroom_button": "빛나는 분홍 바이오버섯 버튼",
+  "block.infinitybuttons.glowing_yellow_bioshroom_button": "빛나는 노란 바이오버섯 버튼",
+  "block.infinitybuttons.alpha_plank_secret_button": "알파 판자 비밀 버튼",
+  "block.infinitybuttons.baobab_large_button": "바오밥나무 대형 버튼",
+  "block.infinitybuttons.baobab_plank_secret_button": "바오밥나무 판자 비밀 버튼",
+  "block.infinitybuttons.ru_redwood_large_button": "레드우드 대형 버튼 (Regions Unexplored)",
+  "block.infinitybuttons.ru_redwood_plank_secret_button": "레드우드 판자 비밀 버튼 (Regions Unexplored)",
+  "infinitybuttons.tooltip.ash_vent_button": "화산재와 연기를 내뿜으며 짧은 레드스톤 펄스를 출력합니다.",
+  "infinitybuttons.tooltip.brimwood_magma_button": "마그마 불씨와 함께 레드스톤 신호를 토글합니다.",
+  "infinitybuttons.tooltip.glowing_blue_bioshroom_button": "부드러운 파란빛을 내며 누르면 더 밝게 빛납니다.",
+  "infinitybuttons.tooltip.glowing_green_bioshroom_button": "부드러운 초록빛을 내며 누르면 더 밝게 빛납니다.",
+  "infinitybuttons.tooltip.glowing_pink_bioshroom_button": "부드러운 분홍빛을 내며 누르면 더 밝게 빛납니다.",
+  "infinitybuttons.tooltip.glowing_yellow_bioshroom_button": "부드러운 노란빛을 내며 누르면 더 밝게 빛납니다."
 }

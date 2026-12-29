@@ -516,5 +516,22 @@
   "infinitybuttons.tooltip.blue_starlight_crystal_button": "エーテルの響きとともに脈打つ青い星光クリスタルボタン。",
   "infinitybuttons.tooltip.red_starlight_crystal_button": "深紅の星光パルスを放つ赤い星光クリスタルボタン。",
   "infinitybuttons.tooltip.eclipse_core_button": "星光の力で回転し状態を保持するエクリプスコア切替スイッチ。",
-  "infinitybuttons.tooltip.blazing_starcore_button": "押すと星火の火花が噴き出す灼熱スターコアボタン。"
+  "infinitybuttons.tooltip.blazing_starcore_button": "押すと星火の火花が噴き出す灼熱スターコアボタン。",
+  "block.infinitybuttons.ash_vent_button": "灰の噴出孔のボタン",
+  "block.infinitybuttons.brimwood_magma_button": "ブリムウッドマグマのボタン",
+  "block.infinitybuttons.glowing_blue_bioshroom_button": "発光する青いバイオシュルームのボタン",
+  "block.infinitybuttons.glowing_green_bioshroom_button": "発光する緑のバイオシュルームのボタン",
+  "block.infinitybuttons.glowing_pink_bioshroom_button": "発光する桃色のバイオシュルームのボタン",
+  "block.infinitybuttons.glowing_yellow_bioshroom_button": "発光する黄色のバイオシュルームのボタン",
+  "block.infinitybuttons.alpha_plank_secret_button": "アルファの板材の隠しボタン",
+  "block.infinitybuttons.baobab_large_button": "大きなバオバブのボタン",
+  "block.infinitybuttons.baobab_plank_secret_button": "バオバブの板材の隠しボタン",
+  "block.infinitybuttons.ru_redwood_large_button": "大きなレッドウッドのボタン（Regions Unexplored）",
+  "block.infinitybuttons.ru_redwood_plank_secret_button": "レッドウッドの板材の隠しボタン（Regions Unexplored）",
+  "infinitybuttons.tooltip.ash_vent_button": "火山灰と煙を吹き出しながら短いレッドストーンパルスを発します。",
+  "infinitybuttons.tooltip.brimwood_magma_button": "マグマの火の粉を放ちながらレッドストーン信号を切り替えます。",
+  "infinitybuttons.tooltip.glowing_blue_bioshroom_button": "淡い青い生物発光を放ち、押すとさらに明るく輝きます。",
+  "infinitybuttons.tooltip.glowing_green_bioshroom_button": "淡い緑の生物発光を放ち、押すとさらに明るく輝きます。",
+  "infinitybuttons.tooltip.glowing_pink_bioshroom_button": "淡い桃色の生物発光を放ち、押すとさらに明るく輝きます。",
+  "infinitybuttons.tooltip.glowing_yellow_bioshroom_button": "淡い黄色の生物発光を放ち、押すとさらに明るく輝きます。"
 }

@@ -516,5 +516,22 @@
   "infinitybuttons.tooltip.blue_starlight_crystal_button": "Un botón resonante de cristal estelar azul con energía etérea.",
   "infinitybuttons.tooltip.red_starlight_crystal_button": "Un botón resonante de cristal estelar rojo que pulsa con luz carmesí.",
   "infinitybuttons.tooltip.eclipse_core_button": "Un interruptor de núcleo de eclipse con enclavamiento y energía orbital.",
-  "infinitybuttons.tooltip.blazing_starcore_button": "Un botón de núcleo estelar ardiente que libera chispas de fuego estelar al pulsarse."
+  "infinitybuttons.tooltip.blazing_starcore_button": "Un botón de núcleo estelar ardiente que libera chispas de fuego estelar al pulsarse.",
+  "block.infinitybuttons.ash_vent_button": "Botón de respiradero de ceniza",
+  "block.infinitybuttons.brimwood_magma_button": "Botón de magma de madera de azufre",
+  "block.infinitybuttons.glowing_blue_bioshroom_button": "Botón de biohongo azul brillante",
+  "block.infinitybuttons.glowing_green_bioshroom_button": "Botón de biohongo verde brillante",
+  "block.infinitybuttons.glowing_pink_bioshroom_button": "Botón de biohongo rosa brillante",
+  "block.infinitybuttons.glowing_yellow_bioshroom_button": "Botón de biohongo amarillo brillante",
+  "block.infinitybuttons.alpha_plank_secret_button": "Tablones Alpha con botón oculto",
+  "block.infinitybuttons.baobab_large_button": "Botón grande de baobab",
+  "block.infinitybuttons.baobab_plank_secret_button": "Tablones de baobab con botón oculto",
+  "block.infinitybuttons.ru_redwood_large_button": "Botón grande de secuoya (Regions Unexplored)",
+  "block.infinitybuttons.ru_redwood_plank_secret_button": "Tablones de secuoya con botón oculto (Regions Unexplored)",
+  "infinitybuttons.tooltip.ash_vent_button": "Emite un pulso breve de redstone con una bocanada de ceniza volcánica y humo.",
+  "infinitybuttons.tooltip.brimwood_magma_button": "Alterna una señal de redstone ardiente con brasas de magma.",
+  "infinitybuttons.tooltip.glowing_blue_bioshroom_button": "Emite un suave brillo azul bioluminiscente que se intensifica al pulsar.",
+  "infinitybuttons.tooltip.glowing_green_bioshroom_button": "Emite un suave brillo verde bioluminiscente que se intensifica al pulsar.",
+  "infinitybuttons.tooltip.glowing_pink_bioshroom_button": "Emite un suave brillo rosa bioluminiscente que se intensifica al pulsar.",
+  "infinitybuttons.tooltip.glowing_yellow_bioshroom_button": "Emite un suave brillo amarillo bioluminiscente que se intensifica al pulsar."
 }

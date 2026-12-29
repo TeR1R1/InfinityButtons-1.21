@@ -24,6 +24,7 @@ import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightBloc
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedOvenSecretButton;
 import net.larsmans.infinitybuttons.compat.jade.JadeDisguiseHelper;
+import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBlocks;
 import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
 import net.larsmans.infinitybuttons.compat.lootr.LootrSecretButton;
 import net.larsmans.infinitybuttons.compat.lootr.LootrTrophyButton;
@@ -604,6 +605,15 @@ class JadeDisguiseHelperTest {
         assertEquals(DisguiseHelper.Category.TORCH_BUTTON, DisguiseHelper.getCategory(doomedRedstoneTorch));
         assertNull(DisguiseHelper.resolveDisguiseState(doomedTorch.defaultBlockState()));
         assertNull(DisguiseHelper.resolveDisguiseState(doomedRedstoneTorch.defaultBlockState()));
+
+        for (Block secretButton : List.of(
+                constructTestBlock(RegionsUnexploredBlocks.ALPHA_PLANK_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(RegionsUnexploredBlocks.BAOBAB_PLANK_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(RegionsUnexploredBlocks.RU_REDWOOD_PLANK_SECRET_BUTTON::createUnregisteredInstance)
+        )) {
+            assertEquals(DisguiseHelper.Category.SECRET_BUTTON, DisguiseHelper.getCategory(secretButton));
+            assertNull(DisguiseHelper.resolveDisguiseState(secretButton.defaultBlockState()));
+        }
     }
 
     @Test

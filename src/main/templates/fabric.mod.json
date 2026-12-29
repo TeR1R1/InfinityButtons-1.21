@@ -65,6 +65,7 @@
     "cobblemon": "*",
     "vinery": "*",
     "ad_astra": "*",
-    "eternal_starlight": "*"
+    "eternal_starlight": "*",
+    "regions_unexplored": "*"
   }
 }

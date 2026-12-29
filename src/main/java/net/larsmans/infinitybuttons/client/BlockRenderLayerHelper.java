@@ -56,6 +56,9 @@ import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsCompat;
 import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsSecretButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightCompat;
+import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBiomeButton;
+import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBlocks;
+import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredCompat;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
 import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageBlocks;
@@ -163,6 +166,7 @@ public final class BlockRenderLayerHelper {
                 || AetherCelestialButton.class.isAssignableFrom(blockClass)
                 || AdAstraButton.class.isAssignableFrom(blockClass)
                 || EternalStarlightButton.class.isAssignableFrom(blockClass)
+                || RegionsUnexploredBiomeButton.class.isAssignableFrom(blockClass)
                 || CopperRodButton.class.isAssignableFrom(blockClass)
                 || HandcraftedTrophyButton.class.isAssignableFrom(blockClass)
                 || McwLightsSecretButton.class.isAssignableFrom(blockClass)
@@ -254,6 +258,9 @@ public final class BlockRenderLayerHelper {
         }
         if (modLoadedPredicate.test(EternalStarlightCompat.ETERNAL_STARLIGHT_MOD_ID)) {
             registerEntries(EternalStarlightBlocks.BLOCKS.getEntries(), blockResolver, registrar);
+        }
+        if (modLoadedPredicate.test(RegionsUnexploredCompat.REGIONS_UNEXPLORED_MOD_ID)) {
+            registerEntries(RegionsUnexploredBlocks.BLOCKS.getEntries(), blockResolver, registrar);
         }
         //? if neoforge {
         if (modLoadedPredicate.test(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID)) {

@@ -1,0 +1,7 @@
+{
+  "parent": "infinitybuttons:block/regions_unexplored/regions_unexplored_button_cutout_inventory",
+  "textures": {
+    "top": "regions_unexplored:block/glowing_green_bioshroom_block",
+    "side": "regions_unexplored:block/glowing_green_bioshroom_block"
+  }
+}

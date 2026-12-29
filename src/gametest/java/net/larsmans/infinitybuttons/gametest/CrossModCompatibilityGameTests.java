@@ -56,6 +56,8 @@ import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightComp
 import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherPropButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherStoveSecretButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherTrophyButton;
+import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredCompat;
+import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredItems;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.larsmans.infinitybuttons.compat.supplementaries.CrankButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.FaucetButton;
@@ -573,6 +575,22 @@ public final class CrossModCompatibilityGameTests {
                     ResourceLocation.fromNamespaceAndPath(
                             InfinityButtons.MOD_ID,
                             "compat/eternal_starlight/" + itemPath
+                    )
+            )) {
+                return;
+            }
+        }
+
+        for (var entry : RegionsUnexploredItems.ITEMS.getEntries()) {
+            String itemPath = entry.getId().getPath();
+            if (!verifyConditionalCompatEntry(
+                    helper,
+                    recipeManager,
+                    RegionsUnexploredCompat.REGIONS_UNEXPLORED_MOD_ID,
+                    entry.getId(),
+                    ResourceLocation.fromNamespaceAndPath(
+                            InfinityButtons.MOD_ID,
+                            "compat/regions_unexplored/" + itemPath
                     )
             )) {
                 return;
