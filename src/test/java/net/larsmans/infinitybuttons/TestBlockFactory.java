@@ -80,7 +80,7 @@ public final class TestBlockFactory {
                 || entry == AetherBlocks.AMBROSIUM_WALL_TORCH_BUTTON) {
             boolean isLever = entry == MyNethersDelightBlocks.POWDERY_WALL_TORCH_LEVER;
             return constructTestBlock(() -> new WallTorchButton(
-                    testBlockProperties(entry.getId().getPath()),
+                    withTestId(IBRegistrationHelpers.torchProperties(14), entry.getId().getPath()),
                     ParticleTypes.FLAME,
                     isLever,
                     () -> Blocks.TORCH
@@ -211,13 +211,12 @@ public final class TestBlockFactory {
         try {
             Field frozenField = MappedRegistry.class.getDeclaredField("frozen");
             frozenField.setAccessible(true);
-            boolean wasFrozen = frozenField.getBoolean(mappedRegistry);
-            if (!wasFrozen) {
-                return factory.get();
-            }
             Field intrusiveField = MappedRegistry.class.getDeclaredField("unregisteredIntrusiveHolders");
             intrusiveField.setAccessible(true);
-            frozenField.setBoolean(mappedRegistry, false);
+            boolean wasFrozen = frozenField.getBoolean(mappedRegistry);
+            if (wasFrozen) {
+                frozenField.setBoolean(mappedRegistry, false);
+            }
             try {
                 T entry = factory.get();
                 Object holders = intrusiveField.get(mappedRegistry);
@@ -226,7 +225,9 @@ public final class TestBlockFactory {
                 }
                 return entry;
             } finally {
-                frozenField.setBoolean(mappedRegistry, true);
+                if (wasFrozen) {
+                    frozenField.setBoolean(mappedRegistry, true);
+                }
             }
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("Failed to construct test entry on frozen registry", e);

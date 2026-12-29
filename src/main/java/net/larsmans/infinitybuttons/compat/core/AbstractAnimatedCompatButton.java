@@ -45,6 +45,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 //? if <1.21.4 {
@@ -82,6 +83,7 @@ public abstract class AbstractAnimatedCompatButton extends AbstractSmallButton
                 .strength(0.5f)
                 .noCollission()
                 .noOcclusion()
+                .pushReaction(PushReaction.DESTROY)
                 .sound(soundType)
                 .lightLevel(lightLevel);
         if (requiresTool) {

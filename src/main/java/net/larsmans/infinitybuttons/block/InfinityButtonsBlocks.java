@@ -46,6 +46,7 @@ import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.block.SoundType;
 
 import java.util.function.Function;
@@ -86,9 +87,9 @@ public class InfinityButtonsBlocks {
     public static final RegistryEntry<Block> IRON_BUTTON = registerArrowButton("iron");
     public static final RegistryEntry<Block> GOLD_BUTTON = registerArrowButton("gold");
 
-    public static final RegistryEntry<Block> EMERALD_BUTTON = registerBlock("emerald_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new EmeraldButton(props, false));
+    public static final RegistryEntry<Block> EMERALD_BUTTON = registerBlock("emerald_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().pushReaction(PushReaction.DESTROY).sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new EmeraldButton(props, false));
 
-    public static final RegistryEntry<Block> DIAMOND_BUTTON = registerBlock("diamond_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new DiamondButton(props, false));
+    public static final RegistryEntry<Block> DIAMOND_BUTTON = registerBlock("diamond_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().pushReaction(PushReaction.DESTROY).sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new DiamondButton(props, false));
 
     public static final RegistryEntry<Block> PRISMARINE_BUTTON = registerPrismarineButton("prismarine");
     public static final RegistryEntry<Block> PRISMARINE_BRICK_BUTTON = registerPrismarineButton("prismarine_brick");
@@ -116,27 +117,27 @@ public class InfinityButtonsBlocks {
     public static final RegistryEntry<Block> PINK_CONCRETE_POWDER_BUTTON = registerConcretePowderButton("pink");
 
     public static RegistryEntry<Block> registerStoneButton(String name) {
-        return registerBlock(name + "_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.STONE), props -> new StoneButton(props, false));
+        return registerBlock(name + "_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().pushReaction(PushReaction.DESTROY).sound(SoundType.STONE), props -> new StoneButton(props, false));
     }
 
     public static RegistryEntry<Block> registerCopperButton(String name, WeatheringCopper.WeatherState level) {
-        return registerBlock(name + "_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new CopperButton(props, false, level));
+        return registerBlock(name + "_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().pushReaction(PushReaction.DESTROY).sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new CopperButton(props, false, level));
     }
 
     public static RegistryEntry<Block> registerWaxedCopperButton(String name, WeatheringCopper.WeatherState level) {
-        return registerBlock("waxed_" + name + "_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new WaxedCopperButton(props, false, level));
+        return registerBlock("waxed_" + name + "_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().pushReaction(PushReaction.DESTROY).sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new WaxedCopperButton(props, false, level));
     }
 
     public static RegistryEntry<Block> registerStickyCopperButton(String name, WeatheringCopper.WeatherState level) {
-        return registerBlock("sticky_" + name + "_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new StickyCopperButton(props, false, level));
+        return registerBlock("sticky_" + name + "_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().pushReaction(PushReaction.DESTROY).sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new StickyCopperButton(props, false, level));
     }
 
     public static RegistryEntry<Block> registerArrowButton(String name) {
-        return registerBlock(name + "_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new ArrowButton(props, false));
+        return registerBlock(name + "_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().pushReaction(PushReaction.DESTROY).sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new ArrowButton(props, false));
     }
 
     public static RegistryEntry<Block> registerPrismarineButton(String name) {
-        return registerBlock(name + "_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.STONE), props -> new PrismarineButton(props, false));
+        return registerBlock(name + "_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().pushReaction(PushReaction.DESTROY).sound(SoundType.STONE), props -> new PrismarineButton(props, false));
     }
 
     public static RegistryEntry<Block> registerConcretePowderButton(String name) {
@@ -144,7 +145,7 @@ public class InfinityButtonsBlocks {
     }
 
     public static RegistryEntry<Block> registerSandButton(String name, boolean gravel) {
-        return registerBlock(name + "_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(gravel ? SoundType.GRAVEL : SoundType.SAND), props -> new FallingButton(gravel, props, false));
+        return registerBlock(name + "_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().pushReaction(PushReaction.DESTROY).sound(gravel ? SoundType.GRAVEL : SoundType.SAND), props -> new FallingButton(gravel, props, false));
     }
 
     /**
@@ -191,9 +192,9 @@ public class InfinityButtonsBlocks {
     public static final RegistryEntry<Block> IRON_LARGE_BUTTON = registerArrowLargeButton("iron");
     public static final RegistryEntry<Block> GOLD_LARGE_BUTTON = registerArrowLargeButton("gold");
 
-    public static final RegistryEntry<Block> EMERALD_LARGE_BUTTON = registerBlock("emerald_large_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new EmeraldButton(props, true));
+    public static final RegistryEntry<Block> EMERALD_LARGE_BUTTON = registerBlock("emerald_large_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().pushReaction(PushReaction.DESTROY).sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new EmeraldButton(props, true));
 
-    public static final RegistryEntry<Block> DIAMOND_LARGE_BUTTON = registerBlock("diamond_large_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new DiamondButton(props, true));
+    public static final RegistryEntry<Block> DIAMOND_LARGE_BUTTON = registerBlock("diamond_large_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().pushReaction(PushReaction.DESTROY).sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new DiamondButton(props, true));
 
     public static final RegistryEntry<Block> PRISMARINE_LARGE_BUTTON = registerPrismarineLargeButton("prismarine");
     public static final RegistryEntry<Block> PRISMARINE_BRICK_LARGE_BUTTON = registerPrismarineLargeButton("prismarine_brick");
@@ -221,31 +222,31 @@ public class InfinityButtonsBlocks {
     public static final RegistryEntry<Block> PINK_CONCRETE_POWDER_LARGE_BUTTON = registerConcretePowderLargeButton("pink");
 
     public static RegistryEntry<Block> registerWoodenLargeButton(String name) {
-        return registerBlock(name + "_large_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.WOOD), props -> new WoodenButton(props, true));
+        return registerBlock(name + "_large_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().pushReaction(PushReaction.DESTROY).sound(SoundType.WOOD), props -> new WoodenButton(props, true));
     }
 
     public static RegistryEntry<Block> registerStoneLargeButton(String name) {
-        return registerBlock(name + "_large_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.STONE), props -> new StoneButton(props, true));
+        return registerBlock(name + "_large_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().pushReaction(PushReaction.DESTROY).sound(SoundType.STONE), props -> new StoneButton(props, true));
     }
 
     public static RegistryEntry<Block> registerCopperLargeButton(String name, WeatheringCopper.WeatherState level) {
-        return registerBlock(name + "_large_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new CopperButton(props, true, level));
+        return registerBlock(name + "_large_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().pushReaction(PushReaction.DESTROY).sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new CopperButton(props, true, level));
     }
 
     public static RegistryEntry<Block> registerWaxedCopperLargeButton(String name, WeatheringCopper.WeatherState level) {
-        return registerBlock("waxed_" + name + "_large_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new WaxedCopperButton(props, true, level));
+        return registerBlock("waxed_" + name + "_large_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().pushReaction(PushReaction.DESTROY).sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new WaxedCopperButton(props, true, level));
     }
 
     public static RegistryEntry<Block> registerStickyCopperLargeButton(String name, WeatheringCopper.WeatherState level) {
-        return registerBlock("sticky_" + name + "_large_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new StickyCopperButton(props, true, level));
+        return registerBlock("sticky_" + name + "_large_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().pushReaction(PushReaction.DESTROY).sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new StickyCopperButton(props, true, level));
     }
 
     public static RegistryEntry<Block> registerArrowLargeButton(String name) {
-        return registerBlock(name + "_large_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new ArrowButton(props, true));
+        return registerBlock(name + "_large_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().pushReaction(PushReaction.DESTROY).sound(SoundType.METAL).requiresCorrectToolForDrops(), props -> new ArrowButton(props, true));
     }
 
     public static RegistryEntry<Block> registerPrismarineLargeButton(String name) {
-        return registerBlock(name + "_large_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.STONE), props -> new PrismarineButton(props, true));
+        return registerBlock(name + "_large_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().pushReaction(PushReaction.DESTROY).sound(SoundType.STONE), props -> new PrismarineButton(props, true));
     }
 
     public static RegistryEntry<Block> registerConcretePowderLargeButton(String name) {
@@ -253,7 +254,7 @@ public class InfinityButtonsBlocks {
     }
 
     public static RegistryEntry<Block> registerSandLargeButton(String name, boolean gravel) {
-        return registerBlock(name + "_large_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(gravel ? SoundType.GRAVEL : SoundType.SAND), props -> new FallingButton(gravel, props, true));
+        return registerBlock(name + "_large_button", () -> BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().pushReaction(PushReaction.DESTROY).sound(gravel ? SoundType.GRAVEL : SoundType.SAND), props -> new FallingButton(gravel, props, true));
     }
 
     /**
@@ -304,6 +305,7 @@ public class InfinityButtonsBlocks {
                 () -> BlockBehaviour.Properties.of()
                         .strength(0.5f)
                         .noOcclusion()
+                        .pushReaction(PushReaction.DESTROY)
                         .sound(SoundType.METAL)
                         .lightLevel(state -> state.getValue(EmergencyButton.PRESSED) ? EMERGENCY_PRESSED_LIGHT_LEVEL : 0),
                 EmergencyButton::new
@@ -316,6 +318,7 @@ public class InfinityButtonsBlocks {
                 () -> BlockBehaviour.Properties.of()
                         .strength(0.5f)
                         .noOcclusion()
+                        .pushReaction(PushReaction.DESTROY)
                         .sound(SoundType.METAL)
                         .lightLevel(state -> state.getValue(SafeEmergencyButton.STATE) == SEBStateEnum.PRESSED
                                 ? EMERGENCY_PRESSED_LIGHT_LEVEL
@@ -403,19 +406,19 @@ public class InfinityButtonsBlocks {
     public static final RegistryEntry<Block> SOUL_LANTERN_LEVER = registerBlock("soul_lantern_lever", () -> lanternSettings().lightLevel(state -> 10), props -> new LanternButton(props, true, Blocks.SOUL_LANTERN));
 
     public static BlockBehaviour.Properties doorbellSettings() {
-        return BlockBehaviour.Properties.of().noOcclusion().noCollission().strength(0.5f).sound(SoundType.WOOD);
+        return BlockBehaviour.Properties.of().noOcclusion().noCollission().pushReaction(PushReaction.DESTROY).strength(0.5f).sound(SoundType.WOOD);
     }
 
     public static BlockBehaviour.Properties letterButtonSettings() {
-        return BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().sound(SoundType.WOOD);
+        return BlockBehaviour.Properties.of().strength(0.5f).noCollission().noOcclusion().pushReaction(PushReaction.DESTROY).sound(SoundType.WOOD);
     }
 
     public static BlockBehaviour.Properties lampSettings() {
-        return BlockBehaviour.Properties.of().noOcclusion().strength(0.3f).sound(SoundType.GLASS).lightLevel(getLampButtonLight());
+        return BlockBehaviour.Properties.of().noOcclusion().pushReaction(PushReaction.DESTROY).strength(0.3f).sound(SoundType.GLASS).lightLevel(getLampButtonLight());
     }
 
     public static BlockBehaviour.Properties lanternSettings() {
-        return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).noOcclusion().requiresCorrectToolForDrops().strength(3.5f).sound(SoundType.LANTERN);
+        return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).noOcclusion().pushReaction(PushReaction.DESTROY).requiresCorrectToolForDrops().strength(3.5f).sound(SoundType.LANTERN);
     }
 
     /**
@@ -432,7 +435,7 @@ public class InfinityButtonsBlocks {
     public static final RegistryEntry<Block> BIG_CONSOLE_LEVER = registerBlock("big_console_lever", InfinityButtonsBlocks::consoleButtonSettings, props -> new LargeConsoleButton(props, true));
 
     public static BlockBehaviour.Properties consoleButtonSettings() {
-        return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).noOcclusion().strength(0.5f).sound(SoundType.METAL);
+        return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).noOcclusion().pushReaction(PushReaction.DESTROY).strength(0.5f).sound(SoundType.METAL);
     }
 
     /**

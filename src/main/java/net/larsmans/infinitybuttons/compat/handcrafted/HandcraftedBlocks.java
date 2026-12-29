@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 
 public final class HandcraftedBlocks {
 
@@ -77,6 +78,7 @@ public final class HandcraftedBlocks {
                 () -> BlockBehaviour.Properties.of()
                         .mapColor(MapColor.WOOD)
                         .noOcclusion()
+                        .pushReaction(PushReaction.DESTROY)
                         .strength(0.5f)
                         .sound(SoundType.WOOD),
                 props -> new HandcraftedTrophyButton(props, style)
@@ -97,6 +99,7 @@ public final class HandcraftedBlocks {
                 () -> BlockBehaviour.Properties.of()
                         .mapColor(mapColor)
                         .noOcclusion()
+                        .pushReaction(PushReaction.DESTROY)
                         .strength(strength)
                         .sound(soundType),
                 props -> new HandcraftedPropButton(props, style)

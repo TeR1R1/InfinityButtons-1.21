@@ -8,6 +8,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 
 import java.util.function.Function;
 
@@ -135,7 +136,8 @@ public final class SupplementariesBlocks {
     ) {
         RegistryEntry<Block> block = FACTORY.registerBlock(
                 blockId,
-                () -> CompatBlockFactory.secretProperties(mapColor, soundType, false, destroyTime, explosionResistance),
+                () -> CompatBlockFactory.secretProperties(mapColor, soundType, false, destroyTime, explosionResistance)
+                        .pushReaction(PushReaction.DESTROY),
                 factory
         );
         FACTORY.registerBlockItem(blockId, block);
