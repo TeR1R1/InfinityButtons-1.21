@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "pressed=false,facing=north": {
+      "model": "mcwlights:block/bell_lantern"
+    },
+    "pressed=false,facing=east": {
+      "model": "mcwlights:block/bell_lantern",
+      "y": 90
+    },
+    "pressed=false,facing=south": {
+      "model": "mcwlights:block/bell_lantern",
+      "y": 180
+    },
+    "pressed=false,facing=west": {
+      "model": "mcwlights:block/bell_lantern",
+      "y": 270
+    },
+    "pressed=true,facing=north": {
+      "model": "mcwlights:block/bell_lantern"
+    },
+    "pressed=true,facing=east": {
+      "model": "mcwlights:block/bell_lantern",
+      "y": 90
+    },
+    "pressed=true,facing=south": {
+      "model": "mcwlights:block/bell_lantern",
+      "y": 180
+    },
+    "pressed=true,facing=west": {
+      "model": "mcwlights:block/bell_lantern",
+      "y": 270
+    }
+  }
+}

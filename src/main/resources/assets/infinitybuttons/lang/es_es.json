@@ -459,5 +459,12 @@
   "block.infinitybuttons.crab_egg_safe_emergency_button": "Botón de emergencia seguro de huevo de cangrejo",
   "infinitybuttons.tooltip.exposed_lightning_rod_button": "Chispea con carga de cobre expuesto y pueden pulsarlo los gólems de cobre.",
   "infinitybuttons.tooltip.weathered_lightning_rod_button": "Mantiene su pulso de cobre degradado más tiempo y pueden pulsarlo los gólems de cobre.",
-  "infinitybuttons.tooltip.oxidized_lightning_rod_button": "Sostiene un pulso lento de cobre oxidado y pueden pulsarlo los gólems de cobre."
+  "infinitybuttons.tooltip.oxidized_lightning_rod_button": "Sostiene un pulso lento de cobre oxidado y pueden pulsarlo los gólems de cobre.",
+  "block.infinitybuttons.mcwlights_white_lamp_secret_button": "Botón secreto de lámpara blanca",
+  "block.infinitybuttons.mcwlights_ceiling_light_secret_button": "Botón secreto de luz de techo",
+  "block.infinitybuttons.mcwlights_lava_lamp_button": "Botón secreto de lámpara de lava",
+  "block.infinitybuttons.mcwlights_bell_lantern_button": "Botón secreto de farol campana",
+  "block.infinitybuttons.mcwlights_festive_lantern_button": "Botón secreto de farol festivo",
+  "block.infinitybuttons.mcwlights_framed_torch_button": "Botón secreto de antorcha enmarcada",
+  "block.infinitybuttons.mcwlights_golden_candle_holder_button": "Botón secreto de candelabro dorado"
 }

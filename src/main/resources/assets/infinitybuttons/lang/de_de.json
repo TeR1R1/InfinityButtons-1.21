@@ -459,5 +459,12 @@
   "block.infinitybuttons.crab_egg_safe_emergency_button": "Krabbenei-Sicherheitsnotknopf",
   "infinitybuttons.tooltip.exposed_lightning_rod_button": "Knistern angelaufener Kupferladung; kann von Kupfergolems gedrückt werden.",
   "infinitybuttons.tooltip.weathered_lightning_rod_button": "Hält seinen verwitterten Kupferimpuls länger; kann von Kupfergolems gedrückt werden.",
-  "infinitybuttons.tooltip.oxidized_lightning_rod_button": "Hält einen langsamen oxidierten Kupferimpuls; kann von Kupfergolems gedrückt werden."
+  "infinitybuttons.tooltip.oxidized_lightning_rod_button": "Hält einen langsamen oxidierten Kupferimpuls; kann von Kupfergolems gedrückt werden.",
+  "block.infinitybuttons.mcwlights_white_lamp_secret_button": "Weiße Lampe-Geheimknopf",
+  "block.infinitybuttons.mcwlights_ceiling_light_secret_button": "Deckenleuchten-Geheimknopf",
+  "block.infinitybuttons.mcwlights_lava_lamp_button": "Lavalampe-Geheimknopf",
+  "block.infinitybuttons.mcwlights_bell_lantern_button": "Glockenlaternen-Geheimknopf",
+  "block.infinitybuttons.mcwlights_festive_lantern_button": "Festlaternen-Geheimknopf",
+  "block.infinitybuttons.mcwlights_framed_torch_button": "Gerahmter Fackel-Geheimknopf",
+  "block.infinitybuttons.mcwlights_golden_candle_holder_button": "Goldener Kerzenhalter-Geheimknopf"
 }

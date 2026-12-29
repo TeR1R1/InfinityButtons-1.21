@@ -459,5 +459,12 @@
   "block.infinitybuttons.crab_egg_safe_emergency_button": "Crab Egg Safety Button",
   "infinitybuttons.tooltip.exposed_lightning_rod_button": "Crackles with exposed copper charge and can be pressed by Copper Golems.",
   "infinitybuttons.tooltip.weathered_lightning_rod_button": "Holds its weathered copper pulse longer and can be pressed by Copper Golems.",
-  "infinitybuttons.tooltip.oxidized_lightning_rod_button": "Sustains a slow oxidized copper pulse and can be pressed by Copper Golems."
+  "infinitybuttons.tooltip.oxidized_lightning_rod_button": "Sustains a slow oxidized copper pulse and can be pressed by Copper Golems.",
+  "block.infinitybuttons.mcwlights_white_lamp_secret_button": "White Lamp Secret Button",
+  "block.infinitybuttons.mcwlights_ceiling_light_secret_button": "Ceiling Light Secret Button",
+  "block.infinitybuttons.mcwlights_lava_lamp_button": "Lava Lamp Secret Button",
+  "block.infinitybuttons.mcwlights_bell_lantern_button": "Bell Lantern Secret Button",
+  "block.infinitybuttons.mcwlights_festive_lantern_button": "Festive Lantern Secret Button",
+  "block.infinitybuttons.mcwlights_framed_torch_button": "Framed Torch Secret Button",
+  "block.infinitybuttons.mcwlights_golden_candle_holder_button": "Golden Candle Holder Secret Button"
 }

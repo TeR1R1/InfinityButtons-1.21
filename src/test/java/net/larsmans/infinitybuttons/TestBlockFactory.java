@@ -27,6 +27,8 @@ import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedItems;
 import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
 import net.larsmans.infinitybuttons.compat.lootr.LootrItems;
+import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsBlocks;
+import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsItems;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightItems;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
@@ -99,6 +101,7 @@ public final class TestBlockFactory {
         registries.add(FriendsAndFoesBlocks.BLOCKS);
         registries.add(HandcraftedBlocks.BLOCKS);
         registries.add(LootrBlocks.BLOCKS);
+        registries.add(McwLightsBlocks.BLOCKS);
         registries.add(MyNethersDelightBlocks.BLOCKS);
         registries.add(SupplementariesBlocks.BLOCKS);
         registries.add(TomsStorageBlocks.BLOCKS);
@@ -121,6 +124,7 @@ public final class TestBlockFactory {
         registries.add(FriendsAndFoesItems.ITEMS);
         registries.add(HandcraftedItems.ITEMS);
         registries.add(LootrItems.ITEMS);
+        registries.add(McwLightsItems.ITEMS);
         registries.add(MyNethersDelightItems.ITEMS);
         registries.add(SupplementariesItems.ITEMS);
         registries.add(TomsStorageItems.ITEMS);

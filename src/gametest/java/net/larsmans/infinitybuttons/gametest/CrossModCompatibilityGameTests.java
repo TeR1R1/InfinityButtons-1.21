@@ -65,6 +65,8 @@ import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageSecretButton;
 import net.larsmans.infinitybuttons.compat.lootr.LootrCompat;
 import net.larsmans.infinitybuttons.compat.lootr.LootrSecretButton;
 import net.larsmans.infinitybuttons.compat.lootr.LootrTrophyButton;
+import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsCompat;
+import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsSecretButton;
 //? if neoforge {
 import net.larsmans.infinitybuttons.compat.twilightforest.CarminiteReactorButton;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
@@ -470,6 +472,18 @@ public final class CrossModCompatibilityGameTests {
                     LootrCompat.LOOTR_MOD_ID,
                     ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, variant.blockId()),
                     ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "compat/lootr/" + variant.blockId())
+            )) {
+                return;
+            }
+        }
+
+        for (McwLightsSecretButton.Variant variant : McwLightsSecretButton.Variant.values()) {
+            if (!verifyConditionalCompatEntry(
+                    helper,
+                    recipeManager,
+                    McwLightsCompat.MCW_LIGHTS_MOD_ID,
+                    ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, variant.blockId()),
+                    ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "compat/mcwlights/" + variant.blockId())
             )) {
                 return;
             }

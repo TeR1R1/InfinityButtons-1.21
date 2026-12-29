@@ -459,5 +459,12 @@
   "block.infinitybuttons.crab_egg_safe_emergency_button": "螃蟹蛋安全紧急按钮",
   "infinitybuttons.tooltip.exposed_lightning_rod_button": "迸发斑驳铜电火花，可被铜傀儡按下。",
   "infinitybuttons.tooltip.weathered_lightning_rod_button": "保持更长的锈蚀铜脉冲，可被铜傀儡按下。",
-  "infinitybuttons.tooltip.oxidized_lightning_rod_button": "维持缓慢而持久的氧化铜脉冲，可被铜傀儡按下。"
+  "infinitybuttons.tooltip.oxidized_lightning_rod_button": "维持缓慢而持久的氧化铜脉冲，可被铜傀儡按下。",
+  "block.infinitybuttons.mcwlights_white_lamp_secret_button": "白色台灯秘密按钮",
+  "block.infinitybuttons.mcwlights_ceiling_light_secret_button": "吸顶灯秘密按钮",
+  "block.infinitybuttons.mcwlights_lava_lamp_button": "熔岩灯秘密按钮",
+  "block.infinitybuttons.mcwlights_bell_lantern_button": "钟形提灯秘密按钮",
+  "block.infinitybuttons.mcwlights_festive_lantern_button": "节日灯笼秘密按钮",
+  "block.infinitybuttons.mcwlights_framed_torch_button": "镶框火把秘密按钮",
+  "block.infinitybuttons.mcwlights_golden_candle_holder_button": "金色烛台秘密按钮"
 }

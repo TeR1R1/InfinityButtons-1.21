@@ -459,5 +459,12 @@
   "block.infinitybuttons.crab_egg_safe_emergency_button": "Krabbenei-veiligheidsnoodknop",
   "infinitybuttons.tooltip.exposed_lightning_rod_button": "Knettert met blootgestelde koperlading en kan door koperen golems worden ingedrukt.",
   "infinitybuttons.tooltip.weathered_lightning_rod_button": "Houdt zijn verweerde koperpuls langer vast en kan door koperen golems worden ingedrukt.",
-  "infinitybuttons.tooltip.oxidized_lightning_rod_button": "Behoudt een trage geoxideerde koperpuls en kan door koperen golems worden ingedrukt."
+  "infinitybuttons.tooltip.oxidized_lightning_rod_button": "Behoudt een trage geoxideerde koperpuls en kan door koperen golems worden ingedrukt.",
+  "block.infinitybuttons.mcwlights_white_lamp_secret_button": "Witte lamp geheime knop",
+  "block.infinitybuttons.mcwlights_ceiling_light_secret_button": "Plafondlamp geheime knop",
+  "block.infinitybuttons.mcwlights_lava_lamp_button": "Lavalamp geheime knop",
+  "block.infinitybuttons.mcwlights_bell_lantern_button": "Bellantaarn geheime knop",
+  "block.infinitybuttons.mcwlights_festive_lantern_button": "Feestlantaarn geheime knop",
+  "block.infinitybuttons.mcwlights_framed_torch_button": "Ingelijste fakkel geheime knop",
+  "block.infinitybuttons.mcwlights_golden_candle_holder_button": "Gouden kandelaar geheime knop"
 }

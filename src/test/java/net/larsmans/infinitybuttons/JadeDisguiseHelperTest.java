@@ -25,6 +25,8 @@ import net.larsmans.infinitybuttons.compat.jade.JadeDisguiseHelper;
 import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
 import net.larsmans.infinitybuttons.compat.lootr.LootrSecretButton;
 import net.larsmans.infinitybuttons.compat.lootr.LootrTrophyButton;
+import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsBlocks;
+import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsSecretButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherStoveSecretButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.CrankButton;
 import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageBlocks;
@@ -670,6 +672,43 @@ class JadeDisguiseHelperTest {
     }
 
     @Test
+    void testMcwLightsSecretButtonsDisguiseCategoryAndFacing() {
+        for (Block block : List.of(
+                constructTestBlock(McwLightsBlocks.MCWLIGHTS_WHITE_LAMP_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(McwLightsBlocks.MCWLIGHTS_CEILING_LIGHT_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(McwLightsBlocks.MCWLIGHTS_LAVA_LAMP_BUTTON::createUnregisteredInstance),
+                constructTestBlock(McwLightsBlocks.MCWLIGHTS_BELL_LANTERN_BUTTON::createUnregisteredInstance),
+                constructTestBlock(McwLightsBlocks.MCWLIGHTS_FESTIVE_LANTERN_BUTTON::createUnregisteredInstance),
+                constructTestBlock(McwLightsBlocks.MCWLIGHTS_FRAMED_TORCH_BUTTON::createUnregisteredInstance),
+                constructTestBlock(McwLightsBlocks.MCWLIGHTS_GOLDEN_CANDLE_HOLDER_BUTTON::createUnregisteredInstance)
+        )) {
+            assertEquals(
+                    DisguiseHelper.Category.SECRET_BUTTON,
+                    DisguiseHelper.getCategory(block),
+                    () -> "Expected SECRET_BUTTON disguise category for " + block.getClass().getSimpleName()
+            );
+            assertNull(
+                    DisguiseHelper.resolveDisguiseState(block.defaultBlockState()),
+                    "McwLights button disguise should resolve to null when mcwlights is absent"
+            );
+        }
+
+        McwLightsSecretButton directionalLamp = constructTestBlock(() -> new McwLightsSecretButton(
+                testBlockProperties("mcwlights_white_lamp_disguise_test"),
+                McwLightsSecretButton.Variant.WHITE_LAMP,
+                () -> Blocks.FURNACE
+        ));
+        BlockState eastState = directionalLamp.defaultBlockState()
+                .setValue(HorizontalDirectionalBlock.FACING, Direction.EAST)
+                .setValue(AbstractSecretButton.PRESSED, true);
+        assertEquals(
+                Blocks.FURNACE.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.EAST),
+                DisguiseHelper.resolveDisguiseState(eastState),
+                "McwLightsSecretButton disguise target should preserve horizontal FACING direction"
+        );
+    }
+
+    @Test
     void testCrankButtonSyncsSixWayFacingDisguiseTarget() {
         CrankButton crankButton = constructTestBlock(() -> new CrankButton(
                 testBlockProperties("crank_six_way_disguise_test"),
@@ -732,6 +771,20 @@ class JadeDisguiseHelperTest {
         assertNull(
                 ((TomsStorageSecretButton) rebuiltCabinet).getJadeBlock(),
                 "Codec-rebuilt TomsStorageSecretButton must retain lazy toms_storage mod lookup rather than degrading to fallbackDustBlock"
+        );
+
+        McwLightsSecretButton whiteLamp = constructTestBlock(() -> new McwLightsSecretButton(
+                testBlockProperties("mcwlights_lamp_codec_test"),
+                McwLightsSecretButton.Variant.WHITE_LAMP,
+                () -> Blocks.REDSTONE_LAMP
+        ));
+        Block rebuiltLamp = constructTestBlock(() -> whiteLamp.codec().codec()
+                .parse(JsonOps.INSTANCE, payload)
+                .getOrThrow());
+        assertTrue(rebuiltLamp instanceof McwLightsSecretButton);
+        assertNull(
+                ((McwLightsSecretButton) rebuiltLamp).getJadeBlock(),
+                "Codec-rebuilt McwLightsSecretButton must retain lazy mcwlights mod lookup rather than degrading to fallbackDustBlock"
         );
         //?}
     }

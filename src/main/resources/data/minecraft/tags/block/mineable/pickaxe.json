@@ -405,6 +405,30 @@
     {
       "id": "infinitybuttons:crab_egg_safe_emergency_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:mcwlights_white_lamp_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:mcwlights_ceiling_light_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:mcwlights_lava_lamp_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:mcwlights_bell_lantern_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:mcwlights_festive_lantern_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:mcwlights_golden_candle_holder_button",
+      "required": false
     }
   ]
 }
