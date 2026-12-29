@@ -254,6 +254,59 @@ class DatapackSemanticsTest {
     }
 
     @Test
+    void testPaleOakButtonOverrideRecipeIsGatedTo1214AndNewer() throws IOException {
+        String resourcePath = "data/minecraft/recipe/pale_oak_button.json";
+        Path processedResourcesDir = findProcessedMainResourcesDir();
+        Path recipeFile = processedResourcesDir.resolve(resourcePath);
+
+        //? if >=1.21.4 {
+        /*boolean expectPaleOakRecipe = true;
+        *///?} else {
+        boolean expectPaleOakRecipe = false;
+        //?}
+
+        if (!expectPaleOakRecipe) {
+            assertFalse(Files.exists(recipeFile),
+                    "Expected " + resourcePath + " to be absent on pre-1.21.4 targets");
+            return;
+        }
+
+        assertTrue(Files.isRegularFile(recipeFile),
+                "Expected processed recipe resource for >=1.21.4: " + resourcePath);
+        JsonObject root = parseJsonObject(recipeFile);
+
+        Path repoRoot = findRepositoryRoot();
+        List<Path> dataDirs = dataDirectories(repoRoot);
+        Set<String> registeredItems = registeredItemPaths();
+        Set<String> definedItemTags = collectTagIds(dataDirs, "item");
+        List<String> failures = new ArrayList<>();
+        validateProcessedRecipeObject(root, true, registeredItems, definedItemTags, resourcePath, failures);
+        assertTrue(failures.isEmpty(),
+                () -> "Processed pale_oak_button recipe validation failures:\n - " + String.join("\n - ", failures));
+
+        assertEquals("minecraft:crafting_shapeless", root.get("type").getAsString(),
+                "Expected shapeless crafting recipe type in " + resourcePath);
+        assertEquals("wooden_button", root.get("group").getAsString(),
+                "Expected wooden_button group in " + resourcePath);
+
+        JsonArray ingredients = root.getAsJsonArray("ingredients");
+        assertNotNull(ingredients, "Expected ingredients array in " + resourcePath);
+        assertEquals(1, ingredients.size(), "Expected single ingredient in " + resourcePath);
+        JsonElement ingredient = ingredients.get(0);
+        assertTrue(ingredient.isJsonPrimitive() && ingredient.getAsJsonPrimitive().isString(),
+                "Expected 1.21.4+ string ingredient in " + resourcePath);
+        assertEquals("minecraft:pale_oak_planks", ingredient.getAsString(),
+                "Expected minecraft:pale_oak_planks ingredient in " + resourcePath);
+
+        JsonObject result = root.getAsJsonObject("result");
+        assertNotNull(result, "Expected result object in " + resourcePath);
+        assertEquals("minecraft:pale_oak_button", result.get("id").getAsString(),
+                "Expected minecraft:pale_oak_button result id in " + resourcePath);
+        assertEquals(4, result.get("count").getAsInt(),
+                "Expected count 4 in " + resourcePath);
+    }
+
+    @Test
     void testRecipeAdvancementsReferenceExistingRecipes() throws IOException {
         Path repoRoot = findRepositoryRoot();
         List<Path> dataDirs = dataDirectories(repoRoot);
@@ -2425,6 +2478,19 @@ class DatapackSemanticsTest {
         }
         assertFalse(dirs.isEmpty(), "Could not find datapack directories under " + repoRoot);
         return dirs;
+    }
+
+    private static Path findProcessedMainResourcesDir() {
+        Path current = Path.of("").toAbsolutePath().normalize();
+        while (current != null) {
+            Path processedMain = current.resolve("build/resources/main");
+            if (Files.isDirectory(processedMain.resolve("data/infinitybuttons"))) {
+                return processedMain;
+            }
+            current = current.getParent();
+        }
+        throw new IllegalStateException(
+                "Could not locate processed main resources directory containing data/infinitybuttons");
     }
 
     private static Path findRepositoryRoot() {
