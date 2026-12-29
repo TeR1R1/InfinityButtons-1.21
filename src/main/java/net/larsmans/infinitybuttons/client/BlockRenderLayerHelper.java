@@ -19,6 +19,9 @@ import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureComp
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopCompat;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
+import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonBlocks;
+import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonCompat;
+import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonSecretButton;
 import net.larsmans.infinitybuttons.compat.core.AbstractMechanismCompatButton;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
@@ -149,6 +152,7 @@ public final class BlockRenderLayerHelper {
                 || CopperRodButton.class.isAssignableFrom(blockClass)
                 || HandcraftedTrophyButton.class.isAssignableFrom(blockClass)
                 || McwLightsSecretButton.class.isAssignableFrom(blockClass)
+                || CobblemonSecretButton.class.isAssignableFrom(blockClass)
                 //? if neoforge {
                 || CarminiteReactorButton.class.isAssignableFrom(blockClass)
                 || TwilightJarButton.class.isAssignableFrom(blockClass)
@@ -224,6 +228,9 @@ public final class BlockRenderLayerHelper {
         }
         if (modLoadedPredicate.test(GalosphereCompat.GALOSPHERE_MOD_ID)) {
             registerEntries(GalosphereBlocks.BLOCKS.getEntries(), blockResolver, registrar);
+        }
+        if (modLoadedPredicate.test(CobblemonCompat.COBBLEMON_MOD_ID)) {
+            registerEntries(CobblemonBlocks.BLOCKS.getEntries(), blockResolver, registrar);
         }
         //? if neoforge {
         if (modLoadedPredicate.test(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID)) {

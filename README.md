@@ -36,6 +36,7 @@ Optional soft-dependency integrations are included for:
 - **Friends&Foes**
 - **Macaw's Lights and Lamps**
 - **Galosphere**
+- **Cobblemon**
 
 ## Development
 To help us improve this mod, you can report any problems you encounter to our [issue tracker](https://github.com/TeR1R1/InfinityButtons-1.21/issues) in this repository.

@@ -9,6 +9,7 @@ import net.larsmans.infinitybuttons.compat.DisguiseHelper;
 import net.larsmans.infinitybuttons.compat.RecipeViewerInfoHelper;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
+import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.galosphere.GalosphereBlocks;
@@ -161,6 +162,7 @@ class RecipeViewerCompatTest {
         Block lootrSecret = constructTestBlock(LootrBlocks.LOOTR_TROPHY_BUTTON::createUnregisteredInstance);
         Block mcwLightsSecret = constructTestBlock(McwLightsBlocks.MCWLIGHTS_WHITE_LAMP_SECRET_BUTTON::createUnregisteredInstance);
         Block galosphereSecret = constructTestBlock(GalosphereBlocks.GALOSPHERE_BURROW_ANCHOR_SECRET_BUTTON::createUnregisteredInstance);
+        Block cobblemonSecret = constructTestBlock(CobblemonBlocks.COBBLEMON_HEALING_MACHINE_SECRET_BUTTON::createUnregisteredInstance);
         Block foreignSecret = constructTestBlock(InfinityButtonsBlocks.OAK_PLANK_SECRET_BUTTON::createUnregisteredInstance);
         Block airItemSecret = constructTestBlock(InfinityButtonsBlocks.BRICK_SECRET_BUTTON::createUnregisteredInstance);
 
@@ -201,6 +203,8 @@ class RecipeViewerCompatTest {
         items.put(mcwLightsSecret, Items.REDSTONE_LAMP);
         ids.put(galosphereSecret, GalosphereBlocks.GALOSPHERE_BURROW_ANCHOR_SECRET_BUTTON.getId());
         items.put(galosphereSecret, Items.AMETHYST_BLOCK);
+        ids.put(cobblemonSecret, CobblemonBlocks.COBBLEMON_HEALING_MACHINE_SECRET_BUTTON.getId());
+        items.put(cobblemonSecret, Items.ENDER_PEARL);
 
         //? if neoforge {
         Block tfSecret = constructTestBlock(TwilightForestBlocks.MAZESTONE_BRICK_SECRET_BUTTON::createUnregisteredInstance);
@@ -221,13 +225,14 @@ class RecipeViewerCompatTest {
         );
 
         //? if neoforge {
-        assertEquals(17, secretStacks.size(),
+        assertEquals(18, secretStacks.size(),
                 "Expected core + all compat secret/kitchen/mechanism buttons, excluding foreign namespace and AIR items");
         //?} else {
-        /*assertEquals(16, secretStacks.size(),
+        /*assertEquals(17, secretStacks.size(),
                 "Expected core + all Fabric compat secret/kitchen/mechanism buttons, excluding foreign namespace and AIR items");
         *///?}
         List<Item> collectedItems = secretStacks.stream().map(ItemStack::getItem).toList();
+        assertTrue(collectedItems.contains(Items.ENDER_PEARL), "Cobblemon healing machine secret button must be included");
         assertTrue(collectedItems.contains(Items.AMETHYST_BLOCK), "Galosphere burrow anchor secret button must be included");
         assertTrue(collectedItems.contains(Items.REDSTONE_LAMP), "McwLights white lamp secret button must be included");
         assertTrue(collectedItems.contains(Items.GOLD_BLOCK), "Lootr trophy button must be included");
@@ -251,7 +256,8 @@ class RecipeViewerCompatTest {
                 constructTestBlock(SupplementariesBlocks.HOURGLASS_BUTTON::createUnregisteredInstance),
                 constructTestBlock(AnotherFurnitureBlocks.SERVICE_BELL_BUTTON::createUnregisteredInstance),
                 constructTestBlock(McwLightsBlocks.MCWLIGHTS_WHITE_LAMP_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(GalosphereBlocks.GALOSPHERE_BURROW_ANCHOR_SECRET_BUTTON::createUnregisteredInstance)
+                constructTestBlock(GalosphereBlocks.GALOSPHERE_BURROW_ANCHOR_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(CobblemonBlocks.COBBLEMON_HEALING_MACHINE_SECRET_BUTTON::createUnregisteredInstance)
         );
         for (Block block : secretBlocks) {
             assertEquals(DisguiseHelper.Category.SECRET_BUTTON, DisguiseHelper.getCategory(block),

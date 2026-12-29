@@ -453,6 +453,26 @@
     {
       "id": "infinitybuttons:galosphere_allurite_lamp_secret_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:cobblemon_healing_machine_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:cobblemon_fossil_analyzer_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:cobblemon_monitor_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:cobblemon_display_case_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:cobblemon_gilded_chest_secret_button",
+      "required": false
     }
   ]
 }
