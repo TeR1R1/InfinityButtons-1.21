@@ -574,7 +574,19 @@ class AnimationAntiClippingEnvelopeTest {
                     }
                 }
             }
+            // Open endpoint must require zero anti-clip lift across all faces for seamless static handoff
+            SafeEmergencyButtonArticulatedRenderer.SafeEmergencyPose openEnd =
+                    SafeEmergencyButtonArticulatedRenderer.computeSafeEmergencyPose(coverOpen, 1.0f, face);
+            assertEquals(0.0f, openEnd.coverAntiClipLift(), EPSILON,
+                    "Open endpoint for " + face + " must have zero anti-clip lift for seamless static handoff");
         }
+
+        // Closed glass cover must omit its coplanar down face at y=1; open cover restores underside
+        assertTrue(SafeEmergencyButtonArticulatedRenderer.resolveGlassCoverUvs(0.0f).down() == null,
+                "Closed glass cover must omit coplanar down face at y=1 to prevent Z-fighting");
+        assertTrue(SafeEmergencyButtonArticulatedRenderer.resolveGlassCoverUvs(
+                -SafeEmergencyButtonArticulatedRenderer.MAX_COVER_OPEN_DEGREES).down() != null,
+                "Open glass cover should preserve visible underside face");
     }
 
     @Test

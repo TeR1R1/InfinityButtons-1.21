@@ -47,6 +47,8 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.world.level.ChunkPos;
 
+import java.util.Set;
+
 public class InfinityButtonsFabricClient implements ClientModInitializer {
 
     @Override
@@ -77,23 +79,25 @@ public class InfinityButtonsFabricClient implements ClientModInitializer {
         });
         WorldRenderEvents.AFTER_ENTITIES.register(context -> {
             float partialTick = context.tickCounter().getGameTimeDeltaPartialTick(false);
-            ClientButtonAnimationRenderer.renderOpaque(
+            Set<RenderType> usedRenderTypes = ClientButtonAnimationRenderer.renderOpaque(
                     context.world(),
                     context.matrixStack(),
                     context.consumers(),
                     context.camera(),
                     partialTick
             );
+            ClientButtonAnimationRenderer.flushUsedRenderTypes(context.consumers(), usedRenderTypes);
         });
         WorldRenderEvents.AFTER_TRANSLUCENT.register(context -> {
             float partialTick = context.tickCounter().getGameTimeDeltaPartialTick(false);
-            ClientButtonAnimationRenderer.renderTranslucent(
+            Set<RenderType> usedRenderTypes = ClientButtonAnimationRenderer.renderTranslucent(
                     context.world(),
                     context.matrixStack(),
                     context.consumers(),
                     context.camera(),
                     partialTick
             );
+            ClientButtonAnimationRenderer.flushUsedRenderTypes(context.consumers(), usedRenderTypes);
         });
     }
 

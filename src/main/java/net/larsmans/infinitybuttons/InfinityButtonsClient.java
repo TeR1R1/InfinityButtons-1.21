@@ -165,12 +165,7 @@ public class InfinityButtonsClient {
             MultiBufferSource.BufferSource bufferSource,
             Set<RenderType> usedRenderTypes
     ) {
-        if (usedRenderTypes.isEmpty()) {
-            return;
-        }
-        for (RenderType renderType : usedRenderTypes) {
-            bufferSource.endBatch(renderType);
-        }
+        ClientButtonAnimationRenderer.flushUsedRenderTypes(bufferSource, usedRenderTypes);
     }
 
     @SubscribeEvent

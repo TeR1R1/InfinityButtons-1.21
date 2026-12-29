@@ -471,6 +471,24 @@ public final class ClientButtonAnimationRenderer {
         renderTranslucent(level, poseStack, bufferSource, camera, partialTick);
     }
 
+    /**
+     * Flushes only the {@link RenderType} batches actually written during a dynamic animation or alarm-pulse pass.
+     * No-ops safely on {@code null}/empty sets or non-{@link MultiBufferSource.BufferSource} wrappers,
+     * preserving Iris shader stage boundaries and Fabulous transparency targets without global {@code endBatch()}.
+     */
+    public static void flushUsedRenderTypes(
+            @Nullable MultiBufferSource bufferSource,
+            @Nullable Set<RenderType> usedRenderTypes
+    ) {
+        if (usedRenderTypes == null || usedRenderTypes.isEmpty()
+                || !(bufferSource instanceof MultiBufferSource.BufferSource batchBufferSource)) {
+            return;
+        }
+        for (RenderType renderType : usedRenderTypes) {
+            batchBufferSource.endBatch(renderType);
+        }
+    }
+
     public static Set<RenderType> renderPass(
             RenderPass pass,
             @Nullable ClientLevel level,
@@ -553,7 +571,10 @@ public final class ClientButtonAnimationRenderer {
 
             ArticulatedButtonRenderer articulated = findArticulatedRenderer(state);
             RenderType renderType = resolveRenderType(state, articulated);
-            if (!matchesRenderPass(renderType, pass)) {
+            boolean matchesPass = articulated != null
+                    ? articulated.supportsRenderPass(state, pass)
+                    : matchesRenderPass(renderType, pass);
+            if (!matchesPass) {
                 continue;
             }
 
@@ -566,36 +587,39 @@ public final class ClientButtonAnimationRenderer {
             poseStack.pushPose();
             applySubLevelBlockTransform(level, pos, cameraPos, partialTick, poseStack);
 
-            if (articulated != null) {
-                articulated.render(new ArticulatedButtonRenderer.ArticulatedRenderContext(
-                        level,
-                        pos,
-                        state,
-                        entry,
-                        interpolated,
-                        eased,
-                        partialTick,
-                        poseStack,
-                        bufferSource,
-                        packedLight,
-                        OverlayTexture.NO_OVERLAY,
-                        renderType
-                ));
-            } else {
-                renderSimplePressButton(
-                        level, pos, state, entry, eased, rawProgress, poseStack, bufferSource, packedLight, renderType
-                );
-            }
-
-            poseStack.popPose();
             if (writtenTypes == null) {
                 writtenTypes = new LinkedHashSet<>(4);
             }
             if (articulated != null) {
-                articulated.collectUsedRenderTypes(state, renderType, writtenTypes);
+                articulated.renderForPass(
+                        new ArticulatedButtonRenderer.ArticulatedRenderContext(
+                                level,
+                                pos,
+                                state,
+                                entry,
+                                interpolated,
+                                eased,
+                                partialTick,
+                                poseStack,
+                                bufferSource,
+                                packedLight,
+                                OverlayTexture.NO_OVERLAY,
+                                renderType
+                        ),
+                        pass,
+                        writtenTypes
+                );
             } else {
+                renderSimplePressButton(
+                        level, pos, state, entry, eased, rawProgress, poseStack, bufferSource, packedLight, renderType
+                );
                 writtenTypes.add(resolveBlockSheetRenderType(renderType));
             }
+
+            poseStack.popPose();
+        }
+        if (writtenTypes == null || writtenTypes.isEmpty()) {
+            return null;
         }
         return orderUsedRenderTypesForFlush(writtenTypes);
     }
