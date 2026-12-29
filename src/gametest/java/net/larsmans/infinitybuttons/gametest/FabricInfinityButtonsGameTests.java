@@ -253,6 +253,15 @@ public final class FabricInfinityButtonsGameTests {
         CoreButtonRedstoneGameTests.abstractButtonPressedRemovalClearsRedstone(helper);
     }
 
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 200)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200)
+    //?}
+    public void pistonPushDestroysPressedAttachedButtonsAndClearsRedstone(GameTestHelper helper) {
+        CoreButtonRedstoneGameTests.pistonPushDestroysPressedAttachedButtonsAndClearsRedstone(helper);
+    }
+
     // Copper Button Lifecycle
     //? if >=1.21.5 {
     /^@GameTest(maxTicks = 200)
@@ -361,6 +370,15 @@ public final class FabricInfinityButtonsGameTests {
     //?}
     public void emergencyButtonVillagerPanicDisabledSuppressesBellMemory(GameTestHelper helper) {
         EmergencyAndSecretButtonGameTests.emergencyButtonVillagerPanicDisabledSuppressesBellMemory(helper);
+    }
+
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 200)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200)
+    //?}
+    public void pistonPushMovesPressedSecretButtonClearsOldRedstoneAndReleases(GameTestHelper helper) {
+        EmergencyAndSecretButtonGameTests.pistonPushMovesPressedSecretButtonClearsOldRedstoneAndReleases(helper);
     }
 
     // Torch & Lantern Chain

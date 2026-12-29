@@ -30,6 +30,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RedStoneWireBlock;
+import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.state.BlockState;
 //? if neoforge && <1.21.5 {
 import net.neoforged.neoforge.common.util.TriState;
@@ -544,6 +545,74 @@ public class EmergencyAndSecretButtonGameTests {
             }
             restoreServerConfig(tempConfigDir, originalConfig);
         }
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty", timeoutTicks = 200)
+    //?}
+    public static void pistonPushMovesPressedSecretButtonClearsOldRedstoneAndReleases(GameTestHelper helper) {
+        BlockPos pistonPowerPos = new BlockPos(1, 2, 2);
+        BlockPos pistonPos = new BlockPos(2, 2, 2);
+        BlockPos oldButtonPos = new BlockPos(3, 2, 2);
+        BlockPos newButtonPos = new BlockPos(4, 2, 2);
+        BlockPos oldAdjacentWireBase = new BlockPos(3, 1, 1);
+        BlockPos oldAdjacentWirePos = new BlockPos(3, 2, 1);
+        BlockPos oldBackingPos = new BlockPos(3, 2, 3);
+        BlockPos oldBackingWireBase = new BlockPos(3, 1, 4);
+        BlockPos oldBackingWirePos = new BlockPos(3, 2, 4);
+        BlockPos newAdjacentWireBase = new BlockPos(5, 1, 2);
+        BlockPos newAdjacentWirePos = new BlockPos(5, 2, 2);
+
+        helper.setBlock(pistonPos, Blocks.PISTON.defaultBlockState().setValue(PistonBaseBlock.FACING, Direction.EAST));
+        helper.setBlock(oldBackingPos, Blocks.STONE);
+        helper.setBlock(
+                oldButtonPos,
+                InfinityButtonsBlocks.BOOKSHELF_SECRET_BUTTON.get().defaultBlockState()
+                        .setValue(AbstractHorizontalButton.FACING, Direction.NORTH)
+        );
+        helper.setBlock(oldAdjacentWireBase, Blocks.STONE);
+        helper.setBlock(oldAdjacentWirePos, Blocks.REDSTONE_WIRE);
+        helper.setBlock(oldBackingWireBase, Blocks.STONE);
+        helper.setBlock(oldBackingWirePos, Blocks.REDSTONE_WIRE);
+        helper.setBlock(newAdjacentWireBase, Blocks.STONE);
+        helper.setBlock(newAdjacentWirePos, Blocks.REDSTONE_WIRE);
+
+        Player player = GameTestBlockSupport.makePlayer(helper, GameType.SURVIVAL);
+        GameTestBlockSupport.useWithoutItemOnFace(helper, oldButtonPos, player, Direction.NORTH);
+
+        if (!GameTestBlockSupport.checkProperty(helper, oldButtonPos, AbstractHorizontalButton.PRESSED, true, "SecretButton pressed before piston push")
+                || !GameTestBlockSupport.checkProperty(helper, oldAdjacentWirePos, RedStoneWireBlock.POWER, 15, "SecretButton old adjacent wire powered")
+                || !GameTestBlockSupport.checkProperty(helper, oldBackingWirePos, RedStoneWireBlock.POWER, 15, "SecretButton old backing wire powered")) {
+            return;
+        }
+
+        helper.setBlock(pistonPowerPos, Blocks.REDSTONE_BLOCK);
+        helper.runAfterDelay(5, () -> {
+            if (!helper.getBlockState(newButtonPos).is(InfinityButtonsBlocks.BOOKSHELF_SECRET_BUTTON.get())) {
+                GameTestBlockSupport.fail(helper, "Expected BOOKSHELF_SECRET_BUTTON at " + newButtonPos + " after piston push, got "
+                        + helper.getBlockState(newButtonPos));
+                return;
+            }
+            if (!GameTestBlockSupport.checkProperty(helper, oldAdjacentWirePos, RedStoneWireBlock.POWER, 0, "SecretButton old adjacent wire cleared after piston push")
+                    || !GameTestBlockSupport.checkProperty(helper, oldBackingWirePos, RedStoneWireBlock.POWER, 0, "SecretButton old backing wire cleared after piston push")
+                    || !GameTestBlockSupport.checkProperty(helper, newAdjacentWirePos, RedStoneWireBlock.POWER, 15, "SecretButton new adjacent wire powered after piston push")) {
+                return;
+            }
+
+            helper.runAfterDelay(55, () -> {
+                if (!GameTestBlockSupport.checkProperty(helper, newButtonPos, AbstractHorizontalButton.PRESSED, false, "SecretButton released at new position")
+                        || !GameTestBlockSupport.checkProperty(helper, newAdjacentWirePos, RedStoneWireBlock.POWER, 0, "SecretButton new adjacent wire cleared on release")) {
+                    return;
+                }
+
+                GameTestBlockSupport.useWithoutItemOnFace(helper, newButtonPos, player, Direction.NORTH);
+                if (!GameTestBlockSupport.checkProperty(helper, newButtonPos, AbstractHorizontalButton.PRESSED, true, "SecretButton re-pressable at new position")
+                        || !GameTestBlockSupport.checkProperty(helper, newAdjacentWirePos, RedStoneWireBlock.POWER, 15, "SecretButton new adjacent wire re-powered")) {
+                    return;
+                }
+                helper.succeed();
+            });
+        });
     }
 
     private static void restoreServerConfig(Path tempConfigDir, InfinityButtonsConfig.ServerConfig originalConfig) {

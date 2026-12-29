@@ -170,17 +170,29 @@ public abstract class AbstractHorizontalButton extends HorizontalDirectionalBloc
         return super.triggerEvent(state, level, pos, id, param);
     }
 
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        if (!level.isClientSide && movedByPiston && !oldState.is(this) && state.getValue(PRESSED)) {
+            this.updateNeighbors(state, level, pos);
+            int pressTicks = this.getPressTicks();
+            if (pressTicks > 0) {
+                level.scheduleTick(pos, this, pressTicks);
+            }
+        }
+    }
+
     //? if >=1.21.5 {
     /*@Override
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
-        if (!movedByPiston && state.getValue(PRESSED)) {
+        if (state.getValue(PRESSED)) {
             this.updateNeighbors(state, level, pos);
         }
     }
     *///?} else {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (movedByPiston || state.is(newState.getBlock())) {
+        if (state.is(newState.getBlock())) {
             return;
         }
         if (state.getValue(PRESSED)) {

@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 //? if neoforge {
 import net.neoforged.bus.api.IEventBus;
 //?}
@@ -475,6 +476,7 @@ public final class CompatBlockFactory {
                 .strength(0.5f)
                 .noCollission()
                 .noOcclusion()
+                .pushReaction(PushReaction.DESTROY)
                 .sound(soundType);
         if (requiresCorrectToolForDrops) {
             props.requiresCorrectToolForDrops();

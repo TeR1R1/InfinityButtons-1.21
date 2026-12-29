@@ -7,10 +7,12 @@ import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
 import net.larsmans.infinitybuttons.block.custom.Doorbell;
 import net.larsmans.infinitybuttons.block.custom.DoorbellButton;
 import net.larsmans.infinitybuttons.block.custom.LampButton;
+import net.larsmans.infinitybuttons.block.custom.LanternButton;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractButton;
 import net.larsmans.infinitybuttons.block.custom.button.PrismarineButton;
 import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButton;
 import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButtonEnum;
+import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 //? if neoforge && <1.21.5 {
@@ -22,15 +24,19 @@ import net.minecraft.gametest.framework.GameTestHelper;
 *///?}
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RedStoneWireBlock;
+import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 //? if neoforge && <1.21.5 {
@@ -546,5 +552,190 @@ public class CoreButtonRedstoneGameTests {
         }
 
         helper.succeed();
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty", timeoutTicks = 200)
+    //?}
+    public static void pistonPushDestroysPressedAttachedButtonsAndClearsRedstone(GameTestHelper helper) {
+        Player player = GameTestBlockSupport.makePlayer(helper, GameType.SURVIVAL);
+        runFloorAttachedPistonCase(
+                helper,
+                player,
+                InfinityButtonsBlocks.DEEPSLATE_BUTTON.get().defaultBlockState().setValue(AbstractButton.FACE, AttachFace.FLOOR),
+                InfinityButtonsBlocks.DEEPSLATE_BUTTON.get().asItem(),
+                "DeepslateButton",
+                () -> runFloorAttachedPistonCase(
+                        helper,
+                        player,
+                        InfinityButtonsBlocks.RED_EMERGENCY_BUTTON.get().defaultBlockState().setValue(AbstractButton.FACE, AttachFace.FLOOR),
+                        InfinityButtonsBlocks.RED_EMERGENCY_BUTTON.get().asItem(),
+                        "RedEmergencyButton",
+                        () -> runLanternPistonCase(
+                                helper,
+                                player,
+                                () -> runRedstoneTorchPistonCase(helper, player, helper::succeed)
+                        )
+                )
+        );
+    }
+
+    private static void clearPistonTestArea(GameTestHelper helper) {
+        for (int x = 1; x <= 5; x++) {
+            for (int y = 1; y <= 5; y++) {
+                for (int z = 1; z <= 4; z++) {
+                    helper.setBlock(new BlockPos(x, y, z), Blocks.AIR);
+                }
+            }
+        }
+        AABB box = new AABB(helper.absolutePos(new BlockPos(3, 3, 2))).inflate(4.0d);
+        for (ItemEntity itemEntity : helper.getLevel().getEntitiesOfClass(ItemEntity.class, box)) {
+            itemEntity.discard();
+        }
+    }
+
+    private static boolean assertDroppedItemPresent(GameTestHelper helper, BlockPos relativeCenter, Item expectedItem, String label) {
+        AABB box = new AABB(helper.absolutePos(relativeCenter)).inflate(3.5d);
+        boolean found = !helper.getLevel().getEntitiesOfClass(
+                ItemEntity.class,
+                box,
+                entity -> entity.isAlive() && entity.getItem().is(expectedItem)
+        ).isEmpty();
+        if (!found) {
+            GameTestBlockSupport.fail(helper, "Expected " + label + " to drop item " + expectedItem + " when pushed by piston");
+            return false;
+        }
+        return true;
+    }
+
+    private static void runFloorAttachedPistonCase(
+            GameTestHelper helper,
+            Player player,
+            BlockState buttonState,
+            Item expectedDrop,
+            String label,
+            Runnable onComplete
+    ) {
+        clearPistonTestArea(helper);
+        BlockPos pistonPowerPos = new BlockPos(1, 3, 2);
+        BlockPos pistonPos = new BlockPos(2, 3, 2);
+        BlockPos supportPos = new BlockPos(3, 2, 2);
+        BlockPos buttonPos = new BlockPos(3, 3, 2);
+        BlockPos adjacentWireBase = new BlockPos(3, 2, 3);
+        BlockPos adjacentWirePos = new BlockPos(3, 3, 3);
+        BlockPos supportWireBase = new BlockPos(4, 1, 2);
+        BlockPos supportWirePos = new BlockPos(4, 2, 2);
+
+        helper.setBlock(pistonPos, Blocks.PISTON.defaultBlockState().setValue(PistonBaseBlock.FACING, Direction.EAST));
+        helper.setBlock(supportPos, Blocks.STONE);
+        helper.setBlock(buttonPos, buttonState);
+        helper.setBlock(adjacentWireBase, Blocks.STONE);
+        helper.setBlock(adjacentWirePos, Blocks.REDSTONE_WIRE);
+        helper.setBlock(supportWireBase, Blocks.STONE);
+        helper.setBlock(supportWirePos, Blocks.REDSTONE_WIRE);
+
+        GameTestBlockSupport.useWithoutItemOnFace(helper, buttonPos, player, Direction.UP);
+        if (!GameTestBlockSupport.checkProperty(helper, buttonPos, AbstractButton.PRESSED, true, label + " pressed")
+                || !GameTestBlockSupport.checkProperty(helper, adjacentWirePos, RedStoneWireBlock.POWER, 15, label + " adjacent wire powered")
+                || !GameTestBlockSupport.checkProperty(helper, supportWirePos, RedStoneWireBlock.POWER, 15, label + " support wire powered")) {
+            return;
+        }
+
+        helper.setBlock(pistonPowerPos, Blocks.REDSTONE_BLOCK);
+        helper.runAfterDelay(5, () -> {
+            if (!helper.getBlockState(buttonPos).is(Blocks.PISTON_HEAD)) {
+                GameTestBlockSupport.fail(helper, "Expected piston head at " + buttonPos + " after pushing " + label
+                        + ", got " + helper.getBlockState(buttonPos));
+                return;
+            }
+            if (!GameTestBlockSupport.checkProperty(helper, adjacentWirePos, RedStoneWireBlock.POWER, 0, label + " adjacent wire cleared after piston push")
+                    || !GameTestBlockSupport.checkProperty(helper, supportWirePos, RedStoneWireBlock.POWER, 0, label + " support wire cleared after piston push")
+                    || !assertDroppedItemPresent(helper, buttonPos, expectedDrop, label)) {
+                return;
+            }
+            onComplete.run();
+        });
+    }
+
+    private static void runLanternPistonCase(GameTestHelper helper, Player player, Runnable onComplete) {
+        clearPistonTestArea(helper);
+        BlockPos pistonPowerPos = new BlockPos(1, 3, 2);
+        BlockPos pistonPos = new BlockPos(2, 3, 2);
+        BlockPos buttonPos = new BlockPos(3, 3, 2);
+        BlockPos supportPos = new BlockPos(3, 4, 2);
+        BlockPos supportWirePos = new BlockPos(3, 5, 2);
+        BlockPos adjacentWireBase = new BlockPos(3, 2, 3);
+        BlockPos adjacentWirePos = new BlockPos(3, 3, 3);
+
+        helper.setBlock(pistonPos, Blocks.PISTON.defaultBlockState().setValue(PistonBaseBlock.FACING, Direction.EAST));
+        helper.setBlock(supportPos, Blocks.STONE);
+        helper.setBlock(buttonPos, InfinityButtonsBlocks.LANTERN_BUTTON.get().defaultBlockState());
+        helper.setBlock(supportWirePos, Blocks.REDSTONE_WIRE);
+        helper.setBlock(adjacentWireBase, Blocks.STONE);
+        helper.setBlock(adjacentWirePos, Blocks.REDSTONE_WIRE);
+
+        GameTestBlockSupport.useWithoutItemOnFace(helper, buttonPos, player, Direction.NORTH);
+        if (!GameTestBlockSupport.checkProperty(helper, buttonPos, LanternButton.PRESSED, true, "LanternButton pressed")
+                || !GameTestBlockSupport.checkProperty(helper, adjacentWirePos, RedStoneWireBlock.POWER, 15, "LanternButton adjacent wire powered")
+                || !GameTestBlockSupport.checkProperty(helper, supportWirePos, RedStoneWireBlock.POWER, 15, "LanternButton support wire powered")) {
+            return;
+        }
+
+        helper.setBlock(pistonPowerPos, Blocks.REDSTONE_BLOCK);
+        helper.runAfterDelay(5, () -> {
+            if (!helper.getBlockState(buttonPos).is(Blocks.PISTON_HEAD)) {
+                GameTestBlockSupport.fail(helper, "Expected piston head at " + buttonPos + " after pushing LanternButton, got "
+                        + helper.getBlockState(buttonPos));
+                return;
+            }
+            if (!GameTestBlockSupport.checkProperty(helper, adjacentWirePos, RedStoneWireBlock.POWER, 0, "LanternButton adjacent wire cleared after piston push")
+                    || !GameTestBlockSupport.checkProperty(helper, supportWirePos, RedStoneWireBlock.POWER, 0, "LanternButton support wire cleared after piston push")
+                    || !assertDroppedItemPresent(helper, buttonPos, InfinityButtonsBlocks.LANTERN_BUTTON.get().asItem(), "LanternButton")) {
+                return;
+            }
+            onComplete.run();
+        });
+    }
+
+    private static void runRedstoneTorchPistonCase(GameTestHelper helper, Player player, Runnable onComplete) {
+        clearPistonTestArea(helper);
+        BlockPos pistonPowerPos = new BlockPos(1, 3, 2);
+        BlockPos pistonPos = new BlockPos(2, 3, 2);
+        BlockPos supportPos = new BlockPos(3, 2, 2);
+        BlockPos buttonPos = new BlockPos(3, 3, 2);
+        BlockPos aboveBlockPos = new BlockPos(3, 4, 2);
+        BlockPos aboveWirePos = new BlockPos(3, 5, 2);
+        BlockPos adjacentWireBase = new BlockPos(3, 2, 3);
+        BlockPos adjacentWirePos = new BlockPos(3, 3, 3);
+
+        helper.setBlock(pistonPos, Blocks.PISTON.defaultBlockState().setValue(PistonBaseBlock.FACING, Direction.EAST));
+        helper.setBlock(supportPos, Blocks.STONE);
+        helper.setBlock(buttonPos, InfinityButtonsBlocks.REDSTONE_TORCH_BUTTON.get().defaultBlockState());
+        helper.setBlock(aboveBlockPos, Blocks.STONE);
+        helper.setBlock(aboveWirePos, Blocks.REDSTONE_WIRE);
+        helper.setBlock(adjacentWireBase, Blocks.STONE);
+        helper.setBlock(adjacentWirePos, Blocks.REDSTONE_WIRE);
+
+        GameTestBlockSupport.useWithoutItemOnFace(helper, buttonPos, player, Direction.NORTH);
+        if (!GameTestBlockSupport.checkProperty(helper, buttonPos, RedstoneTorchButton.LIT, true, "RedstoneTorchButton lit")
+                || !GameTestBlockSupport.checkProperty(helper, adjacentWirePos, RedStoneWireBlock.POWER, 15, "RedstoneTorchButton adjacent wire powered")
+                || !GameTestBlockSupport.checkProperty(helper, aboveWirePos, RedStoneWireBlock.POWER, 15, "RedstoneTorchButton above wire powered")) {
+            return;
+        }
+
+        helper.setBlock(pistonPowerPos, Blocks.REDSTONE_BLOCK);
+        helper.runAfterDelay(5, () -> {
+            if (!helper.getBlockState(buttonPos).is(Blocks.PISTON_HEAD)) {
+                GameTestBlockSupport.fail(helper, "Expected piston head at " + buttonPos + " after pushing RedstoneTorchButton, got "
+                        + helper.getBlockState(buttonPos));
+                return;
+            }
+            if (!GameTestBlockSupport.checkProperty(helper, adjacentWirePos, RedStoneWireBlock.POWER, 0, "RedstoneTorchButton adjacent wire cleared after piston push")
+                    || !GameTestBlockSupport.checkProperty(helper, aboveWirePos, RedStoneWireBlock.POWER, 0, "RedstoneTorchButton above wire cleared after piston push")
+                    || !assertDroppedItemPresent(helper, buttonPos, InfinityButtonsBlocks.REDSTONE_TORCH_BUTTON.get().asItem(), "RedstoneTorchButton")) {
+                return;
+            }
+            onComplete.run();
+        });
     }
 }

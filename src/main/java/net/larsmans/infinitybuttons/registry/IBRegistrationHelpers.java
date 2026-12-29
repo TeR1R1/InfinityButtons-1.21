@@ -34,6 +34,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.PushReaction;
 
 //? if >=1.21.5 {
 /*import java.util.ArrayList;
@@ -94,7 +95,7 @@ public final class IBRegistrationHelpers {
     }
 
     public static BlockBehaviour.Properties torchProperties(ToIntFunction<BlockState> light) {
-        return BlockBehaviour.Properties.of().noCollission().noOcclusion().instabreak().lightLevel(light).sound(SoundType.WOOD);
+        return BlockBehaviour.Properties.of().noCollission().noOcclusion().instabreak().pushReaction(PushReaction.DESTROY).lightLevel(light).sound(SoundType.WOOD);
     }
 
     public static BlockBehaviour.Properties wallTorchProperties(int light, RegistryEntry<Block> standingTorch) {

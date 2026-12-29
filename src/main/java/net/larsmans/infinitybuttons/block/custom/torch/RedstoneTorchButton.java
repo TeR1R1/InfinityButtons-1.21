@@ -181,9 +181,6 @@ public class RedstoneTorchButton extends TorchBlock implements MaterialFeedbackP
     //? if >=1.21.5 {
     /*@Override
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
-        if (movedByPiston) {
-            return;
-        }
         for (Direction direction : Direction.values()) {
             level.updateNeighborsAt(pos.relative(direction), this);
         }
@@ -191,9 +188,6 @@ public class RedstoneTorchButton extends TorchBlock implements MaterialFeedbackP
     *///?} else {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (movedByPiston) {
-            return;
-        }
         for (Direction direction : Direction.values()) {
             level.updateNeighborsAt(pos.relative(direction), this);
         }
