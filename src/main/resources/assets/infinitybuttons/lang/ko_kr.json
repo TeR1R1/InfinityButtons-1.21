@@ -545,5 +545,14 @@
   "block.infinitybuttons.bwg_black_sand_large_button": "BWG 대형 검은 모래 버튼",
   "infinitybuttons.tooltip.blue_enchanted_imbued_button": "누르면 푸른 비전 룬과 빛나는 마법 공명이 퍼집니다.",
   "infinitybuttons.tooltip.green_enchanted_imbued_button": "누르면 에메랄드빛 비전 룬과 빛나는 마법 공명이 퍼집니다.",
-  "infinitybuttons.tooltip.frosted_amber_button": "누르면 눈송이와 서리 종소리가 퍼지는 반투명 서리 호박 수정 버튼입니다."
+  "infinitybuttons.tooltip.frosted_amber_button": "누르면 눈송이와 서리 종소리가 퍼지는 반투명 서리 호박 수정 버튼입니다.",
+  "block.infinitybuttons.glistering_honey_crystal_button": "반짝이는 꿀 수정 버튼",
+  "block.infinitybuttons.royal_jelly_button": "로열 젤리 버튼",
+  "block.infinitybuttons.luminescent_wax_button": "발광 밀랍 버튼",
+  "block.infinitybuttons.ancient_wax_bricks_secret_button": "고대 밀랍 벽돌 비밀 버튼",
+  "block.infinitybuttons.ancient_wax_compound_eyes_secret_button": "고대 밀랍 겹눈 비밀 버튼",
+  "block.infinitybuttons.ancient_wax_diamond_secret_button": "고대 밀랍 마름모 비밀 버튼",
+  "infinitybuttons.tooltip.glistering_honey_crystal_button": "누르면 황금빛 꿀 수정 공명음이 울리며 반짝이는 입자를 방출합니다.",
+  "infinitybuttons.tooltip.royal_jelly_button": "끈적한 로열 젤리 버튼으로 긴 레드스톤 신호를 유지하고 천천히 복귀합니다.",
+  "infinitybuttons.tooltip.luminescent_wax_button": "토글식 발광 밀랍 버튼으로, 활성화 시 밝기가 7에서 14로 높아집니다."
 }

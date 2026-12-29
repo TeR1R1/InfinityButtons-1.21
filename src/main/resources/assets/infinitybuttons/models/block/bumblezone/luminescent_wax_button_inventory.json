@@ -1,0 +1,8 @@
+{
+  "parent": "infinitybuttons:block/bumblezone/bumblezone_button_cutout_inventory",
+  "textures": {
+    "top": "the_bumblezone:block/luminescent_wax/channel",
+    "side": "the_bumblezone:block/luminescent_wax/channel",
+    "bottom": "the_bumblezone:block/luminescent_wax/channel"
+  }
+}

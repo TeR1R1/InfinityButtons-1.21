@@ -34,6 +34,8 @@ import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBl
 import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredItems;
 import net.larsmans.infinitybuttons.compat.bwg.BwgBlocks;
 import net.larsmans.infinitybuttons.compat.bwg.BwgItems;
+import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneBlocks;
+import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneItems;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureBlocks;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureItems;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
@@ -2604,6 +2606,9 @@ class DatapackSemanticsTest {
         for (RegistryEntry<? extends Block> holder : BwgBlocks.BLOCKS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
+        for (RegistryEntry<? extends Block> holder : BumblezoneBlocks.BLOCKS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
         //? if neoforge {
         for (RegistryEntry<? extends Block> holder : TwilightForestBlocks.BLOCKS.getEntries()) {
             paths.add(holder.getId().getPath());
@@ -2689,6 +2694,9 @@ class DatapackSemanticsTest {
             paths.add(holder.getId().getPath());
         }
         for (RegistryEntry<? extends Item> holder : BwgItems.ITEMS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        for (RegistryEntry<? extends Item> holder : BumblezoneItems.ITEMS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
         //? if neoforge {

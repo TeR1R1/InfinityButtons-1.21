@@ -72,6 +72,11 @@ import net.larsmans.infinitybuttons.compat.bwg.BwgBlockEntities;
 import net.larsmans.infinitybuttons.compat.bwg.BwgBlocks;
 import net.larsmans.infinitybuttons.compat.bwg.BwgCompat;
 import net.larsmans.infinitybuttons.compat.bwg.BwgItems;
+import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneAnimatedButton;
+import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneBlockEntities;
+import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneBlocks;
+import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneCompat;
+import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneItems;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureBlockEntities;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureBlocks;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureCompat;
@@ -546,6 +551,42 @@ class ModCompatIsolationTest {
                         "Expected BwgArcaneButton for " + entry.getId());
                 assertTrue(block instanceof EntityBlock,
                         "BWG animated arcane buttons must implement EntityBlock: " + entry.getId());
+            }
+        }
+        assertEquals(6, BumblezoneBlocks.BLOCKS.getEntries().size(),
+                "Expected 6 The Bumblezone compat blocks");
+        assertEquals(6, BumblezoneItems.ITEMS.getEntries().size(),
+                "Expected 6 The Bumblezone compat items");
+        assertEquals(1, BumblezoneBlockEntities.BLOCK_ENTITIES.getEntries().size(),
+                "Expected 1 The Bumblezone animated button BlockEntityType");
+        assertEquals("infinitybuttons:bumblezone_animated_button",
+                BumblezoneBlockEntities.BUMBLEZONE_BUTTON.getId().toString(),
+                "Expected bumblezone_animated_button BlockEntityType ID");
+        assertEquals(
+                Set.of(
+                        "glistering_honey_crystal_button",
+                        "royal_jelly_button",
+                        "luminescent_wax_button",
+                        "ancient_wax_bricks_secret_button",
+                        "ancient_wax_compound_eyes_secret_button",
+                        "ancient_wax_diamond_secret_button"
+                ),
+                blockPaths(BumblezoneBlocks.BLOCKS.getEntries()),
+                "Expected exact The Bumblezone compat block IDs"
+        );
+        for (RegistryEntry<? extends Block> entry : BumblezoneBlocks.BLOCKS.getEntries()) {
+            Block block = TestBlockFactory.constructCompatTestBlock(entry);
+            String path = entry.getId().getPath();
+            if (path.endsWith("_secret_button")) {
+                assertTrue(block instanceof AbstractSecretButton,
+                        "Expected AbstractSecretButton for " + entry.getId());
+                assertFalse(block instanceof EntityBlock,
+                        "Bumblezone secret buttons must stay zero-BlockEntity: " + entry.getId());
+            } else {
+                assertTrue(block instanceof BumblezoneAnimatedButton,
+                        "Expected BumblezoneAnimatedButton for " + entry.getId());
+                assertTrue(block instanceof EntityBlock,
+                        "Bumblezone animated buttons must implement EntityBlock: " + entry.getId());
             }
         }
         //? if neoforge {
@@ -1383,6 +1424,13 @@ class ModCompatIsolationTest {
                 BwgCompat.BWG_MOD_ID,
                 failures
         );
+        verifyDatapackConditions(
+                dataRoot,
+                itemPaths(BumblezoneItems.ITEMS.getEntries()),
+                "compat/the_bumblezone/",
+                BumblezoneCompat.BUMBLEZONE_MOD_ID,
+                failures
+        );
         //? if neoforge {
         verifyDatapackConditions(dataRoot, itemPaths(TwilightForestItems.ITEMS.getEntries()), TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, failures);
         //?} else {
@@ -1423,12 +1471,13 @@ class ModCompatIsolationTest {
         allCompatBlocks.addAll(blockPaths(EternalStarlightBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(RegionsUnexploredBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(BwgBlocks.BLOCKS.getEntries()));
+        allCompatBlocks.addAll(blockPaths(BumblezoneBlocks.BLOCKS.getEntries()));
         //? if neoforge {
         allCompatBlocks.addAll(blockPaths(TwilightForestBlocks.BLOCKS.getEntries()));
         //?} else {
         /*allCompatBlocks.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(239, allCompatBlocks.size(), "Expected 239 total compat blocks");
+        assertEquals(245, allCompatBlocks.size(), "Expected 245 total compat blocks");
 
         Set<String> allCompatItems = new TreeSet<>();
         allCompatItems.addAll(itemPaths(CreateItems.ITEMS.getEntries()));
@@ -1453,12 +1502,13 @@ class ModCompatIsolationTest {
         allCompatItems.addAll(itemPaths(EternalStarlightItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(RegionsUnexploredItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(BwgItems.ITEMS.getEntries()));
+        allCompatItems.addAll(itemPaths(BumblezoneItems.ITEMS.getEntries()));
         //? if neoforge {
         allCompatItems.addAll(itemPaths(TwilightForestItems.ITEMS.getEntries()));
         //?} else {
         /*allCompatItems.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(234, allCompatItems.size(), "Expected 234 total compat items");
+        assertEquals(240, allCompatItems.size(), "Expected 240 total compat items");
 
         List<String> failures = new ArrayList<>();
 
@@ -1591,6 +1641,7 @@ class ModCompatIsolationTest {
         map.put("eternalstarlight", "eternal_starlight");
         map.put("regionsunexplored", "regions_unexplored");
         map.put("bwg", "biomeswevegone");
+        map.put("bumblezone", "the_bumblezone");
         return Map.copyOf(map);
     }
 
@@ -1626,6 +1677,7 @@ class ModCompatIsolationTest {
         map.put("eternal_starlight", "Eternal Starlight");
         map.put("regions_unexplored", "Regions Unexplored");
         map.put("biomeswevegone", "Oh The Biomes We've Gone");
+        map.put("the_bumblezone", "The Bumblezone");
         return Map.copyOf(map);
     }
 
@@ -1649,8 +1701,8 @@ class ModCompatIsolationTest {
         Set<String> expectedFabricCompatIds = new TreeSet<>(expectedNeoForgeCompatIds);
         expectedFabricCompatIds.removeAll(NEOFORGE_ONLY_COMPAT_MOD_IDS);
 
-        assertEquals(30, expectedNeoForgeCompatIds.size(), "Expected 30 NeoForge optional compat mods");
-        assertEquals(28, expectedFabricCompatIds.size(), "Expected 28 Fabric optional compat mods");
+        assertEquals(31, expectedNeoForgeCompatIds.size(), "Expected 31 NeoForge optional compat mods");
+        assertEquals(29, expectedFabricCompatIds.size(), "Expected 29 Fabric optional compat mods");
 
         // 2. Verify src/main/templates/fabric.mod.json suggests block
         Path fabricModTemplate = repoRoot.resolve("src/main/templates/fabric.mod.json");
@@ -1828,6 +1880,7 @@ class ModCompatIsolationTest {
         map.put("cn/leolezury/eternalstarlight/", "net/larsmans/infinitybuttons/compat/eternalstarlight/");
         map.put("net/regions_unexplored/", "net/larsmans/infinitybuttons/compat/regionsunexplored/");
         map.put("net/potionstudios/biomeswevegone/", "net/larsmans/infinitybuttons/compat/bwg/");
+        map.put("com/telepathicgrunt/the_bumblezone/", "net/larsmans/infinitybuttons/compat/bumblezone/");
         return Map.copyOf(map);
     }
 
@@ -1877,6 +1930,8 @@ class ModCompatIsolationTest {
                 () -> Class.forName("net.regions_unexplored.RegionsUnexploredMod"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("net.potionstudios.biomeswevegone.BiomesWeveGone"));
+        assertThrows(ClassNotFoundException.class,
+                () -> Class.forName("com.telepathicgrunt.the_bumblezone.Bumblezone"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("snownee.jade.api.IWailaPlugin"));
         assertThrows(ClassNotFoundException.class,
@@ -2144,6 +2199,20 @@ class ModCompatIsolationTest {
         assertTrue(bwgViolations.get(0)
                         .contains("net.larsmans.infinitybuttons.compat.bwg.BwgCompat"),
                 "Expected violation message to report BwgCompat, got: " + bwgViolations);
+
+        CompiledClass leakingBumblezoneCompat = new CompiledClass(
+                "net/larsmans/infinitybuttons/compat/bumblezone/BumblezoneCompat",
+                new ConstantPoolSnapshot(
+                        List.of("com/telepathicgrunt/the_bumblezone/Bumblezone"),
+                        List.of("Lcom/telepathicgrunt/the_bumblezone/Bumblezone;")
+                )
+        );
+        List<String> bumblezoneViolations = findOptionalModViolations(List.of(leakingBumblezoneCompat));
+        assertFalse(bumblezoneViolations.isEmpty(),
+                "Expected injected Bumblezone reference in always-loaded BumblezoneCompat to be flagged");
+        assertTrue(bumblezoneViolations.get(0)
+                        .contains("net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneCompat"),
+                "Expected violation message to report BumblezoneCompat, got: " + bumblezoneViolations);
 
         CompiledClass allowedCreateImpl = new CompiledClass(
                 "net/larsmans/infinitybuttons/compat/create/CreateContraptionCompat",

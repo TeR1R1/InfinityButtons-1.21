@@ -22,6 +22,9 @@ import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureComp
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopCompat;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
+import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneAnimatedButton;
+import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneBlocks;
+import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneCompat;
 import net.larsmans.infinitybuttons.compat.bwg.BwgArcaneButton;
 import net.larsmans.infinitybuttons.compat.bwg.BwgBlocks;
 import net.larsmans.infinitybuttons.compat.bwg.BwgCompat;
@@ -127,6 +130,9 @@ public final class BlockRenderLayerHelper {
         if (block instanceof BwgArcaneButton arcaneButton) {
             return arcaneButton.isTranslucent() ? RenderLayer.TRANSLUCENT : RenderLayer.CUTOUT;
         }
+        if (block instanceof BumblezoneAnimatedButton bumblezoneButton) {
+            return bumblezoneButton.isTranslucent() ? RenderLayer.TRANSLUCENT : RenderLayer.CUTOUT;
+        }
         if (block instanceof GalosphereSecretButton galosphereButton) {
             return galosphereButton.isCutout() ? RenderLayer.CUTOUT : null;
         }
@@ -174,6 +180,7 @@ public final class BlockRenderLayerHelper {
                 || EternalStarlightButton.class.isAssignableFrom(blockClass)
                 || RegionsUnexploredBiomeButton.class.isAssignableFrom(blockClass)
                 || BwgArcaneButton.class.isAssignableFrom(blockClass)
+                || BumblezoneAnimatedButton.class.isAssignableFrom(blockClass)
                 || CopperRodButton.class.isAssignableFrom(blockClass)
                 || HandcraftedTrophyButton.class.isAssignableFrom(blockClass)
                 || McwLightsSecretButton.class.isAssignableFrom(blockClass)
@@ -271,6 +278,9 @@ public final class BlockRenderLayerHelper {
         }
         if (modLoadedPredicate.test(BwgCompat.BWG_MOD_ID)) {
             registerEntries(BwgBlocks.BLOCKS.getEntries(), blockResolver, registrar);
+        }
+        if (modLoadedPredicate.test(BumblezoneCompat.BUMBLEZONE_MOD_ID)) {
+            registerEntries(BumblezoneBlocks.BLOCKS.getEntries(), blockResolver, registrar);
         }
         //? if neoforge {
         if (modLoadedPredicate.test(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID)) {
