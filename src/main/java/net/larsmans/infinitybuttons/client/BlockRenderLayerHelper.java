@@ -60,6 +60,9 @@ import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedCompat;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedTrophyButton;
 import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
 import net.larsmans.infinitybuttons.compat.lootr.LootrCompat;
+import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresBlocks;
+import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresCompat;
+import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresSecretButton;
 import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsBlocks;
 import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsCompat;
 import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsSecretButton;
@@ -144,6 +147,12 @@ public final class BlockRenderLayerHelper {
         }
         if (block instanceof CookingForBlockheadsSecretButton cfbButton) {
             return cfbButton.isCutout() ? RenderLayer.CUTOUT : null;
+        }
+        if (block instanceof McwFurnituresSecretButton mcwFurnituresButton) {
+            if (mcwFurnituresButton.isTranslucent()) {
+                return RenderLayer.TRANSLUCENT;
+            }
+            return mcwFurnituresButton.isCutout() ? RenderLayer.CUTOUT : null;
         }
         return classifyType(block.getClass());
     }
@@ -290,6 +299,9 @@ public final class BlockRenderLayerHelper {
         }
         if (modLoadedPredicate.test(CookingForBlockheadsCompat.COOKING_FOR_BLOCKHEADS_MOD_ID)) {
             registerEntries(CookingForBlockheadsBlocks.BLOCKS.getEntries(), blockResolver, registrar);
+        }
+        if (modLoadedPredicate.test(McwFurnituresCompat.MCW_FURNITURES_MOD_ID)) {
+            registerEntries(McwFurnituresBlocks.BLOCKS.getEntries(), blockResolver, registrar);
         }
         //? if neoforge {
         if (modLoadedPredicate.test(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID)) {

@@ -560,5 +560,11 @@
   "block.infinitybuttons.cfb_cow_jar_secret_button": "Cow in a Jar Secret Button",
   "block.infinitybuttons.cfb_spice_rack_secret_button": "Spice Rack Secret Button",
   "block.infinitybuttons.cfb_tool_rack_secret_button": "Tool Rack Secret Button",
-  "block.infinitybuttons.cfb_cutting_board_secret_button": "Cutting Board Secret Button"
+  "block.infinitybuttons.cfb_cutting_board_secret_button": "Cutting Board Secret Button",
+  "block.infinitybuttons.mcwfurnitures_oak_kitchen_sink_secret_button": "Oak Kitchen Sink Secret Button",
+  "block.infinitybuttons.mcwfurnitures_oak_kitchen_cabinet_secret_button": "Oak Kitchen Cabinet Secret Button",
+  "block.infinitybuttons.mcwfurnitures_oak_glass_kitchen_cabinet_secret_button": "Oak Glass Kitchen Cabinet Secret Button",
+  "block.infinitybuttons.mcwfurnitures_oak_drawer_counter_secret_button": "Oak Drawer Counter Secret Button",
+  "block.infinitybuttons.mcwfurnitures_oak_bookshelf_drawer_secret_button": "Oak Bookshelf Drawer Secret Button",
+  "block.infinitybuttons.mcwfurnitures_oak_triple_drawer_secret_button": "Oak Triple Drawer Secret Button"
 }

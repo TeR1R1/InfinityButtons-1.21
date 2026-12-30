@@ -560,5 +560,11 @@
   "block.infinitybuttons.cfb_cow_jar_secret_button": "병 속의 소 비밀 버튼",
   "block.infinitybuttons.cfb_spice_rack_secret_button": "양념 선반 비밀 버튼",
   "block.infinitybuttons.cfb_tool_rack_secret_button": "도구 걸이 비밀 버튼",
-  "block.infinitybuttons.cfb_cutting_board_secret_button": "도마 비밀 버튼"
+  "block.infinitybuttons.cfb_cutting_board_secret_button": "도마 비밀 버튼",
+  "block.infinitybuttons.mcwfurnitures_oak_kitchen_sink_secret_button": "참나무 주방 싱크대 비밀 버튼",
+  "block.infinitybuttons.mcwfurnitures_oak_kitchen_cabinet_secret_button": "참나무 주방 수납장 비밀 버튼",
+  "block.infinitybuttons.mcwfurnitures_oak_glass_kitchen_cabinet_secret_button": "참나무 유리 주방 수납장 비밀 버튼",
+  "block.infinitybuttons.mcwfurnitures_oak_drawer_counter_secret_button": "참나무 서랍 조리대 비밀 버튼",
+  "block.infinitybuttons.mcwfurnitures_oak_bookshelf_drawer_secret_button": "참나무 책장 서랍 비밀 버튼",
+  "block.infinitybuttons.mcwfurnitures_oak_triple_drawer_secret_button": "참나무 3단 서랍장 비밀 버튼"
 }

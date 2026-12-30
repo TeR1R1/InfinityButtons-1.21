@@ -26,6 +26,7 @@ import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedOvenSecretButt
 import net.larsmans.infinitybuttons.compat.jade.JadeDisguiseHelper;
 import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneBlocks;
 import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsBlocks;
+import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresBlocks;
 import net.larsmans.infinitybuttons.compat.bwg.BwgBlocks;
 import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBlocks;
 import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
@@ -625,7 +626,13 @@ class JadeDisguiseHelperTest {
                 constructTestBlock(CookingForBlockheadsBlocks.CFB_COW_JAR_SECRET_BUTTON::createUnregisteredInstance),
                 constructTestBlock(CookingForBlockheadsBlocks.CFB_SPICE_RACK_SECRET_BUTTON::createUnregisteredInstance),
                 constructTestBlock(CookingForBlockheadsBlocks.CFB_TOOL_RACK_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(CookingForBlockheadsBlocks.CFB_CUTTING_BOARD_SECRET_BUTTON::createUnregisteredInstance)
+                constructTestBlock(CookingForBlockheadsBlocks.CFB_CUTTING_BOARD_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(McwFurnituresBlocks.MCWFURNITURES_OAK_KITCHEN_SINK_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(McwFurnituresBlocks.MCWFURNITURES_OAK_KITCHEN_CABINET_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(McwFurnituresBlocks.MCWFURNITURES_OAK_GLASS_KITCHEN_CABINET_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(McwFurnituresBlocks.MCWFURNITURES_OAK_DRAWER_COUNTER_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(McwFurnituresBlocks.MCWFURNITURES_OAK_BOOKSHELF_DRAWER_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(McwFurnituresBlocks.MCWFURNITURES_OAK_TRIPLE_DRAWER_SECRET_BUTTON::createUnregisteredInstance)
         )) {
             assertEquals(DisguiseHelper.Category.SECRET_BUTTON, DisguiseHelper.getCategory(secretButton));
             assertNull(DisguiseHelper.resolveDisguiseState(secretButton.defaultBlockState()));

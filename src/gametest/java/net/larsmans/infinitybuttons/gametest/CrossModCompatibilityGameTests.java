@@ -31,6 +31,8 @@ import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneCompat;
 import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneItems;
 import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsCompat;
 import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsItems;
+import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresCompat;
+import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresItems;
 import net.larsmans.infinitybuttons.compat.bwg.BwgCompat;
 import net.larsmans.infinitybuttons.compat.bwg.BwgItems;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
@@ -645,6 +647,22 @@ public final class CrossModCompatibilityGameTests {
                     ResourceLocation.fromNamespaceAndPath(
                             InfinityButtons.MOD_ID,
                             "compat/cookingforblockheads/" + itemPath
+                    )
+            )) {
+                return;
+            }
+        }
+
+        for (var entry : McwFurnituresItems.ITEMS.getEntries()) {
+            String itemPath = entry.getId().getPath();
+            if (!verifyConditionalCompatEntry(
+                    helper,
+                    recipeManager,
+                    McwFurnituresCompat.MCW_FURNITURES_MOD_ID,
+                    entry.getId(),
+                    ResourceLocation.fromNamespaceAndPath(
+                            InfinityButtons.MOD_ID,
+                            "compat/mcwfurnitures/" + itemPath
                     )
             )) {
                 return;

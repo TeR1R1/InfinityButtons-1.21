@@ -44,6 +44,9 @@ import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonSecretButton;
 import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsBlocks;
 import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsCompat;
 import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsSecretButton;
+import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresBlocks;
+import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresCompat;
+import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresSecretButton;
 import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
 import net.larsmans.infinitybuttons.compat.vinery.VineryCompat;
 import net.larsmans.infinitybuttons.compat.vinery.VinerySecretButton;
@@ -774,6 +777,40 @@ class BlockRenderLayerTest {
     }
 
     @Test
+    void testMcwFurnituresSecretButtonsClassifyByVariantRenderLayer() {
+        assertEquals(6, McwFurnituresBlocks.BLOCKS.getEntries().size(),
+                "Expected 6 Macaw's Furniture secret buttons");
+
+        for (RegistryEntry<? extends Block> entry : McwFurnituresBlocks.BLOCKS.getEntries()) {
+            Block block = TestBlockFactory.constructCompatTestBlock(entry);
+            assertTrue(block instanceof McwFurnituresSecretButton,
+                    () -> "Expected McwFurnituresSecretButton for " + entry.getId());
+            McwFurnituresSecretButton mcwButton = (McwFurnituresSecretButton) block;
+            if (mcwButton.isTranslucent()) {
+                assertEquals(
+                        BlockRenderLayerHelper.RenderLayer.TRANSLUCENT,
+                        BlockRenderLayerHelper.classify(block),
+                        () -> "Expected TRANSLUCENT render layer for " + entry.getId()
+                );
+                assertFalse(BlockRenderLayerHelper.isCutoutBlock(block));
+            } else if (mcwButton.isCutout()) {
+                assertEquals(
+                        BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                        BlockRenderLayerHelper.classify(block),
+                        () -> "Expected CUTOUT render layer for " + entry.getId()
+                );
+                assertTrue(BlockRenderLayerHelper.isCutoutBlock(block));
+            } else {
+                assertNull(
+                        BlockRenderLayerHelper.classify(block),
+                        () -> "Expected null render layer for solid mcwfurnitures block " + entry.getId()
+                );
+                assertFalse(BlockRenderLayerHelper.isCutoutBlock(block));
+            }
+        }
+    }
+
+    @Test
     void testAdAstraButtonsClassifyAsCutoutAndSecretsAsOpaque() {
         assertEquals(11, AdAstraBlocks.BLOCKS.getEntries().size(),
                 "Expected 11 Ad Astra compat blocks");
@@ -1050,6 +1087,14 @@ class BlockRenderLayerTest {
         expected.put("cfb_tool_rack_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
         expected.put("cfb_cutting_board_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
 
+        // Macaw's Furniture pure-external-model blocks
+        expected.put("mcwfurnitures_oak_kitchen_sink_secret_button", BlockRenderLayerHelper.RenderLayer.TRANSLUCENT);
+        expected.put("mcwfurnitures_oak_kitchen_cabinet_secret_button", null);
+        expected.put("mcwfurnitures_oak_glass_kitchen_cabinet_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("mcwfurnitures_oak_drawer_counter_secret_button", null);
+        expected.put("mcwfurnitures_oak_bookshelf_drawer_secret_button", null);
+        expected.put("mcwfurnitures_oak_triple_drawer_secret_button", null);
+
         // Eternal Starlight pure-external-model redstone torch blocks
         expected.put("doomed_redstone_torch_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
         expected.put("doomed_redstone_wall_torch_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
@@ -1289,14 +1334,18 @@ class BlockRenderLayerTest {
                 CookingForBlockheadsCompat.COOKING_FOR_BLOCKHEADS_MOD_ID,
                 CookingForBlockheadsBlocks.BLOCKS
         );
+        compatBranches.put(
+                McwFurnituresCompat.MCW_FURNITURES_MOD_ID,
+                McwFurnituresBlocks.BLOCKS
+        );
         //? if neoforge {
         compatBranches.put(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, TwilightForestBlocks.BLOCKS);
         //?}
 
         //? if neoforge {
-        assertEquals(25, compatBranches.size(), "Expected all 25 compat branches on NeoForge");
+        assertEquals(26, compatBranches.size(), "Expected all 26 compat branches on NeoForge");
         //?} else {
-        /*assertEquals(24, compatBranches.size(), "Expected all 24 compat branches on Fabric");
+        /*assertEquals(25, compatBranches.size(), "Expected all 25 compat branches on Fabric");
         *///?}
 
         Set<String> coreEntryPaths = new HashSet<>();

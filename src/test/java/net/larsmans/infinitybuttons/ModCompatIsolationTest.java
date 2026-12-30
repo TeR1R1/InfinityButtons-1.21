@@ -46,6 +46,10 @@ import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockh
 import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsCompat;
 import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsItems;
 import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsSecretButton;
+import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresBlocks;
+import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresCompat;
+import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresItems;
+import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresSecretButton;
 import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
 import net.larsmans.infinitybuttons.compat.vinery.VineryCompat;
 import net.larsmans.infinitybuttons.compat.vinery.VineryItems;
@@ -374,6 +378,19 @@ class ModCompatIsolationTest {
                     "Expected AbstractSecretButton hierarchy for " + entry.getId());
             assertFalse(block instanceof EntityBlock,
                     "Expected zero-BlockEntity CookingForBlockheadsSecretButton for " + entry.getId());
+        }
+        assertEquals(6, McwFurnituresBlocks.BLOCKS.getEntries().size(),
+                "Expected 6 Macaw's Furniture compat blocks");
+        assertEquals(6, McwFurnituresItems.ITEMS.getEntries().size(),
+                "Expected 6 Macaw's Furniture compat items");
+        for (RegistryEntry<? extends Block> entry : McwFurnituresBlocks.BLOCKS.getEntries()) {
+            Block block = TestBlockFactory.constructCompatTestBlock(entry);
+            assertTrue(block instanceof McwFurnituresSecretButton,
+                    "Expected McwFurnituresSecretButton for " + entry.getId());
+            assertTrue(block instanceof AbstractSecretButton,
+                    "Expected AbstractSecretButton hierarchy for " + entry.getId());
+            assertFalse(block instanceof EntityBlock,
+                    "Expected zero-BlockEntity McwFurnituresSecretButton for " + entry.getId());
         }
         assertEquals(
                 Set.of(
@@ -1455,6 +1472,13 @@ class ModCompatIsolationTest {
                 CookingForBlockheadsCompat.COOKING_FOR_BLOCKHEADS_MOD_ID,
                 failures
         );
+        verifyDatapackConditions(
+                dataRoot,
+                itemPaths(McwFurnituresItems.ITEMS.getEntries()),
+                "compat/mcwfurnitures/",
+                McwFurnituresCompat.MCW_FURNITURES_MOD_ID,
+                failures
+        );
         //? if neoforge {
         verifyDatapackConditions(dataRoot, itemPaths(TwilightForestItems.ITEMS.getEntries()), TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, failures);
         //?} else {
@@ -1497,12 +1521,13 @@ class ModCompatIsolationTest {
         allCompatBlocks.addAll(blockPaths(BwgBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(BumblezoneBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(CookingForBlockheadsBlocks.BLOCKS.getEntries()));
+        allCompatBlocks.addAll(blockPaths(McwFurnituresBlocks.BLOCKS.getEntries()));
         //? if neoforge {
         allCompatBlocks.addAll(blockPaths(TwilightForestBlocks.BLOCKS.getEntries()));
         //?} else {
         /*allCompatBlocks.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(251, allCompatBlocks.size(), "Expected 251 total compat blocks");
+        assertEquals(257, allCompatBlocks.size(), "Expected 257 total compat blocks");
 
         Set<String> allCompatItems = new TreeSet<>();
         allCompatItems.addAll(itemPaths(CreateItems.ITEMS.getEntries()));
@@ -1529,12 +1554,13 @@ class ModCompatIsolationTest {
         allCompatItems.addAll(itemPaths(BwgItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(BumblezoneItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(CookingForBlockheadsItems.ITEMS.getEntries()));
+        allCompatItems.addAll(itemPaths(McwFurnituresItems.ITEMS.getEntries()));
         //? if neoforge {
         allCompatItems.addAll(itemPaths(TwilightForestItems.ITEMS.getEntries()));
         //?} else {
         /*allCompatItems.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(246, allCompatItems.size(), "Expected 246 total compat items");
+        assertEquals(252, allCompatItems.size(), "Expected 252 total compat items");
 
         List<String> failures = new ArrayList<>();
 
@@ -1669,6 +1695,7 @@ class ModCompatIsolationTest {
         map.put("bwg", "biomeswevegone");
         map.put("bumblezone", "the_bumblezone");
         map.put("cookingforblockheads", "cookingforblockheads");
+        map.put("mcwfurnitures", "mcwfurnitures");
         return Map.copyOf(map);
     }
 
@@ -1706,6 +1733,7 @@ class ModCompatIsolationTest {
         map.put("biomeswevegone", "Oh The Biomes We've Gone");
         map.put("the_bumblezone", "The Bumblezone");
         map.put("cookingforblockheads", "Cooking for Blockheads");
+        map.put("mcwfurnitures", "Macaw's Furniture");
         return Map.copyOf(map);
     }
 
@@ -1729,8 +1757,8 @@ class ModCompatIsolationTest {
         Set<String> expectedFabricCompatIds = new TreeSet<>(expectedNeoForgeCompatIds);
         expectedFabricCompatIds.removeAll(NEOFORGE_ONLY_COMPAT_MOD_IDS);
 
-        assertEquals(32, expectedNeoForgeCompatIds.size(), "Expected 32 NeoForge optional compat mods");
-        assertEquals(30, expectedFabricCompatIds.size(), "Expected 30 Fabric optional compat mods");
+        assertEquals(33, expectedNeoForgeCompatIds.size(), "Expected 33 NeoForge optional compat mods");
+        assertEquals(31, expectedFabricCompatIds.size(), "Expected 31 Fabric optional compat mods");
 
         // 2. Verify src/main/templates/fabric.mod.json suggests block
         Path fabricModTemplate = repoRoot.resolve("src/main/templates/fabric.mod.json");
@@ -1910,6 +1938,7 @@ class ModCompatIsolationTest {
         map.put("net/potionstudios/biomeswevegone/", "net/larsmans/infinitybuttons/compat/bwg/");
         map.put("com/telepathicgrunt/the_bumblezone/", "net/larsmans/infinitybuttons/compat/bumblezone/");
         map.put("net/blay09/mods/cookingforblockheads/", "net/larsmans/infinitybuttons/compat/cookingforblockheads/");
+        map.put("com/mcwfurnitures/", "net/larsmans/infinitybuttons/compat/mcwfurnitures/");
         return Map.copyOf(map);
     }
 
@@ -1963,6 +1992,8 @@ class ModCompatIsolationTest {
                 () -> Class.forName("com.telepathicgrunt.the_bumblezone.Bumblezone"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("net.blay09.mods.cookingforblockheads.CookingForBlockheads"));
+        assertThrows(ClassNotFoundException.class,
+                () -> Class.forName("com.mcwfurnitures.kikoz.MacawsFurnitures"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("snownee.jade.api.IWailaPlugin"));
         assertThrows(ClassNotFoundException.class,
@@ -2258,6 +2289,20 @@ class ModCompatIsolationTest {
         assertTrue(cfbViolations.get(0)
                         .contains("net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsCompat"),
                 "Expected violation message to report CookingForBlockheadsCompat, got: " + cfbViolations);
+
+        CompiledClass leakingMcwFurnituresCompat = new CompiledClass(
+                "net/larsmans/infinitybuttons/compat/mcwfurnitures/McwFurnituresCompat",
+                new ConstantPoolSnapshot(
+                        List.of("com/mcwfurnitures/kikoz/MacawsFurnitures"),
+                        List.of("Lcom/mcwfurnitures/kikoz/MacawsFurnitures;")
+                )
+        );
+        List<String> mcwFurnituresViolations = findOptionalModViolations(List.of(leakingMcwFurnituresCompat));
+        assertFalse(mcwFurnituresViolations.isEmpty(),
+                "Expected injected McwFurnitures reference in always-loaded McwFurnituresCompat to be flagged");
+        assertTrue(mcwFurnituresViolations.get(0)
+                        .contains("net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresCompat"),
+                "Expected violation message to report McwFurnituresCompat, got: " + mcwFurnituresViolations);
 
         CompiledClass allowedCreateImpl = new CompiledClass(
                 "net/larsmans/infinitybuttons/compat/create/CreateContraptionCompat",

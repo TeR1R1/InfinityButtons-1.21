@@ -560,5 +560,11 @@
   "block.infinitybuttons.cfb_cow_jar_secret_button": "Koe in een Pot Geheime Knop",
   "block.infinitybuttons.cfb_spice_rack_secret_button": "Kruidenrek Geheime Knop",
   "block.infinitybuttons.cfb_tool_rack_secret_button": "Gereedschapsrek Geheime Knop",
-  "block.infinitybuttons.cfb_cutting_board_secret_button": "Snijplank Geheime Knop"
+  "block.infinitybuttons.cfb_cutting_board_secret_button": "Snijplank Geheime Knop",
+  "block.infinitybuttons.mcwfurnitures_oak_kitchen_sink_secret_button": "Geheime eiken keukengootsteenknop",
+  "block.infinitybuttons.mcwfurnitures_oak_kitchen_cabinet_secret_button": "Geheime eiken keukenkastknop",
+  "block.infinitybuttons.mcwfurnitures_oak_glass_kitchen_cabinet_secret_button": "Geheime eiken glazen keukenkastknop",
+  "block.infinitybuttons.mcwfurnitures_oak_drawer_counter_secret_button": "Geheime eiken lade-aanrechtknop",
+  "block.infinitybuttons.mcwfurnitures_oak_bookshelf_drawer_secret_button": "Geheime eiken boekenkastladeknop",
+  "block.infinitybuttons.mcwfurnitures_oak_triple_drawer_secret_button": "Geheime eiken drievoudige ladeknop"
 }

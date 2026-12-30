@@ -560,5 +560,11 @@
   "block.infinitybuttons.cfb_cow_jar_secret_button": "Botón secreto de vaca en tarro",
   "block.infinitybuttons.cfb_spice_rack_secret_button": "Botón secreto de especiero",
   "block.infinitybuttons.cfb_tool_rack_secret_button": "Botón secreto de estante de herramientas",
-  "block.infinitybuttons.cfb_cutting_board_secret_button": "Botón secreto de tabla de cortar"
+  "block.infinitybuttons.cfb_cutting_board_secret_button": "Botón secreto de tabla de cortar",
+  "block.infinitybuttons.mcwfurnitures_oak_kitchen_sink_secret_button": "Botón secreto de fregadero de cocina de roble",
+  "block.infinitybuttons.mcwfurnitures_oak_kitchen_cabinet_secret_button": "Botón secreto de armario de cocina de roble",
+  "block.infinitybuttons.mcwfurnitures_oak_glass_kitchen_cabinet_secret_button": "Botón secreto de armario de cocina de cristal de roble",
+  "block.infinitybuttons.mcwfurnitures_oak_drawer_counter_secret_button": "Botón secreto de encimera con cajones de roble",
+  "block.infinitybuttons.mcwfurnitures_oak_bookshelf_drawer_secret_button": "Botón secreto de estantería con cajón de roble",
+  "block.infinitybuttons.mcwfurnitures_oak_triple_drawer_secret_button": "Botón secreto de cajonera triple de roble"
 }
