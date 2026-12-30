@@ -31,6 +31,9 @@ import net.larsmans.infinitybuttons.compat.bwg.BwgCompat;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonBlocks;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonCompat;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonSecretButton;
+import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsBlocks;
+import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsCompat;
+import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsSecretButton;
 import net.larsmans.infinitybuttons.compat.core.AbstractMechanismCompatButton;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
@@ -138,6 +141,9 @@ public final class BlockRenderLayerHelper {
         }
         if (block instanceof VinerySecretButton vineryButton) {
             return vineryButton.isCutout() ? RenderLayer.CUTOUT : null;
+        }
+        if (block instanceof CookingForBlockheadsSecretButton cfbButton) {
+            return cfbButton.isCutout() ? RenderLayer.CUTOUT : null;
         }
         return classifyType(block.getClass());
     }
@@ -281,6 +287,9 @@ public final class BlockRenderLayerHelper {
         }
         if (modLoadedPredicate.test(BumblezoneCompat.BUMBLEZONE_MOD_ID)) {
             registerEntries(BumblezoneBlocks.BLOCKS.getEntries(), blockResolver, registrar);
+        }
+        if (modLoadedPredicate.test(CookingForBlockheadsCompat.COOKING_FOR_BLOCKHEADS_MOD_ID)) {
+            registerEntries(CookingForBlockheadsBlocks.BLOCKS.getEntries(), blockResolver, registrar);
         }
         //? if neoforge {
         if (modLoadedPredicate.test(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID)) {

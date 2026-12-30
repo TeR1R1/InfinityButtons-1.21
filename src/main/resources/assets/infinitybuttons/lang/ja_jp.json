@@ -554,5 +554,11 @@
   "block.infinitybuttons.ancient_wax_diamond_secret_button": "古代の蜜蝋ダイヤ模様の秘密のボタン",
   "infinitybuttons.tooltip.glistering_honey_crystal_button": "押すと黄金色のハニークリスタルが共鳴し、きらめく粒子を放ちます。",
   "infinitybuttons.tooltip.royal_jelly_button": "粘り気のあるローヤルゼリーのボタン。長いレッドストーン信号を維持し、ゆっくり戻ります。",
-  "infinitybuttons.tooltip.luminescent_wax_button": "トグル式の発光蜜蝋ボタン。作動すると明るさが 7 から 14 に上がります。"
+  "infinitybuttons.tooltip.luminescent_wax_button": "トグル式の発光蜜蝋ボタン。作動すると明るさが 7 から 14 に上がります。",
+  "block.infinitybuttons.cfb_toaster_secret_button": "トースターの隠しボタン",
+  "block.infinitybuttons.cfb_white_oven_secret_button": "白いオーブンの隠しボタン",
+  "block.infinitybuttons.cfb_cow_jar_secret_button": "瓶詰め牛の隠しボタン",
+  "block.infinitybuttons.cfb_spice_rack_secret_button": "スパイスラックの隠しボタン",
+  "block.infinitybuttons.cfb_tool_rack_secret_button": "ツールラックの隠しボタン",
+  "block.infinitybuttons.cfb_cutting_board_secret_button": "まな板の隠しボタン"
 }

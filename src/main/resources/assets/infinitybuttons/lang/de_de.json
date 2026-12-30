@@ -554,5 +554,11 @@
   "block.infinitybuttons.ancient_wax_diamond_secret_button": "Antiker Wachsrauten-Geheimknopf",
   "infinitybuttons.tooltip.glistering_honey_crystal_button": "Erklingt beim Drücken mit goldener Honigkristall-Resonanz und schimmernden Partikeln.",
   "infinitybuttons.tooltip.royal_jelly_button": "Ein zähflüssiger Gelee-Royale-Knopf mit langem Redstone-Impuls und langsamem Rückstoß.",
-  "infinitybuttons.tooltip.luminescent_wax_button": "Ein umschaltbarer Leuchtwachsknopf, dessen Lichtstärke bei Aktivierung von 7 auf 14 steigt."
+  "infinitybuttons.tooltip.luminescent_wax_button": "Ein umschaltbarer Leuchtwachsknopf, dessen Lichtstärke bei Aktivierung von 7 auf 14 steigt.",
+  "block.infinitybuttons.cfb_toaster_secret_button": "Toaster-Geheimknopf",
+  "block.infinitybuttons.cfb_white_oven_secret_button": "Weißer Ofen-Geheimknopf",
+  "block.infinitybuttons.cfb_cow_jar_secret_button": "Kuh im Glas-Geheimknopf",
+  "block.infinitybuttons.cfb_spice_rack_secret_button": "Gewürzregal-Geheimknopf",
+  "block.infinitybuttons.cfb_tool_rack_secret_button": "Werkzeugständer-Geheimknopf",
+  "block.infinitybuttons.cfb_cutting_board_secret_button": "Schneidebrett-Geheimknopf"
 }

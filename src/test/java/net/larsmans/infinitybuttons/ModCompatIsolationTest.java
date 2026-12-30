@@ -42,6 +42,10 @@ import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonBlocks;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonCompat;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonItems;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonSecretButton;
+import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsBlocks;
+import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsCompat;
+import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsItems;
+import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsSecretButton;
 import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
 import net.larsmans.infinitybuttons.compat.vinery.VineryCompat;
 import net.larsmans.infinitybuttons.compat.vinery.VineryItems;
@@ -358,6 +362,19 @@ class ModCompatIsolationTest {
         }
         assertEquals(6, VineryBlocks.BLOCKS.getEntries().size(), "Expected 6 Vinery compat blocks");
         assertEquals(6, VineryItems.ITEMS.getEntries().size(), "Expected 6 Vinery compat items");
+        assertEquals(6, CookingForBlockheadsBlocks.BLOCKS.getEntries().size(),
+                "Expected 6 Cooking for Blockheads compat blocks");
+        assertEquals(6, CookingForBlockheadsItems.ITEMS.getEntries().size(),
+                "Expected 6 Cooking for Blockheads compat items");
+        for (RegistryEntry<? extends Block> entry : CookingForBlockheadsBlocks.BLOCKS.getEntries()) {
+            Block block = TestBlockFactory.constructCompatTestBlock(entry);
+            assertTrue(block instanceof CookingForBlockheadsSecretButton,
+                    "Expected CookingForBlockheadsSecretButton for " + entry.getId());
+            assertTrue(block instanceof AbstractSecretButton,
+                    "Expected AbstractSecretButton hierarchy for " + entry.getId());
+            assertFalse(block instanceof EntityBlock,
+                    "Expected zero-BlockEntity CookingForBlockheadsSecretButton for " + entry.getId());
+        }
         assertEquals(
                 Set.of(
                         "vinery_wine_box_secret_button",
@@ -1431,6 +1448,13 @@ class ModCompatIsolationTest {
                 BumblezoneCompat.BUMBLEZONE_MOD_ID,
                 failures
         );
+        verifyDatapackConditions(
+                dataRoot,
+                itemPaths(CookingForBlockheadsItems.ITEMS.getEntries()),
+                "compat/cookingforblockheads/",
+                CookingForBlockheadsCompat.COOKING_FOR_BLOCKHEADS_MOD_ID,
+                failures
+        );
         //? if neoforge {
         verifyDatapackConditions(dataRoot, itemPaths(TwilightForestItems.ITEMS.getEntries()), TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, failures);
         //?} else {
@@ -1472,12 +1496,13 @@ class ModCompatIsolationTest {
         allCompatBlocks.addAll(blockPaths(RegionsUnexploredBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(BwgBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(BumblezoneBlocks.BLOCKS.getEntries()));
+        allCompatBlocks.addAll(blockPaths(CookingForBlockheadsBlocks.BLOCKS.getEntries()));
         //? if neoforge {
         allCompatBlocks.addAll(blockPaths(TwilightForestBlocks.BLOCKS.getEntries()));
         //?} else {
         /*allCompatBlocks.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(245, allCompatBlocks.size(), "Expected 245 total compat blocks");
+        assertEquals(251, allCompatBlocks.size(), "Expected 251 total compat blocks");
 
         Set<String> allCompatItems = new TreeSet<>();
         allCompatItems.addAll(itemPaths(CreateItems.ITEMS.getEntries()));
@@ -1503,12 +1528,13 @@ class ModCompatIsolationTest {
         allCompatItems.addAll(itemPaths(RegionsUnexploredItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(BwgItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(BumblezoneItems.ITEMS.getEntries()));
+        allCompatItems.addAll(itemPaths(CookingForBlockheadsItems.ITEMS.getEntries()));
         //? if neoforge {
         allCompatItems.addAll(itemPaths(TwilightForestItems.ITEMS.getEntries()));
         //?} else {
         /*allCompatItems.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(240, allCompatItems.size(), "Expected 240 total compat items");
+        assertEquals(246, allCompatItems.size(), "Expected 246 total compat items");
 
         List<String> failures = new ArrayList<>();
 
@@ -1642,6 +1668,7 @@ class ModCompatIsolationTest {
         map.put("regionsunexplored", "regions_unexplored");
         map.put("bwg", "biomeswevegone");
         map.put("bumblezone", "the_bumblezone");
+        map.put("cookingforblockheads", "cookingforblockheads");
         return Map.copyOf(map);
     }
 
@@ -1678,6 +1705,7 @@ class ModCompatIsolationTest {
         map.put("regions_unexplored", "Regions Unexplored");
         map.put("biomeswevegone", "Oh The Biomes We've Gone");
         map.put("the_bumblezone", "The Bumblezone");
+        map.put("cookingforblockheads", "Cooking for Blockheads");
         return Map.copyOf(map);
     }
 
@@ -1701,8 +1729,8 @@ class ModCompatIsolationTest {
         Set<String> expectedFabricCompatIds = new TreeSet<>(expectedNeoForgeCompatIds);
         expectedFabricCompatIds.removeAll(NEOFORGE_ONLY_COMPAT_MOD_IDS);
 
-        assertEquals(31, expectedNeoForgeCompatIds.size(), "Expected 31 NeoForge optional compat mods");
-        assertEquals(29, expectedFabricCompatIds.size(), "Expected 29 Fabric optional compat mods");
+        assertEquals(32, expectedNeoForgeCompatIds.size(), "Expected 32 NeoForge optional compat mods");
+        assertEquals(30, expectedFabricCompatIds.size(), "Expected 30 Fabric optional compat mods");
 
         // 2. Verify src/main/templates/fabric.mod.json suggests block
         Path fabricModTemplate = repoRoot.resolve("src/main/templates/fabric.mod.json");
@@ -1881,6 +1909,7 @@ class ModCompatIsolationTest {
         map.put("net/regions_unexplored/", "net/larsmans/infinitybuttons/compat/regionsunexplored/");
         map.put("net/potionstudios/biomeswevegone/", "net/larsmans/infinitybuttons/compat/bwg/");
         map.put("com/telepathicgrunt/the_bumblezone/", "net/larsmans/infinitybuttons/compat/bumblezone/");
+        map.put("net/blay09/mods/cookingforblockheads/", "net/larsmans/infinitybuttons/compat/cookingforblockheads/");
         return Map.copyOf(map);
     }
 
@@ -1932,6 +1961,8 @@ class ModCompatIsolationTest {
                 () -> Class.forName("net.potionstudios.biomeswevegone.BiomesWeveGone"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("com.telepathicgrunt.the_bumblezone.Bumblezone"));
+        assertThrows(ClassNotFoundException.class,
+                () -> Class.forName("net.blay09.mods.cookingforblockheads.CookingForBlockheads"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("snownee.jade.api.IWailaPlugin"));
         assertThrows(ClassNotFoundException.class,
@@ -2213,6 +2244,20 @@ class ModCompatIsolationTest {
         assertTrue(bumblezoneViolations.get(0)
                         .contains("net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneCompat"),
                 "Expected violation message to report BumblezoneCompat, got: " + bumblezoneViolations);
+
+        CompiledClass leakingCookingForBlockheadsCompat = new CompiledClass(
+                "net/larsmans/infinitybuttons/compat/cookingforblockheads/CookingForBlockheadsCompat",
+                new ConstantPoolSnapshot(
+                        List.of("net/blay09/mods/cookingforblockheads/CookingForBlockheads"),
+                        List.of("Lnet/blay09/mods/cookingforblockheads/CookingForBlockheads;")
+                )
+        );
+        List<String> cfbViolations = findOptionalModViolations(List.of(leakingCookingForBlockheadsCompat));
+        assertFalse(cfbViolations.isEmpty(),
+                "Expected injected CookingForBlockheads reference in always-loaded CookingForBlockheadsCompat to be flagged");
+        assertTrue(cfbViolations.get(0)
+                        .contains("net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsCompat"),
+                "Expected violation message to report CookingForBlockheadsCompat, got: " + cfbViolations);
 
         CompiledClass allowedCreateImpl = new CompiledClass(
                 "net/larsmans/infinitybuttons/compat/create/CreateContraptionCompat",

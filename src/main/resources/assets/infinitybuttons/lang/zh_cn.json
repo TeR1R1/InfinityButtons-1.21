@@ -554,5 +554,11 @@
   "block.infinitybuttons.ancient_wax_diamond_secret_button": "远古蜂蜡菱纹秘密按钮",
   "infinitybuttons.tooltip.glistering_honey_crystal_button": "按下时发出清脆的蜂蜜水晶共鸣声，并释放闪烁的晶光粒子。",
   "infinitybuttons.tooltip.royal_jelly_button": "黏滞的蜂王浆按钮，可维持更长的红石脉冲并缓慢回弹。",
-  "infinitybuttons.tooltip.luminescent_wax_button": "可切换状态的荧光蜂蜡按钮，激活时光照等级从 7 提升至 14。"
+  "infinitybuttons.tooltip.luminescent_wax_button": "可切换状态的荧光蜂蜡按钮，激活时光照等级从 7 提升至 14。",
+  "block.infinitybuttons.cfb_toaster_secret_button": "烤面包机秘密按钮",
+  "block.infinitybuttons.cfb_white_oven_secret_button": "白色烤箱秘密按钮",
+  "block.infinitybuttons.cfb_cow_jar_secret_button": "瓶中奶牛秘密按钮",
+  "block.infinitybuttons.cfb_spice_rack_secret_button": "调料架秘密按钮",
+  "block.infinitybuttons.cfb_tool_rack_secret_button": "厨具挂架秘密按钮",
+  "block.infinitybuttons.cfb_cutting_board_secret_button": "砧板秘密按钮"
 }
