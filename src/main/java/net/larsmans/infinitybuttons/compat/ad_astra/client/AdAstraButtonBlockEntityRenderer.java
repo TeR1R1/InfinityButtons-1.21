@@ -194,7 +194,7 @@ public class AdAstraButtonBlockEntityRenderer extends AbstractCompatBlockEntityR
                 pillarSprite, 4.0f, sideV1, 12.0f, 16.0f,
                 pillarSprite, 4.0f, sideV1, 12.0f, 16.0f,
                 255, 255, 255, 255,
-                LightTexture.FULL_BRIGHT, packedOverlay, true);
+                packedLight, packedOverlay, true);
 
         // Breathing luminous energy crown above the glowing pillar cap
         VertexConsumer glowConsumer = bufferSource.getBuffer(

@@ -5,13 +5,20 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.larsmans.infinitybuttons.MinecraftTestBootstrapExtension;
 import net.larsmans.infinitybuttons.TestBlockFactory;
+import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
+import net.larsmans.infinitybuttons.client.RecordingClientLevel;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -186,6 +193,44 @@ class McwLightsCompatTest {
                 "mcwlights:block/off/white_ceiling_light_base",
                 "mcwlights:block/white_ceiling_light_base"
         );
+    }
+
+    @Test
+    void testNonFullLampSecretButtonsAnchorParticlesFlushToShapeBounds() {
+        RecordingClientLevel clientLevel = RecordingClientLevel.create();
+        BlockPos pos = new BlockPos(-4, 72, 9);
+
+        for (McwLightsSecretButton.Variant variant : McwLightsSecretButton.Variant.values()) {
+            McwLightsSecretButton button = TestBlockFactory.constructTestBlock(() -> new McwLightsSecretButton(
+                    TestBlockFactory.testBlockProperties("test_anchor_" + variant.blockId()),
+                    variant,
+                    () -> Blocks.REDSTONE_LAMP
+            ));
+            for (Direction facing : Direction.Plane.HORIZONTAL) {
+                BlockState state = button.defaultBlockState().setValue(AbstractSecretButton.FACING, facing);
+                AABB bounds = state.getShape(EmptyBlockGetter.INSTANCE, pos).bounds();
+                Vec3 anchor = button.resolveParticleAnchor(clientLevel, pos, state);
+
+                double expectedX = switch (facing) {
+                    case WEST -> pos.getX() + bounds.minX - 0.02d;
+                    case EAST -> pos.getX() + bounds.maxX + 0.02d;
+                    default -> pos.getX() + (bounds.minX + bounds.maxX) * 0.5d;
+                };
+                double expectedY = pos.getY() + (bounds.minY + bounds.maxY) * 0.5d;
+                double expectedZ = switch (facing) {
+                    case NORTH -> pos.getZ() + bounds.minZ - 0.02d;
+                    case SOUTH -> pos.getZ() + bounds.maxZ + 0.02d;
+                    default -> pos.getZ() + (bounds.minZ + bounds.maxZ) * 0.5d;
+                };
+
+                assertEquals(expectedX, anchor.x, 1e-6,
+                        () -> "Unexpected anchor X for " + variant.blockId() + " facing " + facing);
+                assertEquals(expectedY, anchor.y, 1e-6,
+                        () -> "Unexpected anchor Y for " + variant.blockId() + " facing " + facing);
+                assertEquals(expectedZ, anchor.z, 1e-6,
+                        () -> "Unexpected anchor Z for " + variant.blockId() + " facing " + facing);
+            }
+        }
     }
 
     private static void assertSwitchableBlockstateModels(

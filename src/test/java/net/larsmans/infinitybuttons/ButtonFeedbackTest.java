@@ -60,11 +60,13 @@ import net.larsmans.infinitybuttons.compat.exposure.ExposureBlocks;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureOpticalButton;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
+import net.larsmans.infinitybuttons.compat.galosphere.GalosphereSecretButton;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedOvenSecretButton;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedPropButton;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedTrophyButton;
 import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
+import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsSecretButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.HoglinTrophyButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherPropButton;
@@ -101,7 +103,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -2580,6 +2584,69 @@ class ButtonFeedbackTest {
                 clientLevel, ParticleTypes.CRIT, 1.5, 65.5, 2.5, 6, 0.1, 0.1, 0.05, 0.05,
                 ButtonFeedbackHelper.BurstVelocityMode.ISOTROPIC
         ));
+    }
+
+    @Test
+    void testSecretButtonResolveParticleAnchorPreservesFullBlockAndAdaptsNonFullShapes() {
+        RecordingClientLevel clientLevel = RecordingClientLevel.create(Level.OVERWORLD, 100L, 41L);
+        BlockPos pos = new BlockPos(5, 70, -3);
+
+        PlankSecretButton plankSecret = constructTestBlock(
+                () -> new PlankSecretButton(testBlockProperties("test_anchor_plank_secret"), Blocks.OAK_PLANKS)
+        );
+        BookshelfSecretButton bookshelfSecret = constructTestBlock(
+                () -> new BookshelfSecretButton(testBlockProperties("test_anchor_bookshelf_secret"), Blocks.BOOKSHELF)
+        );
+        for (AbstractSecretButton fullSecret : List.of(plankSecret, bookshelfSecret)) {
+            for (Direction facing : Direction.Plane.HORIZONTAL) {
+                for (boolean pressed : new boolean[]{false, true}) {
+                    BlockState state = fullSecret.defaultBlockState()
+                            .setValue(AbstractSecretButton.FACING, facing)
+                            .setValue(AbstractSecretButton.PRESSED, pressed);
+                    Vec3 anchor = fullSecret.resolveParticleAnchor(clientLevel, pos, state);
+                    assertEquals(pos.getX() + 0.5d + 0.52d * facing.getStepX(), anchor.x, 1e-6);
+                    assertEquals(pos.getY() + 0.5d, anchor.y, 1e-6);
+                    assertEquals(pos.getZ() + 0.5d + 0.52d * facing.getStepZ(), anchor.z, 1e-6);
+                }
+            }
+        }
+
+        McwLightsSecretButton ceilingLight = constructTestBlock(() -> new McwLightsSecretButton(
+                testBlockProperties("test_anchor_mcw_ceiling_light"),
+                McwLightsSecretButton.Variant.CEILING_LIGHT,
+                () -> Blocks.REDSTONE_LAMP
+        ));
+        GalosphereSecretButton pinkSaltLamp = constructTestBlock(() -> new GalosphereSecretButton(
+                testBlockProperties("test_anchor_galosphere_pink_salt"),
+                GalosphereSecretButton.Variant.PINK_SALT_LAMP,
+                () -> Blocks.AMETHYST_BLOCK
+        ));
+        for (AbstractSecretButton nonFullSecret : List.of(ceilingLight, pinkSaltLamp)) {
+            for (Direction facing : Direction.Plane.HORIZONTAL) {
+                BlockState state = nonFullSecret.defaultBlockState()
+                        .setValue(AbstractSecretButton.FACING, facing)
+                        .setValue(AbstractSecretButton.PRESSED, false);
+                AABB bounds = state.getShape(EmptyBlockGetter.INSTANCE, pos).bounds();
+                double expectedX = switch (facing) {
+                    case WEST -> pos.getX() + bounds.minX - 0.02d;
+                    case EAST -> pos.getX() + bounds.maxX + 0.02d;
+                    default -> pos.getX() + (bounds.minX + bounds.maxX) * 0.5d;
+                };
+                double expectedY = pos.getY() + (bounds.minY + bounds.maxY) * 0.5d;
+                double expectedZ = switch (facing) {
+                    case NORTH -> pos.getZ() + bounds.minZ - 0.02d;
+                    case SOUTH -> pos.getZ() + bounds.maxZ + 0.02d;
+                    default -> pos.getZ() + (bounds.minZ + bounds.maxZ) * 0.5d;
+                };
+                Vec3 anchor = nonFullSecret.resolveParticleAnchor(clientLevel, pos, state);
+                assertEquals(expectedX, anchor.x, 1e-6);
+                assertEquals(expectedY, anchor.y, 1e-6);
+                assertEquals(expectedZ, anchor.z, 1e-6);
+
+                Vec3 nullLevelAnchor = nonFullSecret.resolveParticleAnchor(null, pos, state);
+                assertEquals(anchor, nullLevelAnchor);
+            }
+        }
     }
 
     private static Method findDeclaredMethodInHierarchy(Class<?> type, String name, Class<?>... parameterTypes)

@@ -79,7 +79,7 @@ public class GalosphereSecretButton extends AbstractSecretButton {
                 true,
                 GalosphereSoundHelper.SOUND_PINK_SALT_LAMP_HIT,
                 GalosphereSoundHelper.SOUND_PINK_SALT_LAMP_HIT,
-                SoundEvents.AMETHYST_BLOCK_CHIME,
+                SoundEvents.AMETHYST_BLOCK_PLACE,
                 SoundEvents.AMETHYST_BLOCK_HIT,
                 ButtonFeedbackProfiles.SECRET_CRYSTAL,
                 Blocks.AMETHYST_BLOCK
@@ -92,7 +92,7 @@ public class GalosphereSecretButton extends AbstractSecretButton {
                 false,
                 GalosphereSoundHelper.SOUND_LUMIERE_PLACE,
                 GalosphereSoundHelper.SOUND_MONSTROMETER_DEACTIVATE,
-                SoundEvents.AMETHYST_BLOCK_CHIME,
+                SoundEvents.AMETHYST_BLOCK_PLACE,
                 SoundEvents.STONE_BUTTON_CLICK_OFF,
                 ButtonFeedbackProfiles.SECRET_CRYSTAL,
                 Blocks.GLOWSTONE
@@ -105,7 +105,7 @@ public class GalosphereSecretButton extends AbstractSecretButton {
                 false,
                 GalosphereSoundHelper.SOUND_ALLURITE_PLACE,
                 GalosphereSoundHelper.SOUND_MONSTROMETER_DEACTIVATE,
-                SoundEvents.AMETHYST_BLOCK_CHIME,
+                SoundEvents.AMETHYST_BLOCK_PLACE,
                 SoundEvents.STONE_BUTTON_CLICK_OFF,
                 ButtonFeedbackProfiles.SECRET_CRYSTAL,
                 Blocks.AMETHYST_BLOCK
@@ -252,6 +252,14 @@ public class GalosphereSecretButton extends AbstractSecretButton {
         ResourceLocation soundId = pressed ? this.variant.pressSoundId() : this.variant.releaseSoundId();
         SoundEvent fallback = pressed ? this.variant.fallbackPressSound() : this.variant.fallbackReleaseSound();
         return GalosphereSoundHelper.resolve(soundId, fallback);
+    }
+
+    @Override
+    protected boolean shouldPlayDefaultSecondarySoundOnBlockEvent(BlockState state) {
+        return switch (this.variant) {
+            case PINK_SALT_LAMP, LUMIERE_LAMP, ALLURITE_LAMP -> false;
+            default -> true;
+        };
     }
 
     @Override

@@ -143,9 +143,6 @@ public class EternalStarlightBlockEntityRenderer
         );
         float h = pose.buttonHeightPx();
         float sideV1 = Math.max(0.0f, 16.0f - h);
-        int baseLight = variant == EternalStarlightButton.Variant.BLAZING_STARCORE
-                ? LightTexture.FULL_BRIGHT
-                : packedLight;
         PixelBoxRenderer.renderBox(poseStack, solidConsumer, 4.0f, 0.0f, 4.0f, 12.0f, h, 12.0f,
                 sprite, 4.0f, 4.0f, 12.0f, 12.0f,
                 sprite, 4.0f, 4.0f, 12.0f, 12.0f,
@@ -154,7 +151,7 @@ public class EternalStarlightBlockEntityRenderer
                 sprite, 4.0f, sideV1, 12.0f, 16.0f,
                 sprite, 4.0f, sideV1, 12.0f, 16.0f,
                 255, 255, 255, 255,
-                baseLight, packedOverlay, true);
+                packedLight, packedOverlay, true);
 
         // Luminous levitating starlight crystal / core crest using the same native texture
         VertexConsumer glowConsumer = bufferSource.getBuffer(

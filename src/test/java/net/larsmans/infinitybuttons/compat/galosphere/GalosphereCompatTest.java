@@ -6,16 +6,26 @@ import com.google.gson.JsonParser;
 import net.larsmans.infinitybuttons.MinecraftTestBootstrapExtension;
 import net.larsmans.infinitybuttons.TestBlockFactory;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
+import net.larsmans.infinitybuttons.client.RecordingClientLevel;
+import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -35,6 +45,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MinecraftTestBootstrapExtension.class)
 class GalosphereCompatTest {
+
+    @AfterEach
+    void tearDown() {
+        InfinityButtonsConfig.resetDefaults();
+        ButtonFeedbackHelper.resetClientParticleCountScaler();
+    }
 
     @Test
     void testAllSixVariantsHaveExpectedPressTicksShapesCutoutAndZeroBlockEntity() {
@@ -249,6 +265,89 @@ class GalosphereCompatTest {
                 "galosphere:block/chandelier",
                 "galosphere:block/soul_chandelier"
         );
+    }
+
+    @Test
+    void testCrystalLampSecondarySoundDeduplicationAndFallbackPressSound() {
+        RecordingClientLevel clientLevel = RecordingClientLevel.create();
+        BlockPos pos = new BlockPos(2, 64, 4);
+
+        for (GalosphereSecretButton.Variant variant : GalosphereSecretButton.Variant.values()) {
+            GalosphereSecretButton button = TestBlockFactory.constructTestBlock(() -> new GalosphereSecretButton(
+                    TestBlockFactory.testBlockProperties("test_crystal_sound_" + variant.blockId()),
+                    variant,
+                    () -> Blocks.STONE
+            ));
+            BlockState state = button.defaultBlockState();
+            boolean isCrystalLamp = variant == GalosphereSecretButton.Variant.PINK_SALT_LAMP
+                    || variant == GalosphereSecretButton.Variant.LUMIERE_LAMP
+                    || variant == GalosphereSecretButton.Variant.ALLURITE_LAMP;
+
+            assertEquals(!isCrystalLamp, button.shouldPlayDefaultSecondarySoundOnBlockEvent(state),
+                    () -> "Unexpected shouldPlayDefaultSecondarySoundOnBlockEvent for " + variant.blockId());
+
+            if (isCrystalLamp) {
+                assertSame(SoundEvents.AMETHYST_BLOCK_PLACE, variant.fallbackPressSound(),
+                        () -> "Crystal lamp fallback press sound must avoid AMETHYST_BLOCK_CHIME overlap: " + variant.blockId());
+                assertSame(SoundEvents.AMETHYST_BLOCK_PLACE, button.getClickSound(true),
+                        () -> "Crystal lamp press sound fallback mismatch: " + variant.blockId());
+
+                clientLevel.clearRecorded();
+                assertTrue(state.triggerEvent(clientLevel, pos, ButtonFeedbackHelper.BLOCK_EVENT_PRESS, 0));
+                long pressChimeCount = clientLevel.localSounds().stream()
+                        .filter(sound -> sound.sound() == SoundEvents.AMETHYST_BLOCK_CHIME)
+                        .count();
+                assertEquals(1L, pressChimeCount,
+                        () -> "Crystal lamp press blockEvent must play AMETHYST_BLOCK_CHIME once: " + variant.blockId());
+
+                clientLevel.clearRecorded();
+                assertTrue(state.triggerEvent(clientLevel, pos, ButtonFeedbackHelper.BLOCK_EVENT_RELEASE, 0));
+                long releaseChimeCount = clientLevel.localSounds().stream()
+                        .filter(sound -> sound.sound() == SoundEvents.AMETHYST_BLOCK_CHIME)
+                        .count();
+                assertEquals(1L, releaseChimeCount,
+                        () -> "Crystal lamp release blockEvent must play AMETHYST_BLOCK_CHIME once: " + variant.blockId());
+            }
+        }
+    }
+
+    @Test
+    void testSecretButtonParticleAnchorsRespectFullAndNonFullShapes() {
+        RecordingClientLevel clientLevel = RecordingClientLevel.create();
+        BlockPos pos = new BlockPos(3, 66, -1);
+
+        for (GalosphereSecretButton.Variant variant : GalosphereSecretButton.Variant.values()) {
+            GalosphereSecretButton button = TestBlockFactory.constructTestBlock(() -> new GalosphereSecretButton(
+                    TestBlockFactory.testBlockProperties("test_anchor_" + variant.blockId()),
+                    variant,
+                    () -> Blocks.STONE
+            ));
+            for (Direction facing : Direction.Plane.HORIZONTAL) {
+                BlockState state = button.defaultBlockState().setValue(AbstractSecretButton.FACING, facing);
+                AABB bounds = state.getShape(EmptyBlockGetter.INSTANCE, pos).bounds();
+                Vec3 anchor = button.resolveParticleAnchor(clientLevel, pos, state);
+                if (variant.isCutout()) {
+                    double expectedX = switch (facing) {
+                        case WEST -> pos.getX() + bounds.minX - 0.02d;
+                        case EAST -> pos.getX() + bounds.maxX + 0.02d;
+                        default -> pos.getX() + (bounds.minX + bounds.maxX) * 0.5d;
+                    };
+                    double expectedY = pos.getY() + (bounds.minY + bounds.maxY) * 0.5d;
+                    double expectedZ = switch (facing) {
+                        case NORTH -> pos.getZ() + bounds.minZ - 0.02d;
+                        case SOUTH -> pos.getZ() + bounds.maxZ + 0.02d;
+                        default -> pos.getZ() + (bounds.minZ + bounds.maxZ) * 0.5d;
+                    };
+                    assertEquals(expectedX, anchor.x, 1e-6);
+                    assertEquals(expectedY, anchor.y, 1e-6);
+                    assertEquals(expectedZ, anchor.z, 1e-6);
+                } else {
+                    assertEquals(pos.getX() + 0.5d + 0.52d * facing.getStepX(), anchor.x, 1e-6);
+                    assertEquals(pos.getY() + 0.5d, anchor.y, 1e-6);
+                    assertEquals(pos.getZ() + 0.5d + 0.52d * facing.getStepZ(), anchor.z, 1e-6);
+                }
+            }
+        }
     }
 
     private static void assertVariantSpec(

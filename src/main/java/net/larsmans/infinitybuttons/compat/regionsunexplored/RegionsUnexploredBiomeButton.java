@@ -429,20 +429,26 @@ public class RegionsUnexploredBiomeButton extends AbstractAnimatedCompatButton {
             case ASH_VENT -> {
                 spawnBurst(level, ParticleTypes.SMOKE, x, y, z, 10, 0.18, 0.16, 0.18, 0.040);
                 spawnBurst(level, accentDust, x, y, z, 8, 0.16, 0.14, 0.16, 0.026);
-                SableCompat.addParticle(
-                        level, ParticleTypes.CAMPFIRE_COSY_SMOKE,
-                        x, y, z,
-                        normal[0] * 0.04, normal[1] * 0.04 + 0.02, normal[2] * 0.04
-                );
+                if (ButtonFeedbackHelper.areInteractionParticlesEnabled()
+                        && ButtonFeedbackHelper.resolveScaledParticleCount(1) > 0) {
+                    SableCompat.addParticle(
+                            level, ParticleTypes.CAMPFIRE_COSY_SMOKE,
+                            x, y, z,
+                            normal[0] * 0.04, normal[1] * 0.04 + 0.02, normal[2] * 0.04
+                    );
+                }
             }
             case BRIMWOOD_MAGMA -> {
                 spawnBurst(level, ParticleTypes.FLAME, x, y, z, 10, 0.20, 0.18, 0.20, 0.042);
                 spawnBurst(level, accentDust, x, y, z, 8, 0.16, 0.16, 0.16, 0.026);
-                SableCompat.addParticle(
-                        level, ParticleTypes.LAVA,
-                        x, y, z,
-                        normal[0] * 0.03, normal[1] * 0.03 + 0.02, normal[2] * 0.03
-                );
+                if (ButtonFeedbackHelper.areInteractionParticlesEnabled()
+                        && ButtonFeedbackHelper.resolveScaledParticleCount(1) > 0) {
+                    SableCompat.addParticle(
+                            level, ParticleTypes.LAVA,
+                            x, y, z,
+                            normal[0] * 0.03, normal[1] * 0.03 + 0.02, normal[2] * 0.03
+                    );
+                }
             }
             case GLOWING_BLUE_BIOSHROOM, GLOWING_GREEN_BIOSHROOM, GLOWING_PINK_BIOSHROOM, GLOWING_YELLOW_BIOSHROOM -> {
                 spawnBurst(level, ParticleTypes.GLOW, x, y, z, 8, 0.18, 0.16, 0.18, 0.032);

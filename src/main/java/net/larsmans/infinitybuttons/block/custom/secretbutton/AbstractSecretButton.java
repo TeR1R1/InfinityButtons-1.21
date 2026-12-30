@@ -12,12 +12,14 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -191,6 +193,32 @@ public abstract class AbstractSecretButton extends AbstractHorizontalButton {
     @Override
     public Vec3 resolveParticleAnchor(Level level, BlockPos pos, BlockState state) {
         Direction facing = state.getValue(FACING);
+        VoxelShape shape = state.getShape(level != null ? level : EmptyBlockGetter.INSTANCE, pos);
+        if (shape.isEmpty()) {
+            return fullBlockParticleAnchor(pos, facing);
+        }
+        AABB bounds = shape.bounds();
+        if (bounds.minX <= 0.0d && bounds.minY <= 0.0d && bounds.minZ <= 0.0d
+                && bounds.maxX >= 1.0d && bounds.maxY >= 1.0d && bounds.maxZ >= 1.0d) {
+            return fullBlockParticleAnchor(pos, facing);
+        }
+        double centerX = (bounds.minX + bounds.maxX) * 0.5d;
+        double centerY = (bounds.minY + bounds.maxY) * 0.5d;
+        double centerZ = (bounds.minZ + bounds.maxZ) * 0.5d;
+        double anchorX = switch (facing) {
+            case WEST -> bounds.minX - 0.02d;
+            case EAST -> bounds.maxX + 0.02d;
+            default -> centerX;
+        };
+        double anchorZ = switch (facing) {
+            case NORTH -> bounds.minZ - 0.02d;
+            case SOUTH -> bounds.maxZ + 0.02d;
+            default -> centerZ;
+        };
+        return new Vec3(pos.getX() + anchorX, pos.getY() + centerY, pos.getZ() + anchorZ);
+    }
+
+    private static Vec3 fullBlockParticleAnchor(BlockPos pos, Direction facing) {
         return new Vec3(
                 pos.getX() + 0.5d + 0.52d * facing.getStepX(),
                 pos.getY() + 0.5d,
