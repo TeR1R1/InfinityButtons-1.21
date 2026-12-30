@@ -5,6 +5,7 @@ import net.larsmans.infinitybuttons.TestBlockFactory;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractButton;
 import net.larsmans.infinitybuttons.block.custom.button.WoodenButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.PlankSecretButton;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.client.RecordingClientLevel;
 import net.larsmans.infinitybuttons.client.animation.ButtonAnimationCategory;
 import net.larsmans.infinitybuttons.compat.DisguiseHelper;
@@ -24,6 +25,10 @@ import net.minecraft.world.level.block.state.properties.AttachFace;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.IOException;
+import java.nio.file.Path;
 
 import static net.larsmans.infinitybuttons.TestBlockFactory.constructTestBlock;
 import static net.larsmans.infinitybuttons.TestBlockFactory.constructTestBlockEntityType;
@@ -39,6 +44,7 @@ class RegionsUnexploredBiomeBlockEntityTest {
     @AfterEach
     void resetClientConfig() {
         InfinityButtonsConfig.resetDefaults();
+        ButtonFeedbackHelper.resetClientParticleCountScaler();
     }
 
     @Test
@@ -200,5 +206,69 @@ class RegionsUnexploredBiomeBlockEntityTest {
             }
         }
         assertTrue(sawSmoke, "Expected smoke particle in ash vent activation burst");
+    }
+
+    @Test
+    void testActivationBurstRespectsParticleScalingAndInteractionToggle(@TempDir Path tempDir) throws IOException {
+        RegionsUnexploredBiomeButton ashVent = constructTestBlock(
+                () -> new RegionsUnexploredBiomeButton(
+                        TestBlockFactory.withTestId(
+                                RegionsUnexploredBiomeButton.createProperties(RegionsUnexploredBiomeButton.Variant.ASH_VENT),
+                                "test_guard_ash_vent_button"
+                        ),
+                        RegionsUnexploredBiomeButton.Variant.ASH_VENT
+                )
+        );
+        RegionsUnexploredBiomeButton brimwoodMagma = constructTestBlock(
+                () -> new RegionsUnexploredBiomeButton(
+                        TestBlockFactory.withTestId(
+                                RegionsUnexploredBiomeButton.createProperties(RegionsUnexploredBiomeButton.Variant.BRIMWOOD_MAGMA),
+                                "test_guard_brimwood_magma_button"
+                        ),
+                        RegionsUnexploredBiomeButton.Variant.BRIMWOOD_MAGMA
+                )
+        );
+
+        BlockPos pos = new BlockPos(1, 64, 1);
+        BlockState ashState = ashVent.defaultBlockState()
+                .setValue(RegionsUnexploredBiomeButton.FACE, AttachFace.FLOOR)
+                .setValue(RegionsUnexploredBiomeButton.FACING, Direction.NORTH)
+                .setValue(AbstractButton.PRESSED, true);
+        BlockState magmaState = brimwoodMagma.defaultBlockState()
+                .setValue(RegionsUnexploredBiomeButton.FACE, AttachFace.FLOOR)
+                .setValue(RegionsUnexploredBiomeButton.FACING, Direction.NORTH)
+                .setValue(AbstractButton.PRESSED, true);
+        RecordingClientLevel level = RecordingClientLevel.create();
+
+        // 1. Default settings emit single-particle accents as well as burst particles
+        ashVent.spawnActivationBurst(ashState, level, pos);
+        assertEquals(1L, level.countParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE),
+                "Expected CAMPFIRE_COSY_SMOKE when particles are enabled");
+        level.clearRecorded();
+        brimwoodMagma.spawnActivationBurst(magmaState, level, pos);
+        assertEquals(1L, level.countParticles(ParticleTypes.LAVA),
+                "Expected LAVA particle when particles are enabled");
+
+        // 2. When client particle scaler returns 0 (e.g. ParticleStatus.MINIMAL), emit zero particles
+        ButtonFeedbackHelper.setClientParticleCountScaler(count -> 0);
+        level.clearRecorded();
+        ashVent.spawnActivationBurst(ashState, level, pos);
+        assertTrue(level.particles().isEmpty(),
+                "ASH_VENT activation burst must emit zero particles when scaler returns 0");
+        brimwoodMagma.spawnActivationBurst(magmaState, level, pos);
+        assertTrue(level.particles().isEmpty(),
+                "BRIMWOOD_MAGMA activation burst must emit zero particles when scaler returns 0");
+
+        // 3. When interactionParticles config is disabled, emit zero particles even with identity scaler
+        ButtonFeedbackHelper.resetClientParticleCountScaler();
+        InfinityButtonsConfig.saveClient(tempDir, new InfinityButtonsConfig.ClientConfig(false, true, true, true, false, true));
+        InfinityButtonsConfig.loadClient(tempDir);
+        level.clearRecorded();
+        ashVent.spawnActivationBurst(ashState, level, pos);
+        assertTrue(level.particles().isEmpty(),
+                "ASH_VENT activation burst must emit zero particles when interactionParticles=false");
+        brimwoodMagma.spawnActivationBurst(magmaState, level, pos);
+        assertTrue(level.particles().isEmpty(),
+                "BRIMWOOD_MAGMA activation burst must emit zero particles when interactionParticles=false");
     }
 }
