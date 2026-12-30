@@ -194,4 +194,95 @@ class DeeperDarkerBlockEntityTest {
             case ANCIENT_VASE -> assertTrue(observed.contains(DeeperDarkerButton.VASE_SOUL_DUST));
         }
     }
+
+    @Test
+    void testSculkJawReleaseContinuityAndSculkTransmitterSpinContinuity() {
+        // Sculk Jaw: releasing from fully pressed must smoothly ease from 14 deg to 0 deg without a 1-frame snap
+        DeeperDarkerButton jaw = constructTestBlock(
+                () -> new DeeperDarkerButton(
+                        DeeperDarkerButton.createProperties(DeeperDarkerButton.Variant.SCULK_JAW),
+                        DeeperDarkerButton.Variant.SCULK_JAW
+                )
+        );
+        BlockEntityType<DeeperDarkerBlockEntity> jawType = constructTestBlockEntityType(jaw);
+        BlockPos pos = BlockPos.ZERO;
+        BlockState jawUnpressed = jaw.defaultBlockState().setValue(AbstractButton.PRESSED, false);
+        BlockState jawPressed = jawUnpressed.setValue(AbstractButton.PRESSED, true);
+        RecordingClientLevel level = RecordingClientLevel.create(Level.OVERWORLD, 0L, 53L);
+
+        DeeperDarkerBlockEntity jawBe = new DeeperDarkerBlockEntity(jawType, pos, jawPressed);
+        Float prevJawSpin = null;
+        for (int tick = 0; tick < 20; tick++) {
+            boolean isPressed = tick < 4;
+            DeeperDarkerBlockEntity.clientTick(level, pos, isPressed ? jawPressed : jawUnpressed, jawBe);
+            for (float pt : new float[]{0.25f, 0.5f, 0.75f, 1.0f}) {
+                DeeperDarkerAnimation.DeeperDarkerPose pose = DeeperDarkerAnimation.solvePose(
+                        DeeperDarkerButton.Variant.SCULK_JAW,
+                        jawBe.getInterpolatedProgress(pt),
+                        jawBe.getInterpolatedPhaseTicks(pt),
+                        jawBe.getInterpolatedAmbientTicks(pt),
+                        isPressed,
+                        jawBe.getAfterglowFactor(pt),
+                        jawBe.getInterpolatedSpinPhaseDeg(pt),
+                        jawBe.getInterpolatedWavePhaseCycles(pt)
+                );
+                if (prevJawSpin != null) {
+                    float delta = Math.abs(pose.accentSpinDeg() - prevJawSpin);
+                    assertTrue(delta <= 2.5f,
+                            "Sculk jaw accentSpinDeg must close smoothly on release instead of snapping: " + delta);
+                }
+                prevJawSpin = pose.accentSpinDeg();
+            }
+        }
+        assertEquals(0.0f, prevJawSpin, EPSILON);
+
+        // Sculk Transmitter: advance across 360-degree spin wrap and ambientTicks=72000 wrap with press/release
+        DeeperDarkerButton transmitter = constructTestBlock(
+                () -> new DeeperDarkerButton(
+                        DeeperDarkerButton.createProperties(DeeperDarkerButton.Variant.SCULK_TRANSMITTER),
+                        DeeperDarkerButton.Variant.SCULK_TRANSMITTER
+                )
+        );
+        BlockEntityType<DeeperDarkerBlockEntity> txType = constructTestBlockEntityType(transmitter);
+        BlockState txUnpressed = transmitter.defaultBlockState().setValue(AbstractButton.PRESSED, false);
+        BlockState txPressed = txUnpressed.setValue(AbstractButton.PRESSED, true);
+        DeeperDarkerBlockEntity txBe = new DeeperDarkerBlockEntity(txType, pos, txUnpressed);
+        for (int i = 0; i < 71990; i++) {
+            DeeperDarkerBlockEntity.clientTick(level, pos, txUnpressed, txBe);
+        }
+
+        Float prevTxSpin = null;
+        for (int tick = 0; tick < 220; tick++) {
+            boolean isPressed = (tick >= 5 && tick < 170) || (tick >= 180 && tick < 195);
+            DeeperDarkerBlockEntity.clientTick(level, pos, isPressed ? txPressed : txUnpressed, txBe);
+            for (float pt : new float[]{0.25f, 0.5f, 0.75f, 1.0f}) {
+                DeeperDarkerAnimation.DeeperDarkerPose pose = DeeperDarkerAnimation.solvePose(
+                        DeeperDarkerButton.Variant.SCULK_TRANSMITTER,
+                        txBe.getInterpolatedProgress(pt),
+                        txBe.getInterpolatedPhaseTicks(pt),
+                        txBe.getInterpolatedAmbientTicks(pt),
+                        isPressed,
+                        txBe.getAfterglowFactor(pt),
+                        txBe.getInterpolatedSpinPhaseDeg(pt),
+                        txBe.getInterpolatedWavePhaseCycles(pt)
+                );
+                if (prevTxSpin != null) {
+                    float delta = Math.abs(shortestSignedAngleDeltaDeg(prevTxSpin, pose.accentSpinDeg()));
+                    assertTrue(delta <= 2.5f,
+                            "Sculk transmitter spin must not jump across 360-degree wrap: " + delta);
+                }
+                prevTxSpin = pose.accentSpinDeg();
+            }
+        }
+    }
+
+    private static float shortestSignedAngleDeltaDeg(float fromDeg, float toDeg) {
+        float diff = (toDeg - fromDeg) % 360.0f;
+        if (diff > 180.0f) {
+            diff -= 360.0f;
+        } else if (diff < -180.0f) {
+            diff += 360.0f;
+        }
+        return diff;
+    }
 }

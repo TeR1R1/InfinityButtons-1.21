@@ -208,6 +208,29 @@ class AnimationMathTest {
     }
 
     @Test
+    void testBreathingWaveFromCyclesAndWrapDegrees360() {
+        assertEquals(0.0f, AnimationMath.breathingWaveFromCycles(0.0f), EPSILON);
+        assertEquals(1.0f, AnimationMath.breathingWaveFromCycles(0.5f), EPSILON);
+        assertEquals(0.0f, AnimationMath.breathingWaveFromCycles(1.0f), EPSILON);
+        assertEquals(1.0f, AnimationMath.breathingWaveFromCycles(12.5f), EPSILON);
+        assertEquals(1.0f, AnimationMath.breathingWaveFromCycles(-0.5f), EPSILON);
+        assertEquals(AnimationMath.breathingWave(13.0f, 52.0f),
+                AnimationMath.breathingWaveFromCycles(13.0f / 52.0f), EPSILON);
+        assertEquals(0.0f, AnimationMath.breathingWaveFromCycles(Float.NaN), EPSILON);
+        assertEquals(0.0f, AnimationMath.breathingWaveFromCycles(Float.POSITIVE_INFINITY), EPSILON);
+        assertEquals(0.0f, AnimationMath.breathingWaveFromCycles(Float.NEGATIVE_INFINITY), EPSILON);
+
+        assertEquals(0.0f, AnimationMath.wrapDegrees360(0.0f), EPSILON);
+        assertEquals(0.0f, AnimationMath.wrapDegrees360(360.0f), EPSILON);
+        assertEquals(45.0f, AnimationMath.wrapDegrees360(405.0f), EPSILON);
+        assertEquals(358.0f, AnimationMath.wrapDegrees360(-2.0f), EPSILON);
+        assertEquals(0.0f, AnimationMath.wrapDegrees360(-360.0f), EPSILON);
+        assertEquals(0.0f, AnimationMath.wrapDegrees360(Float.NaN), EPSILON);
+        assertEquals(0.0f, AnimationMath.wrapDegrees360(Float.POSITIVE_INFINITY), EPSILON);
+        assertEquals(0.0f, AnimationMath.wrapDegrees360(Float.NEGATIVE_INFINITY), EPSILON);
+    }
+
+    @Test
     void testAllDelegatingAnimationClassesShareConsistentNaNAndOvershootGuards() {
         assertEquals(0.0f, EasingCurves.clamp01(Float.NaN), EPSILON);
         assertEquals(0.0f, BopFantasyAnimation.clamp01(Float.NaN), EPSILON);

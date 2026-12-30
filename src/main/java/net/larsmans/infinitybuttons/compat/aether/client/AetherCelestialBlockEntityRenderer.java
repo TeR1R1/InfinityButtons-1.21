@@ -95,7 +95,9 @@ public class AetherCelestialBlockEntityRenderer extends AbstractCompatBlockEntit
                             blockEntity.getInterpolatedPhaseTicks(partialTick),
                             blockEntity.getInterpolatedAmbientTicks(partialTick),
                             pressed,
-                            afterglow
+                            afterglow,
+                            blockEntity.getInterpolatedSpinPhaseDeg(partialTick),
+                            blockEntity.getInterpolatedWavePhaseCycles(partialTick)
                     )
                     : AetherCelestialAnimation.AetherCelestialPose.restFor(variant);
         }

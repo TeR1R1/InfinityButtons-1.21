@@ -237,4 +237,67 @@ class BwgArcaneBlockEntityTest {
         }
         assertTrue(sawSnowflake, "Expected SNOWFLAKE particle in frosted_amber_button burst");
     }
+
+    @Test
+    void testEnchantedImbuedSpinContinuityAcrossHighAmbientTicksAndWrap() {
+        for (BwgArcaneButton.Variant variant : new BwgArcaneButton.Variant[]{
+            BwgArcaneButton.Variant.BLUE_ENCHANTED_IMBUED,
+            BwgArcaneButton.Variant.GREEN_ENCHANTED_IMBUED
+        }) {
+            BwgArcaneButton button = constructTestBlock(
+                    () -> new BwgArcaneButton(
+                            TestBlockFactory.withTestId(
+                                    BwgArcaneButton.createProperties(variant),
+                                    variant.blockId() + "_continuity"
+                            ),
+                            variant
+                    )
+            );
+            BlockEntityType<BwgArcaneBlockEntity> type = constructTestBlockEntityType(button);
+            BlockPos pos = BlockPos.ZERO;
+            BlockState unpressed = button.defaultBlockState().setValue(AbstractButton.PRESSED, false);
+            BlockState pressed = unpressed.setValue(AbstractButton.PRESSED, true);
+            RecordingClientLevel level = RecordingClientLevel.create();
+
+            BwgArcaneBlockEntity be = new BwgArcaneBlockEntity(type, pos, unpressed);
+            for (int i = 0; i < 71990; i++) {
+                BwgArcaneBlockEntity.clientTick(level, pos, unpressed, be);
+            }
+
+            Float prevSpin = null;
+            for (int tick = 0; tick < 60; tick++) {
+                boolean isPressed = tick >= 5 && tick < 25;
+                BwgArcaneBlockEntity.clientTick(level, pos, isPressed ? pressed : unpressed, be);
+                for (float pt : new float[]{0.25f, 0.5f, 0.75f, 1.0f}) {
+                    BwgArcaneAnimation.BwgArcanePose pose = BwgArcaneAnimation.solvePose(
+                            variant,
+                            be.getInterpolatedProgress(pt),
+                            be.getInterpolatedPhaseTicks(pt),
+                            be.getInterpolatedAmbientTicks(pt),
+                            isPressed,
+                            be.getAfterglowFactor(pt),
+                            be.getInterpolatedSpinPhaseDeg(pt),
+                            be.getInterpolatedWavePhaseCycles(pt)
+                    );
+                    if (prevSpin != null) {
+                        float delta = Math.abs(shortestSignedAngleDeltaDeg(prevSpin, pose.accentSpinDeg()));
+                        // Max quarter-tick change: 0.25 * (4.4 deg/tick + 0.38 * 75 deg/tick) ~= 8.225 deg
+                        assertTrue(delta <= 9.0f,
+                                variant + " spin must remain continuous across press/release and wrap: " + delta);
+                    }
+                    prevSpin = pose.accentSpinDeg();
+                }
+            }
+        }
+    }
+
+    private static float shortestSignedAngleDeltaDeg(float fromDeg, float toDeg) {
+        float diff = (toDeg - fromDeg) % 360.0f;
+        if (diff > 180.0f) {
+            diff -= 360.0f;
+        } else if (diff < -180.0f) {
+            diff += 360.0f;
+        }
+        return diff;
+    }
 }

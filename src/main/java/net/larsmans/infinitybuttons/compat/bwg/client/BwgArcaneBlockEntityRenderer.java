@@ -101,7 +101,9 @@ public class BwgArcaneBlockEntityRenderer
                             blockEntity.getInterpolatedPhaseTicks(partialTick),
                             blockEntity.getInterpolatedAmbientTicks(partialTick),
                             pressed,
-                            afterglow
+                            afterglow,
+                            blockEntity.getInterpolatedSpinPhaseDeg(partialTick),
+                            blockEntity.getInterpolatedWavePhaseCycles(partialTick)
                     )
                     : BwgArcaneAnimation.BwgArcanePose.restFor(variant);
         }

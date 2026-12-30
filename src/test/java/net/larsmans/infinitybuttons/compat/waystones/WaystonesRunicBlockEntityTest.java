@@ -189,4 +189,61 @@ class WaystonesRunicBlockEntityTest {
             case PORTSTONE -> assertTrue(observed.contains(WaystonesRunicButton.PORTSTONE_AQUA_DUST));
         }
     }
+
+    @Test
+    void testResonanceStoneSpinContinuityAcrossWrapAndAfterglow() {
+        for (WaystonesRunicButton.Variant variant : new WaystonesRunicButton.Variant[]{
+            WaystonesRunicButton.Variant.SHARESTONE,
+            WaystonesRunicButton.Variant.PORTSTONE
+        }) {
+            WaystonesRunicButton button = constructTestBlock(
+                    () -> new WaystonesRunicButton(WaystonesRunicButton.createProperties(variant), variant)
+            );
+            BlockEntityType<WaystonesRunicBlockEntity> type = constructTestBlockEntityType(button);
+            BlockPos pos = BlockPos.ZERO;
+            BlockState unpressed = button.defaultBlockState().setValue(AbstractButton.PRESSED, false);
+            BlockState pressed = unpressed.setValue(AbstractButton.PRESSED, true);
+            RecordingClientLevel level = RecordingClientLevel.create(Level.OVERWORLD, 0L, 67L);
+
+            WaystonesRunicBlockEntity be = new WaystonesRunicBlockEntity(type, pos, unpressed);
+            for (int i = 0; i < 71990; i++) {
+                WaystonesRunicBlockEntity.clientTick(level, pos, unpressed, be);
+            }
+
+            // Hold pressed long enough to cross multiple 360-degree wraps, then release through afterglow
+            Float prevSpin = null;
+            for (int tick = 0; tick < 230; tick++) {
+                boolean isPressed = (tick >= 5 && tick < 180) || (tick >= 186 && tick < 195);
+                WaystonesRunicBlockEntity.clientTick(level, pos, isPressed ? pressed : unpressed, be);
+                for (float pt : new float[]{0.25f, 0.5f, 0.75f, 1.0f}) {
+                    WaystonesRunicAnimation.RunicButtonPose pose = WaystonesRunicAnimation.solvePose(
+                            variant,
+                            be.getInterpolatedProgress(pt),
+                            be.getInterpolatedPhaseTicks(pt),
+                            be.getInterpolatedAmbientTicks(pt),
+                            isPressed,
+                            be.getAfterglowFactor(pt),
+                            be.getInterpolatedSpinPhaseDeg(pt),
+                            be.getInterpolatedWavePhaseCycles(pt)
+                    );
+                    if (prevSpin != null) {
+                        float delta = Math.abs(shortestSignedAngleDeltaDeg(prevSpin, pose.accentSpinDeg()));
+                        assertTrue(delta <= 2.5f,
+                                variant + " spin must remain continuous across wrap and afterglow: " + delta);
+                    }
+                    prevSpin = pose.accentSpinDeg();
+                }
+            }
+        }
+    }
+
+    private static float shortestSignedAngleDeltaDeg(float fromDeg, float toDeg) {
+        float diff = (toDeg - fromDeg) % 360.0f;
+        if (diff > 180.0f) {
+            diff -= 360.0f;
+        } else if (diff < -180.0f) {
+            diff += 360.0f;
+        }
+        return diff;
+    }
 }

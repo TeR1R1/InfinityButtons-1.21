@@ -84,9 +84,25 @@ public final class WaystonesRunicAnimation {
             boolean pressed,
             float afterglowFactor
     ) {
+        return solvePose(variant, progress, phaseTicks, ambientTicks, pressed, afterglowFactor, 0.0f, 0.0f);
+    }
+
+    /**
+     * Solves the animated pose for a Waystones arcane runic button using continuous integrated phases.
+     */
+    public static RunicButtonPose solvePose(
+            WaystonesRunicButton.Variant variant,
+            float progress,
+            float phaseTicks,
+            float ambientTicks,
+            boolean pressed,
+            float afterglowFactor,
+            float spinPhaseDeg,
+            float wavePhaseCycles
+    ) {
         float p = clamp01(progress);
-        float t = Math.max(0.0f, phaseTicks);
-        float amb = Math.max(0.0f, ambientTicks);
+        float t = Float.isFinite(phaseTicks) ? Math.max(0.0f, phaseTicks) : 0.0f;
+        float amb = Float.isFinite(ambientTicks) ? Math.max(0.0f, ambientTicks) : 0.0f;
         float glowTail = clamp01(afterglowFactor);
 
         return switch (variant) {
@@ -95,7 +111,7 @@ public final class WaystonesRunicAnimation {
             case WARP_PLATE_LOCK ->
                     solveWarpPlateLockPose(p, t, amb, pressed, glowTail);
             case SHARESTONE, PORTSTONE ->
-                    solveResonanceStonePose(p, t, amb, pressed, glowTail);
+                    solveResonanceStonePose(p, t, amb, pressed, glowTail, spinPhaseDeg);
         };
     }
 
@@ -153,7 +169,7 @@ public final class WaystonesRunicAnimation {
     }
 
     private static RunicButtonPose solveResonanceStonePose(
-            float p, float t, float amb, boolean pressed, float glowTail
+            float p, float t, float amb, boolean pressed, float glowTail, float spinPhaseDeg
     ) {
         float harmonic = breathingWave(amb, 36.0f);
         float easedPress = pressed ? easeOutBack(p, 1.65f) : easeInOutCubic(p);
@@ -171,8 +187,9 @@ public final class WaystonesRunicAnimation {
         float glowScale = 1.0f + 0.022f * harmonic + 0.032f * p + 0.016f * glowTail;
         float accentLiftPx = 0.06f * harmonic + 0.24f * easeInOutCubic(p) + 0.10f * glowTail
                 + p * (float) Math.sin(amb * 0.14) * 0.08f;
-        float accentSpinDeg = (p + 0.4f * glowTail) * ((amb * 2.2f) % 360.0f)
-                + (1.0f - p) * (float) Math.sin(amb * 0.06) * 4.5f;
+        float accentSpinDeg = AnimationMath.wrapDegrees360(
+                spinPhaseDeg + (1.0f - p) * (float) Math.sin(amb * 0.06) * 4.5f
+        );
 
         return new RunicButtonPose(
                 heightPx, scaleXZ, scaleY, tiltX, tiltZ, glowAlpha, glowScale, accentLiftPx, accentSpinDeg

@@ -47,7 +47,7 @@ public final class EternalStarlightAnimation {
     }
 
     /**
-     * Solves the animated pose for an Eternal Starlight crystal or core button.
+     * Solves the animated pose for an Eternal Starlight crystal or core button using constant-rate fallback phases.
      */
     public static EternalStarlightPose solvePose(
             EternalStarlightButton.Variant variant,
@@ -57,14 +57,31 @@ public final class EternalStarlightAnimation {
             boolean pressed,
             float afterglowFactor
     ) {
+        float amb = Float.isFinite(ambientTicks) ? Math.max(0.0f, ambientTicks) : 0.0f;
+        return solvePose(variant, progress, phaseTicks, amb, pressed, afterglowFactor, amb * 2.2f, 0.0f);
+    }
+
+    /**
+     * Solves the animated pose for an Eternal Starlight crystal or core button using continuous integrated phases.
+     */
+    public static EternalStarlightPose solvePose(
+            EternalStarlightButton.Variant variant,
+            float progress,
+            float phaseTicks,
+            float ambientTicks,
+            boolean pressed,
+            float afterglowFactor,
+            float spinPhaseDeg,
+            float wavePhaseCycles
+    ) {
         float p = clamp01(progress);
-        float t = Math.max(0.0f, phaseTicks);
-        float amb = Math.max(0.0f, ambientTicks);
+        float t = Float.isFinite(phaseTicks) ? Math.max(0.0f, phaseTicks) : 0.0f;
+        float amb = Float.isFinite(ambientTicks) ? Math.max(0.0f, ambientTicks) : 0.0f;
         float glowTail = clamp01(afterglowFactor);
 
         return switch (variant) {
             case BLUE_STARLIGHT_CRYSTAL, RED_STARLIGHT_CRYSTAL -> solveCrystalPose(p, t, amb, pressed, glowTail);
-            case ECLIPSE_CORE -> solveEclipseCorePose(p, t, amb, pressed, glowTail);
+            case ECLIPSE_CORE -> solveEclipseCorePose(p, t, amb, pressed, glowTail, spinPhaseDeg);
             case BLAZING_STARCORE -> solveBlazingStarcorePose(p, t, amb, pressed, glowTail);
         };
     }
@@ -95,7 +112,7 @@ public final class EternalStarlightAnimation {
     }
 
     private static EternalStarlightPose solveEclipseCorePose(
-            float p, float t, float amb, boolean pressed, float glowTail
+            float p, float t, float amb, boolean pressed, float glowTail, float spinPhaseDeg
     ) {
         float breath = breathingWave(amb, 48.0f);
         float easedPress = pressed ? easeOutBack(p, 1.30f) : easeInOutCubic(p);
@@ -114,7 +131,7 @@ public final class EternalStarlightAnimation {
 
         float glowAlpha = clamp01(0.40f + 0.22f * breath + 0.42f * p + 0.18f * glowTail);
         float accentLiftPx = 0.18f * breath + 0.55f * easeInOutCubic(p) + 0.16f * glowTail;
-        float accentSpinDeg = (amb * (pressed ? 5.2f : 2.2f)) % 360.0f;
+        float accentSpinDeg = AnimationMath.wrapDegrees360(spinPhaseDeg);
 
         return new EternalStarlightPose(heightPx, scaleXZ, scaleY, tiltX, tiltZ, glowAlpha, accentLiftPx, accentSpinDeg);
     }

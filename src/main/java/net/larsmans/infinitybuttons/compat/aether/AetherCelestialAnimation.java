@@ -88,7 +88,7 @@ public final class AetherCelestialAnimation {
     }
 
     /**
-     * Solves the animated pose for an Aether celestial button.
+     * Solves the animated pose for an Aether celestial button using constant-rate fallback phases.
      */
     public static AetherCelestialPose solvePose(
             AetherCelestialButton.Variant variant,
@@ -98,14 +98,31 @@ public final class AetherCelestialAnimation {
             boolean pressed,
             float afterglowFactor
     ) {
+        float amb = Float.isFinite(ambientTicks) ? Math.max(0.0f, ambientTicks) : 0.0f;
+        return solvePose(variant, progress, phaseTicks, amb, pressed, afterglowFactor, amb * 1.8f, 0.0f);
+    }
+
+    /**
+     * Solves the animated pose for an Aether celestial button using continuous integrated phases.
+     */
+    public static AetherCelestialPose solvePose(
+            AetherCelestialButton.Variant variant,
+            float progress,
+            float phaseTicks,
+            float ambientTicks,
+            boolean pressed,
+            float afterglowFactor,
+            float spinPhaseDeg,
+            float wavePhaseCycles
+    ) {
         float p = clamp01(progress);
-        float t = Math.max(0.0f, phaseTicks);
-        float amb = Math.max(0.0f, ambientTicks);
+        float t = Float.isFinite(phaseTicks) ? Math.max(0.0f, phaseTicks) : 0.0f;
+        float amb = Float.isFinite(ambientTicks) ? Math.max(0.0f, ambientTicks) : 0.0f;
         float glowTail = clamp01(afterglowFactor);
 
         return switch (variant) {
             case BLUE_AERCLOUD -> solveBlueAercloudPose(p, t, amb, pressed, glowTail);
-            case AETHER_ALTAR -> solveAltarPose(p, t, amb, pressed, glowTail);
+            case AETHER_ALTAR -> solveAltarPose(p, t, amb, pressed, glowTail, spinPhaseDeg);
             case CHEST_MIMIC -> solveChestMimicPose(p, t, amb, pressed, glowTail);
         };
     }
@@ -142,7 +159,7 @@ public final class AetherCelestialAnimation {
     }
 
     private static AetherCelestialPose solveAltarPose(
-            float p, float t, float amb, boolean pressed, float glowTail
+            float p, float t, float amb, boolean pressed, float glowTail, float spinPhaseDeg
     ) {
         float breath = breathingWave(amb, 48.0f);
         float easedPress = pressed ? easeOutBack(p, 1.45f) : easeInOutCubic(p);
@@ -160,7 +177,7 @@ public final class AetherCelestialAnimation {
         float glowAlpha = clamp01(0.36f + 0.22f * breath + 0.42f * p + 0.20f * glowTail
                 + 0.08f * Math.abs(pulseSpring));
         float accentLiftPx = 0.14f * breath + 0.55f * easeInOutCubic(p) + 0.18f * glowTail;
-        float accentSpinDeg = (amb * (1.8f + 2.4f * p)) % 360.0f;
+        float accentSpinDeg = AnimationMath.wrapDegrees360(spinPhaseDeg);
 
         return new AetherCelestialPose(
                 heightPx, scaleXZ, scaleY, tiltX, tiltZ, glowAlpha, accentLiftPx, accentSpinDeg, 0.0f

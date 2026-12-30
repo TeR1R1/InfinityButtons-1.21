@@ -100,7 +100,7 @@ public final class DeeperDarkerAnimation {
     }
 
     /**
-     * Solves the animated pose for a Deeper and Darker interactive sculk mechanism.
+     * Solves the animated pose for a Deeper and Darker interactive sculk mechanism using safe fallback phases.
      */
     public static DeeperDarkerPose solvePose(
             DeeperDarkerButton.Variant variant,
@@ -110,6 +110,22 @@ public final class DeeperDarkerAnimation {
             boolean pressed,
             float afterglowFactor
     ) {
+        return solvePose(variant, progress, phaseTicks, ambientTicks, pressed, afterglowFactor, 0.0f, 0.0f);
+    }
+
+    /**
+     * Solves the animated pose for a Deeper and Darker interactive sculk mechanism using continuous integrated phases.
+     */
+    public static DeeperDarkerPose solvePose(
+            DeeperDarkerButton.Variant variant,
+            float progress,
+            float phaseTicks,
+            float ambientTicks,
+            boolean pressed,
+            float afterglowFactor,
+            float spinPhaseDeg,
+            float wavePhaseCycles
+    ) {
         float p = clamp01(progress);
         float t = Float.isFinite(phaseTicks) ? Math.max(0.0f, phaseTicks) : 0.0f;
         float amb = Float.isFinite(ambientTicks) ? Math.max(0.0f, ambientTicks) : 0.0f;
@@ -117,7 +133,7 @@ public final class DeeperDarkerAnimation {
 
         return switch (variant) {
             case SCULK_JAW -> solveSculkJawPose(p, t, amb, pressed, glowTail);
-            case SCULK_TRANSMITTER -> solveSculkTransmitterPose(p, t, amb, pressed, glowTail);
+            case SCULK_TRANSMITTER -> solveSculkTransmitterPose(p, t, amb, pressed, glowTail, spinPhaseDeg);
             case POROUS_SCULK_GLEAM -> solvePorousSculkGleamPose(p, t, amb, pressed, glowTail);
             case ANCIENT_VASE -> solveAncientVasePose(p, t, amb, pressed, glowTail);
         };
@@ -142,7 +158,7 @@ public final class DeeperDarkerAnimation {
         float glowScale = 1.0f + 0.02f * idleBreath + 0.05f * p;
         // Jaw fang / inner maw closure offset in pixels
         float accentLiftPx = 0.04f * idleBreath + 0.34f * easeOutCubic(p) + 0.12f * Math.max(0.0f, biteRecoil);
-        float accentSpinDeg = (pressed ? 14.0f : 0.0f) * easeOutBack(p, 1.4f);
+        float accentSpinDeg = 14.0f * (pressed ? easeOutBack(p, 1.4f) : easeInOutCubic(p));
 
         return new DeeperDarkerPose(
                 heightPx, scaleXZ, scaleY, tiltX, tiltZ, glowAlpha, glowScale, accentLiftPx, accentSpinDeg, 0
@@ -150,7 +166,7 @@ public final class DeeperDarkerAnimation {
     }
 
     private static DeeperDarkerPose solveSculkTransmitterPose(
-            float p, float t, float amb, boolean pressed, float glowTail
+            float p, float t, float amb, boolean pressed, float glowTail, float spinPhaseDeg
     ) {
         float idlePulse = breathingWave(amb, 40.0f);
         float sonicRipple = sonicPulseWave(t, 6.0f);
@@ -168,7 +184,9 @@ public final class DeeperDarkerAnimation {
         float glowAlpha = clamp01(0.36f + 0.18f * idlePulse + 0.42f * p + 0.20f * sonicRipple + 0.14f * glowTail);
         float glowScale = 1.0f + 0.03f * idlePulse + 0.08f * sonicRipple + 0.05f * p;
         float accentLiftPx = 0.08f * idlePulse + 0.36f * easeOutCubic(p) + 0.16f * sonicRipple;
-        float accentSpinDeg = p * ((amb * 2.4f) % 360.0f) + (1.0f - p) * (float) Math.sin(amb * 0.06) * 5.0f;
+        float accentSpinDeg = AnimationMath.wrapDegrees360(
+                spinPhaseDeg + (1.0f - p) * (float) Math.sin(amb * 0.06) * 5.0f
+        );
 
         return new DeeperDarkerPose(
                 heightPx, scaleXZ, scaleY, tiltX, tiltZ, glowAlpha, glowScale, accentLiftPx, accentSpinDeg, 0

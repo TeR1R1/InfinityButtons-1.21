@@ -58,6 +58,19 @@ public class BwgArcaneBlockEntity extends AbstractAnimatedCompatBlockEntity {
     }
 
     @Override
+    protected float getSpinVelocityDegPerTick(
+            BlockState state,
+            boolean pressed,
+            float progress,
+            float afterglowFactor
+    ) {
+        return switch (resolveVariant(state)) {
+            case BLUE_ENCHANTED_IMBUED, GREEN_ENCHANTED_IMBUED -> 2.2f + 2.2f * progress;
+            case FROSTED_AMBER -> 0.0f;
+        };
+    }
+
+    @Override
     protected void spawnActiveAndAfterglowParticles(
             Level level,
             BlockPos pos,

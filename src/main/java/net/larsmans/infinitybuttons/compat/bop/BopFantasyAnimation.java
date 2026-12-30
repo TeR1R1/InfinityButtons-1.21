@@ -76,8 +76,19 @@ public final class BopFantasyAnimation {
      * Double-beat visceral heartbeat wave ("lub-dub") in {@code [0, 1]}.
      */
     public static float heartbeatWave(float ticks, float periodTicks) {
-        float period = Math.max(1.0f, periodTicks);
-        float cycle = ((ticks % period) + period) % period / period;
+        float period = Float.isNaN(periodTicks) ? 1.0f : Math.max(1.0f, periodTicks);
+        return heartbeatWaveFromCycles(ticks / period);
+    }
+
+    /**
+     * Double-beat visceral heartbeat wave ("lub-dub") in {@code [0, 1]} evaluated from
+     * a continuous phase measured in cycles ({@code 1.0f} equals one complete heartbeat cycle).
+     */
+    public static float heartbeatWaveFromCycles(float phaseCycles) {
+        if (!Float.isFinite(phaseCycles)) {
+            return 0.0f;
+        }
+        double cycle = phaseCycles - Math.floor(phaseCycles);
         double beat1 = Math.exp(-Math.pow((cycle - 0.16) / 0.055, 2.0));
         double beat2 = 0.68 * Math.exp(-Math.pow((cycle - 0.32) / 0.065, 2.0));
         return clamp01((float) Math.max(beat1, beat2));
@@ -102,15 +113,32 @@ public final class BopFantasyAnimation {
             boolean pressed,
             float afterglowFactor
     ) {
+        float amb = Float.isFinite(ambientTicks) ? Math.max(0.0f, ambientTicks) : 0.0f;
+        return solvePose(variant, progress, phaseTicks, amb, pressed, afterglowFactor, 0.0f, amb / 36.0f);
+    }
+
+    /**
+     * Solves the animated pose for a Biomes O' Plenty fantasy biome button using continuous integrated phases.
+     */
+    public static FantasyButtonPose solvePose(
+            BopFantasyButton.Variant variant,
+            float progress,
+            float phaseTicks,
+            float ambientTicks,
+            boolean pressed,
+            float afterglowFactor,
+            float spinPhaseDeg,
+            float wavePhaseCycles
+    ) {
         float p = clamp01(progress);
-        float t = Math.max(0.0f, phaseTicks);
-        float amb = Math.max(0.0f, ambientTicks);
+        float t = Float.isFinite(phaseTicks) ? Math.max(0.0f, phaseTicks) : 0.0f;
+        float amb = Float.isFinite(ambientTicks) ? Math.max(0.0f, ambientTicks) : 0.0f;
         float glowTail = clamp01(afterglowFactor);
 
         return switch (variant) {
             case GLOWSHROOM -> solveGlowshroomPose(p, t, amb, pressed, glowTail);
-            case ROSE_QUARTZ -> solveRoseQuartzPose(p, t, amb, pressed, glowTail);
-            case FLESH -> solveFleshPose(p, t, amb, pressed, glowTail);
+            case ROSE_QUARTZ -> solveRoseQuartzPose(p, t, amb, pressed, glowTail, spinPhaseDeg);
+            case FLESH -> solveFleshPose(p, t, amb, pressed, glowTail, wavePhaseCycles);
             case BRIMSTONE_FUMAROLE -> solveBrimstonePose(p, t, amb, pressed, glowTail);
         };
     }
@@ -144,7 +172,7 @@ public final class BopFantasyAnimation {
     }
 
     private static FantasyButtonPose solveRoseQuartzPose(
-            float p, float t, float amb, boolean pressed, float glowTail
+            float p, float t, float amb, boolean pressed, float glowTail, float spinPhaseDeg
     ) {
         float shimmer = breathingWave(amb, 38.0f);
         float easedPress = pressed ? easeOutBack(p, 1.25f) : easeInOutCubic(p);
@@ -163,7 +191,9 @@ public final class BopFantasyAnimation {
         // Faceted central crystal levitates gently when toggled ON
         float accentLiftPx = 0.05f * shimmer + 0.32f * easeInOutCubic(p)
                 + p * (float) Math.sin(amb * 0.11) * 0.09f;
-        float accentSpinDeg = 45.0f + p * ((amb * 1.6f) % 360.0f) + (1.0f - p) * (float) Math.sin(amb * 0.05) * 4.0f;
+        float accentSpinDeg = AnimationMath.wrapDegrees360(
+                45.0f + spinPhaseDeg + (1.0f - p) * (float) Math.sin(amb * 0.05) * 4.0f
+        );
 
         return new FantasyButtonPose(
                 heightPx, scaleXZ, scaleY, tiltX, tiltZ, glowAlpha, glowScale, accentLiftPx, accentSpinDeg
@@ -171,10 +201,9 @@ public final class BopFantasyAnimation {
     }
 
     private static FantasyButtonPose solveFleshPose(
-            float p, float t, float amb, boolean pressed, float glowTail
+            float p, float t, float amb, boolean pressed, float glowTail, float wavePhaseCycles
     ) {
-        float beatPeriod = pressed ? 22.0f : 36.0f;
-        float heartbeat = heartbeatWave(amb, beatPeriod);
+        float heartbeat = heartbeatWaveFromCycles(wavePhaseCycles);
         float easedPress = pressed ? easeOutElastic(p, 1.18f, 0.42f) : easeInOutCubic(p);
         float squishSpring = dampedSpringImpulse(t, 0.85f, 0.22f);
 

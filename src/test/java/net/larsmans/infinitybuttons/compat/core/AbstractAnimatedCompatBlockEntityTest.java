@@ -217,11 +217,66 @@ class AbstractAnimatedCompatBlockEntityTest {
         assertEquals(3, be.particleHookCalls());
     }
 
+    @Test
+    void testContinuousPhaseIntegratorsVelocityChangeAndSynchronizedWraparound() {
+        BopFantasyButton button = constructTestBlock(
+                () -> new BopFantasyButton(
+                        BopFantasyButton.createProperties(BopFantasyButton.Variant.GLOWSHROOM),
+                        BopFantasyButton.Variant.GLOWSHROOM
+                )
+        );
+        BlockEntityType<StubAnimatedBlockEntity> type = constructTestBlockEntityType(button);
+        BlockPos pos = BlockPos.ZERO;
+        BlockState unpressed = button.defaultBlockState().setValue(AbstractButton.PRESSED, false);
+        BlockState pressed = unpressed.setValue(AbstractButton.PRESSED, true);
+        RecordingClientLevel level = RecordingClientLevel.create(Level.OVERWORLD, 0L, 19L);
+
+        StubAnimatedBlockEntity be = new StubAnimatedBlockEntity(type, pos, unpressed, 10, 0.0f, 0.5f, 0.5f);
+        assertEquals(0.0f, be.getInterpolatedSpinPhaseDeg(1.0f), EPSILON);
+        assertEquals(0.0f, be.getInterpolatedWavePhaseCycles(1.0f), EPSILON);
+
+        // Drive spin phase near 36000.0f and wave phase near 1000.0f, then cross both wrap thresholds
+        be.setSpinVelocity(3599.0f);
+        be.setWaveFrequency(99.9f);
+        for (int i = 0; i < 10; i++) {
+            AbstractAnimatedCompatBlockEntity.clientTick(level, pos, unpressed, be);
+        }
+        assertEquals(35990.0f, be.getInterpolatedSpinPhaseDeg(1.0f), 1.0e-2f);
+        assertEquals(999.0f, be.getInterpolatedWavePhaseCycles(1.0f), 1.0e-2f);
+
+        // Change velocity/frequency dynamically while crossing the wrap boundary
+        be.setSpinVelocity(16.0f);
+        be.setWaveFrequency(1.6f);
+        AbstractAnimatedCompatBlockEntity.clientTick(level, pos, pressed, be);
+
+        // Synchronized wrap keeps Mth.lerp(partialTick, prev, curr) strictly continuous across [0, 1]
+        float prevSpin = be.getInterpolatedSpinPhaseDeg(0.0f);
+        float prevWave = be.getInterpolatedWavePhaseCycles(0.0f);
+        assertEquals(-10.0f, prevSpin, 1.0e-2f);
+        assertEquals(-1.0f, prevWave, 1.0e-2f);
+        assertEquals(6.0f, be.getInterpolatedSpinPhaseDeg(1.0f), 1.0e-2f);
+        assertEquals(0.6f, be.getInterpolatedWavePhaseCycles(1.0f), 1.0e-2f);
+
+        for (int step = 1; step <= 4; step++) {
+            float pt = step * 0.25f;
+            float spin = be.getInterpolatedSpinPhaseDeg(pt);
+            float wave = be.getInterpolatedWavePhaseCycles(pt);
+            assertEquals(4.0f, spin - prevSpin, 1.0e-2f,
+                    "Spin phase interpolation must advance monotonically with bounded step across wrap");
+            assertEquals(0.4f, wave - prevWave, 1.0e-2f,
+                    "Wave phase interpolation must advance monotonically with bounded step across wrap");
+            prevSpin = spin;
+            prevWave = wave;
+        }
+    }
+
     private static final class StubAnimatedBlockEntity extends AbstractAnimatedCompatBlockEntity {
 
         private final float pressSpeed;
         private final float releaseSpeed;
         private boolean advanceAmbient = true;
+        private float spinVelocity;
+        private float waveFrequency;
         private int particleHookCalls;
 
         StubAnimatedBlockEntity(
@@ -242,8 +297,35 @@ class AbstractAnimatedCompatBlockEntityTest {
             this.advanceAmbient = advanceAmbient;
         }
 
+        void setSpinVelocity(float spinVelocity) {
+            this.spinVelocity = spinVelocity;
+        }
+
+        void setWaveFrequency(float waveFrequency) {
+            this.waveFrequency = waveFrequency;
+        }
+
         int particleHookCalls() {
             return this.particleHookCalls;
+        }
+
+        @Override
+        protected float getSpinVelocityDegPerTick(
+                BlockState state,
+                boolean pressed,
+                float progress,
+                float afterglowFactor
+        ) {
+            return this.spinVelocity;
+        }
+
+        @Override
+        protected float getWaveFrequencyCyclesPerTick(
+                BlockState state,
+                boolean pressed,
+                float progress
+        ) {
+            return this.waveFrequency;
         }
 
         @Override

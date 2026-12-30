@@ -48,7 +48,7 @@ public final class BumblezoneAnimation {
     }
 
     /**
-     * Solves the animated pose for a Bumblezone animated button.
+     * Solves the animated pose for a Bumblezone animated button using constant-rate fallback phases.
      */
     public static BumblezonePose solvePose(
             BumblezoneAnimatedButton.Variant variant,
@@ -58,20 +58,37 @@ public final class BumblezoneAnimation {
             boolean pressed,
             float afterglowFactor
     ) {
+        float amb = Float.isFinite(ambientTicks) ? Math.max(0.0f, ambientTicks) : 0.0f;
+        return solvePose(variant, progress, phaseTicks, amb, pressed, afterglowFactor, amb * 1.4f, amb / 52.0f);
+    }
+
+    /**
+     * Solves the animated pose for a Bumblezone animated button using continuous integrated phases.
+     */
+    public static BumblezonePose solvePose(
+            BumblezoneAnimatedButton.Variant variant,
+            float progress,
+            float phaseTicks,
+            float ambientTicks,
+            boolean pressed,
+            float afterglowFactor,
+            float spinPhaseDeg,
+            float wavePhaseCycles
+    ) {
         float p = clamp01(progress);
-        float t = Math.max(0.0f, phaseTicks);
-        float amb = Math.max(0.0f, ambientTicks);
+        float t = Float.isFinite(phaseTicks) ? Math.max(0.0f, phaseTicks) : 0.0f;
+        float amb = Float.isFinite(ambientTicks) ? Math.max(0.0f, ambientTicks) : 0.0f;
         float glowTail = clamp01(afterglowFactor);
 
         return switch (variant) {
-            case GLISTERING_HONEY_CRYSTAL -> solveHoneyCrystalPose(p, t, amb, pressed, glowTail);
+            case GLISTERING_HONEY_CRYSTAL -> solveHoneyCrystalPose(p, t, amb, pressed, glowTail, spinPhaseDeg);
             case ROYAL_JELLY -> solveRoyalJellyPose(p, t, amb, pressed, glowTail);
-            case LUMINESCENT_WAX -> solveLuminescentWaxPose(p, t, amb, pressed, glowTail);
+            case LUMINESCENT_WAX -> solveLuminescentWaxPose(p, t, pressed, glowTail, wavePhaseCycles);
         };
     }
 
     private static BumblezonePose solveHoneyCrystalPose(
-            float p, float t, float amb, boolean pressed, float glowTail
+            float p, float t, float amb, boolean pressed, float glowTail, float spinPhaseDeg
     ) {
         float shimmer = breathingWave(amb, 42.0f);
         float easedPress = pressed ? easeOutBack(p, 1.40f) : easeInOutCubic(p);
@@ -89,7 +106,7 @@ public final class BumblezoneAnimation {
         float glowAlpha = clamp01(0.34f + 0.18f * shimmer + 0.44f * p + 0.20f * glowTail
                 + 0.10f * Math.abs(chimeRing));
         float accentLiftPx = 0.10f * shimmer + 0.36f * easeInOutCubic(p) + 0.14f * glowTail;
-        float accentSpinDeg = (amb * (1.4f + 2.2f * p)) % 360.0f;
+        float accentSpinDeg = AnimationMath.wrapDegrees360(spinPhaseDeg);
 
         return new BumblezonePose(
                 heightPx, scaleXZ, scaleY, tiltX, tiltZ, glowAlpha, accentLiftPx, accentSpinDeg
@@ -127,9 +144,9 @@ public final class BumblezoneAnimation {
     }
 
     private static BumblezonePose solveLuminescentWaxPose(
-            float p, float t, float amb, boolean pressed, float glowTail
+            float p, float t, boolean pressed, float glowTail, float wavePhaseCycles
     ) {
-        float pulse = breathingWave(amb, pressed ? 28.0f : 52.0f);
+        float pulse = AnimationMath.breathingWaveFromCycles(wavePhaseCycles);
         float easedPress = pressed ? easeOutBack(p, 1.25f) : easeInOutCubic(p);
         float toggleSnap = dampedSpringImpulse(t, 1.55f, 0.32f);
 

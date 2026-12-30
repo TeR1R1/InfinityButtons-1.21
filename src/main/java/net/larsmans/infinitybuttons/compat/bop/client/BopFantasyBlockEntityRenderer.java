@@ -103,7 +103,9 @@ public class BopFantasyBlockEntityRenderer extends AbstractCompatBlockEntityRend
                             blockEntity.getInterpolatedPhaseTicks(partialTick),
                             blockEntity.getInterpolatedAmbientTicks(partialTick),
                             pressed,
-                            afterglow
+                            afterglow,
+                            blockEntity.getInterpolatedSpinPhaseDeg(partialTick),
+                            blockEntity.getInterpolatedWavePhaseCycles(partialTick)
                     )
                     : BopFantasyAnimation.FantasyButtonPose.restFor(variant);
         }

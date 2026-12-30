@@ -102,7 +102,9 @@ public class DeeperDarkerBlockEntityRenderer extends AbstractCompatBlockEntityRe
                             blockEntity.getInterpolatedPhaseTicks(partialTick),
                             blockEntity.getInterpolatedAmbientTicks(partialTick),
                             pressed,
-                            afterglow
+                            afterglow,
+                            blockEntity.getInterpolatedSpinPhaseDeg(partialTick),
+                            blockEntity.getInterpolatedWavePhaseCycles(partialTick)
                     )
                     : DeeperDarkerAnimation.DeeperDarkerPose.restFor(variant);
         }
