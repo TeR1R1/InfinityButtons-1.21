@@ -560,5 +560,11 @@
   "block.infinitybuttons.cfb_cow_jar_secret_button": "瓶詰め牛の隠しボタン",
   "block.infinitybuttons.cfb_spice_rack_secret_button": "スパイスラックの隠しボタン",
   "block.infinitybuttons.cfb_tool_rack_secret_button": "ツールラックの隠しボタン",
-  "block.infinitybuttons.cfb_cutting_board_secret_button": "まな板の隠しボタン"
+  "block.infinitybuttons.cfb_cutting_board_secret_button": "まな板の隠しボタン",
+  "block.infinitybuttons.mcwfurnitures_oak_kitchen_sink_secret_button": "オークのキッチンシンクの隠しボタン",
+  "block.infinitybuttons.mcwfurnitures_oak_kitchen_cabinet_secret_button": "オークのキッチンキャビネットの隠しボタン",
+  "block.infinitybuttons.mcwfurnitures_oak_glass_kitchen_cabinet_secret_button": "オークのガラスキッチンキャビネットの隠しボタン",
+  "block.infinitybuttons.mcwfurnitures_oak_drawer_counter_secret_button": "オークの引き出しカウンターの隠しボタン",
+  "block.infinitybuttons.mcwfurnitures_oak_bookshelf_drawer_secret_button": "オークの本棚引き出しの隠しボタン",
+  "block.infinitybuttons.mcwfurnitures_oak_triple_drawer_secret_button": "オークの3段引き出しの隠しボタン"
 }

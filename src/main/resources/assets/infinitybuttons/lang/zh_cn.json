@@ -560,5 +560,11 @@
   "block.infinitybuttons.cfb_cow_jar_secret_button": "瓶中奶牛秘密按钮",
   "block.infinitybuttons.cfb_spice_rack_secret_button": "调料架秘密按钮",
   "block.infinitybuttons.cfb_tool_rack_secret_button": "厨具挂架秘密按钮",
-  "block.infinitybuttons.cfb_cutting_board_secret_button": "砧板秘密按钮"
+  "block.infinitybuttons.cfb_cutting_board_secret_button": "砧板秘密按钮",
+  "block.infinitybuttons.mcwfurnitures_oak_kitchen_sink_secret_button": "橡木厨房水槽秘密按钮",
+  "block.infinitybuttons.mcwfurnitures_oak_kitchen_cabinet_secret_button": "橡木厨房吊柜秘密按钮",
+  "block.infinitybuttons.mcwfurnitures_oak_glass_kitchen_cabinet_secret_button": "橡木玻璃厨房吊柜秘密按钮",
+  "block.infinitybuttons.mcwfurnitures_oak_drawer_counter_secret_button": "橡木抽屉橱柜秘密按钮",
+  "block.infinitybuttons.mcwfurnitures_oak_bookshelf_drawer_secret_button": "橡木书架抽屉秘密按钮",
+  "block.infinitybuttons.mcwfurnitures_oak_triple_drawer_secret_button": "橡木三层抽屉柜秘密按钮"
 }

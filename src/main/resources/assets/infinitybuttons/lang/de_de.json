@@ -560,5 +560,11 @@
   "block.infinitybuttons.cfb_cow_jar_secret_button": "Kuh im Glas-Geheimknopf",
   "block.infinitybuttons.cfb_spice_rack_secret_button": "Gewürzregal-Geheimknopf",
   "block.infinitybuttons.cfb_tool_rack_secret_button": "Werkzeugständer-Geheimknopf",
-  "block.infinitybuttons.cfb_cutting_board_secret_button": "Schneidebrett-Geheimknopf"
+  "block.infinitybuttons.cfb_cutting_board_secret_button": "Schneidebrett-Geheimknopf",
+  "block.infinitybuttons.mcwfurnitures_oak_kitchen_sink_secret_button": "Geheimer Eichen-Küchenspüle-Knopf",
+  "block.infinitybuttons.mcwfurnitures_oak_kitchen_cabinet_secret_button": "Geheimer Eichen-Küchenschrank-Knopf",
+  "block.infinitybuttons.mcwfurnitures_oak_glass_kitchen_cabinet_secret_button": "Geheimer Eichen-Glasküchenschrank-Knopf",
+  "block.infinitybuttons.mcwfurnitures_oak_drawer_counter_secret_button": "Geheimer Eichen-Schubladentresen-Knopf",
+  "block.infinitybuttons.mcwfurnitures_oak_bookshelf_drawer_secret_button": "Geheimer Eichen-Bücherregalschublade-Knopf",
+  "block.infinitybuttons.mcwfurnitures_oak_triple_drawer_secret_button": "Geheimer Eichen-Dreifachschublade-Knopf"
 }

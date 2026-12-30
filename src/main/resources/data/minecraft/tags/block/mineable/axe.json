@@ -200,6 +200,30 @@
     {
       "id": "infinitybuttons:cfb_cutting_board_secret_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:mcwfurnitures_oak_kitchen_sink_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:mcwfurnitures_oak_kitchen_cabinet_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:mcwfurnitures_oak_glass_kitchen_cabinet_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:mcwfurnitures_oak_drawer_counter_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:mcwfurnitures_oak_bookshelf_drawer_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:mcwfurnitures_oak_triple_drawer_secret_button",
+      "required": false
     }
   ]
 }
