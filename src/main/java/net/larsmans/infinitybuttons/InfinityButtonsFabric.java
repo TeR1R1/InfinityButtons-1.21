@@ -15,6 +15,7 @@ import net.larsmans.infinitybuttons.compat.bop.BopCompat;
 import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneCompat;
 import net.larsmans.infinitybuttons.compat.bwg.BwgCompat;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonCompat;
+import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsCompat;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerCompat;
 import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightCompat;
@@ -125,6 +126,9 @@ public class InfinityButtonsFabric implements ModInitializer {
         }
         if (IBServices.PLATFORM.isModLoaded(BumblezoneCompat.BUMBLEZONE_MOD_ID)) {
             BumblezoneCompat.register();
+        }
+        if (IBServices.PLATFORM.isModLoaded(CookingForBlockheadsCompat.COOKING_FOR_BLOCKHEADS_MOD_ID)) {
+            CookingForBlockheadsCompat.register();
         }
         InfinityButtonsSounds.SOUNDS.register();
         InfinityButtonsParticleTypes.PARTICLES.register();

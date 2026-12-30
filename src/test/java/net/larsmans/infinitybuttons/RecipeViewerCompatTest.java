@@ -11,6 +11,7 @@ import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraBlocks;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlocks;
 import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
 import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneBlocks;
+import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsBlocks;
 import net.larsmans.infinitybuttons.compat.bwg.BwgBlocks;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonBlocks;
 import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightBlocks;
@@ -179,6 +180,8 @@ class RecipeViewerCompatTest {
                 BwgBlocks.CHISELED_DACITE_BRICK_SECRET_BUTTON::createUnregisteredInstance);
         Block bumblezoneSecret = constructTestBlock(
                 BumblezoneBlocks.ANCIENT_WAX_BRICKS_SECRET_BUTTON::createUnregisteredInstance);
+        Block cfbSecret = constructTestBlock(
+                CookingForBlockheadsBlocks.CFB_TOASTER_SECRET_BUTTON::createUnregisteredInstance);
         Block foreignSecret = constructTestBlock(InfinityButtonsBlocks.OAK_PLANK_SECRET_BUTTON::createUnregisteredInstance);
         Block airItemSecret = constructTestBlock(InfinityButtonsBlocks.BRICK_SECRET_BUTTON::createUnregisteredInstance);
 
@@ -233,6 +236,8 @@ class RecipeViewerCompatTest {
         items.put(bwgSecret, Items.CHISELED_STONE_BRICKS);
         ids.put(bumblezoneSecret, BumblezoneBlocks.ANCIENT_WAX_BRICKS_SECRET_BUTTON.getId());
         items.put(bumblezoneSecret, Items.HONEYCOMB_BLOCK);
+        ids.put(cfbSecret, CookingForBlockheadsBlocks.CFB_TOASTER_SECRET_BUTTON.getId());
+        items.put(cfbSecret, Items.BREAD);
 
         //? if neoforge {
         Block tfSecret = constructTestBlock(TwilightForestBlocks.MAZESTONE_BRICK_SECRET_BUTTON::createUnregisteredInstance);
@@ -253,13 +258,15 @@ class RecipeViewerCompatTest {
         );
 
         //? if neoforge {
-        assertEquals(24, secretStacks.size(),
+        assertEquals(25, secretStacks.size(),
                 "Expected core + all compat secret/kitchen/mechanism buttons, excluding foreign namespace and AIR items");
         //?} else {
-        /*assertEquals(23, secretStacks.size(),
+        /*assertEquals(24, secretStacks.size(),
                 "Expected core + all Fabric compat secret/kitchen/mechanism buttons, excluding foreign namespace and AIR items");
         *///?}
         List<Item> collectedItems = secretStacks.stream().map(ItemStack::getItem).toList();
+        assertTrue(collectedItems.contains(Items.BREAD),
+                "Cooking for Blockheads toaster secret button must be included");
         assertTrue(collectedItems.contains(Items.HONEYCOMB_BLOCK),
                 "Bumblezone ancient wax bricks secret button must be included");
         assertTrue(collectedItems.contains(Items.CHISELED_STONE_BRICKS),
@@ -301,7 +308,8 @@ class RecipeViewerCompatTest {
                 constructTestBlock(EternalStarlightBlocks.CHISELED_GRIMSTONE_SECRET_BUTTON::createUnregisteredInstance),
                 constructTestBlock(RegionsUnexploredBlocks.ALPHA_PLANK_SECRET_BUTTON::createUnregisteredInstance),
                 constructTestBlock(BwgBlocks.BLUE_ENCHANTED_BOOKSHELF_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(BumblezoneBlocks.ANCIENT_WAX_BRICKS_SECRET_BUTTON::createUnregisteredInstance)
+                constructTestBlock(BumblezoneBlocks.ANCIENT_WAX_BRICKS_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(CookingForBlockheadsBlocks.CFB_TOASTER_SECRET_BUTTON::createUnregisteredInstance)
         );
         for (Block block : secretBlocks) {
             assertEquals(DisguiseHelper.Category.SECRET_BUTTON, DisguiseHelper.getCategory(block),

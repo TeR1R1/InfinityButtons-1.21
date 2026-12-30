@@ -554,5 +554,11 @@
   "block.infinitybuttons.ancient_wax_diamond_secret_button": "Botón secreto de diamantes de cera antigua",
   "infinitybuttons.tooltip.glistering_honey_crystal_button": "Resuena con un timbre dorado de cristal de miel y libera partículas brillantes al pulsarlo.",
   "infinitybuttons.tooltip.royal_jelly_button": "Un botón viscoso de jalea real que mantiene un pulso largo de redstone y regresa lentamente.",
-  "infinitybuttons.tooltip.luminescent_wax_button": "Un botón conmutable de cera luminiscente que aumenta su luz del nivel 7 al 14 al activarse."
+  "infinitybuttons.tooltip.luminescent_wax_button": "Un botón conmutable de cera luminiscente que aumenta su luz del nivel 7 al 14 al activarse.",
+  "block.infinitybuttons.cfb_toaster_secret_button": "Botón secreto de tostadora",
+  "block.infinitybuttons.cfb_white_oven_secret_button": "Botón secreto de horno blanco",
+  "block.infinitybuttons.cfb_cow_jar_secret_button": "Botón secreto de vaca en tarro",
+  "block.infinitybuttons.cfb_spice_rack_secret_button": "Botón secreto de especiero",
+  "block.infinitybuttons.cfb_tool_rack_secret_button": "Botón secreto de estante de herramientas",
+  "block.infinitybuttons.cfb_cutting_board_secret_button": "Botón secreto de tabla de cortar"
 }

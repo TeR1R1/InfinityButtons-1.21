@@ -41,6 +41,9 @@ import net.larsmans.infinitybuttons.compat.bwg.BwgCompat;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonBlocks;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonCompat;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonSecretButton;
+import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsBlocks;
+import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsCompat;
+import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsSecretButton;
 import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
 import net.larsmans.infinitybuttons.compat.vinery.VineryCompat;
 import net.larsmans.infinitybuttons.compat.vinery.VinerySecretButton;
@@ -738,6 +741,39 @@ class BlockRenderLayerTest {
     }
 
     @Test
+    void testCookingForBlockheadsSecretButtonsClassifyByVariantCutoutFlag() {
+        assertEquals(6, CookingForBlockheadsBlocks.BLOCKS.getEntries().size(),
+                "Expected 6 Cooking for Blockheads secret buttons");
+
+        for (RegistryEntry<? extends Block> entry : CookingForBlockheadsBlocks.BLOCKS.getEntries()) {
+            Block block = TestBlockFactory.constructCompatTestBlock(entry);
+            assertTrue(block instanceof CookingForBlockheadsSecretButton,
+                    () -> "Expected CookingForBlockheadsSecretButton for " + entry.getId());
+            CookingForBlockheadsSecretButton cfbButton = (CookingForBlockheadsSecretButton) block;
+            if (cfbButton.isCutout()) {
+                assertEquals(
+                        BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                        BlockRenderLayerHelper.classify(block),
+                        () -> "Expected CUTOUT render layer for " + entry.getId()
+                );
+                assertTrue(
+                        BlockRenderLayerHelper.isCutoutBlock(block),
+                        () -> "Expected isCutoutBlock=true for " + entry.getId()
+                );
+            } else {
+                assertNull(
+                        BlockRenderLayerHelper.classify(block),
+                        () -> "Expected null render layer for opaque CFB block " + entry.getId()
+                );
+                assertFalse(
+                        BlockRenderLayerHelper.isCutoutBlock(block),
+                        () -> "Expected isCutoutBlock=false for opaque CFB block " + entry.getId()
+                );
+            }
+        }
+    }
+
+    @Test
     void testAdAstraButtonsClassifyAsCutoutAndSecretsAsOpaque() {
         assertEquals(11, AdAstraBlocks.BLOCKS.getEntries().size(),
                 "Expected 11 Ad Astra compat blocks");
@@ -1006,6 +1042,14 @@ class BlockRenderLayerTest {
         expected.put("vinery_storage_pot_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
         expected.put("vinery_wine_box_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
 
+        // Cooking for Blockheads pure-external-model blocks
+        expected.put("cfb_toaster_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("cfb_white_oven_secret_button", null);
+        expected.put("cfb_cow_jar_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("cfb_spice_rack_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("cfb_tool_rack_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("cfb_cutting_board_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+
         // Eternal Starlight pure-external-model redstone torch blocks
         expected.put("doomed_redstone_torch_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
         expected.put("doomed_redstone_wall_torch_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
@@ -1241,14 +1285,18 @@ class BlockRenderLayerTest {
         compatBranches.put(RegionsUnexploredCompat.REGIONS_UNEXPLORED_MOD_ID, RegionsUnexploredBlocks.BLOCKS);
         compatBranches.put(BwgCompat.BWG_MOD_ID, BwgBlocks.BLOCKS);
         compatBranches.put(BumblezoneCompat.BUMBLEZONE_MOD_ID, BumblezoneBlocks.BLOCKS);
+        compatBranches.put(
+                CookingForBlockheadsCompat.COOKING_FOR_BLOCKHEADS_MOD_ID,
+                CookingForBlockheadsBlocks.BLOCKS
+        );
         //? if neoforge {
         compatBranches.put(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, TwilightForestBlocks.BLOCKS);
         //?}
 
         //? if neoforge {
-        assertEquals(24, compatBranches.size(), "Expected all 24 compat branches on NeoForge");
+        assertEquals(25, compatBranches.size(), "Expected all 25 compat branches on NeoForge");
         //?} else {
-        /*assertEquals(23, compatBranches.size(), "Expected all 23 compat branches on Fabric");
+        /*assertEquals(24, compatBranches.size(), "Expected all 24 compat branches on Fabric");
         *///?}
 
         Set<String> coreEntryPaths = new HashSet<>();

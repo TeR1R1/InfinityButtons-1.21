@@ -585,6 +585,22 @@
     {
       "id": "infinitybuttons:ancient_wax_diamond_secret_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:cfb_toaster_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:cfb_white_oven_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:cfb_cow_jar_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:cfb_tool_rack_secret_button",
+      "required": false
     }
   ]
 }

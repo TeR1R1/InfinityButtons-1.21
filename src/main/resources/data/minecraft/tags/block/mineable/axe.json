@@ -192,6 +192,14 @@
     {
       "id": "infinitybuttons:luminescent_wax_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:cfb_spice_rack_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:cfb_cutting_board_secret_button",
+      "required": false
     }
   ]
 }
