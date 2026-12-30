@@ -126,6 +126,31 @@ class AssetIntegrityTest {
             "twilightforest:block/mining_planks",
             "twilightforest:block/sorting_planks"
     );
+    private static final String SINGLE_SLOT_PLANK_SECRET_BUTTON_PARENT =
+            MOD_PREFIX + "block/secret_buttons/plank_secret_button";
+    private static final Set<String> MULTIFACE_VANILLA_PARENTS = Set.of(
+            "minecraft:block/orientable",
+            "block/orientable",
+            "minecraft:block/orientable_with_bottom",
+            "block/orientable_with_bottom",
+            "minecraft:block/cube_bottom_top",
+            "block/cube_bottom_top",
+            "minecraft:block/cube_column",
+            "block/cube_column",
+            "minecraft:block/cube",
+            "block/cube",
+            "minecraft:block/cube_directional",
+            "block/cube_directional"
+    );
+    private static final Set<String> KNOWN_MULTIFACE_EXTERNAL_MODELS = Set.of(
+            "farmersdelight:block/beetroot_crate",
+            "farmersdelight:block/cabbage_crate",
+            "farmersdelight:block/carrot_crate",
+            "farmersdelight:block/onion_crate",
+            "farmersdelight:block/potato_crate",
+            "farmersdelight:block/tomato_crate",
+            "mynethersdelight:block/bullet_pepper_crate"
+    );
 
     @Test
     void testRegisteredBlocksAndItemsHaveMatchingAssetFiles() throws IOException {
@@ -2241,6 +2266,311 @@ class AssetIntegrityTest {
         double v2 = upUv.get(3).getAsDouble();
         assertTrue(u1 < u2 && v1 < v2,
                 () -> "Expected non-inverted top-face UV in large_button_inventory.json, got " + upUv);
+    }
+
+    @Test
+    void testMultiFaceSecretButtonsDoNotUseSingleSlotPlankTemplate() throws IOException {
+        Path assetsRoot = resolveModAssetsRoot();
+        Map<String, JsonObject> allModels = loadAllModels(assetsRoot.resolve("models"));
+        List<Path> blockstateFiles = listJsonFiles(assetsRoot.resolve("blockstates"));
+        assertFalse(blockstateFiles.isEmpty(), "Expected blockstate JSON files");
+
+        List<String> failures = new ArrayList<>();
+        int checkedMultiFaceSecretButtons = 0;
+
+        for (Path file : blockstateFiles) {
+            String fileName = file.getFileName().toString();
+            JsonObject json = parseJsonObject(file);
+            if (validateMultiFaceSecretButtonBlockstate(fileName, json, allModels, failures)) {
+                checkedMultiFaceSecretButtons++;
+            }
+        }
+
+        assertTrue(checkedMultiFaceSecretButtons >= 17,
+                "Expected at least 17 multi-face secret button blockstates to be validated, found "
+                        + checkedMultiFaceSecretButtons);
+        assertTrue(failures.isEmpty(),
+                () -> "Multi-face secret button single-slot pressed template regressions:\n - "
+                        + String.join("\n - ", failures));
+    }
+
+    @Test
+    void testMultiFaceSecretButtonValidatorDetectsSingleSlotPressedRegression() {
+        Map<String, JsonObject> syntheticModels = new LinkedHashMap<>();
+        syntheticModels.put("block/secret_buttons/plank_secret_button", JsonParser.parseString(
+                """
+                { "parent": "minecraft:block/block" }
+                """
+        ).getAsJsonObject());
+        syntheticModels.put("block/secret_buttons/orientable_secret_button", JsonParser.parseString(
+                """
+                { "parent": "minecraft:block/block" }
+                """
+        ).getAsJsonObject());
+        syntheticModels.put("block/secret_buttons/cube_bottom_top_secret_button", JsonParser.parseString(
+                """
+                { "parent": "minecraft:block/block" }
+                """
+        ).getAsJsonObject());
+
+        syntheticModels.put("block/secret_buttons/test_orientable_off", JsonParser.parseString(
+                """
+                { "parent": "minecraft:block/orientable" }
+                """
+        ).getAsJsonObject());
+        syntheticModels.put("block/secret_buttons/test_orientable_ok", JsonParser.parseString(
+                """
+                { "parent": "infinitybuttons:block/secret_buttons/orientable_secret_button" }
+                """
+        ).getAsJsonObject());
+        syntheticModels.put("block/secret_buttons/test_orientable_bad", JsonParser.parseString(
+                """
+                { "parent": "infinitybuttons:block/secret_buttons/plank_secret_button" }
+                """
+        ).getAsJsonObject());
+
+        syntheticModels.put("block/secret_buttons/test_crate_off", JsonParser.parseString(
+                """
+                { "parent": "minecraft:block/cube_bottom_top" }
+                """
+        ).getAsJsonObject());
+        syntheticModels.put("block/secret_buttons/test_crate_ok", JsonParser.parseString(
+                """
+                { "parent": "infinitybuttons:block/secret_buttons/cube_bottom_top_secret_button" }
+                """
+        ).getAsJsonObject());
+        syntheticModels.put("block/secret_buttons/test_crate_bad", JsonParser.parseString(
+                """
+                { "parent": "infinitybuttons:block/secret_buttons/plank_secret_button" }
+                """
+        ).getAsJsonObject());
+
+        syntheticModels.put("block/secret_buttons/test_plank_off", JsonParser.parseString(
+                """
+                { "parent": "minecraft:block/cube_all" }
+                """
+        ).getAsJsonObject());
+        syntheticModels.put("block/secret_buttons/test_plank_ok", JsonParser.parseString(
+                """
+                { "parent": "infinitybuttons:block/secret_buttons/plank_secret_button" }
+                """
+        ).getAsJsonObject());
+
+        JsonObject validOrientableBs = JsonParser.parseString(
+                """
+                {
+                  "variants": {
+                    "pressed=false,facing=north": { "model": "infinitybuttons:block/secret_buttons/test_orientable_off" },
+                    "pressed=true,facing=north": { "model": "infinitybuttons:block/secret_buttons/test_orientable_ok" }
+                  }
+                }
+                """
+        ).getAsJsonObject();
+        List<String> validOrientableFailures = new ArrayList<>();
+        assertTrue(validateMultiFaceSecretButtonBlockstate(
+                "valid_orientable.json", validOrientableBs, syntheticModels, validOrientableFailures));
+        assertTrue(validOrientableFailures.isEmpty(),
+                () -> "Expected valid orientable secret button to pass, got: " + validOrientableFailures);
+
+        JsonObject validCrateBs = JsonParser.parseString(
+                """
+                {
+                  "variants": {
+                    "pressed=false,facing=north": { "model": "infinitybuttons:block/secret_buttons/test_crate_off" },
+                    "pressed=true,facing=north": { "model": "infinitybuttons:block/secret_buttons/test_crate_ok" }
+                  }
+                }
+                """
+        ).getAsJsonObject();
+        List<String> validCrateFailures = new ArrayList<>();
+        assertTrue(validateMultiFaceSecretButtonBlockstate(
+                "valid_crate.json", validCrateBs, syntheticModels, validCrateFailures));
+        assertTrue(validCrateFailures.isEmpty(),
+                () -> "Expected valid cube_bottom_top secret button to pass, got: " + validCrateFailures);
+
+        JsonObject validPlankBs = JsonParser.parseString(
+                """
+                {
+                  "variants": {
+                    "pressed=false,facing=north": { "model": "infinitybuttons:block/secret_buttons/test_plank_off" },
+                    "pressed=true,facing=north": { "model": "infinitybuttons:block/secret_buttons/test_plank_ok" }
+                  }
+                }
+                """
+        ).getAsJsonObject();
+        List<String> validPlankFailures = new ArrayList<>();
+        assertFalse(validateMultiFaceSecretButtonBlockstate(
+                "valid_plank.json", validPlankBs, syntheticModels, validPlankFailures));
+        assertTrue(validPlankFailures.isEmpty(),
+                () -> "Expected single-face plank secret button to pass, got: " + validPlankFailures);
+
+        JsonObject badOrientableBs = JsonParser.parseString(
+                """
+                {
+                  "variants": {
+                    "pressed=false,facing=north": { "model": "infinitybuttons:block/secret_buttons/test_orientable_off" },
+                    "pressed=true,facing=north": { "model": "infinitybuttons:block/secret_buttons/test_orientable_bad" }
+                  }
+                }
+                """
+        ).getAsJsonObject();
+        List<String> badOrientableFailures = new ArrayList<>();
+        assertTrue(validateMultiFaceSecretButtonBlockstate(
+                "bad_orientable.json", badOrientableBs, syntheticModels, badOrientableFailures));
+        assertTrue(badOrientableFailures.stream().anyMatch(msg -> msg.contains("plank_secret_button")),
+                "Expected bad orientable pressed model to be flagged, got: " + badOrientableFailures);
+
+        JsonObject badCrateBs = JsonParser.parseString(
+                """
+                {
+                  "variants": {
+                    "pressed=false,facing=north": { "model": "infinitybuttons:block/secret_buttons/test_crate_off" },
+                    "pressed=true,facing=north": { "model": "infinitybuttons:block/secret_buttons/test_crate_bad" }
+                  }
+                }
+                """
+        ).getAsJsonObject();
+        List<String> badCrateFailures = new ArrayList<>();
+        assertTrue(validateMultiFaceSecretButtonBlockstate(
+                "bad_crate.json", badCrateBs, syntheticModels, badCrateFailures));
+        assertTrue(badCrateFailures.stream().anyMatch(msg -> msg.contains("plank_secret_button")),
+                "Expected bad cube_bottom_top pressed model to be flagged, got: " + badCrateFailures);
+
+        JsonObject badExternalCrateBs = JsonParser.parseString(
+                """
+                {
+                  "variants": {
+                    "pressed=false,facing=north": { "model": "farmersdelight:block/carrot_crate" },
+                    "pressed=true,facing=north": { "model": "infinitybuttons:block/secret_buttons/test_crate_bad" }
+                  }
+                }
+                """
+        ).getAsJsonObject();
+        List<String> badExternalFailures = new ArrayList<>();
+        assertTrue(validateMultiFaceSecretButtonBlockstate(
+                "bad_external_crate.json", badExternalCrateBs, syntheticModels, badExternalFailures));
+        assertTrue(badExternalFailures.stream().anyMatch(msg -> msg.contains("plank_secret_button")),
+                "Expected bad external multi-face crate pressed model to be flagged, got: " + badExternalFailures);
+    }
+
+    private static boolean validateMultiFaceSecretButtonBlockstate(
+            String fileName,
+            JsonObject blockstateJson,
+            Map<String, JsonObject> allModels,
+            List<String> failures
+    ) {
+        if (!blockstateJson.has("variants") || !blockstateJson.get("variants").isJsonObject()) {
+            return false;
+        }
+        JsonObject variants = blockstateJson.getAsJsonObject("variants");
+        Set<String> unpressedModels = new TreeSet<>();
+        Set<String> pressedModels = new TreeSet<>();
+
+        for (Map.Entry<String, JsonElement> entry : variants.entrySet()) {
+            Map<String, String> props = parseVariantKeyProperties(entry.getKey());
+            String pressed = props.get("pressed");
+            if ("false".equals(pressed)) {
+                collectApplyModelRefs(entry.getValue(), unpressedModels);
+            } else if ("true".equals(pressed)) {
+                collectApplyModelRefs(entry.getValue(), pressedModels);
+            }
+        }
+        if (unpressedModels.isEmpty() || pressedModels.isEmpty()) {
+            return false;
+        }
+
+        boolean isMultiFace = false;
+        for (String unpressedModel : unpressedModels) {
+            if (isMultiFaceUnpressedModel(unpressedModel, allModels)) {
+                isMultiFace = true;
+                break;
+            }
+        }
+        if (!isMultiFace) {
+            return false;
+        }
+
+        for (String pressedModel : pressedModels) {
+            if (inheritsParentModel(pressedModel, SINGLE_SLOT_PLANK_SECRET_BUTTON_PARENT, allModels)) {
+                failures.add(fileName + ": multi-face secret button pressed=true model '" + pressedModel
+                        + "' must not inherit single-slot '" + SINGLE_SLOT_PLANK_SECRET_BUTTON_PARENT + "'");
+            }
+        }
+        return true;
+    }
+
+    private static void collectApplyModelRefs(JsonElement applyElement, Set<String> out) {
+        if (applyElement.isJsonArray()) {
+            for (JsonElement elem : applyElement.getAsJsonArray()) {
+                collectApplyModelRefs(elem, out);
+            }
+        } else if (applyElement.isJsonObject()) {
+            JsonObject obj = applyElement.getAsJsonObject();
+            if (obj.has("model") && obj.get("model").isJsonPrimitive()
+                    && obj.get("model").getAsJsonPrimitive().isString()) {
+                out.add(obj.get("model").getAsString());
+            }
+        }
+    }
+
+    private static boolean isMultiFaceUnpressedModel(String modelRef, Map<String, JsonObject> allModels) {
+        if (KNOWN_MULTIFACE_EXTERNAL_MODELS.contains(modelRef)) {
+            return true;
+        }
+        if (!modelRef.startsWith(MOD_PREFIX)) {
+            return false;
+        }
+        Set<String> visited = new HashSet<>();
+        String current = modelRef.substring(MOD_PREFIX.length());
+        while (current != null && visited.add(current)) {
+            JsonObject data = allModels.get(current);
+            if (data == null || !data.has("parent") || !data.get("parent").isJsonPrimitive()
+                    || !data.get("parent").getAsJsonPrimitive().isString()) {
+                return false;
+            }
+            String parent = data.get("parent").getAsString();
+            if (MULTIFACE_VANILLA_PARENTS.contains(parent)) {
+                return true;
+            }
+            if (parent.startsWith(MOD_PREFIX)) {
+                current = parent.substring(MOD_PREFIX.length());
+            } else {
+                return false;
+            }
+        }
+        return false;
+    }
+
+    private static boolean inheritsParentModel(
+            String modelRef,
+            String targetParentRef,
+            Map<String, JsonObject> allModels
+    ) {
+        if (targetParentRef.equals(modelRef)) {
+            return true;
+        }
+        if (!modelRef.startsWith(MOD_PREFIX)) {
+            return false;
+        }
+        Set<String> visited = new HashSet<>();
+        String current = modelRef.substring(MOD_PREFIX.length());
+        while (current != null && visited.add(current)) {
+            JsonObject data = allModels.get(current);
+            if (data == null || !data.has("parent") || !data.get("parent").isJsonPrimitive()
+                    || !data.get("parent").getAsJsonPrimitive().isString()) {
+                return false;
+            }
+            String parent = data.get("parent").getAsString();
+            if (targetParentRef.equals(parent)) {
+                return true;
+            }
+            if (parent.startsWith(MOD_PREFIX)) {
+                current = parent.substring(MOD_PREFIX.length());
+            } else {
+                return false;
+            }
+        }
+        return false;
     }
 
     private static Map<String, String> parseVariantKeyProperties(String variantKey) {
