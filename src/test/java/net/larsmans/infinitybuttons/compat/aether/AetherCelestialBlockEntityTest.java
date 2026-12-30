@@ -184,4 +184,58 @@ class AetherCelestialBlockEntityTest {
                     "CHEST_MIMIC does not emit afterglow particles after release");
         }
     }
+
+    @Test
+    void testAetherAltarSpinContinuityAcrossHighAmbientTicksAndWrap() {
+        AetherCelestialButton altar = constructTestBlock(
+                () -> new AetherCelestialButton(
+                        AetherCelestialButton.createProperties(AetherCelestialButton.Variant.AETHER_ALTAR),
+                        AetherCelestialButton.Variant.AETHER_ALTAR
+                )
+        );
+        BlockEntityType<AetherCelestialBlockEntity> type = constructTestBlockEntityType(altar);
+        BlockPos pos = BlockPos.ZERO;
+        BlockState unpressed = altar.defaultBlockState().setValue(AbstractButton.PRESSED, false);
+        BlockState pressed = unpressed.setValue(AbstractButton.PRESSED, true);
+        RecordingClientLevel level = RecordingClientLevel.create(Level.OVERWORLD, 0L, 23L);
+
+        AetherCelestialBlockEntity be = new AetherCelestialBlockEntity(type, pos, unpressed);
+        for (int i = 0; i < 71990; i++) {
+            AetherCelestialBlockEntity.clientTick(level, pos, unpressed, be);
+        }
+
+        Float prevSpin = null;
+        for (int tick = 0; tick < 60; tick++) {
+            boolean isPressed = tick >= 5 && tick < 25;
+            AetherCelestialBlockEntity.clientTick(level, pos, isPressed ? pressed : unpressed, be);
+            for (float pt : new float[]{0.25f, 0.5f, 0.75f, 1.0f}) {
+                AetherCelestialAnimation.AetherCelestialPose pose = AetherCelestialAnimation.solvePose(
+                        AetherCelestialButton.Variant.AETHER_ALTAR,
+                        be.getInterpolatedProgress(pt),
+                        be.getInterpolatedPhaseTicks(pt),
+                        be.getInterpolatedAmbientTicks(pt),
+                        isPressed,
+                        be.getAfterglowFactor(pt),
+                        be.getInterpolatedSpinPhaseDeg(pt),
+                        be.getInterpolatedWavePhaseCycles(pt)
+                );
+                if (prevSpin != null) {
+                    float signedDelta = shortestSignedAngleDeltaDeg(prevSpin, pose.accentSpinDeg());
+                    assertTrue(signedDelta >= -1.0e-3f && signedDelta <= 1.3f,
+                            "Aether altar spin must not explode or reverse on press/release: " + signedDelta);
+                }
+                prevSpin = pose.accentSpinDeg();
+            }
+        }
+    }
+
+    private static float shortestSignedAngleDeltaDeg(float fromDeg, float toDeg) {
+        float diff = (toDeg - fromDeg) % 360.0f;
+        if (diff > 180.0f) {
+            diff -= 360.0f;
+        } else if (diff < -180.0f) {
+            diff += 360.0f;
+        }
+        return diff;
+    }
 }

@@ -139,9 +139,37 @@ public final class AnimationMath {
      */
     public static float breathingWave(float ticks, float periodTicks) {
         float period = Float.isNaN(periodTicks) ? 1.0f : Math.max(1.0f, periodTicks);
-        double phase = (ticks / period) * Math.PI * 2.0;
+        return breathingWaveFromCycles(ticks / period);
+    }
+
+    /**
+     * Smoothstep-shaped nonlinear breathing wave in {@code [0, 1]} evaluated from a continuous
+     * phase measured in cycles ({@code 1.0f} equals one complete period).
+     * Non-finite inputs safely return {@code 0.0f}.
+     */
+    public static float breathingWaveFromCycles(float phaseCycles) {
+        if (!Float.isFinite(phaseCycles)) {
+            return 0.0f;
+        }
+        double wrapped = phaseCycles - Math.floor(phaseCycles);
+        double phase = wrapped * Math.PI * 2.0;
         double base = 0.5 - 0.5 * Math.cos(phase);
         return clamp01((float) (base * base * (3.0 - 2.0 * base)));
+    }
+
+    /**
+     * Normalizes an angle in degrees into {@code [0.0f, 360.0f)}.
+     * Non-finite inputs safely return {@code 0.0f}.
+     */
+    public static float wrapDegrees360(float degrees) {
+        if (!Float.isFinite(degrees)) {
+            return 0.0f;
+        }
+        float wrapped = degrees % 360.0f;
+        if (wrapped < 0.0f) {
+            wrapped += 360.0f;
+        }
+        return wrapped >= 360.0f ? 0.0f : wrapped;
     }
 
     /**

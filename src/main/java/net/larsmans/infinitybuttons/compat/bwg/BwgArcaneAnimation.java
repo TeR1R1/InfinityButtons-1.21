@@ -47,7 +47,7 @@ public final class BwgArcaneAnimation {
     }
 
     /**
-     * Solves the animated pose for a BWG enchanted imbued or frosted amber button.
+     * Solves the animated pose for a BWG enchanted imbued or frosted amber button using constant-rate fallback phases.
      */
     public static BwgArcanePose solvePose(
             BwgArcaneButton.Variant variant,
@@ -57,20 +57,37 @@ public final class BwgArcaneAnimation {
             boolean pressed,
             float afterglowFactor
     ) {
+        float amb = Float.isFinite(ambientTicks) ? Math.max(0.0f, ambientTicks) : 0.0f;
+        return solvePose(variant, progress, phaseTicks, amb, pressed, afterglowFactor, amb * 2.2f, 0.0f);
+    }
+
+    /**
+     * Solves the animated pose for a BWG enchanted imbued or frosted amber button using continuous integrated phases.
+     */
+    public static BwgArcanePose solvePose(
+            BwgArcaneButton.Variant variant,
+            float progress,
+            float phaseTicks,
+            float ambientTicks,
+            boolean pressed,
+            float afterglowFactor,
+            float spinPhaseDeg,
+            float wavePhaseCycles
+    ) {
         float p = clamp01(progress);
-        float t = Math.max(0.0f, phaseTicks);
-        float amb = Math.max(0.0f, ambientTicks);
+        float t = Float.isFinite(phaseTicks) ? Math.max(0.0f, phaseTicks) : 0.0f;
+        float amb = Float.isFinite(ambientTicks) ? Math.max(0.0f, ambientTicks) : 0.0f;
         float glowTail = clamp01(afterglowFactor);
 
         return switch (variant) {
             case BLUE_ENCHANTED_IMBUED, GREEN_ENCHANTED_IMBUED ->
-                    solveEnchantedImbuedPose(p, t, amb, pressed, glowTail);
+                    solveEnchantedImbuedPose(p, t, amb, pressed, glowTail, spinPhaseDeg);
             case FROSTED_AMBER -> solveFrostedAmberPose(p, t, amb, pressed, glowTail);
         };
     }
 
     private static BwgArcanePose solveEnchantedImbuedPose(
-            float p, float t, float amb, boolean pressed, float glowTail
+            float p, float t, float amb, boolean pressed, float glowTail, float spinPhaseDeg
     ) {
         float breath = breathingWave(amb, 46.0f);
         float easedPress = pressed ? easeOutBack(p, 1.35f) : easeInOutCubic(p);
@@ -89,7 +106,7 @@ public final class BwgArcaneAnimation {
 
         float glowAlpha = clamp01(0.38f + 0.22f * breath + 0.42f * p + 0.20f * glowTail);
         float accentLiftPx = 0.16f * breath + 0.42f * easeInOutCubic(p) + 0.16f * glowTail;
-        float accentSpinDeg = (amb * (pressed ? 4.4f : 2.2f) + p * 75.0f) % 360.0f;
+        float accentSpinDeg = AnimationMath.wrapDegrees360(spinPhaseDeg + p * 75.0f);
 
         return new BwgArcanePose(heightPx, scaleXZ, scaleY, tiltX, tiltZ, glowAlpha, accentLiftPx, accentSpinDeg);
     }

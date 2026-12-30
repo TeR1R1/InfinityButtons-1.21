@@ -5,6 +5,7 @@ import net.larsmans.infinitybuttons.compat.core.AbstractAnimatedCompatBlockEntit
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -59,6 +60,31 @@ public class BopFantasyBlockEntity extends AbstractAnimatedCompatBlockEntity {
             case ROSE_QUARTZ -> 0.26f;
             case FLESH -> 0.11f;
             case BRIMSTONE_FUMAROLE -> 0.22f;
+        };
+    }
+
+    @Override
+    protected float getSpinVelocityDegPerTick(
+            BlockState state,
+            boolean pressed,
+            float progress,
+            float afterglowFactor
+    ) {
+        return switch (resolveVariant(state)) {
+            case ROSE_QUARTZ -> 1.6f * progress;
+            case GLOWSHROOM, FLESH, BRIMSTONE_FUMAROLE -> 0.0f;
+        };
+    }
+
+    @Override
+    protected float getWaveFrequencyCyclesPerTick(
+            BlockState state,
+            boolean pressed,
+            float progress
+    ) {
+        return switch (resolveVariant(state)) {
+            case FLESH -> Mth.lerp(progress, 1.0f / 36.0f, 1.0f / 22.0f);
+            case GLOWSHROOM, ROSE_QUARTZ, BRIMSTONE_FUMAROLE -> 0.0f;
         };
     }
 

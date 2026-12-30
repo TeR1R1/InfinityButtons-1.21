@@ -6,6 +6,7 @@ import net.larsmans.infinitybuttons.compat.core.AbstractAnimatedCompatButton;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -61,6 +62,31 @@ public class BumblezoneAnimatedBlockEntity extends AbstractAnimatedCompatBlockEn
             case GLISTERING_HONEY_CRYSTAL -> 0.22f;
             case ROYAL_JELLY -> 0.09f;
             case LUMINESCENT_WAX -> 0.28f;
+        };
+    }
+
+    @Override
+    protected float getSpinVelocityDegPerTick(
+            BlockState state,
+            boolean pressed,
+            float progress,
+            float afterglowFactor
+    ) {
+        return switch (resolveVariant(state)) {
+            case GLISTERING_HONEY_CRYSTAL -> 1.4f + 2.2f * progress;
+            case ROYAL_JELLY, LUMINESCENT_WAX -> 0.0f;
+        };
+    }
+
+    @Override
+    protected float getWaveFrequencyCyclesPerTick(
+            BlockState state,
+            boolean pressed,
+            float progress
+    ) {
+        return switch (resolveVariant(state)) {
+            case LUMINESCENT_WAX -> Mth.lerp(progress, 1.0f / 52.0f, 1.0f / 28.0f);
+            case GLISTERING_HONEY_CRYSTAL, ROYAL_JELLY -> 0.0f;
         };
     }
 

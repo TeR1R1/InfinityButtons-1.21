@@ -68,6 +68,19 @@ public class DeeperDarkerBlockEntity extends AbstractAnimatedCompatBlockEntity {
     }
 
     @Override
+    protected float getSpinVelocityDegPerTick(
+            BlockState state,
+            boolean pressed,
+            float progress,
+            float afterglowFactor
+    ) {
+        return switch (resolveVariant(state)) {
+            case SCULK_TRANSMITTER -> 2.4f * progress;
+            case SCULK_JAW, POROUS_SCULK_GLEAM, ANCIENT_VASE -> 0.0f;
+        };
+    }
+
+    @Override
     protected void spawnActiveAndAfterglowParticles(
             Level level,
             BlockPos pos,

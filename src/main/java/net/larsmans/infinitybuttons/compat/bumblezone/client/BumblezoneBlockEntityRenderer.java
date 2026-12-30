@@ -96,7 +96,9 @@ public class BumblezoneBlockEntityRenderer extends AbstractCompatBlockEntityRend
                             blockEntity.getInterpolatedPhaseTicks(partialTick),
                             blockEntity.getInterpolatedAmbientTicks(partialTick),
                             pressed,
-                            afterglow
+                            afterglow,
+                            blockEntity.getInterpolatedSpinPhaseDeg(partialTick),
+                            blockEntity.getInterpolatedWavePhaseCycles(partialTick)
                     )
                     : BumblezoneAnimation.BumblezonePose.restFor(variant);
         }

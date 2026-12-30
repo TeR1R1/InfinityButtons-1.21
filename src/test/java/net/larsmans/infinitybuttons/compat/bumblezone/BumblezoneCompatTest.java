@@ -157,4 +157,93 @@ class BumblezoneCompatTest {
         assertTrue(crystalBe.isPressedState());
         assertTrue(crystalBe.getInterpolatedProgress(1.0f) > 0.0f);
     }
+
+    @Test
+    void testHoneyCrystalSpinAndLuminescentWaxWaveContinuityAtHighAmbientTicks() {
+        BumblezoneAnimatedButton crystal = (BumblezoneAnimatedButton) TestBlockFactory.constructCompatTestBlock(
+                BumblezoneBlocks.GLISTERING_HONEY_CRYSTAL_BUTTON
+        );
+        BumblezoneAnimatedButton wax = (BumblezoneAnimatedButton) TestBlockFactory.constructCompatTestBlock(
+                BumblezoneBlocks.LUMINESCENT_WAX_BUTTON
+        );
+        BlockEntityType<BumblezoneAnimatedBlockEntity> type = constructTestBlockEntityType(crystal, wax);
+        BlockPos pos = BlockPos.ZERO;
+        RecordingClientLevel level = RecordingClientLevel.create(Level.OVERWORLD, 0L, 17L);
+
+        // Honey Crystal: advance to ambientTicks = 71990 (near wrap), then press, hold, release across 72000 wrap
+        BlockState crystalUnpressed = crystal.defaultBlockState().setValue(AbstractButton.PRESSED, false);
+        BlockState crystalPressed = crystalUnpressed.setValue(AbstractButton.PRESSED, true);
+        BumblezoneAnimatedBlockEntity crystalBe = new BumblezoneAnimatedBlockEntity(type, pos, crystalUnpressed);
+        for (int i = 0; i < 71990; i++) {
+            BumblezoneAnimatedBlockEntity.clientTick(level, pos, crystalUnpressed, crystalBe);
+        }
+
+        Float prevSpin = null;
+        for (int tick = 0; tick < 60; tick++) {
+            boolean pressed = tick >= 5 && tick < 25;
+            BlockState state = pressed ? crystalPressed : crystalUnpressed;
+            BumblezoneAnimatedBlockEntity.clientTick(level, pos, state, crystalBe);
+            for (float pt : new float[]{0.25f, 0.5f, 0.75f, 1.0f}) {
+                BumblezoneAnimation.BumblezonePose pose = BumblezoneAnimation.solvePose(
+                        BumblezoneAnimatedButton.Variant.GLISTERING_HONEY_CRYSTAL,
+                        crystalBe.getInterpolatedProgress(pt),
+                        crystalBe.getInterpolatedPhaseTicks(pt),
+                        crystalBe.getInterpolatedAmbientTicks(pt),
+                        pressed,
+                        crystalBe.getAfterglowFactor(pt),
+                        crystalBe.getInterpolatedSpinPhaseDeg(pt),
+                        crystalBe.getInterpolatedWavePhaseCycles(pt)
+                );
+                if (prevSpin != null) {
+                    float signedDelta = shortestSignedAngleDeltaDeg(prevSpin, pose.accentSpinDeg());
+                    assertTrue(signedDelta >= -1.0e-3f && signedDelta <= 1.2f,
+                            "Honey crystal spin must advance smoothly without spin explosion or reversal: " + signedDelta);
+                }
+                prevSpin = pose.accentSpinDeg();
+            }
+        }
+
+        // Luminescent Wax: advance to ambientTicks = 10000, toggle ON and OFF, verify continuous glowAlpha
+        BlockState waxUnpressed = wax.defaultBlockState().setValue(AbstractButton.PRESSED, false);
+        BlockState waxPressed = waxUnpressed.setValue(AbstractButton.PRESSED, true);
+        BumblezoneAnimatedBlockEntity waxBe = new BumblezoneAnimatedBlockEntity(type, pos, waxUnpressed);
+        for (int i = 0; i < 10000; i++) {
+            BumblezoneAnimatedBlockEntity.clientTick(level, pos, waxUnpressed, waxBe);
+        }
+
+        Float prevGlow = null;
+        for (int tick = 0; tick < 50; tick++) {
+            boolean pressed = tick >= 5 && tick < 25;
+            BlockState state = pressed ? waxPressed : waxUnpressed;
+            BumblezoneAnimatedBlockEntity.clientTick(level, pos, state, waxBe);
+            for (float pt : new float[]{0.25f, 0.5f, 0.75f, 1.0f}) {
+                BumblezoneAnimation.BumblezonePose pose = BumblezoneAnimation.solvePose(
+                        BumblezoneAnimatedButton.Variant.LUMINESCENT_WAX,
+                        waxBe.getInterpolatedProgress(pt),
+                        waxBe.getInterpolatedPhaseTicks(pt),
+                        waxBe.getInterpolatedAmbientTicks(pt),
+                        pressed,
+                        waxBe.getAfterglowFactor(pt),
+                        waxBe.getInterpolatedSpinPhaseDeg(pt),
+                        waxBe.getInterpolatedWavePhaseCycles(pt)
+                );
+                if (prevGlow != null) {
+                    float deltaGlow = Math.abs(pose.glowAlpha() - prevGlow);
+                    assertTrue(deltaGlow <= 0.10f,
+                            "Luminescent wax glowAlpha must remain continuous across toggle edges: " + deltaGlow);
+                }
+                prevGlow = pose.glowAlpha();
+            }
+        }
+    }
+
+    private static float shortestSignedAngleDeltaDeg(float fromDeg, float toDeg) {
+        float diff = (toDeg - fromDeg) % 360.0f;
+        if (diff > 180.0f) {
+            diff -= 360.0f;
+        } else if (diff < -180.0f) {
+            diff += 360.0f;
+        }
+        return diff;
+    }
 }

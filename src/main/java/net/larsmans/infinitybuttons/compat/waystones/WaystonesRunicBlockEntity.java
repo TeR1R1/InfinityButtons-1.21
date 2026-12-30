@@ -61,6 +61,19 @@ public class WaystonesRunicBlockEntity extends AbstractAnimatedCompatBlockEntity
     }
 
     @Override
+    protected float getSpinVelocityDegPerTick(
+            BlockState state,
+            boolean pressed,
+            float progress,
+            float afterglowFactor
+    ) {
+        return switch (resolveVariant(state)) {
+            case SHARESTONE, PORTSTONE -> 2.2f * (progress + 0.4f * afterglowFactor);
+            case WAYSTONE, DEEPSLATE_WAYSTONE, BLACKSTONE_WAYSTONE, END_STONE_WAYSTONE, WARP_PLATE_LOCK -> 0.0f;
+        };
+    }
+
+    @Override
     protected void spawnActiveAndAfterglowParticles(
             Level level,
             BlockPos pos,

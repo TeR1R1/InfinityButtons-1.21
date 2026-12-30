@@ -101,7 +101,9 @@ public class EternalStarlightBlockEntityRenderer
                             blockEntity.getInterpolatedPhaseTicks(partialTick),
                             blockEntity.getInterpolatedAmbientTicks(partialTick),
                             pressed,
-                            afterglow
+                            afterglow,
+                            blockEntity.getInterpolatedSpinPhaseDeg(partialTick),
+                            blockEntity.getInterpolatedWavePhaseCycles(partialTick)
                     )
                     : EternalStarlightAnimation.EternalStarlightPose.restFor(variant);
         }

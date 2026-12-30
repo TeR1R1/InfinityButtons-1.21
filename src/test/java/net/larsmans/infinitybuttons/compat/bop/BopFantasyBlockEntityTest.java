@@ -239,4 +239,98 @@ class BopFantasyBlockEntityTest {
             case BRIMSTONE_FUMAROLE -> assertTrue(observed.contains(ParticleTypes.CAMPFIRE_COSY_SMOKE));
         }
     }
+
+    @Test
+    void testRoseQuartzSpinAndFleshHeartbeatContinuityAtHighAmbientTicks() {
+        // Rose Quartz: cross 360-degree spin wrap and ambientTicks=72000 wrap across toggle transitions
+        BopFantasyButton roseQuartz = constructTestBlock(
+                () -> new BopFantasyButton(
+                        BopFantasyButton.createProperties(BopFantasyButton.Variant.ROSE_QUARTZ),
+                        BopFantasyButton.Variant.ROSE_QUARTZ
+                )
+        );
+        BlockEntityType<BopFantasyBlockEntity> rqType = constructTestBlockEntityType(roseQuartz);
+        BlockPos pos = BlockPos.ZERO;
+        BlockState rqUnpressed = roseQuartz.defaultBlockState().setValue(AbstractButton.PRESSED, false);
+        BlockState rqPressed = rqUnpressed.setValue(AbstractButton.PRESSED, true);
+        RecordingClientLevel level = RecordingClientLevel.create(Level.OVERWORLD, 0L, 73L);
+
+        BopFantasyBlockEntity rqBe = new BopFantasyBlockEntity(rqType, pos, rqUnpressed);
+        for (int i = 0; i < 71990; i++) {
+            BopFantasyBlockEntity.clientTick(level, pos, rqUnpressed, rqBe);
+        }
+
+        Float prevSpin = null;
+        for (int tick = 0; tick < 280; tick++) {
+            boolean isPressed = (tick >= 5 && tick < 240) || (tick >= 250 && tick < 260);
+            BopFantasyBlockEntity.clientTick(level, pos, isPressed ? rqPressed : rqUnpressed, rqBe);
+            for (float pt : new float[]{0.25f, 0.5f, 0.75f, 1.0f}) {
+                BopFantasyAnimation.FantasyButtonPose pose = BopFantasyAnimation.solvePose(
+                        BopFantasyButton.Variant.ROSE_QUARTZ,
+                        rqBe.getInterpolatedProgress(pt),
+                        rqBe.getInterpolatedPhaseTicks(pt),
+                        rqBe.getInterpolatedAmbientTicks(pt),
+                        isPressed,
+                        rqBe.getAfterglowFactor(pt),
+                        rqBe.getInterpolatedSpinPhaseDeg(pt),
+                        rqBe.getInterpolatedWavePhaseCycles(pt)
+                );
+                if (prevSpin != null) {
+                    float delta = Math.abs(shortestSignedAngleDeltaDeg(prevSpin, pose.accentSpinDeg()));
+                    assertTrue(delta <= 2.5f,
+                            "Rose quartz spin must not jump across 360-degree wrap: " + delta);
+                }
+                prevSpin = pose.accentSpinDeg();
+            }
+        }
+
+        // Flesh: advance to ambientTicks = 10000, press/release and assert smooth heartbeat glow continuity
+        BopFantasyButton flesh = constructTestBlock(
+                () -> new BopFantasyButton(
+                        BopFantasyButton.createProperties(BopFantasyButton.Variant.FLESH),
+                        BopFantasyButton.Variant.FLESH
+                )
+        );
+        BlockEntityType<BopFantasyBlockEntity> fleshType = constructTestBlockEntityType(flesh);
+        BlockState fleshUnpressed = flesh.defaultBlockState().setValue(AbstractButton.PRESSED, false);
+        BlockState fleshPressed = fleshUnpressed.setValue(AbstractButton.PRESSED, true);
+        BopFantasyBlockEntity fleshBe = new BopFantasyBlockEntity(fleshType, pos, fleshUnpressed);
+        for (int i = 0; i < 10000; i++) {
+            BopFantasyBlockEntity.clientTick(level, pos, fleshUnpressed, fleshBe);
+        }
+
+        Float prevGlow = null;
+        for (int tick = 0; tick < 60; tick++) {
+            boolean isPressed = tick >= 5 && tick < 30;
+            BopFantasyBlockEntity.clientTick(level, pos, isPressed ? fleshPressed : fleshUnpressed, fleshBe);
+            for (float pt : new float[]{0.25f, 0.5f, 0.75f, 1.0f}) {
+                BopFantasyAnimation.FantasyButtonPose pose = BopFantasyAnimation.solvePose(
+                        BopFantasyButton.Variant.FLESH,
+                        fleshBe.getInterpolatedProgress(pt),
+                        fleshBe.getInterpolatedPhaseTicks(pt),
+                        fleshBe.getInterpolatedAmbientTicks(pt),
+                        isPressed,
+                        fleshBe.getAfterglowFactor(pt),
+                        fleshBe.getInterpolatedSpinPhaseDeg(pt),
+                        fleshBe.getInterpolatedWavePhaseCycles(pt)
+                );
+                if (prevGlow != null) {
+                    float deltaGlow = Math.abs(pose.glowAlpha() - prevGlow);
+                    assertTrue(deltaGlow <= 0.12f,
+                            "Flesh heartbeat glowAlpha must remain continuous across press/release edges: " + deltaGlow);
+                }
+                prevGlow = pose.glowAlpha();
+            }
+        }
+    }
+
+    private static float shortestSignedAngleDeltaDeg(float fromDeg, float toDeg) {
+        float diff = (toDeg - fromDeg) % 360.0f;
+        if (diff > 180.0f) {
+            diff -= 360.0f;
+        } else if (diff < -180.0f) {
+            diff += 360.0f;
+        }
+        return diff;
+    }
 }

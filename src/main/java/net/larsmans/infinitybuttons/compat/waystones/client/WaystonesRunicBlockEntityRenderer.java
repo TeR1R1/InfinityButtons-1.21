@@ -96,7 +96,9 @@ public class WaystonesRunicBlockEntityRenderer extends AbstractCompatBlockEntity
                             blockEntity.getInterpolatedPhaseTicks(partialTick),
                             blockEntity.getInterpolatedAmbientTicks(partialTick),
                             pressed,
-                            afterglow
+                            afterglow,
+                            blockEntity.getInterpolatedSpinPhaseDeg(partialTick),
+                            blockEntity.getInterpolatedWavePhaseCycles(partialTick)
                     )
                     : WaystonesRunicAnimation.RunicButtonPose.restFor(variant);
         }

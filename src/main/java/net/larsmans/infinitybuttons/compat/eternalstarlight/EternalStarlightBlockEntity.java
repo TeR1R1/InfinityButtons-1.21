@@ -60,6 +60,19 @@ public class EternalStarlightBlockEntity extends AbstractAnimatedCompatBlockEnti
     }
 
     @Override
+    protected float getSpinVelocityDegPerTick(
+            BlockState state,
+            boolean pressed,
+            float progress,
+            float afterglowFactor
+    ) {
+        return switch (resolveVariant(state)) {
+            case ECLIPSE_CORE -> 2.2f + 3.0f * progress;
+            case BLUE_STARLIGHT_CRYSTAL, RED_STARLIGHT_CRYSTAL, BLAZING_STARCORE -> 0.0f;
+        };
+    }
+
+    @Override
     protected void spawnActiveAndAfterglowParticles(
             Level level,
             BlockPos pos,

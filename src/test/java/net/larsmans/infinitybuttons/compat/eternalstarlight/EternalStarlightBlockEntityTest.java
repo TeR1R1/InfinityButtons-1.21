@@ -311,4 +311,61 @@ class EternalStarlightBlockEntityTest {
             assertTrue(serverLevel.particles().isEmpty(), "Server level must never emit particles");
         }
     }
+
+    @Test
+    void testEclipseCoreSpinContinuityAcrossHighAmbientTicksAndWrap() {
+        EternalStarlightButton eclipseCore = constructTestBlock(
+                () -> new EternalStarlightButton(
+                        TestBlockFactory.withTestId(
+                                EternalStarlightButton.createProperties(EternalStarlightButton.Variant.ECLIPSE_CORE),
+                                EternalStarlightButton.Variant.ECLIPSE_CORE.blockId()
+                        ),
+                        EternalStarlightButton.Variant.ECLIPSE_CORE
+                )
+        );
+        BlockEntityType<EternalStarlightBlockEntity> type = constructTestBlockEntityType(eclipseCore);
+        BlockPos pos = BlockPos.ZERO;
+        BlockState unpressed = eclipseCore.defaultBlockState().setValue(AbstractButton.PRESSED, false);
+        BlockState pressed = unpressed.setValue(AbstractButton.PRESSED, true);
+        RecordingClientLevel level = RecordingClientLevel.create(Level.OVERWORLD, 0L, 31L);
+
+        EternalStarlightBlockEntity be = new EternalStarlightBlockEntity(type, pos, unpressed);
+        for (int i = 0; i < 71990; i++) {
+            EternalStarlightBlockEntity.clientTick(level, pos, unpressed, be);
+        }
+
+        Float prevSpin = null;
+        for (int tick = 0; tick < 60; tick++) {
+            boolean isPressed = tick >= 5 && tick < 25;
+            EternalStarlightBlockEntity.clientTick(level, pos, isPressed ? pressed : unpressed, be);
+            for (float pt : new float[]{0.25f, 0.5f, 0.75f, 1.0f}) {
+                EternalStarlightAnimation.EternalStarlightPose pose = EternalStarlightAnimation.solvePose(
+                        EternalStarlightButton.Variant.ECLIPSE_CORE,
+                        be.getInterpolatedProgress(pt),
+                        be.getInterpolatedPhaseTicks(pt),
+                        be.getInterpolatedAmbientTicks(pt),
+                        isPressed,
+                        be.getAfterglowFactor(pt),
+                        be.getInterpolatedSpinPhaseDeg(pt),
+                        be.getInterpolatedWavePhaseCycles(pt)
+                );
+                if (prevSpin != null) {
+                    float signedDelta = shortestSignedAngleDeltaDeg(prevSpin, pose.accentSpinDeg());
+                    assertTrue(signedDelta >= -1.0e-3f && signedDelta <= 1.6f,
+                            "Eclipse core spin must transition smoothly without teleportation: " + signedDelta);
+                }
+                prevSpin = pose.accentSpinDeg();
+            }
+        }
+    }
+
+    private static float shortestSignedAngleDeltaDeg(float fromDeg, float toDeg) {
+        float diff = (toDeg - fromDeg) % 360.0f;
+        if (diff > 180.0f) {
+            diff -= 360.0f;
+        } else if (diff < -180.0f) {
+            diff += 360.0f;
+        }
+        return diff;
+    }
 }

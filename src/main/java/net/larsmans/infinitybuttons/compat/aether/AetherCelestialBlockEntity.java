@@ -66,6 +66,19 @@ public class AetherCelestialBlockEntity extends AbstractAnimatedCompatBlockEntit
     }
 
     @Override
+    protected float getSpinVelocityDegPerTick(
+            BlockState state,
+            boolean pressed,
+            float progress,
+            float afterglowFactor
+    ) {
+        return switch (resolveVariant(state)) {
+            case AETHER_ALTAR -> 1.8f + 2.4f * progress;
+            case BLUE_AERCLOUD, CHEST_MIMIC -> 0.0f;
+        };
+    }
+
+    @Override
     protected void spawnActiveAndAfterglowParticles(
             Level level,
             BlockPos pos,

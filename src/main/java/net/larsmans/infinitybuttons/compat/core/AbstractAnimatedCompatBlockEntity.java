@@ -27,6 +27,8 @@ public abstract class AbstractAnimatedCompatBlockEntity extends BlockEntity {
     private static final float INITIAL_PHASE_TICKS = 40.0f;
     private static final float MAX_PHASE_TICKS = 1200.0f;
     private static final float AMBIENT_WRAP_TICKS = 72000.0f;
+    private static final float SPIN_PHASE_WRAP_DEG = 36000.0f;
+    private static final float WAVE_PHASE_WRAP_CYCLES = 1000.0f;
 
     private final BooleanProperty pressedProperty;
     private final int releaseAfterglowTicks;
@@ -38,6 +40,10 @@ public abstract class AbstractAnimatedCompatBlockEntity extends BlockEntity {
     private float phaseTicks;
     private float prevAmbientTicks;
     private float ambientTicks;
+    private float prevSpinPhaseDeg;
+    private float spinPhaseDeg;
+    private float prevWavePhaseCycles;
+    private float wavePhaseCycles;
     private boolean lastPressed;
     private int prevAfterglowTicks;
     private int afterglowTicks;
@@ -78,11 +84,14 @@ public abstract class AbstractAnimatedCompatBlockEntity extends BlockEntity {
         this.prevPhaseTicks = this.phaseTicks;
         this.prevAmbientTicks = this.ambientTicks;
         this.prevAfterglowTicks = this.afterglowTicks;
+        this.prevSpinPhaseDeg = this.spinPhaseDeg;
+        this.prevWavePhaseCycles = this.wavePhaseCycles;
 
         boolean pressed = state.hasProperty(this.pressedProperty)
                 && state.getValue(this.pressedProperty);
 
-        if (this.shouldAdvanceAmbientTicks(state, pressed)) {
+        boolean advanceAmbient = this.shouldAdvanceAmbientTicks(state, pressed);
+        if (advanceAmbient) {
             this.ambientTicks += 1.0f;
             if (this.ambientTicks > AMBIENT_WRAP_TICKS) {
                 this.ambientTicks -= AMBIENT_WRAP_TICKS;
@@ -113,6 +122,41 @@ public abstract class AbstractAnimatedCompatBlockEntity extends BlockEntity {
             this.afterglowTicks--;
         }
 
+        if (advanceAmbient) {
+            float afterglowFactor = this.releaseAfterglowTicks > 0
+                    ? Mth.clamp((float) this.afterglowTicks / (float) this.releaseAfterglowTicks, 0.0f, 1.0f)
+                    : 0.0f;
+            float spinVelocity = this.getSpinVelocityDegPerTick(state, pressed, this.animProgress, afterglowFactor);
+            if (Float.isFinite(spinVelocity) && spinVelocity != 0.0f) {
+                this.spinPhaseDeg += spinVelocity;
+                if (this.spinPhaseDeg >= SPIN_PHASE_WRAP_DEG) {
+                    float wraps = (float) Math.floor(this.spinPhaseDeg / SPIN_PHASE_WRAP_DEG) * SPIN_PHASE_WRAP_DEG;
+                    this.spinPhaseDeg -= wraps;
+                    this.prevSpinPhaseDeg -= wraps;
+                } else if (this.spinPhaseDeg < 0.0f) {
+                    float wraps = (float) Math.ceil(-this.spinPhaseDeg / SPIN_PHASE_WRAP_DEG) * SPIN_PHASE_WRAP_DEG;
+                    this.spinPhaseDeg += wraps;
+                    this.prevSpinPhaseDeg += wraps;
+                }
+            }
+
+            float waveFrequency = this.getWaveFrequencyCyclesPerTick(state, pressed, this.animProgress);
+            if (Float.isFinite(waveFrequency) && waveFrequency != 0.0f) {
+                this.wavePhaseCycles += waveFrequency;
+                if (this.wavePhaseCycles >= WAVE_PHASE_WRAP_CYCLES) {
+                    float wraps = (float) Math.floor(this.wavePhaseCycles / WAVE_PHASE_WRAP_CYCLES)
+                            * WAVE_PHASE_WRAP_CYCLES;
+                    this.wavePhaseCycles -= wraps;
+                    this.prevWavePhaseCycles -= wraps;
+                } else if (this.wavePhaseCycles < 0.0f) {
+                    float wraps = (float) Math.ceil(-this.wavePhaseCycles / WAVE_PHASE_WRAP_CYCLES)
+                            * WAVE_PHASE_WRAP_CYCLES;
+                    this.wavePhaseCycles += wraps;
+                    this.prevWavePhaseCycles += wraps;
+                }
+            }
+        }
+
         if (level.isClientSide && (pressed || this.afterglowTicks > 0)
                 && ButtonFeedbackHelper.areInteractionParticlesEnabled()
                 && ButtonFeedbackHelper.resolveScaledParticleCount(1) > 0) {
@@ -132,6 +176,23 @@ public abstract class AbstractAnimatedCompatBlockEntity extends BlockEntity {
 
     protected abstract float getReleaseSpeed(BlockState state);
 
+    protected float getSpinVelocityDegPerTick(
+            BlockState state,
+            boolean pressed,
+            float progress,
+            float afterglowFactor
+    ) {
+        return 0.0f;
+    }
+
+    protected float getWaveFrequencyCyclesPerTick(
+            BlockState state,
+            boolean pressed,
+            float progress
+    ) {
+        return 0.0f;
+    }
+
     protected void spawnActiveAndAfterglowParticles(
             Level level,
             BlockPos pos,
@@ -150,6 +211,14 @@ public abstract class AbstractAnimatedCompatBlockEntity extends BlockEntity {
 
     public float getInterpolatedAmbientTicks(float partialTick) {
         return Mth.lerp(partialTick, this.prevAmbientTicks, this.ambientTicks);
+    }
+
+    public float getInterpolatedSpinPhaseDeg(float partialTick) {
+        return Mth.lerp(partialTick, this.prevSpinPhaseDeg, this.spinPhaseDeg);
+    }
+
+    public float getInterpolatedWavePhaseCycles(float partialTick) {
+        return Mth.lerp(partialTick, this.prevWavePhaseCycles, this.wavePhaseCycles);
     }
 
     public float getAfterglowFactor(float partialTick) {
