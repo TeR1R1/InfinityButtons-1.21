@@ -1,5 +1,8 @@
 package net.larsmans.infinitybuttons.compat.friendsandfoes;
 
+import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
+import net.larsmans.infinitybuttons.block.custom.emergencybutton.SEBStateEnum;
+import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
 import net.larsmans.infinitybuttons.compat.core.CompatBlockFactory;
 import net.larsmans.infinitybuttons.compat.core.CompatSecretButtonStyle;
 import net.larsmans.infinitybuttons.item.SafeEmergencyButtonItem;
@@ -93,7 +96,10 @@ public final class FriendsAndFoesBlocks {
                         .noCollission()
                         .noOcclusion()
                         .pushReaction(PushReaction.DESTROY)
-                        .sound(SoundType.METAL),
+                        .sound(SoundType.METAL)
+                        .lightLevel(state -> state.getValue(SafeEmergencyButton.STATE) == SEBStateEnum.PRESSED
+                                ? InfinityButtonsBlocks.EMERGENCY_PRESSED_LIGHT_LEVEL
+                                : 0),
                 CrabEggSafeEmergencyButton::new
         );
         FACTORY.itemRegistry().register(id, () -> {

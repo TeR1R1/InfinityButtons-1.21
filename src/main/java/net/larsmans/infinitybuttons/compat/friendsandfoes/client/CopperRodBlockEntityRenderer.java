@@ -44,10 +44,10 @@ public class CopperRodBlockEntityRenderer extends AbstractCompatBlockEntityRende
 
     private static final PixelBoxRenderer.FaceUv BASE_CAP_UV =
             new PixelBoxRenderer.FaceUv(4.0f, 4.0f, 12.0f, 12.0f);
-    private static final PixelBoxRenderer.FaceUv STEM_CAP_UV =
-            new PixelBoxRenderer.FaceUv(0.0f, 0.0f, 2.0f, 2.0f);
     private static final PixelBoxRenderer.FaceUv STEM_SIDE_UV =
             new PixelBoxRenderer.FaceUv(0.0f, 4.0f, 2.0f, 14.0f);
+    public static final PixelBoxRenderer.BoxFaceUvs STEM_FACE_UVS =
+            PixelBoxRenderer.BoxFaceUvs.sidesOnly(STEM_SIDE_UV);
     private static final PixelBoxRenderer.FaceUv TIP_UV =
             new PixelBoxRenderer.FaceUv(0.0f, 0.0f, 4.0f, 4.0f);
 
@@ -158,7 +158,7 @@ public class CopperRodBlockEntityRenderer extends AbstractCompatBlockEntityRende
                 packedOverlay
         );
 
-        // Vertical lightning rod stem
+        // Vertical lightning rod stem (omit top/bottom caps coplanar with base top and tip bottom)
         float stemTop = baseH + Math.max(1.2f, pose.rodHeightPx() - 1.5f);
         PixelBoxRenderer.renderBox(
                 poseStack,
@@ -166,7 +166,7 @@ public class CopperRodBlockEntityRenderer extends AbstractCompatBlockEntityRende
                 rodSprite,
                 7.0f, baseH, 7.0f,
                 9.0f, stemTop, 9.0f,
-                PixelBoxRenderer.BoxFaceUvs.sidesAndCaps(STEM_SIDE_UV, STEM_CAP_UV, STEM_CAP_UV),
+                STEM_FACE_UVS,
                 packedLight,
                 packedOverlay
         );

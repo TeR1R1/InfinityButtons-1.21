@@ -17,6 +17,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -94,6 +95,16 @@ public class SafeEmergencyButton extends FaceAttachedHorizontalDirectionalBlock 
     @Override
     public Direction getAttachmentDirection(BlockState state) {
         return getConnectedDirection(state).getOpposite();
+    }
+
+    /**
+     * Optional block-atlas texture override for the inner button surface used by
+     * articulated client rendering. Returns {@code null} to derive the default
+     * {@code infinitybuttons:block/emergency_buttons/<variant>} texture from the registry ID.
+     */
+    @Nullable
+    public ResourceLocation getInnerButtonTextureId() {
+        return null;
     }
 
     @Override

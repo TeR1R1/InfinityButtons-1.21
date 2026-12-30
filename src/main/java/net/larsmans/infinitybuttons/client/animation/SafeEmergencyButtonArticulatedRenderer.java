@@ -11,6 +11,7 @@ import net.larsmans.infinitybuttons.util.AnimationMath;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
@@ -255,11 +256,40 @@ public final class SafeEmergencyButtonArticulatedRenderer implements Articulated
     }
 
     /**
-     * Resolves the block-atlas texture path {@code infinitybuttons:block/emergency_buttons/<variant>}
-     * for any registered {@link SafeEmergencyButton} variant (including animated {@code fancy}).
+     * Resolves the block-atlas texture path for any registered {@link SafeEmergencyButton} variant.
+     * Prefers {@link SafeEmergencyButton#getInnerButtonTextureId()} when non-null before falling
+     * back to {@code infinitybuttons:block/emergency_buttons/<variant>} derived from the registry key.
      */
     public static ResourceLocation resolveButtonTextureId(Block block) {
+        if (block instanceof SafeEmergencyButton safeButton) {
+            ResourceLocation override = safeButton.getInnerButtonTextureId();
+            if (override != null) {
+                return override;
+            }
+        }
         return resolveButtonTextureId(BuiltInRegistries.BLOCK.getKey(block));
+    }
+
+    /**
+     * Returns {@code true} if the atlas sprite is absent or points to {@link MissingTextureAtlasSprite}.
+     */
+    public static boolean isMissingSprite(@Nullable TextureAtlasSprite sprite) {
+        return sprite == null
+                || sprite.contents() == null
+                || MissingTextureAtlasSprite.getLocation().equals(sprite.contents().name());
+    }
+
+    /**
+     * Wraps a block texture atlas lookup so missing sprites resolve to {@code null}
+     * and trigger the static fallback renderer.
+     */
+    public static Function<ResourceLocation, PixelBoxRenderer.UvMapper> createAtlasUvLookup(
+            Function<ResourceLocation, TextureAtlasSprite> blockAtlas
+    ) {
+        return location -> {
+            TextureAtlasSprite sprite = blockAtlas.apply(location);
+            return isMissingSprite(sprite) ? null : PixelBoxRenderer.UvMapper.forSprite(sprite);
+        };
     }
 
     /**
@@ -323,10 +353,7 @@ public final class SafeEmergencyButtonArticulatedRenderer implements Articulated
                 : null;
         Function<ResourceLocation, PixelBoxRenderer.UvMapper> uvLookup = blockAtlas == null
                 ? null
-                : location -> {
-                    TextureAtlasSprite sprite = blockAtlas.apply(location);
-                    return sprite != null ? PixelBoxRenderer.UvMapper.forSprite(sprite) : null;
-                };
+                : createAtlasUvLookup(blockAtlas);
         renderForPass(
                 context,
                 pass,
@@ -336,7 +363,7 @@ public final class SafeEmergencyButtonArticulatedRenderer implements Articulated
         );
     }
 
-    void renderForPass(
+    public void renderForPass(
             ArticulatedRenderContext context,
             ClientButtonAnimationRenderer.RenderPass pass,
             Collection<RenderType> writtenTypes,
