@@ -4,36 +4,71 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.larsmans.infinitybuttons.MinecraftTestBootstrapExtension;
 import net.larsmans.infinitybuttons.TestBlockFactory;
+import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
+import net.larsmans.infinitybuttons.block.custom.emergencybutton.SEBStateEnum;
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.PlankSecretButton;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
+import net.larsmans.infinitybuttons.client.animation.ArticulatedButtonRenderer;
+import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationManager;
+import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationRenderer;
+import net.larsmans.infinitybuttons.client.animation.EasingCurves;
+import net.larsmans.infinitybuttons.client.animation.SafeEmergencyButtonArticulatedRenderer;
+import net.larsmans.infinitybuttons.client.render.PixelBoxRenderer;
 import net.larsmans.infinitybuttons.compat.DisguiseHelper;
 import net.larsmans.infinitybuttons.compat.friendsandfoes.client.CopperRodBlockEntityRenderer;
+import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.SpriteContents;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -42,6 +77,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class FriendsAndFoesCompatTest {
 
     private static final float EPSILON = 1.0e-5f;
+
+    @AfterEach
+    void tearDown() {
+        InfinityButtonsConfig.resetDefaults();
+    }
 
     @Test
     void testCopperRodAnimationPosesAndRendererFallbackAndIdleCulling() {
@@ -184,6 +224,365 @@ class FriendsAndFoesCompatTest {
                 assertTrue(entries.containsKey(expectedId), "Missing " + expectedId + " in " + tagPath);
                 assertFalse(entries.get(expectedId), expectedId + " must have required=false in " + tagPath);
             }
+        }
+    }
+
+    @Test
+    void testCrabEggInnerTextureResolutionAndMissingSpriteFallback() {
+        Block crabEggButton = TestBlockFactory.constructCompatTestBlock(
+                FriendsAndFoesBlocks.CRAB_EGG_SAFE_EMERGENCY_BUTTON
+        );
+        assertEquals(
+                ResourceLocation.fromNamespaceAndPath("friendsandfoes", "block/crab_egg"),
+                SafeEmergencyButtonArticulatedRenderer.resolveButtonTextureId(crabEggButton),
+                "CrabEggSafeEmergencyButton must resolve to friendsandfoes:block/crab_egg"
+        );
+
+        Block redSafeButton = TestBlockFactory.constructTestBlock(
+                InfinityButtonsBlocks.RED_SAFE_EMERGENCY_BUTTON::get
+        );
+        assertNull(((SafeEmergencyButton) redSafeButton).getInnerButtonTextureId());
+        assertEquals(
+                ResourceLocation.fromNamespaceAndPath("infinitybuttons", "block/emergency_buttons/red"),
+                SafeEmergencyButtonArticulatedRenderer.resolveButtonTextureId(
+                        InfinityButtonsBlocks.RED_SAFE_EMERGENCY_BUTTON.getId()
+                ),
+                "Vanilla SafeEmergencyButton texture resolution must remain unchanged"
+        );
+
+        // MissingTextureAtlasSprite must be detected and converted to null so fallback triggers
+        TextureAtlasSprite missingSprite = allocateSpriteWithName(MissingTextureAtlasSprite.getLocation());
+        TextureAtlasSprite validSprite = allocateSpriteWithName(
+                ResourceLocation.fromNamespaceAndPath("friendsandfoes", "block/crab_egg")
+        );
+        assertTrue(SafeEmergencyButtonArticulatedRenderer.isMissingSprite(null));
+        assertTrue(SafeEmergencyButtonArticulatedRenderer.isMissingSprite(missingSprite));
+        assertFalse(SafeEmergencyButtonArticulatedRenderer.isMissingSprite(validSprite));
+
+        Function<ResourceLocation, PixelBoxRenderer.UvMapper> atlasLookup =
+                SafeEmergencyButtonArticulatedRenderer.createAtlasUvLookup(location ->
+                        CrabEggSafeEmergencyButton.INNER_BUTTON_TEXTURE.equals(location) ? missingSprite : validSprite
+                );
+        assertNull(
+                atlasLookup.apply(CrabEggSafeEmergencyButton.INNER_BUTTON_TEXTURE),
+                "Missing sprite lookup must return null"
+        );
+        assertNotNull(
+                atlasLookup.apply(SafeEmergencyButtonArticulatedRenderer.SMOOTH_STONE_TEXTURE),
+                "Valid sprite lookup must return non-null UvMapper"
+        );
+
+        SafeEmergencyButtonArticulatedRenderer renderer = new SafeEmergencyButtonArticulatedRenderer();
+        BlockState crabState = crabEggButton.defaultBlockState();
+        ClientButtonAnimationManager.AnimationEntry entry = ClientButtonAnimationManager.INSTANCE.startOrUpdate(
+                Level.OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.COVER_HINGE,
+                "CLOSED", "OPEN", 0.0f, 1.0f, 100L, 8, EasingCurves.EasingType.EASE_OUT_BACK
+        );
+        try {
+            MultiBufferSource emptyBuffers = renderType -> createVertexCountingConsumer(new AtomicInteger());
+            ArticulatedButtonRenderer.ArticulatedRenderContext context =
+                    new ArticulatedButtonRenderer.ArticulatedRenderContext(
+                            null, BlockPos.ZERO, crabState, entry, 0.5f, 0.5f, 0.5f,
+                            new PoseStack(), emptyBuffers, 240, OverlayTexture.NO_OVERLAY, RenderType.translucent()
+                    );
+            AtomicInteger fallbackCalls = new AtomicInteger();
+            Set<RenderType> opaqueTypes = new LinkedHashSet<>();
+            renderer.renderForPass(
+                    context, ClientButtonAnimationRenderer.RenderPass.OPAQUE,
+                    opaqueTypes, atlasLookup, fallbackCalls::incrementAndGet
+            );
+            assertTrue(opaqueTypes.isEmpty(), "Missing sprite must not emit solid geometry in OPAQUE pass");
+            assertEquals(0, fallbackCalls.get(), "Fallback must not run in OPAQUE pass");
+
+            Set<RenderType> translucentTypes = new LinkedHashSet<>();
+            renderer.renderForPass(
+                    context, ClientButtonAnimationRenderer.RenderPass.TRANSLUCENT,
+                    translucentTypes, atlasLookup, fallbackCalls::incrementAndGet
+            );
+            assertEquals(Set.of(Sheets.translucentItemSheet()), translucentTypes);
+            assertEquals(1, fallbackCalls.get(), "Missing sprite must trigger static fallback in TRANSLUCENT pass");
+        } finally {
+            ClientButtonAnimationManager.INSTANCE.clearAll();
+        }
+    }
+
+    @Test
+    void testCrabEggSafeEmergencyButtonPressedLightLevel() {
+        Block crabEggButton = TestBlockFactory.constructCompatTestBlock(
+                FriendsAndFoesBlocks.CRAB_EGG_SAFE_EMERGENCY_BUTTON
+        );
+        BlockState closed = crabEggButton.defaultBlockState().setValue(SafeEmergencyButton.STATE, SEBStateEnum.CLOSED);
+        BlockState open = crabEggButton.defaultBlockState().setValue(SafeEmergencyButton.STATE, SEBStateEnum.OPEN);
+        BlockState pressed = crabEggButton.defaultBlockState().setValue(SafeEmergencyButton.STATE, SEBStateEnum.PRESSED);
+
+        assertEquals(0, closed.getLightEmission(), "CLOSED crab egg button must not emit light");
+        assertEquals(0, open.getLightEmission(), "OPEN crab egg button must not emit light");
+        assertEquals(
+                InfinityButtonsBlocks.EMERGENCY_PRESSED_LIGHT_LEVEL,
+                pressed.getLightEmission(),
+                "PRESSED crab egg button must emit EMERGENCY_PRESSED_LIGHT_LEVEL"
+        );
+    }
+
+    @Test
+    void testCrabEggSafeEmergencyButtonPrimaryAndReleaseSoundContract(@TempDir Path tempDir) throws Exception {
+        Block crabEggButton = TestBlockFactory.constructCompatTestBlock(
+                FriendsAndFoesBlocks.CRAB_EGG_SAFE_EMERGENCY_BUTTON
+        );
+        InfinityButtonsConfig.saveClient(
+                tempDir,
+                new InfinityButtonsConfig.ClientConfig(false, true, true, true, true, false)
+        );
+        InfinityButtonsConfig.loadClient(tempDir);
+
+        List<RecordedSound> pressSounds = invokeSoundMethod(crabEggButton, "playPrimaryClickSound", true, true);
+        assertEquals(1, pressSounds.size(), "Press must play exactly one primary sound");
+        assertSame(FriendsAndFoesSoundHelper.crabEggCrackSound(), pressSounds.get(0).sound());
+        assertEquals(1.0f, pressSounds.get(0).volume(), EPSILON, "Press volume must be 1.0f");
+        assertEquals(1.08f, pressSounds.get(0).pitch(), EPSILON, "Press pitch must be 1.08f");
+
+        List<RecordedSound> releaseSounds = invokeSoundMethod(crabEggButton, "playClickSound", true, false);
+        assertEquals(1, releaseSounds.size(), "Release must play one primary sound when enhanced sounds disabled");
+        assertSame(FriendsAndFoesSoundHelper.crabEggCrackSound(), releaseSounds.get(0).sound());
+        assertEquals(1.0f, releaseSounds.get(0).volume(), EPSILON, "Release volume must be 1.0f");
+        assertEquals(0.92f, releaseSounds.get(0).pitch(), EPSILON, "Release pitch must be 0.92f");
+    }
+
+    @Test
+    void testCopperRodButtonVolumeOxidationPitchAndEnhancedSounds(@TempDir Path tempDir) throws Exception {
+        InfinityButtonsConfig.saveClient(
+                tempDir,
+                new InfinityButtonsConfig.ClientConfig(false, true, true, true, true, false)
+        );
+        InfinityButtonsConfig.loadClient(tempDir);
+
+        float previousPressPitch = Float.MAX_VALUE;
+        float previousReleasePitch = Float.MAX_VALUE;
+        for (CopperRodButton.Variant variant : CopperRodButton.Variant.values()) {
+            CopperRodButton rodButton = TestBlockFactory.constructTestBlock(() -> new CopperRodButton(variant));
+            float expectedPressPitch = variant.basePitch();
+            float expectedReleasePitch = Math.max(0.55f, variant.basePitch() - 0.14f);
+
+            List<RecordedSound> pressSounds = invokeSoundMethod(rodButton, "playPrimaryClickSound", true, true);
+            assertEquals(1, pressSounds.size(), "Press must play primary sound for " + variant);
+            assertSame(FriendsAndFoesSoundHelper.copperGolemSpinSound(), pressSounds.get(0).sound());
+            assertEquals(
+                    ButtonFeedbackHelper.DEFAULT_CLICK_VOLUME,
+                    pressSounds.get(0).volume(),
+                    EPSILON,
+                    "Press volume must be DEFAULT_CLICK_VOLUME for " + variant
+            );
+            assertEquals(expectedPressPitch, pressSounds.get(0).pitch(), EPSILON);
+            assertTrue(expectedPressPitch < previousPressPitch, "Press pitch must decrease with oxidation");
+            previousPressPitch = expectedPressPitch;
+
+            List<RecordedSound> releaseSounds = invokeSoundMethod(rodButton, "playClickSound", true, false);
+            assertEquals(1, releaseSounds.size(), "Release must play primary sound when enhanced disabled for " + variant);
+            assertSame(FriendsAndFoesSoundHelper.copperGolemOxidationSound(), releaseSounds.get(0).sound());
+            assertEquals(
+                    ButtonFeedbackHelper.DEFAULT_CLICK_VOLUME,
+                    releaseSounds.get(0).volume(),
+                    EPSILON,
+                    "Release volume must be DEFAULT_CLICK_VOLUME for " + variant
+            );
+            assertEquals(expectedReleasePitch, releaseSounds.get(0).pitch(), EPSILON);
+            assertTrue(expectedReleasePitch < previousReleasePitch, "Release pitch must decrease with oxidation");
+            previousReleasePitch = expectedReleasePitch;
+        }
+
+        // Enable enhanced sounds and verify playAdditionalClientEnhancedSounds dispatches Copper Golem accents
+        InfinityButtonsConfig.saveClient(
+                tempDir,
+                new InfinityButtonsConfig.ClientConfig(false, true, true, true, true, true)
+        );
+        InfinityButtonsConfig.loadClient(tempDir);
+
+        for (CopperRodButton.Variant variant : CopperRodButton.Variant.values()) {
+            CopperRodButton rodButton = TestBlockFactory.constructTestBlock(() -> new CopperRodButton(variant));
+            SoundEvent expectedAccent = variant == CopperRodButton.Variant.EXPOSED
+                    ? FriendsAndFoesSoundHelper.copperGolemRepairSound()
+                    : FriendsAndFoesSoundHelper.copperGolemOxidationSound();
+
+            List<RecordedSound> clientEnhancedPress = new ArrayList<>();
+            LevelAccessor clientLevel = createSoundRecordingLevel(
+                    true, RandomSource.create(2026L), rodButton.defaultBlockState(), clientEnhancedPress
+            );
+            rodButton.playAdditionalClientEnhancedSounds(
+                    clientLevel, BlockPos.ZERO, rodButton.defaultBlockState(), true
+            );
+            assertEquals(1, clientEnhancedPress.size(), "Enhanced client press must play Copper Golem accent for " + variant);
+            assertSame(expectedAccent, clientEnhancedPress.get(0).sound());
+            assertEquals(0.35f, clientEnhancedPress.get(0).volume(), EPSILON);
+
+            List<RecordedSound> clientEnhancedRelease = new ArrayList<>();
+            LevelAccessor releaseLevel = createSoundRecordingLevel(
+                    true, RandomSource.create(2026L), rodButton.defaultBlockState(), clientEnhancedRelease
+            );
+            rodButton.playAdditionalClientEnhancedSounds(
+                    releaseLevel, BlockPos.ZERO, rodButton.defaultBlockState(), false
+            );
+            assertTrue(clientEnhancedRelease.isEmpty(), "Enhanced client release must not play press accent for " + variant);
+        }
+    }
+
+    @Test
+    void testCopperRodStemOmitsCoplanarTopAndBottomCaps() {
+        PixelBoxRenderer.BoxFaceUvs stemUvs = CopperRodBlockEntityRenderer.STEM_FACE_UVS;
+        assertNull(stemUvs.up(), "Copper rod stem must omit top face coplanar with tip bottom");
+        assertNull(stemUvs.down(), "Copper rod stem must omit bottom face coplanar with base top");
+        assertNotNull(stemUvs.north());
+        assertNotNull(stemUvs.south());
+        assertNotNull(stemUvs.west());
+        assertNotNull(stemUvs.east());
+
+        AtomicInteger uvCount = new AtomicInteger();
+        VertexConsumer consumer = createVertexCountingConsumer(uvCount);
+        PixelBoxRenderer.UvMapper linearMapper = new PixelBoxRenderer.UvMapper() {
+            @Override
+            public float getU(float uPx) {
+                return uPx / 16.0f;
+            }
+
+            @Override
+            public float getV(float vPx) {
+                return vPx / 16.0f;
+            }
+        };
+        PixelBoxRenderer.renderBox(
+                new PoseStack().last(),
+                consumer,
+                linearMapper,
+                7.0f, 2.0f, 7.0f,
+                9.0f, 4.5f, 9.0f,
+                stemUvs,
+                255, 255, 255, 255,
+                240, OverlayTexture.NO_OVERLAY,
+                true
+        );
+        assertEquals(16, uvCount.get(), "Stem sides-only box must emit exactly 4 faces x 4 vertices = 16 vertices");
+    }
+
+    private record RecordedSound(SoundEvent sound, float volume, float pitch) {
+    }
+
+    private static List<RecordedSound> invokeSoundMethod(
+            Block block,
+            String methodName,
+            boolean clientSide,
+            boolean pressed
+    ) throws Exception {
+        List<RecordedSound> recorded = new ArrayList<>();
+        LevelAccessor level = createSoundRecordingLevel(
+                clientSide,
+                RandomSource.create(2026L),
+                block.defaultBlockState(),
+                recorded
+        );
+        Method method = findSoundMethod(block.getClass(), methodName);
+        method.setAccessible(true);
+        method.invoke(block, null, level, BlockPos.ZERO, pressed);
+        return recorded;
+    }
+
+    private static Method findSoundMethod(Class<?> type, String methodName) throws NoSuchMethodException {
+        Class<?> current = type;
+        while (current != null) {
+            try {
+                return current.getDeclaredMethod(
+                        methodName,
+                        Player.class,
+                        LevelAccessor.class,
+                        BlockPos.class,
+                        boolean.class
+                );
+            } catch (NoSuchMethodException ignored) {
+                current = current.getSuperclass();
+            }
+        }
+        throw new NoSuchMethodException(methodName + " not found on " + type.getName());
+    }
+
+    private static LevelAccessor createSoundRecordingLevel(
+            boolean clientSide,
+            RandomSource random,
+            BlockState blockState,
+            List<RecordedSound> recorded
+    ) {
+        return (LevelAccessor) Proxy.newProxyInstance(
+                LevelAccessor.class.getClassLoader(),
+                new Class<?>[]{LevelAccessor.class},
+                (proxy, method, args) -> {
+                    String name = method.getName();
+                    if ("isClientSide".equals(name)) {
+                        return clientSide;
+                    }
+                    if ("getRandom".equals(name)) {
+                        return random;
+                    }
+                    if ("getBlockState".equals(name)) {
+                        return blockState;
+                    }
+                    if ("playSound".equals(name) && args != null && args.length == 6
+                            && args[2] instanceof SoundEvent sound) {
+                        recorded.add(new RecordedSound(sound, (Float) args[4], (Float) args[5]));
+                        return null;
+                    }
+                    throw new UnsupportedOperationException("Unexpected LevelAccessor call: " + name);
+                }
+        );
+    }
+
+    private static VertexConsumer createVertexCountingConsumer(AtomicInteger uvCount) {
+        return (VertexConsumer) Proxy.newProxyInstance(
+                VertexConsumer.class.getClassLoader(),
+                new Class<?>[]{VertexConsumer.class},
+                (proxy, method, args) -> {
+                    if ("setUv".equals(method.getName()) && args != null && args.length == 2) {
+                        uvCount.incrementAndGet();
+                    }
+                    return proxy;
+                }
+        );
+    }
+
+    private static TextureAtlasSprite allocateSpriteWithName(ResourceLocation spriteName) {
+        try {
+            Class<?> unsafeClass = Class.forName("sun.misc.Unsafe");
+            Field theUnsafeField = unsafeClass.getDeclaredField("theUnsafe");
+            theUnsafeField.setAccessible(true);
+            Object unsafe = theUnsafeField.get(null);
+            Method allocateInstance = unsafeClass.getMethod("allocateInstance", Class.class);
+
+            SpriteContents contents = (SpriteContents) allocateInstance.invoke(unsafe, SpriteContents.class);
+            boolean setName = false;
+            for (Field field : SpriteContents.class.getDeclaredFields()) {
+                if (field.getType() == ResourceLocation.class) {
+                    field.setAccessible(true);
+                    field.set(contents, spriteName);
+                    setName = true;
+                    break;
+                }
+            }
+            if (!setName) {
+                throw new IllegalStateException("Could not locate ResourceLocation field on SpriteContents");
+            }
+
+            TextureAtlasSprite sprite = (TextureAtlasSprite) allocateInstance.invoke(unsafe, TextureAtlasSprite.class);
+            boolean setContents = false;
+            for (Field field : TextureAtlasSprite.class.getDeclaredFields()) {
+                if (field.getType() == SpriteContents.class) {
+                    field.setAccessible(true);
+                    field.set(sprite, contents);
+                    setContents = true;
+                    break;
+                }
+            }
+            if (!setContents) {
+                throw new IllegalStateException("Could not locate SpriteContents field on TextureAtlasSprite");
+            }
+            return sprite;
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Failed to allocate TextureAtlasSprite for test", e);
         }
     }
 

@@ -11,7 +11,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -225,16 +224,25 @@ public class CopperRodButton extends AbstractAnimatedCompatButton {
     }
 
     @Override
-    protected void playClickSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean pressed) {
-        SoundEvent primary = this.getClickSound(pressed);
-        float pitch = pressed ? this.variant.basePitch() : Math.max(0.55f, this.variant.basePitch() - 0.14f);
-        ButtonFeedbackHelper.playClickSound(player, level, pos, this.getMaterialFeedbackType(), primary, pitch, pressed);
-        if (pressed && ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
-            SoundEvent secondary = this.variant == Variant.EXPOSED
-                    ? FriendsAndFoesSoundHelper.copperGolemRepairSound()
-                    : FriendsAndFoesSoundHelper.copperGolemOxidationSound();
-            ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, secondary, 0.35f, pitch + 0.12f, 0.08f);
+    protected float getClickBasePitch(BlockState state, boolean pressed) {
+        return pressed ? this.variant.basePitch() : Math.max(0.55f, this.variant.basePitch() - 0.14f);
+    }
+
+    @Override
+    protected void playAdditionalClientEnhancedSounds(
+            LevelAccessor level,
+            BlockPos pos,
+            BlockState state,
+            boolean pressed
+    ) {
+        if (!pressed || !ButtonFeedbackHelper.shouldPlayEnhancedSounds(level)) {
+            return;
         }
+        float pitch = this.getClickBasePitch(state, true);
+        SoundEvent secondary = this.variant == Variant.EXPOSED
+                ? FriendsAndFoesSoundHelper.copperGolemRepairSound()
+                : FriendsAndFoesSoundHelper.copperGolemOxidationSound();
+        ButtonFeedbackHelper.playLocalEnhancedSound(level, pos, secondary, 0.35f, pitch + 0.12f, 0.08f);
     }
 
     @Override
