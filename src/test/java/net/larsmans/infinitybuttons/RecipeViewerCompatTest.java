@@ -14,6 +14,7 @@ import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneBlocks;
 import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsBlocks;
 import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresBlocks;
 import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersBlocks;
+import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesBlocks;
 import net.larsmans.infinitybuttons.compat.bwg.BwgBlocks;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonBlocks;
 import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightBlocks;
@@ -188,6 +189,8 @@ class RecipeViewerCompatTest {
                 McwFurnituresBlocks.MCWFURNITURES_OAK_KITCHEN_SINK_SECRET_BUTTON::createUnregisteredInstance);
         Block storageDrawersSecret = constructTestBlock(
                 StorageDrawersBlocks.STORAGEDRAWERS_CONTROLLER_SECRET_BUTTON::createUnregisteredInstance);
+        Block fishOfThievesSecret = constructTestBlock(
+                FishOfThievesBlocks.FISHOFTHIEVES_OAK_FISH_PLAQUE_SECRET_BUTTON::createUnregisteredInstance);
         Block foreignSecret = constructTestBlock(InfinityButtonsBlocks.OAK_PLANK_SECRET_BUTTON::createUnregisteredInstance);
         Block airItemSecret = constructTestBlock(InfinityButtonsBlocks.BRICK_SECRET_BUTTON::createUnregisteredInstance);
 
@@ -248,6 +251,8 @@ class RecipeViewerCompatTest {
         items.put(mcwFurnituresSecret, Items.BARREL);
         ids.put(storageDrawersSecret, StorageDrawersBlocks.STORAGEDRAWERS_CONTROLLER_SECRET_BUTTON.getId());
         items.put(storageDrawersSecret, Items.TRAPPED_CHEST);
+        ids.put(fishOfThievesSecret, FishOfThievesBlocks.FISHOFTHIEVES_OAK_FISH_PLAQUE_SECRET_BUTTON.getId());
+        items.put(fishOfThievesSecret, Items.COD);
 
         //? if neoforge {
         Block tfSecret = constructTestBlock(TwilightForestBlocks.MAZESTONE_BRICK_SECRET_BUTTON::createUnregisteredInstance);
@@ -268,13 +273,15 @@ class RecipeViewerCompatTest {
         );
 
         //? if neoforge {
-        assertEquals(27, secretStacks.size(),
+        assertEquals(28, secretStacks.size(),
                 "Expected core + all compat secret/kitchen/mechanism buttons, excluding foreign namespace and AIR items");
         //?} else {
-        /*assertEquals(26, secretStacks.size(),
+        /*assertEquals(27, secretStacks.size(),
                 "Expected core + all Fabric compat secret/kitchen/mechanism buttons, excluding foreign namespace and AIR items");
         *///?}
         List<Item> collectedItems = secretStacks.stream().map(ItemStack::getItem).toList();
+        assertTrue(collectedItems.contains(Items.COD),
+                "Fish of Thieves oak fish plaque secret button must be included");
         assertTrue(collectedItems.contains(Items.TRAPPED_CHEST),
                 "Storage Drawers controller secret button must be included");
         assertTrue(collectedItems.contains(Items.BARREL),
@@ -325,7 +332,8 @@ class RecipeViewerCompatTest {
                 constructTestBlock(BumblezoneBlocks.ANCIENT_WAX_BRICKS_SECRET_BUTTON::createUnregisteredInstance),
                 constructTestBlock(CookingForBlockheadsBlocks.CFB_TOASTER_SECRET_BUTTON::createUnregisteredInstance),
                 constructTestBlock(McwFurnituresBlocks.MCWFURNITURES_OAK_KITCHEN_SINK_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(StorageDrawersBlocks.STORAGEDRAWERS_CONTROLLER_SECRET_BUTTON::createUnregisteredInstance)
+                constructTestBlock(StorageDrawersBlocks.STORAGEDRAWERS_CONTROLLER_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(FishOfThievesBlocks.FISHOFTHIEVES_OAK_FISH_PLAQUE_SECRET_BUTTON::createUnregisteredInstance)
         );
         for (Block block : secretBlocks) {
             assertEquals(DisguiseHelper.Category.SECRET_BUTTON, DisguiseHelper.getCategory(block),

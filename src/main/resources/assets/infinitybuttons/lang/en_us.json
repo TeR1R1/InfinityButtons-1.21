@@ -572,5 +572,11 @@
   "block.infinitybuttons.storagedrawers_compacting_drawer_secret_button": "Compacting Drawer Secret Button",
   "block.infinitybuttons.storagedrawers_oak_full_drawers_1_secret_button": "Oak Drawers 1x1 Secret Button",
   "block.infinitybuttons.storagedrawers_oak_full_drawers_2_secret_button": "Oak Drawers 1x2 Secret Button",
-  "block.infinitybuttons.storagedrawers_oak_full_drawers_4_secret_button": "Oak Drawers 2x2 Secret Button"
+  "block.infinitybuttons.storagedrawers_oak_full_drawers_4_secret_button": "Oak Drawers 2x2 Secret Button",
+  "block.infinitybuttons.fishofthieves_oak_fish_plaque_secret_button": "Oak Fish Plaque Secret Button",
+  "block.infinitybuttons.fishofthieves_iron_frame_oak_fish_plaque_secret_button": "Iron Frame Oak Fish Plaque Secret Button",
+  "block.infinitybuttons.fishofthieves_golden_frame_oak_fish_plaque_secret_button": "Golden Frame Oak Fish Plaque Secret Button",
+  "block.infinitybuttons.fishofthieves_gilded_oak_fish_plaque_secret_button": "Gilded Oak Fish Plaque Secret Button",
+  "block.infinitybuttons.fishofthieves_ripe_pineapple_secret_button": "Ripe Pineapple Secret Button",
+  "block.infinitybuttons.fishofthieves_fish_bone_secret_button": "Fish Bone Secret Button"
 }

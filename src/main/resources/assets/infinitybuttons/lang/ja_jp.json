@@ -572,5 +572,11 @@
   "block.infinitybuttons.storagedrawers_compacting_drawer_secret_button": "圧縮ドロワーの隠しボタン",
   "block.infinitybuttons.storagedrawers_oak_full_drawers_1_secret_button": "オークの1x1ドロワーの隠しボタン",
   "block.infinitybuttons.storagedrawers_oak_full_drawers_2_secret_button": "オークの1x2ドロワーの隠しボタン",
-  "block.infinitybuttons.storagedrawers_oak_full_drawers_4_secret_button": "オークの2x2ドロワーの隠しボタン"
+  "block.infinitybuttons.storagedrawers_oak_full_drawers_4_secret_button": "オークの2x2ドロワーの隠しボタン",
+  "block.infinitybuttons.fishofthieves_oak_fish_plaque_secret_button": "オークの魚の盾の隠しボタン",
+  "block.infinitybuttons.fishofthieves_iron_frame_oak_fish_plaque_secret_button": "鉄枠オークの魚の盾の隠しボタン",
+  "block.infinitybuttons.fishofthieves_golden_frame_oak_fish_plaque_secret_button": "金枠オークの魚の盾の隠しボタン",
+  "block.infinitybuttons.fishofthieves_gilded_oak_fish_plaque_secret_button": "金箔オークの魚の盾の隠しボタン",
+  "block.infinitybuttons.fishofthieves_ripe_pineapple_secret_button": "熟したパイナップルの隠しボタン",
+  "block.infinitybuttons.fishofthieves_fish_bone_secret_button": "魚の骨の隠しボタン"
 }
