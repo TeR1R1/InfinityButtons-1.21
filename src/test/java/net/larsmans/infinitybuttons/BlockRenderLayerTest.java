@@ -47,6 +47,9 @@ import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockh
 import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresBlocks;
 import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresCompat;
 import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresSecretButton;
+import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersBlocks;
+import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersCompat;
+import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersSecretButton;
 import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
 import net.larsmans.infinitybuttons.compat.vinery.VineryCompat;
 import net.larsmans.infinitybuttons.compat.vinery.VinerySecretButton;
@@ -811,6 +814,23 @@ class BlockRenderLayerTest {
     }
 
     @Test
+    void testStorageDrawersSecretButtonsClassifyAsSolid() {
+        assertEquals(6, StorageDrawersBlocks.BLOCKS.getEntries().size(),
+                "Expected 6 Storage Drawers secret buttons");
+
+        for (RegistryEntry<? extends Block> entry : StorageDrawersBlocks.BLOCKS.getEntries()) {
+            Block block = TestBlockFactory.constructCompatTestBlock(entry);
+            assertTrue(block instanceof StorageDrawersSecretButton,
+                    () -> "Expected StorageDrawersSecretButton for " + entry.getId());
+            assertNull(
+                    BlockRenderLayerHelper.classify(block),
+                    () -> "Expected null render layer for solid storagedrawers block " + entry.getId()
+            );
+            assertFalse(BlockRenderLayerHelper.isCutoutBlock(block));
+        }
+    }
+
+    @Test
     void testAdAstraButtonsClassifyAsCutoutAndSecretsAsOpaque() {
         assertEquals(11, AdAstraBlocks.BLOCKS.getEntries().size(),
                 "Expected 11 Ad Astra compat blocks");
@@ -1095,6 +1115,14 @@ class BlockRenderLayerTest {
         expected.put("mcwfurnitures_oak_bookshelf_drawer_secret_button", null);
         expected.put("mcwfurnitures_oak_triple_drawer_secret_button", null);
 
+        // Storage Drawers pure-external-model blocks
+        expected.put("storagedrawers_controller_secret_button", null);
+        expected.put("storagedrawers_controller_io_secret_button", null);
+        expected.put("storagedrawers_compacting_drawer_secret_button", null);
+        expected.put("storagedrawers_oak_full_drawers_1_secret_button", null);
+        expected.put("storagedrawers_oak_full_drawers_2_secret_button", null);
+        expected.put("storagedrawers_oak_full_drawers_4_secret_button", null);
+
         // Eternal Starlight pure-external-model redstone torch blocks
         expected.put("doomed_redstone_torch_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
         expected.put("doomed_redstone_wall_torch_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
@@ -1338,14 +1366,18 @@ class BlockRenderLayerTest {
                 McwFurnituresCompat.MCW_FURNITURES_MOD_ID,
                 McwFurnituresBlocks.BLOCKS
         );
+        compatBranches.put(
+                StorageDrawersCompat.STORAGE_DRAWERS_MOD_ID,
+                StorageDrawersBlocks.BLOCKS
+        );
         //? if neoforge {
         compatBranches.put(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, TwilightForestBlocks.BLOCKS);
         //?}
 
         //? if neoforge {
-        assertEquals(26, compatBranches.size(), "Expected all 26 compat branches on NeoForge");
+        assertEquals(27, compatBranches.size(), "Expected all 27 compat branches on NeoForge");
         //?} else {
-        /*assertEquals(25, compatBranches.size(), "Expected all 25 compat branches on Fabric");
+        /*assertEquals(26, compatBranches.size(), "Expected all 26 compat branches on Fabric");
         *///?}
 
         Set<String> coreEntryPaths = new HashSet<>();

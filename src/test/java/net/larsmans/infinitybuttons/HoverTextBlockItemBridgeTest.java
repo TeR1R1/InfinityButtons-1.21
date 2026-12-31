@@ -20,6 +20,8 @@ import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockh
 import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsItems;
 import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresBlocks;
 import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresItems;
+import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersBlocks;
+import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersItems;
 import net.larsmans.infinitybuttons.compat.bwg.BwgBlocks;
 import net.larsmans.infinitybuttons.compat.bwg.BwgItems;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonBlocks;
@@ -238,7 +240,8 @@ class HoverTextBlockItemBridgeTest {
                 new RegistryPair("biomeswevegone", BwgBlocks.BLOCKS, BwgItems.ITEMS),
                 new RegistryPair("the_bumblezone", BumblezoneBlocks.BLOCKS, BumblezoneItems.ITEMS),
                 new RegistryPair("cookingforblockheads", CookingForBlockheadsBlocks.BLOCKS, CookingForBlockheadsItems.ITEMS),
-                new RegistryPair("mcwfurnitures", McwFurnituresBlocks.BLOCKS, McwFurnituresItems.ITEMS)
+                new RegistryPair("mcwfurnitures", McwFurnituresBlocks.BLOCKS, McwFurnituresItems.ITEMS),
+                new RegistryPair("storagedrawers", StorageDrawersBlocks.BLOCKS, StorageDrawersItems.ITEMS)
         ));
         //? if neoforge {
         registryPairs.add(new RegistryPair("twilightforest", TwilightForestBlocks.BLOCKS, TwilightForestItems.ITEMS));

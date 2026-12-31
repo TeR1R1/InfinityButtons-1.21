@@ -50,6 +50,10 @@ import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresBlocks;
 import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresCompat;
 import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresItems;
 import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresSecretButton;
+import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersBlocks;
+import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersCompat;
+import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersItems;
+import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersSecretButton;
 import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
 import net.larsmans.infinitybuttons.compat.vinery.VineryCompat;
 import net.larsmans.infinitybuttons.compat.vinery.VineryItems;
@@ -391,6 +395,19 @@ class ModCompatIsolationTest {
                     "Expected AbstractSecretButton hierarchy for " + entry.getId());
             assertFalse(block instanceof EntityBlock,
                     "Expected zero-BlockEntity McwFurnituresSecretButton for " + entry.getId());
+        }
+        assertEquals(6, StorageDrawersBlocks.BLOCKS.getEntries().size(),
+                "Expected 6 Storage Drawers compat blocks");
+        assertEquals(6, StorageDrawersItems.ITEMS.getEntries().size(),
+                "Expected 6 Storage Drawers compat items");
+        for (RegistryEntry<? extends Block> entry : StorageDrawersBlocks.BLOCKS.getEntries()) {
+            Block block = TestBlockFactory.constructCompatTestBlock(entry);
+            assertTrue(block instanceof StorageDrawersSecretButton,
+                    "Expected StorageDrawersSecretButton for " + entry.getId());
+            assertTrue(block instanceof AbstractSecretButton,
+                    "Expected AbstractSecretButton hierarchy for " + entry.getId());
+            assertFalse(block instanceof EntityBlock,
+                    "Expected zero-BlockEntity StorageDrawersSecretButton for " + entry.getId());
         }
         assertEquals(
                 Set.of(
@@ -1479,6 +1496,13 @@ class ModCompatIsolationTest {
                 McwFurnituresCompat.MCW_FURNITURES_MOD_ID,
                 failures
         );
+        verifyDatapackConditions(
+                dataRoot,
+                itemPaths(StorageDrawersItems.ITEMS.getEntries()),
+                "compat/storagedrawers/",
+                StorageDrawersCompat.STORAGE_DRAWERS_MOD_ID,
+                failures
+        );
         //? if neoforge {
         verifyDatapackConditions(dataRoot, itemPaths(TwilightForestItems.ITEMS.getEntries()), TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, failures);
         //?} else {
@@ -1522,12 +1546,13 @@ class ModCompatIsolationTest {
         allCompatBlocks.addAll(blockPaths(BumblezoneBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(CookingForBlockheadsBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(McwFurnituresBlocks.BLOCKS.getEntries()));
+        allCompatBlocks.addAll(blockPaths(StorageDrawersBlocks.BLOCKS.getEntries()));
         //? if neoforge {
         allCompatBlocks.addAll(blockPaths(TwilightForestBlocks.BLOCKS.getEntries()));
         //?} else {
         /*allCompatBlocks.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(257, allCompatBlocks.size(), "Expected 257 total compat blocks");
+        assertEquals(263, allCompatBlocks.size(), "Expected 263 total compat blocks");
 
         Set<String> allCompatItems = new TreeSet<>();
         allCompatItems.addAll(itemPaths(CreateItems.ITEMS.getEntries()));
@@ -1555,12 +1580,13 @@ class ModCompatIsolationTest {
         allCompatItems.addAll(itemPaths(BumblezoneItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(CookingForBlockheadsItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(McwFurnituresItems.ITEMS.getEntries()));
+        allCompatItems.addAll(itemPaths(StorageDrawersItems.ITEMS.getEntries()));
         //? if neoforge {
         allCompatItems.addAll(itemPaths(TwilightForestItems.ITEMS.getEntries()));
         //?} else {
         /*allCompatItems.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(252, allCompatItems.size(), "Expected 252 total compat items");
+        assertEquals(258, allCompatItems.size(), "Expected 258 total compat items");
 
         List<String> failures = new ArrayList<>();
 
@@ -1696,6 +1722,7 @@ class ModCompatIsolationTest {
         map.put("bumblezone", "the_bumblezone");
         map.put("cookingforblockheads", "cookingforblockheads");
         map.put("mcwfurnitures", "mcwfurnitures");
+        map.put("storagedrawers", "storagedrawers");
         return Map.copyOf(map);
     }
 
@@ -1734,6 +1761,7 @@ class ModCompatIsolationTest {
         map.put("the_bumblezone", "The Bumblezone");
         map.put("cookingforblockheads", "Cooking for Blockheads");
         map.put("mcwfurnitures", "Macaw's Furniture");
+        map.put("storagedrawers", "Storage Drawers");
         return Map.copyOf(map);
     }
 
@@ -1757,8 +1785,8 @@ class ModCompatIsolationTest {
         Set<String> expectedFabricCompatIds = new TreeSet<>(expectedNeoForgeCompatIds);
         expectedFabricCompatIds.removeAll(NEOFORGE_ONLY_COMPAT_MOD_IDS);
 
-        assertEquals(33, expectedNeoForgeCompatIds.size(), "Expected 33 NeoForge optional compat mods");
-        assertEquals(31, expectedFabricCompatIds.size(), "Expected 31 Fabric optional compat mods");
+        assertEquals(34, expectedNeoForgeCompatIds.size(), "Expected 34 NeoForge optional compat mods");
+        assertEquals(32, expectedFabricCompatIds.size(), "Expected 32 Fabric optional compat mods");
 
         // 2. Verify src/main/templates/fabric.mod.json suggests block
         Path fabricModTemplate = repoRoot.resolve("src/main/templates/fabric.mod.json");
@@ -1939,6 +1967,7 @@ class ModCompatIsolationTest {
         map.put("com/telepathicgrunt/the_bumblezone/", "net/larsmans/infinitybuttons/compat/bumblezone/");
         map.put("net/blay09/mods/cookingforblockheads/", "net/larsmans/infinitybuttons/compat/cookingforblockheads/");
         map.put("com/mcwfurnitures/", "net/larsmans/infinitybuttons/compat/mcwfurnitures/");
+        map.put("com/jaquadro/minecraft/storagedrawers/", "net/larsmans/infinitybuttons/compat/storagedrawers/");
         return Map.copyOf(map);
     }
 
@@ -1994,6 +2023,8 @@ class ModCompatIsolationTest {
                 () -> Class.forName("net.blay09.mods.cookingforblockheads.CookingForBlockheads"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("com.mcwfurnitures.kikoz.MacawsFurnitures"));
+        assertThrows(ClassNotFoundException.class,
+                () -> Class.forName("com.jaquadro.minecraft.storagedrawers.StorageDrawers"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("snownee.jade.api.IWailaPlugin"));
         assertThrows(ClassNotFoundException.class,
@@ -2303,6 +2334,20 @@ class ModCompatIsolationTest {
         assertTrue(mcwFurnituresViolations.get(0)
                         .contains("net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresCompat"),
                 "Expected violation message to report McwFurnituresCompat, got: " + mcwFurnituresViolations);
+
+        CompiledClass leakingStorageDrawersCompat = new CompiledClass(
+                "net/larsmans/infinitybuttons/compat/storagedrawers/StorageDrawersCompat",
+                new ConstantPoolSnapshot(
+                        List.of("com/jaquadro/minecraft/storagedrawers/StorageDrawers"),
+                        List.of("Lcom/jaquadro/minecraft/storagedrawers/StorageDrawers;")
+                )
+        );
+        List<String> storageDrawersViolations = findOptionalModViolations(List.of(leakingStorageDrawersCompat));
+        assertFalse(storageDrawersViolations.isEmpty(),
+                "Expected injected StorageDrawers reference in always-loaded StorageDrawersCompat to be flagged");
+        assertTrue(storageDrawersViolations.get(0)
+                        .contains("net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersCompat"),
+                "Expected violation message to report StorageDrawersCompat, got: " + storageDrawersViolations);
 
         CompiledClass allowedCreateImpl = new CompiledClass(
                 "net/larsmans/infinitybuttons/compat/create/CreateContraptionCompat",

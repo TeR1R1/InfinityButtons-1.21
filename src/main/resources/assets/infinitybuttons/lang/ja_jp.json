@@ -566,5 +566,11 @@
   "block.infinitybuttons.mcwfurnitures_oak_glass_kitchen_cabinet_secret_button": "オークのガラスキッチンキャビネットの隠しボタン",
   "block.infinitybuttons.mcwfurnitures_oak_drawer_counter_secret_button": "オークの引き出しカウンターの隠しボタン",
   "block.infinitybuttons.mcwfurnitures_oak_bookshelf_drawer_secret_button": "オークの本棚引き出しの隠しボタン",
-  "block.infinitybuttons.mcwfurnitures_oak_triple_drawer_secret_button": "オークの3段引き出しの隠しボタン"
+  "block.infinitybuttons.mcwfurnitures_oak_triple_drawer_secret_button": "オークの3段引き出しの隠しボタン",
+  "block.infinitybuttons.storagedrawers_controller_secret_button": "ドロワーコントローラーの隠しボタン",
+  "block.infinitybuttons.storagedrawers_controller_io_secret_button": "コントローラーI/Oの隠しボタン",
+  "block.infinitybuttons.storagedrawers_compacting_drawer_secret_button": "圧縮ドロワーの隠しボタン",
+  "block.infinitybuttons.storagedrawers_oak_full_drawers_1_secret_button": "オークの1x1ドロワーの隠しボタン",
+  "block.infinitybuttons.storagedrawers_oak_full_drawers_2_secret_button": "オークの1x2ドロワーの隠しボタン",
+  "block.infinitybuttons.storagedrawers_oak_full_drawers_4_secret_button": "オークの2x2ドロワーの隠しボタン"
 }

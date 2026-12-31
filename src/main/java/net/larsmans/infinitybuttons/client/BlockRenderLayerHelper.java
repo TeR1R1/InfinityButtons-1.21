@@ -71,6 +71,9 @@ import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightComp
 import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBiomeButton;
 import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBlocks;
 import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredCompat;
+import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersBlocks;
+import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersCompat;
+import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersSecretButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
 import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageBlocks;
@@ -153,6 +156,9 @@ public final class BlockRenderLayerHelper {
                 return RenderLayer.TRANSLUCENT;
             }
             return mcwFurnituresButton.isCutout() ? RenderLayer.CUTOUT : null;
+        }
+        if (block instanceof StorageDrawersSecretButton storageDrawersButton) {
+            return storageDrawersButton.isCutout() ? RenderLayer.CUTOUT : null;
         }
         return classifyType(block.getClass());
     }
@@ -302,6 +308,9 @@ public final class BlockRenderLayerHelper {
         }
         if (modLoadedPredicate.test(McwFurnituresCompat.MCW_FURNITURES_MOD_ID)) {
             registerEntries(McwFurnituresBlocks.BLOCKS.getEntries(), blockResolver, registrar);
+        }
+        if (modLoadedPredicate.test(StorageDrawersCompat.STORAGE_DRAWERS_MOD_ID)) {
+            registerEntries(StorageDrawersBlocks.BLOCKS.getEntries(), blockResolver, registrar);
         }
         //? if neoforge {
         if (modLoadedPredicate.test(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID)) {

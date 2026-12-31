@@ -26,6 +26,8 @@ import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockh
 import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsItems;
 import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresBlocks;
 import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresItems;
+import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersBlocks;
+import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersItems;
 import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
 import net.larsmans.infinitybuttons.compat.vinery.VineryItems;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
@@ -141,6 +143,7 @@ public final class TestBlockFactory {
         registries.add(BumblezoneBlocks.BLOCKS);
         registries.add(CookingForBlockheadsBlocks.BLOCKS);
         registries.add(McwFurnituresBlocks.BLOCKS);
+        registries.add(StorageDrawersBlocks.BLOCKS);
         registries.add(HandcraftedBlocks.BLOCKS);
         registries.add(LootrBlocks.BLOCKS);
         registries.add(McwLightsBlocks.BLOCKS);
@@ -174,6 +177,7 @@ public final class TestBlockFactory {
         registries.add(BumblezoneItems.ITEMS);
         registries.add(CookingForBlockheadsItems.ITEMS);
         registries.add(McwFurnituresItems.ITEMS);
+        registries.add(StorageDrawersItems.ITEMS);
         registries.add(HandcraftedItems.ITEMS);
         registries.add(LootrItems.ITEMS);
         registries.add(McwLightsItems.ITEMS);

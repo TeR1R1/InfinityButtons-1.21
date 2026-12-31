@@ -566,5 +566,11 @@
   "block.infinitybuttons.mcwfurnitures_oak_glass_kitchen_cabinet_secret_button": "참나무 유리 주방 수납장 비밀 버튼",
   "block.infinitybuttons.mcwfurnitures_oak_drawer_counter_secret_button": "참나무 서랍 조리대 비밀 버튼",
   "block.infinitybuttons.mcwfurnitures_oak_bookshelf_drawer_secret_button": "참나무 책장 서랍 비밀 버튼",
-  "block.infinitybuttons.mcwfurnitures_oak_triple_drawer_secret_button": "참나무 3단 서랍장 비밀 버튼"
+  "block.infinitybuttons.mcwfurnitures_oak_triple_drawer_secret_button": "참나무 3단 서랍장 비밀 버튼",
+  "block.infinitybuttons.storagedrawers_controller_secret_button": "서랍 컨트롤러 비밀 버튼",
+  "block.infinitybuttons.storagedrawers_controller_io_secret_button": "컨트롤러 I/O 비밀 버튼",
+  "block.infinitybuttons.storagedrawers_compacting_drawer_secret_button": "압축 서랍 비밀 버튼",
+  "block.infinitybuttons.storagedrawers_oak_full_drawers_1_secret_button": "참나무 1x1 서랍 비밀 버튼",
+  "block.infinitybuttons.storagedrawers_oak_full_drawers_2_secret_button": "참나무 1x2 서랍 비밀 버튼",
+  "block.infinitybuttons.storagedrawers_oak_full_drawers_4_secret_button": "참나무 2x2 서랍 비밀 버튼"
 }
