@@ -35,6 +35,8 @@ import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresCompat;
 import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresItems;
 import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersCompat;
 import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersItems;
+import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesCompat;
+import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesItems;
 import net.larsmans.infinitybuttons.compat.bwg.BwgCompat;
 import net.larsmans.infinitybuttons.compat.bwg.BwgItems;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
@@ -681,6 +683,22 @@ public final class CrossModCompatibilityGameTests {
                     ResourceLocation.fromNamespaceAndPath(
                             InfinityButtons.MOD_ID,
                             "compat/storagedrawers/" + itemPath
+                    )
+            )) {
+                return;
+            }
+        }
+
+        for (var entry : FishOfThievesItems.ITEMS.getEntries()) {
+            String itemPath = entry.getId().getPath();
+            if (!verifyConditionalCompatEntry(
+                    helper,
+                    recipeManager,
+                    FishOfThievesCompat.FISH_OF_THIEVES_MOD_ID,
+                    entry.getId(),
+                    ResourceLocation.fromNamespaceAndPath(
+                            InfinityButtons.MOD_ID,
+                            "compat/fishofthieves/" + itemPath
                     )
             )) {
                 return;

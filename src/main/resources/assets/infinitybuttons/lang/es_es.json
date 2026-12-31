@@ -572,5 +572,11 @@
   "block.infinitybuttons.storagedrawers_compacting_drawer_secret_button": "Botón secreto de cajón compactador",
   "block.infinitybuttons.storagedrawers_oak_full_drawers_1_secret_button": "Botón secreto de cajón de roble 1x1",
   "block.infinitybuttons.storagedrawers_oak_full_drawers_2_secret_button": "Botón secreto de cajones de roble 1x2",
-  "block.infinitybuttons.storagedrawers_oak_full_drawers_4_secret_button": "Botón secreto de cajones de roble 2x2"
+  "block.infinitybuttons.storagedrawers_oak_full_drawers_4_secret_button": "Botón secreto de cajones de roble 2x2",
+  "block.infinitybuttons.fishofthieves_oak_fish_plaque_secret_button": "Botón secreto de placa de pez de roble",
+  "block.infinitybuttons.fishofthieves_iron_frame_oak_fish_plaque_secret_button": "Botón secreto de placa de pez de roble con marco de hierro",
+  "block.infinitybuttons.fishofthieves_golden_frame_oak_fish_plaque_secret_button": "Botón secreto de placa de pez de roble con marco de oro",
+  "block.infinitybuttons.fishofthieves_gilded_oak_fish_plaque_secret_button": "Botón secreto de placa de pez de roble dorado",
+  "block.infinitybuttons.fishofthieves_ripe_pineapple_secret_button": "Botón secreto de piña madura",
+  "block.infinitybuttons.fishofthieves_fish_bone_secret_button": "Botón secreto de espina de pez"
 }

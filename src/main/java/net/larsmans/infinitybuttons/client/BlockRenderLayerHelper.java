@@ -49,6 +49,9 @@ import net.larsmans.infinitybuttons.compat.exposure.ExposureOpticalButton;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
+import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesBlocks;
+import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesCompat;
+import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesSecretButton;
 import net.larsmans.infinitybuttons.compat.friendsandfoes.CopperRodButton;
 import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesBlocks;
 import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesCompat;
@@ -160,6 +163,9 @@ public final class BlockRenderLayerHelper {
         if (block instanceof StorageDrawersSecretButton storageDrawersButton) {
             return storageDrawersButton.isCutout() ? RenderLayer.CUTOUT : null;
         }
+        if (block instanceof FishOfThievesSecretButton fishOfThievesButton) {
+            return fishOfThievesButton.isCutout() ? RenderLayer.CUTOUT : null;
+        }
         return classifyType(block.getClass());
     }
 
@@ -206,6 +212,7 @@ public final class BlockRenderLayerHelper {
                 || HandcraftedTrophyButton.class.isAssignableFrom(blockClass)
                 || McwLightsSecretButton.class.isAssignableFrom(blockClass)
                 || CobblemonSecretButton.class.isAssignableFrom(blockClass)
+                || FishOfThievesSecretButton.class.isAssignableFrom(blockClass)
                 //? if neoforge {
                 || CarminiteReactorButton.class.isAssignableFrom(blockClass)
                 || TwilightJarButton.class.isAssignableFrom(blockClass)
@@ -311,6 +318,9 @@ public final class BlockRenderLayerHelper {
         }
         if (modLoadedPredicate.test(StorageDrawersCompat.STORAGE_DRAWERS_MOD_ID)) {
             registerEntries(StorageDrawersBlocks.BLOCKS.getEntries(), blockResolver, registrar);
+        }
+        if (modLoadedPredicate.test(FishOfThievesCompat.FISH_OF_THIEVES_MOD_ID)) {
+            registerEntries(FishOfThievesBlocks.BLOCKS.getEntries(), blockResolver, registrar);
         }
         //? if neoforge {
         if (modLoadedPredicate.test(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID)) {

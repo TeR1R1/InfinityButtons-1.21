@@ -28,6 +28,7 @@ import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneBlocks;
 import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsBlocks;
 import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresBlocks;
 import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersBlocks;
+import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesBlocks;
 import net.larsmans.infinitybuttons.compat.bwg.BwgBlocks;
 import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBlocks;
 import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
@@ -639,7 +640,13 @@ class JadeDisguiseHelperTest {
                 constructTestBlock(StorageDrawersBlocks.STORAGEDRAWERS_COMPACTING_DRAWER_SECRET_BUTTON::createUnregisteredInstance),
                 constructTestBlock(StorageDrawersBlocks.STORAGEDRAWERS_OAK_FULL_DRAWERS_1_SECRET_BUTTON::createUnregisteredInstance),
                 constructTestBlock(StorageDrawersBlocks.STORAGEDRAWERS_OAK_FULL_DRAWERS_2_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(StorageDrawersBlocks.STORAGEDRAWERS_OAK_FULL_DRAWERS_4_SECRET_BUTTON::createUnregisteredInstance)
+                constructTestBlock(StorageDrawersBlocks.STORAGEDRAWERS_OAK_FULL_DRAWERS_4_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(FishOfThievesBlocks.FISHOFTHIEVES_OAK_FISH_PLAQUE_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(FishOfThievesBlocks.FISHOFTHIEVES_IRON_FRAME_OAK_FISH_PLAQUE_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(FishOfThievesBlocks.FISHOFTHIEVES_GOLDEN_FRAME_OAK_FISH_PLAQUE_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(FishOfThievesBlocks.FISHOFTHIEVES_GILDED_OAK_FISH_PLAQUE_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(FishOfThievesBlocks.FISHOFTHIEVES_RIPE_PINEAPPLE_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(FishOfThievesBlocks.FISHOFTHIEVES_FISH_BONE_SECRET_BUTTON::createUnregisteredInstance)
         )) {
             assertEquals(DisguiseHelper.Category.SECRET_BUTTON, DisguiseHelper.getCategory(secretButton));
             assertNull(DisguiseHelper.resolveDisguiseState(secretButton.defaultBlockState()));

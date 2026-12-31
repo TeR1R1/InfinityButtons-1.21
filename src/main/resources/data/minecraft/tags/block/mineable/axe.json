@@ -236,6 +236,26 @@
     {
       "id": "infinitybuttons:storagedrawers_oak_full_drawers_4_secret_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:fishofthieves_oak_fish_plaque_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:fishofthieves_iron_frame_oak_fish_plaque_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:fishofthieves_golden_frame_oak_fish_plaque_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:fishofthieves_gilded_oak_fish_plaque_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:fishofthieves_ripe_pineapple_secret_button",
+      "required": false
     }
   ]
 }

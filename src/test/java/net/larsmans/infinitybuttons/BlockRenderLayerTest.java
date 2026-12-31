@@ -50,6 +50,9 @@ import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresSecretButt
 import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersBlocks;
 import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersCompat;
 import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersSecretButton;
+import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesBlocks;
+import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesCompat;
+import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesSecretButton;
 import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
 import net.larsmans.infinitybuttons.compat.vinery.VineryCompat;
 import net.larsmans.infinitybuttons.compat.vinery.VinerySecretButton;
@@ -831,6 +834,24 @@ class BlockRenderLayerTest {
     }
 
     @Test
+    void testFishOfThievesSecretButtonsClassifyAsCutout() {
+        assertEquals(6, FishOfThievesBlocks.BLOCKS.getEntries().size(),
+                "Expected 6 Fish of Thieves secret buttons");
+
+        for (RegistryEntry<? extends Block> entry : FishOfThievesBlocks.BLOCKS.getEntries()) {
+            Block block = TestBlockFactory.constructCompatTestBlock(entry);
+            assertTrue(block instanceof FishOfThievesSecretButton,
+                    () -> "Expected FishOfThievesSecretButton for " + entry.getId());
+            assertEquals(
+                    BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                    BlockRenderLayerHelper.classify(block),
+                    () -> "Expected CUTOUT render layer for fishofthieves block " + entry.getId()
+            );
+            assertTrue(BlockRenderLayerHelper.isCutoutBlock(block));
+        }
+    }
+
+    @Test
     void testAdAstraButtonsClassifyAsCutoutAndSecretsAsOpaque() {
         assertEquals(11, AdAstraBlocks.BLOCKS.getEntries().size(),
                 "Expected 11 Ad Astra compat blocks");
@@ -1123,6 +1144,14 @@ class BlockRenderLayerTest {
         expected.put("storagedrawers_oak_full_drawers_2_secret_button", null);
         expected.put("storagedrawers_oak_full_drawers_4_secret_button", null);
 
+        // Fish of Thieves pure-external-model cutout blocks
+        expected.put("fishofthieves_oak_fish_plaque_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("fishofthieves_iron_frame_oak_fish_plaque_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("fishofthieves_golden_frame_oak_fish_plaque_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("fishofthieves_gilded_oak_fish_plaque_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("fishofthieves_ripe_pineapple_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("fishofthieves_fish_bone_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+
         // Eternal Starlight pure-external-model redstone torch blocks
         expected.put("doomed_redstone_torch_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
         expected.put("doomed_redstone_wall_torch_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
@@ -1370,14 +1399,18 @@ class BlockRenderLayerTest {
                 StorageDrawersCompat.STORAGE_DRAWERS_MOD_ID,
                 StorageDrawersBlocks.BLOCKS
         );
+        compatBranches.put(
+                FishOfThievesCompat.FISH_OF_THIEVES_MOD_ID,
+                FishOfThievesBlocks.BLOCKS
+        );
         //? if neoforge {
         compatBranches.put(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, TwilightForestBlocks.BLOCKS);
         //?}
 
         //? if neoforge {
-        assertEquals(27, compatBranches.size(), "Expected all 27 compat branches on NeoForge");
+        assertEquals(28, compatBranches.size(), "Expected all 28 compat branches on NeoForge");
         //?} else {
-        /*assertEquals(26, compatBranches.size(), "Expected all 26 compat branches on Fabric");
+        /*assertEquals(27, compatBranches.size(), "Expected all 27 compat branches on Fabric");
         *///?}
 
         Set<String> coreEntryPaths = new HashSet<>();

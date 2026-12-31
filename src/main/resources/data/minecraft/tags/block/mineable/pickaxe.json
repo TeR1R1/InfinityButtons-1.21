@@ -613,6 +613,10 @@
     {
       "id": "infinitybuttons:storagedrawers_compacting_drawer_secret_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:fishofthieves_fish_bone_secret_button",
+      "required": false
     }
   ]
 }
