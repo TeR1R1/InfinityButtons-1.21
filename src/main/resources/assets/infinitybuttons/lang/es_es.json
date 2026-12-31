@@ -566,5 +566,11 @@
   "block.infinitybuttons.mcwfurnitures_oak_glass_kitchen_cabinet_secret_button": "Botón secreto de armario de cocina de cristal de roble",
   "block.infinitybuttons.mcwfurnitures_oak_drawer_counter_secret_button": "Botón secreto de encimera con cajones de roble",
   "block.infinitybuttons.mcwfurnitures_oak_bookshelf_drawer_secret_button": "Botón secreto de estantería con cajón de roble",
-  "block.infinitybuttons.mcwfurnitures_oak_triple_drawer_secret_button": "Botón secreto de cajonera triple de roble"
+  "block.infinitybuttons.mcwfurnitures_oak_triple_drawer_secret_button": "Botón secreto de cajonera triple de roble",
+  "block.infinitybuttons.storagedrawers_controller_secret_button": "Botón secreto de controlador de cajones",
+  "block.infinitybuttons.storagedrawers_controller_io_secret_button": "Botón secreto de punto de acceso de controlador",
+  "block.infinitybuttons.storagedrawers_compacting_drawer_secret_button": "Botón secreto de cajón compactador",
+  "block.infinitybuttons.storagedrawers_oak_full_drawers_1_secret_button": "Botón secreto de cajón de roble 1x1",
+  "block.infinitybuttons.storagedrawers_oak_full_drawers_2_secret_button": "Botón secreto de cajones de roble 1x2",
+  "block.infinitybuttons.storagedrawers_oak_full_drawers_4_secret_button": "Botón secreto de cajones de roble 2x2"
 }

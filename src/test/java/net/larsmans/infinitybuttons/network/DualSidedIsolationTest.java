@@ -147,7 +147,8 @@ class DualSidedIsolationTest {
                 "bwg",
                 "bumblezone",
                 "cookingforblockheads",
-                "mcwfurnitures"
+                "mcwfurnitures",
+                "storagedrawers"
         ));
         //? if neoforge {
         expectedCompatSubpackages.add("twilightforest");
@@ -259,7 +260,8 @@ class DualSidedIsolationTest {
                 "net/larsmans/infinitybuttons/compat/bwg/BwgCompat",
                 "net/larsmans/infinitybuttons/compat/bumblezone/BumblezoneCompat",
                 "net/larsmans/infinitybuttons/compat/cookingforblockheads/CookingForBlockheadsCompat",
-                "net/larsmans/infinitybuttons/compat/mcwfurnitures/McwFurnituresCompat"
+                "net/larsmans/infinitybuttons/compat/mcwfurnitures/McwFurnituresCompat",
+                "net/larsmans/infinitybuttons/compat/storagedrawers/StorageDrawersCompat"
         );
         for (String internalName : expectedCommon) {
             assertFalse(

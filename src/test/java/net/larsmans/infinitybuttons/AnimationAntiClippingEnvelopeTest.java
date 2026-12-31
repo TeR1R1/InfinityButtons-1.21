@@ -29,6 +29,7 @@ import net.larsmans.infinitybuttons.compat.galosphere.GalosphereBlocks;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonBlocks;
 import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsBlocks;
 import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresBlocks;
+import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersBlocks;
 import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
 import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
@@ -578,9 +579,15 @@ class AnimationAntiClippingEnvelopeTest {
                 TestBlockFactory.constructCompatTestBlock(McwFurnituresBlocks.MCWFURNITURES_OAK_GLASS_KITCHEN_CABINET_SECRET_BUTTON),
                 TestBlockFactory.constructCompatTestBlock(McwFurnituresBlocks.MCWFURNITURES_OAK_DRAWER_COUNTER_SECRET_BUTTON),
                 TestBlockFactory.constructCompatTestBlock(McwFurnituresBlocks.MCWFURNITURES_OAK_BOOKSHELF_DRAWER_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(McwFurnituresBlocks.MCWFURNITURES_OAK_TRIPLE_DRAWER_SECRET_BUTTON)
+                TestBlockFactory.constructCompatTestBlock(McwFurnituresBlocks.MCWFURNITURES_OAK_TRIPLE_DRAWER_SECRET_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(StorageDrawersBlocks.STORAGEDRAWERS_CONTROLLER_SECRET_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(StorageDrawersBlocks.STORAGEDRAWERS_CONTROLLER_IO_SECRET_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(StorageDrawersBlocks.STORAGEDRAWERS_COMPACTING_DRAWER_SECRET_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(StorageDrawersBlocks.STORAGEDRAWERS_OAK_FULL_DRAWERS_1_SECRET_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(StorageDrawersBlocks.STORAGEDRAWERS_OAK_FULL_DRAWERS_2_SECRET_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(StorageDrawersBlocks.STORAGEDRAWERS_OAK_FULL_DRAWERS_4_SECRET_BUTTON)
         );
-        assertEquals(45, nonRecessedBlocks.size(), "Expected all 45 non-recessed compat secret buttons");
+        assertEquals(51, nonRecessedBlocks.size(), "Expected all 51 non-recessed compat secret buttons");
 
         ClientButtonAnimationManager.AnimationEntry secretPress = new ClientButtonAnimationManager.AnimationEntry(
                 OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.SECRET_SLIDE,

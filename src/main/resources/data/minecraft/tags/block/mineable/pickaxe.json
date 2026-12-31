@@ -601,6 +601,18 @@
     {
       "id": "infinitybuttons:cfb_tool_rack_secret_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:storagedrawers_controller_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:storagedrawers_controller_io_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:storagedrawers_compacting_drawer_secret_button",
+      "required": false
     }
   ]
 }

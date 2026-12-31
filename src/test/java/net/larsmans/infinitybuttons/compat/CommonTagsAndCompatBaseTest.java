@@ -28,6 +28,8 @@ import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockh
 import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsItems;
 import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresBlocks;
 import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresItems;
+import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersBlocks;
+import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersItems;
 import net.larsmans.infinitybuttons.compat.bwg.BwgBlocks;
 import net.larsmans.infinitybuttons.compat.bwg.BwgItems;
 import net.larsmans.infinitybuttons.compat.core.CompatBlockFactory;
@@ -595,6 +597,9 @@ class CommonTagsAndCompatBaseTest {
         for (RegistryEntry<? extends Block> holder : McwFurnituresBlocks.BLOCKS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
+        for (RegistryEntry<? extends Block> holder : StorageDrawersBlocks.BLOCKS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
         //? if neoforge {
         for (RegistryEntry<? extends Block> holder : TwilightForestBlocks.BLOCKS.getEntries()) {
             paths.add(holder.getId().getPath());
@@ -689,6 +694,9 @@ class CommonTagsAndCompatBaseTest {
             paths.add(holder.getId().getPath());
         }
         for (RegistryEntry<? extends Item> holder : McwFurnituresItems.ITEMS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        for (RegistryEntry<? extends Item> holder : StorageDrawersItems.ITEMS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
         //? if neoforge {

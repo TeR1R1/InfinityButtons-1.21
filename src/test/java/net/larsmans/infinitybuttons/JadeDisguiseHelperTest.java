@@ -27,6 +27,7 @@ import net.larsmans.infinitybuttons.compat.jade.JadeDisguiseHelper;
 import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneBlocks;
 import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsBlocks;
 import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresBlocks;
+import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersBlocks;
 import net.larsmans.infinitybuttons.compat.bwg.BwgBlocks;
 import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBlocks;
 import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
@@ -632,7 +633,13 @@ class JadeDisguiseHelperTest {
                 constructTestBlock(McwFurnituresBlocks.MCWFURNITURES_OAK_GLASS_KITCHEN_CABINET_SECRET_BUTTON::createUnregisteredInstance),
                 constructTestBlock(McwFurnituresBlocks.MCWFURNITURES_OAK_DRAWER_COUNTER_SECRET_BUTTON::createUnregisteredInstance),
                 constructTestBlock(McwFurnituresBlocks.MCWFURNITURES_OAK_BOOKSHELF_DRAWER_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(McwFurnituresBlocks.MCWFURNITURES_OAK_TRIPLE_DRAWER_SECRET_BUTTON::createUnregisteredInstance)
+                constructTestBlock(McwFurnituresBlocks.MCWFURNITURES_OAK_TRIPLE_DRAWER_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(StorageDrawersBlocks.STORAGEDRAWERS_CONTROLLER_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(StorageDrawersBlocks.STORAGEDRAWERS_CONTROLLER_IO_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(StorageDrawersBlocks.STORAGEDRAWERS_COMPACTING_DRAWER_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(StorageDrawersBlocks.STORAGEDRAWERS_OAK_FULL_DRAWERS_1_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(StorageDrawersBlocks.STORAGEDRAWERS_OAK_FULL_DRAWERS_2_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(StorageDrawersBlocks.STORAGEDRAWERS_OAK_FULL_DRAWERS_4_SECRET_BUTTON::createUnregisteredInstance)
         )) {
             assertEquals(DisguiseHelper.Category.SECRET_BUTTON, DisguiseHelper.getCategory(secretButton));
             assertNull(DisguiseHelper.resolveDisguiseState(secretButton.defaultBlockState()));

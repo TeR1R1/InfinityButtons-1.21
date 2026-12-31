@@ -23,6 +23,7 @@ import net.larsmans.infinitybuttons.compat.lootr.LootrCompat;
 import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsCompat;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightCompat;
 import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredCompat;
+import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersCompat;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
 import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageCompat;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestCompat;
@@ -153,6 +154,9 @@ public class InfinityButtons {
         }
         if (IBServices.PLATFORM.isModLoaded(McwFurnituresCompat.MCW_FURNITURES_MOD_ID)) {
             McwFurnituresCompat.register(modBus);
+        }
+        if (IBServices.PLATFORM.isModLoaded(StorageDrawersCompat.STORAGE_DRAWERS_MOD_ID)) {
+            StorageDrawersCompat.register(modBus);
         }
         InfinityButtonsSounds.SOUNDS.register(modBus);
         InfinityButtonsParticleTypes.PARTICLES.register(modBus);

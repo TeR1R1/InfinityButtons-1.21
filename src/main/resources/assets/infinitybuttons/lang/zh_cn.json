@@ -566,5 +566,11 @@
   "block.infinitybuttons.mcwfurnitures_oak_glass_kitchen_cabinet_secret_button": "橡木玻璃厨房吊柜秘密按钮",
   "block.infinitybuttons.mcwfurnitures_oak_drawer_counter_secret_button": "橡木抽屉橱柜秘密按钮",
   "block.infinitybuttons.mcwfurnitures_oak_bookshelf_drawer_secret_button": "橡木书架抽屉秘密按钮",
-  "block.infinitybuttons.mcwfurnitures_oak_triple_drawer_secret_button": "橡木三层抽屉柜秘密按钮"
+  "block.infinitybuttons.mcwfurnitures_oak_triple_drawer_secret_button": "橡木三层抽屉柜秘密按钮",
+  "block.infinitybuttons.storagedrawers_controller_secret_button": "抽屉控制器秘密按钮",
+  "block.infinitybuttons.storagedrawers_controller_io_secret_button": "控制器 I/O 秘密按钮",
+  "block.infinitybuttons.storagedrawers_compacting_drawer_secret_button": "压缩抽屉秘密按钮",
+  "block.infinitybuttons.storagedrawers_oak_full_drawers_1_secret_button": "单格橡木抽屉秘密按钮",
+  "block.infinitybuttons.storagedrawers_oak_full_drawers_2_secret_button": "双格橡木抽屉秘密按钮",
+  "block.infinitybuttons.storagedrawers_oak_full_drawers_4_secret_button": "四格橡木抽屉秘密按钮"
 }

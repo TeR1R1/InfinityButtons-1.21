@@ -566,5 +566,11 @@
   "block.infinitybuttons.mcwfurnitures_oak_glass_kitchen_cabinet_secret_button": "Geheimer Eichen-Glasküchenschrank-Knopf",
   "block.infinitybuttons.mcwfurnitures_oak_drawer_counter_secret_button": "Geheimer Eichen-Schubladentresen-Knopf",
   "block.infinitybuttons.mcwfurnitures_oak_bookshelf_drawer_secret_button": "Geheimer Eichen-Bücherregalschublade-Knopf",
-  "block.infinitybuttons.mcwfurnitures_oak_triple_drawer_secret_button": "Geheimer Eichen-Dreifachschublade-Knopf"
+  "block.infinitybuttons.mcwfurnitures_oak_triple_drawer_secret_button": "Geheimer Eichen-Dreifachschublade-Knopf",
+  "block.infinitybuttons.storagedrawers_controller_secret_button": "Schubladen-Controller-Geheimknopf",
+  "block.infinitybuttons.storagedrawers_controller_io_secret_button": "Controller-Zugriffspunkt-Geheimknopf",
+  "block.infinitybuttons.storagedrawers_compacting_drawer_secret_button": "Komprimierungsschubladen-Geheimknopf",
+  "block.infinitybuttons.storagedrawers_oak_full_drawers_1_secret_button": "Eichenschublade 1x1 Geheimknopf",
+  "block.infinitybuttons.storagedrawers_oak_full_drawers_2_secret_button": "Eichenschubladen 1x2 Geheimknopf",
+  "block.infinitybuttons.storagedrawers_oak_full_drawers_4_secret_button": "Eichenschubladen 2x2 Geheimknopf"
 }
