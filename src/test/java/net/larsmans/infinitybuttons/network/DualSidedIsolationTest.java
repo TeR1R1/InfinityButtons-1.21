@@ -150,7 +150,8 @@ class DualSidedIsolationTest {
                 "mcwfurnitures",
                 "storagedrawers",
                 "fishofthieves",
-                "pfm"
+                "pfm",
+                "toughasnails"
         ));
         //? if neoforge {
         expectedCompatSubpackages.add("twilightforest");
@@ -265,7 +266,8 @@ class DualSidedIsolationTest {
                 "net/larsmans/infinitybuttons/compat/mcwfurnitures/McwFurnituresCompat",
                 "net/larsmans/infinitybuttons/compat/storagedrawers/StorageDrawersCompat",
                 "net/larsmans/infinitybuttons/compat/fishofthieves/FishOfThievesCompat",
-                "net/larsmans/infinitybuttons/compat/pfm/PfmCompat"
+                "net/larsmans/infinitybuttons/compat/pfm/PfmCompat",
+                "net/larsmans/infinitybuttons/compat/toughasnails/ToughAsNailsCompat"
         );
         for (String internalName : expectedCommon) {
             assertFalse(

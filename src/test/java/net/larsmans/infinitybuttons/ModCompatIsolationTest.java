@@ -62,6 +62,10 @@ import net.larsmans.infinitybuttons.compat.pfm.PfmCompat;
 import net.larsmans.infinitybuttons.compat.pfm.PfmCompatBlocks;
 import net.larsmans.infinitybuttons.compat.pfm.PfmCompatItems;
 import net.larsmans.infinitybuttons.compat.pfm.PfmSecretButton;
+import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompat;
+import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompatBlocks;
+import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompatItems;
+import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsSecretButton;
 import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
 import net.larsmans.infinitybuttons.compat.vinery.VineryCompat;
 import net.larsmans.infinitybuttons.compat.vinery.VineryItems;
@@ -442,6 +446,19 @@ class ModCompatIsolationTest {
                     "Expected AbstractSecretButton hierarchy for " + entry.getId());
             assertFalse(block instanceof EntityBlock,
                     "Expected zero-BlockEntity PfmSecretButton for " + entry.getId());
+        }
+        assertEquals(4, ToughAsNailsCompatBlocks.BLOCKS.getEntries().size(),
+                "Expected 4 Tough As Nails compat blocks");
+        assertEquals(4, ToughAsNailsCompatItems.ITEMS.getEntries().size(),
+                "Expected 4 Tough As Nails compat items");
+        for (RegistryEntry<? extends Block> entry : ToughAsNailsCompatBlocks.BLOCKS.getEntries()) {
+            Block block = TestBlockFactory.constructCompatTestBlock(entry);
+            assertTrue(block instanceof ToughAsNailsSecretButton,
+                    "Expected ToughAsNailsSecretButton for " + entry.getId());
+            assertTrue(block instanceof AbstractSecretButton,
+                    "Expected AbstractSecretButton hierarchy for " + entry.getId());
+            assertFalse(block instanceof EntityBlock,
+                    "Expected zero-BlockEntity ToughAsNailsSecretButton for " + entry.getId());
         }
         assertEquals(
                 Set.of(
@@ -1551,6 +1568,13 @@ class ModCompatIsolationTest {
                 PfmCompat.PFM_MOD_ID,
                 failures
         );
+        verifyDatapackConditions(
+                dataRoot,
+                itemPaths(ToughAsNailsCompatItems.ITEMS.getEntries()),
+                "compat/toughasnails/",
+                ToughAsNailsCompat.TOUGH_AS_NAILS_MOD_ID,
+                failures
+        );
         //? if neoforge {
         verifyDatapackConditions(dataRoot, itemPaths(TwilightForestItems.ITEMS.getEntries()), TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, failures);
         //?} else {
@@ -1597,12 +1621,13 @@ class ModCompatIsolationTest {
         allCompatBlocks.addAll(blockPaths(StorageDrawersBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(FishOfThievesBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(PfmCompatBlocks.BLOCKS.getEntries()));
+        allCompatBlocks.addAll(blockPaths(ToughAsNailsCompatBlocks.BLOCKS.getEntries()));
         //? if neoforge {
         allCompatBlocks.addAll(blockPaths(TwilightForestBlocks.BLOCKS.getEntries()));
         //?} else {
         /*allCompatBlocks.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(275, allCompatBlocks.size(), "Expected 275 total compat blocks");
+        assertEquals(279, allCompatBlocks.size(), "Expected 279 total compat blocks");
 
         Set<String> allCompatItems = new TreeSet<>();
         allCompatItems.addAll(itemPaths(CreateItems.ITEMS.getEntries()));
@@ -1633,12 +1658,13 @@ class ModCompatIsolationTest {
         allCompatItems.addAll(itemPaths(StorageDrawersItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(FishOfThievesItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(PfmCompatItems.ITEMS.getEntries()));
+        allCompatItems.addAll(itemPaths(ToughAsNailsCompatItems.ITEMS.getEntries()));
         //? if neoforge {
         allCompatItems.addAll(itemPaths(TwilightForestItems.ITEMS.getEntries()));
         //?} else {
         /*allCompatItems.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(270, allCompatItems.size(), "Expected 270 total compat items");
+        assertEquals(274, allCompatItems.size(), "Expected 274 total compat items");
 
         List<String> failures = new ArrayList<>();
 
@@ -1777,6 +1803,7 @@ class ModCompatIsolationTest {
         map.put("storagedrawers", "storagedrawers");
         map.put("fishofthieves", "fishofthieves");
         map.put("pfm", "pfm");
+        map.put("toughasnails", "toughasnails");
         return Map.copyOf(map);
     }
 
@@ -1818,6 +1845,7 @@ class ModCompatIsolationTest {
         map.put("storagedrawers", "Storage Drawers");
         map.put("fishofthieves", "Fish of Thieves");
         map.put("pfm", "Paladin's Furniture Mod");
+        map.put("toughasnails", "Tough As Nails");
         return Map.copyOf(map);
     }
 
@@ -1841,8 +1869,8 @@ class ModCompatIsolationTest {
         Set<String> expectedFabricCompatIds = new TreeSet<>(expectedNeoForgeCompatIds);
         expectedFabricCompatIds.removeAll(NEOFORGE_ONLY_COMPAT_MOD_IDS);
 
-        assertEquals(36, expectedNeoForgeCompatIds.size(), "Expected 36 NeoForge optional compat mods");
-        assertEquals(34, expectedFabricCompatIds.size(), "Expected 34 Fabric optional compat mods");
+        assertEquals(37, expectedNeoForgeCompatIds.size(), "Expected 37 NeoForge optional compat mods");
+        assertEquals(35, expectedFabricCompatIds.size(), "Expected 35 Fabric optional compat mods");
 
         // 2. Verify src/main/templates/fabric.mod.json suggests block
         Path fabricModTemplate = repoRoot.resolve("src/main/templates/fabric.mod.json");
@@ -2026,6 +2054,7 @@ class ModCompatIsolationTest {
         map.put("com/jaquadro/minecraft/storagedrawers/", "net/larsmans/infinitybuttons/compat/storagedrawers/");
         map.put("com/stevekung/fishofthieves/", "net/larsmans/infinitybuttons/compat/fishofthieves/");
         map.put("com/unlikepaladin/", "net/larsmans/infinitybuttons/compat/pfm/");
+        map.put("toughasnails/", "net/larsmans/infinitybuttons/compat/toughasnails/");
         return Map.copyOf(map);
     }
 
@@ -2087,6 +2116,8 @@ class ModCompatIsolationTest {
                 () -> Class.forName("com.stevekung.fishofthieves.FishOfThieves"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("com.unlikepaladin.pfm.PaladinFurnitureMod"));
+        assertThrows(ClassNotFoundException.class,
+                () -> Class.forName("toughasnails.core.ToughAsNails"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("snownee.jade.api.IWailaPlugin"));
         assertThrows(ClassNotFoundException.class,
@@ -2438,6 +2469,20 @@ class ModCompatIsolationTest {
         assertTrue(pfmViolations.get(0)
                         .contains("net.larsmans.infinitybuttons.compat.pfm.PfmCompat"),
                 "Expected violation message to report PfmCompat, got: " + pfmViolations);
+
+        CompiledClass leakingTanCompat = new CompiledClass(
+                "net/larsmans/infinitybuttons/compat/toughasnails/ToughAsNailsCompat",
+                new ConstantPoolSnapshot(
+                        List.of("toughasnails/core/ToughAsNails"),
+                        List.of("Ltoughasnails/core/ToughAsNails;")
+                )
+        );
+        List<String> tanViolations = findOptionalModViolations(List.of(leakingTanCompat));
+        assertFalse(tanViolations.isEmpty(),
+                "Expected injected Tough As Nails reference in always-loaded ToughAsNailsCompat to be flagged");
+        assertTrue(tanViolations.get(0)
+                        .contains("net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompat"),
+                "Expected violation message to report ToughAsNailsCompat, got: " + tanViolations);
 
         CompiledClass allowedCreateImpl = new CompiledClass(
                 "net/larsmans/infinitybuttons/compat/create/CreateContraptionCompat",

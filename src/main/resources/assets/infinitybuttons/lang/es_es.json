@@ -584,5 +584,9 @@
   "block.infinitybuttons.pfm_light_switch_secret_button": "Botón secreto de interruptor de luz",
   "block.infinitybuttons.pfm_trashcan_secret_button": "Botón secreto de papelera",
   "block.infinitybuttons.pfm_shower_handle_secret_button": "Botón secreto de llave de ducha",
-  "block.infinitybuttons.pfm_iron_stove_secret_button": "Botón secreto de estufa de hierro"
+  "block.infinitybuttons.pfm_iron_stove_secret_button": "Botón secreto de estufa de hierro",
+  "block.infinitybuttons.tan_temperature_gauge_secret_button": "Botón secreto de medidor de temperatura",
+  "block.infinitybuttons.tan_thermoregulator_secret_button": "Botón secreto de termorregulador",
+  "block.infinitybuttons.tan_water_purifier_secret_button": "Botón secreto de purificador de agua",
+  "block.infinitybuttons.tan_rain_collector_secret_button": "Botón secreto de recolector de lluvia"
 }

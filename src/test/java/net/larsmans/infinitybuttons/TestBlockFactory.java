@@ -32,6 +32,8 @@ import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesBlocks;
 import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesItems;
 import net.larsmans.infinitybuttons.compat.pfm.PfmCompatBlocks;
 import net.larsmans.infinitybuttons.compat.pfm.PfmCompatItems;
+import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompatBlocks;
+import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompatItems;
 import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
 import net.larsmans.infinitybuttons.compat.vinery.VineryItems;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
@@ -150,6 +152,7 @@ public final class TestBlockFactory {
         registries.add(StorageDrawersBlocks.BLOCKS);
         registries.add(FishOfThievesBlocks.BLOCKS);
         registries.add(PfmCompatBlocks.BLOCKS);
+        registries.add(ToughAsNailsCompatBlocks.BLOCKS);
         registries.add(HandcraftedBlocks.BLOCKS);
         registries.add(LootrBlocks.BLOCKS);
         registries.add(McwLightsBlocks.BLOCKS);
@@ -186,6 +189,7 @@ public final class TestBlockFactory {
         registries.add(StorageDrawersItems.ITEMS);
         registries.add(FishOfThievesItems.ITEMS);
         registries.add(PfmCompatItems.ITEMS);
+        registries.add(ToughAsNailsCompatItems.ITEMS);
         registries.add(HandcraftedItems.ITEMS);
         registries.add(LootrItems.ITEMS);
         registries.add(McwLightsItems.ITEMS);

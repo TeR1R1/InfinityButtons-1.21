@@ -30,6 +30,7 @@ import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresBlocks;
 import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersBlocks;
 import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesBlocks;
 import net.larsmans.infinitybuttons.compat.pfm.PfmCompatBlocks;
+import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompatBlocks;
 import net.larsmans.infinitybuttons.compat.bwg.BwgBlocks;
 import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBlocks;
 import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
@@ -653,7 +654,11 @@ class JadeDisguiseHelperTest {
                 constructTestBlock(PfmCompatBlocks.PFM_LIGHT_SWITCH_SECRET_BUTTON::createUnregisteredInstance),
                 constructTestBlock(PfmCompatBlocks.PFM_TRASHCAN_SECRET_BUTTON::createUnregisteredInstance),
                 constructTestBlock(PfmCompatBlocks.PFM_SHOWER_HANDLE_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(PfmCompatBlocks.PFM_IRON_STOVE_SECRET_BUTTON::createUnregisteredInstance)
+                constructTestBlock(PfmCompatBlocks.PFM_IRON_STOVE_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(ToughAsNailsCompatBlocks.TAN_TEMPERATURE_GAUGE_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(ToughAsNailsCompatBlocks.TAN_THERMOREGULATOR_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(ToughAsNailsCompatBlocks.TAN_WATER_PURIFIER_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(ToughAsNailsCompatBlocks.TAN_RAIN_COLLECTOR_SECRET_BUTTON::createUnregisteredInstance)
         )) {
             assertEquals(DisguiseHelper.Category.SECRET_BUTTON, DisguiseHelper.getCategory(secretButton));
             assertNull(DisguiseHelper.resolveDisguiseState(secretButton.defaultBlockState()));

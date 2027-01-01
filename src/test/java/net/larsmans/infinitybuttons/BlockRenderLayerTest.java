@@ -56,6 +56,9 @@ import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesSecretButt
 import net.larsmans.infinitybuttons.compat.pfm.PfmCompat;
 import net.larsmans.infinitybuttons.compat.pfm.PfmCompatBlocks;
 import net.larsmans.infinitybuttons.compat.pfm.PfmSecretButton;
+import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompat;
+import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompatBlocks;
+import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsSecretButton;
 import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
 import net.larsmans.infinitybuttons.compat.vinery.VineryCompat;
 import net.larsmans.infinitybuttons.compat.vinery.VinerySecretButton;
@@ -873,6 +876,40 @@ class BlockRenderLayerTest {
     }
 
     @Test
+    void testToughAsNailsSecretButtonsClassifyByVariantRenderLayer() {
+        assertEquals(4, ToughAsNailsCompatBlocks.BLOCKS.getEntries().size(),
+                "Expected 4 Tough As Nails secret buttons");
+
+        for (RegistryEntry<? extends Block> entry : ToughAsNailsCompatBlocks.BLOCKS.getEntries()) {
+            Block block = TestBlockFactory.constructCompatTestBlock(entry);
+            assertTrue(block instanceof ToughAsNailsSecretButton,
+                    () -> "Expected ToughAsNailsSecretButton for " + entry.getId());
+            ToughAsNailsSecretButton tanButton = (ToughAsNailsSecretButton) block;
+            if (tanButton.isTranslucent()) {
+                assertEquals(
+                        BlockRenderLayerHelper.RenderLayer.TRANSLUCENT,
+                        BlockRenderLayerHelper.classify(block),
+                        () -> "Expected TRANSLUCENT render layer for " + entry.getId()
+                );
+                assertFalse(BlockRenderLayerHelper.isCutoutBlock(block));
+            } else if (tanButton.isCutout()) {
+                assertEquals(
+                        BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                        BlockRenderLayerHelper.classify(block),
+                        () -> "Expected CUTOUT render layer for " + entry.getId()
+                );
+                assertTrue(BlockRenderLayerHelper.isCutoutBlock(block));
+            } else {
+                assertNull(
+                        BlockRenderLayerHelper.classify(block),
+                        () -> "Expected null render layer for solid toughasnails block " + entry.getId()
+                );
+                assertFalse(BlockRenderLayerHelper.isCutoutBlock(block));
+            }
+        }
+    }
+
+    @Test
     void testAdAstraButtonsClassifyAsCutoutAndSecretsAsOpaque() {
         assertEquals(11, AdAstraBlocks.BLOCKS.getEntries().size(),
                 "Expected 11 Ad Astra compat blocks");
@@ -1181,6 +1218,12 @@ class BlockRenderLayerTest {
         expected.put("pfm_shower_handle_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
         expected.put("pfm_iron_stove_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
 
+        // Tough As Nails pure-external-model blocks
+        expected.put("tan_temperature_gauge_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("tan_thermoregulator_secret_button", null);
+        expected.put("tan_water_purifier_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("tan_rain_collector_secret_button", BlockRenderLayerHelper.RenderLayer.TRANSLUCENT);
+
         // Eternal Starlight pure-external-model redstone torch blocks
         expected.put("doomed_redstone_torch_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
         expected.put("doomed_redstone_wall_torch_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
@@ -1436,14 +1479,18 @@ class BlockRenderLayerTest {
                 PfmCompat.PFM_MOD_ID,
                 PfmCompatBlocks.BLOCKS
         );
+        compatBranches.put(
+                ToughAsNailsCompat.TOUGH_AS_NAILS_MOD_ID,
+                ToughAsNailsCompatBlocks.BLOCKS
+        );
         //? if neoforge {
         compatBranches.put(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, TwilightForestBlocks.BLOCKS);
         //?}
 
         //? if neoforge {
-        assertEquals(29, compatBranches.size(), "Expected all 29 compat branches on NeoForge");
+        assertEquals(30, compatBranches.size(), "Expected all 30 compat branches on NeoForge");
         //?} else {
-        /*assertEquals(28, compatBranches.size(), "Expected all 28 compat branches on Fabric");
+        /*assertEquals(29, compatBranches.size(), "Expected all 29 compat branches on Fabric");
         *///?}
 
         Set<String> coreEntryPaths = new HashSet<>();

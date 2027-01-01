@@ -32,6 +32,7 @@ import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresBlocks;
 import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersBlocks;
 import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesBlocks;
 import net.larsmans.infinitybuttons.compat.pfm.PfmCompatBlocks;
+import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompatBlocks;
 import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
 import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
@@ -599,9 +600,13 @@ class AnimationAntiClippingEnvelopeTest {
                 TestBlockFactory.constructCompatTestBlock(PfmCompatBlocks.PFM_LIGHT_SWITCH_SECRET_BUTTON),
                 TestBlockFactory.constructCompatTestBlock(PfmCompatBlocks.PFM_TRASHCAN_SECRET_BUTTON),
                 TestBlockFactory.constructCompatTestBlock(PfmCompatBlocks.PFM_SHOWER_HANDLE_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(PfmCompatBlocks.PFM_IRON_STOVE_SECRET_BUTTON)
+                TestBlockFactory.constructCompatTestBlock(PfmCompatBlocks.PFM_IRON_STOVE_SECRET_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(ToughAsNailsCompatBlocks.TAN_TEMPERATURE_GAUGE_SECRET_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(ToughAsNailsCompatBlocks.TAN_THERMOREGULATOR_SECRET_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(ToughAsNailsCompatBlocks.TAN_WATER_PURIFIER_SECRET_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(ToughAsNailsCompatBlocks.TAN_RAIN_COLLECTOR_SECRET_BUTTON)
         );
-        assertEquals(63, nonRecessedBlocks.size(), "Expected all 63 non-recessed compat secret buttons");
+        assertEquals(67, nonRecessedBlocks.size(), "Expected all 67 non-recessed compat secret buttons");
 
         ClientButtonAnimationManager.AnimationEntry secretPress = new ClientButtonAnimationManager.AnimationEntry(
                 OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.SECRET_SLIDE,

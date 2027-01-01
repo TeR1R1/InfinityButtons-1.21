@@ -584,5 +584,9 @@
   "block.infinitybuttons.pfm_light_switch_secret_button": "Geheime lichtschakelaarknop",
   "block.infinitybuttons.pfm_trashcan_secret_button": "Geheime prullenbakknop",
   "block.infinitybuttons.pfm_shower_handle_secret_button": "Geheime douchekraanknop",
-  "block.infinitybuttons.pfm_iron_stove_secret_button": "Geheime ijzeren fornuisknop"
+  "block.infinitybuttons.pfm_iron_stove_secret_button": "Geheime ijzeren fornuisknop",
+  "block.infinitybuttons.tan_temperature_gauge_secret_button": "Geheime temperatuurmeterknop",
+  "block.infinitybuttons.tan_thermoregulator_secret_button": "Geheime thermoregulatorknop",
+  "block.infinitybuttons.tan_water_purifier_secret_button": "Geheime waterzuiveraarknop",
+  "block.infinitybuttons.tan_rain_collector_secret_button": "Geheime regenwateropvangknop"
 }
