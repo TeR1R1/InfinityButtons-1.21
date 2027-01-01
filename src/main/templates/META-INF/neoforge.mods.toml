@@ -277,3 +277,10 @@ config="infinitybuttons.neoforge.mixins.json"
     versionRange="[0,)"
     ordering="NONE"
     side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="pfm"
+    type="optional"
+    versionRange="[0,)"
+    ordering="NONE"
+    side="BOTH"

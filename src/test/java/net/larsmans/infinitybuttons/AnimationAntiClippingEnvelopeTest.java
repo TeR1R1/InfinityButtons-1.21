@@ -31,6 +31,7 @@ import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockh
 import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresBlocks;
 import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersBlocks;
 import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesBlocks;
+import net.larsmans.infinitybuttons.compat.pfm.PfmCompatBlocks;
 import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
 import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
@@ -592,9 +593,15 @@ class AnimationAntiClippingEnvelopeTest {
                 TestBlockFactory.constructCompatTestBlock(FishOfThievesBlocks.FISHOFTHIEVES_GOLDEN_FRAME_OAK_FISH_PLAQUE_SECRET_BUTTON),
                 TestBlockFactory.constructCompatTestBlock(FishOfThievesBlocks.FISHOFTHIEVES_GILDED_OAK_FISH_PLAQUE_SECRET_BUTTON),
                 TestBlockFactory.constructCompatTestBlock(FishOfThievesBlocks.FISHOFTHIEVES_RIPE_PINEAPPLE_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(FishOfThievesBlocks.FISHOFTHIEVES_FISH_BONE_SECRET_BUTTON)
+                TestBlockFactory.constructCompatTestBlock(FishOfThievesBlocks.FISHOFTHIEVES_FISH_BONE_SECRET_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(PfmCompatBlocks.PFM_IRON_MICROWAVE_SECRET_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(PfmCompatBlocks.PFM_IRON_TOASTER_SECRET_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(PfmCompatBlocks.PFM_LIGHT_SWITCH_SECRET_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(PfmCompatBlocks.PFM_TRASHCAN_SECRET_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(PfmCompatBlocks.PFM_SHOWER_HANDLE_SECRET_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(PfmCompatBlocks.PFM_IRON_STOVE_SECRET_BUTTON)
         );
-        assertEquals(57, nonRecessedBlocks.size(), "Expected all 57 non-recessed compat secret buttons");
+        assertEquals(63, nonRecessedBlocks.size(), "Expected all 63 non-recessed compat secret buttons");
 
         ClientButtonAnimationManager.AnimationEntry secretPress = new ClientButtonAnimationManager.AnimationEntry(
                 OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.SECRET_SLIDE,

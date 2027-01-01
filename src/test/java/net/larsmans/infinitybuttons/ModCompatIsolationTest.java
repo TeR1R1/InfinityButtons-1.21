@@ -58,6 +58,10 @@ import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesBlocks;
 import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesCompat;
 import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesItems;
 import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesSecretButton;
+import net.larsmans.infinitybuttons.compat.pfm.PfmCompat;
+import net.larsmans.infinitybuttons.compat.pfm.PfmCompatBlocks;
+import net.larsmans.infinitybuttons.compat.pfm.PfmCompatItems;
+import net.larsmans.infinitybuttons.compat.pfm.PfmSecretButton;
 import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
 import net.larsmans.infinitybuttons.compat.vinery.VineryCompat;
 import net.larsmans.infinitybuttons.compat.vinery.VineryItems;
@@ -425,6 +429,19 @@ class ModCompatIsolationTest {
                     "Expected AbstractSecretButton hierarchy for " + entry.getId());
             assertFalse(block instanceof EntityBlock,
                     "Expected zero-BlockEntity FishOfThievesSecretButton for " + entry.getId());
+        }
+        assertEquals(6, PfmCompatBlocks.BLOCKS.getEntries().size(),
+                "Expected 6 Paladin's Furniture Mod compat blocks");
+        assertEquals(6, PfmCompatItems.ITEMS.getEntries().size(),
+                "Expected 6 Paladin's Furniture Mod compat items");
+        for (RegistryEntry<? extends Block> entry : PfmCompatBlocks.BLOCKS.getEntries()) {
+            Block block = TestBlockFactory.constructCompatTestBlock(entry);
+            assertTrue(block instanceof PfmSecretButton,
+                    "Expected PfmSecretButton for " + entry.getId());
+            assertTrue(block instanceof AbstractSecretButton,
+                    "Expected AbstractSecretButton hierarchy for " + entry.getId());
+            assertFalse(block instanceof EntityBlock,
+                    "Expected zero-BlockEntity PfmSecretButton for " + entry.getId());
         }
         assertEquals(
                 Set.of(
@@ -1527,6 +1544,13 @@ class ModCompatIsolationTest {
                 FishOfThievesCompat.FISH_OF_THIEVES_MOD_ID,
                 failures
         );
+        verifyDatapackConditions(
+                dataRoot,
+                itemPaths(PfmCompatItems.ITEMS.getEntries()),
+                "compat/pfm/",
+                PfmCompat.PFM_MOD_ID,
+                failures
+        );
         //? if neoforge {
         verifyDatapackConditions(dataRoot, itemPaths(TwilightForestItems.ITEMS.getEntries()), TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, failures);
         //?} else {
@@ -1572,12 +1596,13 @@ class ModCompatIsolationTest {
         allCompatBlocks.addAll(blockPaths(McwFurnituresBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(StorageDrawersBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(FishOfThievesBlocks.BLOCKS.getEntries()));
+        allCompatBlocks.addAll(blockPaths(PfmCompatBlocks.BLOCKS.getEntries()));
         //? if neoforge {
         allCompatBlocks.addAll(blockPaths(TwilightForestBlocks.BLOCKS.getEntries()));
         //?} else {
         /*allCompatBlocks.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(269, allCompatBlocks.size(), "Expected 269 total compat blocks");
+        assertEquals(275, allCompatBlocks.size(), "Expected 275 total compat blocks");
 
         Set<String> allCompatItems = new TreeSet<>();
         allCompatItems.addAll(itemPaths(CreateItems.ITEMS.getEntries()));
@@ -1607,12 +1632,13 @@ class ModCompatIsolationTest {
         allCompatItems.addAll(itemPaths(McwFurnituresItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(StorageDrawersItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(FishOfThievesItems.ITEMS.getEntries()));
+        allCompatItems.addAll(itemPaths(PfmCompatItems.ITEMS.getEntries()));
         //? if neoforge {
         allCompatItems.addAll(itemPaths(TwilightForestItems.ITEMS.getEntries()));
         //?} else {
         /*allCompatItems.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(264, allCompatItems.size(), "Expected 264 total compat items");
+        assertEquals(270, allCompatItems.size(), "Expected 270 total compat items");
 
         List<String> failures = new ArrayList<>();
 
@@ -1750,6 +1776,7 @@ class ModCompatIsolationTest {
         map.put("mcwfurnitures", "mcwfurnitures");
         map.put("storagedrawers", "storagedrawers");
         map.put("fishofthieves", "fishofthieves");
+        map.put("pfm", "pfm");
         return Map.copyOf(map);
     }
 
@@ -1790,6 +1817,7 @@ class ModCompatIsolationTest {
         map.put("mcwfurnitures", "Macaw's Furniture");
         map.put("storagedrawers", "Storage Drawers");
         map.put("fishofthieves", "Fish of Thieves");
+        map.put("pfm", "Paladin's Furniture Mod");
         return Map.copyOf(map);
     }
 
@@ -1813,8 +1841,8 @@ class ModCompatIsolationTest {
         Set<String> expectedFabricCompatIds = new TreeSet<>(expectedNeoForgeCompatIds);
         expectedFabricCompatIds.removeAll(NEOFORGE_ONLY_COMPAT_MOD_IDS);
 
-        assertEquals(35, expectedNeoForgeCompatIds.size(), "Expected 35 NeoForge optional compat mods");
-        assertEquals(33, expectedFabricCompatIds.size(), "Expected 33 Fabric optional compat mods");
+        assertEquals(36, expectedNeoForgeCompatIds.size(), "Expected 36 NeoForge optional compat mods");
+        assertEquals(34, expectedFabricCompatIds.size(), "Expected 34 Fabric optional compat mods");
 
         // 2. Verify src/main/templates/fabric.mod.json suggests block
         Path fabricModTemplate = repoRoot.resolve("src/main/templates/fabric.mod.json");
@@ -1997,6 +2025,7 @@ class ModCompatIsolationTest {
         map.put("com/mcwfurnitures/", "net/larsmans/infinitybuttons/compat/mcwfurnitures/");
         map.put("com/jaquadro/minecraft/storagedrawers/", "net/larsmans/infinitybuttons/compat/storagedrawers/");
         map.put("com/stevekung/fishofthieves/", "net/larsmans/infinitybuttons/compat/fishofthieves/");
+        map.put("com/unlikepaladin/", "net/larsmans/infinitybuttons/compat/pfm/");
         return Map.copyOf(map);
     }
 
@@ -2056,6 +2085,8 @@ class ModCompatIsolationTest {
                 () -> Class.forName("com.jaquadro.minecraft.storagedrawers.StorageDrawers"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("com.stevekung.fishofthieves.FishOfThieves"));
+        assertThrows(ClassNotFoundException.class,
+                () -> Class.forName("com.unlikepaladin.pfm.PaladinFurnitureMod"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("snownee.jade.api.IWailaPlugin"));
         assertThrows(ClassNotFoundException.class,
@@ -2393,6 +2424,20 @@ class ModCompatIsolationTest {
         assertTrue(fishOfThievesViolations.get(0)
                         .contains("net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesCompat"),
                 "Expected violation message to report FishOfThievesCompat, got: " + fishOfThievesViolations);
+
+        CompiledClass leakingPfmCompat = new CompiledClass(
+                "net/larsmans/infinitybuttons/compat/pfm/PfmCompat",
+                new ConstantPoolSnapshot(
+                        List.of("com/unlikepaladin/pfm/PaladinFurnitureMod"),
+                        List.of("Lcom/unlikepaladin/pfm/PaladinFurnitureMod;")
+                )
+        );
+        List<String> pfmViolations = findOptionalModViolations(List.of(leakingPfmCompat));
+        assertFalse(pfmViolations.isEmpty(),
+                "Expected injected PFM reference in always-loaded PfmCompat to be flagged");
+        assertTrue(pfmViolations.get(0)
+                        .contains("net.larsmans.infinitybuttons.compat.pfm.PfmCompat"),
+                "Expected violation message to report PfmCompat, got: " + pfmViolations);
 
         CompiledClass allowedCreateImpl = new CompiledClass(
                 "net/larsmans/infinitybuttons/compat/create/CreateContraptionCompat",

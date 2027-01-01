@@ -617,6 +617,30 @@
     {
       "id": "infinitybuttons:fishofthieves_fish_bone_secret_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:pfm_iron_microwave_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:pfm_iron_toaster_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:pfm_light_switch_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:pfm_trashcan_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:pfm_shower_handle_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:pfm_iron_stove_secret_button",
+      "required": false
     }
   ]
 }

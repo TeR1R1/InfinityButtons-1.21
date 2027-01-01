@@ -32,6 +32,8 @@ import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersBlocks;
 import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersItems;
 import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesBlocks;
 import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesItems;
+import net.larsmans.infinitybuttons.compat.pfm.PfmCompatBlocks;
+import net.larsmans.infinitybuttons.compat.pfm.PfmCompatItems;
 import net.larsmans.infinitybuttons.compat.bwg.BwgBlocks;
 import net.larsmans.infinitybuttons.compat.bwg.BwgItems;
 import net.larsmans.infinitybuttons.compat.core.CompatBlockFactory;
@@ -605,6 +607,9 @@ class CommonTagsAndCompatBaseTest {
         for (RegistryEntry<? extends Block> holder : FishOfThievesBlocks.BLOCKS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
+        for (RegistryEntry<? extends Block> holder : PfmCompatBlocks.BLOCKS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
         //? if neoforge {
         for (RegistryEntry<? extends Block> holder : TwilightForestBlocks.BLOCKS.getEntries()) {
             paths.add(holder.getId().getPath());
@@ -705,6 +710,9 @@ class CommonTagsAndCompatBaseTest {
             paths.add(holder.getId().getPath());
         }
         for (RegistryEntry<? extends Item> holder : FishOfThievesItems.ITEMS.getEntries()) {
+            paths.add(holder.getId().getPath());
+        }
+        for (RegistryEntry<? extends Item> holder : PfmCompatItems.ITEMS.getEntries()) {
             paths.add(holder.getId().getPath());
         }
         //? if neoforge {

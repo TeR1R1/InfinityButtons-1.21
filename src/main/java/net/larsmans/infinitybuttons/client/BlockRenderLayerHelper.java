@@ -71,6 +71,9 @@ import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsCompat;
 import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsSecretButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightCompat;
+import net.larsmans.infinitybuttons.compat.pfm.PfmCompat;
+import net.larsmans.infinitybuttons.compat.pfm.PfmCompatBlocks;
+import net.larsmans.infinitybuttons.compat.pfm.PfmSecretButton;
 import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBiomeButton;
 import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBlocks;
 import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredCompat;
@@ -166,6 +169,9 @@ public final class BlockRenderLayerHelper {
         if (block instanceof FishOfThievesSecretButton fishOfThievesButton) {
             return fishOfThievesButton.isCutout() ? RenderLayer.CUTOUT : null;
         }
+        if (block instanceof PfmSecretButton pfmButton) {
+            return pfmButton.isCutout() ? RenderLayer.CUTOUT : null;
+        }
         return classifyType(block.getClass());
     }
 
@@ -213,6 +219,7 @@ public final class BlockRenderLayerHelper {
                 || McwLightsSecretButton.class.isAssignableFrom(blockClass)
                 || CobblemonSecretButton.class.isAssignableFrom(blockClass)
                 || FishOfThievesSecretButton.class.isAssignableFrom(blockClass)
+                || PfmSecretButton.class.isAssignableFrom(blockClass)
                 //? if neoforge {
                 || CarminiteReactorButton.class.isAssignableFrom(blockClass)
                 || TwilightJarButton.class.isAssignableFrom(blockClass)
@@ -321,6 +328,9 @@ public final class BlockRenderLayerHelper {
         }
         if (modLoadedPredicate.test(FishOfThievesCompat.FISH_OF_THIEVES_MOD_ID)) {
             registerEntries(FishOfThievesBlocks.BLOCKS.getEntries(), blockResolver, registrar);
+        }
+        if (modLoadedPredicate.test(PfmCompat.PFM_MOD_ID)) {
+            registerEntries(PfmCompatBlocks.BLOCKS.getEntries(), blockResolver, registrar);
         }
         //? if neoforge {
         if (modLoadedPredicate.test(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID)) {

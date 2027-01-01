@@ -578,5 +578,11 @@
   "block.infinitybuttons.fishofthieves_golden_frame_oak_fish_plaque_secret_button": "Golden Frame Oak Fish Plaque Secret Button",
   "block.infinitybuttons.fishofthieves_gilded_oak_fish_plaque_secret_button": "Gilded Oak Fish Plaque Secret Button",
   "block.infinitybuttons.fishofthieves_ripe_pineapple_secret_button": "Ripe Pineapple Secret Button",
-  "block.infinitybuttons.fishofthieves_fish_bone_secret_button": "Fish Bone Secret Button"
+  "block.infinitybuttons.fishofthieves_fish_bone_secret_button": "Fish Bone Secret Button",
+  "block.infinitybuttons.pfm_iron_microwave_secret_button": "Iron Microwave Secret Button",
+  "block.infinitybuttons.pfm_iron_toaster_secret_button": "Iron Toaster Secret Button",
+  "block.infinitybuttons.pfm_light_switch_secret_button": "Light Switch Secret Button",
+  "block.infinitybuttons.pfm_trashcan_secret_button": "Trashcan Secret Button",
+  "block.infinitybuttons.pfm_shower_handle_secret_button": "Shower Handle Secret Button",
+  "block.infinitybuttons.pfm_iron_stove_secret_button": "Iron Stove Secret Button"
 }

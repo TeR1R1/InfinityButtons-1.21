@@ -53,6 +53,9 @@ import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersSecretBu
 import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesBlocks;
 import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesCompat;
 import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesSecretButton;
+import net.larsmans.infinitybuttons.compat.pfm.PfmCompat;
+import net.larsmans.infinitybuttons.compat.pfm.PfmCompatBlocks;
+import net.larsmans.infinitybuttons.compat.pfm.PfmSecretButton;
 import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
 import net.larsmans.infinitybuttons.compat.vinery.VineryCompat;
 import net.larsmans.infinitybuttons.compat.vinery.VinerySecretButton;
@@ -852,6 +855,24 @@ class BlockRenderLayerTest {
     }
 
     @Test
+    void testPfmSecretButtonsClassifyAsCutout() {
+        assertEquals(6, PfmCompatBlocks.BLOCKS.getEntries().size(),
+                "Expected 6 PFM secret buttons");
+
+        for (RegistryEntry<? extends Block> entry : PfmCompatBlocks.BLOCKS.getEntries()) {
+            Block block = TestBlockFactory.constructCompatTestBlock(entry);
+            assertTrue(block instanceof PfmSecretButton,
+                    () -> "Expected PfmSecretButton for " + entry.getId());
+            assertEquals(
+                    BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                    BlockRenderLayerHelper.classify(block),
+                    () -> "Expected CUTOUT render layer for pfm block " + entry.getId()
+            );
+            assertTrue(BlockRenderLayerHelper.isCutoutBlock(block));
+        }
+    }
+
+    @Test
     void testAdAstraButtonsClassifyAsCutoutAndSecretsAsOpaque() {
         assertEquals(11, AdAstraBlocks.BLOCKS.getEntries().size(),
                 "Expected 11 Ad Astra compat blocks");
@@ -1152,6 +1173,14 @@ class BlockRenderLayerTest {
         expected.put("fishofthieves_ripe_pineapple_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
         expected.put("fishofthieves_fish_bone_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
 
+        // Paladin's Furniture Mod pure-external-model cutout blocks
+        expected.put("pfm_iron_microwave_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("pfm_iron_toaster_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("pfm_light_switch_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("pfm_trashcan_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("pfm_shower_handle_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("pfm_iron_stove_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+
         // Eternal Starlight pure-external-model redstone torch blocks
         expected.put("doomed_redstone_torch_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
         expected.put("doomed_redstone_wall_torch_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
@@ -1403,14 +1432,18 @@ class BlockRenderLayerTest {
                 FishOfThievesCompat.FISH_OF_THIEVES_MOD_ID,
                 FishOfThievesBlocks.BLOCKS
         );
+        compatBranches.put(
+                PfmCompat.PFM_MOD_ID,
+                PfmCompatBlocks.BLOCKS
+        );
         //? if neoforge {
         compatBranches.put(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, TwilightForestBlocks.BLOCKS);
         //?}
 
         //? if neoforge {
-        assertEquals(28, compatBranches.size(), "Expected all 28 compat branches on NeoForge");
+        assertEquals(29, compatBranches.size(), "Expected all 29 compat branches on NeoForge");
         //?} else {
-        /*assertEquals(27, compatBranches.size(), "Expected all 27 compat branches on Fabric");
+        /*assertEquals(28, compatBranches.size(), "Expected all 28 compat branches on Fabric");
         *///?}
 
         Set<String> coreEntryPaths = new HashSet<>();

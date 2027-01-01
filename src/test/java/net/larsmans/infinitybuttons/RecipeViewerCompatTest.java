@@ -15,6 +15,7 @@ import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockh
 import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresBlocks;
 import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersBlocks;
 import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesBlocks;
+import net.larsmans.infinitybuttons.compat.pfm.PfmCompatBlocks;
 import net.larsmans.infinitybuttons.compat.bwg.BwgBlocks;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonBlocks;
 import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightBlocks;
@@ -191,6 +192,8 @@ class RecipeViewerCompatTest {
                 StorageDrawersBlocks.STORAGEDRAWERS_CONTROLLER_SECRET_BUTTON::createUnregisteredInstance);
         Block fishOfThievesSecret = constructTestBlock(
                 FishOfThievesBlocks.FISHOFTHIEVES_OAK_FISH_PLAQUE_SECRET_BUTTON::createUnregisteredInstance);
+        Block pfmSecret = constructTestBlock(
+                PfmCompatBlocks.PFM_IRON_MICROWAVE_SECRET_BUTTON::createUnregisteredInstance);
         Block foreignSecret = constructTestBlock(InfinityButtonsBlocks.OAK_PLANK_SECRET_BUTTON::createUnregisteredInstance);
         Block airItemSecret = constructTestBlock(InfinityButtonsBlocks.BRICK_SECRET_BUTTON::createUnregisteredInstance);
 
@@ -253,6 +256,8 @@ class RecipeViewerCompatTest {
         items.put(storageDrawersSecret, Items.TRAPPED_CHEST);
         ids.put(fishOfThievesSecret, FishOfThievesBlocks.FISHOFTHIEVES_OAK_FISH_PLAQUE_SECRET_BUTTON.getId());
         items.put(fishOfThievesSecret, Items.COD);
+        ids.put(pfmSecret, PfmCompatBlocks.PFM_IRON_MICROWAVE_SECRET_BUTTON.getId());
+        items.put(pfmSecret, Items.BLAST_FURNACE);
 
         //? if neoforge {
         Block tfSecret = constructTestBlock(TwilightForestBlocks.MAZESTONE_BRICK_SECRET_BUTTON::createUnregisteredInstance);
@@ -273,13 +278,15 @@ class RecipeViewerCompatTest {
         );
 
         //? if neoforge {
-        assertEquals(28, secretStacks.size(),
+        assertEquals(29, secretStacks.size(),
                 "Expected core + all compat secret/kitchen/mechanism buttons, excluding foreign namespace and AIR items");
         //?} else {
-        /*assertEquals(27, secretStacks.size(),
+        /*assertEquals(28, secretStacks.size(),
                 "Expected core + all Fabric compat secret/kitchen/mechanism buttons, excluding foreign namespace and AIR items");
         *///?}
         List<Item> collectedItems = secretStacks.stream().map(ItemStack::getItem).toList();
+        assertTrue(collectedItems.contains(Items.BLAST_FURNACE),
+                "PFM iron microwave secret button must be included");
         assertTrue(collectedItems.contains(Items.COD),
                 "Fish of Thieves oak fish plaque secret button must be included");
         assertTrue(collectedItems.contains(Items.TRAPPED_CHEST),
@@ -333,7 +340,8 @@ class RecipeViewerCompatTest {
                 constructTestBlock(CookingForBlockheadsBlocks.CFB_TOASTER_SECRET_BUTTON::createUnregisteredInstance),
                 constructTestBlock(McwFurnituresBlocks.MCWFURNITURES_OAK_KITCHEN_SINK_SECRET_BUTTON::createUnregisteredInstance),
                 constructTestBlock(StorageDrawersBlocks.STORAGEDRAWERS_CONTROLLER_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(FishOfThievesBlocks.FISHOFTHIEVES_OAK_FISH_PLAQUE_SECRET_BUTTON::createUnregisteredInstance)
+                constructTestBlock(FishOfThievesBlocks.FISHOFTHIEVES_OAK_FISH_PLAQUE_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(PfmCompatBlocks.PFM_IRON_MICROWAVE_SECRET_BUTTON::createUnregisteredInstance)
         );
         for (Block block : secretBlocks) {
             assertEquals(DisguiseHelper.Category.SECRET_BUTTON, DisguiseHelper.getCategory(block),

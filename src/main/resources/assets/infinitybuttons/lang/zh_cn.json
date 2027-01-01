@@ -578,5 +578,11 @@
   "block.infinitybuttons.fishofthieves_golden_frame_oak_fish_plaque_secret_button": "金框橡木鱼类奖牌秘密按钮",
   "block.infinitybuttons.fishofthieves_gilded_oak_fish_plaque_secret_button": "镀金橡木鱼类奖牌秘密按钮",
   "block.infinitybuttons.fishofthieves_ripe_pineapple_secret_button": "成熟菠萝秘密按钮",
-  "block.infinitybuttons.fishofthieves_fish_bone_secret_button": "鱼骨秘密按钮"
+  "block.infinitybuttons.fishofthieves_fish_bone_secret_button": "鱼骨秘密按钮",
+  "block.infinitybuttons.pfm_iron_microwave_secret_button": "铁质微波炉秘密按钮",
+  "block.infinitybuttons.pfm_iron_toaster_secret_button": "铁质烤面包机秘密按钮",
+  "block.infinitybuttons.pfm_light_switch_secret_button": "现代电灯开关秘密按钮",
+  "block.infinitybuttons.pfm_trashcan_secret_button": "金属垃圾桶秘密按钮",
+  "block.infinitybuttons.pfm_shower_handle_secret_button": "淋浴旋钮秘密按钮",
+  "block.infinitybuttons.pfm_iron_stove_secret_button": "铁质炉灶秘密按钮"
 }

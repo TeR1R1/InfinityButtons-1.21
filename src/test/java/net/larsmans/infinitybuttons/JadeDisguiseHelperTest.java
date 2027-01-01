@@ -29,6 +29,7 @@ import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockh
 import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresBlocks;
 import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersBlocks;
 import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesBlocks;
+import net.larsmans.infinitybuttons.compat.pfm.PfmCompatBlocks;
 import net.larsmans.infinitybuttons.compat.bwg.BwgBlocks;
 import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBlocks;
 import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
@@ -646,7 +647,13 @@ class JadeDisguiseHelperTest {
                 constructTestBlock(FishOfThievesBlocks.FISHOFTHIEVES_GOLDEN_FRAME_OAK_FISH_PLAQUE_SECRET_BUTTON::createUnregisteredInstance),
                 constructTestBlock(FishOfThievesBlocks.FISHOFTHIEVES_GILDED_OAK_FISH_PLAQUE_SECRET_BUTTON::createUnregisteredInstance),
                 constructTestBlock(FishOfThievesBlocks.FISHOFTHIEVES_RIPE_PINEAPPLE_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(FishOfThievesBlocks.FISHOFTHIEVES_FISH_BONE_SECRET_BUTTON::createUnregisteredInstance)
+                constructTestBlock(FishOfThievesBlocks.FISHOFTHIEVES_FISH_BONE_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(PfmCompatBlocks.PFM_IRON_MICROWAVE_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(PfmCompatBlocks.PFM_IRON_TOASTER_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(PfmCompatBlocks.PFM_LIGHT_SWITCH_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(PfmCompatBlocks.PFM_TRASHCAN_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(PfmCompatBlocks.PFM_SHOWER_HANDLE_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(PfmCompatBlocks.PFM_IRON_STOVE_SECRET_BUTTON::createUnregisteredInstance)
         )) {
             assertEquals(DisguiseHelper.Category.SECRET_BUTTON, DisguiseHelper.getCategory(secretButton));
             assertNull(DisguiseHelper.resolveDisguiseState(secretButton.defaultBlockState()));

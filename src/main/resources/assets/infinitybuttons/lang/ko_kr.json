@@ -578,5 +578,11 @@
   "block.infinitybuttons.fishofthieves_golden_frame_oak_fish_plaque_secret_button": "금 테두리 참나무 물고기 명판 비밀 버튼",
   "block.infinitybuttons.fishofthieves_gilded_oak_fish_plaque_secret_button": "도금된 참나무 물고기 명판 비밀 버튼",
   "block.infinitybuttons.fishofthieves_ripe_pineapple_secret_button": "잘 익은 파인애플 비밀 버튼",
-  "block.infinitybuttons.fishofthieves_fish_bone_secret_button": "생선 뼈 비밀 버튼"
+  "block.infinitybuttons.fishofthieves_fish_bone_secret_button": "생선 뼈 비밀 버튼",
+  "block.infinitybuttons.pfm_iron_microwave_secret_button": "철 전자레인지 비밀 버튼",
+  "block.infinitybuttons.pfm_iron_toaster_secret_button": "철 토스터 비밀 버튼",
+  "block.infinitybuttons.pfm_light_switch_secret_button": "전등 스위치 비밀 버튼",
+  "block.infinitybuttons.pfm_trashcan_secret_button": "쓰레기통 비밀 버튼",
+  "block.infinitybuttons.pfm_shower_handle_secret_button": "샤워기 손잡이 비밀 버튼",
+  "block.infinitybuttons.pfm_iron_stove_secret_button": "철 가스레인지 비밀 버튼"
 }
