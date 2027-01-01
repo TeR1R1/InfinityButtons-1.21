@@ -23,6 +23,7 @@ import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedCompat;
 import net.larsmans.infinitybuttons.compat.lootr.LootrCompat;
 import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsCompat;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightCompat;
+import net.larsmans.infinitybuttons.compat.pfm.PfmCompat;
 import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredCompat;
 import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersCompat;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
@@ -161,6 +162,9 @@ public class InfinityButtons {
         }
         if (IBServices.PLATFORM.isModLoaded(FishOfThievesCompat.FISH_OF_THIEVES_MOD_ID)) {
             FishOfThievesCompat.register(modBus);
+        }
+        if (IBServices.PLATFORM.isModLoaded(PfmCompat.PFM_MOD_ID)) {
+            PfmCompat.register(modBus);
         }
         InfinityButtonsSounds.SOUNDS.register(modBus);
         InfinityButtonsParticleTypes.PARTICLES.register(modBus);

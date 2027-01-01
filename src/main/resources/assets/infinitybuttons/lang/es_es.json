@@ -578,5 +578,11 @@
   "block.infinitybuttons.fishofthieves_golden_frame_oak_fish_plaque_secret_button": "Botón secreto de placa de pez de roble con marco de oro",
   "block.infinitybuttons.fishofthieves_gilded_oak_fish_plaque_secret_button": "Botón secreto de placa de pez de roble dorado",
   "block.infinitybuttons.fishofthieves_ripe_pineapple_secret_button": "Botón secreto de piña madura",
-  "block.infinitybuttons.fishofthieves_fish_bone_secret_button": "Botón secreto de espina de pez"
+  "block.infinitybuttons.fishofthieves_fish_bone_secret_button": "Botón secreto de espina de pez",
+  "block.infinitybuttons.pfm_iron_microwave_secret_button": "Botón secreto de microondas de hierro",
+  "block.infinitybuttons.pfm_iron_toaster_secret_button": "Botón secreto de tostadora de hierro",
+  "block.infinitybuttons.pfm_light_switch_secret_button": "Botón secreto de interruptor de luz",
+  "block.infinitybuttons.pfm_trashcan_secret_button": "Botón secreto de papelera",
+  "block.infinitybuttons.pfm_shower_handle_secret_button": "Botón secreto de llave de ducha",
+  "block.infinitybuttons.pfm_iron_stove_secret_button": "Botón secreto de estufa de hierro"
 }
