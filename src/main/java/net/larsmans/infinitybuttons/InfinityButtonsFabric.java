@@ -34,6 +34,7 @@ import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredCo
 import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersCompat;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
 import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageCompat;
+import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompat;
 import net.larsmans.infinitybuttons.compat.vinery.VineryCompat;
 import net.larsmans.infinitybuttons.compat.waystones.WaystonesCompat;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
@@ -145,6 +146,9 @@ public class InfinityButtonsFabric implements ModInitializer {
         }
         if (IBServices.PLATFORM.isModLoaded(PfmCompat.PFM_MOD_ID)) {
             PfmCompat.register();
+        }
+        if (IBServices.PLATFORM.isModLoaded(ToughAsNailsCompat.TOUGH_AS_NAILS_MOD_ID)) {
+            ToughAsNailsCompat.register();
         }
         InfinityButtonsSounds.SOUNDS.register();
         InfinityButtonsParticleTypes.PARTICLES.register();

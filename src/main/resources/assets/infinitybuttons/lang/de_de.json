@@ -584,5 +584,9 @@
   "block.infinitybuttons.pfm_light_switch_secret_button": "Geheimer Lichtschalter-Knopf",
   "block.infinitybuttons.pfm_trashcan_secret_button": "Geheimer Mülleimer-Knopf",
   "block.infinitybuttons.pfm_shower_handle_secret_button": "Geheimer Duschgriff-Knopf",
-  "block.infinitybuttons.pfm_iron_stove_secret_button": "Geheimer Eisenherd-Knopf"
+  "block.infinitybuttons.pfm_iron_stove_secret_button": "Geheimer Eisenherd-Knopf",
+  "block.infinitybuttons.tan_temperature_gauge_secret_button": "Geheimer Temperaturmesser-Knopf",
+  "block.infinitybuttons.tan_thermoregulator_secret_button": "Geheimer Thermoregulator-Knopf",
+  "block.infinitybuttons.tan_water_purifier_secret_button": "Geheimer Wasserreiniger-Knopf",
+  "block.infinitybuttons.tan_rain_collector_secret_button": "Geheimer Regensammler-Knopf"
 }

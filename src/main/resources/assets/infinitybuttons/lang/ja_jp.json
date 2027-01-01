@@ -584,5 +584,9 @@
   "block.infinitybuttons.pfm_light_switch_secret_button": "照明スイッチの隠しボタン",
   "block.infinitybuttons.pfm_trashcan_secret_button": "ゴミ箱の隠しボタン",
   "block.infinitybuttons.pfm_shower_handle_secret_button": "シャワーハンドルの隠しボタン",
-  "block.infinitybuttons.pfm_iron_stove_secret_button": "鉄のコンロの隠しボタン"
+  "block.infinitybuttons.pfm_iron_stove_secret_button": "鉄のコンロの隠しボタン",
+  "block.infinitybuttons.tan_temperature_gauge_secret_button": "温度計の隠しボタン",
+  "block.infinitybuttons.tan_thermoregulator_secret_button": "温度調節器の隠しボタン",
+  "block.infinitybuttons.tan_water_purifier_secret_button": "浄水器の隠しボタン",
+  "block.infinitybuttons.tan_rain_collector_secret_button": "雨水収集器の隠しボタン"
 }

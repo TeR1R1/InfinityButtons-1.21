@@ -584,5 +584,9 @@
   "block.infinitybuttons.pfm_light_switch_secret_button": "전등 스위치 비밀 버튼",
   "block.infinitybuttons.pfm_trashcan_secret_button": "쓰레기통 비밀 버튼",
   "block.infinitybuttons.pfm_shower_handle_secret_button": "샤워기 손잡이 비밀 버튼",
-  "block.infinitybuttons.pfm_iron_stove_secret_button": "철 가스레인지 비밀 버튼"
+  "block.infinitybuttons.pfm_iron_stove_secret_button": "철 가스레인지 비밀 버튼",
+  "block.infinitybuttons.tan_temperature_gauge_secret_button": "온도계 비밀 버튼",
+  "block.infinitybuttons.tan_thermoregulator_secret_button": "온도 조절기 비밀 버튼",
+  "block.infinitybuttons.tan_water_purifier_secret_button": "정수기 비밀 버튼",
+  "block.infinitybuttons.tan_rain_collector_secret_button": "빗물 수집기 비밀 버튼"
 }

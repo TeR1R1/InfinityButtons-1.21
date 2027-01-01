@@ -39,6 +39,8 @@ import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesCompat;
 import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesItems;
 import net.larsmans.infinitybuttons.compat.pfm.PfmCompat;
 import net.larsmans.infinitybuttons.compat.pfm.PfmCompatItems;
+import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompat;
+import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompatItems;
 import net.larsmans.infinitybuttons.compat.bwg.BwgCompat;
 import net.larsmans.infinitybuttons.compat.bwg.BwgItems;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
@@ -717,6 +719,22 @@ public final class CrossModCompatibilityGameTests {
                     ResourceLocation.fromNamespaceAndPath(
                             InfinityButtons.MOD_ID,
                             "compat/pfm/" + itemPath
+                    )
+            )) {
+                return;
+            }
+        }
+
+        for (var entry : ToughAsNailsCompatItems.ITEMS.getEntries()) {
+            String itemPath = entry.getId().getPath();
+            if (!verifyConditionalCompatEntry(
+                    helper,
+                    recipeManager,
+                    ToughAsNailsCompat.TOUGH_AS_NAILS_MOD_ID,
+                    entry.getId(),
+                    ResourceLocation.fromNamespaceAndPath(
+                            InfinityButtons.MOD_ID,
+                            "compat/toughasnails/" + itemPath
                     )
             )) {
                 return;

@@ -584,5 +584,9 @@
   "block.infinitybuttons.pfm_light_switch_secret_button": "现代电灯开关秘密按钮",
   "block.infinitybuttons.pfm_trashcan_secret_button": "金属垃圾桶秘密按钮",
   "block.infinitybuttons.pfm_shower_handle_secret_button": "淋浴旋钮秘密按钮",
-  "block.infinitybuttons.pfm_iron_stove_secret_button": "铁质炉灶秘密按钮"
+  "block.infinitybuttons.pfm_iron_stove_secret_button": "铁质炉灶秘密按钮",
+  "block.infinitybuttons.tan_temperature_gauge_secret_button": "温度计秘密按钮",
+  "block.infinitybuttons.tan_thermoregulator_secret_button": "恒温调节器秘密按钮",
+  "block.infinitybuttons.tan_water_purifier_secret_button": "净水器秘密按钮",
+  "block.infinitybuttons.tan_rain_collector_secret_button": "雨水收集器秘密按钮"
 }

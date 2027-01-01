@@ -84,6 +84,9 @@ import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
 import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageBlocks;
 import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageCompat;
+import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompat;
+import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompatBlocks;
+import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsSecretButton;
 //? if neoforge {
 import net.larsmans.infinitybuttons.compat.twilightforest.CarminiteReactorButton;
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
@@ -171,6 +174,12 @@ public final class BlockRenderLayerHelper {
         }
         if (block instanceof PfmSecretButton pfmButton) {
             return pfmButton.isCutout() ? RenderLayer.CUTOUT : null;
+        }
+        if (block instanceof ToughAsNailsSecretButton tanButton) {
+            if (tanButton.isTranslucent()) {
+                return RenderLayer.TRANSLUCENT;
+            }
+            return tanButton.isCutout() ? RenderLayer.CUTOUT : null;
         }
         return classifyType(block.getClass());
     }
@@ -331,6 +340,9 @@ public final class BlockRenderLayerHelper {
         }
         if (modLoadedPredicate.test(PfmCompat.PFM_MOD_ID)) {
             registerEntries(PfmCompatBlocks.BLOCKS.getEntries(), blockResolver, registrar);
+        }
+        if (modLoadedPredicate.test(ToughAsNailsCompat.TOUGH_AS_NAILS_MOD_ID)) {
+            registerEntries(ToughAsNailsCompatBlocks.BLOCKS.getEntries(), blockResolver, registrar);
         }
         //? if neoforge {
         if (modLoadedPredicate.test(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID)) {
