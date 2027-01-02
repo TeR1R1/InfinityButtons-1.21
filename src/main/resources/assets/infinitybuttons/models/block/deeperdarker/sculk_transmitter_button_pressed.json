@@ -1,5 +1,5 @@
 {
-  "parent": "infinitybuttons:block/deeperdarker/sculk_button_cutout_pressed",
+  "parent": "infinitybuttons:block/compat/compat_button_cutout_pressed",
   "textures": {
     "top": "minecraft:block/sculk_sensor_top",
     "side": "deeperdarker:block/sculk_gleam"

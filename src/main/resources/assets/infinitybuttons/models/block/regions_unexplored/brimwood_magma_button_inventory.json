@@ -1,5 +1,5 @@
 {
-  "parent": "infinitybuttons:block/regions_unexplored/regions_unexplored_button_cutout_inventory",
+  "parent": "infinitybuttons:block/compat/compat_button_cutout_inventory",
   "textures": {
     "top": "regions_unexplored:block/brimwood_log_magma",
     "side": "regions_unexplored:block/brimwood_log_magma"

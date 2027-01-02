@@ -1,5 +1,5 @@
 {
-  "parent": "infinitybuttons:block/bop/fantasy_button_cutout",
+  "parent": "infinitybuttons:block/compat/compat_overlay_button_cutout",
   "textures": {
     "side": "biomesoplenty:block/brimstone_fumarole_side",
     "top": "biomesoplenty:block/brimstone_fumarole",

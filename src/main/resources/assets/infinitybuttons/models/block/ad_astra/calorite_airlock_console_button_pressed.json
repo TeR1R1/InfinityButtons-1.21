@@ -1,5 +1,5 @@
 {
-  "parent": "infinitybuttons:block/ad_astra/ad_astra_button_cutout_pressed",
+  "parent": "infinitybuttons:block/compat/compat_button_cutout_pressed",
   "textures": {
     "top": "ad_astra:block/calorite_panel",
     "side": "ad_astra:block/calorite_panel"

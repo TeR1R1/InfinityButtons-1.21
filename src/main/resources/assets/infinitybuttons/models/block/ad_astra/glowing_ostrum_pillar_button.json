@@ -1,5 +1,5 @@
 {
-  "parent": "infinitybuttons:block/ad_astra/ad_astra_button_cutout",
+  "parent": "infinitybuttons:block/compat/compat_button_cutout",
   "textures": {
     "top": "ad_astra:block/glowing_ostrum_pillar",
     "side": "ad_astra:block/glowing_ostrum_pillar"

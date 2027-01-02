@@ -1,5 +1,5 @@
 {
-  "parent": "infinitybuttons:block/aether/celestial_button_translucent",
+  "parent": "infinitybuttons:block/compat/compat_button_translucent",
   "textures": {
     "top": "aether:block/natural/blue_aercloud",
     "side": "aether:block/natural/blue_aercloud"

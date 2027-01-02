@@ -1,5 +1,5 @@
 {
-  "parent": "infinitybuttons:block/bwg/bwg_arcane_button_cutout_inventory",
+  "parent": "infinitybuttons:block/compat/compat_button_cutout_inventory",
   "textures": {
     "top": "biomeswevegone:block/green_enchanted/imbued_wood",
     "side": "biomeswevegone:block/green_enchanted/imbued_wood"
