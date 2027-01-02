@@ -59,6 +59,7 @@ class DualSidedIsolationTest {
     private static final String[] CLIENT_ONLY_CLASSES = new String[]{
         "net.larsmans.infinitybuttons.network.ClientPayloadHandler",
         "net.larsmans.infinitybuttons.client.ClientTooltipHelper",
+        "net.larsmans.infinitybuttons.client.CompatBlockEntityRendererRegistry",
         "net.larsmans.infinitybuttons.client.render.AbstractCompatBlockEntityRenderer",
         "net.larsmans.infinitybuttons.client.render.PixelBoxRenderer",
         "net.larsmans.infinitybuttons.block.custom.letterbutton.gui.LetterButtonGui",
@@ -67,7 +68,6 @@ class DualSidedIsolationTest {
         //?}
         "net.larsmans.infinitybuttons.compat.ad_astra.client.AdAstraButtonBlockEntityRenderer",
         "net.larsmans.infinitybuttons.compat.aether.client.AetherCelestialBlockEntityRenderer",
-        "net.larsmans.infinitybuttons.compat.anotherfurniture.client.AnotherFurnitureClientCompat",
         "net.larsmans.infinitybuttons.compat.anotherfurniture.client.AnotherFurnitureMechanismBlockEntityRenderer",
         "net.larsmans.infinitybuttons.compat.bop.client.BopFantasyBlockEntityRenderer",
         "net.larsmans.infinitybuttons.compat.deeperdarker.client.DeeperDarkerBlockEntityRenderer",
@@ -75,11 +75,9 @@ class DualSidedIsolationTest {
         "net.larsmans.infinitybuttons.compat.regionsunexplored.client.RegionsUnexploredBiomeBlockEntityRenderer",
         "net.larsmans.infinitybuttons.compat.bwg.client.BwgArcaneBlockEntityRenderer",
         "net.larsmans.infinitybuttons.compat.bumblezone.client.BumblezoneBlockEntityRenderer",
-        "net.larsmans.infinitybuttons.compat.exposure.client.ExposureClientCompat",
         "net.larsmans.infinitybuttons.compat.exposure.client.ExposureOpticalBlockEntityRenderer",
         "net.larsmans.infinitybuttons.compat.farmersdelight.client.FarmersDelightKitchenBlockEntityRenderer",
         "net.larsmans.infinitybuttons.compat.friendsandfoes.client.CopperRodBlockEntityRenderer",
-        "net.larsmans.infinitybuttons.compat.supplementaries.client.SupplementariesClientCompat",
         "net.larsmans.infinitybuttons.compat.supplementaries.client.SupplementariesMechanismBlockEntityRenderer",
         "net.larsmans.infinitybuttons.compat.waystones.client.WaystonesRunicBlockEntityRenderer"
     };
@@ -202,6 +200,8 @@ class DualSidedIsolationTest {
     @Test
     void testClientSubpackagesAndInnerClassesAreClassifiedAsClientOnly() {
         List<String> expectedClientOnly = List.of(
+                "net/larsmans/infinitybuttons/client/CompatBlockEntityRendererRegistry",
+                "net/larsmans/infinitybuttons/client/CompatBlockEntityRendererRegistry$RendererRegistrar",
                 "net/larsmans/infinitybuttons/client/animation/ClientButtonAnimationManager",
                 "net/larsmans/infinitybuttons/client/animation/ClientButtonAnimationManager$Track",
                 "net/larsmans/infinitybuttons/client/animation/ClientButtonAnimationRenderer$1",
@@ -213,17 +213,14 @@ class DualSidedIsolationTest {
                 "net/larsmans/infinitybuttons/client/render/ButtonOverlayRenderer$RenderState",
                 "net/larsmans/infinitybuttons/compat/ad_astra/client/AdAstraButtonBlockEntityRenderer",
                 "net/larsmans/infinitybuttons/compat/aether/client/AetherCelestialBlockEntityRenderer",
-                "net/larsmans/infinitybuttons/compat/anotherfurniture/client/AnotherFurnitureClientCompat",
                 "net/larsmans/infinitybuttons/compat/anotherfurniture/client/AnotherFurnitureMechanismBlockEntityRenderer",
                 "net/larsmans/infinitybuttons/compat/deeperdarker/client/DeeperDarkerBlockEntityRenderer",
                 "net/larsmans/infinitybuttons/compat/eternalstarlight/client/EternalStarlightBlockEntityRenderer",
                 "net/larsmans/infinitybuttons/compat/regionsunexplored/client/RegionsUnexploredBiomeBlockEntityRenderer",
                 "net/larsmans/infinitybuttons/compat/bwg/client/BwgArcaneBlockEntityRenderer",
                 "net/larsmans/infinitybuttons/compat/bumblezone/client/BumblezoneBlockEntityRenderer",
-                "net/larsmans/infinitybuttons/compat/exposure/client/ExposureClientCompat",
                 "net/larsmans/infinitybuttons/compat/exposure/client/ExposureOpticalBlockEntityRenderer",
                 "net/larsmans/infinitybuttons/compat/friendsandfoes/client/CopperRodBlockEntityRenderer",
-                "net/larsmans/infinitybuttons/compat/supplementaries/client/SupplementariesClientCompat",
                 "net/larsmans/infinitybuttons/compat/supplementaries/client/SupplementariesMechanismBlockEntityRenderer",
                 "net/larsmans/infinitybuttons/compat/twilightforest/client/TwilightForestClientCompat",
                 "net/larsmans/infinitybuttons/compat/twilightforest/client/TwilightMechanismArticulatedRenderer",

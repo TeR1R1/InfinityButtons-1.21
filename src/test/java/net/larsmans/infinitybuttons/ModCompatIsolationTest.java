@@ -2174,19 +2174,19 @@ class ModCompatIsolationTest {
         assertTrue(bopViolations.get(0).contains("net.larsmans.infinitybuttons.compat.bop.BopCompat"),
                 "Expected violation message to report BopCompat, got: " + bopViolations);
 
-        CompiledClass leakingSupplementariesClient = new CompiledClass(
-                "net/larsmans/infinitybuttons/compat/supplementaries/client/SupplementariesClientCompat",
+        CompiledClass leakingSupplementariesCompat = new CompiledClass(
+                "net/larsmans/infinitybuttons/compat/supplementaries/SupplementariesCompat",
                 new ConstantPoolSnapshot(
                         List.of("net/mehvahdjukaar/supplementaries/Supplementaries"),
                         List.of("Lnet/mehvahdjukaar/supplementaries/Supplementaries;")
                 )
         );
-        List<String> suppViolations = findOptionalModViolations(List.of(leakingSupplementariesClient));
+        List<String> suppViolations = findOptionalModViolations(List.of(leakingSupplementariesCompat));
         assertFalse(suppViolations.isEmpty(),
-                "Expected injected Supplementaries reference in always-loaded SupplementariesClientCompat to be flagged");
+                "Expected injected Supplementaries reference in always-loaded SupplementariesCompat to be flagged");
         assertTrue(suppViolations.get(0).contains(
-                        "net.larsmans.infinitybuttons.compat.supplementaries.client.SupplementariesClientCompat"),
-                "Expected violation message to report SupplementariesClientCompat, got: " + suppViolations);
+                        "net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat"),
+                "Expected violation message to report SupplementariesCompat, got: " + suppViolations);
 
         CompiledClass leakingWaystonesCompat = new CompiledClass(
                 "net/larsmans/infinitybuttons/compat/waystones/WaystonesCompat",
