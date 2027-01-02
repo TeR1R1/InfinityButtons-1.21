@@ -38,6 +38,7 @@ public class GalosphereSecretButton extends AbstractSecretButton {
                 FULL_BLOCK,
                 30,
                 false,
+                false,
                 GalosphereSoundHelper.SOUND_MONSTROMETER_ACTIVATE,
                 GalosphereSoundHelper.SOUND_MONSTROMETER_DEACTIVATE,
                 SoundEvents.STONE_BUTTON_CLICK_ON,
@@ -50,6 +51,7 @@ public class GalosphereSecretButton extends AbstractSecretButton {
                 "combustion_table",
                 FULL_BLOCK,
                 25,
+                false,
                 false,
                 GalosphereSoundHelper.SOUND_COMBUSTION_TABLE_HIT,
                 GalosphereSoundHelper.SOUND_MONSTROMETER_DEACTIVATE,
@@ -64,6 +66,7 @@ public class GalosphereSecretButton extends AbstractSecretButton {
                 CHANDELIER_SHAPE,
                 30,
                 true,
+                true,
                 GalosphereSoundHelper.SOUND_LUMIERE_PLACE,
                 GalosphereSoundHelper.SOUND_ALLURITE_PLACE,
                 SoundEvents.AMETHYST_BLOCK_CHIME,
@@ -76,6 +79,7 @@ public class GalosphereSecretButton extends AbstractSecretButton {
                 "pink_salt_lamp",
                 PINK_SALT_LAMP_SHAPE,
                 20,
+                true,
                 true,
                 GalosphereSoundHelper.SOUND_PINK_SALT_LAMP_HIT,
                 GalosphereSoundHelper.SOUND_PINK_SALT_LAMP_HIT,
@@ -90,6 +94,7 @@ public class GalosphereSecretButton extends AbstractSecretButton {
                 FULL_BLOCK,
                 20,
                 false,
+                false,
                 GalosphereSoundHelper.SOUND_LUMIERE_PLACE,
                 GalosphereSoundHelper.SOUND_MONSTROMETER_DEACTIVATE,
                 SoundEvents.AMETHYST_BLOCK_PLACE,
@@ -102,6 +107,7 @@ public class GalosphereSecretButton extends AbstractSecretButton {
                 "allurite_lamp",
                 FULL_BLOCK,
                 20,
+                false,
                 false,
                 GalosphereSoundHelper.SOUND_ALLURITE_PLACE,
                 GalosphereSoundHelper.SOUND_MONSTROMETER_DEACTIVATE,
@@ -116,6 +122,7 @@ public class GalosphereSecretButton extends AbstractSecretButton {
         private final VoxelShape shape;
         private final int pressTicks;
         private final boolean cutout;
+        private final boolean anyFaceClickable;
         private final ResourceLocation pressSoundId;
         private final ResourceLocation releaseSoundId;
         private final SoundEvent fallbackPressSound;
@@ -130,6 +137,7 @@ public class GalosphereSecretButton extends AbstractSecretButton {
                 VoxelShape shape,
                 int pressTicks,
                 boolean cutout,
+                boolean anyFaceClickable,
                 ResourceLocation pressSoundId,
                 ResourceLocation releaseSoundId,
                 SoundEvent fallbackPressSound,
@@ -142,6 +150,7 @@ public class GalosphereSecretButton extends AbstractSecretButton {
             this.shape = shape;
             this.pressTicks = pressTicks;
             this.cutout = cutout;
+            this.anyFaceClickable = anyFaceClickable;
             this.pressSoundId = pressSoundId;
             this.releaseSoundId = releaseSoundId;
             this.fallbackPressSound = fallbackPressSound;
@@ -168,6 +177,10 @@ public class GalosphereSecretButton extends AbstractSecretButton {
 
         public boolean isCutout() {
             return this.cutout;
+        }
+
+        public boolean isAnyFaceClickable() {
+            return this.anyFaceClickable;
         }
 
         public ResourceLocation pressSoundId() {
@@ -217,6 +230,11 @@ public class GalosphereSecretButton extends AbstractSecretButton {
 
     public boolean isCutout() {
         return this.variant.isCutout();
+    }
+
+    @Override
+    protected boolean isClickableFace(BlockState state, Direction hitFace) {
+        return this.variant.isAnyFaceClickable() || super.isClickableFace(state, hitFace);
     }
 
     @Override

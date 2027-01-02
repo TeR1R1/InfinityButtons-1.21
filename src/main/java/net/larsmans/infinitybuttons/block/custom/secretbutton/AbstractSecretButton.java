@@ -75,9 +75,13 @@ public abstract class AbstractSecretButton extends AbstractHorizontalButton {
         return null;
     }
 
+    protected boolean isClickableFace(BlockState state, Direction hitFace) {
+        return hitFace == state.getValue(FACING);
+    }
+
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!state.getValue(PRESSED) && hit.getDirection() == state.getValue(FACING)) {
+        if (!state.getValue(PRESSED) && this.isClickableFace(state, hit.getDirection())) {
             this.powerOn(state, level, pos);
             this.playPrimaryClickSound(player, level, pos, true);
             BlockState updatedState = state.setValue(PRESSED, true);
