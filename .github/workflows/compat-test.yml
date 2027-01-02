@@ -39,9 +39,12 @@ on:
       - 'src/main/java/net/larsmans/infinitybuttons/mixin/**'
       - 'src/gametest/**'
       - 'build.gradle'
+      - 'gradle.properties'
+      - 'stonecutter.gradle'
       - 'versions/**/gradle.properties'
       - 'src/main/resources/data/**'
       - '.github/workflows/compat-test.yml'
+      - '.github/scripts/resolve_compat_matrix.py'
   pull_request:
     paths:
       - 'src/main/java/net/larsmans/infinitybuttons/compat/**'
@@ -49,9 +52,12 @@ on:
       - 'src/main/java/net/larsmans/infinitybuttons/mixin/**'
       - 'src/gametest/**'
       - 'build.gradle'
+      - 'gradle.properties'
+      - 'stonecutter.gradle'
       - 'versions/**/gradle.properties'
       - 'src/main/resources/data/**'
       - '.github/workflows/compat-test.yml'
+      - '.github/scripts/resolve_compat_matrix.py'
   schedule:
     - cron: '0 4 * * 1'
 
@@ -69,69 +75,20 @@ jobs:
     outputs:
       matrix_include: ${{ steps.resolve.outputs.matrix_include }}
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
       - name: Resolve compat test matrix
         id: resolve
+        shell: bash
         env:
           EVENT_NAME: ${{ github.event_name }}
           INPUT_MC_VERSION: ${{ inputs.mc_version }}
           INPUT_COMPAT_GROUP: ${{ inputs.compat_group }}
           INPUT_COMPAT_MODS: ${{ inputs.compat_mods }}
-        run: |
-          python3 - <<'PY'
-          import json
-          import os
-          import sys
-
-          event_name = os.environ.get("EVENT_NAME", "")
-          input_mc = os.environ.get("INPUT_MC_VERSION", "all").strip()
-          input_group = os.environ.get("INPUT_COMPAT_GROUP", "all").strip()
-          input_mods = os.environ.get("INPUT_COMPAT_MODS", "").strip()
-
-          if event_name == "workflow_dispatch" and input_mc and input_mc != "all":
-              if input_mc not in ("1.21.1", "1.21.4", "1.21.5"):
-                  print(f"::error::Unsupported mc_version: {input_mc}")
-                  sys.exit(1)
-              mc_versions = [input_mc]
-          else:
-              mc_versions = ["1.21.1", "1.21.4", "1.21.5"]
-
-          # Target/loader -> supported runtime groups with configured mods in versions/*/gradle.properties
-          supported_groups = {
-              ("1.21.1", "neoforge"): ["utility", "content-tech", "content-world", "content-decor", "content-adventure"],
-              ("1.21.1", "fabric"): ["utility", "content-tech", "content-world", "content-decor", "content-adventure"],
-              ("1.21.4", "neoforge"): ["utility", "content-world"],
-              ("1.21.4", "fabric"): ["utility", "content-world"],
-              ("1.21.5", "neoforge"): ["utility", "content-world"],
-              ("1.21.5", "fabric"): ["utility", "content-world"],
-          }
-
-          include = []
-          for mc in mc_versions:
-              for loader in ("neoforge", "fabric"):
-                  if event_name == "workflow_dispatch" and input_mods:
-                      include.append({
-                          "mc_version": mc,
-                          "loader": loader,
-                          "compat_group": "custom",
-                      })
-                      continue
-                  for group in supported_groups[(mc, loader)]:
-                      if event_name == "workflow_dispatch" and input_group and input_group != "all":
-                          if group != input_group:
-                              continue
-                      include.append({
-                          "mc_version": mc,
-                          "loader": loader,
-                          "compat_group": group,
-                      })
-
-          if not include:
-              print("::error::Resolved compat test matrix is empty.")
-              sys.exit(1)
-
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
-              fh.write(f"matrix_include={json.dumps(include, separators=(',', ':'))}\n")
-          PY
+        run: python3 .github/scripts/resolve_compat_matrix.py
 
   compat-gametest:
     needs: plan
@@ -157,6 +114,19 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           cache-read-only: true
+          gradle-home-cache-excludes: |
+            caches/neoformruntime
+            caches/fabric-loom
+
+      - name: Restore Minecraft toolchain cache (read-only)
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            ~/.gradle/caches/neoformruntime
+            ~/.gradle/caches/fabric-loom
+          key: mc-toolchain-${{ runner.os }}-${{ hashFiles('build.gradle', 'settings.gradle', 'stonecutter.gradle', 'gradle.properties', 'versions/*/gradle.properties', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            mc-toolchain-${{ runner.os }}-
 
       - name: Run multi-mod compat GameTests (${{ matrix.mc_version }}-${{ matrix.loader }} [${{ matrix.compat_group }}])
         timeout-minutes: 10
@@ -196,3 +166,4 @@ jobs:
             versions/${{ matrix.mc_version }}-${{ matrix.loader }}/runs/gameTestServer/logs/**
             versions/${{ matrix.mc_version }}-${{ matrix.loader }}/run/logs/**
           if-no-files-found: ignore
+          overwrite: true

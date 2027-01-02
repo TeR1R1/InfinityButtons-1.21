@@ -63,6 +63,31 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           cache-read-only: ${{ github.event_name == 'pull_request' }}
+          gradle-home-cache-excludes: |
+            caches/neoformruntime
+            caches/fabric-loom
+
+      - name: Cache Minecraft toolchain
+        if: github.event_name != 'pull_request'
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.gradle/caches/neoformruntime
+            ~/.gradle/caches/fabric-loom
+          key: mc-toolchain-${{ runner.os }}-${{ hashFiles('build.gradle', 'settings.gradle', 'stonecutter.gradle', 'gradle.properties', 'versions/*/gradle.properties', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            mc-toolchain-${{ runner.os }}-
+
+      - name: Restore Minecraft toolchain cache (read-only)
+        if: github.event_name == 'pull_request'
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            ~/.gradle/caches/neoformruntime
+            ~/.gradle/caches/fabric-loom
+          key: mc-toolchain-${{ runner.os }}-${{ hashFiles('build.gradle', 'settings.gradle', 'stonecutter.gradle', 'gradle.properties', 'versions/*/gradle.properties', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            mc-toolchain-${{ runner.os }}-
 
       - name: Build and verify with Gradle
         run: |
@@ -75,6 +100,7 @@ jobs:
           name: infinitybuttons-mod-jar
           path: build/libs/*.jar
           if-no-files-found: error
+          overwrite: true
 
       - name: Upload compile and unit diagnostics
         if: always()
@@ -85,6 +111,7 @@ jobs:
             versions/*/build/test-results/**
             versions/*/build/reports/checkstyle/**
           if-no-files-found: ignore
+          overwrite: true
 
   gametest:
     runs-on: ubuntu-latest
@@ -120,6 +147,19 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           cache-read-only: true
+          gradle-home-cache-excludes: |
+            caches/neoformruntime
+            caches/fabric-loom
+
+      - name: Restore Minecraft toolchain cache (read-only)
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            ~/.gradle/caches/neoformruntime
+            ~/.gradle/caches/fabric-loom
+          key: mc-toolchain-${{ runner.os }}-${{ hashFiles('build.gradle', 'settings.gradle', 'stonecutter.gradle', 'gradle.properties', 'versions/*/gradle.properties', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            mc-toolchain-${{ runner.os }}-
 
       - name: Run headless GameTests (${{ matrix.target }})
         timeout-minutes: 10
@@ -138,6 +178,51 @@ jobs:
             versions/${{ matrix.target }}/runs/gameTestServer/logs/**
             versions/${{ matrix.target }}/run/logs/**
           if-no-files-found: ignore
+          overwrite: true
+
+  cache-cleanup:
+    needs: [compile-and-unit]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+
+    steps:
+      - name: Prune stale main branch caches
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          caches_json="$(gh api --paginate "repos/${GH_REPO}/actions/caches?ref=refs/heads/main&per_page=100" | jq -s '[.[].actions_caches[]? | select(.ref == "refs/heads/main")]')"
+
+          delete_rows="$(
+            jq -r '
+              (
+                [.[] | select(.key | startswith("gradle-home-v2|Linux-X64|gametest["))]
+                + ([.[] | select(.key | startswith("gradle-home-v2|Linux-X64|compile-and-unit["))] | sort_by(.created_at) | reverse | .[2:])
+                + ([.[] | select(.key | startswith("mc-toolchain-"))] | sort_by(.created_at) | reverse | .[1:])
+              )
+              | unique_by(.id)
+              | .[]
+              | "\(.id)\t\(.key)\t\(.size_in_bytes)"
+            ' <<< "${caches_json}"
+          )"
+
+          if [[ -z "${delete_rows}" ]]; then
+            echo "No stale refs/heads/main caches to delete."
+            exit 0
+          fi
+
+          while IFS=$'\t' read -r cache_id cache_key cache_size; do
+            [[ -z "${cache_id}" ]] && continue
+            echo "Deleting cache id=${cache_id} size=${cache_size} key=${cache_key}"
+            gh api --method DELETE "repos/${GH_REPO}/actions/caches/${cache_id}" >/dev/null \
+              || echo "::warning::Failed to delete cache id=${cache_id} (may already be evicted)."
+          done <<< "${delete_rows}"
 
   build:
     needs: [actionlint, compile-and-unit, gametest]
