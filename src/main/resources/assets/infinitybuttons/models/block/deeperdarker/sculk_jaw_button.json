@@ -1,5 +1,5 @@
 {
-  "parent": "infinitybuttons:block/deeperdarker/sculk_button_cutout",
+  "parent": "infinitybuttons:block/compat/compat_button_cutout",
   "textures": {
     "top": "deeperdarker:block/sculk_jaw",
     "side": "deeperdarker:block/sculk_jaw"

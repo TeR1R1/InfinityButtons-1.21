@@ -1,5 +1,5 @@
 {
-  "parent": "infinitybuttons:block/waystones/runic_button_cutout_pressed",
+  "parent": "infinitybuttons:block/compat/compat_overlay_button_cutout_pressed",
   "textures": {
     "side": "waystones:block/deepslate_waystone",
     "top": "waystones:block/deepslate_waystone",

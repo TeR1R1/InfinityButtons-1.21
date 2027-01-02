@@ -1,5 +1,5 @@
 {
-  "parent": "infinitybuttons:block/regions_unexplored/regions_unexplored_button_cutout",
+  "parent": "infinitybuttons:block/compat/compat_button_cutout",
   "textures": {
     "top": "regions_unexplored:block/glowing_green_bioshroom_block",
     "side": "regions_unexplored:block/glowing_green_bioshroom_block"

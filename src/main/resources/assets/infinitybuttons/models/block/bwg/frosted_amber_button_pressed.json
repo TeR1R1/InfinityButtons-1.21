@@ -1,5 +1,5 @@
 {
-  "parent": "infinitybuttons:block/bwg/bwg_arcane_button_translucent_pressed",
+  "parent": "infinitybuttons:block/compat/compat_button_translucent_pressed",
   "textures": {
     "top": "biomeswevegone:block/frosted_amber_block",
     "side": "biomeswevegone:block/frosted_amber_block"

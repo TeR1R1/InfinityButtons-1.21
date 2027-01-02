@@ -1,5 +1,5 @@
 {
-  "parent": "infinitybuttons:block/eternal_starlight/eternal_starlight_button_cutout_inventory",
+  "parent": "infinitybuttons:block/compat/compat_button_cutout_inventory",
   "textures": {
     "top": "eternal_starlight:block/red_starlight_crystal_block",
     "side": "eternal_starlight:block/red_starlight_crystal_block"

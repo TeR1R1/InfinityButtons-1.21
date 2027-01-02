@@ -326,13 +326,14 @@ class BlockRenderLayerTest {
                 "brimstone_fumarole_button"
         )));
 
+        Path compatModelsDir = resolveAssetsDirectory().resolve("models/block/compat");
         Path bopModelsDir = resolveSafeEmergencyButtonModelsDirectory().getParent().getParent().resolve("bop");
         for (String template : List.of(
-                "fantasy_button_cutout.json",
-                "fantasy_button_cutout_pressed.json",
-                "fantasy_button_cutout_inventory.json"
+                "compat_overlay_button_cutout.json",
+                "compat_overlay_button_cutout_pressed.json",
+                "compat_overlay_button_cutout_inventory.json"
         )) {
-            JsonObject json = JsonParser.parseString(Files.readString(bopModelsDir.resolve(template), StandardCharsets.UTF_8))
+            JsonObject json = JsonParser.parseString(Files.readString(compatModelsDir.resolve(template), StandardCharsets.UTF_8))
                     .getAsJsonObject();
             assertEquals("minecraft:cutout", json.get("render_type").getAsString(),
                     () -> "Expected minecraft:cutout render_type in " + template);
@@ -369,18 +370,23 @@ class BlockRenderLayerTest {
                 "portstone_resonance_button"
         )));
 
+        Path compatModelsDir = resolveAssetsDirectory().resolve("models/block/compat");
         Path wsModelsDir = resolveSafeEmergencyButtonModelsDirectory().getParent().getParent().resolve("waystones");
         for (String template : List.of(
-                "runic_button_cutout.json",
-                "runic_button_cutout_pressed.json",
-                "runic_button_cutout_inventory.json",
-                "warp_plate_lock_inventory.json"
+                "compat_overlay_button_cutout.json",
+                "compat_overlay_button_cutout_pressed.json",
+                "compat_overlay_button_cutout_inventory.json"
         )) {
-            JsonObject json = JsonParser.parseString(Files.readString(wsModelsDir.resolve(template), StandardCharsets.UTF_8))
+            JsonObject json = JsonParser.parseString(Files.readString(compatModelsDir.resolve(template), StandardCharsets.UTF_8))
                     .getAsJsonObject();
             assertEquals("minecraft:cutout", json.get("render_type").getAsString(),
                     () -> "Expected minecraft:cutout render_type in " + template);
         }
+        JsonObject warpPlateJson = JsonParser.parseString(
+                Files.readString(wsModelsDir.resolve("warp_plate_lock_inventory.json"), StandardCharsets.UTF_8)
+        ).getAsJsonObject();
+        assertEquals("minecraft:cutout", warpPlateJson.get("render_type").getAsString(),
+                () -> "Expected minecraft:cutout render_type in warp_plate_lock_inventory.json");
     }
 
     @Test
@@ -423,11 +429,19 @@ class BlockRenderLayerTest {
                 "ancient_vase_button"
         ), ddPaths);
 
+        Path compatModelsDir = resolveAssetsDirectory().resolve("models/block/compat");
         Path ddModelsDir = resolveSafeEmergencyButtonModelsDirectory().getParent().getParent().resolve("deeperdarker");
         assertTrue(Files.isDirectory(ddModelsDir), "Expected deeperdarker block models directory");
         for (String template : List.of(
-                "sculk_button_cutout.json",
-                "sculk_button_cutout_pressed.json",
+                "compat_button_cutout.json",
+                "compat_button_cutout_pressed.json"
+        )) {
+            JsonObject json = JsonParser.parseString(Files.readString(compatModelsDir.resolve(template), StandardCharsets.UTF_8))
+                    .getAsJsonObject();
+            assertEquals("minecraft:cutout", json.get("render_type").getAsString(),
+                    () -> "Expected minecraft:cutout render_type in " + template);
+        }
+        for (String template : List.of(
                 "sculk_button_cutout_inventory.json",
                 "ancient_vase_button_template.json",
                 "ancient_vase_button_pressed_template.json",
@@ -491,24 +505,25 @@ class BlockRenderLayerTest {
                 "ambrosium_wall_torch_button"
         ), aetherPaths);
 
+        Path compatModelsDir = resolveAssetsDirectory().resolve("models/block/compat");
         Path aetherModelsDir = resolveSafeEmergencyButtonModelsDirectory().getParent().getParent().resolve("aether");
         assertTrue(Files.isDirectory(aetherModelsDir), "Expected aether block models directory");
         for (String template : List.of(
-                "celestial_button_cutout.json",
-                "celestial_button_cutout_pressed.json",
-                "celestial_button_cutout_inventory.json"
+                "compat_button_cutout.json",
+                "compat_button_cutout_pressed.json",
+                "compat_button_cutout_inventory.json"
         )) {
-            JsonObject json = JsonParser.parseString(Files.readString(aetherModelsDir.resolve(template), StandardCharsets.UTF_8))
+            JsonObject json = JsonParser.parseString(Files.readString(compatModelsDir.resolve(template), StandardCharsets.UTF_8))
                     .getAsJsonObject();
             assertEquals("minecraft:cutout", json.get("render_type").getAsString(),
                     () -> "Expected minecraft:cutout render_type in " + template);
         }
         for (String template : List.of(
-                "celestial_button_translucent.json",
-                "celestial_button_translucent_pressed.json",
-                "celestial_button_translucent_inventory.json"
+                "compat_button_translucent.json",
+                "compat_button_translucent_pressed.json",
+                "compat_button_translucent_inventory.json"
         )) {
-            JsonObject json = JsonParser.parseString(Files.readString(aetherModelsDir.resolve(template), StandardCharsets.UTF_8))
+            JsonObject json = JsonParser.parseString(Files.readString(compatModelsDir.resolve(template), StandardCharsets.UTF_8))
                     .getAsJsonObject();
             assertEquals("minecraft:translucent", json.get("render_type").getAsString(),
                     () -> "Expected minecraft:translucent render_type in " + template);

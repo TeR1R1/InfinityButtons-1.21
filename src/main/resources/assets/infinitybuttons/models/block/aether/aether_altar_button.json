@@ -1,5 +1,5 @@
 {
-  "parent": "infinitybuttons:block/aether/celestial_button_cutout",
+  "parent": "infinitybuttons:block/compat/compat_button_cutout",
   "textures": {
     "top": "aether:block/utility/altar_top",
     "side": "aether:block/utility/altar_side"
