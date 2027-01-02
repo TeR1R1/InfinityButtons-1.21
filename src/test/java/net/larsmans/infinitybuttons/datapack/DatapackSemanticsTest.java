@@ -4,81 +4,20 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-//? if fabric {
-/*import net.larsmans.infinitybuttons.CompatTestIds;
-*///?}
 import net.larsmans.infinitybuttons.InfinityButtons;
 import net.larsmans.infinitybuttons.MinecraftTestBootstrapExtension;
 import net.larsmans.infinitybuttons.TestBlockFactory;
 import net.larsmans.infinitybuttons.advancement.InfinityButtonsTriggers;
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
+import net.larsmans.infinitybuttons.block.custom.button.StoneButton;
+import net.larsmans.infinitybuttons.block.custom.button.WoodenButton;
 import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.RedstoneWallTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
-import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraBlocks;
-import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraItems;
-import net.larsmans.infinitybuttons.compat.aether.AetherBlocks;
-import net.larsmans.infinitybuttons.compat.aether.AetherItems;
-import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlocks;
-import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureItems;
-import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
-import net.larsmans.infinitybuttons.compat.bop.BopItems;
-import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
-import net.larsmans.infinitybuttons.compat.create.CreateItems;
-import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlocks;
-import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerItems;
-import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightBlocks;
-import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightItems;
-import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBlocks;
-import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredItems;
-import net.larsmans.infinitybuttons.compat.bwg.BwgBlocks;
-import net.larsmans.infinitybuttons.compat.bwg.BwgItems;
-import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneBlocks;
-import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneItems;
-import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsBlocks;
-import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsItems;
-import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresBlocks;
-import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresItems;
-import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersBlocks;
-import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersItems;
-import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesBlocks;
-import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesItems;
-import net.larsmans.infinitybuttons.compat.pfm.PfmCompatBlocks;
-import net.larsmans.infinitybuttons.compat.pfm.PfmCompatItems;
-import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompatBlocks;
-import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompatItems;
-import net.larsmans.infinitybuttons.compat.exposure.ExposureBlocks;
-import net.larsmans.infinitybuttons.compat.exposure.ExposureItems;
-import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
-import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightItems;
-import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesBlocks;
-import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesItems;
-import net.larsmans.infinitybuttons.compat.galosphere.GalosphereBlocks;
-import net.larsmans.infinitybuttons.compat.galosphere.GalosphereItems;
-import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonBlocks;
-import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonItems;
-import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
-import net.larsmans.infinitybuttons.compat.vinery.VineryItems;
-import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
-import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedItems;
-import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
-import net.larsmans.infinitybuttons.compat.lootr.LootrItems;
-import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsBlocks;
-import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsItems;
-import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
-import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightItems;
-import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
-import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesItems;
-import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageBlocks;
-import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageItems;
-//? if neoforge {
-import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
-import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestItems;
-//?}
-import net.larsmans.infinitybuttons.compat.waystones.WaystonesBlocks;
-import net.larsmans.infinitybuttons.compat.waystones.WaystonesItems;
+import net.larsmans.infinitybuttons.compat.DisguiseHelper;
 import net.larsmans.infinitybuttons.item.InfinityButtonsItems;
+import net.larsmans.infinitybuttons.registry.IBRegistry;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.advancements.CriterionTrigger;
 import net.minecraft.world.item.Item;
@@ -96,6 +35,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -129,6 +69,15 @@ class DatapackSemanticsTest {
     private static final Pattern DELEGATED_LOOT_BLOCK_PATTERN = Pattern.compile(
             "registerBlock\\(\\s*\"([a-z0-9_]+)\"\\s*,[^;]*(?:wallTorchSettings|lootFrom|overrideLootTable|dropsLike)"
     );
+    private static final Pattern DELEGATED_LOOT_TARGET_PATTERN = Pattern.compile(
+            "registerBlock\\(\\s*\"([a-z0-9_]+)\"\\s*,[^;]*(?:"
+                    + "wallTorchSettings\\((?:[^()]+|\\([^()]*\\))*\\b([A-Z][A-Z0-9_]*)\\s*\\)"
+                    + "|(?:lootFrom|overrideLootTable|dropsLike)\\((?:[^()]+|\\([^()]*\\))*\\b([A-Z][A-Z0-9_]*)\\b[^)]*\\)"
+                    + ")"
+    );
+    private static final Pattern BLOCK_FIELD_REGISTRATION_PATTERN = Pattern.compile(
+            "([A-Z][A-Z0-9_]*)\\s*=\\s*(?:[A-Za-z0-9_]+\\.)?registerBlock\\(\\s*\"([a-z0-9_]+)\""
+    );
     private static final Set<String> EXPECTED_VANILLA_BUTTON_OVERRIDES = Set.of(
             "oak_button",
             "spruce_button",
@@ -148,6 +97,12 @@ class DatapackSemanticsTest {
             "minecraft:crafting_shapeless",
             "minecraft:crafting_shaped"
     );
+    private static final Set<String> VALID_CRAFTING_RECIPE_CATEGORIES = Set.of(
+            "building",
+            "redstone",
+            "equipment",
+            "misc"
+    );
     private static final Set<String> NON_WOODEN_AXE_MINEABLE_SECRET_BUTTONS = Set.of(
             "fishofthieves_ripe_pineapple_secret_button",
             "vinery_grapevine_pot_secret_button",
@@ -159,7 +114,8 @@ class DatapackSemanticsTest {
         Path repoRoot = findRepositoryRoot();
         Set<String> registeredBlocks = registeredBlockPaths();
         Set<String> registeredItems = registeredItemPaths();
-        Set<String> delegatedLootBlocks = findDelegatedLootBlocks(repoRoot);
+        Map<String, String> delegatedLootTargets = findDelegatedLootTargets(repoRoot);
+        Set<String> delegatedLootBlocks = delegatedLootTargets.keySet();
 
         assertFalse(registeredBlocks.isEmpty(), "Expected registered blocks in InfinityButtonsBlocks");
         assertFalse(delegatedLootBlocks.isEmpty(), "Expected wall torch blocks with delegated loot tables");
@@ -188,6 +144,25 @@ class DatapackSemanticsTest {
         for (String blockId : registeredBlocks) {
             if (!lootTableIds.contains(blockId) && !delegatedLootBlocks.contains(blockId)) {
                 failures.add("Missing block loot table for registered block: " + MOD_NAMESPACE + blockId);
+            }
+        }
+
+        for (Map.Entry<String, String> entry : delegatedLootTargets.entrySet()) {
+            String delegatedBlockId = entry.getKey();
+            String targetBlockId = entry.getValue();
+            if (targetBlockId == null || targetBlockId.isBlank()) {
+                failures.add("Delegated loot block has unresolved target standing torch: "
+                        + MOD_NAMESPACE + delegatedBlockId);
+                continue;
+            }
+            if (!registeredBlocks.contains(targetBlockId)) {
+                failures.add("Delegated loot block " + MOD_NAMESPACE + delegatedBlockId
+                        + " targets unregistered block: " + MOD_NAMESPACE + targetBlockId);
+            }
+            if (!lootTableIds.contains(targetBlockId)) {
+                failures.add("Delegated loot block " + MOD_NAMESPACE + delegatedBlockId
+                        + " targets missing loot table: infinitybuttons/loot_table/blocks/"
+                        + targetBlockId + ".json");
             }
         }
 
@@ -910,6 +885,38 @@ class DatapackSemanticsTest {
     }
 
     @Test
+    void testNegativeRecipeCategoryValidatorDetectsMissingAndInvalidCategory() {
+        Set<String> items = Set.of("copper_button");
+        Set<String> tags = Set.of();
+
+        JsonObject missingCategory = JsonParser.parseString("""
+                {
+                  "type": "minecraft:crafting_shapeless",
+                  "ingredients": [{"item": "minecraft:stone"}],
+                  "result": {"id": "infinitybuttons:copper_button", "count": 1}
+                }
+                """).getAsJsonObject();
+        List<String> missingFailures = new ArrayList<>();
+        validateRecipeObject(missingCategory, items, tags, "missing_category.json", missingFailures);
+        assertTrue(missingFailures.stream().anyMatch(msg -> msg.contains("missing string 'category'")),
+                "Expected missing category error, got: " + missingFailures);
+
+        JsonObject invalidCategory = JsonParser.parseString("""
+                {
+                  "type": "minecraft:crafting_shaped",
+                  "category": "invalid_tab",
+                  "pattern": ["#"],
+                  "key": {"#": {"item": "minecraft:stone"}},
+                  "result": {"id": "infinitybuttons:copper_button", "count": 1}
+                }
+                """).getAsJsonObject();
+        List<String> invalidFailures = new ArrayList<>();
+        validateRecipeObject(invalidCategory, items, tags, "invalid_category.json", invalidFailures);
+        assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("invalid crafting category 'invalid_tab'")),
+                "Expected invalid category error, got: " + invalidFailures);
+    }
+
+    @Test
     void testNegativeBlockLootTableValidatorDetectsMissingSelfDrop() {
         Set<String> items = Set.of("copper_button", "iron_button");
         JsonObject wrongDrop = JsonParser.parseString("""
@@ -920,6 +927,9 @@ class DatapackSemanticsTest {
                       "rolls": 1,
                       "entries": [
                         {"type": "minecraft:item", "name": "infinitybuttons:iron_button"}
+                      ],
+                      "conditions": [
+                        {"condition": "minecraft:survives_explosion"}
                       ]
                     }
                   ]
@@ -929,6 +939,32 @@ class DatapackSemanticsTest {
         validateBlockLootTableObject("copper_button", "copper_button.json", wrongDrop, items, failures);
         assertTrue(failures.stream().anyMatch(msg -> msg.contains("does not drop self 'infinitybuttons:copper_button'")),
                 "Expected missing self-drop error, got: " + failures);
+    }
+
+    @Test
+    void testNegativeBlockLootTableValidatorDetectsInvalidTypeRollsAndSurvivesExplosion() {
+        Set<String> items = Set.of("copper_button");
+        JsonObject invalidLoot = JsonParser.parseString("""
+                {
+                  "type": "minecraft:chest",
+                  "pools": [
+                    {
+                      "rolls": 2,
+                      "entries": [
+                        {"type": "minecraft:item", "name": "infinitybuttons:copper_button"}
+                      ]
+                    }
+                  ]
+                }
+                """).getAsJsonObject();
+        List<String> failures = new ArrayList<>();
+        validateBlockLootTableObject("copper_button", "copper_button.json", invalidLoot, items, failures);
+        assertTrue(failures.stream().anyMatch(msg -> msg.contains("must declare type 'minecraft:block'")),
+                "Expected invalid loot table type error, got: " + failures);
+        assertTrue(failures.stream().anyMatch(msg -> msg.contains("must declare rolls == 1")),
+                "Expected invalid rolls error, got: " + failures);
+        assertTrue(failures.stream().anyMatch(msg -> msg.contains("minecraft:survives_explosion")),
+                "Expected missing survives_explosion error, got: " + failures);
     }
 
     @Test
@@ -961,13 +997,36 @@ class DatapackSemanticsTest {
         Set<String> definedBlockTags = collectTagIds(dataDirs, "block");
         Set<String> definedItemTags = collectTagIds(dataDirs, "item");
 
+        Set<String> blockTagNamespaces = discoverTagNamespaces(dataDirs, "block");
+        Set<String> itemTagNamespaces = discoverTagNamespaces(dataDirs, "item");
+        assertTrue(blockTagNamespaces.contains("friendsandfoes"),
+                "Expected dynamic tag namespace discovery to include friendsandfoes block tags");
+        assertTrue(itemTagNamespaces.contains("friendsandfoes"),
+                "Expected dynamic tag namespace discovery to include friendsandfoes item tags");
+
         List<String> failures = new ArrayList<>();
-        validateTagDirectory(repoRoot, dataDirs, "infinitybuttons/tags/block", registeredBlocks, definedBlockTags, "block", failures);
-        validateTagDirectory(repoRoot, dataDirs, "minecraft/tags/block", registeredBlocks, definedBlockTags, "block", failures);
-        validateTagDirectory(repoRoot, dataDirs, "c/tags/block", registeredBlocks, definedBlockTags, "block", failures);
-        validateTagDirectory(repoRoot, dataDirs, "infinitybuttons/tags/item", registeredItems, definedItemTags, "item", failures);
-        validateTagDirectory(repoRoot, dataDirs, "minecraft/tags/item", registeredItems, definedItemTags, "item", failures);
-        validateTagDirectory(repoRoot, dataDirs, "c/tags/item", registeredItems, definedItemTags, "item", failures);
+        for (String namespace : blockTagNamespaces) {
+            validateTagDirectory(
+                    repoRoot,
+                    dataDirs,
+                    namespace + "/tags/block",
+                    registeredBlocks,
+                    definedBlockTags,
+                    "block",
+                    failures
+            );
+        }
+        for (String namespace : itemTagNamespaces) {
+            validateTagDirectory(
+                    repoRoot,
+                    dataDirs,
+                    namespace + "/tags/item",
+                    registeredItems,
+                    definedItemTags,
+                    "item",
+                    failures
+            );
+        }
 
         assertTrue(failures.isEmpty(), () -> "Tag reference validation failures:\n - " + String.join("\n - ", failures));
     }
@@ -1187,6 +1246,105 @@ class DatapackSemanticsTest {
 
         assertTrue(failures.isEmpty(),
                 () -> "infinitybuttons:wooden_secret_buttons validation failures:\n - "
+                        + String.join("\n - ", failures));
+    }
+
+    @Test
+    void testSecretButtonsTagMatchesDisguiseHelperSecretButtonCategory() throws IOException {
+        Path repoRoot = findRepositoryRoot();
+        List<Path> dataDirs = dataDirectories(repoRoot);
+        Map<String, JsonObject> blockTags = loadAllTagObjects(dataDirs, "block");
+        Map<String, JsonObject> itemTags = loadAllTagObjects(dataDirs, "item");
+
+        Set<String> secretButtonBlockTag = expandTagModResources(
+                "infinitybuttons:secret_buttons",
+                blockTags,
+                new LinkedHashSet<>()
+        );
+        Set<String> secretButtonItemTag = expandTagModResources(
+                "infinitybuttons:secret_buttons",
+                itemTags,
+                new LinkedHashSet<>()
+        );
+
+        Map<String, Block> constructedBlocks = TestBlockFactory.constructAllRegisteredBlocks();
+        assertFalse(constructedBlocks.isEmpty(), "Expected constructed registered blocks");
+
+        List<String> failures = new ArrayList<>();
+        int secretCategoryBlocks = 0;
+        for (Map.Entry<String, Block> entry : constructedBlocks.entrySet()) {
+            String blockId = entry.getKey();
+            boolean isSecretCategory = DisguiseHelper.getCategory(entry.getValue()) == DisguiseHelper.Category.SECRET_BUTTON;
+            if (isSecretCategory) {
+                secretCategoryBlocks++;
+                if (!secretButtonBlockTag.contains(blockId)) {
+                    failures.add("DisguiseHelper.Category.SECRET_BUTTON block missing from #infinitybuttons:secret_buttons block tag: "
+                            + MOD_NAMESPACE + blockId);
+                }
+                if (!secretButtonItemTag.contains(blockId)) {
+                    failures.add("DisguiseHelper.Category.SECRET_BUTTON block missing from #infinitybuttons:secret_buttons item tag: "
+                            + MOD_NAMESPACE + blockId);
+                }
+            } else {
+                if (secretButtonBlockTag.contains(blockId)) {
+                    failures.add("Non-SECRET_BUTTON block unexpectedly included in #infinitybuttons:secret_buttons block tag: "
+                            + MOD_NAMESPACE + blockId);
+                }
+                if (secretButtonItemTag.contains(blockId)) {
+                    failures.add("Non-SECRET_BUTTON block unexpectedly included in #infinitybuttons:secret_buttons item tag: "
+                            + MOD_NAMESPACE + blockId);
+                }
+            }
+        }
+
+        assertTrue(secretCategoryBlocks > 0, "Expected blocks with DisguiseHelper.Category.SECRET_BUTTON");
+        assertTrue(failures.isEmpty(),
+                () -> "infinitybuttons:secret_buttons category coverage failures:\n - "
+                        + String.join("\n - ", failures));
+    }
+
+    @Test
+    void testMinecraftButtonsTagCoversAllStandardAndLargeWoodenAndStoneButtons() throws IOException {
+        Path repoRoot = findRepositoryRoot();
+        List<Path> dataDirs = dataDirectories(repoRoot);
+        Map<String, JsonObject> blockTags = loadAllTagObjects(dataDirs, "block");
+        Map<String, JsonObject> itemTags = loadAllTagObjects(dataDirs, "item");
+
+        Set<String> minecraftBlockButtons = expandTagModResources(
+                "minecraft:buttons",
+                blockTags,
+                new LinkedHashSet<>()
+        );
+        Set<String> minecraftItemButtons = expandTagModResources(
+                "minecraft:buttons",
+                itemTags,
+                new LinkedHashSet<>()
+        );
+
+        Map<String, Block> constructedBlocks = TestBlockFactory.constructAllRegisteredBlocks();
+        assertFalse(constructedBlocks.isEmpty(), "Expected constructed registered blocks");
+
+        List<String> failures = new ArrayList<>();
+        int woodenOrStoneButtonCount = 0;
+        for (Map.Entry<String, Block> entry : constructedBlocks.entrySet()) {
+            String blockId = entry.getKey();
+            Block block = entry.getValue();
+            if (block instanceof WoodenButton || block instanceof StoneButton) {
+                woodenOrStoneButtonCount++;
+                if (!minecraftBlockButtons.contains(blockId)) {
+                    failures.add("Wooden/Stone button block missing from #minecraft:buttons block tag: "
+                            + MOD_NAMESPACE + blockId);
+                }
+                if (!minecraftItemButtons.contains(blockId)) {
+                    failures.add("Wooden/Stone button item missing from #minecraft:buttons item tag: "
+                            + MOD_NAMESPACE + blockId);
+                }
+            }
+        }
+
+        assertTrue(woodenOrStoneButtonCount > 0, "Expected WoodenButton or StoneButton blocks");
+        assertTrue(failures.isEmpty(),
+                () -> "minecraft:buttons wooden/stone button coverage failures:\n - "
                         + String.join("\n - ", failures));
     }
 
@@ -1763,7 +1921,7 @@ class DatapackSemanticsTest {
 
     private static Map<String, JsonObject> loadAllTagObjects(List<Path> dataDirs, String kind) throws IOException {
         Map<String, JsonObject> tags = new LinkedHashMap<>();
-        for (String namespace : List.of("infinitybuttons", "minecraft", "c")) {
+        for (String namespace : discoverTagNamespaces(dataDirs, kind)) {
             String subDir = namespace + "/tags/" + kind;
             for (Path file : collectJsonFiles(dataDirs, subDir)) {
                 Path tagRoot = findSubdirectoryRoot(dataDirs, file, subDir);
@@ -2053,13 +2211,52 @@ class DatapackSemanticsTest {
             Set<String> registeredItems,
             List<String> failures
     ) {
+        if (!root.has("type")
+                || !root.get("type").isJsonPrimitive()
+                || !"minecraft:block".equals(root.get("type").getAsString())) {
+            failures.add("Block loot table must declare type 'minecraft:block': " + rel);
+        }
+
         if (!root.has("pools") || !root.get("pools").isJsonArray() || root.getAsJsonArray("pools").isEmpty()) {
             failures.add("Block loot table has no pools: " + rel);
             return;
         }
 
+        JsonArray pools = root.getAsJsonArray("pools");
+        for (int i = 0; i < pools.size(); i++) {
+            JsonElement poolElement = pools.get(i);
+            if (!poolElement.isJsonObject()) {
+                failures.add("Block loot table pool[" + i + "] is not a JSON object: " + rel);
+                continue;
+            }
+            JsonObject pool = poolElement.getAsJsonObject();
+            if (!pool.has("rolls")
+                    || !pool.get("rolls").isJsonPrimitive()
+                    || !pool.get("rolls").getAsJsonPrimitive().isNumber()
+                    || Double.compare(pool.get("rolls").getAsDouble(), 1.0) != 0) {
+                failures.add("Block loot table pool[" + i + "] must declare rolls == 1: " + rel);
+            }
+            boolean hasSurvivesExplosion = false;
+            if (pool.has("conditions") && pool.get("conditions").isJsonArray()) {
+                for (JsonElement condElement : pool.getAsJsonArray("conditions")) {
+                    if (condElement.isJsonObject()) {
+                        JsonObject condObj = condElement.getAsJsonObject();
+                        if (condObj.has("condition")
+                                && condObj.get("condition").isJsonPrimitive()
+                                && "minecraft:survives_explosion".equals(condObj.get("condition").getAsString())) {
+                            hasSurvivesExplosion = true;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (!hasSurvivesExplosion) {
+                failures.add("Block loot table pool[" + i + "] missing condition 'minecraft:survives_explosion': " + rel);
+            }
+        }
+
         List<String> itemNames = new ArrayList<>();
-        collectLootEntryItems(root.getAsJsonArray("pools"), itemNames);
+        collectLootEntryItems(pools, itemNames);
         if (itemNames.isEmpty()) {
             failures.add("Block loot table has no item entries: " + rel);
         }
@@ -2179,6 +2376,18 @@ class DatapackSemanticsTest {
             return;
         }
         String type = root.get("type").getAsString();
+        if (CRAFTING_RECIPE_TYPES.contains(type)) {
+            if (!root.has("category")
+                    || !root.get("category").isJsonPrimitive()
+                    || !root.get("category").getAsJsonPrimitive().isString()) {
+                failures.add("Crafting recipe missing string 'category': " + rel);
+            } else {
+                String category = root.get("category").getAsString();
+                if (!VALID_CRAFTING_RECIPE_CATEGORIES.contains(category)) {
+                    failures.add("Crafting recipe has invalid crafting category '" + category + "': " + rel);
+                }
+            }
+        }
         if ("minecraft:crafting_shaped".equals(type)) {
             validateShapedRecipeStructure(root, rel, failures);
         } else if ("minecraft:crafting_shapeless".equals(type)) {
@@ -2668,100 +2877,12 @@ class DatapackSemanticsTest {
 
     private static Set<String> registeredCompatBlockPaths() {
         Set<String> paths = new TreeSet<>();
-        for (RegistryEntry<? extends Block> holder : CreateBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
+        for (IBRegistry<Block> registry : TestBlockFactory.allCompatBlockRegistries()) {
+            for (RegistryEntry<? extends Block> holder : registry.getEntries()) {
+                paths.add(holder.getId().getPath());
+            }
         }
-        for (RegistryEntry<? extends Block> holder : MyNethersDelightBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : BopBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : SupplementariesBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : FarmersDelightBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : HandcraftedBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : WaystonesBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : AnotherFurnitureBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : DeeperDarkerBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : ExposureBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : AetherBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : TomsStorageBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : LootrBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : FriendsAndFoesBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : McwLightsBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : GalosphereBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : CobblemonBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : VineryBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : AdAstraBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : EternalStarlightBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : RegionsUnexploredBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : BwgBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : BumblezoneBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : CookingForBlockheadsBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : McwFurnituresBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : StorageDrawersBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : FishOfThievesBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : PfmCompatBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : ToughAsNailsCompatBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        //? if neoforge {
-        for (RegistryEntry<? extends Block> holder : TwilightForestBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        //?} else {
-        /*paths.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
-        *///?}
+        paths.addAll(TestBlockFactory.collectLoaderExemptBlockAndItemPaths());
         return paths;
     }
 
@@ -2776,100 +2897,12 @@ class DatapackSemanticsTest {
 
     private static Set<String> registeredCompatItemPaths() {
         Set<String> paths = new TreeSet<>();
-        for (RegistryEntry<? extends Item> holder : CreateItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
+        for (IBRegistry<Item> registry : TestBlockFactory.allCompatItemRegistries()) {
+            for (RegistryEntry<? extends Item> holder : registry.getEntries()) {
+                paths.add(holder.getId().getPath());
+            }
         }
-        for (RegistryEntry<? extends Item> holder : MyNethersDelightItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : BopItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : SupplementariesItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : FarmersDelightItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : HandcraftedItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : WaystonesItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : AnotherFurnitureItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : DeeperDarkerItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : ExposureItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : AetherItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : TomsStorageItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : LootrItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : FriendsAndFoesItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : McwLightsItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : GalosphereItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : CobblemonItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : VineryItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : AdAstraItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : EternalStarlightItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : RegionsUnexploredItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : BwgItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : BumblezoneItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : CookingForBlockheadsItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : McwFurnituresItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : StorageDrawersItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : FishOfThievesItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : PfmCompatItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : ToughAsNailsCompatItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        //? if neoforge {
-        for (RegistryEntry<? extends Item> holder : TwilightForestItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        //?} else {
-        /*paths.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
-        *///?}
+        paths.addAll(TestBlockFactory.collectLoaderExemptBlockAndItemPaths());
         return paths;
     }
 
@@ -2889,6 +2922,7 @@ class DatapackSemanticsTest {
         Files.writeString(nestedCompatBlocks, """
                 package net.larsmans.infinitybuttons.compat.synthetic;
                 class SyntheticBlocks {
+                    static final Object BASE_BLOCK = registerBlock("synthetic_torch_button", () -> null);
                     void reg() {
                         registerBlock("synthetic_wall_torch_button",
                                 () -> new Block(wallTorchSettings(BASE_BLOCK)));
@@ -2896,16 +2930,23 @@ class DatapackSemanticsTest {
                 }
                 """, StandardCharsets.UTF_8);
 
+        Map<String, String> discoveredTargets = findDelegatedLootTargets(tempDir);
+        assertEquals(Map.of("synthetic_wall_torch_button", "synthetic_torch_button"), discoveredTargets,
+                "Expected dynamic discovery of delegated loot block and target standing torch in nested *Blocks.java");
         Set<String> discovered = findDelegatedLootBlocks(tempDir);
         assertEquals(Set.of("synthetic_wall_torch_button"), discovered,
                 "Expected dynamic discovery of delegated loot block in nested *Blocks.java");
     }
 
     private static Set<String> findDelegatedLootBlocks(Path repoRoot) throws IOException {
-        Set<String> delegated = new TreeSet<>();
+        return findDelegatedLootTargets(repoRoot).keySet();
+    }
+
+    private static Map<String, String> findDelegatedLootTargets(Path repoRoot) throws IOException {
+        Map<String, String> delegatedTargets = new TreeMap<>();
         Path javaSourceRoot = repoRoot.resolve("src/main/java");
         if (!Files.isDirectory(javaSourceRoot)) {
-            return delegated;
+            return delegatedTargets;
         }
         List<Path> blockSources;
         try (Stream<Path> walk = Files.walk(javaSourceRoot)) {
@@ -2917,12 +2958,27 @@ class DatapackSemanticsTest {
         }
         for (Path blocksSource : blockSources) {
             String source = Files.readString(blocksSource, StandardCharsets.UTF_8);
-            Matcher matcher = DELEGATED_LOOT_BLOCK_PATTERN.matcher(source);
-            while (matcher.find()) {
-                delegated.add(matcher.group(1));
+            Map<String, String> fieldToBlockId = new LinkedHashMap<>();
+            Matcher fieldMatcher = BLOCK_FIELD_REGISTRATION_PATTERN.matcher(source);
+            while (fieldMatcher.find()) {
+                fieldToBlockId.put(fieldMatcher.group(1), fieldMatcher.group(2));
+            }
+            Matcher targetMatcher = DELEGATED_LOOT_TARGET_PATTERN.matcher(source);
+            while (targetMatcher.find()) {
+                String delegatedBlockId = targetMatcher.group(1);
+                String targetField = targetMatcher.group(2) != null ? targetMatcher.group(2) : targetMatcher.group(3);
+                String targetBlockId = fieldToBlockId.getOrDefault(
+                        targetField,
+                        targetField.toLowerCase(Locale.ROOT)
+                );
+                delegatedTargets.put(delegatedBlockId, targetBlockId);
+            }
+            Matcher fallbackMatcher = DELEGATED_LOOT_BLOCK_PATTERN.matcher(source);
+            while (fallbackMatcher.find()) {
+                delegatedTargets.putIfAbsent(fallbackMatcher.group(1), "");
             }
         }
-        return delegated;
+        return delegatedTargets;
     }
 
     private static Set<String> collectAllRecipeIds(List<Path> dataDirs) throws IOException {
@@ -2939,7 +2995,7 @@ class DatapackSemanticsTest {
 
     private static Set<String> collectTagIds(List<Path> dataDirs, String kind) throws IOException {
         Set<String> tagIds = new TreeSet<>();
-        for (String namespace : List.of("infinitybuttons", "minecraft", "c")) {
+        for (String namespace : discoverTagNamespaces(dataDirs, kind)) {
             String subDir = namespace + "/tags/" + kind;
             for (Path file : collectJsonFiles(dataDirs, subDir)) {
                 Path tagRoot = findSubdirectoryRoot(dataDirs, file, subDir);
@@ -2948,6 +3004,22 @@ class DatapackSemanticsTest {
             }
         }
         return tagIds;
+    }
+
+    private static Set<String> discoverTagNamespaces(List<Path> dataDirs, String kind) throws IOException {
+        Set<String> namespaces = new TreeSet<>();
+        for (Path dataDir : dataDirs) {
+            if (!Files.isDirectory(dataDir)) {
+                continue;
+            }
+            try (Stream<Path> children = Files.list(dataDir)) {
+                children.filter(Files::isDirectory)
+                        .filter(dir -> Files.isDirectory(dir.resolve("tags").resolve(kind)))
+                        .map(dir -> dir.getFileName().toString())
+                        .forEach(namespaces::add);
+            }
+        }
+        return namespaces;
     }
 
     private static Path findDataDirectoryRoot(List<Path> dataDirs, Path file) {

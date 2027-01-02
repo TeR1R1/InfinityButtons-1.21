@@ -50,6 +50,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 //?}
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -128,7 +129,7 @@ public class DatapackRuntimeGameTests {
         MinecraftServer server = helper.getLevel().getServer();
         RecipeManager recipeManager = server.getRecipeManager();
 
-        List<VanillaButtonOverrideExpectation> vanillaOverrides = List.of(
+        List<VanillaButtonOverrideExpectation> vanillaOverrides = new ArrayList<>(List.of(
                 new VanillaButtonOverrideExpectation("oak_button", Items.OAK_PLANKS, Items.OAK_BUTTON),
                 new VanillaButtonOverrideExpectation("spruce_button", Items.SPRUCE_PLANKS, Items.SPRUCE_BUTTON),
                 new VanillaButtonOverrideExpectation("birch_button", Items.BIRCH_PLANKS, Items.BIRCH_BUTTON),
@@ -146,7 +147,14 @@ public class DatapackRuntimeGameTests {
                         Items.POLISHED_BLACKSTONE,
                         Items.POLISHED_BLACKSTONE_BUTTON
                 )
-        );
+        ));
+        //? if >=1.21.4 {
+        /*vanillaOverrides.add(new VanillaButtonOverrideExpectation(
+                "pale_oak_button",
+                Items.PALE_OAK_PLANKS,
+                Items.PALE_OAK_BUTTON
+        ));
+        *///?}
         for (VanillaButtonOverrideExpectation override : vanillaOverrides) {
             if (!verifyCraftingRecipe(helper, server, recipeManager,
                     ResourceLocation.withDefaultNamespace(override.recipePath()),

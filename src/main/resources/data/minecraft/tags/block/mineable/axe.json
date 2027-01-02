@@ -42,10 +42,6 @@
       "required": false
     },
     {
-      "id": "infinitybuttons:cutting_board_button",
-      "required": false
-    },
-    {
       "id": "infinitybuttons:zoglin_trophy_button",
       "required": false
     },

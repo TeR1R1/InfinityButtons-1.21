@@ -4,9 +4,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-//? if fabric {
-/*import net.larsmans.infinitybuttons.CompatTestIds;
-*///?}
 import net.larsmans.infinitybuttons.InfinityButtons;
 import net.larsmans.infinitybuttons.MinecraftTestBootstrapExtension;
 import net.larsmans.infinitybuttons.TestBlockFactory;
@@ -14,75 +11,14 @@ import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfile;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfiles;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackProvider;
-import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraBlocks;
-import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraItems;
-import net.larsmans.infinitybuttons.compat.aether.AetherBlocks;
-import net.larsmans.infinitybuttons.compat.aether.AetherItems;
-import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlocks;
-import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureItems;
-import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
-import net.larsmans.infinitybuttons.compat.bop.BopItems;
-import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneBlocks;
-import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneItems;
-import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsBlocks;
-import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsItems;
-import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresBlocks;
-import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresItems;
-import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersBlocks;
-import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersItems;
-import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesBlocks;
-import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesItems;
-import net.larsmans.infinitybuttons.compat.pfm.PfmCompatBlocks;
-import net.larsmans.infinitybuttons.compat.pfm.PfmCompatItems;
-import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompatBlocks;
-import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompatItems;
-import net.larsmans.infinitybuttons.compat.bwg.BwgBlocks;
-import net.larsmans.infinitybuttons.compat.bwg.BwgItems;
 import net.larsmans.infinitybuttons.compat.core.CompatBlockFactory;
 import net.larsmans.infinitybuttons.compat.core.CompatDatapackConditions;
 import net.larsmans.infinitybuttons.compat.core.CompatMaterialKind;
 import net.larsmans.infinitybuttons.compat.core.CompatMaterialSet;
 import net.larsmans.infinitybuttons.compat.core.CompatSecretButtonStyle;
-import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
-import net.larsmans.infinitybuttons.compat.create.CreateItems;
-import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlocks;
-import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerItems;
-import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightBlocks;
-import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightItems;
-import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBlocks;
-import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredItems;
-import net.larsmans.infinitybuttons.compat.exposure.ExposureBlocks;
-import net.larsmans.infinitybuttons.compat.exposure.ExposureItems;
-import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
-import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightItems;
-import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesBlocks;
-import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesItems;
-import net.larsmans.infinitybuttons.compat.galosphere.GalosphereBlocks;
-import net.larsmans.infinitybuttons.compat.galosphere.GalosphereItems;
-import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonBlocks;
-import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonItems;
-import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
-import net.larsmans.infinitybuttons.compat.vinery.VineryItems;
-import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
-import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedItems;
-import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
-import net.larsmans.infinitybuttons.compat.lootr.LootrItems;
-import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsBlocks;
-import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsItems;
-import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
-import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightItems;
-import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
-import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesItems;
-import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageBlocks;
-import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageItems;
-//? if neoforge {
-import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
-import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestItems;
-//?}
-import net.larsmans.infinitybuttons.compat.waystones.WaystonesBlocks;
-import net.larsmans.infinitybuttons.compat.waystones.WaystonesItems;
 import net.larsmans.infinitybuttons.item.InfinityButtonsItems;
 import net.larsmans.infinitybuttons.platform.IBPlatform;
+import net.larsmans.infinitybuttons.registry.IBRegistry;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
@@ -103,10 +39,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -528,100 +462,12 @@ class CommonTagsAndCompatBaseTest {
 
     private static Set<String> optionalCompatBlockPaths() {
         Set<String> paths = new TreeSet<>();
-        for (RegistryEntry<? extends Block> holder : CreateBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
+        for (IBRegistry<Block> registry : TestBlockFactory.allCompatBlockRegistries()) {
+            for (RegistryEntry<? extends Block> holder : registry.getEntries()) {
+                paths.add(holder.getId().getPath());
+            }
         }
-        for (RegistryEntry<? extends Block> holder : MyNethersDelightBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : BopBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : SupplementariesBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : FarmersDelightBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : HandcraftedBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : WaystonesBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : AnotherFurnitureBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : DeeperDarkerBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : ExposureBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : AetherBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : TomsStorageBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : LootrBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : FriendsAndFoesBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : McwLightsBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : GalosphereBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : CobblemonBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : VineryBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : AdAstraBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : EternalStarlightBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : RegionsUnexploredBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : BwgBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : BumblezoneBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : CookingForBlockheadsBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : McwFurnituresBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : StorageDrawersBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : FishOfThievesBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : PfmCompatBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Block> holder : ToughAsNailsCompatBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        //? if neoforge {
-        for (RegistryEntry<? extends Block> holder : TwilightForestBlocks.BLOCKS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        //?} else {
-        /*paths.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
-        *///?}
+        paths.addAll(TestBlockFactory.collectLoaderExemptBlockAndItemPaths());
         return paths;
     }
 
@@ -636,112 +482,30 @@ class CommonTagsAndCompatBaseTest {
 
     private static Set<String> optionalCompatItemPaths() {
         Set<String> paths = new TreeSet<>();
-        for (RegistryEntry<? extends Item> holder : CreateItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
+        for (IBRegistry<Item> registry : TestBlockFactory.allCompatItemRegistries()) {
+            for (RegistryEntry<? extends Item> holder : registry.getEntries()) {
+                paths.add(holder.getId().getPath());
+            }
         }
-        for (RegistryEntry<? extends Item> holder : MyNethersDelightItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : BopItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : SupplementariesItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : FarmersDelightItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : HandcraftedItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : WaystonesItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : AnotherFurnitureItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : DeeperDarkerItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : ExposureItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : AetherItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : TomsStorageItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : LootrItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : FriendsAndFoesItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : McwLightsItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : GalosphereItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : CobblemonItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : VineryItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : AdAstraItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : EternalStarlightItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : RegionsUnexploredItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : BwgItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : BumblezoneItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : CookingForBlockheadsItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : McwFurnituresItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : StorageDrawersItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : FishOfThievesItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : PfmCompatItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        for (RegistryEntry<? extends Item> holder : ToughAsNailsCompatItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        //? if neoforge {
-        for (RegistryEntry<? extends Item> holder : TwilightForestItems.ITEMS.getEntries()) {
-            paths.add(holder.getId().getPath());
-        }
-        //?} else {
-        /*paths.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
-        *///?}
+        paths.addAll(TestBlockFactory.collectLoaderExemptBlockAndItemPaths());
         return paths;
     }
 
     private static Set<String> collectTagIds(Path dataRoot, String kind) throws IOException {
         Set<String> tagIds = new TreeSet<>();
-        Map<String, Path> roots = new LinkedHashMap<>();
-        roots.put("infinitybuttons", dataRoot.resolve("infinitybuttons/tags/" + kind));
-        roots.put("minecraft", dataRoot.resolve("minecraft/tags/" + kind));
-        roots.put("c", dataRoot.resolve("c/tags/" + kind));
-
-        for (Map.Entry<String, Path> entry : roots.entrySet()) {
-            Path dir = entry.getValue();
+        if (!Files.isDirectory(dataRoot)) {
+            return tagIds;
+        }
+        List<Path> namespaceDirs;
+        try (Stream<Path> namespaces = Files.list(dataRoot)) {
+            namespaceDirs = namespaces
+                    .filter(Files::isDirectory)
+                    .sorted()
+                    .toList();
+        }
+        for (Path namespaceDir : namespaceDirs) {
+            String namespace = namespaceDir.getFileName().toString();
+            Path dir = namespaceDir.resolve("tags").resolve(kind);
             if (!Files.isDirectory(dir)) {
                 continue;
             }
@@ -751,7 +515,7 @@ class CommonTagsAndCompatBaseTest {
                         .forEach(file -> {
                             String rel = dir.relativize(file).toString().replace('\\', '/');
                             String id = rel.substring(0, rel.length() - 5);
-                            tagIds.add(entry.getKey() + ":" + id);
+                            tagIds.add(namespace + ":" + id);
                         });
             }
         }
