@@ -168,6 +168,19 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           cache-read-only: true
+          gradle-home-cache-excludes: |
+            caches/neoformruntime
+            caches/fabric-loom
+
+      - name: Restore Minecraft toolchain cache (read-only)
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            ~/.gradle/caches/neoformruntime
+            ~/.gradle/caches/fabric-loom
+          key: mc-toolchain-${{ runner.os }}-${{ hashFiles('build.gradle', 'settings.gradle', 'stonecutter.gradle', 'gradle.properties', 'versions/*/gradle.properties', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            mc-toolchain-${{ runner.os }}-
 
       - name: Build all Stonecutter target JARs
         shell: bash
@@ -213,6 +226,7 @@ jobs:
             build/libs/${{ steps.verify_version.outputs.mod_id }}-${{ steps.verify_version.outputs.mod_version }}-*.jar
             build/libs/${{ steps.verify_version.outputs.mod_id }}-${{ steps.verify_version.outputs.mod_version }}-*.jar.sha256
           if-no-files-found: error
+          overwrite: true
 
   gametest:
     name: Run Headless GameTests (${{ matrix.target.mc_version }}-${{ matrix.target.loader }})
@@ -240,6 +254,19 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           cache-read-only: true
+          gradle-home-cache-excludes: |
+            caches/neoformruntime
+            caches/fabric-loom
+
+      - name: Restore Minecraft toolchain cache (read-only)
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            ~/.gradle/caches/neoformruntime
+            ~/.gradle/caches/fabric-loom
+          key: mc-toolchain-${{ runner.os }}-${{ hashFiles('build.gradle', 'settings.gradle', 'stonecutter.gradle', 'gradle.properties', 'versions/*/gradle.properties', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            mc-toolchain-${{ runner.os }}-
 
       - name: Run headless GameTests (${{ matrix.target.mc_version }}-${{ matrix.target.loader }})
         timeout-minutes: 10
@@ -276,6 +303,7 @@ jobs:
             versions/${{ matrix.target.mc_version }}-${{ matrix.target.loader }}/runs/gameTestServer/logs/**
             versions/${{ matrix.target.mc_version }}-${{ matrix.target.loader }}/run/logs/**
           if-no-files-found: ignore
+          overwrite: true
 
   release:
     name: Attest and Publish GitHub Release
