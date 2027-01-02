@@ -60,6 +60,7 @@ public class FishOfThievesSecretButton extends AbstractSecretButton {
                 FISH_PLAQUE_WEST,
                 25,
                 true,
+                false,
                 SOUND_FISH_PLAQUE_ROTATE,
                 SOUND_FISH_PLAQUE_ROTATE,
                 SoundEvents.WOODEN_BUTTON_CLICK_ON,
@@ -76,6 +77,7 @@ public class FishOfThievesSecretButton extends AbstractSecretButton {
                 FISH_PLAQUE_WEST,
                 25,
                 true,
+                false,
                 SOUND_FISH_PLAQUE_ROTATE,
                 SOUND_FISH_PLAQUE_ROTATE,
                 SoundEvents.WOODEN_BUTTON_CLICK_ON,
@@ -92,6 +94,7 @@ public class FishOfThievesSecretButton extends AbstractSecretButton {
                 FISH_PLAQUE_WEST,
                 25,
                 true,
+                false,
                 SOUND_FISH_PLAQUE_ROTATE,
                 SOUND_FISH_PLAQUE_ROTATE,
                 SoundEvents.WOODEN_BUTTON_CLICK_ON,
@@ -108,6 +111,7 @@ public class FishOfThievesSecretButton extends AbstractSecretButton {
                 FISH_PLAQUE_WEST,
                 25,
                 true,
+                false,
                 SOUND_FISH_PLAQUE_ROTATE,
                 SOUND_FISH_PLAQUE_ROTATE,
                 SoundEvents.WOODEN_BUTTON_CLICK_ON,
@@ -123,6 +127,7 @@ public class FishOfThievesSecretButton extends AbstractSecretButton {
                 RIPE_PINEAPPLE_SHAPE,
                 RIPE_PINEAPPLE_SHAPE,
                 25,
+                true,
                 true,
                 SOUND_PINEAPPLE_SHEAR,
                 SOUND_PINEAPPLE_SHEAR,
@@ -140,6 +145,7 @@ public class FishOfThievesSecretButton extends AbstractSecretButton {
                 FISH_BONE_EAST_WEST,
                 20,
                 true,
+                true,
                 SOUND_FISH_JUMP,
                 SOUND_FISH_JUMP,
                 SoundEvents.BONE_BLOCK_HIT,
@@ -156,6 +162,7 @@ public class FishOfThievesSecretButton extends AbstractSecretButton {
         private final VoxelShape westShape;
         private final int pressTicks;
         private final boolean cutout;
+        private final boolean anyFaceClickable;
         private final ResourceLocation pressSoundId;
         private final ResourceLocation releaseSoundId;
         private final SoundEvent fallbackPressSound;
@@ -173,6 +180,7 @@ public class FishOfThievesSecretButton extends AbstractSecretButton {
                 VoxelShape westShape,
                 int pressTicks,
                 boolean cutout,
+                boolean anyFaceClickable,
                 ResourceLocation pressSoundId,
                 ResourceLocation releaseSoundId,
                 SoundEvent fallbackPressSound,
@@ -188,6 +196,7 @@ public class FishOfThievesSecretButton extends AbstractSecretButton {
             this.westShape = westShape;
             this.pressTicks = pressTicks;
             this.cutout = cutout;
+            this.anyFaceClickable = anyFaceClickable;
             this.pressSoundId = pressSoundId;
             this.releaseSoundId = releaseSoundId;
             this.fallbackPressSound = fallbackPressSound;
@@ -219,6 +228,10 @@ public class FishOfThievesSecretButton extends AbstractSecretButton {
 
         public boolean isCutout() {
             return this.cutout;
+        }
+
+        public boolean isAnyFaceClickable() {
+            return this.anyFaceClickable;
         }
 
         public ResourceLocation pressSoundId() {
@@ -273,6 +286,11 @@ public class FishOfThievesSecretButton extends AbstractSecretButton {
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return this.variant.shapeFor(state.getValue(FACING));
+    }
+
+    @Override
+    protected boolean isClickableFace(BlockState state, Direction hitFace) {
+        return this.variant.isAnyFaceClickable() || super.isClickableFace(state, hitFace);
     }
 
     @Override

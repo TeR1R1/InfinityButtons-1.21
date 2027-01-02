@@ -75,6 +75,13 @@ public final class RecordingClientLevel extends ClientLevel {
     ) {
     }
 
+    public record RecordedScheduledTick(
+            BlockPos pos,
+            Block block,
+            int delay
+    ) {
+    }
+
     private ResourceKey<Level> dimensionKey;
     private long currentGameTime;
     private RandomSource fixedRandom;
@@ -84,6 +91,7 @@ public final class RecordingClientLevel extends ClientLevel {
     private List<RecordedBlockEvent> recordedBlockEvents;
     private List<RecordedLocalSound> recordedLocalSounds;
     private List<RecordedSound> recordedSounds;
+    private List<RecordedScheduledTick> recordedScheduledTicks;
     private Map<BlockPos, BlockState> blockStates;
 
     private RecordingClientLevel() {
@@ -143,6 +151,7 @@ public final class RecordingClientLevel extends ClientLevel {
         this.recordedBlockEvents = new ArrayList<>();
         this.recordedLocalSounds = new ArrayList<>();
         this.recordedSounds = new ArrayList<>();
+        this.recordedScheduledTicks = new ArrayList<>();
         this.blockStates = new HashMap<>();
 
         Field isClientSideField = Level.class.getDeclaredField("isClientSide");
@@ -179,6 +188,7 @@ public final class RecordingClientLevel extends ClientLevel {
         this.recordedBlockEvents.clear();
         this.recordedLocalSounds.clear();
         this.recordedSounds.clear();
+        this.recordedScheduledTicks.clear();
     }
 
     public List<RecordedParticle> particles() {
@@ -195,6 +205,10 @@ public final class RecordingClientLevel extends ClientLevel {
 
     public List<RecordedSound> sounds() {
         return Collections.unmodifiableList(this.recordedSounds);
+    }
+
+    public List<RecordedScheduledTick> scheduledTicks() {
+        return Collections.unmodifiableList(this.recordedScheduledTicks);
     }
 
     public long countParticles(ParticleOptions particle) {
@@ -253,6 +267,11 @@ public final class RecordingClientLevel extends ClientLevel {
 
     @Override
     public void updateNeighborsAt(BlockPos pos, Block block) {
+    }
+
+    @Override
+    public void scheduleTick(BlockPos pos, Block block, int delay) {
+        this.recordedScheduledTicks.add(new RecordedScheduledTick(pos.immutable(), block, delay));
     }
 
     @Override

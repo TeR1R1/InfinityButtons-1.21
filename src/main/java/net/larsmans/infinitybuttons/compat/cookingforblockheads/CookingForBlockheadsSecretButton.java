@@ -60,6 +60,7 @@ public class CookingForBlockheadsSecretButton extends AbstractSecretButton {
                 0,
                 0,
                 true,
+                true,
                 CookingForBlockheadsSoundHelper.SOUND_TOASTER_START,
                 CookingForBlockheadsSoundHelper.SOUND_TOASTER_STOP,
                 SoundEvents.LEVER_CLICK,
@@ -77,6 +78,7 @@ public class CookingForBlockheadsSecretButton extends AbstractSecretButton {
                 30,
                 0,
                 13,
+                false,
                 false,
                 CookingForBlockheadsSoundHelper.SOUND_OVEN_OPEN,
                 CookingForBlockheadsSoundHelper.SOUND_OVEN_CLOSE,
@@ -96,6 +98,7 @@ public class CookingForBlockheadsSecretButton extends AbstractSecretButton {
                 0,
                 0,
                 true,
+                true,
                 null,
                 null,
                 SoundEvents.COW_MILK,
@@ -114,6 +117,7 @@ public class CookingForBlockheadsSecretButton extends AbstractSecretButton {
                 0,
                 0,
                 true,
+                false,
                 CookingForBlockheadsSoundHelper.SOUND_FRIDGE_OPEN,
                 CookingForBlockheadsSoundHelper.SOUND_FRIDGE_CLOSE,
                 SoundEvents.WOODEN_BUTTON_CLICK_ON,
@@ -132,6 +136,7 @@ public class CookingForBlockheadsSecretButton extends AbstractSecretButton {
                 0,
                 0,
                 true,
+                false,
                 null,
                 null,
                 SoundEvents.CHAIN_PLACE,
@@ -149,6 +154,7 @@ public class CookingForBlockheadsSecretButton extends AbstractSecretButton {
                 20,
                 0,
                 0,
+                true,
                 true,
                 null,
                 null,
@@ -168,6 +174,7 @@ public class CookingForBlockheadsSecretButton extends AbstractSecretButton {
         private final int unpressedLightLevel;
         private final int pressedLightLevel;
         private final boolean cutout;
+        private final boolean anyFaceClickable;
         @Nullable
         private final ResourceLocation pressSoundId;
         @Nullable
@@ -189,6 +196,7 @@ public class CookingForBlockheadsSecretButton extends AbstractSecretButton {
                 int unpressedLightLevel,
                 int pressedLightLevel,
                 boolean cutout,
+                boolean anyFaceClickable,
                 @Nullable ResourceLocation pressSoundId,
                 @Nullable ResourceLocation releaseSoundId,
                 SoundEvent fallbackPressSound,
@@ -206,6 +214,7 @@ public class CookingForBlockheadsSecretButton extends AbstractSecretButton {
             this.unpressedLightLevel = unpressedLightLevel;
             this.pressedLightLevel = pressedLightLevel;
             this.cutout = cutout;
+            this.anyFaceClickable = anyFaceClickable;
             this.pressSoundId = pressSoundId;
             this.releaseSoundId = releaseSoundId;
             this.fallbackPressSound = fallbackPressSound;
@@ -253,6 +262,10 @@ public class CookingForBlockheadsSecretButton extends AbstractSecretButton {
 
         public boolean isCutout() {
             return this.cutout;
+        }
+
+        public boolean isAnyFaceClickable() {
+            return this.anyFaceClickable;
         }
 
         @Nullable
@@ -309,6 +322,11 @@ public class CookingForBlockheadsSecretButton extends AbstractSecretButton {
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return this.variant.shapeFor(state.getValue(FACING));
+    }
+
+    @Override
+    protected boolean isClickableFace(BlockState state, Direction hitFace) {
+        return this.variant.isAnyFaceClickable() || super.isClickableFace(state, hitFace);
     }
 
     @Override

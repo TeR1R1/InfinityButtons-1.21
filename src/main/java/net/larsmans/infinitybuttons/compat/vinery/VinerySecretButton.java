@@ -38,6 +38,7 @@ public class VinerySecretButton extends AbstractSecretButton {
                 FULL_BLOCK,
                 30,
                 true,
+                false,
                 VinerySoundHelper.SOUND_CABINET_OPEN,
                 VinerySoundHelper.SOUND_CABINET_CLOSE,
                 SoundEvents.BARREL_OPEN,
@@ -50,6 +51,7 @@ public class VinerySecretButton extends AbstractSecretButton {
                 "dark_cherry_drawer",
                 FULL_BLOCK,
                 30,
+                false,
                 false,
                 VinerySoundHelper.SOUND_DRAWER_OPEN,
                 VinerySoundHelper.SOUND_DRAWER_CLOSE,
@@ -64,6 +66,7 @@ public class VinerySecretButton extends AbstractSecretButton {
                 FULL_BLOCK,
                 30,
                 true,
+                false,
                 VinerySoundHelper.SOUND_CABINET_OPEN,
                 VinerySoundHelper.SOUND_CABINET_CLOSE,
                 SoundEvents.BARREL_OPEN,
@@ -77,6 +80,7 @@ public class VinerySecretButton extends AbstractSecretButton {
                 FULL_BLOCK,
                 30,
                 true,
+                false,
                 VinerySoundHelper.SOUND_CABINET_OPEN,
                 VinerySoundHelper.SOUND_CABINET_CLOSE,
                 SoundEvents.BARREL_OPEN,
@@ -89,6 +93,7 @@ public class VinerySecretButton extends AbstractSecretButton {
                 "grapevine_pot",
                 GRAPEVINE_POT_SHAPE,
                 25,
+                true,
                 true,
                 VinerySoundHelper.SOUND_GRAPEVINE_POT_SQUEEZE,
                 VinerySoundHelper.SOUND_GRAPEVINE_POT_SQUEEZE,
@@ -103,6 +108,7 @@ public class VinerySecretButton extends AbstractSecretButton {
                 STORAGE_POT_SHAPE,
                 25,
                 true,
+                true,
                 VinerySoundHelper.SOUND_DRAWER_OPEN,
                 VinerySoundHelper.SOUND_DRAWER_CLOSE,
                 SoundEvents.STONE_BUTTON_CLICK_ON,
@@ -116,6 +122,7 @@ public class VinerySecretButton extends AbstractSecretButton {
         private final VoxelShape shape;
         private final int pressTicks;
         private final boolean cutout;
+        private final boolean anyFaceClickable;
         private final ResourceLocation pressSoundId;
         private final ResourceLocation releaseSoundId;
         private final SoundEvent fallbackPressSound;
@@ -130,6 +137,7 @@ public class VinerySecretButton extends AbstractSecretButton {
                 VoxelShape shape,
                 int pressTicks,
                 boolean cutout,
+                boolean anyFaceClickable,
                 ResourceLocation pressSoundId,
                 ResourceLocation releaseSoundId,
                 SoundEvent fallbackPressSound,
@@ -142,6 +150,7 @@ public class VinerySecretButton extends AbstractSecretButton {
             this.shape = shape;
             this.pressTicks = pressTicks;
             this.cutout = cutout;
+            this.anyFaceClickable = anyFaceClickable;
             this.pressSoundId = pressSoundId;
             this.releaseSoundId = releaseSoundId;
             this.fallbackPressSound = fallbackPressSound;
@@ -168,6 +177,10 @@ public class VinerySecretButton extends AbstractSecretButton {
 
         public boolean isCutout() {
             return this.cutout;
+        }
+
+        public boolean isAnyFaceClickable() {
+            return this.anyFaceClickable;
         }
 
         public ResourceLocation pressSoundId() {
@@ -217,6 +230,11 @@ public class VinerySecretButton extends AbstractSecretButton {
 
     public boolean isCutout() {
         return this.variant.isCutout();
+    }
+
+    @Override
+    protected boolean isClickableFace(BlockState state, Direction hitFace) {
+        return this.variant.isAnyFaceClickable() || super.isClickableFace(state, hitFace);
     }
 
     @Override

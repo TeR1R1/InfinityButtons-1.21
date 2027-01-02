@@ -39,6 +39,7 @@ public class ToughAsNailsSecretButton extends AbstractSecretButton {
                 20,
                 true,
                 false,
+                true,
                 0,
                 0,
                 SoundEvents.STONE_BUTTON_CLICK_ON,
@@ -51,6 +52,7 @@ public class ToughAsNailsSecretButton extends AbstractSecretButton {
                 "thermoregulator",
                 FULL_BLOCK,
                 30,
+                false,
                 false,
                 false,
                 0,
@@ -67,6 +69,7 @@ public class ToughAsNailsSecretButton extends AbstractSecretButton {
                 30,
                 true,
                 false,
+                false,
                 0,
                 0,
                 SoundEvents.WATER_AMBIENT,
@@ -81,6 +84,7 @@ public class ToughAsNailsSecretButton extends AbstractSecretButton {
                 25,
                 false,
                 true,
+                false,
                 0,
                 0,
                 SoundEvents.BUCKET_FILL,
@@ -95,6 +99,7 @@ public class ToughAsNailsSecretButton extends AbstractSecretButton {
         private final int pressTicks;
         private final boolean cutout;
         private final boolean translucent;
+        private final boolean anyFaceClickable;
         private final int unpressedLightLevel;
         private final int pressedLightLevel;
         private final SoundEvent pressSound;
@@ -110,6 +115,7 @@ public class ToughAsNailsSecretButton extends AbstractSecretButton {
                 int pressTicks,
                 boolean cutout,
                 boolean translucent,
+                boolean anyFaceClickable,
                 int unpressedLightLevel,
                 int pressedLightLevel,
                 SoundEvent pressSound,
@@ -123,6 +129,7 @@ public class ToughAsNailsSecretButton extends AbstractSecretButton {
             this.pressTicks = pressTicks;
             this.cutout = cutout;
             this.translucent = translucent;
+            this.anyFaceClickable = anyFaceClickable;
             this.unpressedLightLevel = unpressedLightLevel;
             this.pressedLightLevel = pressedLightLevel;
             this.pressSound = pressSound;
@@ -153,6 +160,10 @@ public class ToughAsNailsSecretButton extends AbstractSecretButton {
 
         public boolean isTranslucent() {
             return this.translucent;
+        }
+
+        public boolean isAnyFaceClickable() {
+            return this.anyFaceClickable;
         }
 
         public int unpressedLightLevel() {
@@ -215,6 +226,11 @@ public class ToughAsNailsSecretButton extends AbstractSecretButton {
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return this.variant.shapeFor(state.getValue(FACING));
+    }
+
+    @Override
+    protected boolean isClickableFace(BlockState state, Direction hitFace) {
+        return this.variant.isAnyFaceClickable() || super.isClickableFace(state, hitFace);
     }
 
     @Override

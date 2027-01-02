@@ -67,6 +67,7 @@ public class PfmSecretButton extends AbstractSecretButton {
                 MICROWAVE_WEST,
                 30,
                 true,
+                false,
                 SOUND_MICROWAVE_BEEP,
                 null,
                 SoundEvents.NOTE_BLOCK_BELL.value(),
@@ -82,6 +83,7 @@ public class PfmSecretButton extends AbstractSecretButton {
                 TOASTER_NORTH_SOUTH,
                 TOASTER_EAST_WEST,
                 25,
+                true,
                 true,
                 null,
                 null,
@@ -99,6 +101,7 @@ public class PfmSecretButton extends AbstractSecretButton {
                 LIGHT_SWITCH_WEST,
                 20,
                 true,
+                false,
                 null,
                 null,
                 SoundEvents.LEVER_CLICK,
@@ -114,6 +117,7 @@ public class PfmSecretButton extends AbstractSecretButton {
                 TRASHCAN_SHAPE,
                 TRASHCAN_SHAPE,
                 25,
+                true,
                 true,
                 null,
                 null,
@@ -131,6 +135,7 @@ public class PfmSecretButton extends AbstractSecretButton {
                 SHOWER_HANDLE_WEST,
                 25,
                 true,
+                false,
                 null,
                 null,
                 SoundEvents.WATER_AMBIENT,
@@ -147,6 +152,7 @@ public class PfmSecretButton extends AbstractSecretButton {
                 FULL_BLOCK,
                 30,
                 true,
+                false,
                 null,
                 null,
                 SoundEvents.IRON_TRAPDOOR_OPEN,
@@ -163,6 +169,7 @@ public class PfmSecretButton extends AbstractSecretButton {
         private final VoxelShape westShape;
         private final int pressTicks;
         private final boolean cutout;
+        private final boolean anyFaceClickable;
         @Nullable
         private final ResourceLocation pressSoundId;
         @Nullable
@@ -182,6 +189,7 @@ public class PfmSecretButton extends AbstractSecretButton {
                 VoxelShape westShape,
                 int pressTicks,
                 boolean cutout,
+                boolean anyFaceClickable,
                 @Nullable ResourceLocation pressSoundId,
                 @Nullable ResourceLocation releaseSoundId,
                 SoundEvent fallbackPressSound,
@@ -197,6 +205,7 @@ public class PfmSecretButton extends AbstractSecretButton {
             this.westShape = westShape;
             this.pressTicks = pressTicks;
             this.cutout = cutout;
+            this.anyFaceClickable = anyFaceClickable;
             this.pressSoundId = pressSoundId;
             this.releaseSoundId = releaseSoundId;
             this.fallbackPressSound = fallbackPressSound;
@@ -228,6 +237,10 @@ public class PfmSecretButton extends AbstractSecretButton {
 
         public boolean isCutout() {
             return this.cutout;
+        }
+
+        public boolean isAnyFaceClickable() {
+            return this.anyFaceClickable;
         }
 
         @Nullable
@@ -284,6 +297,11 @@ public class PfmSecretButton extends AbstractSecretButton {
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return this.variant.shapeFor(state.getValue(FACING));
+    }
+
+    @Override
+    protected boolean isClickableFace(BlockState state, Direction hitFace) {
+        return this.variant.isAnyFaceClickable() || super.isClickableFace(state, hitFace);
     }
 
     @Override
