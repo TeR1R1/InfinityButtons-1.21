@@ -63,6 +63,9 @@ import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedCompat;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedTrophyButton;
 import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
 import net.larsmans.infinitybuttons.compat.lootr.LootrCompat;
+import net.larsmans.infinitybuttons.compat.magnumtorch.MagnumTorchBlocks;
+import net.larsmans.infinitybuttons.compat.magnumtorch.MagnumTorchCompat;
+import net.larsmans.infinitybuttons.compat.magnumtorch.MagnumTorchSecretButton;
 import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresBlocks;
 import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresCompat;
 import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresSecretButton;
@@ -229,6 +232,7 @@ public final class BlockRenderLayerHelper {
                 || CobblemonSecretButton.class.isAssignableFrom(blockClass)
                 || FishOfThievesSecretButton.class.isAssignableFrom(blockClass)
                 || PfmSecretButton.class.isAssignableFrom(blockClass)
+                || MagnumTorchSecretButton.class.isAssignableFrom(blockClass)
                 //? if neoforge {
                 || CarminiteReactorButton.class.isAssignableFrom(blockClass)
                 || TwilightJarButton.class.isAssignableFrom(blockClass)
@@ -343,6 +347,9 @@ public final class BlockRenderLayerHelper {
         }
         if (modLoadedPredicate.test(ToughAsNailsCompat.TOUGH_AS_NAILS_MOD_ID)) {
             registerEntries(ToughAsNailsCompatBlocks.BLOCKS.getEntries(), blockResolver, registrar);
+        }
+        if (modLoadedPredicate.test(MagnumTorchCompat.MAGNUM_TORCH_MOD_ID)) {
+            registerEntries(MagnumTorchBlocks.BLOCKS.getEntries(), blockResolver, registrar);
         }
         //? if neoforge {
         if (modLoadedPredicate.test(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID)) {

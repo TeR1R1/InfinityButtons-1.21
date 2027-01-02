@@ -152,6 +152,18 @@
     {
       "id": "infinitybuttons:fishofthieves_ripe_pineapple_secret_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:magnumtorch_diamond_magnum_torch_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:magnumtorch_emerald_magnum_torch_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:magnumtorch_amethyst_magnum_torch_secret_button",
+      "required": false
     }
   ]
 }

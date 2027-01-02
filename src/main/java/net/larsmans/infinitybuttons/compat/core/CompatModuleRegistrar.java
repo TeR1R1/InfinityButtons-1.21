@@ -18,6 +18,7 @@ import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesCompat;
 import net.larsmans.infinitybuttons.compat.galosphere.GalosphereCompat;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedCompat;
 import net.larsmans.infinitybuttons.compat.lootr.LootrCompat;
+import net.larsmans.infinitybuttons.compat.magnumtorch.MagnumTorchCompat;
 import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresCompat;
 import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsCompat;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightCompat;
@@ -76,7 +77,8 @@ public final class CompatModuleRegistrar {
             new CompatModuleEntry(StorageDrawersCompat.STORAGE_DRAWERS_MOD_ID, StorageDrawersCompat::register),
             new CompatModuleEntry(FishOfThievesCompat.FISH_OF_THIEVES_MOD_ID, FishOfThievesCompat::register),
             new CompatModuleEntry(PfmCompat.PFM_MOD_ID, PfmCompat::register),
-            new CompatModuleEntry(ToughAsNailsCompat.TOUGH_AS_NAILS_MOD_ID, ToughAsNailsCompat::register)
+            new CompatModuleEntry(ToughAsNailsCompat.TOUGH_AS_NAILS_MOD_ID, ToughAsNailsCompat::register),
+            new CompatModuleEntry(MagnumTorchCompat.MAGNUM_TORCH_MOD_ID, MagnumTorchCompat::register)
     );
 
     private CompatModuleRegistrar() {
