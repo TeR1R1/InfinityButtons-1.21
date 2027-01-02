@@ -588,5 +588,8 @@
   "block.infinitybuttons.tan_temperature_gauge_secret_button": "温度计秘密按钮",
   "block.infinitybuttons.tan_thermoregulator_secret_button": "恒温调节器秘密按钮",
   "block.infinitybuttons.tan_water_purifier_secret_button": "净水器秘密按钮",
-  "block.infinitybuttons.tan_rain_collector_secret_button": "雨水收集器秘密按钮"
+  "block.infinitybuttons.tan_rain_collector_secret_button": "雨水收集器秘密按钮",
+  "block.infinitybuttons.magnumtorch_diamond_magnum_torch_secret_button": "钻石卓越火炬秘密按钮",
+  "block.infinitybuttons.magnumtorch_emerald_magnum_torch_secret_button": "绿宝石卓越火炬秘密按钮",
+  "block.infinitybuttons.magnumtorch_amethyst_magnum_torch_secret_button": "紫水晶卓越火炬秘密按钮"
 }

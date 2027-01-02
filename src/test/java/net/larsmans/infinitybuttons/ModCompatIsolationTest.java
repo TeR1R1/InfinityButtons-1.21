@@ -66,6 +66,10 @@ import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompat;
 import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompatBlocks;
 import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompatItems;
 import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsSecretButton;
+import net.larsmans.infinitybuttons.compat.magnumtorch.MagnumTorchBlocks;
+import net.larsmans.infinitybuttons.compat.magnumtorch.MagnumTorchCompat;
+import net.larsmans.infinitybuttons.compat.magnumtorch.MagnumTorchItems;
+import net.larsmans.infinitybuttons.compat.magnumtorch.MagnumTorchSecretButton;
 import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
 import net.larsmans.infinitybuttons.compat.vinery.VineryCompat;
 import net.larsmans.infinitybuttons.compat.vinery.VineryItems;
@@ -459,6 +463,19 @@ class ModCompatIsolationTest {
                     "Expected AbstractSecretButton hierarchy for " + entry.getId());
             assertFalse(block instanceof EntityBlock,
                     "Expected zero-BlockEntity ToughAsNailsSecretButton for " + entry.getId());
+        }
+        assertEquals(3, MagnumTorchBlocks.BLOCKS.getEntries().size(),
+                "Expected 3 Magnum Torch compat blocks");
+        assertEquals(3, MagnumTorchItems.ITEMS.getEntries().size(),
+                "Expected 3 Magnum Torch compat items");
+        for (RegistryEntry<? extends Block> entry : MagnumTorchBlocks.BLOCKS.getEntries()) {
+            Block block = TestBlockFactory.constructCompatTestBlock(entry);
+            assertTrue(block instanceof MagnumTorchSecretButton,
+                    "Expected MagnumTorchSecretButton for " + entry.getId());
+            assertTrue(block instanceof AbstractSecretButton,
+                    "Expected AbstractSecretButton hierarchy for " + entry.getId());
+            assertFalse(block instanceof EntityBlock,
+                    "Expected zero-BlockEntity MagnumTorchSecretButton for " + entry.getId());
         }
         assertEquals(
                 Set.of(
@@ -1575,6 +1592,13 @@ class ModCompatIsolationTest {
                 ToughAsNailsCompat.TOUGH_AS_NAILS_MOD_ID,
                 failures
         );
+        verifyDatapackConditions(
+                dataRoot,
+                itemPaths(MagnumTorchItems.ITEMS.getEntries()),
+                "compat/magnumtorch/",
+                MagnumTorchCompat.MAGNUM_TORCH_MOD_ID,
+                failures
+        );
         //? if neoforge {
         verifyDatapackConditions(dataRoot, itemPaths(TwilightForestItems.ITEMS.getEntries()), TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, failures);
         //?} else {
@@ -1622,12 +1646,13 @@ class ModCompatIsolationTest {
         allCompatBlocks.addAll(blockPaths(FishOfThievesBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(PfmCompatBlocks.BLOCKS.getEntries()));
         allCompatBlocks.addAll(blockPaths(ToughAsNailsCompatBlocks.BLOCKS.getEntries()));
+        allCompatBlocks.addAll(blockPaths(MagnumTorchBlocks.BLOCKS.getEntries()));
         //? if neoforge {
         allCompatBlocks.addAll(blockPaths(TwilightForestBlocks.BLOCKS.getEntries()));
         //?} else {
         /*allCompatBlocks.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(279, allCompatBlocks.size(), "Expected 279 total compat blocks");
+        assertEquals(282, allCompatBlocks.size(), "Expected 282 total compat blocks");
 
         Set<String> allCompatItems = new TreeSet<>();
         allCompatItems.addAll(itemPaths(CreateItems.ITEMS.getEntries()));
@@ -1659,12 +1684,13 @@ class ModCompatIsolationTest {
         allCompatItems.addAll(itemPaths(FishOfThievesItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(PfmCompatItems.ITEMS.getEntries()));
         allCompatItems.addAll(itemPaths(ToughAsNailsCompatItems.ITEMS.getEntries()));
+        allCompatItems.addAll(itemPaths(MagnumTorchItems.ITEMS.getEntries()));
         //? if neoforge {
         allCompatItems.addAll(itemPaths(TwilightForestItems.ITEMS.getEntries()));
         //?} else {
         /*allCompatItems.addAll(CompatTestIds.NEOFORGE_ONLY_TWILIGHT_FOREST_IDS);
         *///?}
-        assertEquals(274, allCompatItems.size(), "Expected 274 total compat items");
+        assertEquals(277, allCompatItems.size(), "Expected 277 total compat items");
 
         List<String> failures = new ArrayList<>();
 
@@ -1804,6 +1830,7 @@ class ModCompatIsolationTest {
         map.put("fishofthieves", "fishofthieves");
         map.put("pfm", "pfm");
         map.put("toughasnails", "toughasnails");
+        map.put("magnumtorch", "magnumtorch");
         return Map.copyOf(map);
     }
 
@@ -1846,6 +1873,7 @@ class ModCompatIsolationTest {
         map.put("fishofthieves", "Fish of Thieves");
         map.put("pfm", "Paladin's Furniture Mod");
         map.put("toughasnails", "Tough As Nails");
+        map.put("magnumtorch", "Magnum Torch");
         return Map.copyOf(map);
     }
 
@@ -1869,8 +1897,8 @@ class ModCompatIsolationTest {
         Set<String> expectedFabricCompatIds = new TreeSet<>(expectedNeoForgeCompatIds);
         expectedFabricCompatIds.removeAll(NEOFORGE_ONLY_COMPAT_MOD_IDS);
 
-        assertEquals(37, expectedNeoForgeCompatIds.size(), "Expected 37 NeoForge optional compat mods");
-        assertEquals(35, expectedFabricCompatIds.size(), "Expected 35 Fabric optional compat mods");
+        assertEquals(38, expectedNeoForgeCompatIds.size(), "Expected 38 NeoForge optional compat mods");
+        assertEquals(36, expectedFabricCompatIds.size(), "Expected 36 Fabric optional compat mods");
 
         // 2. Verify src/main/templates/fabric.mod.json suggests block
         Path fabricModTemplate = repoRoot.resolve("src/main/templates/fabric.mod.json");
@@ -2055,6 +2083,7 @@ class ModCompatIsolationTest {
         map.put("com/stevekung/fishofthieves/", "net/larsmans/infinitybuttons/compat/fishofthieves/");
         map.put("com/unlikepaladin/", "net/larsmans/infinitybuttons/compat/pfm/");
         map.put("toughasnails/", "net/larsmans/infinitybuttons/compat/toughasnails/");
+        map.put("fuzs/magnumtorch/", "net/larsmans/infinitybuttons/compat/magnumtorch/");
         return Map.copyOf(map);
     }
 
@@ -2118,6 +2147,8 @@ class ModCompatIsolationTest {
                 () -> Class.forName("com.unlikepaladin.pfm.PaladinFurnitureMod"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("toughasnails.core.ToughAsNails"));
+        assertThrows(ClassNotFoundException.class,
+                () -> Class.forName("fuzs.magnumtorch.MagnumTorch"));
         assertThrows(ClassNotFoundException.class,
                 () -> Class.forName("snownee.jade.api.IWailaPlugin"));
         assertThrows(ClassNotFoundException.class,
@@ -2483,6 +2514,20 @@ class ModCompatIsolationTest {
         assertTrue(tanViolations.get(0)
                         .contains("net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompat"),
                 "Expected violation message to report ToughAsNailsCompat, got: " + tanViolations);
+
+        CompiledClass leakingMagnumTorchCompat = new CompiledClass(
+                "net/larsmans/infinitybuttons/compat/magnumtorch/MagnumTorchCompat",
+                new ConstantPoolSnapshot(
+                        List.of("fuzs/magnumtorch/MagnumTorch"),
+                        List.of("Lfuzs/magnumtorch/MagnumTorch;")
+                )
+        );
+        List<String> magnumTorchViolations = findOptionalModViolations(List.of(leakingMagnumTorchCompat));
+        assertFalse(magnumTorchViolations.isEmpty(),
+                "Expected injected Magnum Torch reference in always-loaded MagnumTorchCompat to be flagged");
+        assertTrue(magnumTorchViolations.get(0)
+                        .contains("net.larsmans.infinitybuttons.compat.magnumtorch.MagnumTorchCompat"),
+                "Expected violation message to report MagnumTorchCompat, got: " + magnumTorchViolations);
 
         CompiledClass allowedCreateImpl = new CompiledClass(
                 "net/larsmans/infinitybuttons/compat/create/CreateContraptionCompat",

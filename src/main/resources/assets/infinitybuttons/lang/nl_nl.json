@@ -588,5 +588,8 @@
   "block.infinitybuttons.tan_temperature_gauge_secret_button": "Geheime temperatuurmeterknop",
   "block.infinitybuttons.tan_thermoregulator_secret_button": "Geheime thermoregulatorknop",
   "block.infinitybuttons.tan_water_purifier_secret_button": "Geheime waterzuiveraarknop",
-  "block.infinitybuttons.tan_rain_collector_secret_button": "Geheime regenwateropvangknop"
+  "block.infinitybuttons.tan_rain_collector_secret_button": "Geheime regenwateropvangknop",
+  "block.infinitybuttons.magnumtorch_diamond_magnum_torch_secret_button": "Geheime diamanten magnumfakkelknop",
+  "block.infinitybuttons.magnumtorch_emerald_magnum_torch_secret_button": "Geheime smaragden magnumfakkelknop",
+  "block.infinitybuttons.magnumtorch_amethyst_magnum_torch_secret_button": "Geheime amethisten magnumfakkelknop"
 }

@@ -9,6 +9,7 @@ import net.larsmans.infinitybuttons.compat.galosphere.GalosphereSecretButton;
 import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsSecretButton;
 import net.larsmans.infinitybuttons.compat.pfm.PfmSecretButton;
 import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsSecretButton;
+import net.larsmans.infinitybuttons.compat.magnumtorch.MagnumTorchSecretButton;
 import net.larsmans.infinitybuttons.compat.vinery.VinerySecretButton;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -183,6 +184,20 @@ class SecretButtonClickableFaceTest {
         for (McwLightsSecretButton.Variant variant : McwLightsSecretButton.Variant.values()) {
             McwLightsSecretButton button = TestBlockFactory.constructTestBlock(
                     () -> new McwLightsSecretButton(
+                            TestBlockFactory.testBlockProperties("test_matrix_" + variant.blockId()),
+                            variant,
+                            () -> variant.fallbackDustBlock()
+                    )
+            );
+            assertAnyFaceAllOrientations(button, variant.blockId());
+        }
+    }
+
+    @Test
+    void testMagnumTorchAllThreeVariantsAllowAllSixDirections() {
+        for (MagnumTorchSecretButton.Variant variant : MagnumTorchSecretButton.Variant.values()) {
+            MagnumTorchSecretButton button = TestBlockFactory.constructTestBlock(
+                    () -> new MagnumTorchSecretButton(
                             TestBlockFactory.testBlockProperties("test_matrix_" + variant.blockId()),
                             variant,
                             () -> variant.fallbackDustBlock()

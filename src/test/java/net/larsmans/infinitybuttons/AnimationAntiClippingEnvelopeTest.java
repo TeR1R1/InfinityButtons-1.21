@@ -34,6 +34,7 @@ import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersBlocks;
 import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesBlocks;
 import net.larsmans.infinitybuttons.compat.pfm.PfmCompatBlocks;
 import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompatBlocks;
+import net.larsmans.infinitybuttons.compat.magnumtorch.MagnumTorchBlocks;
 import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
 import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
@@ -576,9 +577,12 @@ class AnimationAntiClippingEnvelopeTest {
                 TestBlockFactory.constructCompatTestBlock(ToughAsNailsCompatBlocks.TAN_TEMPERATURE_GAUGE_SECRET_BUTTON),
                 TestBlockFactory.constructCompatTestBlock(ToughAsNailsCompatBlocks.TAN_THERMOREGULATOR_SECRET_BUTTON),
                 TestBlockFactory.constructCompatTestBlock(ToughAsNailsCompatBlocks.TAN_WATER_PURIFIER_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(ToughAsNailsCompatBlocks.TAN_RAIN_COLLECTOR_SECRET_BUTTON)
+                TestBlockFactory.constructCompatTestBlock(ToughAsNailsCompatBlocks.TAN_RAIN_COLLECTOR_SECRET_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(MagnumTorchBlocks.MAGNUMTORCH_DIAMOND_MAGNUM_TORCH_SECRET_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(MagnumTorchBlocks.MAGNUMTORCH_EMERALD_MAGNUM_TORCH_SECRET_BUTTON),
+                TestBlockFactory.constructCompatTestBlock(MagnumTorchBlocks.MAGNUMTORCH_AMETHYST_MAGNUM_TORCH_SECRET_BUTTON)
         );
-        assertEquals(67, nonRecessedBlocks.size(), "Expected all 67 non-recessed compat secret buttons");
+        assertEquals(70, nonRecessedBlocks.size(), "Expected all 70 non-recessed compat secret buttons");
 
         ClientButtonAnimationManager.AnimationEntry secretPress = new ClientButtonAnimationManager.AnimationEntry(
                 OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.SECRET_SLIDE,
