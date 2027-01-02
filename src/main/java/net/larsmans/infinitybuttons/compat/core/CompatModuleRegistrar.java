@@ -27,6 +27,7 @@ import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredCo
 import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersCompat;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
 import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageCompat;
+import net.larsmans.infinitybuttons.compat.torchmaster.TorchMasterCompat;
 import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompat;
 //? if neoforge {
 import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestCompat;
@@ -78,7 +79,8 @@ public final class CompatModuleRegistrar {
             new CompatModuleEntry(FishOfThievesCompat.FISH_OF_THIEVES_MOD_ID, FishOfThievesCompat::register),
             new CompatModuleEntry(PfmCompat.PFM_MOD_ID, PfmCompat::register),
             new CompatModuleEntry(ToughAsNailsCompat.TOUGH_AS_NAILS_MOD_ID, ToughAsNailsCompat::register),
-            new CompatModuleEntry(MagnumTorchCompat.MAGNUM_TORCH_MOD_ID, MagnumTorchCompat::register)
+            new CompatModuleEntry(MagnumTorchCompat.MAGNUM_TORCH_MOD_ID, MagnumTorchCompat::register),
+            new CompatModuleEntry(TorchMasterCompat.TORCHMASTER_MOD_ID, TorchMasterCompat::register)
     );
 
     private CompatModuleRegistrar() {

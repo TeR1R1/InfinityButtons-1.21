@@ -591,5 +591,8 @@
   "block.infinitybuttons.tan_rain_collector_secret_button": "雨水收集器秘密按钮",
   "block.infinitybuttons.magnumtorch_diamond_magnum_torch_secret_button": "钻石卓越火炬秘密按钮",
   "block.infinitybuttons.magnumtorch_emerald_magnum_torch_secret_button": "绿宝石卓越火炬秘密按钮",
-  "block.infinitybuttons.magnumtorch_amethyst_magnum_torch_secret_button": "紫水晶卓越火炬秘密按钮"
+  "block.infinitybuttons.magnumtorch_amethyst_magnum_torch_secret_button": "紫水晶卓越火炬秘密按钮",
+  "block.infinitybuttons.torchmaster_megatorch_secret_button": "超级火把秘密按钮",
+  "block.infinitybuttons.torchmaster_dreadlamp_secret_button": "恐惧灯秘密按钮",
+  "block.infinitybuttons.torchmaster_feral_flare_lantern_secret_button": "野火灯笼秘密按钮"
 }

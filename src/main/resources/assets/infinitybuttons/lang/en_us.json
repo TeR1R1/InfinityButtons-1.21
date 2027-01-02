@@ -591,5 +591,8 @@
   "block.infinitybuttons.tan_rain_collector_secret_button": "Rain Collector Secret Button",
   "block.infinitybuttons.magnumtorch_diamond_magnum_torch_secret_button": "Diamond Magnum Torch Secret Button",
   "block.infinitybuttons.magnumtorch_emerald_magnum_torch_secret_button": "Emerald Magnum Torch Secret Button",
-  "block.infinitybuttons.magnumtorch_amethyst_magnum_torch_secret_button": "Amethyst Magnum Torch Secret Button"
+  "block.infinitybuttons.magnumtorch_amethyst_magnum_torch_secret_button": "Amethyst Magnum Torch Secret Button",
+  "block.infinitybuttons.torchmaster_megatorch_secret_button": "Mega Torch Secret Button",
+  "block.infinitybuttons.torchmaster_dreadlamp_secret_button": "Dread Lamp Secret Button",
+  "block.infinitybuttons.torchmaster_feral_flare_lantern_secret_button": "Feral Flare Lantern Secret Button"
 }
