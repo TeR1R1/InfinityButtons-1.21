@@ -18,8 +18,10 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 //?}
+import net.larsmans.infinitybuttons.platform.IBPlatform;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -85,19 +87,46 @@ class IBEventsTest {
         });
     }
 
+    @Test
+    void testShouldBypassCrouchClickOverrideRecognizesWrenchTagAndRestoresTags() {
+        withBoundItemTags(
+                Map.of(
+                        Items.STICK, Set.of(IBPlatform.WRENCH_TAG),
+                        Items.STONE, Set.of()
+                ),
+                () -> {
+                    assertTrue(IBEvents.shouldBypassCrouchClickOverride(new ItemStack(Items.STICK)),
+                            "Items tagged with c:tools/wrench must bypass crouch click override");
+                    assertFalse(IBEvents.shouldBypassCrouchClickOverride(new ItemStack(Items.STONE)),
+                            "Untagged items must not bypass crouch click override");
+                }
+        );
+
+        // Verify previous tags were restored cleanly so subsequent tests are not polluted
+        withBoundEmptyTags(List.of(Items.STICK), () ->
+                assertFalse(IBEvents.shouldBypassCrouchClickOverride(new ItemStack(Items.STICK)),
+                        "Temporary WRENCH_TAG binding must be restored in finally block")
+        );
+    }
+
     private static void withBoundEmptyTags(Iterable<Item> items, Runnable action) {
+        Map<Item, Set<TagKey<Item>>> emptyBindings = new LinkedHashMap<>();
+        for (Item item : items) {
+            emptyBindings.put(item, Set.of());
+        }
+        withBoundItemTags(emptyBindings, action);
+    }
+
+    private static void withBoundItemTags(Map<Item, Set<TagKey<Item>>> tagBindings, Runnable action) {
         Map<Holder.Reference<Item>, Object> previousTags = new LinkedHashMap<>();
         try {
             Field tagsField = Holder.Reference.class.getDeclaredField("tags");
             tagsField.setAccessible(true);
-            for (Item item : items) {
-                Holder<Item> holder = BuiltInRegistries.ITEM.wrapAsHolder(item);
+            for (Map.Entry<Item, Set<TagKey<Item>>> binding : tagBindings.entrySet()) {
+                Holder<Item> holder = BuiltInRegistries.ITEM.wrapAsHolder(binding.getKey());
                 if (holder instanceof Holder.Reference<Item> ref) {
-                    Object existing = tagsField.get(ref);
-                    if (existing == null) {
-                        previousTags.put(ref, null);
-                        tagsField.set(ref, Set.of());
-                    }
+                    previousTags.put(ref, tagsField.get(ref));
+                    tagsField.set(ref, Set.copyOf(binding.getValue()));
                 }
             }
             try {
@@ -163,6 +192,36 @@ class IBEventsTest {
             IBEvents.onRightClickBlock(letterEvent);
             assertEquals(TriState.TRUE, letterEvent.getUseBlock());
             assertEquals(TriState.FALSE, letterEvent.getUseItem());
+        });
+    }
+
+    @Test
+    void testOnRightClickBlockBypassesWhenSneakingWithWrenchTag() {
+        withBoundItemTags(Map.of(Items.STICK, Set.of(IBPlatform.WRENCH_TAG)), () -> {
+            RecordingClientLevel level = RecordingClientLevel.create();
+            BlockPos safePos = new BlockPos(1, 64, 2);
+            BlockPos letterPos = new BlockPos(2, 64, 2);
+
+            SafeEmergencyButton safeButton = constructTestBlock(
+                    () -> new SafeEmergencyButton(testBlockProperties("events_wrench_safe_emergency"))
+            );
+            LetterButton letterButton = constructTestBlock(
+                    () -> new LetterButton(testBlockProperties("events_wrench_letter_button"), false)
+            );
+            level.setBlockState(safePos, safeButton.defaultBlockState());
+            level.setBlockState(letterPos, letterButton.defaultBlockState());
+
+            StubPlayer wrenchPlayer = StubPlayer.create(level, true, new ItemStack(Items.STICK));
+
+            PlayerInteractEvent.RightClickBlock safeEvent = rightClickEvent(wrenchPlayer, safePos);
+            IBEvents.onRightClickBlock(safeEvent);
+            assertEquals(TriState.DEFAULT, safeEvent.getUseBlock());
+            assertEquals(TriState.DEFAULT, safeEvent.getUseItem());
+
+            PlayerInteractEvent.RightClickBlock letterEvent = rightClickEvent(wrenchPlayer, letterPos);
+            IBEvents.onRightClickBlock(letterEvent);
+            assertEquals(TriState.DEFAULT, letterEvent.getUseBlock());
+            assertEquals(TriState.DEFAULT, letterEvent.getUseItem());
         });
     }
 

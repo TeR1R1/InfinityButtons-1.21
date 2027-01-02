@@ -12,6 +12,7 @@ import net.larsmans.infinitybuttons.InfinityButtons;
 //?}
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractButton;
+import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.EmergencyButton;
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.SEBStateEnum;
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
@@ -587,19 +588,104 @@ public class NetworkPayloadGameTests {
                         }
 
                         helper.runAfterDelay(2, () -> {
-                            try {
-                                List<ClientboundBlockEventPacket> closeEvents = drainOutboundBlockEventsAt(channel, absSafePos);
-                                boolean sawCoverClose = closeEvents.stream().anyMatch(packet ->
-                                        packet.getBlock() == safeBlock
-                                                && packet.getB0() == ButtonFeedbackHelper.BLOCK_EVENT_COVER_CLOSE);
-                                if (!sawCoverClose) {
-                                    fail(helper, "Expected ClientboundBlockEventPacket with BLOCK_EVENT_COVER_CLOSE (103), got " + closeEvents.size() + " packet(s)");
+                            List<ClientboundBlockEventPacket> closeEvents = drainOutboundBlockEventsAt(channel, absSafePos);
+                            boolean sawCoverClose = closeEvents.stream().anyMatch(packet ->
+                                    packet.getBlock() == safeBlock
+                                            && packet.getB0() == ButtonFeedbackHelper.BLOCK_EVENT_COVER_CLOSE);
+                            if (!sawCoverClose) {
+                                closePlayerSession(level, session);
+                                fail(helper, "Expected ClientboundBlockEventPacket with BLOCK_EVENT_COVER_CLOSE (103), got " + closeEvents.size() + " packet(s)");
+                                return;
+                            }
+
+                            // 5. Secret button, torch lever, and console lever must also broadcast ClientboundBlockEventPacket
+                            BlockPos secretPos = new BlockPos(1, 2, 3);
+                            Block secretBlock = InfinityButtonsBlocks.STONE_BRICK_SECRET_BUTTON.get();
+                            helper.setBlock(secretPos, secretBlock.defaultBlockState()
+                                    .setValue(AbstractHorizontalButton.FACING, Direction.NORTH));
+                            BlockPos absSecretPos = helper.absolutePos(secretPos);
+
+                            BlockPos torchSupportPos = new BlockPos(2, 1, 3);
+                            BlockPos torchPos = new BlockPos(2, 2, 3);
+                            Block torchLeverBlock = InfinityButtonsBlocks.TORCH_LEVER.get();
+                            helper.setBlock(torchSupportPos, Blocks.STONE);
+                            helper.setBlock(torchPos, torchLeverBlock.defaultBlockState()
+                                    .setValue(AbstractHorizontalButton.FACING, Direction.NORTH));
+                            BlockPos absTorchPos = helper.absolutePos(torchPos);
+
+                            BlockPos consoleSupportPos = new BlockPos(3, 1, 3);
+                            BlockPos consolePos = new BlockPos(3, 2, 3);
+                            Block consoleLeverBlock = InfinityButtonsBlocks.CONSOLE_LEVER.get();
+                            GameTestBlockSupport.placeFloorButton(helper, consoleSupportPos, consolePos, consoleLeverBlock);
+                            BlockPos absConsolePos = helper.absolutePos(consolePos);
+
+                            drainOutboundMessages(channel);
+
+                            GameTestBlockSupport.useWithoutItemOnFace(helper, secretPos, serverPlayer, Direction.NORTH);
+                            GameTestBlockSupport.useWithoutItemOnFace(helper, torchPos, serverPlayer, Direction.UP);
+                            GameTestBlockSupport.useWithoutItemOnFace(helper, consolePos, serverPlayer, Direction.UP);
+
+                            if (!GameTestBlockSupport.checkProperty(helper, secretPos, AbstractHorizontalButton.PRESSED, true, "Secret button press")
+                                    || !GameTestBlockSupport.checkProperty(helper, torchPos, AbstractHorizontalButton.PRESSED, true, "Torch lever press")
+                                    || !GameTestBlockSupport.checkProperty(helper, consolePos, AbstractButton.PRESSED, true, "Console lever press")) {
+                                closePlayerSession(level, session);
+                                return;
+                            }
+
+                            helper.runAfterDelay(2, () -> {
+                                List<ClientboundBlockEventPacket> pressEvents = drainOutboundBlockEvents(channel);
+                                boolean sawSecretPress = pressEvents.stream().anyMatch(packet ->
+                                        absSecretPos.equals(packet.getPos())
+                                                && packet.getBlock() == secretBlock
+                                                && packet.getB0() == ButtonFeedbackHelper.BLOCK_EVENT_PRESS);
+                                boolean sawTorchPress = pressEvents.stream().anyMatch(packet ->
+                                        absTorchPos.equals(packet.getPos())
+                                                && packet.getBlock() == torchLeverBlock
+                                                && packet.getB0() == ButtonFeedbackHelper.BLOCK_EVENT_PRESS);
+                                boolean sawConsolePress = pressEvents.stream().anyMatch(packet ->
+                                        absConsolePos.equals(packet.getPos())
+                                                && packet.getBlock() == consoleLeverBlock
+                                                && packet.getB0() == ButtonFeedbackHelper.BLOCK_EVENT_PRESS);
+                                if (!sawSecretPress || !sawTorchPress || !sawConsolePress) {
+                                    closePlayerSession(level, session);
+                                    fail(helper, "Expected BLOCK_EVENT_PRESS (100) for secret=" + sawSecretPress
+                                            + ", torchLever=" + sawTorchPress
+                                            + ", consoleLever=" + sawConsolePress);
                                     return;
                                 }
-                                helper.succeed();
-                            } finally {
-                                closePlayerSession(level, session);
-                            }
+
+                                // Toggle torch lever and console lever off -> BLOCK_EVENT_RELEASE (101)
+                                drainOutboundMessages(channel);
+                                GameTestBlockSupport.useWithoutItemOnFace(helper, torchPos, serverPlayer, Direction.UP);
+                                GameTestBlockSupport.useWithoutItemOnFace(helper, consolePos, serverPlayer, Direction.UP);
+                                if (!GameTestBlockSupport.checkProperty(helper, torchPos, AbstractHorizontalButton.PRESSED, false, "Torch lever release")
+                                        || !GameTestBlockSupport.checkProperty(helper, consolePos, AbstractButton.PRESSED, false, "Console lever release")) {
+                                    closePlayerSession(level, session);
+                                    return;
+                                }
+
+                                helper.runAfterDelay(2, () -> {
+                                    try {
+                                        List<ClientboundBlockEventPacket> leverReleaseEvents = drainOutboundBlockEvents(channel);
+                                        boolean sawTorchRelease = leverReleaseEvents.stream().anyMatch(packet ->
+                                                absTorchPos.equals(packet.getPos())
+                                                        && packet.getBlock() == torchLeverBlock
+                                                        && packet.getB0() == ButtonFeedbackHelper.BLOCK_EVENT_RELEASE);
+                                        boolean sawConsoleRelease = leverReleaseEvents.stream().anyMatch(packet ->
+                                                absConsolePos.equals(packet.getPos())
+                                                        && packet.getBlock() == consoleLeverBlock
+                                                        && packet.getB0() == ButtonFeedbackHelper.BLOCK_EVENT_RELEASE);
+                                        if (!sawTorchRelease || !sawConsoleRelease) {
+                                            fail(helper, "Expected BLOCK_EVENT_RELEASE (101) for torchLever=" + sawTorchRelease
+                                                    + ", consoleLever=" + sawConsoleRelease);
+                                            return;
+                                        }
+                                        helper.succeed();
+                                    } finally {
+                                        closePlayerSession(level, session);
+                                    }
+                                });
+                            });
                         });
                     });
                 });

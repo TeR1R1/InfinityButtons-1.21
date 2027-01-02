@@ -2,6 +2,8 @@ package net.larsmans.infinitybuttons.block.custom.secretbutton;
 
 import net.larsmans.infinitybuttons.MinecraftTestBootstrapExtension;
 import net.larsmans.infinitybuttons.TestBlockFactory;
+import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
+import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.client.RecordingClientLevel;
 import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsSecretButton;
 import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesSecretButton;
@@ -10,16 +12,19 @@ import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsSecretButton;
 import net.larsmans.infinitybuttons.compat.pfm.PfmSecretButton;
 import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsSecretButton;
 import net.larsmans.infinitybuttons.compat.vinery.VinerySecretButton;
+import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -51,6 +56,90 @@ class SecretButtonClickableFaceTest {
             assertFacingOnlyAllOrientations(button, button.getClass().getSimpleName());
             assertPressedStateAlwaysFails(button, button.getClass().getSimpleName());
         }
+    }
+
+    @Test
+    void testAllRegisteredSecretButtonsHavePositiveFacingProjectedAreaAndHonorFacingClick() {
+        int checkedSecretButtons = 0;
+        BlockPos pos = new BlockPos(6, 65, -4);
+
+        for (RegistryEntry<? extends Block> entry : InfinityButtonsBlocks.BLOCKS.getEntries()) {
+            Block block = entry.get();
+            if (!(block instanceof AbstractSecretButton secretButton)) {
+                continue;
+            }
+            checkedSecretButtons++;
+            String label = entry.getId().toString();
+
+            for (Direction facing : Direction.Plane.HORIZONTAL) {
+                BlockState unpressed = secretButton.defaultBlockState()
+                        .setValue(AbstractSecretButton.FACING, facing)
+                        .setValue(AbstractSecretButton.PRESSED, false);
+
+                VoxelShape shape = unpressed.getShape(EmptyBlockGetter.INSTANCE, pos);
+                assertFalse(shape.isEmpty(),
+                        () -> label + " unpressed VoxelShape must not be empty for facing=" + facing);
+                double projectedArea = computeProjectedAreaOnFace(shape, facing);
+                assertTrue(projectedArea > EPSILON,
+                        () -> label + " unpressed VoxelShape must have non-zero projected area on FACING=" + facing
+                                + " (got " + projectedArea + ")");
+
+                for (Direction hitFace : Direction.values()) {
+                    boolean expectedClickable = secretButton.isClickableFace(unpressed, hitFace);
+                    if (hitFace == facing) {
+                        assertTrue(expectedClickable,
+                                () -> label + " must always allow clicking its FACING face " + facing);
+                    }
+                    RecordingClientLevel clientLevel = RecordingClientLevel.create();
+                    clientLevel.setBlockState(pos, unpressed);
+                    BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), hitFace, pos, false);
+
+                    InteractionResult result = secretButton.useWithoutItem(unpressed, clientLevel, pos, null, hit);
+                    if (expectedClickable) {
+                        assertEquals(InteractionResult.SUCCESS, result,
+                                () -> label + " facing " + facing + " should activate on " + hitFace);
+                        assertTrue(clientLevel.getBlockState(pos).getValue(AbstractSecretButton.PRESSED));
+                        assertFalse(clientLevel.sounds().isEmpty(),
+                                () -> label + " should emit click sound when activated on " + hitFace);
+                    } else {
+                        assertEquals(InteractionResult.FAIL, result,
+                                () -> label + " facing " + facing + " should return FAIL on " + hitFace);
+                        assertFalse(clientLevel.getBlockState(pos).getValue(AbstractSecretButton.PRESSED));
+                        assertTrue(clientLevel.sounds().isEmpty(),
+                                () -> label + " must not emit click sound on rejected face " + hitFace);
+                    }
+                }
+
+                // Server-side click on FACING must also dispatch BLOCK_EVENT_PRESS
+                RecordingClientLevel serverLevel = RecordingClientLevel.createServerSide(Level.OVERWORLD, 150L, 42L);
+                serverLevel.setBlockState(pos, unpressed);
+                BlockHitResult facingHit = new BlockHitResult(Vec3.atCenterOf(pos), facing, pos, false);
+                secretButton.useWithoutItem(unpressed, serverLevel, pos, null, facingHit);
+                assertTrue(serverLevel.getBlockState(pos).getValue(AbstractSecretButton.PRESSED));
+                assertEquals(1, serverLevel.blockEvents().size(),
+                        () -> label + " server-side FACING activation should emit one blockEvent");
+                assertEquals(ButtonFeedbackHelper.BLOCK_EVENT_PRESS, serverLevel.blockEvents().get(0).eventId());
+            }
+            assertPressedStateAlwaysFails(secretButton, label);
+        }
+
+        assertTrue(checkedSecretButtons >= 20,
+                "Expected at least 20 registered core AbstractSecretButton blocks, found " + checkedSecretButtons);
+    }
+
+    private static double computeProjectedAreaOnFace(VoxelShape shape, Direction facing) {
+        double area = 0.0d;
+        for (AABB box : shape.toAabbs()) {
+            double boxArea = switch (facing.getAxis()) {
+                case X -> (box.maxY - box.minY) * (box.maxZ - box.minZ);
+                case Y -> (box.maxX - box.minX) * (box.maxZ - box.minZ);
+                case Z -> (box.maxX - box.minX) * (box.maxY - box.minY);
+            };
+            if (boxArea > 0.0d) {
+                area += boxArea;
+            }
+        }
+        return area;
     }
 
     @Test
@@ -373,6 +462,8 @@ class SecretButtonClickableFaceTest {
                     assertTrue(clientLevel.getBlockState(pos).getValue(AbstractSecretButton.PRESSED),
                             () -> label + " facing " + facing + " should set PRESSED=true on FACING face");
                     assertEquals(1, clientLevel.scheduledTicks().size());
+                    assertFalse(clientLevel.sounds().isEmpty(),
+                            () -> label + " should emit click sound on FACING activation");
                 } else {
                     assertEquals(InteractionResult.FAIL, result,
                             () -> label + " facing " + facing + " should FAIL on non-FACING face " + hitFace);
@@ -380,6 +471,8 @@ class SecretButtonClickableFaceTest {
                             () -> label + " facing " + facing + " must remain unpressed on " + hitFace);
                     assertTrue(clientLevel.scheduledTicks().isEmpty(),
                             () -> label + " must not schedule ticks when click fails");
+                    assertTrue(clientLevel.sounds().isEmpty(),
+                            () -> label + " must not emit click sound when click fails");
                 }
             }
         }
