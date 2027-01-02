@@ -81,6 +81,11 @@ class GameTestRegistrationParityTest {
                     + "\\s*\\{[^}]*GameTestRegistrarSupport\\.registerTestFunctions\\s*\\(\\s*\\1\\s*,\\s*\\w+\\s*\\)\\s*;[^}]*\\}",
             Pattern.DOTALL
     );
+    private static final Pattern REGISTER_GAME_TESTS_BINDING = Pattern.compile(
+            "@SubscribeEvent\\s+public\\s+static\\s+void\\s+registerGameTests\\s*\\(\\s*RegisterGameTestsEvent\\s+(\\w+)\\s*\\)"
+                    + "\\s*\\{[^}]*GameTestRegistrarSupport\\.registerGameTests\\s*\\(\\s*\\1\\s*,",
+            Pattern.DOTALL
+    );
     private static final Pattern INT_CONSTANT = Pattern.compile(
             "\\bstatic\\s+final\\s+int\\s+(\\w+)\\s*=\\s*(\\d+)\\s*;"
     );
@@ -359,6 +364,25 @@ class GameTestRegistrationParityTest {
     }
 
     @Test
+    void testNegativeParserDetectsMissingSubscribeEventOnRegisterGameTests() {
+        Map<String, String> sources = createMinimalValidSources();
+        String original = sources.get("SampleGameTestsRegistrar.java");
+        String mutated = original.replace(
+                "    @SubscribeEvent\n    public static void registerGameTests(RegisterGameTestsEvent event)",
+                "    public static void registerGameTests(RegisterGameTestsEvent event)"
+        );
+        assertFalse(original.equals(mutated), "Test fixture mutation must remove @SubscribeEvent from registerGameTests");
+        sources.put("SampleGameTestsRegistrar.java", mutated);
+
+        List<String> failures = verifyRegistrationParity(sources, new ExpectedCounts(2, 2));
+        assertFalse(failures.isEmpty(), "Expected parity failure when @SubscribeEvent is missing on registerGameTests");
+        assertTrue(failures.stream().anyMatch(msg -> msg.contains("SampleGameTestsRegistrar.java")
+                        && msg.contains("@SubscribeEvent")
+                        && msg.contains("registerGameTests")),
+                "Expected failure message to report missing @SubscribeEvent on registerGameTests, got: " + failures);
+    }
+
+    @Test
     void testNegativeParserDetectsInvalidFabricGe1215StructureConfig() {
         Map<String, String> sources = createMinimalValidSources();
         String original = sources.get(FABRIC_WRAPPER_FILE);
@@ -584,6 +608,11 @@ class GameTestRegistrationParityTest {
                 failures.add("NeoForge >=1.21.5 registrar " + fileName
                         + " must declare @SubscribeEvent public static void registerTestFunctions(RegisterEvent event)"
                         + " calling GameTestRegistrarSupport.registerTestFunctions(event, ...)");
+            }
+            if (!REGISTER_GAME_TESTS_BINDING.matcher(evaluated).find()) {
+                failures.add("NeoForge >=1.21.5 registrar " + fileName
+                        + " must declare @SubscribeEvent public static void registerGameTests(RegisterGameTestsEvent event)"
+                        + " calling GameTestRegistrarSupport.registerGameTests(event, ...)");
             }
 
             Map<String, Integer> constants = parseIntConstants(evaluated);
