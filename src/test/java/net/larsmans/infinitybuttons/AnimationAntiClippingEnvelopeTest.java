@@ -4,6 +4,7 @@ import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfiles;
 import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
+import net.larsmans.infinitybuttons.client.animation.ButtonAnimationCategory;
 import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationManager;
 import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationObserver;
 import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationRenderer;
@@ -380,12 +381,12 @@ class AnimationAntiClippingEnvelopeTest {
         ClientButtonAnimationManager.AnimationEntry press = new ClientButtonAnimationManager.AnimationEntry(
                 OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.PRESS,
                 "UNPRESSED", "PRESSED", 0.0f, 1.0f, 0L,
-                ClientButtonAnimationObserver.SIMPLE_PRESS_DURATION_TICKS, 0L, EasingCurves.EasingType.EASE_OUT_CUBIC
+                ButtonAnimationCategory.ARTICULATED_MECHANISM.profile().pressDurationTicks(), 0L, EasingCurves.EasingType.EASE_OUT_CUBIC
         );
         ClientButtonAnimationManager.AnimationEntry release = new ClientButtonAnimationManager.AnimationEntry(
                 OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.PRESS,
                 "PRESSED", "UNPRESSED", 1.0f, 0.0f, 0L,
-                ClientButtonAnimationObserver.SIMPLE_RELEASE_DURATION_TICKS, 0L, EasingCurves.EasingType.EASE_OUT_BACK
+                ButtonAnimationCategory.ARTICULATED_MECHANISM.profile().releaseDurationTicks(), 0L, EasingCurves.EasingType.EASE_OUT_BACK
         );
 
         for (ClientButtonAnimationManager.AnimationEntry entry : new ClientButtonAnimationManager.AnimationEntry[]{press, release}) {
@@ -484,45 +485,16 @@ class AnimationAntiClippingEnvelopeTest {
                     "Standing torch clipped below y=0 at raw=" + raw);
         }
 
-        // SafeEmergencyButton floor cover hinge [3, 0, 3] -> [13, 8, 13]
-        AnimationMath.LocalBox safeEmergencyBox = AnimationMath.LocalBox.fromPixels(3.0f, 0.0f, 3.0f, 13.0f, 8.0f, 13.0f);
-        ClientButtonAnimationManager.AnimationEntry coverOpen = new ClientButtonAnimationManager.AnimationEntry(
-                OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.COVER_HINGE,
-                "CLOSED", "OPEN", 0.0f, 1.0f, 0L,
-                ClientButtonAnimationObserver.COVER_OPEN_DURATION_TICKS, 0L, EasingCurves.EasingType.EASE_OUT_BACK
-        );
-        ClientButtonAnimationManager.AnimationEntry coverClose = new ClientButtonAnimationManager.AnimationEntry(
-                OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.COVER_HINGE,
-                "OPEN", "CLOSED", 1.0f, 0.0f, 0L,
-                ClientButtonAnimationObserver.COVER_CLOSE_DURATION_TICKS, 0L, EasingCurves.EasingType.EASE_OUT_CUBIC
-        );
-        for (ClientButtonAnimationManager.AnimationEntry entry : new ClientButtonAnimationManager.AnimationEntry[]{coverOpen, coverClose}) {
-            for (int step = 0; step <= 40; step++) {
-                float raw = step / 40.0f;
-                float eased = entry.easingType().evaluate(raw);
-                float settleAngle = SafeEmergencyButtonArticulatedRenderer.computeCoverSettleAngleDegrees(entry, eased);
-                float normalLift = SafeEmergencyButtonArticulatedRenderer.computeCoverHingeNormalLift(settleAngle);
-                Matrix4f matrix = new Matrix4f()
-                        .translate(0.5f, 1.0f * PX + normalLift, 0.5f)
-                        .translate(0.0f, 0.0f, -0.25f)
-                        .rotateX((float) Math.toRadians(settleAngle))
-                        .translate(0.0f, 0.0f, 0.25f)
-                        .translate(-0.5f, -1.0f * PX, -0.5f);
-                assertTrue(minTransformedY(matrix, safeEmergencyBox) >= -EPSILON,
-                        "Safe emergency cover hinge clipped below y=0 at raw=" + raw);
-            }
-        }
-
         // SecretButtonArticulatedRenderer: restrained slide strictly within [-MAX_SLIDE_DISPLACEMENT, +MAX_SLIDE_DISPLACEMENT] and y unchanged
         ClientButtonAnimationManager.AnimationEntry secretPress = new ClientButtonAnimationManager.AnimationEntry(
                 OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.SECRET_SLIDE,
                 "IDLE", "PRESSED", 0.0f, 1.0f, 0L,
-                ClientButtonAnimationObserver.SECRET_PRESS_DURATION_TICKS, 0L, EasingCurves.EasingType.SECRET_SMOOTH_SLIDE
+                ButtonAnimationCategory.SECRET_SLIDE.profile().pressDurationTicks(), 0L, EasingCurves.EasingType.SECRET_SMOOTH_SLIDE
         );
         ClientButtonAnimationManager.AnimationEntry secretRelease = new ClientButtonAnimationManager.AnimationEntry(
                 OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.SECRET_SLIDE,
                 "PRESSED", "IDLE", 1.0f, 0.0f, 0L,
-                ClientButtonAnimationObserver.SECRET_RELEASE_DURATION_TICKS, 0L, EasingCurves.EasingType.SECRET_SMOOTH_SLIDE
+                ButtonAnimationCategory.SECRET_SLIDE.profile().releaseDurationTicks(), 0L, EasingCurves.EasingType.SECRET_SMOOTH_SLIDE
         );
         for (ClientButtonAnimationManager.AnimationEntry entry : new ClientButtonAnimationManager.AnimationEntry[]{secretPress, secretRelease}) {
             for (int step = 0; step <= 40; step++) {
@@ -611,12 +583,12 @@ class AnimationAntiClippingEnvelopeTest {
         ClientButtonAnimationManager.AnimationEntry secretPress = new ClientButtonAnimationManager.AnimationEntry(
                 OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.SECRET_SLIDE,
                 "IDLE", "PRESSED", 0.0f, 1.0f, 0L,
-                ClientButtonAnimationObserver.SECRET_PRESS_DURATION_TICKS, 0L, EasingCurves.EasingType.SECRET_SMOOTH_SLIDE
+                ButtonAnimationCategory.SECRET_SLIDE.profile().pressDurationTicks(), 0L, EasingCurves.EasingType.SECRET_SMOOTH_SLIDE
         );
         ClientButtonAnimationManager.AnimationEntry secretRelease = new ClientButtonAnimationManager.AnimationEntry(
                 OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.SECRET_SLIDE,
                 "PRESSED", "IDLE", 1.0f, 0.0f, 0L,
-                ClientButtonAnimationObserver.SECRET_RELEASE_DURATION_TICKS, 0L, EasingCurves.EasingType.SECRET_SMOOTH_SLIDE
+                ButtonAnimationCategory.SECRET_SLIDE.profile().releaseDurationTicks(), 0L, EasingCurves.EasingType.SECRET_SMOOTH_SLIDE
         );
 
         for (Block block : nonRecessedBlocks) {

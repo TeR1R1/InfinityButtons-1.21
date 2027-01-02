@@ -32,6 +32,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.state.properties.AttachFace;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -197,30 +198,98 @@ class ButtonAnimationPolicyContractTest {
                 ClientButtonAnimationObserver.SAFE_PRESS_DURATION_TICKS, 0L, EasingCurves.EasingType.EMERGENCY_SLAM
         );
 
-        // Non-cover entry yields 0 settle angle
-        assertEquals(0.0f, SafeEmergencyButtonArticulatedRenderer.computeCoverSettleAngleDegrees(nonCoverPress, 0.4f), EPSILON);
+        // SafeEmergencyPose and computeCoverAntiClipLift boundaries across all AttachFaces
+        assertEquals(
+                SafeEmergencyButtonArticulatedRenderer.WALL_MAX_COVER_OPEN_DEGREES,
+                SafeEmergencyButtonArticulatedRenderer.resolveMaxCoverOpenDegrees(AttachFace.WALL),
+                EPSILON
+        );
+        assertEquals(0.0f, SafeEmergencyButtonArticulatedRenderer.computeCoverAntiClipLift(0.0f), EPSILON);
+        assertEquals(0.0f, SafeEmergencyButtonArticulatedRenderer.computeCoverAntiClipLift(15.0f), EPSILON);
+        assertEquals(0.0f, SafeEmergencyButtonArticulatedRenderer.computeCoverAntiClipLift(Float.NaN), EPSILON);
+        assertEquals(0.0f, SafeEmergencyButtonArticulatedRenderer.computeCoverAntiClipLift(Float.POSITIVE_INFINITY), EPSILON);
+        assertEquals(0.0f, SafeEmergencyButtonArticulatedRenderer.computeCoverAntiClipLift(Float.NEGATIVE_INFINITY), EPSILON);
+        assertEquals(
+                0.0f,
+                SafeEmergencyButtonArticulatedRenderer.computeCoverAntiClipLift(
+                        -SafeEmergencyButtonArticulatedRenderer.WALL_MAX_COVER_OPEN_DEGREES
+                ),
+                EPSILON
+        );
+        assertTrue(SafeEmergencyButtonArticulatedRenderer.computeCoverAntiClipLift(-110.0f) > 0.0f,
+                "Cover anti-clip lift must activate when hinged past 98.2 degrees");
 
-        // Opening and closing have opposite settle signs at t=0 and both converge to 0 at eased=1
-        float openStart = SafeEmergencyButtonArticulatedRenderer.computeCoverSettleAngleDegrees(coverOpen, 0.0f);
-        float closeStart = SafeEmergencyButtonArticulatedRenderer.computeCoverSettleAngleDegrees(coverClose, 0.0f);
-        assertTrue(openStart > 0.0f && closeStart < 0.0f,
-                "Opening and closing cover settle angles must have opposite signs");
-        assertEquals(0.0f, SafeEmergencyButtonArticulatedRenderer.computeCoverSettleAngleDegrees(coverOpen, 1.0f), EPSILON);
-        assertEquals(0.0f, SafeEmergencyButtonArticulatedRenderer.computeCoverSettleAngleDegrees(coverClose, 1.0f), EPSILON);
+        for (AttachFace face : AttachFace.values()) {
+            float maxOpen = SafeEmergencyButtonArticulatedRenderer.resolveMaxCoverOpenDegrees(face);
 
-        // Normal lift compensation is non-negative, finite, zero at 0 deg, and symmetric for +-angle
-        assertEquals(0.0f, SafeEmergencyButtonArticulatedRenderer.computeCoverHingeNormalLift(0.0f), EPSILON);
-        for (int step = 0; step <= 40; step++) {
-            float raw = step / 40.0f;
-            for (ClientButtonAnimationManager.AnimationEntry entry : List.of(coverOpen, coverClose)) {
-                float eased = entry.easingType().evaluate(raw);
-                float angle = SafeEmergencyButtonArticulatedRenderer.computeCoverSettleAngleDegrees(entry, eased);
-                float lift = SafeEmergencyButtonArticulatedRenderer.computeCoverHingeNormalLift(angle);
-                float negLift = SafeEmergencyButtonArticulatedRenderer.computeCoverHingeNormalLift(-angle);
-                assertTrue(Float.isFinite(angle) && Float.isFinite(lift),
-                        "Cover hinge math must stay finite at raw=" + raw);
-                assertTrue(lift >= -EPSILON, "Cover hinge normal lift must never be negative, got " + lift);
-                assertEquals(lift, negLift, EPSILON, "Cover hinge normal lift must be symmetric in angle");
+            // Opening endpoints: closed (0) -> open (-maxOpen), base welded, zero anti-clip lift at endpoints
+            SafeEmergencyButtonArticulatedRenderer.SafeEmergencyPose openStart =
+                    SafeEmergencyButtonArticulatedRenderer.computeSafeEmergencyPose(coverOpen, 0.0f, face);
+            SafeEmergencyButtonArticulatedRenderer.SafeEmergencyPose openEnd =
+                    SafeEmergencyButtonArticulatedRenderer.computeSafeEmergencyPose(coverOpen, 1.0f, face);
+            assertEquals(0.0f, openStart.baseOffsetY(), EPSILON);
+            assertEquals(0.0f, openStart.baseTiltDegrees(), EPSILON);
+            assertEquals(0.0f, openStart.buttonPressOffset(), EPSILON);
+            assertEquals(0.0f, openStart.coverHingeDegrees(), EPSILON);
+            assertEquals(0.0f, openStart.coverAntiClipLift(), EPSILON);
+
+            assertEquals(0.0f, openEnd.baseOffsetY(), EPSILON);
+            assertEquals(0.0f, openEnd.baseTiltDegrees(), EPSILON);
+            assertEquals(0.0f, openEnd.buttonPressOffset(), EPSILON);
+            assertEquals(-maxOpen, openEnd.coverHingeDegrees(), EPSILON);
+            assertEquals(0.0f, openEnd.coverAntiClipLift(), EPSILON);
+
+            // Closing endpoints: open (-maxOpen) -> closed (0)
+            SafeEmergencyButtonArticulatedRenderer.SafeEmergencyPose closeStart =
+                    SafeEmergencyButtonArticulatedRenderer.computeSafeEmergencyPose(coverClose, 1.0f, face);
+            SafeEmergencyButtonArticulatedRenderer.SafeEmergencyPose closeEnd =
+                    SafeEmergencyButtonArticulatedRenderer.computeSafeEmergencyPose(coverClose, 0.0f, face);
+            assertEquals(-maxOpen, closeStart.coverHingeDegrees(), EPSILON);
+            assertEquals(0.0f, closeStart.coverAntiClipLift(), EPSILON);
+            assertEquals(0.0f, closeEnd.coverHingeDegrees(), EPSILON);
+            assertEquals(0.0f, closeEnd.coverAntiClipLift(), EPSILON);
+            assertEquals(0.0f, closeEnd.baseOffsetY(), EPSILON);
+            assertEquals(0.0f, closeEnd.baseTiltDegrees(), EPSILON);
+
+            // Non-cover press keeps cover open at -maxOpen and base welded while depressing inner button
+            SafeEmergencyButtonArticulatedRenderer.SafeEmergencyPose pressStart =
+                    SafeEmergencyButtonArticulatedRenderer.computeSafeEmergencyPose(nonCoverPress, 0.0f, face);
+            SafeEmergencyButtonArticulatedRenderer.SafeEmergencyPose pressEnd =
+                    SafeEmergencyButtonArticulatedRenderer.computeSafeEmergencyPose(nonCoverPress, 1.0f, face);
+            assertEquals(-maxOpen, pressStart.coverHingeDegrees(), EPSILON);
+            assertEquals(0.0f, pressStart.coverAntiClipLift(), EPSILON);
+            assertEquals(0.0f, pressStart.buttonPressOffset(), EPSILON);
+            assertEquals(-maxOpen, pressEnd.coverHingeDegrees(), EPSILON);
+            assertEquals(0.0f, pressEnd.coverAntiClipLift(), EPSILON);
+            assertEquals(SafeEmergencyButtonArticulatedRenderer.MAX_BUTTON_PRESS_OFFSET,
+                    pressEnd.buttonPressOffset(), EPSILON);
+            assertEquals(0.0f, pressEnd.baseOffsetY(), EPSILON);
+            assertEquals(0.0f, pressEnd.baseTiltDegrees(), EPSILON);
+
+            for (int step = 0; step <= 40; step++) {
+                float raw = step / 40.0f;
+                for (ClientButtonAnimationManager.AnimationEntry entry : List.of(coverOpen, coverClose, nonCoverPress)) {
+                    float eased = entry.easingType().evaluate(raw);
+                    float interpolated = entry.startValue() + (entry.targetValue() - entry.startValue()) * eased;
+                    SafeEmergencyButtonArticulatedRenderer.SafeEmergencyPose pose =
+                            SafeEmergencyButtonArticulatedRenderer.computeSafeEmergencyPose(entry, interpolated, face);
+                    assertTrue(
+                            Float.isFinite(pose.baseOffsetY())
+                                    && Float.isFinite(pose.baseTiltDegrees())
+                                    && Float.isFinite(pose.buttonPressOffset())
+                                    && Float.isFinite(pose.coverHingeDegrees())
+                                    && Float.isFinite(pose.coverAntiClipLift()),
+                            "SafeEmergencyPose must stay finite for face=" + face + " at raw=" + raw
+                    );
+                    assertEquals(0.0f, pose.baseOffsetY(), EPSILON, "Base offset must remain zero");
+                    assertEquals(0.0f, pose.baseTiltDegrees(), EPSILON, "Base tilt must remain zero");
+                    assertTrue(pose.coverAntiClipLift() >= 0.0f,
+                            "Cover anti-clip lift must never be negative, got " + pose.coverAntiClipLift());
+                    if (face == AttachFace.WALL) {
+                        assertEquals(0.0f, pose.coverAntiClipLift(), EPSILON,
+                                "Wall cover must stay within zero-lift range at raw=" + raw);
+                    }
+                }
             }
         }
 

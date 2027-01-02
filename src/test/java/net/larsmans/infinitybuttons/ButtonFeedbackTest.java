@@ -1670,25 +1670,6 @@ class ButtonFeedbackTest {
     }
 
     @Test
-    void testServerParticleBroadcastHelpersHandleNullArgumentsAndNonPositiveCountsSafely() {
-        BlockState gravelState = Blocks.GRAVEL.defaultBlockState();
-
-        assertEquals(0, ButtonFeedbackHelper.sendServerInteractionParticles(null, BlockPos.ZERO, gravelState, ButtonFeedbackProfiles.FALLING_GRAVEL, false));
-        assertEquals(0, ButtonFeedbackHelper.sendServerInteractionParticles(null, null, gravelState, ButtonFeedbackProfiles.FALLING_GRAVEL, false));
-        assertEquals(0, ButtonFeedbackHelper.sendServerInteractionParticles(null, BlockPos.ZERO, null, ButtonFeedbackProfiles.FALLING_GRAVEL, false));
-        assertEquals(0, ButtonFeedbackHelper.sendServerInteractionParticles(null, BlockPos.ZERO, gravelState, (ButtonFeedbackProfile) null, false));
-        assertEquals(0, ButtonFeedbackHelper.sendServerInteractionParticles(null, BlockPos.ZERO, gravelState, (MaterialFeedbackType) null, true));
-        assertEquals(0, ButtonFeedbackHelper.sendServerInteractionParticles(null, BlockPos.ZERO, gravelState, MaterialFeedbackType.STONE, false));
-
-        assertEquals(0, ButtonFeedbackHelper.sendServerFallingDebrisParticles(null, BlockPos.ZERO, gravelState, ParticleTypes.ASH, 8));
-        assertEquals(0, ButtonFeedbackHelper.sendServerFallingDebrisParticles(null, null, gravelState, ParticleTypes.ASH, 8));
-        assertEquals(0, ButtonFeedbackHelper.sendServerFallingDebrisParticles(null, BlockPos.ZERO, null, ParticleTypes.ASH, 8));
-        assertEquals(0, ButtonFeedbackHelper.sendServerFallingDebrisParticles(null, BlockPos.ZERO, gravelState, null, 8));
-        assertEquals(0, ButtonFeedbackHelper.sendServerFallingDebrisParticles(null, BlockPos.ZERO, gravelState, ParticleTypes.ASH, 0));
-        assertEquals(0, ButtonFeedbackHelper.sendServerFallingDebrisParticles(null, BlockPos.ZERO, gravelState, ParticleTypes.ASH, -3));
-    }
-
-    @Test
     void testShouldPlayEnhancedSoundsIsClientOnlyAndConfigGated(@TempDir Path tempDir) throws Exception {
         LevelAccessor clientLevel = createSoundRecordingLevel(true, RandomSource.create(1L), new ArrayList<>());
         LevelAccessor serverLevel = createSoundRecordingLevel(false, RandomSource.create(1L), new ArrayList<>());
@@ -1780,15 +1761,14 @@ class ButtonFeedbackTest {
         try (Stream<Path> paths = Files.walk(mainJavaRoot)) {
             for (Path path : paths.filter(p -> p.toString().endsWith(".java")).toList()) {
                 String content = SableCompatTest.stripJavaComments(Files.readString(path, StandardCharsets.UTF_8));
-                if (content.contains("SableCompat.sendParticles")
-                        && !path.getFileName().toString().equals("ButtonFeedbackHelper.java")) {
+                if (content.contains("SableCompat.sendParticles")) {
                     offendingFiles.add(mainJavaRoot.relativize(path).toString());
                 }
             }
         }
         assertTrue(
                 offendingFiles.isEmpty(),
-                () -> "Only ButtonFeedbackHelper may call SableCompat.sendParticles (for FallingButton), found: " + offendingFiles
+                () -> "Production code under src/main/java must not call SableCompat.sendParticles, found: " + offendingFiles
         );
     }
 
@@ -2385,17 +2365,6 @@ class ButtonFeedbackTest {
                 "FallingButton.tick must not duplicate destroy particles via sendServerInteractionParticles");
         assertFalse(tickBody.contains("sendServerFallingDebrisParticles("),
                 "FallingButton.tick must not duplicate destroy particles via sendServerFallingDebrisParticles");
-
-        assertNotNull(ButtonFeedbackHelper.class.getMethod(
-                "sendServerInteractionParticles",
-                net.minecraft.server.level.ServerLevel.class, BlockPos.class, BlockState.class,
-                MaterialFeedbackType.class, boolean.class
-        ));
-        assertNotNull(ButtonFeedbackHelper.class.getMethod(
-                "sendServerFallingDebrisParticles",
-                net.minecraft.server.level.ServerLevel.class, BlockPos.class, BlockState.class,
-                ParticleOptions.class, int.class
-        ));
     }
 
     @Test

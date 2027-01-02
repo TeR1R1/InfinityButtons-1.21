@@ -406,14 +406,6 @@ public final class ClientButtonAnimationManager {
         return this.registry.contains(dimensionId, pos);
     }
 
-    public boolean hasActiveAnimationAt(@Nullable ResourceKey<Level> dimension, @Nullable BlockPos pos) {
-        return isAnimating(dimension, pos);
-    }
-
-    public boolean hasActiveAnimationAt(@Nullable String dimensionId, @Nullable BlockPos pos) {
-        return isAnimating(dimensionId, pos);
-    }
-
     public boolean hasActiveAnimations(ResourceKey<Level> dimension) {
         return this.registry.hasActiveEntries(dimension);
     }
