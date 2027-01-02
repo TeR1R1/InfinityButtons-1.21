@@ -20,6 +20,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 //? if neoforge {
@@ -30,6 +31,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.function.ToIntFunction;
 
 public final class CompatBlockFactory {
     private final String sourceModId;
@@ -437,6 +439,74 @@ public final class CompatBlockFactory {
                 largeButtonItem,
                 null
         );
+    }
+
+    @FunctionalInterface
+    public interface CompatSecretButtonConstructor<V extends Enum<V> & CompatSecretButtonVariant> {
+        AbstractCompatSecretButton<V> create(
+                BlockBehaviour.Properties properties,
+                V variant,
+                Supplier<Block> disguiseBlockSupplier
+        );
+    }
+
+    public <V extends Enum<V> & CompatSecretButtonVariant> RegistryEntry<Block> registerSecretButton(
+            V variant,
+            MapColor mapColor,
+            SoundType soundType,
+            float strength,
+            CompatSecretButtonConstructor<V> constructor
+    ) {
+        Objects.requireNonNull(variant, "variant");
+        return registerSecretButton(
+                variant,
+                mapColor,
+                soundType,
+                strength,
+                variant.isCutout() || variant.isTranslucent(),
+                false,
+                null,
+                constructor
+        );
+    }
+
+    @SuppressWarnings("checkstyle:ParameterNumber")
+    public <V extends Enum<V> & CompatSecretButtonVariant> RegistryEntry<Block> registerSecretButton(
+            V variant,
+            MapColor mapColor,
+            SoundType soundType,
+            float strength,
+            boolean noOcclusion,
+            boolean requiresCorrectToolForDrops,
+            @Nullable ToIntFunction<BlockState> lightLevel,
+            CompatSecretButtonConstructor<V> constructor
+    ) {
+        Objects.requireNonNull(variant, "variant");
+        Objects.requireNonNull(mapColor, "mapColor");
+        Objects.requireNonNull(soundType, "soundType");
+        Objects.requireNonNull(constructor, "constructor");
+        RegistryEntry<Block> block = registerBlock(
+                variant.blockId(),
+                () -> {
+                    BlockBehaviour.Properties props = BlockBehaviour.Properties.of()
+                            .mapColor(mapColor)
+                            .strength(strength)
+                            .sound(soundType);
+                    if (noOcclusion) {
+                        props.noOcclusion();
+                    }
+                    if (requiresCorrectToolForDrops) {
+                        props.requiresCorrectToolForDrops();
+                    }
+                    if (lightLevel != null) {
+                        props.lightLevel(lightLevel);
+                    }
+                    return props;
+                },
+                props -> constructor.create(props, variant, lazyModBlock(variant.disguiseTargetPath()))
+        );
+        registerBlockItem(variant.blockId(), block);
+        return block;
     }
 
     public RegistryEntry<Block> registerBlock(

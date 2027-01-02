@@ -588,5 +588,11 @@
   "block.infinitybuttons.tan_temperature_gauge_secret_button": "温度計の隠しボタン",
   "block.infinitybuttons.tan_thermoregulator_secret_button": "温度調節器の隠しボタン",
   "block.infinitybuttons.tan_water_purifier_secret_button": "浄水器の隠しボタン",
-  "block.infinitybuttons.tan_rain_collector_secret_button": "雨水収集器の隠しボタン"
+  "block.infinitybuttons.tan_rain_collector_secret_button": "雨水収集器の隠しボタン",
+  "block.infinitybuttons.magnumtorch_diamond_magnum_torch_secret_button": "ダイヤモンドマグナムトーチの隠しボタン",
+  "block.infinitybuttons.magnumtorch_emerald_magnum_torch_secret_button": "エメラルドマグナムトーチの隠しボタン",
+  "block.infinitybuttons.magnumtorch_amethyst_magnum_torch_secret_button": "アメジストマグナムトーチの隠しボタン",
+  "block.infinitybuttons.torchmaster_megatorch_secret_button": "メガトーチの隠しボタン",
+  "block.infinitybuttons.torchmaster_dreadlamp_secret_button": "ドレッドランプの隠しボタン",
+  "block.infinitybuttons.torchmaster_feral_flare_lantern_secret_button": "野生フレアランタンの隠しボタン"
 }

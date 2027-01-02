@@ -598,11 +598,11 @@ class JadeDisguiseHelperTest {
 
         List<IBRegistry<Block>> compatRegistries = TestBlockFactory.allCompatBlockRegistries();
         //? if neoforge {
-        assertTrue(compatRegistries.size() >= 30,
-                () -> "Expected at least 30 compat block registries on NeoForge, got " + compatRegistries.size());
+        assertTrue(compatRegistries.size() >= 32,
+                () -> "Expected at least 32 compat block registries on NeoForge, got " + compatRegistries.size());
         //?} else {
-        /*assertTrue(compatRegistries.size() >= 29,
-                () -> "Expected at least 29 compat block registries on Fabric, got " + compatRegistries.size());
+        /*assertTrue(compatRegistries.size() >= 31,
+                () -> "Expected at least 31 compat block registries on Fabric, got " + compatRegistries.size());
         *///?}
 
         Set<String> checkedPaths = new HashSet<>();
@@ -673,6 +673,18 @@ class JadeDisguiseHelperTest {
                 "Expected Biomes O' Plenty secret buttons to be covered");
         assertTrue(checkedPaths.contains("spruce_beehive_secret_button"),
                 "Expected Friends & Foes secret buttons to be covered");
+        assertTrue(checkedPaths.contains("magnumtorch_diamond_magnum_torch_secret_button"),
+                "Expected Magnum Torch diamond secret button to be covered");
+        assertTrue(checkedPaths.contains("magnumtorch_emerald_magnum_torch_secret_button"),
+                "Expected Magnum Torch emerald secret button to be covered");
+        assertTrue(checkedPaths.contains("magnumtorch_amethyst_magnum_torch_secret_button"),
+                "Expected Magnum Torch amethyst secret button to be covered");
+        assertTrue(checkedPaths.contains("torchmaster_megatorch_secret_button"),
+                "Expected TorchMaster megatorch secret button to be covered");
+        assertTrue(checkedPaths.contains("torchmaster_dreadlamp_secret_button"),
+                "Expected TorchMaster dreadlamp secret button to be covered");
+        assertTrue(checkedPaths.contains("torchmaster_feral_flare_lantern_secret_button"),
+                "Expected TorchMaster feral flare lantern secret button to be covered");
         //? if neoforge {
         assertTrue(checkedPaths.contains("twilight_oak_plank_secret_button"),
                 "Expected Twilight Forest secret buttons to be covered on NeoForge");

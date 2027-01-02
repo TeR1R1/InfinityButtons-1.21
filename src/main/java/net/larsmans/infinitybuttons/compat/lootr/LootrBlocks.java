@@ -15,18 +15,20 @@ public final class LootrBlocks {
 
     public static final RegistryEntry<Block> LOOTR_TROPHY_BUTTON = registerTrophyButton();
 
-    public static final RegistryEntry<Block> LOOTR_BARREL_SECRET_BUTTON = registerSecretButton(
+    public static final RegistryEntry<Block> LOOTR_BARREL_SECRET_BUTTON = FACTORY.registerSecretButton(
             LootrSecretButton.Variant.BARREL,
             MapColor.WOOD,
             SoundType.WOOD,
-            2.5f
+            2.5f,
+            LootrSecretButton::new
     );
 
-    public static final RegistryEntry<Block> LOOTR_OPENED_BARREL_SECRET_BUTTON = registerSecretButton(
+    public static final RegistryEntry<Block> LOOTR_OPENED_BARREL_SECRET_BUTTON = FACTORY.registerSecretButton(
             LootrSecretButton.Variant.OPENED_BARREL,
             MapColor.WOOD,
             SoundType.WOOD,
-            2.5f
+            2.5f,
+            LootrSecretButton::new
     );
 
     private LootrBlocks() {
@@ -48,28 +50,6 @@ public final class LootrBlocks {
                 )
         );
         FACTORY.registerBlockItem(LootrTrophyButton.BLOCK_ID, block);
-        return block;
-    }
-
-    private static RegistryEntry<Block> registerSecretButton(
-            LootrSecretButton.Variant variant,
-            MapColor mapColor,
-            SoundType soundType,
-            float strength
-    ) {
-        RegistryEntry<Block> block = FACTORY.registerBlock(
-                variant.blockId(),
-                () -> BlockBehaviour.Properties.of()
-                        .mapColor(mapColor)
-                        .strength(strength)
-                        .sound(soundType),
-                props -> new LootrSecretButton(
-                        props,
-                        variant,
-                        FACTORY.lazyModBlock(variant.disguiseTargetPath())
-                )
-        );
-        FACTORY.registerBlockItem(variant.blockId(), block);
         return block;
     }
 }

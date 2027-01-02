@@ -33,7 +33,7 @@ import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonCompat;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonSecretButton;
 import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsBlocks;
 import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsCompat;
-import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsSecretButton;
+import net.larsmans.infinitybuttons.compat.core.AbstractCompatSecretButton;
 import net.larsmans.infinitybuttons.compat.core.AbstractMechanismCompatButton;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
@@ -57,15 +57,16 @@ import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesBlocks;
 import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesCompat;
 import net.larsmans.infinitybuttons.compat.galosphere.GalosphereBlocks;
 import net.larsmans.infinitybuttons.compat.galosphere.GalosphereCompat;
-import net.larsmans.infinitybuttons.compat.galosphere.GalosphereSecretButton;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedCompat;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedTrophyButton;
 import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
 import net.larsmans.infinitybuttons.compat.lootr.LootrCompat;
+import net.larsmans.infinitybuttons.compat.magnumtorch.MagnumTorchBlocks;
+import net.larsmans.infinitybuttons.compat.magnumtorch.MagnumTorchCompat;
+import net.larsmans.infinitybuttons.compat.magnumtorch.MagnumTorchSecretButton;
 import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresBlocks;
 import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresCompat;
-import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresSecretButton;
 import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsBlocks;
 import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsCompat;
 import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsSecretButton;
@@ -79,11 +80,13 @@ import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBl
 import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredCompat;
 import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersBlocks;
 import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersCompat;
-import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersSecretButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
 import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageBlocks;
 import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageCompat;
+import net.larsmans.infinitybuttons.compat.torchmaster.TorchMasterBlocks;
+import net.larsmans.infinitybuttons.compat.torchmaster.TorchMasterCompat;
+import net.larsmans.infinitybuttons.compat.torchmaster.TorchMasterSecretButton;
 import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompat;
 import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompatBlocks;
 import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsSecretButton;
@@ -95,7 +98,6 @@ import net.larsmans.infinitybuttons.compat.twilightforest.TwilightJarButton;
 //?}
 import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
 import net.larsmans.infinitybuttons.compat.vinery.VineryCompat;
-import net.larsmans.infinitybuttons.compat.vinery.VinerySecretButton;
 import net.larsmans.infinitybuttons.compat.waystones.WaystonesBlocks;
 import net.larsmans.infinitybuttons.compat.waystones.WaystonesCompat;
 import net.larsmans.infinitybuttons.compat.waystones.WaystonesRunicButton;
@@ -151,26 +153,13 @@ public final class BlockRenderLayerHelper {
         if (block instanceof BumblezoneAnimatedButton bumblezoneButton) {
             return bumblezoneButton.isTranslucent() ? RenderLayer.TRANSLUCENT : RenderLayer.CUTOUT;
         }
-        if (block instanceof GalosphereSecretButton galosphereButton) {
-            return galosphereButton.isCutout() ? RenderLayer.CUTOUT : null;
-        }
-        if (block instanceof VinerySecretButton vineryButton) {
-            return vineryButton.isCutout() ? RenderLayer.CUTOUT : null;
-        }
-        if (block instanceof CookingForBlockheadsSecretButton cfbButton) {
-            return cfbButton.isCutout() ? RenderLayer.CUTOUT : null;
-        }
-        if (block instanceof McwFurnituresSecretButton mcwFurnituresButton) {
-            if (mcwFurnituresButton.isTranslucent()) {
+        if (block instanceof AbstractCompatSecretButton<?> compatSecretButton) {
+            if (compatSecretButton.isTranslucent()) {
                 return RenderLayer.TRANSLUCENT;
             }
-            return mcwFurnituresButton.isCutout() ? RenderLayer.CUTOUT : null;
-        }
-        if (block instanceof StorageDrawersSecretButton storageDrawersButton) {
-            return storageDrawersButton.isCutout() ? RenderLayer.CUTOUT : null;
-        }
-        if (block instanceof FishOfThievesSecretButton fishOfThievesButton) {
-            return fishOfThievesButton.isCutout() ? RenderLayer.CUTOUT : null;
+            if (compatSecretButton.isCutout()) {
+                return RenderLayer.CUTOUT;
+            }
         }
         if (block instanceof PfmSecretButton pfmButton) {
             return pfmButton.isCutout() ? RenderLayer.CUTOUT : null;
@@ -229,6 +218,8 @@ public final class BlockRenderLayerHelper {
                 || CobblemonSecretButton.class.isAssignableFrom(blockClass)
                 || FishOfThievesSecretButton.class.isAssignableFrom(blockClass)
                 || PfmSecretButton.class.isAssignableFrom(blockClass)
+                || MagnumTorchSecretButton.class.isAssignableFrom(blockClass)
+                || TorchMasterSecretButton.class.isAssignableFrom(blockClass)
                 //? if neoforge {
                 || CarminiteReactorButton.class.isAssignableFrom(blockClass)
                 || TwilightJarButton.class.isAssignableFrom(blockClass)
@@ -343,6 +334,12 @@ public final class BlockRenderLayerHelper {
         }
         if (modLoadedPredicate.test(ToughAsNailsCompat.TOUGH_AS_NAILS_MOD_ID)) {
             registerEntries(ToughAsNailsCompatBlocks.BLOCKS.getEntries(), blockResolver, registrar);
+        }
+        if (modLoadedPredicate.test(MagnumTorchCompat.MAGNUM_TORCH_MOD_ID)) {
+            registerEntries(MagnumTorchBlocks.BLOCKS.getEntries(), blockResolver, registrar);
+        }
+        if (modLoadedPredicate.test(TorchMasterCompat.TORCHMASTER_MOD_ID)) {
+            registerEntries(TorchMasterBlocks.BLOCKS.getEntries(), blockResolver, registrar);
         }
         //? if neoforge {
         if (modLoadedPredicate.test(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID)) {

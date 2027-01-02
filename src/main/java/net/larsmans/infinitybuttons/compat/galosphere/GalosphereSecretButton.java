@@ -1,11 +1,11 @@
 package net.larsmans.infinitybuttons.compat.galosphere;
 
 import com.mojang.serialization.MapCodec;
-import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfile;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfiles;
-import net.larsmans.infinitybuttons.compat.sable.SableCompat;
+import net.larsmans.infinitybuttons.compat.core.AbstractCompatSecretButton;
+import net.larsmans.infinitybuttons.compat.core.CompatSecretButtonVariant;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -26,17 +26,19 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.function.Supplier;
 
-public class GalosphereSecretButton extends AbstractSecretButton {
+public class GalosphereSecretButton extends AbstractCompatSecretButton<GalosphereSecretButton.Variant> {
     private static final VoxelShape FULL_BLOCK = Shapes.block();
     private static final VoxelShape CHANDELIER_SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 14.0, 14.0);
     private static final VoxelShape PINK_SALT_LAMP_SHAPE = Block.box(4.0, 0.0, 4.0, 12.0, 11.0, 12.0);
 
-    public enum Variant {
+    public enum Variant implements CompatSecretButtonVariant {
         BURROW_ANCHOR(
                 "galosphere_burrow_anchor_secret_button",
                 "burrow_anchor",
                 FULL_BLOCK,
                 30,
+                0,
+                0,
                 false,
                 false,
                 GalosphereSoundHelper.SOUND_MONSTROMETER_ACTIVATE,
@@ -51,6 +53,8 @@ public class GalosphereSecretButton extends AbstractSecretButton {
                 "combustion_table",
                 FULL_BLOCK,
                 25,
+                0,
+                0,
                 false,
                 false,
                 GalosphereSoundHelper.SOUND_COMBUSTION_TABLE_HIT,
@@ -65,6 +69,8 @@ public class GalosphereSecretButton extends AbstractSecretButton {
                 "chandelier",
                 CHANDELIER_SHAPE,
                 30,
+                15,
+                10,
                 true,
                 true,
                 GalosphereSoundHelper.SOUND_LUMIERE_PLACE,
@@ -79,6 +85,8 @@ public class GalosphereSecretButton extends AbstractSecretButton {
                 "pink_salt_lamp",
                 PINK_SALT_LAMP_SHAPE,
                 20,
+                12,
+                15,
                 true,
                 true,
                 GalosphereSoundHelper.SOUND_PINK_SALT_LAMP_HIT,
@@ -93,6 +101,8 @@ public class GalosphereSecretButton extends AbstractSecretButton {
                 "lumiere_lamp",
                 FULL_BLOCK,
                 20,
+                15,
+                15,
                 false,
                 false,
                 GalosphereSoundHelper.SOUND_LUMIERE_PLACE,
@@ -107,6 +117,8 @@ public class GalosphereSecretButton extends AbstractSecretButton {
                 "allurite_lamp",
                 FULL_BLOCK,
                 20,
+                12,
+                15,
                 false,
                 false,
                 GalosphereSoundHelper.SOUND_ALLURITE_PLACE,
@@ -121,6 +133,8 @@ public class GalosphereSecretButton extends AbstractSecretButton {
         private final String disguiseTargetPath;
         private final VoxelShape shape;
         private final int pressTicks;
+        private final int unpressedLightLevel;
+        private final int pressedLightLevel;
         private final boolean cutout;
         private final boolean anyFaceClickable;
         private final ResourceLocation pressSoundId;
@@ -136,6 +150,8 @@ public class GalosphereSecretButton extends AbstractSecretButton {
                 String disguiseTargetPath,
                 VoxelShape shape,
                 int pressTicks,
+                int unpressedLightLevel,
+                int pressedLightLevel,
                 boolean cutout,
                 boolean anyFaceClickable,
                 ResourceLocation pressSoundId,
@@ -149,6 +165,8 @@ public class GalosphereSecretButton extends AbstractSecretButton {
             this.disguiseTargetPath = disguiseTargetPath;
             this.shape = shape;
             this.pressTicks = pressTicks;
+            this.unpressedLightLevel = unpressedLightLevel;
+            this.pressedLightLevel = pressedLightLevel;
             this.cutout = cutout;
             this.anyFaceClickable = anyFaceClickable;
             this.pressSoundId = pressSoundId;
@@ -173,6 +191,18 @@ public class GalosphereSecretButton extends AbstractSecretButton {
 
         public int pressTicks() {
             return this.pressTicks;
+        }
+
+        public int unpressedLightLevel() {
+            return this.unpressedLightLevel;
+        }
+
+        public int pressedLightLevel() {
+            return this.pressedLightLevel;
+        }
+
+        public int lightLevel(boolean pressed) {
+            return pressed ? this.pressedLightLevel : this.unpressedLightLevel;
         }
 
         public boolean isCutout() {
@@ -208,38 +238,8 @@ public class GalosphereSecretButton extends AbstractSecretButton {
         }
     }
 
-    private final Variant variant;
-
     public GalosphereSecretButton(Properties properties, Variant variant, Supplier<Block> jadeBlockSupplier) {
-        super(
-                properties,
-                variant.shape(),
-                variant.shape(),
-                variant.shape(),
-                variant.shape(),
-                variant.shape(),
-                jadeBlockSupplier,
-                variant.feedbackProfile()
-        );
-        this.variant = variant;
-    }
-
-    public Variant getVariant() {
-        return this.variant;
-    }
-
-    public boolean isCutout() {
-        return this.variant.isCutout();
-    }
-
-    @Override
-    protected boolean isClickableFace(BlockState state, Direction hitFace) {
-        return this.variant.isAnyFaceClickable() || super.isClickableFace(state, hitFace);
-    }
-
-    @Override
-    public boolean hasRecessedPressedModel() {
-        return false;
+        super(properties, variant, variant.shape(), jadeBlockSupplier);
     }
 
     @Override
@@ -249,27 +249,6 @@ public class GalosphereSecretButton extends AbstractSecretButton {
                 this.variant,
                 GalosphereBlocks.FACTORY.lazyModBlock(this.variant.disguiseTargetPath())
         ));
-    }
-
-    @Override
-    public int getPressTicks() {
-        return this.variant.pressTicks();
-    }
-
-    @Override
-    public Block resolveDustBlock() {
-        Block jade = this.getJadeBlock();
-        if (jade != null && jade != Blocks.AIR) {
-            return jade;
-        }
-        return this.variant.fallbackDustBlock();
-    }
-
-    @Override
-    protected SoundEvent getClickSound(boolean pressed) {
-        ResourceLocation soundId = pressed ? this.variant.pressSoundId() : this.variant.releaseSoundId();
-        SoundEvent fallback = pressed ? this.variant.fallbackPressSound() : this.variant.fallbackReleaseSound();
-        return GalosphereSoundHelper.resolve(soundId, fallback);
     }
 
     @Override
@@ -310,13 +289,18 @@ public class GalosphereSecretButton extends AbstractSecretButton {
             case CHANDELIER -> pressed ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.GLOW;
             case PINK_SALT_LAMP, LUMIERE_LAMP, ALLURITE_LAMP -> pressed ? ParticleTypes.GLOW : ParticleTypes.ELECTRIC_SPARK;
         };
-        int count = ButtonFeedbackHelper.resolveScaledParticleCount(pressed ? 5 : 2);
-        RandomSource random = level.getRandom();
-        for (int i = 0; i < count; i++) {
-            double ox = (random.nextDouble() - 0.5) * 0.28;
-            double oy = (random.nextDouble() - 0.5) * 0.24;
-            double oz = (random.nextDouble() - 0.5) * 0.28;
-            SableCompat.addParticle(level, particle, cx + ox, cy + oy, cz + oz, 0.0, 0.015, 0.0);
-        }
+        ButtonFeedbackHelper.spawnParticleBurst(
+                level,
+                particle,
+                cx,
+                cy,
+                cz,
+                pressed ? 5 : 2,
+                0.14,
+                0.12,
+                0.14,
+                0.015,
+                ButtonFeedbackHelper.BurstVelocityMode.UPWARD_NARROW
+        );
     }
 }

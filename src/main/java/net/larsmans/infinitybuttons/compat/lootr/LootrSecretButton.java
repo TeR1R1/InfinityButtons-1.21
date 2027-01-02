@@ -1,10 +1,11 @@
 package net.larsmans.infinitybuttons.compat.lootr;
 
 import com.mojang.serialization.MapCodec;
-import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfile;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfiles;
+import net.larsmans.infinitybuttons.compat.core.AbstractCompatSecretButton;
+import net.larsmans.infinitybuttons.compat.core.CompatSecretButtonVariant;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -19,10 +20,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.function.Supplier;
 
-public class LootrSecretButton extends AbstractSecretButton {
+public class LootrSecretButton extends AbstractCompatSecretButton<LootrSecretButton.Variant> {
     private static final VoxelShape FULL_BLOCK = Shapes.block();
 
-    public enum Variant {
+    public enum Variant implements CompatSecretButtonVariant {
         BARREL("lootr_barrel_secret_button", "lootr_barrel", 30, ButtonFeedbackProfiles.SECRET_WOOD, Blocks.BARREL),
         OPENED_BARREL("lootr_opened_barrel_secret_button", "lootr_barrel", 30, ButtonFeedbackProfiles.SECRET_WOOD, Blocks.BARREL);
 
@@ -67,29 +68,8 @@ public class LootrSecretButton extends AbstractSecretButton {
         }
     }
 
-    private final Variant variant;
-
     public LootrSecretButton(Properties properties, Variant variant, Supplier<Block> jadeBlockSupplier) {
-        super(
-                properties,
-                FULL_BLOCK,
-                FULL_BLOCK,
-                FULL_BLOCK,
-                FULL_BLOCK,
-                FULL_BLOCK,
-                jadeBlockSupplier,
-                variant.feedbackProfile()
-        );
-        this.variant = variant;
-    }
-
-    public Variant getVariant() {
-        return this.variant;
-    }
-
-    @Override
-    public boolean hasRecessedPressedModel() {
-        return false;
+        super(properties, variant, FULL_BLOCK, jadeBlockSupplier);
     }
 
     @Override
@@ -102,21 +82,7 @@ public class LootrSecretButton extends AbstractSecretButton {
     }
 
     @Override
-    public int getPressTicks() {
-        return this.variant.pressTicks();
-    }
-
-    @Override
-    public Block resolveDustBlock() {
-        Block jade = this.getJadeBlock();
-        if (jade != null && jade != Blocks.AIR) {
-            return jade;
-        }
-        return this.variant.fallbackDustBlock();
-    }
-
-    @Override
-    protected SoundEvent getClickSound(boolean pressed) {
+    public SoundEvent getClickSound(boolean pressed) {
         return pressed ? SoundEvents.WOODEN_BUTTON_CLICK_ON : SoundEvents.WOODEN_BUTTON_CLICK_OFF;
     }
 

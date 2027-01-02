@@ -588,5 +588,11 @@
   "block.infinitybuttons.tan_temperature_gauge_secret_button": "온도계 비밀 버튼",
   "block.infinitybuttons.tan_thermoregulator_secret_button": "온도 조절기 비밀 버튼",
   "block.infinitybuttons.tan_water_purifier_secret_button": "정수기 비밀 버튼",
-  "block.infinitybuttons.tan_rain_collector_secret_button": "빗물 수집기 비밀 버튼"
+  "block.infinitybuttons.tan_rain_collector_secret_button": "빗물 수집기 비밀 버튼",
+  "block.infinitybuttons.magnumtorch_diamond_magnum_torch_secret_button": "다이아몬드 매그넘 횃불 비밀 버튼",
+  "block.infinitybuttons.magnumtorch_emerald_magnum_torch_secret_button": "에메랄드 매그넘 횃불 비밀 버튼",
+  "block.infinitybuttons.magnumtorch_amethyst_magnum_torch_secret_button": "자수정 매그넘 횃불 비밀 버튼",
+  "block.infinitybuttons.torchmaster_megatorch_secret_button": "메가 횃불 비밀 버튼",
+  "block.infinitybuttons.torchmaster_dreadlamp_secret_button": "공포의 등불 비밀 버튼",
+  "block.infinitybuttons.torchmaster_feral_flare_lantern_secret_button": "야생 불꽃 랜턴 비밀 버튼"
 }

@@ -588,5 +588,11 @@
   "block.infinitybuttons.tan_temperature_gauge_secret_button": "Geheimer Temperaturmesser-Knopf",
   "block.infinitybuttons.tan_thermoregulator_secret_button": "Geheimer Thermoregulator-Knopf",
   "block.infinitybuttons.tan_water_purifier_secret_button": "Geheimer Wasserreiniger-Knopf",
-  "block.infinitybuttons.tan_rain_collector_secret_button": "Geheimer Regensammler-Knopf"
+  "block.infinitybuttons.tan_rain_collector_secret_button": "Geheimer Regensammler-Knopf",
+  "block.infinitybuttons.magnumtorch_diamond_magnum_torch_secret_button": "Geheimer Diamant-Magnum-Fackel-Knopf",
+  "block.infinitybuttons.magnumtorch_emerald_magnum_torch_secret_button": "Geheimer Smaragd-Magnum-Fackel-Knopf",
+  "block.infinitybuttons.magnumtorch_amethyst_magnum_torch_secret_button": "Geheimer Amethyst-Magnum-Fackel-Knopf",
+  "block.infinitybuttons.torchmaster_megatorch_secret_button": "Geheimer Megafackel-Knopf",
+  "block.infinitybuttons.torchmaster_dreadlamp_secret_button": "Geheimer Schreckenslampen-Knopf",
+  "block.infinitybuttons.torchmaster_feral_flare_lantern_secret_button": "Geheimer Wildfackel-Laternen-Knopf"
 }

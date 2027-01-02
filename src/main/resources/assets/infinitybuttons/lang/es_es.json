@@ -588,5 +588,11 @@
   "block.infinitybuttons.tan_temperature_gauge_secret_button": "Botón secreto de medidor de temperatura",
   "block.infinitybuttons.tan_thermoregulator_secret_button": "Botón secreto de termorregulador",
   "block.infinitybuttons.tan_water_purifier_secret_button": "Botón secreto de purificador de agua",
-  "block.infinitybuttons.tan_rain_collector_secret_button": "Botón secreto de recolector de lluvia"
+  "block.infinitybuttons.tan_rain_collector_secret_button": "Botón secreto de recolector de lluvia",
+  "block.infinitybuttons.magnumtorch_diamond_magnum_torch_secret_button": "Botón secreto de antorcha magnum de diamante",
+  "block.infinitybuttons.magnumtorch_emerald_magnum_torch_secret_button": "Botón secreto de antorcha magnum de esmeralda",
+  "block.infinitybuttons.magnumtorch_amethyst_magnum_torch_secret_button": "Botón secreto de antorcha magnum de amatista",
+  "block.infinitybuttons.torchmaster_megatorch_secret_button": "Botón secreto de megaantorcha",
+  "block.infinitybuttons.torchmaster_dreadlamp_secret_button": "Botón secreto de lámpara de pavor",
+  "block.infinitybuttons.torchmaster_feral_flare_lantern_secret_button": "Botón secreto de farol de bengala salvaje"
 }

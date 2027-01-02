@@ -28,6 +28,10 @@ import net.larsmans.infinitybuttons.compat.pfm.PfmCompatBlocks;
 import net.larsmans.infinitybuttons.compat.pfm.PfmCompatItems;
 import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompatBlocks;
 import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompatItems;
+import net.larsmans.infinitybuttons.compat.magnumtorch.MagnumTorchBlocks;
+import net.larsmans.infinitybuttons.compat.magnumtorch.MagnumTorchItems;
+import net.larsmans.infinitybuttons.compat.torchmaster.TorchMasterBlocks;
+import net.larsmans.infinitybuttons.compat.torchmaster.TorchMasterItems;
 import net.larsmans.infinitybuttons.compat.bwg.BwgBlocks;
 import net.larsmans.infinitybuttons.compat.bwg.BwgItems;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonBlocks;
@@ -250,7 +254,9 @@ class HoverTextBlockItemBridgeTest {
                 new RegistryPair("storagedrawers", StorageDrawersBlocks.BLOCKS, StorageDrawersItems.ITEMS),
                 new RegistryPair("fishofthieves", FishOfThievesBlocks.BLOCKS, FishOfThievesItems.ITEMS),
                 new RegistryPair("pfm", PfmCompatBlocks.BLOCKS, PfmCompatItems.ITEMS),
-                new RegistryPair("toughasnails", ToughAsNailsCompatBlocks.BLOCKS, ToughAsNailsCompatItems.ITEMS)
+                new RegistryPair("toughasnails", ToughAsNailsCompatBlocks.BLOCKS, ToughAsNailsCompatItems.ITEMS),
+                new RegistryPair("magnumtorch", MagnumTorchBlocks.BLOCKS, MagnumTorchItems.ITEMS),
+                new RegistryPair("torchmaster", TorchMasterBlocks.BLOCKS, TorchMasterItems.ITEMS)
         ));
         //? if neoforge {
         registryPairs.add(new RegistryPair("twilightforest", TwilightForestBlocks.BLOCKS, TwilightForestItems.ITEMS));

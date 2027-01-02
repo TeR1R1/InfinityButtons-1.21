@@ -657,6 +657,14 @@
     {
       "id": "infinitybuttons:tan_rain_collector_secret_button",
       "required": false
+    },
+    {
+      "id": "infinitybuttons:torchmaster_dreadlamp_secret_button",
+      "required": false
+    },
+    {
+      "id": "infinitybuttons:torchmaster_feral_flare_lantern_secret_button",
+      "required": false
     }
   ]
 }
