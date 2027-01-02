@@ -38,6 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class LocalizationParityTest {
 
     private static final String BASE_LOCALE_FILE = "en_us.json";
+    private static final List<String> BLOCK_UNIQUENESS_CHECKED_LOCALES = List.of("en_us.json", "zh_cn.json");
     private static final String ITEM_TAG_KEY_PREFIX = "tag.item.infinitybuttons.";
     private static final String BLOCK_KEY_PREFIX = "block." + InfinityButtons.MOD_ID + ".";
     private static final String ITEM_KEY_PREFIX = "item." + InfinityButtons.MOD_ID + ".";
@@ -107,6 +108,39 @@ class LocalizationParityTest {
         }
 
         assertTrue(failures.isEmpty(), () -> "Localization parity failures:\n - " + String.join("\n - ", failures));
+    }
+
+    @Test
+    void testBlockTranslationsAreUniqueInEnUsAndZhCn() throws IOException {
+        Path langDir = resolveLangDirectory();
+        List<String> failures = new ArrayList<>();
+
+        for (String localeFileName : BLOCK_UNIQUENESS_CHECKED_LOCALES) {
+            Path localeFile = langDir.resolve(localeFileName);
+            assertTrue(Files.isRegularFile(localeFile), "Expected locale file " + localeFile);
+            ParsedLocale parsed = parseLocaleFile(localeFile, failures);
+            validateUniqueBlockTranslations(localeFileName, parsed.entries(), failures);
+        }
+
+        assertTrue(failures.isEmpty(),
+                () -> "Block translation uniqueness failures:\n - " + String.join("\n - ", failures));
+    }
+
+    @Test
+    void testUniqueBlockTranslationValidatorDetectsDuplicates() {
+        Map<String, String> entries = new LinkedHashMap<>();
+        entries.put("block.infinitybuttons.empyreal_plank_secret_button", "苍穹木板隐蔽按钮");
+        entries.put("block.infinitybuttons.canopy_plank_secret_button", "苍穹木板隐蔽按钮");
+        entries.put("block.infinitybuttons.oak_plank_secret_button", "橡木板隐蔽按钮");
+        entries.put("infinitybuttons.tooltip.a", "Shared tooltip");
+        entries.put("infinitybuttons.tooltip.b", "Shared tooltip");
+
+        List<String> failures = new ArrayList<>();
+        validateUniqueBlockTranslations("zh_cn.json", entries, failures);
+        assertEquals(1, failures.size(), () -> "Expected 1 duplicate block translation failure, got: " + failures);
+        assertTrue(failures.get(0).contains("block.infinitybuttons.empyreal_plank_secret_button")
+                        && failures.get(0).contains("block.infinitybuttons.canopy_plank_secret_button"),
+                "Expected failure to mention both colliding block keys, got: " + failures);
     }
 
     @Test
@@ -396,6 +430,26 @@ class LocalizationParityTest {
             }
         }
         return failures;
+    }
+
+    static void validateUniqueBlockTranslations(
+            String localeFileName,
+            Map<String, String> localeEntries,
+            List<String> failures
+    ) {
+        Map<String, List<String>> valueToBlockKeys = new LinkedHashMap<>();
+        for (Map.Entry<String, String> entry : localeEntries.entrySet()) {
+            if (!entry.getKey().startsWith(BLOCK_KEY_PREFIX)) {
+                continue;
+            }
+            valueToBlockKeys.computeIfAbsent(entry.getValue(), ignored -> new ArrayList<>()).add(entry.getKey());
+        }
+        for (Map.Entry<String, List<String>> entry : valueToBlockKeys.entrySet()) {
+            if (entry.getValue().size() > 1) {
+                failures.add("Duplicate block translation in " + localeFileName + " for value '"
+                        + entry.getKey() + "': " + String.join(", ", entry.getValue()));
+            }
+        }
     }
 
     static void validatePlaceholderParity(

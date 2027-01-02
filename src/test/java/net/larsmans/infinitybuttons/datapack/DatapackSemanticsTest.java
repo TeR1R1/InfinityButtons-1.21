@@ -144,6 +144,15 @@ class DatapackSemanticsTest {
             "stone_button",
             "polished_blackstone_button"
     );
+    private static final Set<String> CRAFTING_RECIPE_TYPES = Set.of(
+            "minecraft:crafting_shapeless",
+            "minecraft:crafting_shaped"
+    );
+    private static final Set<String> NON_WOODEN_AXE_MINEABLE_SECRET_BUTTONS = Set.of(
+            "fishofthieves_ripe_pineapple_secret_button",
+            "vinery_grapevine_pot_secret_button",
+            "mcwlights_framed_torch_button"
+    );
 
     @Test
     void testBlockLootTablesAreCompleteAndReferenceValidItems() throws IOException {
@@ -321,6 +330,10 @@ class DatapackSemanticsTest {
 
         assertEquals("minecraft:crafting_shapeless", root.get("type").getAsString(),
                 "Expected shapeless crafting recipe type in " + resourcePath);
+        assertTrue(root.has("category") && root.get("category").isJsonPrimitive(),
+                "Expected category field in " + resourcePath);
+        assertEquals("redstone", root.get("category").getAsString(),
+                "Expected redstone category in " + resourcePath);
         assertEquals("wooden_button", root.get("group").getAsString(),
                 "Expected wooden_button group in " + resourcePath);
 
@@ -339,6 +352,41 @@ class DatapackSemanticsTest {
                 "Expected minecraft:pale_oak_button result id in " + resourcePath);
         assertEquals(4, result.get("count").getAsInt(),
                 "Expected count 4 in " + resourcePath);
+    }
+
+    @Test
+    void testCraftingRecipesExplicitlyDeclareRedstoneCategory() throws IOException {
+        Path repoRoot = findRepositoryRoot();
+        List<Path> dataDirs = dataDirectories(repoRoot);
+
+        List<Path> recipeFiles = new ArrayList<>();
+        recipeFiles.addAll(collectJsonFiles(dataDirs, "infinitybuttons/recipe"));
+        recipeFiles.addAll(collectJsonFiles(dataDirs, "minecraft/recipe"));
+        assertFalse(recipeFiles.isEmpty(), "Expected recipe JSON files");
+
+        List<String> failures = new ArrayList<>();
+        int craftingRecipesChecked = 0;
+        for (Path file : recipeFiles) {
+            String rel = relativePath(repoRoot, file);
+            JsonObject root = parseJsonObject(file);
+            if (!root.has("type") || !root.get("type").isJsonPrimitive()) {
+                continue;
+            }
+            String type = root.get("type").getAsString();
+            if (!CRAFTING_RECIPE_TYPES.contains(type)) {
+                continue;
+            }
+            craftingRecipesChecked++;
+            if (!root.has("category")
+                    || !root.get("category").isJsonPrimitive()
+                    || !"redstone".equals(root.get("category").getAsString())) {
+                failures.add("Crafting recipe must declare \"category\": \"redstone\": " + rel);
+            }
+        }
+
+        assertTrue(craftingRecipesChecked > 0, "Expected crafting recipes to be checked for redstone category");
+        assertTrue(failures.isEmpty(),
+                () -> "Crafting recipe category validation failures:\n - " + String.join("\n - ", failures));
     }
 
     @Test
@@ -1072,6 +1120,74 @@ class DatapackSemanticsTest {
 
         assertTrue(failures.isEmpty(),
                 () -> "minecraft:wall_post_override validation failures:\n - " + String.join("\n - ", failures));
+    }
+
+    @Test
+    void testWoodenSecretButtonsTagParityOptionalityAndAxeCoverage() throws IOException {
+        Path repoRoot = findRepositoryRoot();
+        List<Path> dataDirs = dataDirectories(repoRoot);
+        Map<String, JsonObject> blockTags = loadAllTagObjects(dataDirs, "block");
+        Map<String, JsonObject> itemTags = loadAllTagObjects(dataDirs, "item");
+        Set<String> compatBlocks = registeredCompatBlockPaths();
+        Set<String> compatItems = registeredCompatItemPaths();
+
+        JsonObject blockWoodenTag = blockTags.get("infinitybuttons:wooden_secret_buttons");
+        JsonObject itemWoodenTag = itemTags.get("infinitybuttons:wooden_secret_buttons");
+        assertNotNull(blockWoodenTag, "Expected block tag infinitybuttons:wooden_secret_buttons");
+        assertNotNull(itemWoodenTag, "Expected item tag infinitybuttons:wooden_secret_buttons");
+        assertEquals(blockWoodenTag, itemWoodenTag,
+                "Block and item tags for infinitybuttons:wooden_secret_buttons must match exactly");
+
+        List<String> failures = new ArrayList<>();
+        validateCompatTagEntriesAreOptional(
+                "block tag infinitybuttons:wooden_secret_buttons",
+                blockWoodenTag,
+                compatBlocks,
+                failures
+        );
+        validateCompatTagEntriesAreOptional(
+                "item tag infinitybuttons:wooden_secret_buttons",
+                itemWoodenTag,
+                compatItems,
+                failures
+        );
+
+        Set<String> secretButtons = expandTagModResources(
+                "infinitybuttons:secret_buttons",
+                blockTags,
+                new LinkedHashSet<>()
+        );
+        Set<String> axeMineable = expandTagModResources(
+                "minecraft:mineable/axe",
+                blockTags,
+                new LinkedHashSet<>()
+        );
+        Set<String> woodenSecretButtons = expandTagModResources(
+                "infinitybuttons:wooden_secret_buttons",
+                blockTags,
+                new LinkedHashSet<>()
+        );
+
+        Set<String> nonWoodenAxeSecretButtons = new TreeSet<>(secretButtons);
+        nonWoodenAxeSecretButtons.retainAll(axeMineable);
+        nonWoodenAxeSecretButtons.removeAll(woodenSecretButtons);
+
+        Set<String> unexpectedNonWooden = new TreeSet<>(nonWoodenAxeSecretButtons);
+        unexpectedNonWooden.removeAll(NON_WOODEN_AXE_MINEABLE_SECRET_BUTTONS);
+        for (String id : unexpectedNonWooden) {
+            failures.add("Axe-mineable secret button missing from infinitybuttons:wooden_secret_buttons: "
+                    + MOD_NAMESPACE + id);
+        }
+
+        Set<String> staleExemptions = new TreeSet<>(NON_WOODEN_AXE_MINEABLE_SECRET_BUTTONS);
+        staleExemptions.removeAll(nonWoodenAxeSecretButtons);
+        for (String id : staleExemptions) {
+            failures.add("Stale non-wooden axe-mineable secret button exemption: " + MOD_NAMESPACE + id);
+        }
+
+        assertTrue(failures.isEmpty(),
+                () -> "infinitybuttons:wooden_secret_buttons validation failures:\n - "
+                        + String.join("\n - ", failures));
     }
 
     @Test

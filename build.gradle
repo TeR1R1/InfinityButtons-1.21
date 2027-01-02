@@ -1040,6 +1040,7 @@ abstract class ConvertRecipesFor1214Task extends DefaultTask {
         // Inject 1.21.4+ vanilla pale_oak_button 4x override recipe (not present in 1.21.1).
         def paleOakButtonRecipe = new LinkedHashMap([
                 type       : 'minecraft:crafting_shapeless',
+                category   : 'redstone',
                 group      : 'wooden_button',
                 ingredients: ['minecraft:pale_oak_planks'],
                 result     : new LinkedHashMap([
