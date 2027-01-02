@@ -647,7 +647,6 @@ class ClientButtonAnimationManagerTest {
 
         assertFalse(manager.hasAnyActiveAnimations());
         assertFalse(manager.isAnimating(OVERWORLD, posA));
-        assertFalse(manager.hasActiveAnimationAt(OVERWORLD, posA));
 
         // Start animation at posA -> fires active=true
         manager.startOrUpdate(
@@ -656,7 +655,6 @@ class ClientButtonAnimationManagerTest {
         );
         assertTrue(manager.hasAnyActiveAnimations());
         assertTrue(manager.isAnimating(OVERWORLD, posA));
-        assertTrue(manager.hasActiveAnimationAt(OVERWORLD, posA));
         assertFalse(manager.isAnimating(NETHER, posA));
         assertFalse(manager.isAnimating(OVERWORLD, posB));
         assertEquals(List.of(OVERWORLD + "@" + posA.toShortString() + ":true"), events);
@@ -711,7 +709,7 @@ class ClientButtonAnimationManagerTest {
                 0.0f,
                 1.0f,
                 0L,
-                ClientButtonAnimationObserver.SIMPLE_PRESS_DURATION_TICKS,
+                ButtonAnimationCategory.STONE_MINERAL.profile().pressDurationTicks(),
                 0L,
                 EasingCurves.EasingType.EASE_OUT_CUBIC
         );
@@ -724,7 +722,7 @@ class ClientButtonAnimationManagerTest {
                 1.0f,
                 0.0f,
                 0L,
-                ClientButtonAnimationObserver.SIMPLE_RELEASE_DURATION_TICKS,
+                ButtonAnimationCategory.STONE_MINERAL.profile().releaseDurationTicks(),
                 0L,
                 EasingCurves.EasingType.EASE_OUT_BACK
         );
@@ -977,12 +975,12 @@ class ClientButtonAnimationManagerTest {
         ClientButtonAnimationManager.AnimationEntry twilightPress = new ClientButtonAnimationManager.AnimationEntry(
                 OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.PRESS,
                 "UNPRESSED", "PRESSED", 0.0f, 1.0f, 0L,
-                ClientButtonAnimationObserver.SIMPLE_PRESS_DURATION_TICKS, 0L, EasingCurves.EasingType.EASE_OUT_CUBIC
+                ButtonAnimationCategory.ARTICULATED_MECHANISM.profile().pressDurationTicks(), 0L, EasingCurves.EasingType.EASE_OUT_CUBIC
         );
         ClientButtonAnimationManager.AnimationEntry twilightRelease = new ClientButtonAnimationManager.AnimationEntry(
                 OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.PRESS,
                 "PRESSED", "UNPRESSED", 1.0f, 0.0f, 0L,
-                ClientButtonAnimationObserver.SIMPLE_RELEASE_DURATION_TICKS, 0L, EasingCurves.EasingType.EASE_OUT_BACK
+                ButtonAnimationCategory.ARTICULATED_MECHANISM.profile().releaseDurationTicks(), 0L, EasingCurves.EasingType.EASE_OUT_BACK
         );
         assertReactorPoseRest(TwilightMechanismArticulatedRenderer.computeCarminiteReactorPose(twilightPress, 0.0f, 0.0f, 0.0f));
         assertReactorPoseRest(TwilightMechanismArticulatedRenderer.computeCarminiteReactorPose(twilightPress, 1.0f, 1.0f, 1.0f));
@@ -1112,20 +1110,28 @@ class ClientButtonAnimationManagerTest {
     @Test
     void testSafeEmergencyButtonCoverToggleLayeredSoundAndHingeParticles(@TempDir Path tempDir) throws Exception {
         SafeEmergencyButton safeButton = (SafeEmergencyButton) InfinityButtonsBlocks.RED_SAFE_EMERGENCY_BUTTON.get();
-        Method playToggleSound = SafeEmergencyButton.class.getDeclaredMethod(
-                "playToggleSound",
+        Method playPrimaryToggleSound = SafeEmergencyButton.class.getDeclaredMethod(
+                "playPrimaryToggleSound",
                 Player.class,
                 LevelAccessor.class,
                 BlockPos.class,
                 boolean.class
         );
-        playToggleSound.setAccessible(true);
+        playPrimaryToggleSound.setAccessible(true);
+        Method playCoverGlassEnhancedSound = SafeEmergencyButton.class.getDeclaredMethod(
+                "playCoverGlassEnhancedSound",
+                LevelAccessor.class,
+                BlockPos.class,
+                boolean.class
+        );
+        playCoverGlassEnhancedSound.setAccessible(true);
 
         // Client with enhancedButtonSounds=true: primary IRON_TRAPDOOR + secondary GLASS_HIT (open pitch > close pitch)
         List<SoundEvent> openSounds = new ArrayList<>();
         List<Float> openPitches = new ArrayList<>();
         LevelAccessor openClientLevel = createSoundRecordingLevel(true, RandomSource.create(7L), openSounds, openPitches);
-        playToggleSound.invoke(safeButton, null, openClientLevel, BlockPos.ZERO, true);
+        playPrimaryToggleSound.invoke(safeButton, null, openClientLevel, BlockPos.ZERO, true);
+        playCoverGlassEnhancedSound.invoke(safeButton, openClientLevel, BlockPos.ZERO, true);
         assertEquals(2, openSounds.size());
         assertSame(SoundEvents.IRON_TRAPDOOR_OPEN, openSounds.get(0));
         assertSame(SoundEvents.GLASS_HIT, openSounds.get(1));
@@ -1133,7 +1139,8 @@ class ClientButtonAnimationManagerTest {
         List<SoundEvent> closeSounds = new ArrayList<>();
         List<Float> closePitches = new ArrayList<>();
         LevelAccessor closeClientLevel = createSoundRecordingLevel(true, RandomSource.create(7L), closeSounds, closePitches);
-        playToggleSound.invoke(safeButton, null, closeClientLevel, BlockPos.ZERO, false);
+        playPrimaryToggleSound.invoke(safeButton, null, closeClientLevel, BlockPos.ZERO, false);
+        playCoverGlassEnhancedSound.invoke(safeButton, closeClientLevel, BlockPos.ZERO, false);
         assertEquals(2, closeSounds.size());
         assertSame(SoundEvents.IRON_TRAPDOOR_CLOSE, closeSounds.get(0));
         assertSame(SoundEvents.GLASS_HIT, closeSounds.get(1));
@@ -1144,7 +1151,8 @@ class ClientButtonAnimationManagerTest {
         // Server side: only primary sound, no client-only GLASS_HIT layer
         List<SoundEvent> serverSounds = new ArrayList<>();
         LevelAccessor serverLevel = createSoundRecordingLevel(false, RandomSource.create(7L), serverSounds, new ArrayList<>());
-        playToggleSound.invoke(safeButton, null, serverLevel, BlockPos.ZERO, true);
+        playPrimaryToggleSound.invoke(safeButton, null, serverLevel, BlockPos.ZERO, true);
+        playCoverGlassEnhancedSound.invoke(safeButton, serverLevel, BlockPos.ZERO, true);
         assertEquals(1, serverSounds.size());
         assertSame(SoundEvents.IRON_TRAPDOOR_OPEN, serverSounds.get(0));
 
@@ -1177,7 +1185,8 @@ class ClientButtonAnimationManagerTest {
         InfinityButtonsConfig.loadClient(tempDir);
         List<SoundEvent> disabledSounds = new ArrayList<>();
         LevelAccessor disabledClientLevel = createSoundRecordingLevel(true, RandomSource.create(7L), disabledSounds, new ArrayList<>());
-        playToggleSound.invoke(safeButton, null, disabledClientLevel, BlockPos.ZERO, true);
+        playPrimaryToggleSound.invoke(safeButton, null, disabledClientLevel, BlockPos.ZERO, true);
+        playCoverGlassEnhancedSound.invoke(safeButton, disabledClientLevel, BlockPos.ZERO, true);
         assertEquals(1, disabledSounds.size());
         assertSame(SoundEvents.IRON_TRAPDOOR_OPEN, disabledSounds.get(0));
         assertEquals(0, SafeEmergencyButton.spawnCoverHingeParticles(fakeClientLevel, BlockPos.ZERO, state, true));

@@ -4,6 +4,7 @@ package net.larsmans.infinitybuttons.compat;
 import net.larsmans.infinitybuttons.MinecraftTestBootstrapExtension;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
+import net.larsmans.infinitybuttons.client.animation.ButtonAnimationCategory;
 import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationManager;
 import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationObserver;
 import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationRenderer;
@@ -171,7 +172,7 @@ class TwilightForestCompatTest {
                 0.0f,
                 1.0f,
                 0L,
-                ClientButtonAnimationObserver.SIMPLE_PRESS_DURATION_TICKS,
+                ButtonAnimationCategory.ARTICULATED_MECHANISM.profile().pressDurationTicks(),
                 0L,
                 EasingCurves.EasingType.EASE_OUT_CUBIC
         );
@@ -200,7 +201,7 @@ class TwilightForestCompatTest {
                 1.0f,
                 0.0f,
                 0L,
-                ClientButtonAnimationObserver.SIMPLE_RELEASE_DURATION_TICKS,
+                ButtonAnimationCategory.ARTICULATED_MECHANISM.profile().releaseDurationTicks(),
                 0L,
                 EasingCurves.EasingType.EASE_OUT_BACK
         );

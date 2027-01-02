@@ -7,7 +7,6 @@ import net.larsmans.infinitybuttons.InfinityButtons;
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
 import net.larsmans.infinitybuttons.client.render.PixelBoxRenderer;
-import net.larsmans.infinitybuttons.util.AnimationMath;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
@@ -307,30 +306,6 @@ public final class SafeEmergencyButtonArticulatedRenderer implements Articulated
         return ResourceLocation.fromNamespaceAndPath(
                 InfinityButtons.MOD_ID,
                 "block/emergency_buttons/" + variant
-        );
-    }
-
-    /**
-     * Legacy helper retained for policy contract compatibility; no longer used by {@link #render}.
-     */
-    public static float computeCoverSettleAngleDegrees(
-            ClientButtonAnimationManager.AnimationEntry entry,
-            float easedProgress
-    ) {
-        if (entry.kind() != ClientButtonAnimationManager.AnimationKind.COVER_HINGE) {
-            return 0.0f;
-        }
-        float remaining = 1.0f - easedProgress;
-        float directionSign = entry.targetValue() >= entry.startValue() ? 1.0f : -1.0f;
-        return directionSign * MAX_COVER_OPEN_DEGREES * 0.08f * remaining;
-    }
-
-    /**
-     * Legacy helper retained for policy contract compatibility; no longer used by {@link #render}.
-     */
-    public static float computeCoverHingeNormalLift(float settleAngleDegrees) {
-        return AnimationMath.computeTiltLiftCompensation(
-                0.0f, 10.0f / 16.0f, settleAngleDegrees, 0.0f, 1.0f
         );
     }
 

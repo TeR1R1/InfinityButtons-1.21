@@ -258,11 +258,6 @@ public class SafeEmergencyButton extends FaceAttachedHorizontalDirectionalBlock 
         }
     }
 
-    protected void playToggleSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean open) {
-        this.playPrimaryToggleSound(player, level, pos, open);
-        this.playCoverGlassEnhancedSound(level, pos, open);
-    }
-
     /**
      * Spawns restrained client-only hinge micro-dust particles when manually opening or closing
      * the glass protective cover, honoring {@code interactionParticles} and {@code ParticleStatus} scaling.
