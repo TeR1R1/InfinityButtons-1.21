@@ -861,6 +861,42 @@ public final class FabricInfinityButtonsGameTests {
     public void lootrSecretButtonsBehaviorAndDisguise(GameTestHelper helper) {
         CrossModCompatibilityGameTests.lootrSecretButtonsBehaviorAndDisguise(helper);
     }
+
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 100)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
+    //?}
+    public void animatedCompatButtonsBehaviorBlockEntityAndReset(GameTestHelper helper) {
+        CrossModCompatibilityGameTests.animatedCompatButtonsBehaviorBlockEntityAndReset(helper);
+    }
+
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 100)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
+    //?}
+    public void furnitureKitchenSecretButtonsInteractSignalAndReset(GameTestHelper helper) {
+        CrossModCompatibilityGameTests.furnitureKitchenSecretButtonsInteractSignalAndReset(helper);
+    }
+
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 100)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
+    //?}
+    public void storageUtilityCompatButtonsInteractSignalAndReset(GameTestHelper helper) {
+        CrossModCompatibilityGameTests.storageUtilityCompatButtonsInteractSignalAndReset(helper);
+    }
+
+    //? if >=1.21.5 {
+    /^@GameTest(maxTicks = 100)
+    ^///?} else {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
+    //?}
+    public void themedDecorSecretButtonsInteractSignalAndReset(GameTestHelper helper) {
+        CrossModCompatibilityGameTests.themedDecorSecretButtonsInteractSignalAndReset(helper);
+    }
 }
 *///?} else {
 public final class FabricInfinityButtonsGameTests {

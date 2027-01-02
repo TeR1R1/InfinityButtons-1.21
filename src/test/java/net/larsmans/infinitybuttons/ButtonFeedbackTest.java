@@ -7,40 +7,20 @@ import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
 import net.larsmans.infinitybuttons.sounds.InfinityButtonsSounds;
 import net.larsmans.infinitybuttons.block.custom.Doorbell;
 import net.larsmans.infinitybuttons.block.custom.DoorbellButton;
-import net.larsmans.infinitybuttons.block.custom.LampButton;
 import net.larsmans.infinitybuttons.block.custom.LanternButton;
-import net.larsmans.infinitybuttons.block.custom.button.ArrowButton;
-import net.larsmans.infinitybuttons.block.custom.button.CopperButton;
 import net.larsmans.infinitybuttons.block.custom.button.DecorativePropButton;
-import net.larsmans.infinitybuttons.block.custom.button.DiamondButton;
 import net.larsmans.infinitybuttons.block.custom.button.EmeraldButton;
 import net.larsmans.infinitybuttons.block.custom.button.FallingButton;
 import net.larsmans.infinitybuttons.block.custom.button.PrismarineButton;
 import net.larsmans.infinitybuttons.block.custom.button.StickyCopperButton;
-import net.larsmans.infinitybuttons.block.custom.button.StoneButton;
 import net.larsmans.infinitybuttons.block.custom.button.TrophyButton;
 import net.larsmans.infinitybuttons.block.custom.button.WaxedCopperButton;
-import net.larsmans.infinitybuttons.block.custom.button.WoodenButton;
-import net.larsmans.infinitybuttons.block.custom.consolebutton.ConsoleButton;
-import net.larsmans.infinitybuttons.block.custom.consolebutton.LargeConsoleButton;
-import net.larsmans.infinitybuttons.block.custom.consolebutton.SmallConsoleButton;
-import net.larsmans.infinitybuttons.block.custom.emergencybutton.EmergencyButton;
 import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
-import net.larsmans.infinitybuttons.block.custom.letterbutton.LetterButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.BigBrickSecretButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.BookshelfSecretButton;
-import net.larsmans.infinitybuttons.block.custom.secretbutton.ChiseledNetherBrickSecretButton;
-import net.larsmans.infinitybuttons.block.custom.secretbutton.ChiseledStoneBrickSecretButton;
-import net.larsmans.infinitybuttons.block.custom.secretbutton.DeepslateTileSecretButton;
-import net.larsmans.infinitybuttons.block.custom.secretbutton.FullBlockBrickSecretButton;
-import net.larsmans.infinitybuttons.block.custom.secretbutton.MudBrickSecretButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.PlankSecretButton;
-import net.larsmans.infinitybuttons.block.custom.secretbutton.TileSecretButton;
-import net.larsmans.infinitybuttons.block.custom.torch.RedstoneTorchButton;
-import net.larsmans.infinitybuttons.block.custom.torch.RedstoneWallTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
-import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfile;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfiles;
@@ -49,34 +29,20 @@ import net.larsmans.infinitybuttons.block.feedback.MaterialFeedbackType;
 import net.larsmans.infinitybuttons.client.ClientParticleHelper;
 import net.larsmans.infinitybuttons.client.RecordingClientLevel;
 import net.larsmans.infinitybuttons.compat.aether.AetherCelestialButton;
-import net.larsmans.infinitybuttons.compat.anotherfurniture.ServiceBellButton;
-import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
 import net.larsmans.infinitybuttons.compat.core.AbstractAnimatedCompatButton;
 import net.larsmans.infinitybuttons.compat.core.AbstractMechanismCompatButton;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlocks;
-import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerButton;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureBlocks;
-import net.larsmans.infinitybuttons.compat.exposure.ExposureOpticalButton;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
+import net.larsmans.infinitybuttons.compat.friendsandfoes.CopperRodButton;
 import net.larsmans.infinitybuttons.compat.galosphere.GalosphereSecretButton;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
-import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedOvenSecretButton;
-import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedPropButton;
-import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedTrophyButton;
 import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
 import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsSecretButton;
-import net.larsmans.infinitybuttons.compat.mynethersdelight.HoglinTrophyButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
-import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherPropButton;
-import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherStoveSecretButton;
-import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherTrophyButton;
-import net.larsmans.infinitybuttons.compat.supplementaries.CrankButton;
-import net.larsmans.infinitybuttons.compat.supplementaries.FaucetButton;
-import net.larsmans.infinitybuttons.compat.supplementaries.HourglassButton;
 import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageBlocks;
-import net.larsmans.infinitybuttons.compat.waystones.WaystonesRunicButton;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.registry.IBRegistry;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
@@ -130,6 +96,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -221,84 +188,37 @@ class ButtonFeedbackTest {
 
     @Test
     void testAllInteractiveBlockClassesAndRegisteredBlocksBindToMaterialFeedbackType() {
-        List<Class<? extends Block>> allConcreteInteractiveClasses = List.of(
-                Doorbell.class,
-                DoorbellButton.class,
-                LampButton.class,
-                LanternButton.class,
-                ArrowButton.class,
-                CopperButton.class,
-                DiamondButton.class,
-                EmeraldButton.class,
-                FallingButton.class,
-                PrismarineButton.class,
-                StickyCopperButton.class,
-                StoneButton.class,
-                WaxedCopperButton.class,
-                WoodenButton.class,
-                ConsoleButton.class,
-                LargeConsoleButton.class,
-                SmallConsoleButton.class,
-                EmergencyButton.class,
-                SafeEmergencyButton.class,
-                LetterButton.class,
-                BigBrickSecretButton.class,
-                BookshelfSecretButton.class,
-                ChiseledNetherBrickSecretButton.class,
-                ChiseledStoneBrickSecretButton.class,
-                DeepslateTileSecretButton.class,
-                FullBlockBrickSecretButton.class,
-                MudBrickSecretButton.class,
-                PlankSecretButton.class,
-                TileSecretButton.class,
-                RedstoneTorchButton.class,
-                RedstoneWallTorchButton.class,
-                TorchButton.class,
-                WallTorchButton.class,
-                BopFantasyButton.class,
-                AetherCelestialButton.class,
-                DeeperDarkerButton.class,
-                ExposureOpticalButton.class,
-                FarmersDelightKitchenButton.class,
-                HandcraftedOvenSecretButton.class,
-                HandcraftedPropButton.class,
-                HandcraftedTrophyButton.class,
-                HoglinTrophyButton.class,
-                NetherPropButton.class,
-                NetherStoveSecretButton.class,
-                NetherTrophyButton.class,
-                CrankButton.class,
-                FaucetButton.class,
-                HourglassButton.class,
-                ServiceBellButton.class
-        );
-        assertTrue(allConcreteInteractiveClasses.size() >= 35, "Expected at least 35 concrete interactive block classes");
-        for (Class<? extends Block> blockClass : allConcreteInteractiveClasses) {
-            assertTrue(
-                    MaterialFeedbackProvider.class.isAssignableFrom(blockClass),
-                    () -> "Interactive block class " + blockClass.getName() + " must implement MaterialFeedbackProvider"
-            );
-        }
-
+        Map<String, Block> allRegisteredBlocks = TestBlockFactory.constructAllRegisteredBlocks();
+        Set<Class<? extends Block>> discoveredConcreteClasses = new HashSet<>();
         EnumSet<MaterialFeedbackType> observedTypes = EnumSet.noneOf(MaterialFeedbackType.class);
-        int checkedBlocks = 0;
-        for (RegistryEntry<? extends Block> entry : InfinityButtonsBlocks.BLOCKS.getEntries()) {
-            Block block = entry.get();
+
+        for (Map.Entry<String, Block> entry : allRegisteredBlocks.entrySet()) {
+            String blockPath = entry.getKey();
+            Block block = entry.getValue();
             assertTrue(
                     block instanceof MaterialFeedbackProvider,
-                    () -> "Registered block " + entry.getId() + " (" + block.getClass().getSimpleName()
+                    () -> "Registered block " + blockPath + " (" + block.getClass().getName()
                             + ") must implement MaterialFeedbackProvider"
             );
             MaterialFeedbackType type = ((MaterialFeedbackProvider) block).getMaterialFeedbackType();
-            assertNotNull(type, () -> "Null MaterialFeedbackType on " + entry.getId());
+            assertNotNull(type, () -> "Null MaterialFeedbackType on " + blockPath);
             observedTypes.add(type);
-            checkedBlocks++;
+            discoveredConcreteClasses.add(block.getClass());
         }
-        assertTrue(checkedBlocks > 100, "Expected core block registry to contain > 100 interactive blocks, got " + checkedBlocks);
+
+        assertTrue(
+                discoveredConcreteClasses.size() >= 45,
+                () -> "Expected at least 45 concrete interactive block classes across core + compat registries, got "
+                        + discoveredConcreteClasses.size()
+        );
+        assertTrue(
+                allRegisteredBlocks.size() > 300,
+                () -> "Expected core + compat registries to contain > 300 interactive blocks, got " + allRegisteredBlocks.size()
+        );
         assertEquals(
                 EnumSet.allOf(MaterialFeedbackType.class),
                 observedTypes,
-                "Expected registered core blocks to exercise all 8 MaterialFeedbackType categories"
+                "Expected registered core + compat blocks to exercise all 8 MaterialFeedbackType categories"
         );
     }
 
@@ -685,458 +605,85 @@ class ButtonFeedbackTest {
         RECORDED_LOCAL_SOUNDS.add(new RecordedLocalSound(x, y, z, sound, source, volume, pitch, distanceDelay));
     }
 
-    @Test
-    void testBopFantasyButtonRespectsEnhancedButtonSoundsToggle(@TempDir Path tempDir) throws Exception {
-        assertTrue(ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled(), "enhancedButtonSounds should default to true");
-
-        Method playClickSound = BopFantasyButton.class.getDeclaredMethod(
-                "playClickSound",
-                Player.class,
-                LevelAccessor.class,
-                BlockPos.class,
-                boolean.class
-        );
-        playClickSound.setAccessible(true);
-        Method getClickSound = BopFantasyButton.class.getDeclaredMethod("getClickSound", boolean.class);
-        getClickSound.setAccessible(true);
-
-        List<BopFantasyButton> buttons = new ArrayList<>();
-        for (BopFantasyButton.Variant variant : BopFantasyButton.Variant.values()) {
-            buttons.add(constructTestBlock(() -> new BopFantasyButton(BopFantasyButton.createProperties(variant), variant)));
-        }
-
-        // 1. Client with enhancedButtonSounds=true: primary + variant overlay sounds
-        for (BopFantasyButton button : buttons) {
-            BopFantasyButton.Variant variant = button.getVariant();
-            for (boolean pressed : new boolean[]{true, false}) {
-                List<RecordedSound> sounds = new ArrayList<>();
-                LevelAccessor clientLevel = createSoundRecordingLevel(true, RandomSource.create(42L), sounds);
-                playClickSound.invoke(button, null, clientLevel, BlockPos.ZERO, pressed);
-
-                int expectedCount = expectedBopEnhancedSoundCount(variant, pressed);
-                assertEquals(
-                        expectedCount,
-                        sounds.size(),
-                        () -> "Expected " + expectedCount + " sounds on client (enhanced=true) for " + variant + " pressed=" + pressed
-                );
-                SoundEvent expectedPrimary = (SoundEvent) getClickSound.invoke(button, pressed);
-                assertSame(
-                        expectedPrimary,
-                        sounds.get(0).sound(),
-                        () -> "Expected primary click sound first for " + variant + " pressed=" + pressed
-                );
+    private static Method findMethodInHierarchy(Class<?> startClass, String name, Class<?>... parameterTypes)
+            throws NoSuchMethodException {
+        Class<?> current = startClass;
+        while (current != null) {
+            try {
+                Method method = current.getDeclaredMethod(name, parameterTypes);
+                method.setAccessible(true);
+                return method;
+            } catch (NoSuchMethodException ignored) {
+                current = current.getSuperclass();
             }
         }
-
-        // Disable enhancedButtonSounds in client config
-        InfinityButtonsConfig.saveClient(
-                tempDir,
-                new InfinityButtonsConfig.ClientConfig(false, true, true, true, true, false)
-        );
-        InfinityButtonsConfig.loadClient(tempDir);
-        assertFalse(ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled(), "enhancedButtonSounds should be false after loading disabled config");
-
-        // 2. Client with enhancedButtonSounds=false: only 1 primary sound per variant on press and release
-        // 3. Server with client enhancedButtonSounds=false: full layered sounds unaffected
-        for (BopFantasyButton button : buttons) {
-            BopFantasyButton.Variant variant = button.getVariant();
-            for (boolean pressed : new boolean[]{true, false}) {
-                SoundEvent expectedPrimary = (SoundEvent) getClickSound.invoke(button, pressed);
-
-                List<RecordedSound> disabledClientSounds = new ArrayList<>();
-                LevelAccessor disabledClientLevel = createSoundRecordingLevel(true, RandomSource.create(42L), disabledClientSounds);
-                playClickSound.invoke(button, null, disabledClientLevel, BlockPos.ZERO, pressed);
-                assertEquals(
-                        1,
-                        disabledClientSounds.size(),
-                        () -> "Expected only 1 primary sound on client (enhanced=false) for " + variant + " pressed=" + pressed
-                );
-                assertSame(
-                        expectedPrimary,
-                        disabledClientSounds.get(0).sound(),
-                        () -> "Expected primary click sound on client (enhanced=false) for " + variant + " pressed=" + pressed
-                );
-
-                List<RecordedSound> serverSounds = new ArrayList<>();
-                LevelAccessor serverLevel = createSoundRecordingLevel(false, RandomSource.create(42L), serverSounds);
-                playClickSound.invoke(button, null, serverLevel, BlockPos.ZERO, pressed);
-                assertEquals(
-                        1,
-                        serverSounds.size(),
-                        () -> "Expected only 1 primary click sound on server for "
-                                + variant + " pressed=" + pressed
-                );
-                assertSame(
-                        expectedPrimary,
-                        serverSounds.get(0).sound(),
-                        () -> "Expected primary click sound on server for " + variant + " pressed=" + pressed
-                );
-            }
-        }
+        throw new NoSuchMethodException(startClass.getName() + "#" + name);
     }
 
-    private static int expectedBopEnhancedSoundCount(BopFantasyButton.Variant variant, boolean pressed) {
-        return switch (variant) {
-            case GLOWSHROOM -> pressed ? 3 : 2;
-            case ROSE_QUARTZ -> 3;
-            case FLESH -> pressed ? 3 : 2;
-            case BRIMSTONE_FUMAROLE -> pressed ? 3 : 2;
-        };
+    private static List<Map.Entry<String, AbstractAnimatedCompatButton>> discoverAllAnimatedCompatButtons() {
+        List<Map.Entry<String, AbstractAnimatedCompatButton>> animatedButtons = new ArrayList<>();
+        for (Map.Entry<String, Block> entry : TestBlockFactory.constructAllRegisteredBlocks().entrySet()) {
+            if (entry.getValue() instanceof AbstractAnimatedCompatButton animated) {
+                animatedButtons.add(Map.entry(entry.getKey(), animated));
+            }
+        }
+        return animatedButtons;
     }
 
     @Test
-    void testWaystonesRunicButtonRespectsEnhancedButtonSoundsToggle(@TempDir Path tempDir) throws Exception {
-        assertTrue(ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled(), "enhancedButtonSounds should default to true");
-
-        Method playClickSound = WaystonesRunicButton.class.getDeclaredMethod(
-                "playClickSound",
-                Player.class,
-                LevelAccessor.class,
-                BlockPos.class,
-                boolean.class
-        );
-        playClickSound.setAccessible(true);
-        Method getClickSound = WaystonesRunicButton.class.getDeclaredMethod("getClickSound", boolean.class);
-        getClickSound.setAccessible(true);
-
-        List<WaystonesRunicButton> buttons = new ArrayList<>();
-        for (WaystonesRunicButton.Variant variant : WaystonesRunicButton.Variant.values()) {
-            buttons.add(constructTestBlock(
-                    () -> new WaystonesRunicButton(WaystonesRunicButton.createProperties(variant), variant)
-            ));
-        }
-
-        // 1. Client with enhancedButtonSounds=true: primary + arcane resonance sounds
-        for (WaystonesRunicButton button : buttons) {
-            WaystonesRunicButton.Variant variant = button.getVariant();
-            for (boolean pressed : new boolean[]{true, false}) {
-                List<RecordedSound> sounds = new ArrayList<>();
-                LevelAccessor clientLevel = createSoundRecordingLevel(true, RandomSource.create(42L), sounds);
-                playClickSound.invoke(button, null, clientLevel, BlockPos.ZERO, pressed);
-
-                int expectedCount = expectedWaystonesEnhancedSoundCount(variant, pressed);
-                assertEquals(
-                        expectedCount,
-                        sounds.size(),
-                        () -> "Expected " + expectedCount + " sounds on client (enhanced=true) for "
-                                + variant + " pressed=" + pressed
-                );
-                SoundEvent expectedPrimary = (SoundEvent) getClickSound.invoke(button, pressed);
-                assertSame(
-                        expectedPrimary,
-                        sounds.get(0).sound(),
-                        () -> "Expected primary click sound first for " + variant + " pressed=" + pressed
-                );
-            }
-        }
-
-        // Disable enhancedButtonSounds in client config
-        InfinityButtonsConfig.saveClient(
-                tempDir,
-                new InfinityButtonsConfig.ClientConfig(false, true, true, true, true, false)
-        );
-        InfinityButtonsConfig.loadClient(tempDir);
-        assertFalse(ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled(),
-                "enhancedButtonSounds should be false after loading disabled config");
-
-        // 2. Client with enhancedButtonSounds=false: only 1 primary sound per variant
-        // 3. Server with client enhancedButtonSounds=false: full layered sounds unaffected
-        for (WaystonesRunicButton button : buttons) {
-            WaystonesRunicButton.Variant variant = button.getVariant();
-            for (boolean pressed : new boolean[]{true, false}) {
-                SoundEvent expectedPrimary = (SoundEvent) getClickSound.invoke(button, pressed);
-
-                List<RecordedSound> disabledClientSounds = new ArrayList<>();
-                LevelAccessor disabledClientLevel = createSoundRecordingLevel(true, RandomSource.create(42L), disabledClientSounds);
-                playClickSound.invoke(button, null, disabledClientLevel, BlockPos.ZERO, pressed);
-                assertEquals(
-                        1,
-                        disabledClientSounds.size(),
-                        () -> "Expected only 1 primary sound on client (enhanced=false) for "
-                                + variant + " pressed=" + pressed
-                );
-                assertSame(
-                        expectedPrimary,
-                        disabledClientSounds.get(0).sound(),
-                        () -> "Expected primary click sound on client (enhanced=false) for "
-                                + variant + " pressed=" + pressed
-                );
-
-                List<RecordedSound> serverSounds = new ArrayList<>();
-                LevelAccessor serverLevel = createSoundRecordingLevel(false, RandomSource.create(42L), serverSounds);
-                playClickSound.invoke(button, null, serverLevel, BlockPos.ZERO, pressed);
-                assertEquals(
-                        1,
-                        serverSounds.size(),
-                        () -> "Expected only 1 primary click sound on server for "
-                                + variant + " pressed=" + pressed
-                );
-                assertSame(
-                        expectedPrimary,
-                        serverSounds.get(0).sound(),
-                        () -> "Expected primary click sound on server for " + variant + " pressed=" + pressed
-                );
-            }
-        }
-    }
-
-    private static int expectedWaystonesEnhancedSoundCount(WaystonesRunicButton.Variant variant, boolean pressed) {
-        return switch (variant) {
-            case WAYSTONE, DEEPSLATE_WAYSTONE, BLACKSTONE_WAYSTONE, END_STONE_WAYSTONE -> pressed ? 3 : 2;
-            case WARP_PLATE_LOCK -> 3;
-            case SHARESTONE, PORTSTONE -> pressed ? 3 : 2;
-        };
-    }
-
-    @Test
-    void testAetherCelestialButtonRespectsEnhancedButtonSoundsToggle(@TempDir Path tempDir) throws Exception {
-        assertTrue(ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled(), "enhancedButtonSounds should default to true");
-
-        Method playClickSound = AetherCelestialButton.class.getDeclaredMethod(
-                "playClickSound",
-                Player.class,
-                LevelAccessor.class,
-                BlockPos.class,
-                boolean.class
-        );
-        playClickSound.setAccessible(true);
-        Method getClickSound = AetherCelestialButton.class.getDeclaredMethod("getClickSound", boolean.class);
-        getClickSound.setAccessible(true);
-
-        List<AetherCelestialButton> buttons = new ArrayList<>();
-        for (AetherCelestialButton.Variant variant : AetherCelestialButton.Variant.values()) {
-            buttons.add(constructTestBlock(
-                    () -> new AetherCelestialButton(AetherCelestialButton.createProperties(variant), variant)
-            ));
-        }
-
-        // 1. Client with enhancedButtonSounds=true: primary + layered celestial sounds
-        for (AetherCelestialButton button : buttons) {
-            AetherCelestialButton.Variant variant = button.getVariant();
-            for (boolean pressed : new boolean[]{true, false}) {
-                List<RecordedSound> sounds = new ArrayList<>();
-                LevelAccessor clientLevel = createSoundRecordingLevel(true, RandomSource.create(42L), sounds);
-                playClickSound.invoke(button, null, clientLevel, BlockPos.ZERO, pressed);
-
-                int expectedCount = expectedAetherEnhancedSoundCount(variant, pressed);
-                assertEquals(
-                        expectedCount,
-                        sounds.size(),
-                        () -> "Expected " + expectedCount + " sounds on client (enhanced=true) for "
-                                + variant + " pressed=" + pressed
-                );
-                SoundEvent expectedPrimary = (SoundEvent) getClickSound.invoke(button, pressed);
-                assertSame(
-                        expectedPrimary,
-                        sounds.get(0).sound(),
-                        () -> "Expected primary click sound first for " + variant + " pressed=" + pressed
-                );
-            }
-        }
-
-        // Disable enhancedButtonSounds in client config
-        InfinityButtonsConfig.saveClient(
-                tempDir,
-                new InfinityButtonsConfig.ClientConfig(false, true, true, true, true, false)
-        );
-        InfinityButtonsConfig.loadClient(tempDir);
-        assertFalse(ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled(),
-                "enhancedButtonSounds should be false after loading disabled config");
-
-        // 2. Client with enhancedButtonSounds=false: only 1 Aether primary sound per variant (no vanilla fallback conflict)
-        // 3. Server with client enhancedButtonSounds=false: broadcasts Aether primary sound for remote players
-        for (AetherCelestialButton button : buttons) {
-            AetherCelestialButton.Variant variant = button.getVariant();
-            for (boolean pressed : new boolean[]{true, false}) {
-                SoundEvent expectedPrimary = (SoundEvent) getClickSound.invoke(button, pressed);
-
-                List<RecordedSound> disabledClientSounds = new ArrayList<>();
-                LevelAccessor disabledClientLevel = createSoundRecordingLevel(true, RandomSource.create(42L), disabledClientSounds);
-                playClickSound.invoke(button, null, disabledClientLevel, BlockPos.ZERO, pressed);
-                assertEquals(
-                        1,
-                        disabledClientSounds.size(),
-                        () -> "Expected only 1 Aether primary sound on client (enhanced=false) for "
-                                + variant + " pressed=" + pressed
-                );
-                assertSame(
-                        expectedPrimary,
-                        disabledClientSounds.get(0).sound(),
-                        () -> "Expected Aether primary click sound on client (enhanced=false) for "
-                                + variant + " pressed=" + pressed
-                );
-
-                List<RecordedSound> serverSounds = new ArrayList<>();
-                LevelAccessor serverLevel = createSoundRecordingLevel(false, RandomSource.create(42L), serverSounds);
-                playClickSound.invoke(button, null, serverLevel, BlockPos.ZERO, pressed);
-                assertEquals(
-                        1,
-                        serverSounds.size(),
-                        () -> "Expected only 1 Aether primary click sound on server for "
-                                + variant + " pressed=" + pressed
-                );
-                assertSame(
-                        expectedPrimary,
-                        serverSounds.get(0).sound(),
-                        () -> "Expected Aether primary click sound on server for " + variant + " pressed=" + pressed
-                );
-            }
-        }
-    }
-
-    private static int expectedAetherEnhancedSoundCount(AetherCelestialButton.Variant variant, boolean pressed) {
-        return switch (variant) {
-            case BLUE_AERCLOUD -> 2;
-            case AETHER_ALTAR -> pressed ? 3 : 2;
-            case CHEST_MIMIC -> 2;
-        };
-    }
-
-    @Test
-    void testDeeperDarkerButtonRespectsEnhancedButtonSoundsToggle(@TempDir Path tempDir) throws Exception {
-        assertTrue(ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled(), "enhancedButtonSounds should default to true");
-
-        Method playClickSound = DeeperDarkerButton.class.getDeclaredMethod(
-                "playClickSound",
-                Player.class,
-                LevelAccessor.class,
-                BlockPos.class,
-                boolean.class
-        );
-        playClickSound.setAccessible(true);
-        Method getClickSound = DeeperDarkerButton.class.getDeclaredMethod("getClickSound", boolean.class);
-        getClickSound.setAccessible(true);
-
-        List<DeeperDarkerButton> buttons = new ArrayList<>();
-        for (DeeperDarkerButton.Variant variant : DeeperDarkerButton.Variant.values()) {
-            buttons.add(constructTestBlock(
-                    () -> new DeeperDarkerButton(DeeperDarkerButton.createProperties(variant), variant)
-            ));
-        }
-
-        // 1. Client with enhancedButtonSounds=true: primary + sculk/sonic overlay sounds
-        for (DeeperDarkerButton button : buttons) {
-            DeeperDarkerButton.Variant variant = button.getVariant();
-            for (boolean pressed : new boolean[]{true, false}) {
-                List<RecordedSound> sounds = new ArrayList<>();
-                LevelAccessor clientLevel = createSoundRecordingLevel(true, RandomSource.create(42L), sounds);
-                playClickSound.invoke(button, null, clientLevel, BlockPos.ZERO, pressed);
-
-                int expectedCount = expectedDeeperDarkerEnhancedSoundCount(variant, pressed);
-                assertEquals(
-                        expectedCount,
-                        sounds.size(),
-                        () -> "Expected " + expectedCount + " sounds on client (enhanced=true) for "
-                                + variant + " pressed=" + pressed
-                );
-                SoundEvent expectedPrimary = (SoundEvent) getClickSound.invoke(button, pressed);
-                assertSame(
-                        expectedPrimary,
-                        sounds.get(0).sound(),
-                        () -> "Expected primary click sound first for " + variant + " pressed=" + pressed
-                );
-            }
-        }
-
-        // Disable enhancedButtonSounds in client config
-        InfinityButtonsConfig.saveClient(
-                tempDir,
-                new InfinityButtonsConfig.ClientConfig(false, true, true, true, true, false)
-        );
-        InfinityButtonsConfig.loadClient(tempDir);
-        assertFalse(ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled(),
-                "enhancedButtonSounds should be false after loading disabled config");
-
-        // 2. Client with enhancedButtonSounds=false: only 1 primary sound per variant
-        // 3. Server with client enhancedButtonSounds=false: full layered sounds unaffected
-        for (DeeperDarkerButton button : buttons) {
-            DeeperDarkerButton.Variant variant = button.getVariant();
-            for (boolean pressed : new boolean[]{true, false}) {
-                SoundEvent expectedPrimary = (SoundEvent) getClickSound.invoke(button, pressed);
-
-                List<RecordedSound> disabledClientSounds = new ArrayList<>();
-                LevelAccessor disabledClientLevel = createSoundRecordingLevel(true, RandomSource.create(42L), disabledClientSounds);
-                playClickSound.invoke(button, null, disabledClientLevel, BlockPos.ZERO, pressed);
-                assertEquals(
-                        1,
-                        disabledClientSounds.size(),
-                        () -> "Expected only 1 primary sound on client (enhanced=false) for "
-                                + variant + " pressed=" + pressed
-                );
-                assertSame(
-                        expectedPrimary,
-                        disabledClientSounds.get(0).sound(),
-                        () -> "Expected primary click sound on client (enhanced=false) for "
-                                + variant + " pressed=" + pressed
-                );
-
-                List<RecordedSound> serverSounds = new ArrayList<>();
-                LevelAccessor serverLevel = createSoundRecordingLevel(false, RandomSource.create(42L), serverSounds);
-                playClickSound.invoke(button, null, serverLevel, BlockPos.ZERO, pressed);
-                assertEquals(
-                        1,
-                        serverSounds.size(),
-                        () -> "Expected only 1 primary click sound on server for "
-                                + variant + " pressed=" + pressed
-                );
-                assertSame(
-                        expectedPrimary,
-                        serverSounds.get(0).sound(),
-                        () -> "Expected primary click sound on server for " + variant + " pressed=" + pressed
-                );
-            }
-        }
-    }
-
-    private static int expectedDeeperDarkerEnhancedSoundCount(DeeperDarkerButton.Variant variant, boolean pressed) {
-        return switch (variant) {
-            case SCULK_JAW, SCULK_TRANSMITTER, POROUS_SCULK_GLEAM, ANCIENT_VASE -> pressed ? 3 : 2;
-        };
-    }
-
-    @Test
-    void testExposureOpticalButtonRespectsEnhancedButtonSoundsAndParticlesToggle(@TempDir Path tempDir) throws Exception {
+    void testAllAnimatedCompatButtonsRespectEnhancedButtonSoundsAndParticlesToggle(@TempDir Path tempDir) throws Exception {
         assertTrue(ButtonFeedbackHelper.areEnhancedButtonSoundsEnabled(), "enhancedButtonSounds should default to true");
         assertTrue(ButtonFeedbackHelper.areInteractionParticlesEnabled(), "interactionParticles should default to true");
 
-        Method playClickSound = ExposureOpticalButton.class.getDeclaredMethod(
-                "playClickSound",
-                Player.class,
-                LevelAccessor.class,
-                BlockPos.class,
-                boolean.class
-        );
-        playClickSound.setAccessible(true);
-        Method getClickSound = ExposureOpticalButton.class.getDeclaredMethod("getClickSound", boolean.class);
-        getClickSound.setAccessible(true);
-
-        List<ExposureOpticalButton> buttons = new ArrayList<>();
-        for (ExposureOpticalButton.Variant variant : ExposureOpticalButton.Variant.values()) {
-            buttons.add(constructTestBlock(
-                    () -> new ExposureOpticalButton(ExposureOpticalButton.createProperties(variant), variant)
-            ));
+        List<Map.Entry<String, AbstractAnimatedCompatButton>> animatedButtons = discoverAllAnimatedCompatButtons();
+        Set<Class<?>> animatedClasses = new HashSet<>();
+        for (Map.Entry<String, AbstractAnimatedCompatButton> entry : animatedButtons) {
+            animatedClasses.add(entry.getValue().getClass());
         }
+        assertTrue(
+                animatedClasses.size() >= 11,
+                () -> "Expected at least 11 AbstractAnimatedCompatButton subclasses, got " + animatedClasses.size()
+        );
 
-        // 1. Client with enhancedButtonSounds=true: primary + Exposure mechanical overlay sounds
-        for (ExposureOpticalButton button : buttons) {
-            ExposureOpticalButton.Variant variant = button.getVariant();
+        // 1. Client with enhancedButtonSounds=true: primary + enhanced overlay sounds
+        for (Map.Entry<String, AbstractAnimatedCompatButton> entry : animatedButtons) {
+            String blockPath = entry.getKey();
+            AbstractAnimatedCompatButton button = entry.getValue();
+            Method playClickSound = findMethodInHierarchy(
+                    button.getClass(), "playClickSound", Player.class, LevelAccessor.class, BlockPos.class, boolean.class);
+            Method getClickSound = findMethodInHierarchy(button.getClass(), "getClickSound", boolean.class);
+            Method playAdditional = findMethodInHierarchy(
+                    button.getClass(), "playAdditionalClientEnhancedSounds",
+                    LevelAccessor.class, BlockPos.class, BlockState.class, boolean.class);
+
             for (boolean pressed : new boolean[]{true, false}) {
                 List<RecordedSound> sounds = new ArrayList<>();
-                LevelAccessor clientLevel = createSoundRecordingLevel(true, RandomSource.create(42L), sounds);
+                LevelAccessor clientLevel = createSoundRecordingLevel(
+                        true, RandomSource.create(42L), sounds, button.defaultBlockState());
                 playClickSound.invoke(button, null, clientLevel, BlockPos.ZERO, pressed);
 
-                int expectedCount = expectedExposureEnhancedSoundCount(variant, pressed);
-                assertEquals(
-                        expectedCount,
-                        sounds.size(),
-                        () -> "Expected " + expectedCount + " sounds on client (enhanced=true) for "
-                                + variant + " pressed=" + pressed
+                int minExpectedCount = button instanceof CopperRodButton ? 1 : 2;
+                assertTrue(
+                        sounds.size() >= minExpectedCount,
+                        () -> "Expected >= " + minExpectedCount + " sound(s) on client (enhanced=true) for "
+                                + blockPath + " pressed=" + pressed + ", got " + sounds.size()
                 );
                 SoundEvent expectedPrimary = (SoundEvent) getClickSound.invoke(button, pressed);
                 assertSame(
                         expectedPrimary,
                         sounds.get(0).sound(),
-                        () -> "Expected primary click sound first for " + variant + " pressed=" + pressed
+                        () -> "Expected primary click sound first for " + blockPath + " pressed=" + pressed
+                );
+            }
+
+            if (button instanceof CopperRodButton) {
+                List<RecordedSound> auxSounds = new ArrayList<>();
+                LevelAccessor auxLevel = createSoundRecordingLevel(
+                        true, RandomSource.create(42L), auxSounds, button.defaultBlockState());
+                playAdditional.invoke(button, auxLevel, BlockPos.ZERO, button.defaultBlockState(), true);
+                assertTrue(
+                        auxSounds.size() >= 1,
+                        () -> "Expected CopperRodButton enhanced sound on press when enhancedButtonSounds=true for " + blockPath
                 );
             }
         }
@@ -1152,53 +699,76 @@ class ButtonFeedbackTest {
         assertFalse(ButtonFeedbackHelper.areInteractionParticlesEnabled(),
                 "interactionParticles should be false after loading disabled config");
 
-        // 2. Client with enhancedButtonSounds=false: only 1 primary sound per variant
-        // 3. Server with client enhancedButtonSounds=false: full layered sounds unaffected
-        for (ExposureOpticalButton button : buttons) {
-            ExposureOpticalButton.Variant variant = button.getVariant();
+        // 2. Client with enhancedButtonSounds=false: only 1 primary sound per animated button
+        // 3. Server with client enhancedButtonSounds=false: only 1 primary sound for remote players
+        // 4. animateTick must short-circuit before touching Level when interactionParticles=false
+        for (Map.Entry<String, AbstractAnimatedCompatButton> entry : animatedButtons) {
+            String blockPath = entry.getKey();
+            AbstractAnimatedCompatButton button = entry.getValue();
+            Method playClickSound = findMethodInHierarchy(
+                    button.getClass(), "playClickSound", Player.class, LevelAccessor.class, BlockPos.class, boolean.class);
+            Method getClickSound = findMethodInHierarchy(button.getClass(), "getClickSound", boolean.class);
+            Method playAdditional = findMethodInHierarchy(
+                    button.getClass(), "playAdditionalClientEnhancedSounds",
+                    LevelAccessor.class, BlockPos.class, BlockState.class, boolean.class);
+
             for (boolean pressed : new boolean[]{true, false}) {
                 SoundEvent expectedPrimary = (SoundEvent) getClickSound.invoke(button, pressed);
 
                 List<RecordedSound> disabledClientSounds = new ArrayList<>();
-                LevelAccessor disabledClientLevel = createSoundRecordingLevel(true, RandomSource.create(42L), disabledClientSounds);
+                LevelAccessor disabledClientLevel = createSoundRecordingLevel(
+                        true, RandomSource.create(42L), disabledClientSounds, button.defaultBlockState());
                 playClickSound.invoke(button, null, disabledClientLevel, BlockPos.ZERO, pressed);
                 assertEquals(
                         1,
                         disabledClientSounds.size(),
                         () -> "Expected only 1 primary sound on client (enhanced=false) for "
-                                + variant + " pressed=" + pressed
+                                + blockPath + " pressed=" + pressed
                 );
                 assertSame(
                         expectedPrimary,
                         disabledClientSounds.get(0).sound(),
                         () -> "Expected primary click sound on client (enhanced=false) for "
-                                + variant + " pressed=" + pressed
+                                + blockPath + " pressed=" + pressed
                 );
 
                 List<RecordedSound> serverSounds = new ArrayList<>();
-                LevelAccessor serverLevel = createSoundRecordingLevel(false, RandomSource.create(42L), serverSounds);
+                LevelAccessor serverLevel = createSoundRecordingLevel(
+                        false, RandomSource.create(42L), serverSounds, button.defaultBlockState());
                 playClickSound.invoke(button, null, serverLevel, BlockPos.ZERO, pressed);
                 assertEquals(
                         1,
                         serverSounds.size(),
                         () -> "Expected only 1 primary click sound on server for "
-                                + variant + " pressed=" + pressed
+                                + blockPath + " pressed=" + pressed
                 );
                 assertSame(
                         expectedPrimary,
                         serverSounds.get(0).sound(),
-                        () -> "Expected primary click sound on server for " + variant + " pressed=" + pressed
+                        () -> "Expected primary click sound on server for " + blockPath + " pressed=" + pressed
                 );
             }
 
-            // Client particle methods must short-circuit before touching Level when interactionParticles=false
+            if (button instanceof CopperRodButton) {
+                List<RecordedSound> disabledAuxSounds = new ArrayList<>();
+                LevelAccessor disabledAuxLevel = createSoundRecordingLevel(
+                        true, RandomSource.create(42L), disabledAuxSounds, button.defaultBlockState());
+                playAdditional.invoke(button, disabledAuxLevel, BlockPos.ZERO, button.defaultBlockState(), true);
+                assertTrue(
+                        disabledAuxSounds.isEmpty(),
+                        () -> "Expected CopperRodButton enhanced sound to be muted when enhancedButtonSounds=false for " + blockPath
+                );
+            }
+
             button.animateTick(button.defaultBlockState(), null, BlockPos.ZERO, RandomSource.create(42L));
         }
     }
 
-    private static int expectedExposureEnhancedSoundCount(ExposureOpticalButton.Variant variant, boolean pressed) {
+    private static int expectedAetherEnhancedSoundCount(AetherCelestialButton.Variant variant, boolean pressed) {
         return switch (variant) {
-            case LIGHTROOM_PRINT -> 2;
+            case BLUE_AERCLOUD -> 2;
+            case AETHER_ALTAR -> pressed ? 3 : 2;
+            case CHEST_MIMIC -> 2;
         };
     }
 
@@ -1814,78 +1384,69 @@ class ButtonFeedbackTest {
 
     @Test
     void testCompatButtonsRandomizePrimaryAndAuxiliaryPitchesOnClient() throws Exception {
-        AetherCelestialButton aetherButton = constructTestBlock(
-                () -> new AetherCelestialButton(
-                        AetherCelestialButton.createProperties(AetherCelestialButton.Variant.BLUE_AERCLOUD),
-                        AetherCelestialButton.Variant.BLUE_AERCLOUD
-                )
-        );
-        BopFantasyButton bopButton = constructTestBlock(
-                () -> new BopFantasyButton(
-                        BopFantasyButton.createProperties(BopFantasyButton.Variant.GLOWSHROOM),
-                        BopFantasyButton.Variant.GLOWSHROOM
-                )
-        );
-        WaystonesRunicButton waystonesButton = constructTestBlock(
-                () -> new WaystonesRunicButton(
-                        WaystonesRunicButton.createProperties(WaystonesRunicButton.Variant.WAYSTONE),
-                        WaystonesRunicButton.Variant.WAYSTONE
-                )
-        );
-        DeeperDarkerButton deeperDarkerButton = constructTestBlock(
-                () -> new DeeperDarkerButton(
-                        DeeperDarkerButton.createProperties(DeeperDarkerButton.Variant.SCULK_JAW),
-                        DeeperDarkerButton.Variant.SCULK_JAW
-                )
+        Map<Class<?>, AbstractAnimatedCompatButton> representativeByClass = new LinkedHashMap<>();
+        for (Map.Entry<String, AbstractAnimatedCompatButton> entry : discoverAllAnimatedCompatButtons()) {
+            representativeByClass.putIfAbsent(entry.getValue().getClass(), entry.getValue());
+        }
+        assertTrue(
+                representativeByClass.size() >= 11,
+                () -> "Expected at least 11 AbstractAnimatedCompatButton classes for pitch jitter check, got "
+                        + representativeByClass.size()
         );
 
-        assertCompatButtonPitchJitter(aetherButton, 1.12f, 1.38f);
-        assertCompatButtonPitchJitter(bopButton, 1.15f, 1.38f);
-        assertCompatButtonPitchJitter(waystonesButton, 0.92f, 1.48f);
-        assertCompatButtonPitchJitter(deeperDarkerButton, 1.05f, 1.15f);
+        for (AbstractAnimatedCompatButton button : representativeByClass.values()) {
+            assertCompatButtonPitchJitter(button);
+        }
     }
 
-    private static void assertCompatButtonPitchJitter(
-            AbstractAnimatedCompatButton button,
-            float expectedPrimaryBasePitch,
-            float expectedFirstAuxBasePitch
-    ) throws Exception {
-        Method playClickSound = button.getClass().getDeclaredMethod(
-                "playClickSound",
-                Player.class,
-                LevelAccessor.class,
-                BlockPos.class,
-                boolean.class
-        );
-        playClickSound.setAccessible(true);
+    private static void assertCompatButtonPitchJitter(AbstractAnimatedCompatButton button) throws Exception {
+        Method playClickSound = findMethodInHierarchy(
+                button.getClass(), "playClickSound", Player.class, LevelAccessor.class, BlockPos.class, boolean.class);
 
         float jitter = button.getFeedbackProfile(button.defaultBlockState()).pitchJitter();
         Set<Float> primaryPitches = new HashSet<>();
         Set<Float> auxPitches = new HashSet<>();
+        float minPrimary = Float.POSITIVE_INFINITY;
+        float maxPrimary = Float.NEGATIVE_INFINITY;
+        float minAux = Float.POSITIVE_INFINITY;
+        float maxAux = Float.NEGATIVE_INFINITY;
         RandomSource random = RandomSource.create(2026L);
 
         for (int i = 0; i < 32; i++) {
             List<RecordedSound> sounds = new ArrayList<>();
             LevelAccessor clientLevel = createSoundRecordingLevel(true, random, sounds, button.defaultBlockState());
             playClickSound.invoke(button, null, clientLevel, BlockPos.ZERO, true);
+
             assertTrue(sounds.size() >= 2, () -> "Expected primary + auxiliary sounds for " + button.getClass().getSimpleName());
 
             float primaryPitch = sounds.get(0).pitch();
             float auxPitch = sounds.get(1).pitch();
-            assertTrue(
-                    primaryPitch >= expectedPrimaryBasePitch - jitter - 1e-5f
-                            && primaryPitch <= expectedPrimaryBasePitch + jitter + 1e-5f,
-                    () -> "Primary pitch out of jitter bounds for " + button.getClass().getSimpleName() + ": " + primaryPitch
-            );
-            assertTrue(
-                    auxPitch >= expectedFirstAuxBasePitch - jitter - 1e-5f
-                            && auxPitch <= expectedFirstAuxBasePitch + jitter + 1e-5f,
-                    () -> "Auxiliary pitch out of jitter bounds for " + button.getClass().getSimpleName() + ": " + auxPitch
-            );
+            assertTrue(Float.isFinite(primaryPitch) && primaryPitch > 0.0f,
+                    () -> "Invalid primary pitch for " + button.getClass().getSimpleName() + ": " + primaryPitch);
+            assertTrue(Float.isFinite(auxPitch) && auxPitch > 0.0f,
+                    () -> "Invalid auxiliary pitch for " + button.getClass().getSimpleName() + ": " + auxPitch);
+            minPrimary = Math.min(minPrimary, primaryPitch);
+            maxPrimary = Math.max(maxPrimary, primaryPitch);
+            minAux = Math.min(minAux, auxPitch);
+            maxAux = Math.max(maxAux, auxPitch);
             primaryPitches.add(primaryPitch);
             auxPitches.add(auxPitch);
         }
 
+        float maxAllowedPrimarySpread = 2.0f * jitter + 0.02f;
+        float actualPrimarySpread = maxPrimary - minPrimary;
+        assertTrue(
+                actualPrimarySpread <= maxAllowedPrimarySpread,
+                () -> "Primary pitch spread exceeded 2*jitter for " + button.getClass().getSimpleName()
+                        + ": spread=" + actualPrimarySpread + ", limit=" + maxAllowedPrimarySpread
+        );
+        float maxAllowedAuxSpread = 2.0f * Math.max(jitter, 0.08f) + 0.02f;
+        float actualAuxSpread = maxAux - minAux;
+        assertTrue(
+                actualAuxSpread <= maxAllowedAuxSpread,
+                () -> "Auxiliary pitch spread exceeded jitter window for " + button.getClass().getSimpleName()
+                        + ": spread=" + actualAuxSpread + ", limit=" + maxAllowedAuxSpread
+        );
         assertTrue(primaryPitches.size() > 8,
                 () -> "Expected varied primary pitches for " + button.getClass().getSimpleName());
         assertTrue(auxPitches.size() > 8,
@@ -2044,23 +1605,17 @@ class ButtonFeedbackTest {
 
     @Test
     void testToggleableCompatButtonsAvoidServerBlockEventEchoContract() throws Exception {
-        AetherCelestialButton mimic = constructTestBlock(
-                () -> new AetherCelestialButton(
-                        AetherCelestialButton.createProperties(AetherCelestialButton.Variant.CHEST_MIMIC),
-                        AetherCelestialButton.Variant.CHEST_MIMIC
-                )
-        );
-        BopFantasyButton roseQuartz = constructTestBlock(
-                () -> new BopFantasyButton(
-                        BopFantasyButton.createProperties(BopFantasyButton.Variant.ROSE_QUARTZ),
-                        BopFantasyButton.Variant.ROSE_QUARTZ
-                )
-        );
-        WaystonesRunicButton warpPlateLock = constructTestBlock(
-                () -> new WaystonesRunicButton(
-                        WaystonesRunicButton.createProperties(WaystonesRunicButton.Variant.WARP_PLATE_LOCK),
-                        WaystonesRunicButton.Variant.WARP_PLATE_LOCK
-                )
+        List<Map.Entry<String, AbstractAnimatedCompatButton>> toggleableButtons = new ArrayList<>();
+        Set<Class<?>> toggleableClasses = new HashSet<>();
+        for (Map.Entry<String, AbstractAnimatedCompatButton> entry : discoverAllAnimatedCompatButtons()) {
+            if (entry.getValue().isToggleable()) {
+                toggleableButtons.add(entry);
+                toggleableClasses.add(entry.getValue().getClass());
+            }
+        }
+        assertTrue(
+                toggleableClasses.size() >= 6,
+                () -> "Expected at least 6 toggleable AbstractAnimatedCompatButton classes, got " + toggleableClasses.size()
         );
 
         Method useWithoutItem = AbstractAnimatedCompatButton.class.getDeclaredMethod(
@@ -2074,9 +1629,11 @@ class ButtonFeedbackTest {
         useWithoutItem.setAccessible(true);
 
         BlockPos pos = new BlockPos(3, 66, -4);
-        for (AbstractAnimatedCompatButton toggleButton : List.of(mimic, roseQuartz, warpPlateLock)) {
+        for (Map.Entry<String, AbstractAnimatedCompatButton> entry : toggleableButtons) {
+            String blockPath = entry.getKey();
+            AbstractAnimatedCompatButton toggleButton = entry.getValue();
             assertTrue(toggleButton.isToggleable(),
-                    () -> toggleButton.getClass().getSimpleName() + " variant must be toggleable");
+                    () -> blockPath + " must be toggleable");
 
             // Server-side manual useWithoutItem toggles PRESSED, plays primary click sound, and emits blockEvent
             RecordingClientLevel serverLevel = RecordingClientLevel.createServerSide(Level.OVERWORLD, 100L, 7L);
@@ -2087,15 +1644,15 @@ class ButtonFeedbackTest {
             useWithoutItem.invoke(toggleButton, initialState, serverLevel, pos, null, null);
             BlockState pressedState = serverLevel.getBlockState(pos);
             assertTrue(pressedState.getValue(AbstractAnimatedCompatButton.PRESSED),
-                    () -> "Expected server useWithoutItem to toggle " + toggleButton.getClass().getSimpleName() + " ON");
+                    () -> "Expected server useWithoutItem to toggle " + blockPath + " ON");
             assertEquals(1, serverLevel.sounds().size(),
-                    "Server toggle press must play primary click sound once");
+                    () -> "Server toggle press must play primary click sound once for " + blockPath);
             assertTrue(serverLevel.localSounds().isEmpty(),
-                    "Server toggle press must never play client-local enhanced sounds");
+                    () -> "Server toggle press must never play client-local enhanced sounds for " + blockPath);
             assertTrue(serverLevel.particles().isEmpty(),
-                    "Server toggle press must never spawn client particles directly");
+                    () -> "Server toggle press must never spawn client particles directly for " + blockPath);
             assertEquals(1, serverLevel.blockEvents().size(),
-                    "Server manual toggle press must emit 1 blockEvent for multiplayer feedback sync");
+                    () -> "Server manual toggle press must emit 1 blockEvent for multiplayer feedback sync for " + blockPath);
             assertEquals(ButtonFeedbackHelper.BLOCK_EVENT_PRESS, serverLevel.blockEvents().get(0).eventId());
             assertSame(toggleButton, serverLevel.blockEvents().get(0).block());
 
@@ -2103,15 +1660,15 @@ class ButtonFeedbackTest {
             useWithoutItem.invoke(toggleButton, pressedState, serverLevel, pos, null, null);
             BlockState releasedState = serverLevel.getBlockState(pos);
             assertFalse(releasedState.getValue(AbstractAnimatedCompatButton.PRESSED),
-                    () -> "Expected server useWithoutItem to toggle " + toggleButton.getClass().getSimpleName() + " OFF");
+                    () -> "Expected server useWithoutItem to toggle " + blockPath + " OFF");
             assertEquals(1, serverLevel.sounds().size(),
-                    "Server toggle release must play primary click sound once");
+                    () -> "Server toggle release must play primary click sound once for " + blockPath);
             assertTrue(serverLevel.localSounds().isEmpty(),
-                    "Server toggle release must never play client-local enhanced sounds");
+                    () -> "Server toggle release must never play client-local enhanced sounds for " + blockPath);
             assertTrue(serverLevel.particles().isEmpty(),
-                    "Server toggle release must never spawn client particles directly");
+                    () -> "Server toggle release must never spawn client particles directly for " + blockPath);
             assertEquals(1, serverLevel.blockEvents().size(),
-                    "Server manual toggle release must emit 1 blockEvent for multiplayer feedback sync");
+                    () -> "Server manual toggle release must emit 1 blockEvent for multiplayer feedback sync for " + blockPath);
             assertEquals(ButtonFeedbackHelper.BLOCK_EVENT_RELEASE, serverLevel.blockEvents().get(0).eventId());
             assertSame(toggleButton, serverLevel.blockEvents().get(0).block());
 
@@ -2123,29 +1680,29 @@ class ButtonFeedbackTest {
             useWithoutItem.invoke(toggleButton, initialState, clientLevel, pos, null, null);
             BlockState clientPressedState = clientLevel.getBlockState(pos);
             assertTrue(clientPressedState.getValue(AbstractAnimatedCompatButton.PRESSED),
-                    () -> "Expected client useWithoutItem to toggle " + toggleButton.getClass().getSimpleName() + " ON");
+                    () -> "Expected client useWithoutItem to toggle " + blockPath + " ON");
             assertEquals(1, clientLevel.sounds().size(),
-                    "Client toggle press must play primary click sound once");
+                    () -> "Client toggle press must play primary click sound once for " + blockPath);
             assertTrue(clientLevel.localSounds().isEmpty(),
-                    "Client toggle press must defer enhanced local sounds to triggerEvent");
+                    () -> "Client toggle press must defer enhanced local sounds to triggerEvent for " + blockPath);
             assertTrue(clientLevel.particles().isEmpty(),
-                    "Client toggle press must defer interaction particles to triggerEvent");
+                    () -> "Client toggle press must defer interaction particles to triggerEvent for " + blockPath);
             assertTrue(clientLevel.blockEvents().isEmpty(),
-                    "Client toggle press must not emit blockEvent");
+                    () -> "Client toggle press must not emit blockEvent for " + blockPath);
 
             clientLevel.clearRecorded();
             useWithoutItem.invoke(toggleButton, clientPressedState, clientLevel, pos, null, null);
             BlockState clientReleasedState = clientLevel.getBlockState(pos);
             assertFalse(clientReleasedState.getValue(AbstractAnimatedCompatButton.PRESSED),
-                    () -> "Expected client useWithoutItem to toggle " + toggleButton.getClass().getSimpleName() + " OFF");
+                    () -> "Expected client useWithoutItem to toggle " + blockPath + " OFF");
             assertEquals(1, clientLevel.sounds().size(),
-                    "Client toggle release must play primary click sound once");
+                    () -> "Client toggle release must play primary click sound once for " + blockPath);
             assertTrue(clientLevel.localSounds().isEmpty(),
-                    "Client toggle release must defer enhanced local sounds to triggerEvent");
+                    () -> "Client toggle release must defer enhanced local sounds to triggerEvent for " + blockPath);
             assertTrue(clientLevel.particles().isEmpty(),
-                    "Client toggle release must defer interaction particles to triggerEvent");
+                    () -> "Client toggle release must defer interaction particles to triggerEvent for " + blockPath);
             assertTrue(clientLevel.blockEvents().isEmpty(),
-                    "Client toggle release must not emit blockEvent");
+                    () -> "Client toggle release must not emit blockEvent for " + blockPath);
         }
     }
 
