@@ -539,64 +539,19 @@ if (isNeoForge) {
                 }
             }
 
-            def parseCompatFallbacks = { File logFile ->
-                def fallbacks = [] as LinkedHashSet<String>
-                if (logFile.isFile()) {
-                    def fallbackMatcher = (logFile.getText('UTF-8') =~ /\[IB_COMPAT_FALLBACK\]\s+test=([^\s]+)\s+missingMods=([^\s]+)/)
-                    while (fallbackMatcher.find()) {
-                        fallbacks.add("${fallbackMatcher.group(1)} (missing: ${fallbackMatcher.group(2)})")
-                    }
-                }
-                return fallbacks
-            }
-
             if (!xmlCandidates.isEmpty()) {
-                def factory = javax.xml.parsers.DocumentBuilderFactory.newInstance()
-                int totalTests = 0
-                int modTests = 0
-                int totalFailures = 0
-                int totalErrors = 0
-                int totalSkipped = 0
-                int modSkipped = 0
-                for (File xmlFile : xmlCandidates.sort { it.path }) {
-                    def doc = factory.newDocumentBuilder().parse(xmlFile)
-                    def testcases = doc.getElementsByTagName('testcase')
-                    totalTests += testcases.length
-                    for (int i = 0; i < testcases.length; i++) {
-                        def testcaseNode = testcases.item(i)
-                        def attrs = testcaseNode.attributes
-                        def testName = (attrs?.getNamedItem('name')?.nodeValue ?: '').toLowerCase(Locale.ROOT)
-                        def className = (attrs?.getNamedItem('classname')?.nodeValue ?: '').toLowerCase(Locale.ROOT)
-                        boolean isModTest = testName.startsWith("${modNamespace}:") || className.startsWith("${modNamespace}:")
-                        if (isModTest) {
-                            modTests++
-                        }
-                        if (testcaseNode instanceof org.w3c.dom.Element
-                                && ((org.w3c.dom.Element) testcaseNode).getElementsByTagName('skipped').length > 0) {
-                            totalSkipped++
-                            if (isModTest) {
-                                modSkipped++
-                            }
-                        }
-                    }
-                    totalFailures += doc.getElementsByTagName('failure').length
-                    totalErrors += doc.getElementsByTagName('error').length
-                }
-                def reportSummary = xmlCandidates.collect { it.absolutePath }.join(', ')
-                if (totalFailures > 0 || totalErrors > 0) {
-                    throw new GradleException("NeoForge GameTest run (${targetLabel}) failed: modTests=${modTests}, expected=${expectedCount}, totalTests=${totalTests}, failures=${totalFailures}, errors=${totalErrors}, skipped=${modSkipped}/${totalSkipped} (report: ${reportSummary})")
-                }
-                if (modSkipped > 0) {
-                    throw new GradleException("NeoForge GameTest run (${targetLabel}) skipped ${modSkipped} mod test(s) (totalSkipped=${totalSkipped}, modTests=${modTests}, expected=${expectedCount}, report: ${reportSummary})")
-                }
-                if (modTests != expectedCount) {
-                    throw new GradleException("NeoForge GameTest run (${targetLabel}) executed unexpected mod test count: modTests=${modTests}, expected=${expectedCount}, totalTests=${totalTests} (report: ${reportSummary})")
-                }
-                def compatFallbacks = parseCompatFallbacks(new File(runDir, 'logs/latest.log'))
-                def compatSummary = compatFallbacks.isEmpty()
-                        ? 'compatFallbacks=0'
-                        : "compatFallbacks=${compatFallbacks.size()} [${compatFallbacks.join(', ')}]"
-                logger.lifecycle("NeoForge GameTests passed (${targetLabel}): ${modTests} mod tests (expected=${expectedCount}, skipped=0, total=${totalTests}, ${compatSummary}, report: ${reportSummary})")
+                GameTestVerificationHelper.verifyJUnitReports(
+                        'NeoForge',
+                        targetLabel,
+                        xmlCandidates.sort { it.path },
+                        expectedCount,
+                        ["${modNamespace}:"],
+                        ["${modNamespace}:"],
+                        [],
+                        false,
+                        new File(runDir, 'logs/latest.log'),
+                        logger
+                )
                 return
             }
 
@@ -669,10 +624,7 @@ if (isNeoForge) {
             if (modTests != expectedCount) {
                 throw new GradleException("NeoForge GameTest run (${targetLabel}) executed unexpected mod test count: modTests=${modTests}, expected=${expectedCount}, total=${totalPassed} (log: ${latestLog.absolutePath})")
             }
-            def compatFallbacks = parseCompatFallbacks(latestLog)
-            def compatSummary = compatFallbacks.isEmpty()
-                    ? 'compatFallbacks=0'
-                    : "compatFallbacks=${compatFallbacks.size()} [${compatFallbacks.join(', ')}]"
+            def compatSummary = GameTestVerificationHelper.formatCompatFallbackSummary(latestLog)
             logger.lifecycle("NeoForge GameTests passed (${targetLabel}): ${modTests} mod tests (expected=${expectedCount}, skipped=0, total=${totalPassed}, ${compatSummary}, log: ${latestLog.absolutePath})")
         }
     }
@@ -747,58 +699,18 @@ if (isNeoForge) {
             if (!reportFile.isFile()) {
                 throw new GradleException("Fabric GameTest run (${targetLabel}) did not produce a JUnit XML report at ${reportFile.absolutePath}")
             }
-            def factory = javax.xml.parsers.DocumentBuilderFactory.newInstance()
-            def doc = factory.newDocumentBuilder().parse(reportFile)
-            def testcases = doc.getElementsByTagName('testcase')
-            int totalTests = testcases.length
-            int modTests = 0
-            int totalSkipped = 0
-            int modSkipped = 0
-            for (int i = 0; i < totalTests; i++) {
-                def testcaseNode = testcases.item(i)
-                def attrs = testcaseNode.attributes
-                def testName = (attrs?.getNamedItem('name')?.nodeValue ?: '').toLowerCase(Locale.ROOT)
-                def className = (attrs?.getNamedItem('classname')?.nodeValue ?: '').toLowerCase(Locale.ROOT)
-                def isModTest = testName.startsWith("${modNamespace}:")
-                        || testName.startsWith("${gametestModNamespace}:")
-                        || testName.startsWith(fabricTestClassPrefix)
-                        || className.startsWith("${modNamespace}:")
-                        || className.startsWith("${gametestModNamespace}:")
-                        || className.contains('fabricinfinitybuttonsgametests')
-                if (isModTest) {
-                    modTests++
-                }
-                if (testcaseNode instanceof org.w3c.dom.Element
-                        && ((org.w3c.dom.Element) testcaseNode).getElementsByTagName('skipped').length > 0) {
-                    totalSkipped++
-                    if (isModTest) {
-                        modSkipped++
-                    }
-                }
-            }
-            int totalFailures = doc.getElementsByTagName('failure').length
-            int totalErrors = doc.getElementsByTagName('error').length
-            if (totalFailures > 0 || totalErrors > 0) {
-                throw new GradleException("Fabric GameTest run (${targetLabel}) failed: modTests=${modTests}, expected=${expectedCount}, totalTests=${totalTests}, failures=${totalFailures}, errors=${totalErrors}, skipped=${modSkipped}/${totalSkipped} (report: ${reportFile.absolutePath})")
-            }
-            if (modSkipped > 0) {
-                throw new GradleException("Fabric GameTest run (${targetLabel}) skipped ${modSkipped} mod test(s) (totalSkipped=${totalSkipped}, modTests=${modTests}, expected=${expectedCount}, report: ${reportFile.absolutePath})")
-            }
-            if (totalTests <= 0 || modTests != expectedCount) {
-                throw new GradleException("Fabric GameTest run (${targetLabel}) executed unexpected mod test count: modTests=${modTests}, expected=${expectedCount}, totalTests=${totalTests} (report: ${reportFile.absolutePath})")
-            }
-            def compatFallbacks = [] as LinkedHashSet<String>
-            def latestLog = latestLogFileProvider.get().asFile
-            if (latestLog.isFile()) {
-                def fallbackMatcher = (latestLog.getText('UTF-8') =~ /\[IB_COMPAT_FALLBACK\]\s+test=([^\s]+)\s+missingMods=([^\s]+)/)
-                while (fallbackMatcher.find()) {
-                    compatFallbacks.add("${fallbackMatcher.group(1)} (missing: ${fallbackMatcher.group(2)})")
-                }
-            }
-            def compatSummary = compatFallbacks.isEmpty()
-                    ? 'compatFallbacks=0'
-                    : "compatFallbacks=${compatFallbacks.size()} [${compatFallbacks.join(', ')}]"
-            logger.lifecycle("Fabric GameTests passed (${targetLabel}): ${modTests} mod tests (expected=${expectedCount}, skipped=0, total=${totalTests}, ${compatSummary}, report: ${reportFile.absolutePath})")
+            GameTestVerificationHelper.verifyJUnitReports(
+                    'Fabric',
+                    targetLabel,
+                    [reportFile],
+                    expectedCount,
+                    ["${modNamespace}:", "${gametestModNamespace}:", fabricTestClassPrefix],
+                    ["${modNamespace}:", "${gametestModNamespace}:"],
+                    ['fabricinfinitybuttonsgametests'],
+                    true,
+                    latestLogFileProvider.get().asFile,
+                    logger
+            )
         }
     }
 }
@@ -1559,6 +1471,87 @@ abstract class ValidateResourceJsonTask extends DefaultTask {
         private static void failAt(String message, int errorLine, int errorCol) {
             throw new IllegalArgumentException("${message} at line ${errorLine}, column ${errorCol}")
         }
+    }
+}
+
+final class GameTestVerificationHelper {
+    private GameTestVerificationHelper() {
+    }
+
+    static String formatCompatFallbackSummary(File logFile) {
+        def fallbacks = [] as LinkedHashSet<String>
+        if (logFile != null && logFile.isFile()) {
+            def fallbackMatcher = (logFile.getText('UTF-8') =~ /\[IB_COMPAT_FALLBACK\]\s+test=([^\s]+)\s+missingMods=([^\s]+)/)
+            while (fallbackMatcher.find()) {
+                fallbacks.add("${fallbackMatcher.group(1)} (missing: ${fallbackMatcher.group(2)})")
+            }
+        }
+        return fallbacks.isEmpty()
+                ? 'compatFallbacks=0'
+                : "compatFallbacks=${fallbacks.size()} [${fallbacks.join(', ')}]"
+    }
+
+    static void verifyJUnitReports(
+            String loaderLabel,
+            String targetLabel,
+            List<File> xmlFiles,
+            int expectedCount,
+            List<String> namePrefixes,
+            List<String> classNamePrefixes,
+            List<String> classNameSubstrings,
+            boolean requireNonZeroTotalTests,
+            File latestLogFile,
+            org.gradle.api.logging.Logger logger
+    ) {
+        def sortedXmlFiles = xmlFiles.sort(false) { it.path }
+        List<String> normalizedNamePrefixes = namePrefixes.collect { it.toString().toLowerCase(Locale.ROOT) }
+        List<String> normalizedClassNamePrefixes = classNamePrefixes.collect { it.toString().toLowerCase(Locale.ROOT) }
+        List<String> normalizedClassNameSubstrings = classNameSubstrings.collect { it.toString().toLowerCase(Locale.ROOT) }
+        def factory = javax.xml.parsers.DocumentBuilderFactory.newInstance()
+        int totalTests = 0
+        int modTests = 0
+        int totalFailures = 0
+        int totalErrors = 0
+        int totalSkipped = 0
+        int modSkipped = 0
+        for (File xmlFile : sortedXmlFiles) {
+            def doc = factory.newDocumentBuilder().parse(xmlFile)
+            def testcases = doc.getElementsByTagName('testcase')
+            totalTests += testcases.length
+            for (int i = 0; i < testcases.length; i++) {
+                def testcaseNode = testcases.item(i)
+                def attrs = testcaseNode.attributes
+                def testName = (attrs?.getNamedItem('name')?.nodeValue ?: '').toLowerCase(Locale.ROOT)
+                def className = (attrs?.getNamedItem('classname')?.nodeValue ?: '').toLowerCase(Locale.ROOT)
+                boolean isModTest = normalizedNamePrefixes.any { testName.startsWith(it) }
+                        || normalizedClassNamePrefixes.any { className.startsWith(it) }
+                        || normalizedClassNameSubstrings.any { className.contains(it) }
+                if (isModTest) {
+                    modTests++
+                }
+                if (testcaseNode instanceof org.w3c.dom.Element
+                        && ((org.w3c.dom.Element) testcaseNode).getElementsByTagName('skipped').length > 0) {
+                    totalSkipped++
+                    if (isModTest) {
+                        modSkipped++
+                    }
+                }
+            }
+            totalFailures += doc.getElementsByTagName('failure').length
+            totalErrors += doc.getElementsByTagName('error').length
+        }
+        def reportSummary = sortedXmlFiles.collect { it.absolutePath }.join(', ')
+        if (totalFailures > 0 || totalErrors > 0) {
+            throw new GradleException("${loaderLabel} GameTest run (${targetLabel}) failed: modTests=${modTests}, expected=${expectedCount}, totalTests=${totalTests}, failures=${totalFailures}, errors=${totalErrors}, skipped=${modSkipped}/${totalSkipped} (report: ${reportSummary})")
+        }
+        if (modSkipped > 0) {
+            throw new GradleException("${loaderLabel} GameTest run (${targetLabel}) skipped ${modSkipped} mod test(s) (totalSkipped=${totalSkipped}, modTests=${modTests}, expected=${expectedCount}, report: ${reportSummary})")
+        }
+        if ((requireNonZeroTotalTests && totalTests <= 0) || modTests != expectedCount) {
+            throw new GradleException("${loaderLabel} GameTest run (${targetLabel}) executed unexpected mod test count: modTests=${modTests}, expected=${expectedCount}, totalTests=${totalTests} (report: ${reportSummary})")
+        }
+        def compatSummary = formatCompatFallbackSummary(latestLogFile)
+        logger.lifecycle("${loaderLabel} GameTests passed (${targetLabel}): ${modTests} mod tests (expected=${expectedCount}, skipped=0, total=${totalTests}, ${compatSummary}, report: ${reportSummary})")
     }
 }
 
