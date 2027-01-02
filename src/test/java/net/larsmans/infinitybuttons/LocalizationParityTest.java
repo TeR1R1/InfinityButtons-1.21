@@ -38,13 +38,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class LocalizationParityTest {
 
     private static final String BASE_LOCALE_FILE = "en_us.json";
-    private static final List<String> BLOCK_UNIQUENESS_CHECKED_LOCALES = List.of("en_us.json", "zh_cn.json");
     private static final String ITEM_TAG_KEY_PREFIX = "tag.item.infinitybuttons.";
     private static final String BLOCK_KEY_PREFIX = "block." + InfinityButtons.MOD_ID + ".";
     private static final String ITEM_KEY_PREFIX = "item." + InfinityButtons.MOD_ID + ".";
     private static final String TOOLTIP_KEY_PREFIX = InfinityButtons.MOD_ID + ".tooltip.";
     private static final Pattern FORMAT_PLACEHOLDER_PATTERN = Pattern.compile(
-            "%(?:([1-9]\\d*)\\$)?(?:[-#+ 0,(]*)?(?:\\d+)?(?:\\.\\d+)?([a-zA-Z%])"
+            "%(?:([1-9]\\d*)\\$)?([-#+ 0,(]*)?(?:\\d+)?(?:\\.\\d+)?([bBhHsScCdoxXeEfgGaAtTn%])"
     );
     private static final Pattern CLIENT_TOOLTIP_CALL_PATTERN = Pattern.compile(
             "ClientTooltipHelper\\.tooltip\\s*\\([^,]+,\\s*\"([^\"]+)\"(?:\\s*,\\s*\"([^\"]+)\")?\\s*\\)"
@@ -52,12 +51,11 @@ class LocalizationParityTest {
     private static final Pattern DIRECT_TOOLTIP_TRANSLATABLE_PATTERN = Pattern.compile(
             "Component\\.translatable\\s*\\(\\s*\"(infinitybuttons\\.tooltip\\.[^\"]+)\"\\s*\\)"
     );
+    private static final Pattern COMPONENT_TRANSLATABLE_LITERAL_PATTERN = Pattern.compile(
+            "Component\\.translatable\\s*\\(\\s*\"([^\"]+)\"\\s*(?:,|\\))"
+    );
     private static final Pattern PLUGIN_CONFIG_ID_PATTERN = Pattern.compile(
             "ResourceLocation\\.fromNamespaceAndPath\\s*\\(\\s*InfinityButtons\\.MOD_ID\\s*,\\s*\"([a-z0-9_]+)\"\\s*\\)"
-    );
-    private static final Set<String> EXPECTED_UI_KEYS = Set.of(
-            "infinitybuttons.actionbar.closed_safety_button",
-            "itemGroup.infinitybuttons"
     );
 
     @Test
@@ -82,6 +80,7 @@ class LocalizationParityTest {
 
         Set<String> baseKeys = baseLocale.keys();
         assertFalse(baseKeys.isEmpty(), "Expected " + BASE_LOCALE_FILE + " to contain translation keys");
+        validatePlaceholderSyntax(BASE_LOCALE_FILE, baseLocale.entries(), failures);
 
         for (Map.Entry<String, ParsedLocale> entry : parsedLocales.entrySet()) {
             String fileName = entry.getKey();
@@ -111,13 +110,15 @@ class LocalizationParityTest {
     }
 
     @Test
-    void testBlockTranslationsAreUniqueInEnUsAndZhCn() throws IOException {
+    void testBlockTranslationsAreUniqueAcrossAllLocales() throws IOException {
         Path langDir = resolveLangDirectory();
-        List<String> failures = new ArrayList<>();
+        List<Path> localeFiles = listLocaleFiles(langDir);
+        assertTrue(localeFiles.size() >= 7,
+                "Expected at least 7 locale files under " + langDir + ", found " + localeFiles.size());
 
-        for (String localeFileName : BLOCK_UNIQUENESS_CHECKED_LOCALES) {
-            Path localeFile = langDir.resolve(localeFileName);
-            assertTrue(Files.isRegularFile(localeFile), "Expected locale file " + localeFile);
+        List<String> failures = new ArrayList<>();
+        for (Path localeFile : localeFiles) {
+            String localeFileName = localeFile.getFileName().toString();
             ParsedLocale parsed = parseLocaleFile(localeFile, failures);
             validateUniqueBlockTranslations(localeFileName, parsed.entries(), failures);
         }
@@ -208,11 +209,19 @@ class LocalizationParityTest {
         Set<String> pluginConfigKeys = collectPluginConfigTranslationKeys(javaSourceRoot);
         assertFalse(pluginConfigKeys.isEmpty(), "Expected Jade/WTHIT plugin config translation keys");
 
+        Set<String> translatableModKeys = collectTranslatableModKeys(javaSourceRoot);
+        assertTrue(translatableModKeys.contains("infinitybuttons.actionbar.closed_safety_button"),
+                "Expected Component.translatable scan to discover closed_safety_button");
+        assertTrue(translatableModKeys.contains("itemGroup.infinitybuttons"),
+                "Expected Component.translatable scan to discover itemGroup.infinitybuttons");
+        assertFalse(translatableModKeys.contains("gui.done"),
+                "Expected Component.translatable scan to exclude vanilla keys like gui.done");
+
         Set<String> requiredUiKeys = new TreeSet<>();
         requiredUiKeys.addAll(advancementKeys);
         requiredUiKeys.addAll(derivedTooltipKeys);
         requiredUiKeys.addAll(RecipeViewerInfoHelper.getAllTranslationKeys());
-        requiredUiKeys.addAll(EXPECTED_UI_KEYS);
+        requiredUiKeys.addAll(translatableModKeys);
         requiredUiKeys.addAll(itemTagKeys);
         requiredUiKeys.addAll(pluginConfigKeys);
 
@@ -346,6 +355,84 @@ class LocalizationParityTest {
     }
 
     @Test
+    void testPlaceholderSyntaxValidatorDetectsLonePercentAndInvalidSpecifiers() {
+        Map<String, String> validEntries = Map.of(
+                "msg.escaped", "100%% ready",
+                "msg.positional", "Press %1$s for %2$.1f seconds (%3$d%%)"
+        );
+        List<String> validFailures = new ArrayList<>();
+        validatePlaceholderSyntax(BASE_LOCALE_FILE, validEntries, validFailures);
+        assertTrue(validFailures.isEmpty(), () -> "Expected valid placeholder syntax, got: " + validFailures);
+
+        Map<String, String> invalidEntries = Map.of(
+                "msg.lone", "50% complete",
+                "msg.trailing", "Progress 100%",
+                "msg.bad_conv", "Value: %q",
+                "msg.bad_index", "Value: %0$s",
+                "msg.dangling_pos", "Value: %1$"
+        );
+        List<String> invalidFailures = new ArrayList<>();
+        validatePlaceholderSyntax(BASE_LOCALE_FILE, invalidEntries, invalidFailures);
+        assertEquals(5, invalidFailures.size(), () -> "Expected 5 placeholder syntax errors, got: " + invalidFailures);
+        assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("msg.lone")));
+        assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("msg.trailing")));
+        assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("msg.bad_conv")));
+        assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("msg.bad_index")));
+        assertTrue(invalidFailures.stream().anyMatch(msg -> msg.contains("msg.dangling_pos")));
+    }
+
+    @Test
+    void testDynamicTranslatableAndPluginConfigKeyDiscovery(@TempDir Path tempDir) throws IOException {
+        Path uiFile = tempDir.resolve("net/larsmans/infinitybuttons/ui/SampleScreen.java");
+        Files.createDirectories(uiFile.getParent());
+        Files.writeString(uiFile, """
+                package net.larsmans.infinitybuttons.ui;
+                class SampleScreen {
+                    void init() {
+                        Component.translatable("infinitybuttons.actionbar.new_warning");
+                        Component.translatable("itemGroup.infinitybuttons");
+                        Component.translatable("gui.done");
+                        Component.translatable("infinitybuttons.tooltip." + dynamicKey);
+                    }
+                }
+                """, StandardCharsets.UTF_8);
+
+        Set<String> uiKeys = collectTranslatableModKeys(tempDir);
+        assertEquals(
+                Set.of("infinitybuttons.actionbar.new_warning", "itemGroup.infinitybuttons"),
+                uiKeys,
+                "Expected dynamic scan to capture mod translatable literals and exclude vanilla/concatenated calls"
+        );
+
+        Path jadeFile = tempDir.resolve("net/larsmans/infinitybuttons/compat/jade/ExtraJadePlugin.java");
+        Path wthitFile = tempDir.resolve("net/larsmans/infinitybuttons/compat/wthit/ExtraWthitPlugin.java");
+        Files.createDirectories(jadeFile.getParent());
+        Files.createDirectories(wthitFile.getParent());
+        Files.writeString(jadeFile, """
+                class ExtraJadePlugin {
+                    static final ResourceLocation EXTRA = ResourceLocation.fromNamespaceAndPath(
+                            InfinityButtons.MOD_ID, "hide_extra_buttons");
+                }
+                """, StandardCharsets.UTF_8);
+        Files.writeString(wthitFile, """
+                class ExtraWthitPlugin {
+                    static final ResourceLocation EXTRA = ResourceLocation.fromNamespaceAndPath(
+                            InfinityButtons.MOD_ID, "hide_wthit_extra");
+                }
+                """, StandardCharsets.UTF_8);
+
+        Set<String> pluginKeys = collectPluginConfigTranslationKeys(tempDir);
+        assertEquals(
+                Set.of(
+                        "config.jade.plugin_infinitybuttons.hide_extra_buttons",
+                        "config.waila.plugin_infinitybuttons.hide_wthit_extra"
+                ),
+                pluginKeys,
+                "Expected directory scan to discover Jade and WTHIT config keys from any file in compat/jade & compat/wthit"
+        );
+    }
+
+    @Test
     void testLocaleParserRejectsLeadingAndTrailingWhitespace(@TempDir Path tempDir) throws IOException {
         Path fixture = tempDir.resolve("fixture.json");
         Files.writeString(fixture, """
@@ -458,6 +545,7 @@ class LocalizationParityTest {
             Map<String, String> localeEntries,
             List<String> failures
     ) {
+        validatePlaceholderSyntax(localeFileName, localeEntries, failures);
         for (Map.Entry<String, String> entry : baseEntries.entrySet()) {
             String key = entry.getKey();
             String translated = localeEntries.get(key);
@@ -473,12 +561,49 @@ class LocalizationParityTest {
         }
     }
 
+    static void validatePlaceholderSyntax(
+            String localeFileName,
+            Map<String, String> localeEntries,
+            List<String> failures
+    ) {
+        for (Map.Entry<String, String> entry : localeEntries.entrySet()) {
+            String key = entry.getKey();
+            String value = entry.getValue();
+            int index = value.indexOf('%');
+            while (index >= 0) {
+                Matcher matcher = FORMAT_PLACEHOLDER_PATTERN.matcher(value);
+                matcher.region(index, value.length());
+                if (matcher.lookingAt()
+                        && isValidPlaceholderMatch(matcher.group(1), matcher.group(2), matcher.group(3))) {
+                    index = value.indexOf('%', matcher.end());
+                } else {
+                    failures.add("Invalid or unescaped format placeholder in " + localeFileName + " for key '" + key
+                            + "' at index " + index + ": " + value);
+                    index = value.indexOf('%', index + 1);
+                }
+            }
+        }
+    }
+
+    private static boolean isValidPlaceholderMatch(String explicitIndex, String flags, String conversion) {
+        boolean hasFlags = flags != null && !flags.isEmpty();
+        if ("%".equals(conversion) || "n".equals(conversion)) {
+            return explicitIndex == null && !hasFlags;
+        }
+        char conv = conversion.charAt(0);
+        if (conv == 'b' || conv == 'B' || conv == 'h' || conv == 'H'
+                || conv == 's' || conv == 'S' || conv == 'c' || conv == 'C') {
+            return !hasFlags || "-".equals(flags);
+        }
+        return true;
+    }
+
     static Map<Integer, String> extractPlaceholderSignature(String text) {
         Map<Integer, String> signature = new TreeMap<>();
         Matcher matcher = FORMAT_PLACEHOLDER_PATTERN.matcher(text);
         int sequentialIndex = 1;
         while (matcher.find()) {
-            String conversion = matcher.group(2);
+            String conversion = matcher.group(3);
             if ("%".equals(conversion)) {
                 continue;
             }
@@ -605,23 +730,69 @@ class LocalizationParityTest {
         return keys;
     }
 
-    private static Set<String> collectPluginConfigTranslationKeys(Path javaSourceRoot) throws IOException {
+    static Set<String> collectTranslatableModKeys(Path javaSourceRoot) throws IOException {
         Set<String> keys = new TreeSet<>();
-        Map<Path, String> pluginFiles = Map.of(
-                javaSourceRoot.resolve("net/larsmans/infinitybuttons/compat/jade/InfinityButtonsJadePlugin.java"),
+        if (!Files.isDirectory(javaSourceRoot)) {
+            return keys;
+        }
+        try (Stream<Path> stream = Files.walk(javaSourceRoot)) {
+            List<Path> javaFiles = stream
+                    .filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString().endsWith(".java"))
+                    .sorted()
+                    .toList();
+            for (Path javaFile : javaFiles) {
+                String source = Files.readString(javaFile, StandardCharsets.UTF_8);
+                Matcher matcher = COMPONENT_TRANSLATABLE_LITERAL_PATTERN.matcher(source);
+                while (matcher.find()) {
+                    String key = matcher.group(1);
+                    if (isModNamespaceTranslationKey(key)) {
+                        keys.add(key);
+                    }
+                }
+            }
+        }
+        return keys;
+    }
+
+    private static boolean isModNamespaceTranslationKey(String key) {
+        return key.startsWith(InfinityButtons.MOD_ID + ".")
+                || key.equals("itemGroup." + InfinityButtons.MOD_ID)
+                || key.startsWith("itemGroup." + InfinityButtons.MOD_ID + ".")
+                || key.startsWith(BLOCK_KEY_PREFIX)
+                || key.startsWith(ITEM_KEY_PREFIX)
+                || key.startsWith("advancement." + InfinityButtons.MOD_ID + ".")
+                || key.startsWith(ITEM_TAG_KEY_PREFIX)
+                || key.startsWith("config.jade.plugin_" + InfinityButtons.MOD_ID + ".")
+                || key.startsWith("config.waila.plugin_" + InfinityButtons.MOD_ID + ".");
+    }
+
+    static Set<String> collectPluginConfigTranslationKeys(Path javaSourceRoot) throws IOException {
+        Set<String> keys = new TreeSet<>();
+        Map<Path, String> pluginDirs = Map.of(
+                javaSourceRoot.resolve("net/larsmans/infinitybuttons/compat/jade"),
                 "config.jade.plugin_infinitybuttons.",
-                javaSourceRoot.resolve("net/larsmans/infinitybuttons/compat/wthit/InfinityButtonsWthitCommonPlugin.java"),
+                javaSourceRoot.resolve("net/larsmans/infinitybuttons/compat/wthit"),
                 "config.waila.plugin_infinitybuttons."
         );
-        for (Map.Entry<Path, String> entry : pluginFiles.entrySet()) {
-            Path file = entry.getKey();
-            if (!Files.isRegularFile(file)) {
+        for (Map.Entry<Path, String> entry : pluginDirs.entrySet()) {
+            Path dir = entry.getKey();
+            if (!Files.isDirectory(dir)) {
                 continue;
             }
-            String source = Files.readString(file, StandardCharsets.UTF_8);
-            Matcher matcher = PLUGIN_CONFIG_ID_PATTERN.matcher(source);
-            while (matcher.find()) {
-                keys.add(entry.getValue() + matcher.group(1));
+            try (Stream<Path> stream = Files.walk(dir)) {
+                List<Path> javaFiles = stream
+                        .filter(Files::isRegularFile)
+                        .filter(path -> path.getFileName().toString().endsWith(".java"))
+                        .sorted()
+                        .toList();
+                for (Path file : javaFiles) {
+                    String source = Files.readString(file, StandardCharsets.UTF_8);
+                    Matcher matcher = PLUGIN_CONFIG_ID_PATTERN.matcher(source);
+                    while (matcher.find()) {
+                        keys.add(entry.getValue() + matcher.group(1));
+                    }
+                }
             }
         }
         return keys;
