@@ -92,7 +92,10 @@ public abstract class AbstractCompatBlockEntityRenderer<T extends BlockEntity> i
 
     public static void applyFaceAndFacingTransform(PoseStack poseStack, AttachFace face, Direction facing) {
         poseStack.translate(0.5f, 0.5f, 0.5f);
-        poseStack.mulPose(Axis.YP.rotationDegrees(facingToYRot(facing)));
+        float yRot = face == AttachFace.CEILING
+                ? facingToYRot(facing) + 180.0f
+                : facingToYRot(facing);
+        poseStack.mulPose(Axis.YP.rotationDegrees(yRot));
         switch (face) {
             case WALL -> poseStack.mulPose(Axis.XP.rotationDegrees(-90.0f));
             case CEILING -> poseStack.mulPose(Axis.XP.rotationDegrees(180.0f));
