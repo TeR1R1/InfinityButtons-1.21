@@ -36,6 +36,8 @@ import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompatBlocks
 import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompatItems;
 import net.larsmans.infinitybuttons.compat.magnumtorch.MagnumTorchBlocks;
 import net.larsmans.infinitybuttons.compat.magnumtorch.MagnumTorchItems;
+import net.larsmans.infinitybuttons.compat.torchmaster.TorchMasterBlocks;
+import net.larsmans.infinitybuttons.compat.torchmaster.TorchMasterItems;
 import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
 import net.larsmans.infinitybuttons.compat.vinery.VineryItems;
 import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
@@ -156,6 +158,7 @@ public final class TestBlockFactory {
         registries.add(PfmCompatBlocks.BLOCKS);
         registries.add(ToughAsNailsCompatBlocks.BLOCKS);
         registries.add(MagnumTorchBlocks.BLOCKS);
+        registries.add(TorchMasterBlocks.BLOCKS);
         registries.add(HandcraftedBlocks.BLOCKS);
         registries.add(LootrBlocks.BLOCKS);
         registries.add(McwLightsBlocks.BLOCKS);
@@ -194,6 +197,7 @@ public final class TestBlockFactory {
         registries.add(PfmCompatItems.ITEMS);
         registries.add(ToughAsNailsCompatItems.ITEMS);
         registries.add(MagnumTorchItems.ITEMS);
+        registries.add(TorchMasterItems.ITEMS);
         registries.add(HandcraftedItems.ITEMS);
         registries.add(LootrItems.ITEMS);
         registries.add(McwLightsItems.ITEMS);

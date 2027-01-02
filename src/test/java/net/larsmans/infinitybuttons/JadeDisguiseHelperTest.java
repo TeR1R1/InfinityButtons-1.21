@@ -32,6 +32,7 @@ import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesBlocks;
 import net.larsmans.infinitybuttons.compat.pfm.PfmCompatBlocks;
 import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompatBlocks;
 import net.larsmans.infinitybuttons.compat.magnumtorch.MagnumTorchBlocks;
+import net.larsmans.infinitybuttons.compat.torchmaster.TorchMasterBlocks;
 import net.larsmans.infinitybuttons.compat.bwg.BwgBlocks;
 import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBlocks;
 import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
@@ -662,7 +663,10 @@ class JadeDisguiseHelperTest {
                 constructTestBlock(ToughAsNailsCompatBlocks.TAN_RAIN_COLLECTOR_SECRET_BUTTON::createUnregisteredInstance),
                 constructTestBlock(MagnumTorchBlocks.MAGNUMTORCH_DIAMOND_MAGNUM_TORCH_SECRET_BUTTON::createUnregisteredInstance),
                 constructTestBlock(MagnumTorchBlocks.MAGNUMTORCH_EMERALD_MAGNUM_TORCH_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(MagnumTorchBlocks.MAGNUMTORCH_AMETHYST_MAGNUM_TORCH_SECRET_BUTTON::createUnregisteredInstance)
+                constructTestBlock(MagnumTorchBlocks.MAGNUMTORCH_AMETHYST_MAGNUM_TORCH_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(TorchMasterBlocks.TORCHMASTER_MEGATORCH_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(TorchMasterBlocks.TORCHMASTER_DREADLAMP_SECRET_BUTTON::createUnregisteredInstance),
+                constructTestBlock(TorchMasterBlocks.TORCHMASTER_FERAL_FLARE_LANTERN_SECRET_BUTTON::createUnregisteredInstance)
         )) {
             assertEquals(DisguiseHelper.Category.SECRET_BUTTON, DisguiseHelper.getCategory(secretButton));
             assertNull(DisguiseHelper.resolveDisguiseState(secretButton.defaultBlockState()));

@@ -43,6 +43,8 @@ import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompat;
 import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompatItems;
 import net.larsmans.infinitybuttons.compat.magnumtorch.MagnumTorchCompat;
 import net.larsmans.infinitybuttons.compat.magnumtorch.MagnumTorchItems;
+import net.larsmans.infinitybuttons.compat.torchmaster.TorchMasterCompat;
+import net.larsmans.infinitybuttons.compat.torchmaster.TorchMasterItems;
 import net.larsmans.infinitybuttons.compat.bwg.BwgCompat;
 import net.larsmans.infinitybuttons.compat.bwg.BwgItems;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
@@ -753,6 +755,22 @@ public final class CrossModCompatibilityGameTests {
                     ResourceLocation.fromNamespaceAndPath(
                             InfinityButtons.MOD_ID,
                             "compat/magnumtorch/" + itemPath
+                    )
+            )) {
+                return;
+            }
+        }
+
+        for (var entry : TorchMasterItems.ITEMS.getEntries()) {
+            String itemPath = entry.getId().getPath();
+            if (!verifyConditionalCompatEntry(
+                    helper,
+                    recipeManager,
+                    TorchMasterCompat.TORCHMASTER_MOD_ID,
+                    entry.getId(),
+                    ResourceLocation.fromNamespaceAndPath(
+                            InfinityButtons.MOD_ID,
+                            "compat/torchmaster/" + itemPath
                     )
             )) {
                 return;

@@ -62,6 +62,9 @@ import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsSecretButton
 import net.larsmans.infinitybuttons.compat.magnumtorch.MagnumTorchBlocks;
 import net.larsmans.infinitybuttons.compat.magnumtorch.MagnumTorchCompat;
 import net.larsmans.infinitybuttons.compat.magnumtorch.MagnumTorchSecretButton;
+import net.larsmans.infinitybuttons.compat.torchmaster.TorchMasterBlocks;
+import net.larsmans.infinitybuttons.compat.torchmaster.TorchMasterCompat;
+import net.larsmans.infinitybuttons.compat.torchmaster.TorchMasterSecretButton;
 import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
 import net.larsmans.infinitybuttons.compat.vinery.VineryCompat;
 import net.larsmans.infinitybuttons.compat.vinery.VinerySecretButton;
@@ -912,6 +915,24 @@ class BlockRenderLayerTest {
     }
 
     @Test
+    void testTorchMasterSecretButtonsClassifyAsCutout() {
+        assertEquals(3, TorchMasterBlocks.BLOCKS.getEntries().size(),
+                "Expected 3 TorchMaster secret buttons");
+
+        for (RegistryEntry<? extends Block> entry : TorchMasterBlocks.BLOCKS.getEntries()) {
+            Block block = TestBlockFactory.constructCompatTestBlock(entry);
+            assertTrue(block instanceof TorchMasterSecretButton,
+                    () -> "Expected TorchMasterSecretButton for " + entry.getId());
+            assertEquals(
+                    BlockRenderLayerHelper.RenderLayer.CUTOUT,
+                    BlockRenderLayerHelper.classify(block),
+                    () -> "Expected CUTOUT render layer for TorchMaster block " + entry.getId()
+            );
+            assertTrue(BlockRenderLayerHelper.isCutoutBlock(block));
+        }
+    }
+
+    @Test
     void testToughAsNailsSecretButtonsClassifyByVariantRenderLayer() {
         assertEquals(4, ToughAsNailsCompatBlocks.BLOCKS.getEntries().size(),
                 "Expected 4 Tough As Nails secret buttons");
@@ -1265,6 +1286,11 @@ class BlockRenderLayerTest {
         expected.put("magnumtorch_emerald_magnum_torch_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
         expected.put("magnumtorch_amethyst_magnum_torch_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
 
+        // TorchMaster pure-external-model cutout blocks
+        expected.put("torchmaster_megatorch_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("torchmaster_dreadlamp_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+        expected.put("torchmaster_feral_flare_lantern_secret_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
+
         // Eternal Starlight pure-external-model redstone torch blocks
         expected.put("doomed_redstone_torch_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
         expected.put("doomed_redstone_wall_torch_button", BlockRenderLayerHelper.RenderLayer.CUTOUT);
@@ -1528,14 +1554,18 @@ class BlockRenderLayerTest {
                 MagnumTorchCompat.MAGNUM_TORCH_MOD_ID,
                 MagnumTorchBlocks.BLOCKS
         );
+        compatBranches.put(
+                TorchMasterCompat.TORCHMASTER_MOD_ID,
+                TorchMasterBlocks.BLOCKS
+        );
         //? if neoforge {
         compatBranches.put(TwilightForestCompat.TWILIGHT_FOREST_MOD_ID, TwilightForestBlocks.BLOCKS);
         //?}
 
         //? if neoforge {
-        assertEquals(31, compatBranches.size(), "Expected all 31 compat branches on NeoForge");
+        assertEquals(32, compatBranches.size(), "Expected all 32 compat branches on NeoForge");
         //?} else {
-        /*assertEquals(30, compatBranches.size(), "Expected all 30 compat branches on Fabric");
+        /*assertEquals(31, compatBranches.size(), "Expected all 31 compat branches on Fabric");
         *///?}
 
         Set<String> coreEntryPaths = new HashSet<>();
