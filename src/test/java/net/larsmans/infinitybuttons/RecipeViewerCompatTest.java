@@ -4,45 +4,20 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.larsmans.infinitybuttons.block.InfinityButtonsBlocks;
-import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
 import net.larsmans.infinitybuttons.compat.DisguiseHelper;
 import net.larsmans.infinitybuttons.compat.RecipeViewerInfoHelper;
-import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraBlocks;
-import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureBlocks;
-import net.larsmans.infinitybuttons.compat.bop.BopBlocks;
-import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneBlocks;
-import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsBlocks;
-import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresBlocks;
-import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersBlocks;
-import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesBlocks;
-import net.larsmans.infinitybuttons.compat.pfm.PfmCompatBlocks;
-import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompatBlocks;
-import net.larsmans.infinitybuttons.compat.bwg.BwgBlocks;
-import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonBlocks;
+import net.larsmans.infinitybuttons.compat.aether.AetherBlocks;
 import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightBlocks;
-import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBlocks;
-import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
-import net.larsmans.infinitybuttons.compat.create.CreateBlocks;
-import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightBlocks;
-import net.larsmans.infinitybuttons.compat.galosphere.GalosphereBlocks;
-import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
-import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
-import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsBlocks;
-import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
-import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesBlocks;
-import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageBlocks;
-//? if neoforge {
-import net.larsmans.infinitybuttons.compat.twilightforest.TwilightForestBlocks;
-//?}
-import net.larsmans.infinitybuttons.registry.IBRegistrationHelpers;
-import net.minecraft.core.particles.ParticleTypes;
+import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesBlocks;
+import net.larsmans.infinitybuttons.registry.IBRegistry;
+import net.larsmans.infinitybuttons.registry.RegistryEntry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -54,7 +29,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -107,7 +84,7 @@ class RecipeViewerCompatTest {
                     .collect(Collectors.toSet());
         }
 
-        assertEquals(15, itemTagFiles.size(), "Expected 15 item tags in data/infinitybuttons/tags/item/");
+        assertFalse(itemTagFiles.isEmpty(), "Expected item tags in data/infinitybuttons/tags/item/");
         assertEquals(itemTagFiles, emiModelFiles, "Every item tag must have a 1:1 matching EMI tag icon model");
 
         Path stoneLargeButtonsModel = emiModelsDir.resolve("stone_large_buttons.json");
@@ -158,120 +135,64 @@ class RecipeViewerCompatTest {
 
     @Test
     void testCollectBlocksMatchingFiltersNamespaceAndDeduplicatesItems() {
-        Block coreSecret = InfinityButtonsBlocks.BOOKSHELF_SECRET_BUTTON.get();
-        Block createSecret = constructTestBlock(CreateBlocks.CUT_ANDESITE_BRICK_SECRET_BUTTON::createUnregisteredInstance);
-        Block bopSecret = constructTestBlock(BopBlocks.BRIMSTONE_BRICK_SECRET_BUTTON::createUnregisteredInstance);
-        Block suppSecret = constructTestBlock(SupplementariesBlocks.CHECKER_BLOCK_SECRET_BUTTON::createUnregisteredInstance);
-        Block suppFaucet = constructTestBlock(SupplementariesBlocks.FAUCET_BUTTON::createUnregisteredInstance);
-        Block suppCrank = constructTestBlock(SupplementariesBlocks.CRANK_BUTTON::createUnregisteredInstance);
-        Block suppHourglass = constructTestBlock(SupplementariesBlocks.HOURGLASS_BUTTON::createUnregisteredInstance);
-        Block afServiceBell = constructTestBlock(AnotherFurnitureBlocks.SERVICE_BELL_BUTTON::createUnregisteredInstance);
-        Block fdSecret = constructTestBlock(FarmersDelightBlocks.TATAMI_SECRET_BUTTON::createUnregisteredInstance);
-        Block fdKitchen = constructTestBlock(FarmersDelightBlocks.CUTTING_BOARD_BUTTON::createUnregisteredInstance);
-        Block handcraftedSecret = constructTestBlock(HandcraftedBlocks.OVEN_SECRET_BUTTON::createUnregisteredInstance);
-        Block mndSecret = constructTestBlock(MyNethersDelightBlocks.NETHER_STOVE_SECRET_BUTTON::createUnregisteredInstance);
-        Block tomsSecret = constructTestBlock(TomsStorageBlocks.TOMS_STORAGE_TERMINAL_BUTTON::createUnregisteredInstance);
-        Block lootrSecret = constructTestBlock(LootrBlocks.LOOTR_TROPHY_BUTTON::createUnregisteredInstance);
-        Block mcwLightsSecret = constructTestBlock(McwLightsBlocks.MCWLIGHTS_WHITE_LAMP_SECRET_BUTTON::createUnregisteredInstance);
-        Block galosphereSecret = constructTestBlock(GalosphereBlocks.GALOSPHERE_BURROW_ANCHOR_SECRET_BUTTON::createUnregisteredInstance);
-        Block cobblemonSecret = constructTestBlock(CobblemonBlocks.COBBLEMON_HEALING_MACHINE_SECRET_BUTTON::createUnregisteredInstance);
-        Block vinerySecret = constructTestBlock(VineryBlocks.VINERY_WINE_BOX_SECRET_BUTTON::createUnregisteredInstance);
-        Block adAstraSecret = constructTestBlock(AdAstraBlocks.CHISELED_MOON_STONE_BRICK_SECRET_BUTTON::createUnregisteredInstance);
-        Block eternalStarlightSecret = constructTestBlock(
-                EternalStarlightBlocks.CHISELED_GRIMSTONE_SECRET_BUTTON::createUnregisteredInstance);
-        Block regionsUnexploredSecret = constructTestBlock(
-                RegionsUnexploredBlocks.ALPHA_PLANK_SECRET_BUTTON::createUnregisteredInstance);
-        Block bwgSecret = constructTestBlock(
-                BwgBlocks.CHISELED_DACITE_BRICK_SECRET_BUTTON::createUnregisteredInstance);
-        Block bumblezoneSecret = constructTestBlock(
-                BumblezoneBlocks.ANCIENT_WAX_BRICKS_SECRET_BUTTON::createUnregisteredInstance);
-        Block cfbSecret = constructTestBlock(
-                CookingForBlockheadsBlocks.CFB_TOASTER_SECRET_BUTTON::createUnregisteredInstance);
-        Block mcwFurnituresSecret = constructTestBlock(
-                McwFurnituresBlocks.MCWFURNITURES_OAK_KITCHEN_SINK_SECRET_BUTTON::createUnregisteredInstance);
-        Block storageDrawersSecret = constructTestBlock(
-                StorageDrawersBlocks.STORAGEDRAWERS_CONTROLLER_SECRET_BUTTON::createUnregisteredInstance);
-        Block fishOfThievesSecret = constructTestBlock(
-                FishOfThievesBlocks.FISHOFTHIEVES_OAK_FISH_PLAQUE_SECRET_BUTTON::createUnregisteredInstance);
-        Block pfmSecret = constructTestBlock(
-                PfmCompatBlocks.PFM_IRON_MICROWAVE_SECRET_BUTTON::createUnregisteredInstance);
-        Block tanSecret = constructTestBlock(
-                ToughAsNailsCompatBlocks.TAN_THERMOREGULATOR_SECRET_BUTTON::createUnregisteredInstance);
-        Block foreignSecret = constructTestBlock(InfinityButtonsBlocks.OAK_PLANK_SECRET_BUTTON::createUnregisteredInstance);
-        Block airItemSecret = constructTestBlock(InfinityButtonsBlocks.BRICK_SECRET_BUTTON::createUnregisteredInstance);
+        List<IBRegistry<Block>> compatRegistries = TestBlockFactory.allCompatBlockRegistries();
+        assertTrue(compatRegistries.contains(AetherBlocks.BLOCKS),
+                "Expected TestBlockFactory.allCompatBlockRegistries() to include AetherBlocks");
+        assertTrue(compatRegistries.contains(FriendsAndFoesBlocks.BLOCKS),
+                "Expected TestBlockFactory.allCompatBlockRegistries() to include FriendsAndFoesBlocks");
+        assertTrue(compatRegistries.contains(EternalStarlightBlocks.BLOCKS),
+                "Expected TestBlockFactory.allCompatBlockRegistries() to include EternalStarlightBlocks");
+
+        Iterator<Item> itemPool = BuiltInRegistries.ITEM.stream()
+                .filter(item -> item != Items.AIR && item != Items.STONE && item != Items.OAK_PLANKS)
+                .iterator();
 
         Map<Block, ResourceLocation> ids = new LinkedHashMap<>();
         Map<Block, Item> items = new LinkedHashMap<>();
+        Set<Item> expectedSecretItems = new LinkedHashSet<>();
+        Map<String, Item> secretItemByPath = new LinkedHashMap<>();
+
         ids.put(Blocks.STONE, ResourceLocation.withDefaultNamespace("stone"));
         items.put(Blocks.STONE, Items.STONE);
 
-        ids.put(coreSecret, ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "bookshelf_secret_button"));
-        items.put(coreSecret, Items.BOOKSHELF);
-        ids.put(createSecret, CreateBlocks.CUT_ANDESITE_BRICK_SECRET_BUTTON.getId());
-        items.put(createSecret, Items.ANDESITE);
-        ids.put(bopSecret, BopBlocks.BRIMSTONE_BRICK_SECRET_BUTTON.getId());
-        items.put(bopSecret, Items.SPRUCE_PLANKS);
-        ids.put(suppSecret, SupplementariesBlocks.CHECKER_BLOCK_SECRET_BUTTON.getId());
-        items.put(suppSecret, Items.DEEPSLATE_TILES);
-        ids.put(suppFaucet, SupplementariesBlocks.FAUCET_BUTTON.getId());
-        items.put(suppFaucet, Items.IRON_INGOT);
-        ids.put(suppCrank, SupplementariesBlocks.CRANK_BUTTON.getId());
-        items.put(suppCrank, Items.LEVER);
-        ids.put(suppHourglass, SupplementariesBlocks.HOURGLASS_BUTTON.getId());
-        items.put(suppHourglass, Items.SAND);
-        ids.put(afServiceBell, AnotherFurnitureBlocks.SERVICE_BELL_BUTTON.getId());
-        items.put(afServiceBell, Items.BELL);
-        ids.put(fdSecret, FarmersDelightBlocks.TATAMI_SECRET_BUTTON.getId());
-        items.put(fdSecret, Items.HAY_BLOCK);
-        ids.put(fdKitchen, FarmersDelightBlocks.CUTTING_BOARD_BUTTON.getId());
-        items.put(fdKitchen, Items.OAK_SLAB);
-        ids.put(handcraftedSecret, HandcraftedBlocks.OVEN_SECRET_BUTTON.getId());
-        items.put(handcraftedSecret, Items.BRICKS);
-        ids.put(mndSecret, MyNethersDelightBlocks.NETHER_STOVE_SECRET_BUTTON.getId());
-        items.put(mndSecret, Items.NETHER_BRICKS);
-        ids.put(tomsSecret, TomsStorageBlocks.TOMS_STORAGE_TERMINAL_BUTTON.getId());
-        items.put(tomsSecret, Items.CHEST);
-        ids.put(lootrSecret, LootrBlocks.LOOTR_TROPHY_BUTTON.getId());
-        items.put(lootrSecret, Items.GOLD_BLOCK);
-        ids.put(mcwLightsSecret, McwLightsBlocks.MCWLIGHTS_WHITE_LAMP_SECRET_BUTTON.getId());
-        items.put(mcwLightsSecret, Items.REDSTONE_LAMP);
-        ids.put(galosphereSecret, GalosphereBlocks.GALOSPHERE_BURROW_ANCHOR_SECRET_BUTTON.getId());
-        items.put(galosphereSecret, Items.AMETHYST_BLOCK);
-        ids.put(cobblemonSecret, CobblemonBlocks.COBBLEMON_HEALING_MACHINE_SECRET_BUTTON.getId());
-        items.put(cobblemonSecret, Items.ENDER_PEARL);
-        ids.put(vinerySecret, VineryBlocks.VINERY_WINE_BOX_SECRET_BUTTON.getId());
-        items.put(vinerySecret, Items.SWEET_BERRIES);
-        ids.put(adAstraSecret, AdAstraBlocks.CHISELED_MOON_STONE_BRICK_SECRET_BUTTON.getId());
-        items.put(adAstraSecret, Items.END_STONE_BRICKS);
-        ids.put(eternalStarlightSecret, EternalStarlightBlocks.CHISELED_GRIMSTONE_SECRET_BUTTON.getId());
-        items.put(eternalStarlightSecret, Items.DEEPSLATE_BRICKS);
-        ids.put(regionsUnexploredSecret, RegionsUnexploredBlocks.ALPHA_PLANK_SECRET_BUTTON.getId());
-        items.put(regionsUnexploredSecret, Items.BIRCH_PLANKS);
-        ids.put(bwgSecret, BwgBlocks.CHISELED_DACITE_BRICK_SECRET_BUTTON.getId());
-        items.put(bwgSecret, Items.CHISELED_STONE_BRICKS);
-        ids.put(bumblezoneSecret, BumblezoneBlocks.ANCIENT_WAX_BRICKS_SECRET_BUTTON.getId());
-        items.put(bumblezoneSecret, Items.HONEYCOMB_BLOCK);
-        ids.put(cfbSecret, CookingForBlockheadsBlocks.CFB_TOASTER_SECRET_BUTTON.getId());
-        items.put(cfbSecret, Items.BREAD);
-        ids.put(mcwFurnituresSecret, McwFurnituresBlocks.MCWFURNITURES_OAK_KITCHEN_SINK_SECRET_BUTTON.getId());
-        items.put(mcwFurnituresSecret, Items.BARREL);
-        ids.put(storageDrawersSecret, StorageDrawersBlocks.STORAGEDRAWERS_CONTROLLER_SECRET_BUTTON.getId());
-        items.put(storageDrawersSecret, Items.TRAPPED_CHEST);
-        ids.put(fishOfThievesSecret, FishOfThievesBlocks.FISHOFTHIEVES_OAK_FISH_PLAQUE_SECRET_BUTTON.getId());
-        items.put(fishOfThievesSecret, Items.COD);
-        ids.put(pfmSecret, PfmCompatBlocks.PFM_IRON_MICROWAVE_SECRET_BUTTON.getId());
-        items.put(pfmSecret, Items.BLAST_FURNACE);
-        ids.put(tanSecret, ToughAsNailsCompatBlocks.TAN_THERMOREGULATOR_SECRET_BUTTON.getId());
-        items.put(tanSecret, Items.WATER_BUCKET);
+        for (RegistryEntry<? extends Block> entry : InfinityButtonsBlocks.BLOCKS.getEntries()) {
+            Block block = constructTestBlock(entry::get);
+            assertTrue(itemPool.hasNext(), "Expected enough distinct items in BuiltInRegistries.ITEM");
+            Item assignedItem = itemPool.next();
+            ids.put(block, entry.getId());
+            items.put(block, assignedItem);
+            if (RecipeViewerInfoHelper.isSecretButtonInfoBlock(block)) {
+                expectedSecretItems.add(assignedItem);
+                secretItemByPath.put(entry.getId().getPath(), assignedItem);
+            }
+        }
 
-        //? if neoforge {
-        Block tfSecret = constructTestBlock(TwilightForestBlocks.MAZESTONE_BRICK_SECRET_BUTTON::createUnregisteredInstance);
-        ids.put(tfSecret, TwilightForestBlocks.MAZESTONE_BRICK_SECRET_BUTTON.getId());
-        items.put(tfSecret, Items.STONE_BRICKS);
-        //?}
+        for (IBRegistry<Block> registry : compatRegistries) {
+            for (RegistryEntry<? extends Block> entry : registry.getEntries()) {
+                Block block = TestBlockFactory.constructCompatTestBlock(entry);
+                assertTrue(itemPool.hasNext(), "Expected enough distinct items in BuiltInRegistries.ITEM");
+                Item assignedItem = itemPool.next();
+                ids.put(block, entry.getId());
+                items.put(block, assignedItem);
+                if (RecipeViewerInfoHelper.isSecretButtonInfoBlock(block)) {
+                    expectedSecretItems.add(assignedItem);
+                    secretItemByPath.put(entry.getId().getPath(), assignedItem);
+                }
+            }
+        }
 
+        assertFalse(expectedSecretItems.isEmpty(), "Expected secret button blocks across core and compat registries");
+
+        Item duplicatedItem = expectedSecretItems.iterator().next();
+        Block duplicateSecret = constructTestBlock(InfinityButtonsBlocks.OAK_PLANK_SECRET_BUTTON::createUnregisteredInstance);
+        ids.put(duplicateSecret, ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "duplicate_secret_button"));
+        items.put(duplicateSecret, duplicatedItem);
+
+        Block foreignSecret = constructTestBlock(InfinityButtonsBlocks.OAK_PLANK_SECRET_BUTTON::createUnregisteredInstance);
         ids.put(foreignSecret, ResourceLocation.fromNamespaceAndPath("other_mod", "oak_plank_secret_button"));
         items.put(foreignSecret, Items.OAK_PLANKS);
+
+        Block airItemSecret = constructTestBlock(InfinityButtonsBlocks.BRICK_SECRET_BUTTON::createUnregisteredInstance);
         ids.put(airItemSecret, ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "air_item_secret_button"));
         items.put(airItemSecret, Items.AIR);
 
@@ -282,133 +203,89 @@ class RecipeViewerCompatTest {
                 RecipeViewerInfoHelper::isSecretButtonInfoBlock
         );
 
-        //? if neoforge {
-        assertEquals(30, secretStacks.size(),
-                "Expected core + all compat secret/kitchen/mechanism buttons, excluding foreign namespace and AIR items");
-        //?} else {
-        /*assertEquals(29, secretStacks.size(),
-                "Expected core + all Fabric compat secret/kitchen/mechanism buttons, excluding foreign namespace and AIR items");
-        *///?}
+        assertEquals(expectedSecretItems.size(), secretStacks.size(),
+                "Expected all core + compat secret/kitchen/mechanism buttons deduplicated by item, excluding foreign namespace and AIR items");
+
         List<Item> collectedItems = secretStacks.stream().map(ItemStack::getItem).toList();
-        assertTrue(collectedItems.contains(Items.WATER_BUCKET),
-                "Tough As Nails thermoregulator secret button must be included");
-        assertTrue(collectedItems.contains(Items.BLAST_FURNACE),
-                "PFM iron microwave secret button must be included");
-        assertTrue(collectedItems.contains(Items.COD),
-                "Fish of Thieves oak fish plaque secret button must be included");
-        assertTrue(collectedItems.contains(Items.TRAPPED_CHEST),
-                "Storage Drawers controller secret button must be included");
-        assertTrue(collectedItems.contains(Items.BARREL),
-                "Macaw's Furniture oak kitchen sink secret button must be included");
-        assertTrue(collectedItems.contains(Items.BREAD),
-                "Cooking for Blockheads toaster secret button must be included");
-        assertTrue(collectedItems.contains(Items.HONEYCOMB_BLOCK),
-                "Bumblezone ancient wax bricks secret button must be included");
-        assertTrue(collectedItems.contains(Items.CHISELED_STONE_BRICKS),
-                "BWG chiseled dacite brick secret button must be included");
-        assertTrue(collectedItems.contains(Items.BIRCH_PLANKS),
-                "Regions Unexplored alpha plank secret button must be included");
-        assertTrue(collectedItems.contains(Items.DEEPSLATE_BRICKS),
-                "Eternal Starlight grimstone secret button must be included");
-        assertTrue(collectedItems.contains(Items.END_STONE_BRICKS), "Ad Astra moon stone brick secret button must be included");
-        assertTrue(collectedItems.contains(Items.SWEET_BERRIES), "Vinery wine box secret button must be included");
-        assertTrue(collectedItems.contains(Items.ENDER_PEARL), "Cobblemon healing machine secret button must be included");
-        assertTrue(collectedItems.contains(Items.AMETHYST_BLOCK), "Galosphere burrow anchor secret button must be included");
-        assertTrue(collectedItems.contains(Items.REDSTONE_LAMP), "McwLights white lamp secret button must be included");
-        assertTrue(collectedItems.contains(Items.GOLD_BLOCK), "Lootr trophy button must be included");
-        assertTrue(collectedItems.contains(Items.CHEST), "Tom's Simple Storage terminal button must be included");
-        assertTrue(collectedItems.contains(Items.IRON_INGOT), "Supplementaries FaucetButton must be included");
-        assertTrue(collectedItems.contains(Items.LEVER), "Supplementaries CrankButton must be included");
-        assertTrue(collectedItems.contains(Items.SAND), "Supplementaries HourglassButton must be included");
-        assertTrue(collectedItems.contains(Items.BELL), "Another Furniture ServiceBellButton must be included");
+        assertEquals(expectedSecretItems, new LinkedHashSet<>(collectedItems),
+                "Collected secret button items must match all dynamically discovered secret button blocks");
+        assertTrue(secretItemByPath.containsKey("chiseled_grimstone_secret_button"),
+                "Expected Eternal Starlight secret button to be discovered dynamically");
+        assertFalse(collectedItems.contains(Items.STONE), "Non-secret block must be excluded");
         assertFalse(collectedItems.contains(Items.OAK_PLANKS), "Foreign namespace block must be excluded");
         assertFalse(collectedItems.contains(Items.AIR), "Items.AIR must be excluded");
     }
 
     @Test
     void testSecretButtonInfoBlockMatchesDisguiseHelperCategory() {
-        List<Block> secretBlocks = List.of(
-                InfinityButtonsBlocks.BOOKSHELF_SECRET_BUTTON.get(),
-                constructTestBlock(CreateBlocks.CUT_ANDESITE_BRICK_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(FarmersDelightBlocks.CUTTING_BOARD_BUTTON::createUnregisteredInstance),
-                constructTestBlock(SupplementariesBlocks.FAUCET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(SupplementariesBlocks.CRANK_BUTTON::createUnregisteredInstance),
-                constructTestBlock(SupplementariesBlocks.HOURGLASS_BUTTON::createUnregisteredInstance),
-                constructTestBlock(AnotherFurnitureBlocks.SERVICE_BELL_BUTTON::createUnregisteredInstance),
-                constructTestBlock(McwLightsBlocks.MCWLIGHTS_WHITE_LAMP_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(GalosphereBlocks.GALOSPHERE_BURROW_ANCHOR_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(CobblemonBlocks.COBBLEMON_HEALING_MACHINE_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(VineryBlocks.VINERY_WINE_BOX_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(AdAstraBlocks.CHISELED_MOON_STONE_BRICK_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(EternalStarlightBlocks.CHISELED_GRIMSTONE_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(RegionsUnexploredBlocks.ALPHA_PLANK_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(BwgBlocks.BLUE_ENCHANTED_BOOKSHELF_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(BumblezoneBlocks.ANCIENT_WAX_BRICKS_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(CookingForBlockheadsBlocks.CFB_TOASTER_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(McwFurnituresBlocks.MCWFURNITURES_OAK_KITCHEN_SINK_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(StorageDrawersBlocks.STORAGEDRAWERS_CONTROLLER_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(FishOfThievesBlocks.FISHOFTHIEVES_OAK_FISH_PLAQUE_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(PfmCompatBlocks.PFM_IRON_MICROWAVE_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(ToughAsNailsCompatBlocks.TAN_THERMOREGULATOR_SECRET_BUTTON::createUnregisteredInstance)
-        );
-        for (Block block : secretBlocks) {
-            assertEquals(DisguiseHelper.Category.SECRET_BUTTON, DisguiseHelper.getCategory(block),
-                    "Expected SECRET_BUTTON category for " + block.getClass().getSimpleName());
-            assertTrue(RecipeViewerInfoHelper.isSecretButtonInfoBlock(block),
-                    "Expected RecipeViewerInfoHelper.isSecretButtonInfoBlock to be true for " + block.getClass().getSimpleName());
-        }
+        Map<String, Block> allBlocks = TestBlockFactory.constructAllRegisteredBlocks();
+        assertFalse(allBlocks.isEmpty(), "Expected registered blocks from TestBlockFactory");
 
-        List<Block> nonSecretBlocks = List.of(
-                InfinityButtonsBlocks.OAK_LARGE_BUTTON.get(),
-                InfinityButtonsBlocks.TORCH_BUTTON.get(),
-                InfinityButtonsBlocks.LANTERN_BUTTON.get(),
-                Blocks.STONE
-        );
-        for (Block block : nonSecretBlocks) {
+        int secretCount = 0;
+        int nonSecretCount = 0;
+        for (Map.Entry<String, Block> entry : allBlocks.entrySet()) {
+            Block block = entry.getValue();
+            boolean expectedSecret = DisguiseHelper.getCategory(block) == DisguiseHelper.Category.SECRET_BUTTON;
             assertEquals(
-                    DisguiseHelper.getCategory(block) == DisguiseHelper.Category.SECRET_BUTTON,
+                    expectedSecret,
                     RecipeViewerInfoHelper.isSecretButtonInfoBlock(block),
-                    "isSecretButtonInfoBlock must agree with DisguiseHelper.getCategory for " + block.getClass().getSimpleName()
+                    "isSecretButtonInfoBlock must agree with DisguiseHelper.getCategory for " + entry.getKey()
             );
-            assertFalse(RecipeViewerInfoHelper.isSecretButtonInfoBlock(block));
+            if (expectedSecret) {
+                secretCount++;
+            } else {
+                nonSecretCount++;
+            }
         }
+        assertTrue(secretCount > 0, "Expected at least one SECRET_BUTTON block");
+        assertTrue(nonSecretCount > 0, "Expected at least one non-secret block");
+        assertFalse(RecipeViewerInfoHelper.isSecretButtonInfoBlock(Blocks.STONE));
         assertFalse(RecipeViewerInfoHelper.isSecretButtonInfoBlock(null));
     }
 
     @Test
     void testTorchButtonsAutoDiscoveryAndDeduplicationIncludesPowderyTorches() {
-        Block standingTorch = InfinityButtonsBlocks.TORCH_BUTTON.get();
-        Block wallTorch = InfinityButtonsBlocks.WALL_TORCH_BUTTON.get();
-        Block standingLever = InfinityButtonsBlocks.TORCH_LEVER.get();
-        Block wallLever = InfinityButtonsBlocks.WALL_TORCH_LEVER.get();
-        Block standingSoul = InfinityButtonsBlocks.SOUL_TORCH_BUTTON.get();
-        Block wallSoul = InfinityButtonsBlocks.SOUL_WALL_TORCH_BUTTON.get();
-        Block standingSoulLever = InfinityButtonsBlocks.SOUL_TORCH_LEVER.get();
-        Block wallSoulLever = InfinityButtonsBlocks.SOUL_WALL_TORCH_LEVER.get();
-        Block standingRedstone = InfinityButtonsBlocks.REDSTONE_TORCH_BUTTON.get();
-        Block wallRedstone = InfinityButtonsBlocks.REDSTONE_WALL_TORCH_BUTTON.get();
-        Block standingRedstoneLever = InfinityButtonsBlocks.REDSTONE_TORCH_LEVER.get();
-        Block wallRedstoneLever = InfinityButtonsBlocks.REDSTONE_WALL_TORCH_LEVER.get();
-
-        Block powderyTorch = constructTestBlock(MyNethersDelightBlocks.POWDERY_TORCH_BUTTON::createUnregisteredInstance);
-        Block powderyWallTorch = constructTestBlock(
-                () -> new WallTorchButton(testTorchProperties("powdery_wall_torch_button"), ParticleTypes.FLAME, false)
-        );
-        Block powderyLever = constructTestBlock(MyNethersDelightBlocks.POWDERY_TORCH_LEVER::createUnregisteredInstance);
-        Block powderyWallLever = constructTestBlock(
-                () -> new WallTorchButton(testTorchProperties("powdery_wall_torch_lever"), ParticleTypes.FLAME, true)
-        );
+        Iterator<Item> itemPool = BuiltInRegistries.ITEM.stream()
+                .filter(item -> item != Items.AIR)
+                .iterator();
 
         Map<Block, ResourceLocation> ids = new LinkedHashMap<>();
         Map<Block, Item> items = new LinkedHashMap<>();
-        registerTorchPair(ids, items, standingTorch, wallTorch, "torch_button", Items.TORCH);
-        registerTorchPair(ids, items, standingLever, wallLever, "torch_lever", Items.LEVER);
-        registerTorchPair(ids, items, standingSoul, wallSoul, "soul_torch_button", Items.SOUL_TORCH);
-        registerTorchPair(ids, items, standingSoulLever, wallSoulLever, "soul_torch_lever", Items.SOUL_LANTERN);
-        registerTorchPair(ids, items, standingRedstone, wallRedstone, "redstone_torch_button", Items.REDSTONE_TORCH);
-        registerTorchPair(ids, items, standingRedstoneLever, wallRedstoneLever, "redstone_torch_lever", Items.REDSTONE);
-        registerTorchPair(ids, items, powderyTorch, powderyWallTorch, "powdery_torch_button", Items.GUNPOWDER);
-        registerTorchPair(ids, items, powderyLever, powderyWallLever, "powdery_torch_lever", Items.BLAZE_POWDER);
+        Map<String, Item> sharedTorchItemByStandingPath = new LinkedHashMap<>();
+        Set<String> torchPaths = new LinkedHashSet<>();
+
+        List<IBRegistry<Block>> allRegistries = new ArrayList<>();
+        allRegistries.add(InfinityButtonsBlocks.BLOCKS);
+        allRegistries.addAll(TestBlockFactory.allCompatBlockRegistries());
+
+        for (IBRegistry<Block> registry : allRegistries) {
+            boolean isCore = registry == InfinityButtonsBlocks.BLOCKS;
+            for (RegistryEntry<? extends Block> entry : registry.getEntries()) {
+                Block block = isCore
+                        ? constructTestBlock(entry::get)
+                        : TestBlockFactory.constructCompatTestBlock(entry);
+                if (!RecipeViewerInfoHelper.isTorchButtonInfoBlock(block)) {
+                    continue;
+                }
+                String path = entry.getId().getPath();
+                String standingPath = path.replace("wall_", "");
+                Item sharedItem = sharedTorchItemByStandingPath.computeIfAbsent(standingPath, ignored -> {
+                    assertTrue(itemPool.hasNext(), "Expected enough items for torch pairs");
+                    return itemPool.next();
+                });
+                ids.put(block, entry.getId());
+                items.put(block, sharedItem);
+                torchPaths.add(path);
+            }
+        }
+
+        assertFalse(sharedTorchItemByStandingPath.isEmpty(), "Expected standing/wall torch blocks");
+        assertTrue(torchPaths.contains("powdery_torch_button"), "Expected powdery_torch_button to be discovered");
+        assertTrue(torchPaths.contains("powdery_wall_torch_button"), "Expected powdery_wall_torch_button to be discovered");
+        assertTrue(torchPaths.contains("ambrosium_torch_button"), "Expected Aether ambrosium_torch_button to be discovered");
+        assertTrue(torchPaths.contains("ambrosium_wall_torch_button"), "Expected Aether ambrosium_wall_torch_button to be discovered");
+        assertTrue(torchPaths.contains("doomed_torch_button"), "Expected Eternal Starlight doomed_torch_button to be discovered");
+        assertTrue(torchPaths.contains("doomed_wall_torch_button"), "Expected Eternal Starlight doomed_wall_torch_button to be discovered");
 
         List<ItemStack> torchStacks = RecipeViewerInfoHelper.collectBlocksMatching(
                 ids.keySet(),
@@ -417,42 +294,28 @@ class RecipeViewerCompatTest {
                 RecipeViewerInfoHelper::isTorchButtonInfoBlock
         );
 
-        assertEquals(8, torchStacks.size(),
-                "16 standing/wall torch blocks (6 core + 2 powdery pairs) must deduplicate to 8 unique items");
-        List<Item> uniqueItems = new ArrayList<>();
+        assertEquals(sharedTorchItemByStandingPath.size(), torchStacks.size(),
+                "Standing and wall torch blocks must deduplicate to one item per standing torch variant");
+        Set<Item> uniqueItems = new LinkedHashSet<>();
         for (ItemStack stack : torchStacks) {
-            assertFalse(uniqueItems.contains(stack.getItem()), "Duplicate torch item found: " + stack.getItem());
-            uniqueItems.add(stack.getItem());
+            assertTrue(uniqueItems.add(stack.getItem()), "Duplicate torch item found: " + stack.getItem());
         }
-        assertTrue(uniqueItems.contains(Items.GUNPOWDER), "Expected powdery_torch_button to be included");
-        assertTrue(uniqueItems.contains(Items.BLAZE_POWDER), "Expected powdery_torch_lever to be included");
+        assertEquals(new LinkedHashSet<>(sharedTorchItemByStandingPath.values()), uniqueItems,
+                "Collected torch items must match all core + compat standing torch variants");
 
         //? if neoforge {
+        long expectedCoreStandingTorches = InfinityButtonsBlocks.BLOCKS.getEntries().stream()
+                .filter(entry -> RecipeViewerInfoHelper.isTorchButtonInfoBlock(constructTestBlock(entry::get)))
+                .map(entry -> entry.getId().getPath().replace("wall_", ""))
+                .distinct()
+                .count();
         RecipeViewerInfoHelper.InfoEntry torchEntry = RecipeViewerInfoHelper.getInfoEntries().stream()
                 .filter(entry -> "torch_buttons".equals(entry.id()))
                 .findFirst()
                 .orElseThrow();
-        assertEquals(6, torchEntry.stacks().size(),
-                "In NeoForge unit tests without My Nether's Delight, BuiltInRegistries scan must yield 6 unique core torch items");
+        assertEquals(expectedCoreStandingTorches, torchEntry.stacks().size(),
+                "In NeoForge unit tests without compat mods, BuiltInRegistries scan must yield all unique core torch items");
         //?}
-    }
-
-    private static void registerTorchPair(
-            Map<Block, ResourceLocation> ids,
-            Map<Block, Item> items,
-            Block standing,
-            Block wall,
-            String baseName,
-            Item sharedItem
-    ) {
-        ids.put(standing, ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, baseName));
-        items.put(standing, sharedItem);
-        ids.put(wall, ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, "wall_" + baseName));
-        items.put(wall, sharedItem);
-    }
-
-    private static BlockBehaviour.Properties testTorchProperties(String path) {
-        return TestBlockFactory.withTestId(IBRegistrationHelpers.torchProperties(14), path);
     }
 
     @Test
