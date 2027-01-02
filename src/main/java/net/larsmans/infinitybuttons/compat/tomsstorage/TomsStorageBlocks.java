@@ -5,7 +5,6 @@ import net.larsmans.infinitybuttons.registry.IBRegistry;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
 public final class TomsStorageBlocks {
@@ -62,25 +61,15 @@ public final class TomsStorageBlocks {
             float strength,
             boolean requiresCorrectTool
     ) {
-        RegistryEntry<Block> block = FACTORY.registerBlock(
-                variant.blockId(),
-                () -> {
-                    BlockBehaviour.Properties properties = BlockBehaviour.Properties.of()
-                            .mapColor(mapColor)
-                            .strength(strength)
-                            .sound(soundType);
-                    if (requiresCorrectTool) {
-                        properties = properties.requiresCorrectToolForDrops();
-                    }
-                    return properties;
-                },
-                props -> new TomsStorageSecretButton(
-                        props,
-                        variant,
-                        FACTORY.lazyModBlock(variant.disguiseTargetPath())
-                )
+        return FACTORY.registerSecretButton(
+                variant,
+                mapColor,
+                soundType,
+                strength,
+                false,
+                requiresCorrectTool,
+                null,
+                TomsStorageSecretButton::new
         );
-        FACTORY.registerBlockItem(variant.blockId(), block);
-        return block;
     }
 }

@@ -5,7 +5,6 @@ import net.larsmans.infinitybuttons.registry.IBRegistry;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
 public final class McwLightsBlocks {
@@ -70,21 +69,15 @@ public final class McwLightsBlocks {
             SoundType soundType,
             float strength
     ) {
-        RegistryEntry<Block> block = FACTORY.registerBlock(
-                variant.blockId(),
-                () -> BlockBehaviour.Properties.of()
-                        .mapColor(mapColor)
-                        .strength(strength)
-                        .sound(soundType)
-                        .noOcclusion()
-                        .lightLevel(state -> variant.lightLevel(state.getValue(McwLightsSecretButton.PRESSED))),
-                props -> new McwLightsSecretButton(
-                        props,
-                        variant,
-                        FACTORY.lazyModBlock(variant.disguiseTargetPath())
-                )
+        return FACTORY.registerSecretButton(
+                variant,
+                mapColor,
+                soundType,
+                strength,
+                true,
+                false,
+                state -> variant.lightLevel(state.getValue(McwLightsSecretButton.PRESSED)),
+                McwLightsSecretButton::new
         );
-        FACTORY.registerBlockItem(variant.blockId(), block);
-        return block;
     }
 }

@@ -6,8 +6,10 @@ import net.larsmans.infinitybuttons.registry.IBRegistry;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
+
+import java.util.function.ToIntFunction;
 
 public final class GalosphereBlocks {
     static final CompatBlockFactory FACTORY = CompatBlockFactory.create(GalosphereCompat.GALOSPHERE_MOD_ID);
@@ -64,30 +66,18 @@ public final class GalosphereBlocks {
             SoundType soundType,
             float strength
     ) {
-        RegistryEntry<Block> block = FACTORY.registerBlock(
-                variant.blockId(),
-                () -> {
-                    BlockBehaviour.Properties props = BlockBehaviour.Properties.of()
-                            .mapColor(mapColor)
-                            .strength(strength)
-                            .sound(soundType);
-                    if (variant.isCutout()) {
-                        props.noOcclusion();
-                    }
-                    if (variant.unpressedLightLevel() > 0 || variant.pressedLightLevel() > 0) {
-                        props.lightLevel(state -> variant.lightLevel(
-                                state.getValue(AbstractSecretButton.PRESSED)
-                        ));
-                    }
-                    return props;
-                },
-                props -> new GalosphereSecretButton(
-                        props,
-                        variant,
-                        FACTORY.lazyModBlock(variant.disguiseTargetPath())
-                )
+        ToIntFunction<BlockState> lightLevel = variant.unpressedLightLevel() > 0 || variant.pressedLightLevel() > 0
+                ? state -> variant.lightLevel(state.getValue(AbstractSecretButton.PRESSED))
+                : null;
+        return FACTORY.registerSecretButton(
+                variant,
+                mapColor,
+                soundType,
+                strength,
+                variant.isCutout(),
+                false,
+                lightLevel,
+                GalosphereSecretButton::new
         );
-        FACTORY.registerBlockItem(variant.blockId(), block);
-        return block;
     }
 }

@@ -1,10 +1,11 @@
 package net.larsmans.infinitybuttons.compat.mcwfurnitures;
 
 import com.mojang.serialization.MapCodec;
-import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfile;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfiles;
+import net.larsmans.infinitybuttons.compat.core.AbstractCompatSecretButton;
+import net.larsmans.infinitybuttons.compat.core.CompatSecretButtonVariant;
 import net.larsmans.infinitybuttons.compat.core.CompatSoundHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,7 +28,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Supplier;
 
-public class McwFurnituresSecretButton extends AbstractSecretButton {
+public class McwFurnituresSecretButton extends AbstractCompatSecretButton<McwFurnituresSecretButton.Variant> {
     private static final VoxelShape FULL_BLOCK = Shapes.block();
 
     private static final VoxelShape WALL_CABINET_NORTH = Block.box(0.0, 0.0, 8.0, 16.0, 16.0, 16.0);
@@ -35,7 +36,7 @@ public class McwFurnituresSecretButton extends AbstractSecretButton {
     private static final VoxelShape WALL_CABINET_SOUTH = Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 8.0);
     private static final VoxelShape WALL_CABINET_WEST = Block.box(8.0, 0.0, 0.0, 16.0, 16.0, 16.0);
 
-    public enum Variant {
+    public enum Variant implements CompatSecretButtonVariant {
         OAK_KITCHEN_SINK(
                 "mcwfurnitures_oak_kitchen_sink_secret_button",
                 "oak_kitchen_sink",
@@ -248,42 +249,22 @@ public class McwFurnituresSecretButton extends AbstractSecretButton {
         }
     }
 
-    private final Variant variant;
-
     public McwFurnituresSecretButton(Properties properties, Variant variant, Supplier<Block> jadeBlockSupplier) {
         super(
                 properties,
+                variant,
                 variant.shapeFor(Direction.NORTH),
                 variant.shapeFor(Direction.EAST),
                 variant.shapeFor(Direction.SOUTH),
                 variant.shapeFor(Direction.WEST),
                 variant.shapeFor(Direction.NORTH),
-                jadeBlockSupplier,
-                variant.feedbackProfile()
+                jadeBlockSupplier
         );
-        this.variant = variant;
-    }
-
-    public Variant getVariant() {
-        return this.variant;
-    }
-
-    public boolean isCutout() {
-        return this.variant.isCutout();
-    }
-
-    public boolean isTranslucent() {
-        return this.variant.isTranslucent();
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return this.variant.shapeFor(state.getValue(FACING));
-    }
-
-    @Override
-    public boolean hasRecessedPressedModel() {
-        return false;
     }
 
     @Override
@@ -293,27 +274,6 @@ public class McwFurnituresSecretButton extends AbstractSecretButton {
                 this.variant,
                 McwFurnituresBlocks.FACTORY.lazyModBlock(this.variant.disguiseTargetPath())
         ));
-    }
-
-    @Override
-    public int getPressTicks() {
-        return this.variant.pressTicks();
-    }
-
-    @Override
-    public Block resolveDustBlock() {
-        Block jade = this.getJadeBlock();
-        if (jade != null && jade != Blocks.AIR) {
-            return jade;
-        }
-        return this.variant.fallbackDustBlock();
-    }
-
-    @Override
-    protected SoundEvent getClickSound(boolean pressed) {
-        ResourceLocation soundId = pressed ? this.variant.pressSoundId() : this.variant.releaseSoundId();
-        SoundEvent fallback = pressed ? this.variant.fallbackPressSound() : this.variant.fallbackReleaseSound();
-        return soundId != null ? CompatSoundHelper.resolve(soundId, fallback) : fallback;
     }
 
     @Override

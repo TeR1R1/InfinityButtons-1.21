@@ -1,12 +1,12 @@
 package net.larsmans.infinitybuttons.compat.mcwlights;
 
 import com.mojang.serialization.MapCodec;
-import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfile;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfiles;
+import net.larsmans.infinitybuttons.compat.core.AbstractCompatSecretButton;
+import net.larsmans.infinitybuttons.compat.core.CompatSecretButtonVariant;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvent;
@@ -20,7 +20,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.function.Supplier;
 
-public class McwLightsSecretButton extends AbstractSecretButton {
+public class McwLightsSecretButton extends AbstractCompatSecretButton<McwLightsSecretButton.Variant> {
 
     private static final VoxelShape WHITE_LAMP_SHAPE = Block.box(3.0, 0.0, 3.0, 13.0, 16.0, 13.0);
     private static final VoxelShape CEILING_LIGHT_SHAPE = Block.box(2.0, 12.0, 2.0, 14.0, 16.0, 14.0);
@@ -30,7 +30,7 @@ public class McwLightsSecretButton extends AbstractSecretButton {
     private static final VoxelShape FRAMED_TORCH_SHAPE = Block.box(5.0, 0.0, 5.0, 11.0, 14.0, 11.0);
     private static final VoxelShape GOLDEN_CANDLE_HOLDER_SHAPE = Block.box(5.0, 0.0, 5.0, 11.0, 11.0, 11.0);
 
-    public enum Variant {
+    public enum Variant implements CompatSecretButtonVariant {
         WHITE_LAMP(
                 "mcwlights_white_lamp_secret_button",
                 "white_lamp",
@@ -181,36 +181,15 @@ public class McwLightsSecretButton extends AbstractSecretButton {
         public Block fallbackDustBlock() {
             return this.fallbackDustBlock;
         }
-    }
 
-    private final Variant variant;
+        @Override
+        public boolean isAnyFaceClickable() {
+            return true;
+        }
+    }
 
     public McwLightsSecretButton(Properties properties, Variant variant, Supplier<Block> jadeBlockSupplier) {
-        super(
-                properties,
-                variant.shape(),
-                variant.shape(),
-                variant.shape(),
-                variant.shape(),
-                variant.shape(),
-                jadeBlockSupplier,
-                variant.feedbackProfile()
-        );
-        this.variant = variant;
-    }
-
-    public Variant getVariant() {
-        return this.variant;
-    }
-
-    @Override
-    protected boolean isClickableFace(BlockState state, Direction hitFace) {
-        return true;
-    }
-
-    @Override
-    public boolean hasRecessedPressedModel() {
-        return false;
+        super(properties, variant, variant.shape(), jadeBlockSupplier);
     }
 
     @Override
@@ -223,21 +202,7 @@ public class McwLightsSecretButton extends AbstractSecretButton {
     }
 
     @Override
-    public int getPressTicks() {
-        return this.variant.pressTicks();
-    }
-
-    @Override
-    public Block resolveDustBlock() {
-        Block jade = this.getJadeBlock();
-        if (jade != null && jade != Blocks.AIR) {
-            return jade;
-        }
-        return this.variant.fallbackDustBlock();
-    }
-
-    @Override
-    protected SoundEvent getClickSound(boolean pressed) {
+    public SoundEvent getClickSound(boolean pressed) {
         if (pressed && this.variant.usesTorchIgnitePressSound()) {
             return McwLightsSoundHelper.resolve(
                     McwLightsSoundHelper.SOUND_TORCH_ON,

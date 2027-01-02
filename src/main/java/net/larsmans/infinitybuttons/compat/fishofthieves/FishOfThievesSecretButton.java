@@ -1,10 +1,11 @@
 package net.larsmans.infinitybuttons.compat.fishofthieves;
 
 import com.mojang.serialization.MapCodec;
-import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfile;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfiles;
+import net.larsmans.infinitybuttons.compat.core.AbstractCompatSecretButton;
+import net.larsmans.infinitybuttons.compat.core.CompatSecretButtonVariant;
 import net.larsmans.infinitybuttons.compat.core.CompatSoundHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -26,7 +27,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.function.Supplier;
 
-public class FishOfThievesSecretButton extends AbstractSecretButton {
+public class FishOfThievesSecretButton extends AbstractCompatSecretButton<FishOfThievesSecretButton.Variant> {
     public static final ResourceLocation SOUND_FISH_PLAQUE_ROTATE = CompatSoundHelper.soundId(
             FishOfThievesCompat.FISH_OF_THIEVES_MOD_ID,
             "block.fish_plaque.rotate"
@@ -50,7 +51,7 @@ public class FishOfThievesSecretButton extends AbstractSecretButton {
     private static final VoxelShape FISH_BONE_NORTH_SOUTH = Block.box(3.0, 0.0, 1.0, 13.0, 3.0, 15.0);
     private static final VoxelShape FISH_BONE_EAST_WEST = Block.box(1.0, 0.0, 3.0, 15.0, 3.0, 13.0);
 
-    public enum Variant {
+    public enum Variant implements CompatSecretButtonVariant {
         OAK_FISH_PLAQUE(
                 "fishofthieves_oak_fish_plaque_secret_button",
                 "oak_fish_plaque",
@@ -259,43 +260,22 @@ public class FishOfThievesSecretButton extends AbstractSecretButton {
         }
     }
 
-    private final Variant variant;
-
     public FishOfThievesSecretButton(Properties properties, Variant variant, Supplier<Block> jadeBlockSupplier) {
         super(
                 properties,
+                variant,
                 variant.shapeFor(Direction.NORTH),
                 variant.shapeFor(Direction.EAST),
                 variant.shapeFor(Direction.SOUTH),
                 variant.shapeFor(Direction.WEST),
                 variant.shapeFor(Direction.NORTH),
-                jadeBlockSupplier,
-                variant.feedbackProfile()
+                jadeBlockSupplier
         );
-        this.variant = variant;
-    }
-
-    public Variant getVariant() {
-        return this.variant;
-    }
-
-    public boolean isCutout() {
-        return this.variant.isCutout();
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return this.variant.shapeFor(state.getValue(FACING));
-    }
-
-    @Override
-    protected boolean isClickableFace(BlockState state, Direction hitFace) {
-        return this.variant.isAnyFaceClickable() || super.isClickableFace(state, hitFace);
-    }
-
-    @Override
-    public boolean hasRecessedPressedModel() {
-        return false;
     }
 
     @Override
@@ -305,27 +285,6 @@ public class FishOfThievesSecretButton extends AbstractSecretButton {
                 this.variant,
                 FishOfThievesBlocks.FACTORY.lazyModBlock(this.variant.disguiseTargetPath())
         ));
-    }
-
-    @Override
-    public int getPressTicks() {
-        return this.variant.pressTicks();
-    }
-
-    @Override
-    public Block resolveDustBlock() {
-        Block jade = this.getJadeBlock();
-        if (jade != null && jade != Blocks.AIR) {
-            return jade;
-        }
-        return this.variant.fallbackDustBlock();
-    }
-
-    @Override
-    protected SoundEvent getClickSound(boolean pressed) {
-        ResourceLocation soundId = pressed ? this.variant.pressSoundId() : this.variant.releaseSoundId();
-        SoundEvent fallback = pressed ? this.variant.fallbackPressSound() : this.variant.fallbackReleaseSound();
-        return CompatSoundHelper.resolve(soundId, fallback);
     }
 
     @Override
