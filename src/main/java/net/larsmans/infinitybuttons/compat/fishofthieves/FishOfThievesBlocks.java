@@ -5,7 +5,6 @@ import net.larsmans.infinitybuttons.registry.IBRegistry;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
 public final class FishOfThievesBlocks {
@@ -72,26 +71,15 @@ public final class FishOfThievesBlocks {
             float strength,
             boolean requiresCorrectToolForDrops
     ) {
-        RegistryEntry<Block> block = FACTORY.registerBlock(
-                variant.blockId(),
-                () -> {
-                    BlockBehaviour.Properties props = BlockBehaviour.Properties.of()
-                            .mapColor(mapColor)
-                            .strength(strength)
-                            .sound(soundType)
-                            .noOcclusion();
-                    if (requiresCorrectToolForDrops) {
-                        props.requiresCorrectToolForDrops();
-                    }
-                    return props;
-                },
-                props -> new FishOfThievesSecretButton(
-                        props,
-                        variant,
-                        FACTORY.lazyModBlock(variant.disguiseTargetPath())
-                )
+        return FACTORY.registerSecretButton(
+                variant,
+                mapColor,
+                soundType,
+                strength,
+                true,
+                requiresCorrectToolForDrops,
+                null,
+                FishOfThievesSecretButton::new
         );
-        FACTORY.registerBlockItem(variant.blockId(), block);
-        return block;
     }
 }

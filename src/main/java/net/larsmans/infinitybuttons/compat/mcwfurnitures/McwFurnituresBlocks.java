@@ -5,7 +5,6 @@ import net.larsmans.infinitybuttons.registry.IBRegistry;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
 public final class McwFurnituresBlocks {
@@ -42,20 +41,15 @@ public final class McwFurnituresBlocks {
     }
 
     private static RegistryEntry<Block> registerSecretButton(McwFurnituresSecretButton.Variant variant) {
-        RegistryEntry<Block> block = FACTORY.registerBlock(
-                variant.blockId(),
-                () -> BlockBehaviour.Properties.of()
-                        .mapColor(MapColor.WOOD)
-                        .strength(2.0f)
-                        .sound(SoundType.WOOD)
-                        .noOcclusion(),
-                props -> new McwFurnituresSecretButton(
-                        props,
-                        variant,
-                        FACTORY.lazyModBlock(variant.disguiseTargetPath())
-                )
+        return FACTORY.registerSecretButton(
+                variant,
+                MapColor.WOOD,
+                SoundType.WOOD,
+                2.0f,
+                true,
+                false,
+                null,
+                McwFurnituresSecretButton::new
         );
-        FACTORY.registerBlockItem(variant.blockId(), block);
-        return block;
     }
 }

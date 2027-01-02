@@ -1,10 +1,11 @@
 package net.larsmans.infinitybuttons.compat.cookingforblockheads;
 
 import com.mojang.serialization.MapCodec;
-import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfile;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfiles;
+import net.larsmans.infinitybuttons.compat.core.AbstractCompatSecretButton;
+import net.larsmans.infinitybuttons.compat.core.CompatSecretButtonVariant;
 import net.larsmans.infinitybuttons.compat.core.CompatSoundHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,7 +29,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Supplier;
 
-public class CookingForBlockheadsSecretButton extends AbstractSecretButton {
+public class CookingForBlockheadsSecretButton extends AbstractCompatSecretButton<CookingForBlockheadsSecretButton.Variant> {
     private static final VoxelShape FULL_BLOCK = Shapes.block();
 
     private static final VoxelShape TOASTER_NORTH = Block.box(4.0, 0.0, 5.0, 12.0, 5.0, 11.0);
@@ -48,7 +49,7 @@ public class CookingForBlockheadsSecretButton extends AbstractSecretButton {
 
     private static final VoxelShape CUTTING_BOARD_SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 1.0, 14.0);
 
-    public enum Variant {
+    public enum Variant implements CompatSecretButtonVariant {
         TOASTER(
                 "cfb_toaster_secret_button",
                 "toaster",
@@ -295,43 +296,22 @@ public class CookingForBlockheadsSecretButton extends AbstractSecretButton {
         }
     }
 
-    private final Variant variant;
-
     public CookingForBlockheadsSecretButton(Properties properties, Variant variant, Supplier<Block> jadeBlockSupplier) {
         super(
                 properties,
+                variant,
                 variant.shapeFor(Direction.NORTH),
                 variant.shapeFor(Direction.EAST),
                 variant.shapeFor(Direction.SOUTH),
                 variant.shapeFor(Direction.WEST),
                 variant.shapeFor(Direction.NORTH),
-                jadeBlockSupplier,
-                variant.feedbackProfile()
+                jadeBlockSupplier
         );
-        this.variant = variant;
-    }
-
-    public Variant getVariant() {
-        return this.variant;
-    }
-
-    public boolean isCutout() {
-        return this.variant.isCutout();
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return this.variant.shapeFor(state.getValue(FACING));
-    }
-
-    @Override
-    protected boolean isClickableFace(BlockState state, Direction hitFace) {
-        return this.variant.isAnyFaceClickable() || super.isClickableFace(state, hitFace);
-    }
-
-    @Override
-    public boolean hasRecessedPressedModel() {
-        return false;
     }
 
     @Override
@@ -341,27 +321,6 @@ public class CookingForBlockheadsSecretButton extends AbstractSecretButton {
                 this.variant,
                 CookingForBlockheadsBlocks.FACTORY.lazyModBlock(this.variant.disguiseTargetPath())
         ));
-    }
-
-    @Override
-    public int getPressTicks() {
-        return this.variant.pressTicks();
-    }
-
-    @Override
-    public Block resolveDustBlock() {
-        Block jade = this.getJadeBlock();
-        if (jade != null && jade != Blocks.AIR) {
-            return jade;
-        }
-        return this.variant.fallbackDustBlock();
-    }
-
-    @Override
-    protected SoundEvent getClickSound(boolean pressed) {
-        ResourceLocation soundId = pressed ? this.variant.pressSoundId() : this.variant.releaseSoundId();
-        SoundEvent fallback = pressed ? this.variant.fallbackPressSound() : this.variant.fallbackReleaseSound();
-        return soundId != null ? CompatSoundHelper.resolve(soundId, fallback) : fallback;
     }
 
     @Override

@@ -1,11 +1,11 @@
 package net.larsmans.infinitybuttons.compat.tomsstorage;
 
 import com.mojang.serialization.MapCodec;
-import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfile;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfiles;
-import net.larsmans.infinitybuttons.compat.sable.SableCompat;
+import net.larsmans.infinitybuttons.compat.core.AbstractCompatSecretButton;
+import net.larsmans.infinitybuttons.compat.core.CompatSecretButtonVariant;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -23,10 +23,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.function.Supplier;
 
-public class TomsStorageSecretButton extends AbstractSecretButton {
+public class TomsStorageSecretButton extends AbstractCompatSecretButton<TomsStorageSecretButton.Variant> {
     private static final VoxelShape FULL_BLOCK = Shapes.block();
 
-    public enum Variant {
+    public enum Variant implements CompatSecretButtonVariant {
         FILING_CABINET("toms_filing_cabinet_secret_button", "filing_cabinet", 30, ButtonFeedbackProfiles.SECRET_METAL, Blocks.IRON_BLOCK),
         INVENTORY_CONNECTOR("toms_inventory_connector_secret_button", "inventory_connector", 30, ButtonFeedbackProfiles.SECRET_WOOD, Blocks.OAK_PLANKS),
         TRIM("toms_trim_secret_button", "trim", 30, ButtonFeedbackProfiles.SECRET_WOOD, Blocks.OAK_PLANKS),
@@ -78,20 +78,8 @@ public class TomsStorageSecretButton extends AbstractSecretButton {
         }
     }
 
-    private final Variant variant;
-
     public TomsStorageSecretButton(Properties properties, Variant variant, Supplier<Block> jadeBlockSupplier) {
-        super(properties, FULL_BLOCK, FULL_BLOCK, FULL_BLOCK, FULL_BLOCK, FULL_BLOCK, jadeBlockSupplier, variant.feedbackProfile());
-        this.variant = variant;
-    }
-
-    public Variant getVariant() {
-        return this.variant;
-    }
-
-    @Override
-    public boolean hasRecessedPressedModel() {
-        return false;
+        super(properties, variant, FULL_BLOCK, jadeBlockSupplier);
     }
 
     @Override
@@ -104,21 +92,7 @@ public class TomsStorageSecretButton extends AbstractSecretButton {
     }
 
     @Override
-    public int getPressTicks() {
-        return this.variant.pressTicks();
-    }
-
-    @Override
-    public Block resolveDustBlock() {
-        Block jade = this.getJadeBlock();
-        if (jade != null && jade != Blocks.AIR) {
-            return jade;
-        }
-        return this.variant.fallbackDustBlock();
-    }
-
-    @Override
-    protected SoundEvent getClickSound(boolean pressed) {
+    public SoundEvent getClickSound(boolean pressed) {
         return switch (this.variant) {
             case FILING_CABINET -> pressed ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE;
             case INVENTORY_CONNECTOR, TRIM -> pressed ? SoundEvents.WOODEN_BUTTON_CLICK_ON : SoundEvents.WOODEN_BUTTON_CLICK_OFF;
@@ -158,13 +132,18 @@ public class TomsStorageSecretButton extends AbstractSecretButton {
         double cx = pos.getX() + 0.5 + facing.getStepX() * 0.54;
         double cy = pos.getY() + 0.52;
         double cz = pos.getZ() + 0.5 + facing.getStepZ() * 0.54;
-        int count = ButtonFeedbackHelper.resolveScaledParticleCount(pressed ? 5 : 2);
-        RandomSource random = level.getRandom();
-        for (int i = 0; i < count; i++) {
-            double ox = (random.nextDouble() - 0.5) * 0.28;
-            double oy = (random.nextDouble() - 0.5) * 0.24;
-            double oz = (random.nextDouble() - 0.5) * 0.28;
-            SableCompat.addParticle(level, DustParticleOptions.REDSTONE, cx + ox, cy + oy, cz + oz, 0.0, 0.01, 0.0);
-        }
+        ButtonFeedbackHelper.spawnParticleBurst(
+                level,
+                DustParticleOptions.REDSTONE,
+                cx,
+                cy,
+                cz,
+                pressed ? 5 : 2,
+                0.14,
+                0.12,
+                0.14,
+                0.01,
+                ButtonFeedbackHelper.BurstVelocityMode.UPWARD_NARROW
+        );
     }
 }

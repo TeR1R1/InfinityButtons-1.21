@@ -1,10 +1,11 @@
 package net.larsmans.infinitybuttons.compat.storagedrawers;
 
 import com.mojang.serialization.MapCodec;
-import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfile;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackProfiles;
+import net.larsmans.infinitybuttons.compat.core.AbstractCompatSecretButton;
+import net.larsmans.infinitybuttons.compat.core.CompatSecretButtonVariant;
 import net.larsmans.infinitybuttons.compat.core.CompatSoundHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -25,10 +26,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.function.Supplier;
 
-public class StorageDrawersSecretButton extends AbstractSecretButton {
+public class StorageDrawersSecretButton extends AbstractCompatSecretButton<StorageDrawersSecretButton.Variant> {
     private static final VoxelShape FULL_BLOCK = Shapes.block();
 
-    public enum Variant {
+    public enum Variant implements CompatSecretButtonVariant {
         CONTROLLER(
                 "storagedrawers_controller_secret_button",
                 "controller",
@@ -170,38 +171,13 @@ public class StorageDrawersSecretButton extends AbstractSecretButton {
         }
     }
 
-    private final Variant variant;
-
     public StorageDrawersSecretButton(Properties properties, Variant variant, Supplier<Block> jadeBlockSupplier) {
-        super(
-                properties,
-                FULL_BLOCK,
-                FULL_BLOCK,
-                FULL_BLOCK,
-                FULL_BLOCK,
-                FULL_BLOCK,
-                jadeBlockSupplier,
-                variant.feedbackProfile()
-        );
-        this.variant = variant;
-    }
-
-    public Variant getVariant() {
-        return this.variant;
-    }
-
-    public boolean isCutout() {
-        return this.variant.isCutout();
+        super(properties, variant, FULL_BLOCK, jadeBlockSupplier);
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return this.variant.shapeFor(state.getValue(FACING));
-    }
-
-    @Override
-    public boolean hasRecessedPressedModel() {
-        return false;
     }
 
     @Override
@@ -214,21 +190,7 @@ public class StorageDrawersSecretButton extends AbstractSecretButton {
     }
 
     @Override
-    public int getPressTicks() {
-        return this.variant.pressTicks();
-    }
-
-    @Override
-    public Block resolveDustBlock() {
-        Block jade = this.getJadeBlock();
-        if (jade != null && jade != Blocks.AIR) {
-            return jade;
-        }
-        return this.variant.fallbackDustBlock();
-    }
-
-    @Override
-    protected SoundEvent getClickSound(boolean pressed) {
+    public SoundEvent getClickSound(boolean pressed) {
         return pressed ? this.variant.pressSound() : this.variant.releaseSound();
     }
 
