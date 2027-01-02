@@ -1,10 +1,8 @@
 package net.larsmans.infinitybuttons.compat.mcwlights;
 
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.larsmans.infinitybuttons.compat.core.CompatSoundHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
-
-import java.util.Objects;
 
 /**
  * Safely resolves Macaw's Lights and Lamps {@link SoundEvent} instances from the built-in
@@ -19,26 +17,14 @@ public final class McwLightsSoundHelper {
     }
 
     public static SoundEvent resolve(ResourceLocation soundId, SoundEvent fallback) {
-        Objects.requireNonNull(soundId, "soundId");
-        Objects.requireNonNull(fallback, "fallback");
-        //? if >=1.21.4 {
-        /*SoundEvent resolved = BuiltInRegistries.SOUND_EVENT.getValue(soundId);
-        *///?} else {
-        SoundEvent resolved = BuiltInRegistries.SOUND_EVENT.get(soundId);
-        //?}
-        return resolved != null ? resolved : fallback;
+        return CompatSoundHelper.resolve(soundId, fallback);
     }
 
     public static SoundEvent resolvePath(String path, SoundEvent fallback) {
-        Objects.requireNonNull(fallback, "fallback");
-        if (path == null || path.isBlank()) {
-            return fallback;
-        }
-        ResourceLocation soundId = ResourceLocation.tryBuild(McwLightsCompat.MCW_LIGHTS_MOD_ID, path);
-        return soundId != null ? resolve(soundId, fallback) : fallback;
+        return CompatSoundHelper.resolvePath(McwLightsCompat.MCW_LIGHTS_MOD_ID, path, fallback);
     }
 
     public static ResourceLocation mcwLightsSoundId(String path) {
-        return ResourceLocation.fromNamespaceAndPath(McwLightsCompat.MCW_LIGHTS_MOD_ID, path);
+        return CompatSoundHelper.soundId(McwLightsCompat.MCW_LIGHTS_MOD_ID, path);
     }
 }
