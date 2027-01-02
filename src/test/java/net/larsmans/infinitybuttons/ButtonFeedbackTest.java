@@ -90,10 +90,12 @@ import net.minecraft.core.particles.ParticleTypes;
 *///?} else {
 import net.minecraft.client.ParticleStatus;
 //?}
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.Level;
@@ -2350,21 +2352,44 @@ class ButtonFeedbackTest {
 
     @Test
     void testFallingButtonTickAvoidsDuplicateDestroyFeedback() throws Exception {
-        Path fallingButtonPath = findRepositoryRoot().resolve(
-                "src/main/java/net/larsmans/infinitybuttons/block/custom/button/FallingButton.java"
+        Method tickMethod = FallingButton.class.getDeclaredMethod(
+                "tick", BlockState.class, ServerLevel.class, BlockPos.class, RandomSource.class
         );
-        String source = Files.readString(fallingButtonPath, StandardCharsets.UTF_8);
-        int tickIndex = source.indexOf("protected void tick(");
-        assertTrue(tickIndex >= 0, "FallingButton.tick must exist");
-        String tickBody = source.substring(tickIndex);
-        assertTrue(tickBody.contains("destroyBlock(pos, false)"),
-                "FallingButton.tick must delegate break sound and particles to destroyBlock(pos, false)");
-        assertFalse(tickBody.contains("playClickSound("),
-                "FallingButton.tick must not duplicate break sound via playClickSound");
-        assertFalse(tickBody.contains("sendServerInteractionParticles("),
-                "FallingButton.tick must not duplicate destroy particles via sendServerInteractionParticles");
-        assertFalse(tickBody.contains("sendServerFallingDebrisParticles("),
-                "FallingButton.tick must not duplicate destroy particles via sendServerFallingDebrisParticles");
+        tickMethod.setAccessible(true);
+
+        BlockPos pos = new BlockPos(4, 65, -2);
+        for (Block block : List.of(InfinityButtonsBlocks.SAND_BUTTON.get(), InfinityButtonsBlocks.GRAVEL_BUTTON.get())) {
+            FallingButton fallingButton = (FallingButton) block;
+
+            // Pressed falling button: tick must delegate break feedback solely to destroyBlock(pos, false)
+            RecordingServerLevel serverLevel = RecordingServerLevel.create(37L);
+            BlockState pressedState = fallingButton.defaultBlockState().setValue(FallingButton.PRESSED, true);
+            serverLevel.setBlockState(pos, pressedState);
+
+            tickMethod.invoke(fallingButton, pressedState, serverLevel, pos, serverLevel.getRandom());
+
+            assertEquals(1, serverLevel.destroyBlockCalls,
+                    () -> fallingButton + ".tick must invoke destroyBlock exactly once");
+            assertFalse(serverLevel.lastDestroyDropBlock,
+                    () -> fallingButton + ".tick must pass dropBlock=false to destroyBlock");
+            assertEquals(Blocks.AIR.defaultBlockState(), serverLevel.getBlockState(pos),
+                    () -> fallingButton + ".tick must destroy the block");
+            assertEquals(0, serverLevel.soundCalls,
+                    () -> fallingButton + ".tick must not duplicate break sound via playSound/playClickSound");
+            assertEquals(0, serverLevel.blockEventCalls,
+                    () -> fallingButton + ".tick must not emit duplicate blockEvent feedback");
+            assertEquals(0, serverLevel.particleCalls,
+                    () -> fallingButton + ".tick must not emit duplicate destroy particles");
+
+            // Unpressed falling button: tick must be a no-op
+            RecordingServerLevel idleLevel = RecordingServerLevel.create(41L);
+            BlockState unpressedState = fallingButton.defaultBlockState().setValue(FallingButton.PRESSED, false);
+            idleLevel.setBlockState(pos, unpressedState);
+            tickMethod.invoke(fallingButton, unpressedState, idleLevel, pos, idleLevel.getRandom());
+            assertEquals(0, idleLevel.destroyBlockCalls,
+                    () -> fallingButton + ".tick must not destroy an unpressed button");
+            assertEquals(unpressedState, idleLevel.getBlockState(pos));
+        }
     }
 
     @Test
@@ -2425,40 +2450,117 @@ class ButtonFeedbackTest {
 
     @Test
     void testTorchAndLanternButtonsUsePostToggleStateForFeedback() throws Exception {
-        Path torchPath = findRepositoryRoot().resolve(
-                "src/main/java/net/larsmans/infinitybuttons/block/custom/torch/TorchButton.java"
-        );
-        String torchSource = Files.readString(torchPath, StandardCharsets.UTF_8);
-        assertTrue(
-                torchSource.contains("BlockState updatedState = state.setValue(PRESSED, false);")
-                        && torchSource.contains("BlockState updatedState = state.setValue(PRESSED, true);")
-                        && torchSource.contains("level, pos, updatedState, this, this.getMaterialFeedbackType()"),
-                "TorchButton must dispatch interaction particles with post-toggle updatedState"
-        );
+        BlockPos pos = new BlockPos(3, 66, -5);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
 
-        Path lanternPath = findRepositoryRoot().resolve(
-                "src/main/java/net/larsmans/infinitybuttons/block/custom/LanternButton.java"
-        );
-        String lanternSource = Files.readString(lanternPath, StandardCharsets.UTF_8);
-        assertTrue(
-                lanternSource.contains("BlockState updatedState = state.setValue(PRESSED, ")
-                        && lanternSource.contains("updatedState, this, this.getMaterialFeedbackType()"),
-                "LanternButton must dispatch interaction particles with post-toggle updatedState"
-        );
-
-        LanternButton lantern = (LanternButton) InfinityButtonsBlocks.LANTERN_BUTTON.get();
-        BlockState unpressed = lantern.defaultBlockState().setValue(LanternButton.PRESSED, false);
-        BlockState pressed = lantern.defaultBlockState().setValue(LanternButton.PRESSED, true);
+        // 1. Torch lever: verify both OFF->ON and ON->OFF use post-toggle PRESSED state's particle anchor
+        TorchButton torchLever = (TorchButton) InfinityButtonsBlocks.TORCH_LEVER.get();
+        BlockState torchUnpressed = torchLever.defaultBlockState()
+                .setValue(TorchButton.FACING, Direction.NORTH)
+                .setValue(TorchButton.PRESSED, false);
+        BlockState torchPressed = torchUnpressed.setValue(TorchButton.PRESSED, true);
         RecordingClientLevel anchorLevel = RecordingClientLevel.create(Level.OVERWORLD, 100L, 27L);
-        Method resolveParticleAnchor = ButtonFeedbackHelper.class.getDeclaredMethod(
-                "resolveParticleAnchor", Level.class, BlockPos.class, BlockState.class
+        Vec3 torchUnpressedAnchor = torchLever.resolveParticleAnchor(anchorLevel, pos, torchUnpressed);
+        Vec3 torchPressedAnchor = torchLever.resolveParticleAnchor(anchorLevel, pos, torchPressed);
+        assertNotEquals(torchUnpressedAnchor, torchPressedAnchor,
+                "TorchButton unpressed and pressed states must have distinct particle anchors");
+
+        assertUseWithoutItemUsesPostToggleAnchor(
+                "TorchLever OFF->ON", torchUnpressed, true, pos, hit, torchPressedAnchor, torchUnpressedAnchor
         );
-        resolveParticleAnchor.setAccessible(true);
-        assertNotEquals(
-                resolveParticleAnchor.invoke(null, anchorLevel, BlockPos.ZERO, unpressed),
-                resolveParticleAnchor.invoke(null, anchorLevel, BlockPos.ZERO, pressed),
-                "LanternButton unpressed and pressed states have distinct particle anchors"
+        assertUseWithoutItemUsesPostToggleAnchor(
+                "TorchLever ON->OFF", torchPressed, false, pos, hit, torchUnpressedAnchor, torchPressedAnchor
         );
+
+        // 2. Lantern button & lantern lever: verify post-toggle PRESSED state's particle anchor is used
+        LanternButton lanternButton = (LanternButton) InfinityButtonsBlocks.LANTERN_BUTTON.get();
+        BlockState lanternBtnUnpressed = lanternButton.defaultBlockState().setValue(LanternButton.PRESSED, false);
+        BlockState lanternBtnPressed = lanternButton.defaultBlockState().setValue(LanternButton.PRESSED, true);
+        Vec3 lanternUnpressedAnchor = lanternButton.resolveParticleAnchor(anchorLevel, pos, lanternBtnUnpressed);
+        Vec3 lanternPressedAnchor = lanternButton.resolveParticleAnchor(anchorLevel, pos, lanternBtnPressed);
+        assertNotEquals(lanternUnpressedAnchor, lanternPressedAnchor,
+                "LanternButton unpressed and pressed states have distinct particle anchors");
+
+        assertUseWithoutItemUsesPostToggleAnchor(
+                "LanternButton OFF->ON", lanternBtnUnpressed, true, pos, hit, lanternPressedAnchor, lanternUnpressedAnchor
+        );
+
+        LanternButton lanternLever = (LanternButton) InfinityButtonsBlocks.LANTERN_LEVER.get();
+        BlockState lanternLeverUnpressed = lanternLever.defaultBlockState().setValue(LanternButton.PRESSED, false);
+        BlockState lanternLeverPressed = lanternLever.defaultBlockState().setValue(LanternButton.PRESSED, true);
+        assertUseWithoutItemUsesPostToggleAnchor(
+                "LanternLever OFF->ON", lanternLeverUnpressed, true, pos, hit, lanternPressedAnchor, lanternUnpressedAnchor
+        );
+        assertUseWithoutItemUsesPostToggleAnchor(
+                "LanternLever ON->OFF", lanternLeverPressed, false, pos, hit, lanternUnpressedAnchor, lanternPressedAnchor
+        );
+    }
+
+    private static void assertUseWithoutItemUsesPostToggleAnchor(
+            String label,
+            BlockState initialState,
+            boolean targetPressed,
+            BlockPos pos,
+            BlockHitResult hit,
+            Vec3 expectedAnchor,
+            Vec3 preToggleAnchor
+    ) {
+        double spread = targetPressed ? 0.18d : 0.12d;
+        double epsilon = 1.0e-9;
+        double sumX = 0.0d;
+        double sumY = 0.0d;
+        double sumZ = 0.0d;
+        int totalParticles = 0;
+
+        for (int sample = 0; sample < 24; sample++) {
+            RecordingClientLevel serverLevel = RecordingClientLevel.createServerSide(
+                    Level.OVERWORLD, 100L + sample, 1000L + sample
+            );
+            serverLevel.setBlockState(pos, initialState);
+            initialState.useWithoutItem(serverLevel, null, hit);
+
+            BlockState postToggleState = serverLevel.getBlockState(pos);
+            assertNotEquals(initialState, postToggleState,
+                    () -> label + " must update BlockState to post-toggle PRESSED state");
+            assertEquals(1, serverLevel.blockEvents().size(),
+                    () -> label + " must emit a single server-side blockEvent");
+            RecordingClientLevel.RecordedBlockEvent event = serverLevel.blockEvents().get(0);
+            assertEquals(
+                    targetPressed ? ButtonFeedbackHelper.BLOCK_EVENT_PRESS : ButtonFeedbackHelper.BLOCK_EVENT_RELEASE,
+                    event.eventId(),
+                    () -> label + " must emit matching press/release blockEvent id"
+            );
+
+            RecordingClientLevel clientLevel = RecordingClientLevel.create(
+                    Level.OVERWORLD, 100L + sample, 2000L + sample
+            );
+            clientLevel.setBlockState(pos, postToggleState);
+            assertTrue(postToggleState.triggerEvent(clientLevel, pos, event.eventId(), event.eventParam()),
+                    () -> label + " client triggerEvent must handle blockEvent");
+
+            assertFalse(clientLevel.particles().isEmpty(),
+                    () -> label + " must spawn interaction particles on client triggerEvent");
+            for (RecordingClientLevel.RecordedParticle particle : clientLevel.particles()) {
+                assertTrue(Math.abs(particle.x() - expectedAnchor.x) <= spread + epsilon,
+                        () -> label + " particle X=" + particle.x() + " outside post-toggle anchor " + expectedAnchor);
+                assertTrue(Math.abs(particle.y() - expectedAnchor.y) <= (spread * 0.5d) + epsilon,
+                        () -> label + " particle Y=" + particle.y() + " outside post-toggle anchor " + expectedAnchor);
+                assertTrue(Math.abs(particle.z() - expectedAnchor.z) <= spread + epsilon,
+                        () -> label + " particle Z=" + particle.z() + " outside post-toggle anchor " + expectedAnchor);
+                sumX += particle.x();
+                sumY += particle.y();
+                sumZ += particle.z();
+                totalParticles++;
+            }
+        }
+
+        Vec3 meanPos = new Vec3(sumX / totalParticles, sumY / totalParticles, sumZ / totalParticles);
+        double distToExpected = meanPos.distanceTo(expectedAnchor);
+        double distToPreToggle = meanPos.distanceTo(preToggleAnchor);
+        assertTrue(distToExpected < distToPreToggle,
+                () -> label + " particle centroid " + meanPos + " must be closer to post-toggle anchor "
+                        + expectedAnchor + " (dist=" + distToExpected + ") than pre-toggle anchor "
+                        + preToggleAnchor + " (dist=" + distToPreToggle + ")");
     }
 
     @Test
@@ -2678,5 +2780,137 @@ class ButtonFeedbackTest {
             }
         }
         throw new NoSuchMethodException("getClickSound(boolean) not found on " + type.getName());
+    }
+
+    private static final class RecordingServerLevel extends ServerLevel {
+        private RandomSource fixedRandom;
+        private Map<BlockPos, BlockState> states;
+        int destroyBlockCalls;
+        boolean lastDestroyDropBlock;
+        int soundCalls;
+        int blockEventCalls;
+        int particleCalls;
+
+        private RecordingServerLevel() {
+            super(null, null, null, null, null, null, null, false, 0L, List.of(), false, null);
+            throw new AssertionError("Use RecordingServerLevel.create(...)");
+        }
+
+        static RecordingServerLevel create(long randomSeed) {
+            try {
+                Class<?> unsafeClass = Class.forName("sun.misc.Unsafe");
+                java.lang.reflect.Field theUnsafeField = unsafeClass.getDeclaredField("theUnsafe");
+                theUnsafeField.setAccessible(true);
+                Object unsafe = theUnsafeField.get(null);
+                Method allocateInstance = unsafeClass.getMethod("allocateInstance", Class.class);
+                RecordingServerLevel level = (RecordingServerLevel) allocateInstance.invoke(unsafe, RecordingServerLevel.class);
+                level.fixedRandom = RandomSource.create(randomSeed);
+                level.states = new java.util.HashMap<>();
+
+                java.lang.reflect.Field isClientSideField = Level.class.getDeclaredField("isClientSide");
+                isClientSideField.setAccessible(true);
+                isClientSideField.setBoolean(level, false);
+
+                java.lang.reflect.Field randomField = Level.class.getDeclaredField("random");
+                randomField.setAccessible(true);
+                randomField.set(level, level.fixedRandom);
+                return level;
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException("Failed to allocate RecordingServerLevel via Unsafe", e);
+            }
+        }
+
+        void setBlockState(BlockPos pos, BlockState state) {
+            this.states.put(pos.immutable(), state);
+        }
+
+        @Override
+        public boolean isClientSide() {
+            return false;
+        }
+
+        @Override
+        public RandomSource getRandom() {
+            return this.fixedRandom;
+        }
+
+        @Override
+        public BlockState getBlockState(BlockPos pos) {
+            return this.states.getOrDefault(pos, Blocks.AIR.defaultBlockState());
+        }
+
+        @Override
+        public boolean setBlock(BlockPos pos, BlockState state, int flags) {
+            this.states.put(pos.immutable(), state);
+            return true;
+        }
+
+        @Override
+        public boolean setBlock(BlockPos pos, BlockState state, int flags, int recursionLeft) {
+            this.states.put(pos.immutable(), state);
+            return true;
+        }
+
+        @Override
+        public void updateNeighborsAt(BlockPos pos, Block block) {
+        }
+
+        @Override
+        public boolean destroyBlock(BlockPos pos, boolean dropBlock, @org.jetbrains.annotations.Nullable Entity entity, int recursionLeft) {
+            this.destroyBlockCalls++;
+            this.lastDestroyDropBlock = dropBlock;
+            this.states.put(pos.immutable(), Blocks.AIR.defaultBlockState());
+            return true;
+        }
+
+        @Override
+        public void playSound(
+                //? if >=1.21.5 {
+                /*@org.jetbrains.annotations.Nullable Entity player,
+                *///?} else {
+                @org.jetbrains.annotations.Nullable Player player,
+                //?}
+                BlockPos pos,
+                SoundEvent sound,
+                SoundSource source,
+                float volume,
+                float pitch
+        ) {
+            this.soundCalls++;
+        }
+
+        @Override
+        public void blockEvent(BlockPos pos, Block block, int eventId, int eventParam) {
+            this.blockEventCalls++;
+        }
+
+        @Override
+        public void addParticle(
+                ParticleOptions particle,
+                double x,
+                double y,
+                double z,
+                double xSpeed,
+                double ySpeed,
+                double zSpeed
+        ) {
+            this.particleCalls++;
+        }
+
+        @Override
+        public <T extends ParticleOptions> int sendParticles(
+                T type,
+                double posX,
+                double posY,
+                double posZ,
+                int particleCount,
+                double xOffset,
+                double yOffset,
+                double zOffset,
+                double speed
+        ) {
+            this.particleCalls += Math.max(1, particleCount);
+            return 0;
+        }
     }
 }

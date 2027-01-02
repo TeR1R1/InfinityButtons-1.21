@@ -502,6 +502,7 @@ if (isNeoForge) {
         def targetLabel = projectName
         def modNamespace = mod_id
         def is1215OrNewer = stonecutter.eval(mcVersion, '>=1.21.5')
+        def expectedCompatModsCsv = resolvedExpectedCompatMods
         doFirst {
             def runDir = runDirProvider.get().asFile
             def latestLog = new File(runDir, 'logs/latest.log')
@@ -550,6 +551,7 @@ if (isNeoForge) {
                         [],
                         false,
                         new File(runDir, 'logs/latest.log'),
+                        expectedCompatModsCsv,
                         logger
                 )
                 return
@@ -624,7 +626,12 @@ if (isNeoForge) {
             if (modTests != expectedCount) {
                 throw new GradleException("NeoForge GameTest run (${targetLabel}) executed unexpected mod test count: modTests=${modTests}, expected=${expectedCount}, total=${totalPassed} (log: ${latestLog.absolutePath})")
             }
-            def compatSummary = GameTestVerificationHelper.formatCompatFallbackSummary(latestLog)
+            def compatSummary = GameTestVerificationHelper.verifyAndFormatCompatFallbacks(
+                    'NeoForge',
+                    targetLabel,
+                    latestLog,
+                    expectedCompatModsCsv
+            )
             logger.lifecycle("NeoForge GameTests passed (${targetLabel}): ${modTests} mod tests (expected=${expectedCount}, skipped=0, total=${totalPassed}, ${compatSummary}, log: ${latestLog.absolutePath})")
         }
     }
@@ -679,6 +686,7 @@ if (isNeoForge) {
         def modNamespace = mod_id
         def gametestModNamespace = "${mod_id}-gametest"
         def fabricTestClassPrefix = 'fabricinfinitybuttonsgametests.'
+        def expectedCompatModsCsv = resolvedExpectedCompatMods
         doFirst {
             def reportFile = reportFileProvider.get().asFile
             if (reportFile.exists()) {
@@ -709,6 +717,7 @@ if (isNeoForge) {
                     ['fabricinfinitybuttonsgametests'],
                     true,
                     latestLogFileProvider.get().asFile,
+                    expectedCompatModsCsv,
                     logger
             )
         }
@@ -1479,13 +1488,40 @@ final class GameTestVerificationHelper {
     private GameTestVerificationHelper() {
     }
 
-    static String formatCompatFallbackSummary(File logFile) {
+    static String verifyAndFormatCompatFallbacks(
+            String loaderLabel,
+            String targetLabel,
+            File logFile,
+            String expectedCompatModsCsv
+    ) {
+        def expectedMods = (expectedCompatModsCsv ?: '').split(',')
+                .collect { it.trim().toLowerCase(Locale.ROOT) }
+                .findAll { !it.isEmpty() } as LinkedHashSet<String>
         def fallbacks = [] as LinkedHashSet<String>
+        def expectedViolations = [] as LinkedHashSet<String>
         if (logFile != null && logFile.isFile()) {
             def fallbackMatcher = (logFile.getText('UTF-8') =~ /\[IB_COMPAT_FALLBACK\]\s+test=([^\s]+)\s+missingMods=([^\s]+)/)
             while (fallbackMatcher.find()) {
-                fallbacks.add("${fallbackMatcher.group(1)} (missing: ${fallbackMatcher.group(2)})")
+                String testName = fallbackMatcher.group(1)
+                String rawMissingMods = fallbackMatcher.group(2)
+                fallbacks.add("${testName} (missing: ${rawMissingMods})")
+                if (!expectedMods.isEmpty()) {
+                    def missingList = rawMissingMods.split(',')
+                            .collect { it.trim().toLowerCase(Locale.ROOT) }
+                            .findAll { !it.isEmpty() }
+                    def matchedExpected = missingList.findAll { expectedMods.contains(it) }
+                    if (!matchedExpected.isEmpty()) {
+                        expectedViolations.add("${testName} (missing expected: ${matchedExpected.join(', ')})")
+                    }
+                }
             }
+        }
+        if (!expectedViolations.isEmpty()) {
+            def logPath = logFile != null ? logFile.absolutePath : 'unknown'
+            throw new GradleException(
+                    "${loaderLabel} GameTest run (${targetLabel}) triggered [IB_COMPAT_FALLBACK] for expected compat mod(s) "
+                            + "[expected=${expectedMods.join(', ')}]: ${expectedViolations.join('; ')} (log: ${logPath})"
+            )
         }
         return fallbacks.isEmpty()
                 ? 'compatFallbacks=0'
@@ -1502,6 +1538,7 @@ final class GameTestVerificationHelper {
             List<String> classNameSubstrings,
             boolean requireNonZeroTotalTests,
             File latestLogFile,
+            String expectedCompatModsCsv,
             org.gradle.api.logging.Logger logger
     ) {
         def sortedXmlFiles = xmlFiles.sort(false) { it.path }
@@ -1551,7 +1588,7 @@ final class GameTestVerificationHelper {
         if ((requireNonZeroTotalTests && totalTests <= 0) || modTests != expectedCount) {
             throw new GradleException("${loaderLabel} GameTest run (${targetLabel}) executed unexpected mod test count: modTests=${modTests}, expected=${expectedCount}, totalTests=${totalTests} (report: ${reportSummary})")
         }
-        def compatSummary = formatCompatFallbackSummary(latestLogFile)
+        def compatSummary = verifyAndFormatCompatFallbacks(loaderLabel, targetLabel, latestLogFile, expectedCompatModsCsv)
         logger.lifecycle("${loaderLabel} GameTests passed (${targetLabel}): ${modTests} mod tests (expected=${expectedCount}, skipped=0, total=${totalTests}, ${compatSummary}, report: ${reportSummary})")
     }
 }

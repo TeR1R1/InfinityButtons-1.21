@@ -25,6 +25,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 //? if fabric {
 /*import java.util.ArrayList;
 import java.util.List;
@@ -42,6 +44,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ExtendWith(MinecraftTestBootstrapExtension.class)
 class FabricUseBlockPhaseOrderingTest {
 
+    private static final Pattern ON_INITIALIZE_DELEGATES_CALLBACK = Pattern.compile(
+            "public\\s+void\\s+onInitialize\\s*\\(\\s*\\)\\s*\\{.*?\\bregisterUseBlockCallback\\s*\\(\\s*UseBlockCallback\\.EVENT\\s*\\)\\s*;",
+            Pattern.DOTALL
+    );
+    private static final Pattern REGISTER_USE_BLOCK_CALLBACK_METHOD = Pattern.compile(
+            "static\\s+void\\s+registerUseBlockCallback\\s*\\(\\s*Event<UseBlockCallback>\\s+(\\w+)\\s*\\)\\s*\\{(.*?)\\}",
+            Pattern.DOTALL
+    );
+    private static final Pattern DIRECT_DEFAULT_PHASE_REGISTRATION = Pattern.compile(
+            "UseBlockCallback\\.EVENT\\s*\\.\\s*register\\s*\\("
+    );
+
     @Test
     void testInfinityButtonsFabricRegistersUseBlockCallbackInPostDefaultPhase() throws IOException {
         Path sourcePath = resolveRepoRoot()
@@ -50,26 +64,32 @@ class FabricUseBlockPhaseOrderingTest {
 
         String source = Files.readString(sourcePath, StandardCharsets.UTF_8);
 
-        assertTrue(source.contains("CROUCH_CLICK_OVERRIDE_PHASE"),
-                "InfinityButtonsFabric must define CROUCH_CLICK_OVERRIDE_PHASE");
-        assertTrue(source.contains("ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, \"crouch_click_override\")"),
-                "CROUCH_CLICK_OVERRIDE_PHASE must use infinitybuttons:crouch_click_override ResourceLocation");
+        assertTrue(ON_INITIALIZE_DELEGATES_CALLBACK.matcher(source).find(),
+                "onInitialize must delegate UseBlockCallback.EVENT registration to registerUseBlockCallback(UseBlockCallback.EVENT)");
+        assertFalse(DIRECT_DEFAULT_PHASE_REGISTRATION.matcher(source).find(),
+                "InfinityButtonsFabric must not register onUseBlock directly on UseBlockCallback.EVENT");
 
-        String phaseOrderingCall = "addPhaseOrdering(Event.DEFAULT_PHASE, CROUCH_CLICK_OVERRIDE_PHASE)";
-        String phaseRegisterCall = "register(CROUCH_CLICK_OVERRIDE_PHASE, InfinityButtonsFabric::onUseBlock)";
-        int orderingIndex = source.indexOf(phaseOrderingCall);
-        int registerIndex = source.indexOf(phaseRegisterCall);
+        Matcher methodMatcher = REGISTER_USE_BLOCK_CALLBACK_METHOD.matcher(source);
+        assertTrue(methodMatcher.find(),
+                "InfinityButtonsFabric must define package-private registerUseBlockCallback(Event<UseBlockCallback>)");
+        String eventParam = Pattern.quote(methodMatcher.group(1));
+        String methodBody = methodMatcher.group(2);
 
-        assertTrue(orderingIndex >= 0,
-                "InfinityButtonsFabric must order CROUCH_CLICK_OVERRIDE_PHASE after Event.DEFAULT_PHASE");
-        assertTrue(registerIndex >= 0,
-                "InfinityButtonsFabric must register onUseBlock under CROUCH_CLICK_OVERRIDE_PHASE");
-        assertTrue(orderingIndex < registerIndex,
+        Pattern phaseOrderingPattern = Pattern.compile(
+                eventParam + "\\s*\\.\\s*addPhaseOrdering\\s*\\(\\s*Event\\.DEFAULT_PHASE\\s*,\\s*CROUCH_CLICK_OVERRIDE_PHASE\\s*\\)"
+        );
+        Pattern phaseRegisterPattern = Pattern.compile(
+                eventParam + "\\s*\\.\\s*register\\s*\\(\\s*CROUCH_CLICK_OVERRIDE_PHASE\\s*,\\s*InfinityButtonsFabric::onUseBlock\\s*\\)"
+        );
+        Matcher orderingMatcher = phaseOrderingPattern.matcher(methodBody);
+        Matcher registerMatcher = phaseRegisterPattern.matcher(methodBody);
+
+        assertTrue(orderingMatcher.find(),
+                "registerUseBlockCallback must order CROUCH_CLICK_OVERRIDE_PHASE after Event.DEFAULT_PHASE");
+        assertTrue(registerMatcher.find(),
+                "registerUseBlockCallback must register InfinityButtonsFabric::onUseBlock in CROUCH_CLICK_OVERRIDE_PHASE");
+        assertTrue(orderingMatcher.start() < registerMatcher.start(),
                 "addPhaseOrdering(Event.DEFAULT_PHASE, CROUCH_CLICK_OVERRIDE_PHASE) must precede callback registration");
-        assertTrue(source.contains("registerUseBlockCallback(UseBlockCallback.EVENT)"),
-                "onInitialize must register the callback on UseBlockCallback.EVENT via registerUseBlockCallback");
-        assertFalse(source.contains("UseBlockCallback.EVENT.register(InfinityButtonsFabric::onUseBlock)"),
-                "InfinityButtonsFabric must not register onUseBlock in Event.DEFAULT_PHASE");
     }
 
     //? if fabric {
