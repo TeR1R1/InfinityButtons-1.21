@@ -10,7 +10,6 @@ import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerAnimation;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlockEntity;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerButton;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerCompat;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -109,8 +108,7 @@ public class DeeperDarkerBlockEntityRenderer extends AbstractCompatBlockEntityRe
                     : DeeperDarkerAnimation.DeeperDarkerPose.restFor(variant);
         }
 
-        Function<ResourceLocation, TextureAtlasSprite> atlas =
-                Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS);
+        Function<ResourceLocation, TextureAtlasSprite> atlas = resolveBlockAtlas();
 
         poseStack.pushPose();
         applyFaceAndFacingTransform(poseStack, face, facing);

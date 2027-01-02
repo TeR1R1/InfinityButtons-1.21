@@ -14,6 +14,7 @@ import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyBu
 import net.larsmans.infinitybuttons.block.custom.secretbutton.PlankSecretButton;
 import net.larsmans.infinitybuttons.block.feedback.ButtonFeedbackHelper;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
+import net.larsmans.infinitybuttons.client.RecordingClientLevel;
 import net.larsmans.infinitybuttons.client.animation.ArticulatedButtonRenderer;
 import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationManager;
 import net.larsmans.infinitybuttons.client.animation.ClientButtonAnimationRenderer;
@@ -32,6 +33,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -141,6 +143,98 @@ class FriendsAndFoesCompatTest {
                 CopperRodButton.Variant.EXPOSED, be, 0.5f, true, farCamera, true
         );
         assertEquals(1.0f, farPressed.chargeGlow(), EPSILON);
+    }
+
+    @Test
+    void testCopperRodBlockEntityClientTickOxidationRatesAfterglowAndParticles() {
+        float[] expectedPressSpeeds = {0.42f, 0.34f, 0.26f};
+        float[] expectedReleaseSpeeds = {0.26f, 0.20f, 0.14f};
+        CopperRodButton.Variant[] variants = {
+            CopperRodButton.Variant.EXPOSED,
+            CopperRodButton.Variant.WEATHERED,
+            CopperRodButton.Variant.OXIDIZED
+        };
+
+        float previousPressSpeed = Float.MAX_VALUE;
+        float previousReleaseSpeed = Float.MAX_VALUE;
+
+        for (int idx = 0; idx < variants.length; idx++) {
+            CopperRodButton.Variant variant = variants[idx];
+            float expectedPressSpeed = expectedPressSpeeds[idx];
+            float expectedReleaseSpeed = expectedReleaseSpeeds[idx];
+
+            CopperRodButton block = TestBlockFactory.constructTestBlock(() -> new CopperRodButton(variant));
+            BlockEntityType<CopperRodBlockEntity> beType = TestBlockFactory.constructTestBlockEntityType(block);
+            BlockState unpressedState = block.defaultBlockState().setValue(CopperRodButton.PRESSED, false);
+            BlockState pressedState = block.defaultBlockState().setValue(CopperRodButton.PRESSED, true);
+            CopperRodBlockEntity be = new CopperRodBlockEntity(beType, BlockPos.ZERO, unpressedState);
+
+            RecordingClientLevel level = RecordingClientLevel.create(Level.OVERWORLD, 100L, 2026L + idx);
+
+            // 1. Idle unpressed ticks must not advance progress, trigger afterglow, or emit particles
+            for (int t = 0; t < 10; t++) {
+                CopperRodBlockEntity.clientTick(level, BlockPos.ZERO, unpressedState, be);
+            }
+            assertEquals(0.0f, be.getInterpolatedProgress(1.0f), EPSILON, variant + " idle progress");
+            assertEquals(0.0f, be.getAfterglowFactor(1.0f), EPSILON, variant + " idle afterglow");
+            assertTrue(level.particles().isEmpty(), variant + " must emit zero particles while idle");
+
+            // 2. First pressed tick advances by exact oxidation-stage press speed
+            CopperRodBlockEntity.clientTick(level, BlockPos.ZERO, pressedState, be);
+            float firstPressStep = be.getInterpolatedProgress(1.0f);
+            assertEquals(expectedPressSpeed, firstPressStep, EPSILON,
+                    variant + " press speed mismatch");
+            assertTrue(firstPressStep < previousPressSpeed,
+                    "Press speed must strictly decrease with oxidation: " + variant);
+            previousPressSpeed = firstPressStep;
+
+            // Tick further in pressed state to reach progress=1.0 and trigger ELECTRIC_SPARK particles
+            for (int t = 0; t < 39; t++) {
+                CopperRodBlockEntity.clientTick(level, BlockPos.ZERO, pressedState, be);
+            }
+            assertEquals(1.0f, be.getInterpolatedProgress(1.0f), EPSILON,
+                    variant + " must reach full press progress");
+            long sparkCount = level.countParticles(ParticleTypes.ELECTRIC_SPARK);
+            assertTrue(sparkCount > 0,
+                    variant + " must emit ELECTRIC_SPARK particles while pressed");
+            assertEquals(sparkCount, level.particles().size(),
+                    variant + " must emit only ELECTRIC_SPARK particles");
+
+            // 3. Release transition: verify release speed, 14-tick linear afterglow decay, and zero particles
+            level.clearRecorded();
+            CopperRodBlockEntity.clientTick(level, BlockPos.ZERO, unpressedState, be);
+            float firstReleaseStep = 1.0f - be.getInterpolatedProgress(1.0f);
+            assertEquals(expectedReleaseSpeed, firstReleaseStep, EPSILON,
+                    variant + " release speed mismatch");
+            assertTrue(firstReleaseStep < previousReleaseSpeed,
+                    "Release speed must strictly decrease with oxidation: " + variant);
+            previousReleaseSpeed = firstReleaseStep;
+
+            // After tick 1 of release, afterglowTicks was initialized to 14 then decremented to 13
+            assertEquals(13.0f / 14.0f, be.getAfterglowFactor(1.0f), EPSILON,
+                    variant + " afterglow after 1 release tick");
+
+            for (int tick = 2; tick <= 14; tick++) {
+                CopperRodBlockEntity.clientTick(level, BlockPos.ZERO, unpressedState, be);
+                float expectedAfterglow = (14.0f - tick) / 14.0f;
+                assertEquals(expectedAfterglow, be.getAfterglowFactor(1.0f), EPSILON,
+                        variant + " afterglow at release tick " + tick);
+                float expectedMidAfterglow = (14.5f - tick) / 14.0f;
+                assertEquals(expectedMidAfterglow, be.getAfterglowFactor(0.5f), EPSILON,
+                        variant + " interpolated afterglow at release tick " + tick);
+            }
+            assertEquals(0.0f, be.getAfterglowFactor(1.0f), EPSILON,
+                    variant + " afterglow must decay linearly to 0 at tick 14");
+            assertEquals(0.0f, be.getInterpolatedProgress(1.0f), EPSILON,
+                    variant + " progress must return to 0 after release");
+
+            // Extra tick after decay stays at 0
+            CopperRodBlockEntity.clientTick(level, BlockPos.ZERO, unpressedState, be);
+            assertEquals(0.0f, be.getAfterglowFactor(1.0f), EPSILON,
+                    variant + " afterglow must remain 0 after tick 14");
+            assertTrue(level.particles().isEmpty(),
+                    variant + " must emit zero ELECTRIC_SPARK particles during release and afterglow");
+        }
     }
 
     @Test

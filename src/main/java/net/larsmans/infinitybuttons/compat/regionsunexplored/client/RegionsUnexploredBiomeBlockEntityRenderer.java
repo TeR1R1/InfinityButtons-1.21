@@ -10,7 +10,6 @@ import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBi
 import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBiomeBlockEntity;
 import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBiomeButton;
 import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredCompat;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -107,8 +106,7 @@ public class RegionsUnexploredBiomeBlockEntityRenderer
                     : RegionsUnexploredBiomeAnimation.RegionsUnexploredBiomePose.restFor(variant);
         }
 
-        Function<ResourceLocation, TextureAtlasSprite> atlas =
-                Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS);
+        Function<ResourceLocation, TextureAtlasSprite> atlas = resolveBlockAtlas();
         TextureAtlasSprite topSprite = atlas.apply(TOP_TEXTURES.get(variant));
         TextureAtlasSprite sideSprite = atlas.apply(SIDE_TEXTURES.get(variant));
 

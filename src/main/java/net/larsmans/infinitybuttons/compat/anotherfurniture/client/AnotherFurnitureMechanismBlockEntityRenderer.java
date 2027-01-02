@@ -10,7 +10,6 @@ import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureComp
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureMechanismBlockEntity;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureMechanismButton;
 import net.larsmans.infinitybuttons.compat.anotherfurniture.ServiceBellButton;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -92,7 +91,7 @@ public class AnotherFurnitureMechanismBlockEntityRenderer
     }
 
     @SuppressWarnings("checkstyle:ParameterNumber")
-    private static void renderServiceBell(
+    private void renderServiceBell(
             PoseStack poseStack,
             VertexConsumer consumer,
             boolean animate,
@@ -129,7 +128,7 @@ public class AnotherFurnitureMechanismBlockEntityRenderer
         poseStack.popPose();
     }
 
-    private static TextureAtlasSprite blockSprite(ResourceLocation textureLocation) {
-        return Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(textureLocation);
+    private TextureAtlasSprite blockSprite(ResourceLocation textureLocation) {
+        return resolveBlockAtlas().apply(textureLocation);
     }
 }

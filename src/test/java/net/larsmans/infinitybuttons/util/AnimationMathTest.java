@@ -1,15 +1,14 @@
 package net.larsmans.infinitybuttons.util;
 
+import net.larsmans.infinitybuttons.CompatDiscoveryHelper;
 import net.larsmans.infinitybuttons.client.animation.EasingCurves;
-import net.larsmans.infinitybuttons.compat.aether.AetherCelestialAnimation;
-import net.larsmans.infinitybuttons.compat.anotherfurniture.AnotherFurnitureAnimationCurves;
-import net.larsmans.infinitybuttons.compat.bop.BopFantasyAnimation;
-import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerAnimation;
-import net.larsmans.infinitybuttons.compat.exposure.ExposureOpticalAnimation;
-import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenAnimation;
-import net.larsmans.infinitybuttons.compat.supplementaries.MechanismAnimationCurves;
-import net.larsmans.infinitybuttons.compat.waystones.WaystonesRunicAnimation;
 import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -231,57 +230,127 @@ class AnimationMathTest {
     }
 
     @Test
-    void testAllDelegatingAnimationClassesShareConsistentNaNAndOvershootGuards() {
-        assertEquals(0.0f, EasingCurves.clamp01(Float.NaN), EPSILON);
-        assertEquals(0.0f, BopFantasyAnimation.clamp01(Float.NaN), EPSILON);
-        assertEquals(0.0f, WaystonesRunicAnimation.clamp01(Float.NaN), EPSILON);
-        assertEquals(0.0f, FarmersDelightKitchenAnimation.clamp01(Float.NaN), EPSILON);
-        assertEquals(0.0f, MechanismAnimationCurves.clamp01(Float.NaN), EPSILON);
-        assertEquals(0.0f, AetherCelestialAnimation.clamp01(Float.NaN), EPSILON);
-        assertEquals(0.0f, DeeperDarkerAnimation.clamp01(Float.NaN), EPSILON);
-        assertEquals(0.0f, ExposureOpticalAnimation.clamp01(Float.NaN), EPSILON);
-        assertEquals(0.0f, AnotherFurnitureAnimationCurves.clamp01(Float.NaN), EPSILON);
+    void testAllDelegatingAnimationClassesShareConsistentNaNAndOvershootGuards()
+            throws IOException, ClassNotFoundException, ReflectiveOperationException {
+        List<Class<?>> compatAnimationClasses = CompatDiscoveryHelper.discoverCompatAnimationClasses();
+        assertTrue(
+                compatAnimationClasses.size() >= CompatDiscoveryHelper.MIN_COMPAT_ANIMATION_CLASS_COUNT,
+                "Expected at least " + CompatDiscoveryHelper.MIN_COMPAT_ANIMATION_CLASS_COUNT
+                        + " compat animation classes, discovered " + compatAnimationClasses.size()
+        );
+
+        List<Class<?>> classesToCheck = new ArrayList<>();
+        classesToCheck.add(EasingCurves.class);
+        classesToCheck.addAll(compatAnimationClasses);
+
+        int clamp01Count = 0;
+        int easeOutBack2Count = 0;
+        int dampedSpringCount = 0;
+        int easeOutElasticCount = 0;
+        int easeInOutSineCount = 0;
+        int breathingWaveCount = 0;
 
         float expectedZeroOvershoot = AnimationMath.easeOutCubic(0.5f);
-        assertEquals(expectedZeroOvershoot, EasingCurves.easeOutBack(0.5f, -2.0f), EPSILON);
-        assertEquals(expectedZeroOvershoot, BopFantasyAnimation.easeOutBack(0.5f, -2.0f), EPSILON);
-        assertEquals(expectedZeroOvershoot, WaystonesRunicAnimation.easeOutBack(0.5f, -2.0f), EPSILON);
-        assertEquals(expectedZeroOvershoot, FarmersDelightKitchenAnimation.easeOutBack(0.5f, -2.0f), EPSILON);
-        assertEquals(expectedZeroOvershoot, MechanismAnimationCurves.easeOutBack(0.5f, -2.0f), EPSILON);
-        assertEquals(expectedZeroOvershoot, AetherCelestialAnimation.easeOutBack(0.5f, -2.0f), EPSILON);
-        assertEquals(expectedZeroOvershoot, DeeperDarkerAnimation.easeOutBack(0.5f, -2.0f), EPSILON);
-        assertEquals(expectedZeroOvershoot, AnotherFurnitureAnimationCurves.easeOutBack(0.5f, -2.0f), EPSILON);
-
         float expectedDefaultOvershoot = AnimationMath.easeOutBack(0.5f, AnimationMath.DEFAULT_BACK_OVERSHOOT);
-        assertEquals(expectedDefaultOvershoot, AetherCelestialAnimation.easeOutBack(0.5f, Float.NaN), EPSILON);
-        assertEquals(expectedDefaultOvershoot, DeeperDarkerAnimation.easeOutBack(0.5f, Float.NaN), EPSILON);
-        assertEquals(expectedDefaultOvershoot, AnotherFurnitureAnimationCurves.easeOutBack(0.5f, Float.NaN), EPSILON);
-
-        assertEquals(0.0f, BopFantasyAnimation.dampedSpringImpulse(Float.NaN, 1.2f, 0.3f), EPSILON);
-        assertEquals(0.0f, WaystonesRunicAnimation.dampedSpringImpulse(Float.NaN, 1.2f, 0.3f), EPSILON);
-        assertEquals(0.0f, FarmersDelightKitchenAnimation.dampedSpringImpulse(Float.NaN, 1.2f, 0.3f), EPSILON);
-        assertEquals(0.0f, AetherCelestialAnimation.dampedSpringImpulse(Float.NaN, 1.2f, 0.3f), EPSILON);
-        assertEquals(0.0f, DeeperDarkerAnimation.dampedSpringImpulse(Float.NaN, 1.2f, 0.3f), EPSILON);
-
         float expectedUndamped = AnimationMath.dampedSpringImpulse(4.0f, 1.2f, 0.0f);
-        assertEquals(expectedUndamped, BopFantasyAnimation.dampedSpringImpulse(4.0f, 1.2f, -0.5f), EPSILON);
-        assertEquals(expectedUndamped, WaystonesRunicAnimation.dampedSpringImpulse(4.0f, 1.2f, -0.5f), EPSILON);
-        assertEquals(expectedUndamped, FarmersDelightKitchenAnimation.dampedSpringImpulse(4.0f, 1.2f, -0.5f), EPSILON);
-        assertEquals(expectedUndamped, AetherCelestialAnimation.dampedSpringImpulse(4.0f, 1.2f, -0.5f), EPSILON);
-        assertEquals(expectedUndamped, DeeperDarkerAnimation.dampedSpringImpulse(4.0f, 1.2f, -0.5f), EPSILON);
-
         float expectedElasticGuarded = AnimationMath.easeOutElastic(0.3f, 1.0f, 0.05f);
-        assertEquals(0.0f, AetherCelestialAnimation.easeOutElastic(Float.NaN, 1.24f, 0.36f), EPSILON);
-        assertEquals(0.0f, BopFantasyAnimation.easeOutElastic(Float.NaN, 1.24f, 0.36f), EPSILON);
-        assertEquals(expectedElasticGuarded, AetherCelestialAnimation.easeOutElastic(0.3f, Float.NaN, Float.NaN), EPSILON);
-        assertEquals(expectedElasticGuarded, BopFantasyAnimation.easeOutElastic(0.3f, Float.NaN, Float.NaN), EPSILON);
 
-        assertEquals(0.0f, ExposureOpticalAnimation.easeInOutSine(Float.NaN), EPSILON);
-        assertEquals(0.0f, AnotherFurnitureAnimationCurves.easeInOutSine(Float.NaN), EPSILON);
-        assertEquals(0.0f, MechanismAnimationCurves.easeInOutSine(Float.NaN), EPSILON);
-        assertEquals(0.5f, ExposureOpticalAnimation.easeInOutSine(0.5f), EPSILON);
-        assertEquals(0.5f, AnotherFurnitureAnimationCurves.easeInOutSine(0.5f), EPSILON);
-        assertEquals(0.5f, MechanismAnimationCurves.easeInOutSine(0.5f), EPSILON);
+        for (Class<?> animClass : classesToCheck) {
+            String name = animClass.getSimpleName();
+
+            Method clamp01 = findStaticMethod(animClass, "clamp01", float.class);
+            if (clamp01 != null) {
+                clamp01Count++;
+                assertEquals(0.0f, invokeFloat(clamp01, Float.NaN), EPSILON, name + ".clamp01(NaN)");
+                assertEquals(0.0f, invokeFloat(clamp01, -2.0f), EPSILON, name + ".clamp01(-2)");
+                assertEquals(1.0f, invokeFloat(clamp01, 2.0f), EPSILON, name + ".clamp01(2)");
+            }
+
+            Method easeOutBack2 = findStaticMethod(animClass, "easeOutBack", float.class, float.class);
+            if (easeOutBack2 != null) {
+                easeOutBack2Count++;
+                assertEquals(expectedZeroOvershoot, invokeFloat(easeOutBack2, 0.5f, -2.0f), EPSILON,
+                        name + ".easeOutBack(0.5, -2)");
+                assertEquals(expectedDefaultOvershoot, invokeFloat(easeOutBack2, 0.5f, Float.NaN), EPSILON,
+                        name + ".easeOutBack(0.5, NaN)");
+            }
+
+            Method easeOutBack1 = findStaticMethod(animClass, "easeOutBack", float.class);
+            if (easeOutBack1 != null) {
+                assertEquals(0.0f, invokeFloat(easeOutBack1, Float.NaN), EPSILON, name + ".easeOutBack(NaN)");
+            }
+
+            Method dampedSpring = findStaticMethod(
+                    animClass, "dampedSpringImpulse", float.class, float.class, float.class
+            );
+            if (dampedSpring != null) {
+                dampedSpringCount++;
+                assertEquals(0.0f, invokeFloat(dampedSpring, Float.NaN, 1.2f, 0.3f), EPSILON,
+                        name + ".dampedSpringImpulse(NaN)");
+                assertEquals(expectedUndamped, invokeFloat(dampedSpring, 4.0f, 1.2f, -0.5f), EPSILON,
+                        name + ".dampedSpringImpulse(4, 1.2, -0.5)");
+            }
+
+            Method easeOutElastic = findStaticMethod(
+                    animClass, "easeOutElastic", float.class, float.class, float.class
+            );
+            if (easeOutElastic != null) {
+                easeOutElasticCount++;
+                assertEquals(0.0f, invokeFloat(easeOutElastic, Float.NaN, 1.24f, 0.36f), EPSILON,
+                        name + ".easeOutElastic(NaN)");
+                assertEquals(expectedElasticGuarded, invokeFloat(easeOutElastic, 0.3f, Float.NaN, Float.NaN), EPSILON,
+                        name + ".easeOutElastic(0.3, NaN, NaN)");
+            }
+
+            Method easeInOutSine = findStaticMethod(animClass, "easeInOutSine", float.class);
+            if (easeInOutSine != null) {
+                easeInOutSineCount++;
+                assertEquals(0.0f, invokeFloat(easeInOutSine, Float.NaN), EPSILON, name + ".easeInOutSine(NaN)");
+                assertEquals(0.5f, invokeFloat(easeInOutSine, 0.5f), EPSILON, name + ".easeInOutSine(0.5)");
+            }
+
+            Method easeOutCubic = findStaticMethod(animClass, "easeOutCubic", float.class);
+            if (easeOutCubic != null) {
+                assertEquals(0.0f, invokeFloat(easeOutCubic, Float.NaN), EPSILON, name + ".easeOutCubic(NaN)");
+            }
+
+            Method easeInOutCubic = findStaticMethod(animClass, "easeInOutCubic", float.class);
+            if (easeInOutCubic != null) {
+                assertEquals(0.0f, invokeFloat(easeInOutCubic, Float.NaN), EPSILON, name + ".easeInOutCubic(NaN)");
+            }
+
+            Method breathingWave = findStaticMethod(animClass, "breathingWave", float.class, float.class);
+            if (breathingWave != null) {
+                breathingWaveCount++;
+                assertEquals(0.0f, invokeFloat(breathingWave, Float.NaN, 40.0f), EPSILON,
+                        name + ".breathingWave(NaN, 40)");
+                assertEquals(AnimationMath.breathingWave(0.5f, 1.0f), invokeFloat(breathingWave, 0.5f, 0.0f), EPSILON,
+                        name + ".breathingWave(0.5, 0)");
+            }
+        }
+
+        assertTrue(clamp01Count >= 14, "Expected >= 14 classes with clamp01, checked " + clamp01Count);
+        assertTrue(easeOutBack2Count >= 13, "Expected >= 13 classes with easeOutBack, checked " + easeOutBack2Count);
+        assertTrue(dampedSpringCount >= 10, "Expected >= 10 classes with dampedSpringImpulse, checked " + dampedSpringCount);
+        assertTrue(easeOutElasticCount >= 2, "Expected >= 2 classes with easeOutElastic, checked " + easeOutElasticCount);
+        assertTrue(easeInOutSineCount >= 3, "Expected >= 3 classes with easeInOutSine, checked " + easeInOutSineCount);
+        assertTrue(breathingWaveCount >= 9, "Expected >= 9 classes with breathingWave, checked " + breathingWaveCount);
+    }
+
+    private static Method findStaticMethod(Class<?> type, String name, Class<?>... parameterTypes) {
+        try {
+            Method method = type.getDeclaredMethod(name, parameterTypes);
+            if (Modifier.isPublic(method.getModifiers()) && Modifier.isStatic(method.getModifiers())) {
+                return method;
+            }
+            return null;
+        } catch (NoSuchMethodException ignored) {
+            return null;
+        }
+    }
+
+    private static float invokeFloat(Method method, Object... args) throws ReflectiveOperationException {
+        return ((Number) method.invoke(null, args)).floatValue();
     }
 
     @Test

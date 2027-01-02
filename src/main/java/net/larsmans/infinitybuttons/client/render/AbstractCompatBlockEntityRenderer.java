@@ -3,16 +3,19 @@ package net.larsmans.infinitybuttons.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
-//? if <1.21.5 {
 import net.minecraft.client.Minecraft;
-//?}
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.function.Function;
 
 /**
  * Shared client-only base {@link BlockEntityRenderer} for mod-compat animated button renderers.
@@ -68,6 +71,10 @@ public abstract class AbstractCompatBlockEntityRenderer<T extends BlockEntity> i
             int packedOverlay,
             Vec3 cameraPos
     );
+
+    protected Function<ResourceLocation, TextureAtlasSprite> resolveBlockAtlas() {
+        return Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS);
+    }
 
     public static boolean isButtonAnimationsEnabled() {
         return InfinityButtonsConfig.client().buttonAnimations();

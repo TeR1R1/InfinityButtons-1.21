@@ -10,7 +10,6 @@ import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightAnim
 import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightBlockEntity;
 import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightButton;
 import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightCompat;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -108,8 +107,7 @@ public class EternalStarlightBlockEntityRenderer
                     : EternalStarlightAnimation.EternalStarlightPose.restFor(variant);
         }
 
-        Function<ResourceLocation, TextureAtlasSprite> atlas =
-                Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS);
+        Function<ResourceLocation, TextureAtlasSprite> atlas = resolveBlockAtlas();
         TextureAtlasSprite sprite = atlas.apply(VARIANT_TEXTURES.get(variant));
 
         poseStack.pushPose();

@@ -26,21 +26,8 @@ import net.larsmans.infinitybuttons.compat.exposure.ExposureOpticalAnimation;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureOpticalButton;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenAnimation;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
-import net.larsmans.infinitybuttons.compat.galosphere.GalosphereBlocks;
-import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonBlocks;
-import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsBlocks;
-import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresBlocks;
-import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersBlocks;
-import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesBlocks;
-import net.larsmans.infinitybuttons.compat.pfm.PfmCompatBlocks;
-import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompatBlocks;
-import net.larsmans.infinitybuttons.compat.magnumtorch.MagnumTorchBlocks;
-import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
-import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
 import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
-import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsBlocks;
 import net.larsmans.infinitybuttons.compat.lootr.LootrTrophyButton;
-import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightBlocks;
 import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageBlocks;
 import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageSecretButton;
 //? if neoforge {
@@ -60,8 +47,12 @@ import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.io.IOException;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.lang.reflect.RecordComponent;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -509,80 +500,96 @@ class AnimationAntiClippingEnvelopeTest {
     }
 
     @Test
-    void testNonRecessedCompatSecretButtonsUseZeroEndpointInwardPulseCurve() {
-        List<Block> nonRecessedBlocks = List.of(
-                TestBlockFactory.constructCompatTestBlock(TomsStorageBlocks.TOMS_FILING_CABINET_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(TomsStorageBlocks.TOMS_INVENTORY_CONNECTOR_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(TomsStorageBlocks.TOMS_TRIM_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(TomsStorageBlocks.TOMS_STORAGE_TERMINAL_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(TomsStorageBlocks.TOMS_CRAFTING_TERMINAL_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(LootrBlocks.LOOTR_BARREL_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(LootrBlocks.LOOTR_OPENED_BARREL_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(HandcraftedBlocks.OVEN_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(MyNethersDelightBlocks.NETHER_STOVE_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(McwLightsBlocks.MCWLIGHTS_WHITE_LAMP_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(McwLightsBlocks.MCWLIGHTS_CEILING_LIGHT_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(McwLightsBlocks.MCWLIGHTS_LAVA_LAMP_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(McwLightsBlocks.MCWLIGHTS_BELL_LANTERN_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(McwLightsBlocks.MCWLIGHTS_FESTIVE_LANTERN_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(McwLightsBlocks.MCWLIGHTS_FRAMED_TORCH_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(McwLightsBlocks.MCWLIGHTS_GOLDEN_CANDLE_HOLDER_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(GalosphereBlocks.GALOSPHERE_BURROW_ANCHOR_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(GalosphereBlocks.GALOSPHERE_COMBUSTION_TABLE_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(GalosphereBlocks.GALOSPHERE_CHANDELIER_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(GalosphereBlocks.GALOSPHERE_PINK_SALT_LAMP_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(GalosphereBlocks.GALOSPHERE_LUMIERE_LAMP_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(GalosphereBlocks.GALOSPHERE_ALLURITE_LAMP_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(CobblemonBlocks.COBBLEMON_HEALING_MACHINE_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(CobblemonBlocks.COBBLEMON_FOSSIL_ANALYZER_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(CobblemonBlocks.COBBLEMON_MONITOR_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(CobblemonBlocks.COBBLEMON_DISPLAY_CASE_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(CobblemonBlocks.COBBLEMON_GILDED_CHEST_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(VineryBlocks.VINERY_WINE_BOX_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(VineryBlocks.VINERY_DARK_CHERRY_DRAWER_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(VineryBlocks.VINERY_OAK_WINE_RACK_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(VineryBlocks.VINERY_FERMENTATION_BARREL_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(VineryBlocks.VINERY_GRAPEVINE_POT_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(VineryBlocks.VINERY_STORAGE_POT_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(CookingForBlockheadsBlocks.CFB_TOASTER_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(CookingForBlockheadsBlocks.CFB_WHITE_OVEN_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(CookingForBlockheadsBlocks.CFB_COW_JAR_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(CookingForBlockheadsBlocks.CFB_SPICE_RACK_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(CookingForBlockheadsBlocks.CFB_TOOL_RACK_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(CookingForBlockheadsBlocks.CFB_CUTTING_BOARD_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(McwFurnituresBlocks.MCWFURNITURES_OAK_KITCHEN_SINK_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(McwFurnituresBlocks.MCWFURNITURES_OAK_KITCHEN_CABINET_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(McwFurnituresBlocks.MCWFURNITURES_OAK_GLASS_KITCHEN_CABINET_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(McwFurnituresBlocks.MCWFURNITURES_OAK_DRAWER_COUNTER_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(McwFurnituresBlocks.MCWFURNITURES_OAK_BOOKSHELF_DRAWER_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(McwFurnituresBlocks.MCWFURNITURES_OAK_TRIPLE_DRAWER_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(StorageDrawersBlocks.STORAGEDRAWERS_CONTROLLER_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(StorageDrawersBlocks.STORAGEDRAWERS_CONTROLLER_IO_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(StorageDrawersBlocks.STORAGEDRAWERS_COMPACTING_DRAWER_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(StorageDrawersBlocks.STORAGEDRAWERS_OAK_FULL_DRAWERS_1_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(StorageDrawersBlocks.STORAGEDRAWERS_OAK_FULL_DRAWERS_2_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(StorageDrawersBlocks.STORAGEDRAWERS_OAK_FULL_DRAWERS_4_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(FishOfThievesBlocks.FISHOFTHIEVES_OAK_FISH_PLAQUE_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(FishOfThievesBlocks.FISHOFTHIEVES_IRON_FRAME_OAK_FISH_PLAQUE_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(FishOfThievesBlocks.FISHOFTHIEVES_GOLDEN_FRAME_OAK_FISH_PLAQUE_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(FishOfThievesBlocks.FISHOFTHIEVES_GILDED_OAK_FISH_PLAQUE_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(FishOfThievesBlocks.FISHOFTHIEVES_RIPE_PINEAPPLE_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(FishOfThievesBlocks.FISHOFTHIEVES_FISH_BONE_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(PfmCompatBlocks.PFM_IRON_MICROWAVE_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(PfmCompatBlocks.PFM_IRON_TOASTER_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(PfmCompatBlocks.PFM_LIGHT_SWITCH_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(PfmCompatBlocks.PFM_TRASHCAN_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(PfmCompatBlocks.PFM_SHOWER_HANDLE_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(PfmCompatBlocks.PFM_IRON_STOVE_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(ToughAsNailsCompatBlocks.TAN_TEMPERATURE_GAUGE_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(ToughAsNailsCompatBlocks.TAN_THERMOREGULATOR_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(ToughAsNailsCompatBlocks.TAN_WATER_PURIFIER_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(ToughAsNailsCompatBlocks.TAN_RAIN_COLLECTOR_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(MagnumTorchBlocks.MAGNUMTORCH_DIAMOND_MAGNUM_TORCH_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(MagnumTorchBlocks.MAGNUMTORCH_EMERALD_MAGNUM_TORCH_SECRET_BUTTON),
-                TestBlockFactory.constructCompatTestBlock(MagnumTorchBlocks.MAGNUMTORCH_AMETHYST_MAGNUM_TORCH_SECRET_BUTTON)
+    void testAllDiscoveredCompatAnimationClassesStayFiniteAndNeverClipMountingPlane()
+            throws IOException, ClassNotFoundException, ReflectiveOperationException {
+        List<Class<?>> animationClasses = CompatDiscoveryHelper.discoverCompatAnimationClasses();
+        assertTrue(
+                animationClasses.size() >= CompatDiscoveryHelper.MIN_COMPAT_ANIMATION_CLASS_COUNT,
+                "Expected at least " + CompatDiscoveryHelper.MIN_COMPAT_ANIMATION_CLASS_COUNT
+                        + " compat animation classes, discovered " + animationClasses.size()
         );
-        assertEquals(70, nonRecessedBlocks.size(), "Expected all 70 non-recessed compat secret buttons");
+
+        int poseClassesChecked = 0;
+        int baseLiftClassesChecked = 0;
+        int curveClassesChecked = 0;
+
+        for (Class<?> animationClass : animationClasses) {
+            Method solvePoseMethod = findPrimarySolvePoseMethod(animationClass);
+            if (solvePoseMethod != null) {
+                poseClassesChecked++;
+                Class<?> variantType = solvePoseMethod.getParameterTypes()[0];
+                assertTrue(variantType.isEnum(),
+                        animationClass.getSimpleName() + ".solvePose first parameter must be an enum");
+                Object[] variants = variantType.getEnumConstants();
+                assertTrue(variants != null && variants.length > 0,
+                        animationClass.getSimpleName() + " must expose enum variants");
+
+                Method computeBaseLift = findComputeBaseLiftMethod(animationClass);
+                if (computeBaseLift != null) {
+                    baseLiftClassesChecked++;
+                }
+
+                for (Object variant : variants) {
+                    for (boolean pressed : new boolean[]{false, true}) {
+                        for (int pStep = 0; pStep <= 4; pStep++) {
+                            float progress = pStep / 4.0f;
+                            for (int tStep = 0; tStep <= 20; tStep += 5) {
+                                Object pose = invokeSolvePose(solvePoseMethod, variant, progress, tStep, pressed);
+                                assertPoseFieldsFinite(animationClass.getSimpleName(), variant, pose);
+                                if (computeBaseLift != null) {
+                                    float liftY = invokeComputeBaseLift(computeBaseLift, variant, pose);
+                                    assertTrue(Float.isFinite(liftY) && liftY >= -EPSILON,
+                                            animationClass.getSimpleName() + " liftY must be finite and >= 0 for "
+                                                    + variant + ", got " + liftY);
+                                    assertPoseBaseNeverClipsMountingPlane(
+                                            animationClass.getSimpleName(), variant, pose, liftY
+                                    );
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                // Curve-only compat animation classes (e.g. AnotherFurnitureAnimationCurves, MechanismAnimationCurves)
+                int evaluatedMethods = 0;
+                for (Method method : animationClass.getDeclaredMethods()) {
+                    if (!Modifier.isPublic(method.getModifiers()) || !Modifier.isStatic(method.getModifiers())) {
+                        continue;
+                    }
+                    if (!method.getName().startsWith("evaluate")) {
+                        continue;
+                    }
+                    evaluatedMethods++;
+                    for (boolean pressed : new boolean[]{false, true}) {
+                        Object[] args = buildSampleCurveArgs(method.getParameterTypes(), pressed, 5.0f);
+                        float value = ((Number) method.invoke(null, args)).floatValue();
+                        assertTrue(Float.isFinite(value),
+                                animationClass.getSimpleName() + "." + method.getName() + " returned non-finite " + value);
+                    }
+                }
+                assertTrue(evaluatedMethods > 0,
+                        animationClass.getSimpleName() + " must expose solvePose or evaluate* methods");
+                curveClassesChecked++;
+            }
+        }
+
+        assertTrue(poseClassesChecked >= 12,
+                "Expected >= 12 pose-solving compat animation classes, checked " + poseClassesChecked);
+        assertTrue(baseLiftClassesChecked >= 9,
+                "Expected >= 9 tilt-lift compat animation classes, checked " + baseLiftClassesChecked);
+        assertTrue(curveClassesChecked >= 2,
+                "Expected >= 2 curve-only compat animation classes, checked " + curveClassesChecked);
+    }
+
+    @Test
+    void testNonRecessedCompatSecretButtonsUseZeroEndpointInwardPulseCurve() {
+        Map<String, AbstractSecretButton> nonRecessedButtons =
+                CompatDiscoveryHelper.discoverNonRecessedSecretButtons();
+        assertTrue(
+                nonRecessedButtons.size() >= CompatDiscoveryHelper.MIN_NON_RECESSED_SECRET_BUTTON_COUNT,
+                "Expected at least " + CompatDiscoveryHelper.MIN_NON_RECESSED_SECRET_BUTTON_COUNT
+                        + " non-recessed compat secret buttons, discovered " + nonRecessedButtons.size()
+        );
 
         ClientButtonAnimationManager.AnimationEntry secretPress = new ClientButtonAnimationManager.AnimationEntry(
                 OVERWORLD, BlockPos.ZERO, ClientButtonAnimationManager.AnimationKind.SECRET_SLIDE,
@@ -595,11 +602,11 @@ class AnimationAntiClippingEnvelopeTest {
                 ButtonAnimationCategory.SECRET_SLIDE.profile().releaseDurationTicks(), 0L, EasingCurves.EasingType.SECRET_SMOOTH_SLIDE
         );
 
-        for (Block block : nonRecessedBlocks) {
-            AbstractSecretButton secretButton = assertInstanceOf(AbstractSecretButton.class, block);
+        for (Map.Entry<String, AbstractSecretButton> blockEntry : nonRecessedButtons.entrySet()) {
+            AbstractSecretButton secretButton = blockEntry.getValue();
             assertFalse(secretButton.hasRecessedPressedModel(),
-                    () -> "Expected non-recessed pressed model flag for " + block.getClass().getSimpleName());
-            BlockState state = block.defaultBlockState();
+                    () -> "Expected non-recessed pressed model flag for " + blockEntry.getKey());
+            BlockState state = secretButton.defaultBlockState();
             for (ClientButtonAnimationManager.AnimationEntry entry : new ClientButtonAnimationManager.AnimationEntry[]{secretPress, secretRelease}) {
                 assertEquals(0.0f, SecretButtonArticulatedRenderer.computeDisplacement(state, entry, 0.0f, 0.0f), EPSILON,
                         "Non-recessed pulse must be strictly 0.0 at rawProgress=0.0");
@@ -826,6 +833,146 @@ class AnimationAntiClippingEnvelopeTest {
             }
         }
         assertTrue(observedPositiveRecoil, "Expected visible wall recoil displacement during trophy press");
+    }
+
+    private static Method findPrimarySolvePoseMethod(Class<?> animationClass) {
+        Method best = null;
+        for (Method method : animationClass.getDeclaredMethods()) {
+            if (!Modifier.isPublic(method.getModifiers()) || !Modifier.isStatic(method.getModifiers())) {
+                continue;
+            }
+            if (!"solvePose".equals(method.getName()) || method.getParameterCount() < 4) {
+                continue;
+            }
+            if (!method.getParameterTypes()[0].isEnum()) {
+                continue;
+            }
+            if (best == null || method.getParameterCount() < best.getParameterCount()) {
+                best = method;
+            }
+        }
+        return best;
+    }
+
+    private static Method findComputeBaseLiftMethod(Class<?> animationClass) {
+        for (Method method : animationClass.getDeclaredMethods()) {
+            if (Modifier.isPublic(method.getModifiers())
+                    && Modifier.isStatic(method.getModifiers())
+                    && "computeBaseLiftBlocks".equals(method.getName())) {
+                return method;
+            }
+        }
+        return null;
+    }
+
+    private static Object invokeSolvePose(
+            Method solvePose,
+            Object variant,
+            float progress,
+            float phaseTicks,
+            boolean pressed
+    ) throws ReflectiveOperationException {
+        Class<?>[] paramTypes = solvePose.getParameterTypes();
+        Object[] args = new Object[paramTypes.length];
+        args[0] = variant;
+        int floatIndex = 0;
+        for (int i = 1; i < paramTypes.length; i++) {
+            Class<?> pt = paramTypes[i];
+            if (pt == boolean.class) {
+                args[i] = pressed;
+            } else if (pt == float.class) {
+                args[i] = switch (floatIndex++) {
+                    case 0 -> progress;
+                    case 1 -> phaseTicks;
+                    case 2 -> phaseTicks * 2.0f;
+                    default -> pressed ? 0.0f : 0.4f;
+                };
+            } else {
+                throw new IllegalStateException("Unexpected solvePose parameter type: " + pt.getName());
+            }
+        }
+        return solvePose.invoke(null, args);
+    }
+
+    private static float invokeComputeBaseLift(
+            Method computeBaseLift,
+            Object variant,
+            Object pose
+    ) throws ReflectiveOperationException {
+        if (computeBaseLift.getParameterCount() == 1) {
+            return ((Number) computeBaseLift.invoke(null, pose)).floatValue();
+        }
+        return ((Number) computeBaseLift.invoke(null, variant, pose)).floatValue();
+    }
+
+    private static void assertPoseFieldsFinite(String className, Object variant, Object pose)
+            throws ReflectiveOperationException {
+        assertTrue(pose != null && pose.getClass().isRecord(),
+                className + ".solvePose must return a non-null record pose");
+        for (RecordComponent component : pose.getClass().getRecordComponents()) {
+            Object val = component.getAccessor().invoke(pose);
+            if (val instanceof Float f) {
+                assertTrue(Float.isFinite(f),
+                        className + " pose." + component.getName() + " non-finite for " + variant + ": " + f);
+            } else if (val instanceof Double d) {
+                assertTrue(Double.isFinite(d),
+                        className + " pose." + component.getName() + " non-finite for " + variant + ": " + d);
+            }
+        }
+    }
+
+    private static void assertPoseBaseNeverClipsMountingPlane(
+            String className,
+            Object variant,
+            Object pose,
+            float liftY
+    ) throws ReflectiveOperationException {
+        float heightPx = readRecordFloat(pose, "buttonHeightPx", 2.0f);
+        float tiltX = readRecordFloat(pose, "tiltXDeg", 0.0f);
+        float tiltZ = readRecordFloat(pose, "tiltZDeg", 0.0f);
+        float scaleXZ = readRecordFloat(pose, "scaleXZ", 1.0f);
+        float scaleY = readRecordFloat(pose, "scaleY", 1.0f);
+
+        Matrix4f baseMatrix = new Matrix4f()
+                .translate(0.5f, liftY, 0.5f)
+                .rotateX((float) Math.toRadians(tiltX))
+                .rotateZ((float) Math.toRadians(tiltZ))
+                .scale(scaleXZ, scaleY, scaleXZ)
+                .translate(-0.5f, 0.0f, -0.5f);
+
+        AnimationMath.LocalBox baseBox = variant == DeeperDarkerButton.Variant.ANCIENT_VASE
+                ? AnimationMath.LocalBox.fromPixels(4.8f, 0.0f, 4.8f, 11.2f, 6.0f, 11.2f)
+                : AnimationMath.LocalBox.fromPixels(4.0f, 0.0f, 4.0f, 12.0f, Math.max(0.5f, heightPx), 12.0f);
+        float minY = minTransformedY(baseMatrix, baseBox);
+        assertTrue(minY >= -EPSILON,
+                className + " base clipped below y=0 for " + variant + ": minY=" + minY);
+    }
+
+    private static float readRecordFloat(Object record, String accessorName, float fallback)
+            throws ReflectiveOperationException {
+        for (RecordComponent component : record.getClass().getRecordComponents()) {
+            if (accessorName.equals(component.getName())) {
+                return ((Number) component.getAccessor().invoke(record)).floatValue();
+            }
+        }
+        return fallback;
+    }
+
+    private static Object[] buildSampleCurveArgs(Class<?>[] paramTypes, boolean pressed, float ticks) {
+        Object[] args = new Object[paramTypes.length];
+        for (int i = 0; i < paramTypes.length; i++) {
+            Class<?> pt = paramTypes[i];
+            if (pt == boolean.class) {
+                args[i] = pressed;
+            } else if (pt == float.class) {
+                args[i] = ticks;
+            } else if (pt == int.class) {
+                args[i] = 40;
+            } else {
+                throw new IllegalStateException("Unexpected curve parameter type: " + pt.getName());
+            }
+        }
+        return args;
     }
 
     private static float minTransformedZ(Matrix4f matrix, AnimationMath.LocalBox box) {

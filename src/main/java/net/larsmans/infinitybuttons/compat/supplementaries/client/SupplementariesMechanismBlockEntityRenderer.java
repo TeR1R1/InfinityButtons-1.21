@@ -12,7 +12,6 @@ import net.larsmans.infinitybuttons.compat.supplementaries.MechanismAnimationCur
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesCompat;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesMechanismBlockEntity;
 import net.larsmans.infinitybuttons.compat.supplementaries.SupplementariesMechanismButton;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -188,7 +187,7 @@ public class SupplementariesMechanismBlockEntityRenderer
     }
 
     @SuppressWarnings("checkstyle:ParameterNumber")
-    private static void renderFaucetValve(
+    private void renderFaucetValve(
             PoseStack poseStack,
             VertexConsumer cutoutConsumer,
             MultiBufferSource bufferSource,
@@ -249,7 +248,7 @@ public class SupplementariesMechanismBlockEntityRenderer
     }
 
     @SuppressWarnings("checkstyle:ParameterNumber")
-    private static void renderCrankHandle(
+    private void renderCrankHandle(
             PoseStack poseStack,
             VertexConsumer consumer,
             boolean animate,
@@ -294,7 +293,7 @@ public class SupplementariesMechanismBlockEntityRenderer
     }
 
     @SuppressWarnings("checkstyle:ParameterNumber")
-    private static void renderHourglass(
+    private void renderHourglass(
             PoseStack poseStack,
             MultiBufferSource bufferSource,
             boolean animate,
@@ -423,7 +422,7 @@ public class SupplementariesMechanismBlockEntityRenderer
                 packedLight, packedOverlay, true);
     }
 
-    private static TextureAtlasSprite blockSprite(ResourceLocation textureLocation) {
-        return Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(textureLocation);
+    private TextureAtlasSprite blockSprite(ResourceLocation textureLocation) {
+        return resolveBlockAtlas().apply(textureLocation);
     }
 }

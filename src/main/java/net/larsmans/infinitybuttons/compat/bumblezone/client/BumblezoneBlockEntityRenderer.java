@@ -10,7 +10,6 @@ import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneAnimatedBlockEnt
 import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneAnimatedButton;
 import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneAnimation;
 import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneCompat;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -103,8 +102,7 @@ public class BumblezoneBlockEntityRenderer extends AbstractCompatBlockEntityRend
                     : BumblezoneAnimation.BumblezonePose.restFor(variant);
         }
 
-        Function<ResourceLocation, TextureAtlasSprite> atlas =
-                Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS);
+        Function<ResourceLocation, TextureAtlasSprite> atlas = resolveBlockAtlas();
 
         poseStack.pushPose();
         applyFaceAndFacingTransform(poseStack, face, facing);

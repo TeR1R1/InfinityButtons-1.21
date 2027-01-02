@@ -10,7 +10,6 @@ import net.larsmans.infinitybuttons.compat.friendsandfoes.CopperRodAnimation;
 import net.larsmans.infinitybuttons.compat.friendsandfoes.CopperRodBlockEntity;
 import net.larsmans.infinitybuttons.compat.friendsandfoes.CopperRodButton;
 import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesCompat;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -128,8 +127,7 @@ public class CopperRodBlockEntityRenderer extends AbstractCompatBlockEntityRende
                 isButtonAnimationsEnabled()
         );
 
-        Function<ResourceLocation, TextureAtlasSprite> atlas =
-                Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS);
+        Function<ResourceLocation, TextureAtlasSprite> atlas = resolveBlockAtlas();
         TextureAtlasSprite rodSprite = atlas.apply(textureFor(variant));
         VertexConsumer consumer = bufferSource.getBuffer(
                 RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS)

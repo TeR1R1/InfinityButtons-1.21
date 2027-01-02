@@ -16,18 +16,9 @@ import net.larsmans.infinitybuttons.client.animation.SecretButtonArticulatedRend
 import net.larsmans.infinitybuttons.client.animation.TorchButtonArticulatedRenderer;
 import net.larsmans.infinitybuttons.client.animation.TrophyButtonArticulatedRenderer;
 import net.larsmans.infinitybuttons.client.render.PixelBoxRenderer;
-import net.larsmans.infinitybuttons.compat.aether.client.AetherCelestialBlockEntityRenderer;
-import net.larsmans.infinitybuttons.compat.anotherfurniture.client.AnotherFurnitureMechanismBlockEntityRenderer;
-import net.larsmans.infinitybuttons.compat.bop.client.BopFantasyBlockEntityRenderer;
-import net.larsmans.infinitybuttons.compat.deeperdarker.client.DeeperDarkerBlockEntityRenderer;
-import net.larsmans.infinitybuttons.compat.exposure.client.ExposureOpticalBlockEntityRenderer;
-import net.larsmans.infinitybuttons.compat.farmersdelight.client.FarmersDelightKitchenBlockEntityRenderer;
-import net.larsmans.infinitybuttons.compat.friendsandfoes.client.CopperRodBlockEntityRenderer;
-import net.larsmans.infinitybuttons.compat.supplementaries.client.SupplementariesMechanismBlockEntityRenderer;
 //? if neoforge {
 import net.larsmans.infinitybuttons.compat.twilightforest.client.TwilightMechanismArticulatedRenderer;
 //?}
-import net.larsmans.infinitybuttons.compat.waystones.client.WaystonesRunicBlockEntityRenderer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.resources.ResourceLocation;
@@ -111,14 +102,6 @@ class TextureSemanticsAndUvContractTest {
     // Occluded interior faces in mud_brick_secret_button.json intentionally carry [0, 0, 0, 0] UVs.
     private static final Set<String> ALLOWED_OCCLUDED_ZERO_UV_MODELS = Set.of(
             "block/secret_buttons/mud_brick_secret_button.json"
-    );
-
-    private static final Set<String> KNOWN_INVALID_EXTERNAL_TEXTURES = Set.of(
-            "supplementaries:block/stone_tile",
-            "supplementaries:block/blackstone_tile",
-            "supplementaries:block/checker_block",
-            "supplementaries:block/brittlestone_bricks",
-            "supplementaries:block/hourglass_redstone"
     );
 
     @Test
@@ -304,17 +287,13 @@ class TextureSemanticsAndUvContractTest {
     }
 
     @Test
-    void testCompatBlockEntityRenderersHaveValidTextureBindingsAndPixelBoxUvBounds() throws IllegalAccessException {
-        List<Class<?>> compatRenderers = List.of(
-                AetherCelestialBlockEntityRenderer.class,
-                AnotherFurnitureMechanismBlockEntityRenderer.class,
-                BopFantasyBlockEntityRenderer.class,
-                DeeperDarkerBlockEntityRenderer.class,
-                ExposureOpticalBlockEntityRenderer.class,
-                FarmersDelightKitchenBlockEntityRenderer.class,
-                CopperRodBlockEntityRenderer.class,
-                SupplementariesMechanismBlockEntityRenderer.class,
-                WaystonesRunicBlockEntityRenderer.class
+    void testCompatBlockEntityRenderersHaveValidTextureBindingsAndPixelBoxUvBounds()
+            throws IllegalAccessException, IOException, ClassNotFoundException {
+        List<Class<?>> compatRenderers = CompatDiscoveryHelper.discoverCompatBlockEntityRenderers();
+        assertTrue(
+                compatRenderers.size() >= CompatDiscoveryHelper.MIN_COMPAT_BER_COUNT,
+                "Expected at least " + CompatDiscoveryHelper.MIN_COMPAT_BER_COUNT
+                        + " compat BERs, discovered " + compatRenderers.size()
         );
 
         List<String> failures = new ArrayList<>();
@@ -333,7 +312,7 @@ class TextureSemanticsAndUvContractTest {
                 if (value instanceof ResourceLocation tex) {
                     checkedTextures++;
                     String fullId = tex.toString();
-                    if (KNOWN_INVALID_EXTERNAL_TEXTURES.contains(fullId)) {
+                    if (CompatTestIds.KNOWN_INVALID_EXTERNAL_TEXTURES.contains(fullId)) {
                         failures.add(ownerField + ": references known-invalid external texture '" + fullId + "'");
                     }
                     if (!tex.getPath().startsWith("block/") && !tex.getPath().startsWith("textures/")) {

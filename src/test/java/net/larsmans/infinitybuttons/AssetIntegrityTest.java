@@ -74,16 +74,36 @@ class AssetIntegrityTest {
         (byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A
     };
     private static final Pattern RESOURCE_LOCATION_PATTERN = Pattern.compile("^([a-z0-9_.-]+:)?[a-z0-9/._-]+$");
-    private static final Map<String, Set<String>> VANILLA_PARENT_TEXTURE_REQUIREMENTS = Map.of(
-            "minecraft:block/button", Set.of("texture"),
-            "minecraft:block/button_pressed", Set.of("texture"),
-            "minecraft:block/button_inventory", Set.of("texture"),
-            "minecraft:block/cube_all", Set.of("all"),
-            "minecraft:item/generated", Set.of("layer0"),
-            "minecraft:block/block", Set.of(),
-            "block/block", Set.of(),
-            "minecraft:item/lantern", Set.of(),
-            "minecraft:item/soul_lantern", Set.of()
+    private static final Map<String, Set<String>> VANILLA_PARENT_TEXTURE_REQUIREMENTS = Map.ofEntries(
+            Map.entry("minecraft:block/button", Set.of("texture")),
+            Map.entry("minecraft:block/button_pressed", Set.of("texture")),
+            Map.entry("minecraft:block/button_inventory", Set.of("texture")),
+            Map.entry("minecraft:block/cube_all", Set.of("all")),
+            Map.entry("minecraft:block/orientable", Set.of("top", "front", "side")),
+            Map.entry("block/orientable", Set.of("top", "front", "side")),
+            Map.entry("minecraft:block/orientable_with_bottom", Set.of("top", "bottom", "front", "side")),
+            Map.entry("block/orientable_with_bottom", Set.of("top", "bottom", "front", "side")),
+            Map.entry("minecraft:block/cube_bottom_top", Set.of("top", "bottom", "side")),
+            Map.entry("block/cube_bottom_top", Set.of("top", "bottom", "side")),
+            Map.entry("minecraft:block/cube_column", Set.of("end", "side")),
+            Map.entry("block/cube_column", Set.of("end", "side")),
+            Map.entry("minecraft:block/cube", Set.of("down", "up", "north", "south", "west", "east")),
+            Map.entry("block/cube", Set.of("down", "up", "north", "south", "west", "east")),
+            Map.entry("minecraft:block/cube_directional", Set.of("down", "up", "north", "south", "west", "east")),
+            Map.entry("block/cube_directional", Set.of("down", "up", "north", "south", "west", "east")),
+            Map.entry("minecraft:block/template_torch", Set.of("torch")),
+            Map.entry("block/template_torch", Set.of("torch")),
+            Map.entry("minecraft:block/template_wall_torch", Set.of("torch")),
+            Map.entry("block/template_wall_torch", Set.of("torch")),
+            Map.entry("minecraft:block/template_lantern", Set.of("lantern")),
+            Map.entry("block/template_lantern", Set.of("lantern")),
+            Map.entry("minecraft:block/template_hanging_lantern", Set.of("lantern")),
+            Map.entry("block/template_hanging_lantern", Set.of("lantern")),
+            Map.entry("minecraft:item/generated", Set.of("layer0")),
+            Map.entry("minecraft:block/block", Set.of()),
+            Map.entry("block/block", Set.of()),
+            Map.entry("minecraft:item/lantern", Set.of()),
+            Map.entry("minecraft:item/soul_lantern", Set.of())
     );
     private static final Set<String> KNOWN_INVALID_EXTERNAL_MODELS = Set.of(
             "supplementaries:block/brittlestone_bricks",
@@ -95,28 +115,6 @@ class AssetIntegrityTest {
             "handcrafted:block/goat_trophy",
             "handcrafted:block/wolf_trophy",
             "handcrafted:block/wither_skeleton_trophy",
-            "twilightforest:block/twilight_oak_planks",
-            "twilightforest:block/canopy_planks",
-            "twilightforest:block/mangrove_planks",
-            "twilightforest:block/dark_planks",
-            "twilightforest:block/time_planks",
-            "twilightforest:block/transformation_planks",
-            "twilightforest:block/mining_planks",
-            "twilightforest:block/sorting_planks"
-    );
-    private static final Set<String> KNOWN_INVALID_EXTERNAL_TEXTURES = Set.of(
-            "supplementaries:block/stone_tile",
-            "supplementaries:block/blackstone_tile",
-            "supplementaries:block/checker_block",
-            "supplementaries:block/brittlestone_bricks",
-            "supplementaries:block/hourglass_redstone",
-            "handcrafted:block/stackable_book",
-            "handcrafted:item/bear_trophy",
-            "handcrafted:item/blaze_trophy",
-            "handcrafted:item/fox_trophy",
-            "handcrafted:item/goat_trophy",
-            "handcrafted:item/wolf_trophy",
-            "handcrafted:item/wither_skeleton_trophy",
             "twilightforest:block/twilight_oak_planks",
             "twilightforest:block/canopy_planks",
             "twilightforest:block/mangrove_planks",
@@ -317,6 +315,7 @@ class AssetIntegrityTest {
 
         Map<String, Block> registeredBlocks = TestBlockFactory.constructAllRegisteredBlocks();
         assertFalse(registeredBlocks.isEmpty(), "Expected registered block instances");
+        assertVanillaClientAssetsAvailable(AssetIntegrityTest::hasClasspathResource);
 
         List<String> failures = new ArrayList<>();
         for (Path file : blockstateFiles) {
@@ -327,7 +326,14 @@ class AssetIntegrityTest {
             if (json.has("variants")) {
                 JsonObject variants = json.getAsJsonObject("variants");
                 for (Map.Entry<String, JsonElement> entry : variants.entrySet()) {
-                    validateApplyElement(fileName, "variants[" + entry.getKey() + "]", entry.getValue(), allModels, failures);
+                    validateApplyElement(
+                            fileName,
+                            "variants[" + entry.getKey() + "]",
+                            entry.getValue(),
+                            allModels,
+                            AssetIntegrityTest::hasClasspathResource,
+                            failures
+                    );
                 }
             }
             if (json.has("multipart")) {
@@ -338,7 +344,14 @@ class AssetIntegrityTest {
                         validateMultipartWhen(fileName, "multipart[" + i + "].when", part.get("when"), failures);
                     }
                     if (part.has("apply")) {
-                        validateApplyElement(fileName, "multipart[" + i + "].apply", part.get("apply"), allModels, failures);
+                        validateApplyElement(
+                                fileName,
+                                "multipart[" + i + "].apply",
+                                part.get("apply"),
+                                allModels,
+                                AssetIntegrityTest::hasClasspathResource,
+                                failures
+                        );
                     }
                 }
             }
@@ -507,21 +520,153 @@ class AssetIntegrityTest {
 
     @Test
     void testAllBlockModelsHaveValidThreeDimensionalGeometryAndUvRanges() throws IOException {
-        Path blockModelsRoot = resolveModAssetsRoot().resolve("models/block");
+        Path modelsRoot = resolveModAssetsRoot().resolve("models");
+        Path blockModelsRoot = modelsRoot.resolve("block");
+        Path itemModelsRoot = modelsRoot.resolve("item");
         assertTrue(Files.isDirectory(blockModelsRoot), "Expected block models directory at " + blockModelsRoot);
+        assertTrue(Files.isDirectory(itemModelsRoot), "Expected item models directory at " + itemModelsRoot);
 
         List<String> failures = new ArrayList<>();
-        int checkedModels = 0;
+        int checkedBlockModels = 0;
+        int checkedItemModels = 0;
 
         for (Path modelFile : listJsonFilesRecursive(blockModelsRoot)) {
-            checkedModels++;
+            checkedBlockModels++;
             String rel = blockModelsRoot.relativize(modelFile).toString().replace('\\', '/');
             JsonObject json = parseJsonObject(modelFile);
             validateBlockModelGeometryAndUv(rel, json, AssetIntegrityTest::isAllowedFlatSpritePlaneModel, failures);
         }
 
-        assertTrue(checkedModels > 0, "Expected block models to be validated");
-        assertTrue(failures.isEmpty(), () -> "Block model geometry/UV failures:\n - " + String.join("\n - ", failures));
+        for (Path modelFile : listJsonFilesRecursive(itemModelsRoot)) {
+            checkedItemModels++;
+            String rel = "item/" + itemModelsRoot.relativize(modelFile).toString().replace('\\', '/');
+            JsonObject json = parseJsonObject(modelFile);
+            validateBlockModelGeometryAndUv(rel, json, AssetIntegrityTest::isAllowedFlatSpritePlaneModel, failures);
+        }
+
+        assertTrue(checkedBlockModels > 0, "Expected block models to be validated");
+        assertTrue(checkedItemModels > 0, "Expected item models to be validated");
+        assertTrue(failures.isEmpty(), () -> "Model geometry/UV failures:\n - " + String.join("\n - ", failures));
+    }
+
+    @Test
+    void testItemModelGeometryAndUvValidatorDetectsInvalidGeometryAndOutOfRangeUv() {
+        JsonObject badItemModel = JsonParser.parseString(
+                """
+                {
+                  "elements": [
+                    {
+                      "from": [-20, 2, 2],
+                      "to": [14, 2, 35],
+                      "faces": {
+                        "up": { "uv": [-2, 0, 18, 16], "texture": "#0" },
+                        "down": { "uv": [0, 0, 16], "texture": "#0" }
+                      }
+                    },
+                    {
+                      "from": [6, 6, 6],
+                      "to": [6, 6, 10]
+                    }
+                  ]
+                }
+                """
+        ).getAsJsonObject();
+        List<String> failures = new ArrayList<>();
+        validateBlockModelGeometryAndUv(
+                "item/custom_bad_item.json",
+                badItemModel,
+                AssetIntegrityTest::isAllowedFlatSpritePlaneModel,
+                failures
+        );
+        assertTrue(failures.stream().anyMatch(msg -> msg.contains("from[0]=-20.0 is out of range [-16, 32]")),
+                "Expected out-of-range item 'from' coordinate error, got: " + failures);
+        assertTrue(failures.stream().anyMatch(msg -> msg.contains("to[2]=35.0 is out of range [-16, 32]")),
+                "Expected out-of-range item 'to' coordinate error, got: " + failures);
+        assertTrue(failures.stream().anyMatch(msg -> msg.contains("unexpected 0-thickness flat plane")),
+                "Expected flat plane item model error, got: " + failures);
+        assertTrue(failures.stream().anyMatch(msg -> msg.contains("degenerate line/point element")),
+                "Expected degenerate line/point item model error, got: " + failures);
+        assertTrue(failures.stream().anyMatch(msg -> msg.contains("UV coordinate out of [0, 16] range (-2.0)")),
+                "Expected negative item UV error, got: " + failures);
+        assertTrue(failures.stream().anyMatch(msg -> msg.contains("UV coordinate out of [0, 16] range (18.0)")),
+                "Expected >16 item UV error, got: " + failures);
+        assertTrue(failures.stream().anyMatch(msg -> msg.contains("UV must have 4 entries")),
+                "Expected item UV array length error, got: " + failures);
+    }
+
+    @Test
+    void testBlockstateVanillaModelRefAndVanillaParentTextureRequirements() {
+        Map<String, JsonObject> syntheticModels = new LinkedHashMap<>();
+        syntheticModels.put("block/valid_orientable", JsonParser.parseString(
+                """
+                {
+                  "parent": "minecraft:block/orientable",
+                  "textures": {
+                    "top": "minecraft:block/oak_planks",
+                    "front": "minecraft:block/beehive_front",
+                    "side": "minecraft:block/beehive_side"
+                  }
+                }
+                """
+        ).getAsJsonObject());
+        syntheticModels.put("block/missing_front_orientable", JsonParser.parseString(
+                """
+                {
+                  "parent": "minecraft:block/orientable",
+                  "textures": {
+                    "top": "minecraft:block/oak_planks",
+                    "side": "minecraft:block/beehive_side"
+                  }
+                }
+                """
+        ).getAsJsonObject());
+        syntheticModels.put("block/missing_bottom_crate", JsonParser.parseString(
+                """
+                {
+                  "parent": "minecraft:block/cube_bottom_top",
+                  "textures": {
+                    "top": "minecraft:block/oak_planks",
+                    "side": "minecraft:block/oak_planks"
+                  }
+                }
+                """
+        ).getAsJsonObject());
+
+        List<String> validOrientableFailures = new ArrayList<>();
+        validateModelChainBindings("block/valid_orientable", syntheticModels, validOrientableFailures);
+        assertTrue(validOrientableFailures.isEmpty(),
+                () -> "Expected valid orientable model to pass, got: " + validOrientableFailures);
+
+        List<String> missingFrontFailures = new ArrayList<>();
+        validateModelChainBindings("block/missing_front_orientable", syntheticModels, missingFrontFailures);
+        assertTrue(missingFrontFailures.stream().anyMatch(msg -> msg.contains("#front")),
+                "Expected missing #front texture slot failure for orientable parent, got: " + missingFrontFailures);
+
+        List<String> missingBottomFailures = new ArrayList<>();
+        validateModelChainBindings("block/missing_bottom_crate", syntheticModels, missingBottomFailures);
+        assertTrue(missingBottomFailures.stream().anyMatch(msg -> msg.contains("#bottom")),
+                "Expected missing #bottom texture slot failure for cube_bottom_top parent, got: " + missingBottomFailures);
+
+        Predicate<String> stubVanilla = path -> "assets/minecraft/models/block/stone_bricks.json".equals(path);
+        JsonObject validVanillaApply = JsonParser.parseString(
+                """
+                { "model": "minecraft:block/stone_bricks" }
+                """
+        ).getAsJsonObject();
+        List<String> validApplyFailures = new ArrayList<>();
+        validateApplyObject("valid.json", "variants[pressed=false]", validVanillaApply, syntheticModels, stubVanilla, validApplyFailures);
+        assertTrue(validApplyFailures.isEmpty(),
+                () -> "Expected existing vanilla blockstate model to pass, got: " + validApplyFailures);
+
+        JsonObject missingVanillaApply = JsonParser.parseString(
+                """
+                { "model": "minecraft:block/does_not_exist" }
+                """
+        ).getAsJsonObject();
+        List<String> missingApplyFailures = new ArrayList<>();
+        validateApplyObject("missing.json", "variants[pressed=false]", missingVanillaApply, syntheticModels, stubVanilla, missingApplyFailures);
+        assertTrue(missingApplyFailures.stream().anyMatch(msg -> msg.contains("missing vanilla model 'minecraft:block/does_not_exist'")),
+                "Expected missing vanilla blockstate model to be rejected, got: " + missingApplyFailures);
     }
 
     @Test
@@ -630,7 +775,17 @@ class AssetIntegrityTest {
             }
             int zeroAxes = 0;
             for (int axis = 0; axis < 3; axis++) {
-                float delta = to.get(axis).getAsFloat() - from.get(axis).getAsFloat();
+                double fromCoord = from.get(axis).getAsDouble();
+                double toCoord = to.get(axis).getAsDouble();
+                if (fromCoord < MIN_ELEMENT_COORD || fromCoord > MAX_ELEMENT_COORD) {
+                    failures.add(rel + " elem[" + i + "]: from[" + axis + "]=" + fromCoord
+                            + " is out of range [-16, 32]");
+                }
+                if (toCoord < MIN_ELEMENT_COORD || toCoord > MAX_ELEMENT_COORD) {
+                    failures.add(rel + " elem[" + i + "]: to[" + axis + "]=" + toCoord
+                            + " is out of range [-16, 32]");
+                }
+                float delta = (float) (toCoord - fromCoord);
                 if (delta < 0.0f) {
                     failures.add(rel + " elem[" + i + "]: inverted axis " + axis + " (delta=" + delta + ")");
                 } else if (delta == 0.0f) {
@@ -1353,7 +1508,7 @@ class AssetIntegrityTest {
                 if (path.startsWith("blocks/") || path.startsWith("items/")) {
                     failures.add(modelKey + ": texture '" + texKey + "' uses legacy plural prefix (" + texVal + ")");
                 }
-                if (KNOWN_INVALID_EXTERNAL_TEXTURES.contains(texVal)) {
+                if (CompatTestIds.KNOWN_INVALID_EXTERNAL_TEXTURES.contains(texVal)) {
                     failures.add(modelKey + ": texture '" + texKey + "' uses known-invalid external path (" + texVal + ")");
                 }
                 if (InfinityButtons.MOD_ID.equals(namespace) && !allTextures.contains(path)) {
@@ -1902,15 +2057,23 @@ class AssetIntegrityTest {
             String context,
             JsonElement element,
             Map<String, JsonObject> allModels,
+            Predicate<String> vanillaResourceExists,
             List<String> failures
     ) {
         if (element.isJsonArray()) {
             JsonArray array = element.getAsJsonArray();
             for (int i = 0; i < array.size(); i++) {
-                validateApplyObject(fileName, context + "[" + i + "]", array.get(i).getAsJsonObject(), allModels, failures);
+                validateApplyObject(
+                        fileName,
+                        context + "[" + i + "]",
+                        array.get(i).getAsJsonObject(),
+                        allModels,
+                        vanillaResourceExists,
+                        failures
+                );
             }
         } else if (element.isJsonObject()) {
-            validateApplyObject(fileName, context, element.getAsJsonObject(), allModels, failures);
+            validateApplyObject(fileName, context, element.getAsJsonObject(), allModels, vanillaResourceExists, failures);
         } else {
             failures.add(fileName + " " + context + ": expected object or array");
         }
@@ -1921,6 +2084,7 @@ class AssetIntegrityTest {
             String context,
             JsonObject apply,
             Map<String, JsonObject> allModels,
+            Predicate<String> vanillaResourceExists,
             List<String> failures
     ) {
         if (!apply.has("model") || !apply.get("model").isJsonPrimitive()) {
@@ -1933,6 +2097,13 @@ class AssetIntegrityTest {
                 String path = modelRef.substring(MOD_PREFIX.length());
                 if (!allModels.containsKey(path)) {
                     failures.add(fileName + " " + context + ": missing mod model '" + modelRef + "'");
+                }
+            } else if (modelRef.startsWith(MINECRAFT_PREFIX)) {
+                String vanillaPath = modelRef.substring(MINECRAFT_PREFIX.length());
+                String classpathPath = "assets/minecraft/models/" + vanillaPath + ".json";
+                if (!vanillaResourceExists.test(classpathPath)) {
+                    failures.add(fileName + " " + context + ": missing vanilla model '" + modelRef
+                            + "' (expected on classpath: " + classpathPath + ")");
                 }
             } else if (KNOWN_INVALID_EXTERNAL_MODELS.contains(modelRef)) {
                 failures.add(fileName + " " + context + ": known-invalid external model '" + modelRef + "'");
@@ -2456,6 +2627,184 @@ class AssetIntegrityTest {
     }
 
     @Test
+    void testPressedStateAndItemModelStructuralConsistency() throws IOException {
+        Path assetsRoot = resolveModAssetsRoot();
+        Map<String, JsonObject> allModels = loadAllModels(assetsRoot.resolve("models"));
+        List<Path> blockstateFiles = listJsonFiles(assetsRoot.resolve("blockstates"));
+        assertFalse(blockstateFiles.isEmpty(), "Expected blockstate JSON files");
+
+        List<String> failures = new ArrayList<>();
+        int checkedPressedBlocks = 0;
+
+        for (Path file : blockstateFiles) {
+            String fileName = file.getFileName().toString();
+            String blockId = fileName.substring(0, fileName.length() - ".json".length());
+            JsonObject blockstateJson = parseJsonObject(file);
+            JsonObject itemModelJson = allModels.get("item/" + blockId);
+            if (validatePressedStateStructuralConsistency(fileName, blockId, blockstateJson, itemModelJson, allModels, failures)) {
+                checkedPressedBlocks++;
+            }
+        }
+
+        assertTrue(checkedPressedBlocks >= 100,
+                "Expected at least 100 pressed-state blockstates to be validated, found " + checkedPressedBlocks);
+        assertTrue(failures.isEmpty(),
+                () -> "Pressed-state / item-model structural consistency failures:\n - "
+                        + String.join("\n - ", failures));
+    }
+
+    @Test
+    void testPressedStateStructuralConsistencyValidatorDetectsSlotDegradationAndMissingBaseElements() {
+        Map<String, JsonObject> syntheticModels = new LinkedHashMap<>();
+        syntheticModels.put("block/compat/composite_base", JsonParser.parseString(
+                """
+                {
+                  "parent": "minecraft:block/block",
+                  "elements": [
+                    { "from": [5, 0, 6], "to": [11, 2, 10] },
+                    { "from": [5, 2, 6], "to": [11, 3, 10] }
+                  ]
+                }
+                """
+        ).getAsJsonObject());
+        syntheticModels.put("block/compat/composite_pressed_ok", JsonParser.parseString(
+                """
+                {
+                  "parent": "minecraft:block/block",
+                  "elements": [
+                    { "from": [5, 0, 6], "to": [11, 1, 10] },
+                    { "from": [5, 1, 6], "to": [11, 2, 10] },
+                    { "from": [6, 2, 7], "to": [10, 2.5, 9] }
+                  ]
+                }
+                """
+        ).getAsJsonObject());
+        syntheticModels.put("block/compat/composite_pressed_missing_base", JsonParser.parseString(
+                """
+                {
+                  "parent": "minecraft:block/block",
+                  "elements": [
+                    { "from": [6, 0, 7], "to": [10, 1, 9] }
+                  ]
+                }
+                """
+        ).getAsJsonObject());
+        syntheticModels.put("block/test_button_off", JsonParser.parseString(
+                """
+                {
+                  "parent": "infinitybuttons:block/compat/composite_base",
+                  "textures": { "side": "minecraft:block/stone", "top": "minecraft:block/polished_andesite" }
+                }
+                """
+        ).getAsJsonObject());
+        syntheticModels.put("block/test_button_pressed_ok", JsonParser.parseString(
+                """
+                {
+                  "parent": "infinitybuttons:block/compat/composite_pressed_ok",
+                  "textures": { "side": "minecraft:block/stone", "top": "minecraft:block/polished_andesite" }
+                }
+                """
+        ).getAsJsonObject());
+        syntheticModels.put("block/test_button_pressed_degraded_slots", JsonParser.parseString(
+                """
+                {
+                  "parent": "infinitybuttons:block/compat/composite_pressed_ok",
+                  "textures": { "texture": "minecraft:block/stone" }
+                }
+                """
+        ).getAsJsonObject());
+        syntheticModels.put("block/test_button_pressed_missing_base", JsonParser.parseString(
+                """
+                {
+                  "parent": "infinitybuttons:block/compat/composite_pressed_missing_base",
+                  "textures": { "side": "minecraft:block/stone", "top": "minecraft:block/polished_andesite" }
+                }
+                """
+        ).getAsJsonObject());
+        syntheticModels.put("block/test_button_inventory_ok", JsonParser.parseString(
+                """
+                {
+                  "parent": "infinitybuttons:block/compat/composite_base",
+                  "textures": { "side": "minecraft:block/stone", "top": "minecraft:block/polished_andesite" }
+                }
+                """
+        ).getAsJsonObject());
+        syntheticModels.put("block/test_button_inventory_missing_base", JsonParser.parseString(
+                """
+                {
+                  "parent": "infinitybuttons:block/compat/composite_pressed_missing_base",
+                  "textures": { "side": "minecraft:block/stone", "top": "minecraft:block/polished_andesite" }
+                }
+                """
+        ).getAsJsonObject());
+
+        JsonObject okItem = JsonParser.parseString(
+                """
+                { "parent": "infinitybuttons:block/test_button_inventory_ok" }
+                """
+        ).getAsJsonObject();
+        JsonObject missingBaseItem = JsonParser.parseString(
+                """
+                { "parent": "infinitybuttons:block/test_button_inventory_missing_base" }
+                """
+        ).getAsJsonObject();
+
+        JsonObject okBlockstate = JsonParser.parseString(
+                """
+                {
+                  "variants": {
+                    "pressed=false,facing=north": { "model": "infinitybuttons:block/test_button_off" },
+                    "pressed=true,facing=north": { "model": "infinitybuttons:block/test_button_pressed_ok" }
+                  }
+                }
+                """
+        ).getAsJsonObject();
+        List<String> okFailures = new ArrayList<>();
+        assertTrue(validatePressedStateStructuralConsistency(
+                "test_button.json", "test_button", okBlockstate, okItem, syntheticModels, okFailures));
+        assertTrue(okFailures.isEmpty(), () -> "Expected valid composite button to pass, got: " + okFailures);
+
+        JsonObject degradedSlotBlockstate = JsonParser.parseString(
+                """
+                {
+                  "variants": {
+                    "pressed=false,facing=north": { "model": "infinitybuttons:block/test_button_off" },
+                    "pressed=true,facing=north": { "model": "infinitybuttons:block/test_button_pressed_degraded_slots" }
+                  }
+                }
+                """
+        ).getAsJsonObject();
+        List<String> degradedSlotFailures = new ArrayList<>();
+        assertTrue(validatePressedStateStructuralConsistency(
+                "test_button.json", "test_button", degradedSlotBlockstate, okItem, syntheticModels, degradedSlotFailures));
+        assertTrue(degradedSlotFailures.stream().anyMatch(msg -> msg.contains("texture slot")),
+                "Expected multi-slot degradation in pressed=true to be flagged, got: " + degradedSlotFailures);
+
+        JsonObject missingBasePressedBlockstate = JsonParser.parseString(
+                """
+                {
+                  "variants": {
+                    "pressed=false,facing=north": { "model": "infinitybuttons:block/test_button_off" },
+                    "pressed=true,facing=north": { "model": "infinitybuttons:block/test_button_pressed_missing_base" }
+                  }
+                }
+                """
+        ).getAsJsonObject();
+        List<String> missingBasePressedFailures = new ArrayList<>();
+        assertTrue(validatePressedStateStructuralConsistency(
+                "test_button.json", "test_button", missingBasePressedBlockstate, okItem, syntheticModels, missingBasePressedFailures));
+        assertTrue(missingBasePressedFailures.stream().anyMatch(msg -> msg.contains("fewer geometry elements")),
+                "Expected missing base element in pressed=true to be flagged, got: " + missingBasePressedFailures);
+
+        List<String> missingBaseItemFailures = new ArrayList<>();
+        assertTrue(validatePressedStateStructuralConsistency(
+                "test_button.json", "test_button", okBlockstate, missingBaseItem, syntheticModels, missingBaseItemFailures));
+        assertTrue(missingBaseItemFailures.stream().anyMatch(msg -> msg.contains("models/item/test_button.json")
+                        && msg.contains("fewer geometry elements")),
+                "Expected missing base element in item model to be flagged, got: " + missingBaseItemFailures);
+    }
+
+    @Test
     void testBaselessBookshelfOverlayModelsAreNotMisused() throws IOException {
         Path assetsRoot = resolveModAssetsRoot();
         Map<String, JsonObject> allModels = loadAllModels(assetsRoot.resolve("models"));
@@ -2656,6 +3005,170 @@ class AssetIntegrityTest {
             failures.add("models/item/" + fileName + ": item model must not inherit baseless overlay model '"
                     + parent + "' (inherits '" + BOOKSHELF_OVERLAY_SECRET_BUTTON_PARENT + "')");
         }
+    }
+
+    private static boolean validatePressedStateStructuralConsistency(
+            String fileName,
+            String blockId,
+            JsonObject blockstateJson,
+            JsonObject itemModelJson,
+            Map<String, JsonObject> allModels,
+            List<String> failures
+    ) {
+        if (!blockstateJson.has("variants") || !blockstateJson.get("variants").isJsonObject()) {
+            return false;
+        }
+        JsonObject variants = blockstateJson.getAsJsonObject("variants");
+        Set<String> unpressedModels = new TreeSet<>();
+        Set<String> pressedModels = new TreeSet<>();
+
+        for (Map.Entry<String, JsonElement> entry : variants.entrySet()) {
+            Map<String, String> props = parseVariantKeyProperties(entry.getKey());
+            String pressed = props.get("pressed");
+            if ("false".equals(pressed)) {
+                collectApplyModelRefs(entry.getValue(), unpressedModels);
+            } else if ("true".equals(pressed)) {
+                collectApplyModelRefs(entry.getValue(), pressedModels);
+            }
+        }
+        if (unpressedModels.isEmpty() || pressedModels.isEmpty()) {
+            return false;
+        }
+
+        String itemParentRef = null;
+        if (itemModelJson != null && itemModelJson.has("parent")
+                && itemModelJson.get("parent").isJsonPrimitive()
+                && itemModelJson.get("parent").getAsJsonPrimitive().isString()) {
+            itemParentRef = itemModelJson.get("parent").getAsString();
+        }
+        Set<String> itemTextureSlots = itemParentRef != null
+                ? resolveMergedNonParticleTextureSlots(itemParentRef, allModels)
+                : Set.of();
+        Optional<Integer> itemElementCount = itemParentRef != null
+                ? resolveModelElementsCount(itemParentRef, allModels)
+                : Optional.empty();
+
+        for (String unpressedModel : unpressedModels) {
+            if (!unpressedModel.startsWith(MOD_PREFIX)) {
+                continue;
+            }
+            Set<String> unpressedSlots = resolveMergedNonParticleTextureSlots(unpressedModel, allModels);
+            Optional<Integer> unpressedElementCount = resolveModelElementsCount(unpressedModel, allModels);
+
+            for (String pressedModel : pressedModels) {
+                if (!pressedModel.startsWith(MOD_PREFIX)) {
+                    continue;
+                }
+                if (unpressedSlots.size() > 1) {
+                    Set<String> pressedSlots = resolveMergedNonParticleTextureSlots(pressedModel, allModels);
+                    if (!pressedSlots.containsAll(unpressedSlots)) {
+                        failures.add(fileName + ": pressed=true model '" + pressedModel
+                                + "' lost multi-face/multi-slot texture slot(s) from pressed=false model '"
+                                + unpressedModel + "' (expected superset of " + unpressedSlots
+                                + ", found " + pressedSlots + ")");
+                    }
+                }
+                if (unpressedElementCount.isPresent() && unpressedElementCount.get() > 0) {
+                    Optional<Integer> pressedElementCount = resolveModelElementsCount(pressedModel, allModels);
+                    if (pressedElementCount.isPresent() && pressedElementCount.get() < unpressedElementCount.get()) {
+                        failures.add(fileName + ": pressed=true model '" + pressedModel
+                                + "' has fewer geometry elements (" + pressedElementCount.get()
+                                + ") than pressed=false model '" + unpressedModel
+                                + "' (" + unpressedElementCount.get() + ")");
+                    }
+                }
+            }
+
+            if (itemParentRef != null && itemParentRef.startsWith(MOD_PREFIX)) {
+                if (unpressedSlots.size() > 1 && !itemTextureSlots.containsAll(unpressedSlots)) {
+                    failures.add("models/item/" + blockId + ".json: item model '" + itemParentRef
+                            + "' lost multi-face/multi-slot texture slot(s) from pressed=false model '"
+                            + unpressedModel + "' (expected superset of " + unpressedSlots
+                            + ", found " + itemTextureSlots + ")");
+                }
+                if (unpressedElementCount.isPresent() && unpressedElementCount.get() > 0
+                        && itemElementCount.isPresent() && itemElementCount.get() < unpressedElementCount.get()) {
+                    failures.add("models/item/" + blockId + ".json: item model '" + itemParentRef
+                            + "' has fewer geometry elements (" + itemElementCount.get()
+                            + ") than pressed=false model '" + unpressedModel
+                            + "' (" + unpressedElementCount.get() + ")");
+                }
+            }
+        }
+
+        return true;
+    }
+
+    private static Set<String> resolveMergedNonParticleTextureSlots(
+            String modelRef,
+            Map<String, JsonObject> allModels
+    ) {
+        if (!modelRef.startsWith(MOD_PREFIX)) {
+            return Set.of();
+        }
+        List<JsonObject> chain = new ArrayList<>();
+        Set<String> visited = new HashSet<>();
+        String current = modelRef.substring(MOD_PREFIX.length());
+        while (current != null && visited.add(current)) {
+            JsonObject data = allModels.get(current);
+            if (data == null) {
+                break;
+            }
+            chain.add(data);
+            if (!data.has("parent") || !data.get("parent").isJsonPrimitive()
+                    || !data.get("parent").getAsJsonPrimitive().isString()) {
+                break;
+            }
+            String parent = data.get("parent").getAsString();
+            if (parent.startsWith(MOD_PREFIX)) {
+                current = parent.substring(MOD_PREFIX.length());
+            } else {
+                break;
+            }
+        }
+        Set<String> slots = new TreeSet<>();
+        for (int i = chain.size() - 1; i >= 0; i--) {
+            JsonObject data = chain.get(i);
+            if (data.has("textures") && data.get("textures").isJsonObject()) {
+                for (String key : data.getAsJsonObject("textures").keySet()) {
+                    if (!"particle".equals(key)) {
+                        slots.add(key);
+                    }
+                }
+            }
+        }
+        return slots;
+    }
+
+    private static Optional<Integer> resolveModelElementsCount(
+            String modelRef,
+            Map<String, JsonObject> allModels
+    ) {
+        if (!modelRef.startsWith(MOD_PREFIX)) {
+            return Optional.empty();
+        }
+        Set<String> visited = new HashSet<>();
+        String current = modelRef.substring(MOD_PREFIX.length());
+        while (current != null && visited.add(current)) {
+            JsonObject data = allModels.get(current);
+            if (data == null) {
+                return Optional.empty();
+            }
+            if (data.has("elements") && data.get("elements").isJsonArray()) {
+                return Optional.of(data.getAsJsonArray("elements").size());
+            }
+            if (!data.has("parent") || !data.get("parent").isJsonPrimitive()
+                    || !data.get("parent").getAsJsonPrimitive().isString()) {
+                return Optional.empty();
+            }
+            String parent = data.get("parent").getAsString();
+            if (parent.startsWith(MOD_PREFIX)) {
+                current = parent.substring(MOD_PREFIX.length());
+            } else {
+                return Optional.empty();
+            }
+        }
+        return Optional.empty();
     }
 
     private static boolean validateMultiFaceSecretButtonBlockstate(
