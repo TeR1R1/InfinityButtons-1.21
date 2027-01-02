@@ -10,7 +10,6 @@ import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraButton;
 import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraButtonAnimation;
 import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraButtonBlockEntity;
 import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraCompat;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -101,8 +100,7 @@ public class AdAstraButtonBlockEntityRenderer extends AbstractCompatBlockEntityR
                     : AdAstraButtonAnimation.AdAstraButtonPose.restFor(variant);
         }
 
-        Function<ResourceLocation, TextureAtlasSprite> atlas =
-                Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS);
+        Function<ResourceLocation, TextureAtlasSprite> atlas = resolveBlockAtlas();
         TextureAtlasSprite sprite = atlas.apply(VARIANT_TEXTURES.get(variant));
 
         poseStack.pushPose();

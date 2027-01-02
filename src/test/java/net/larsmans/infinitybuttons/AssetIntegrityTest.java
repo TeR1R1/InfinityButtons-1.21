@@ -104,28 +104,6 @@ class AssetIntegrityTest {
             "twilightforest:block/mining_planks",
             "twilightforest:block/sorting_planks"
     );
-    private static final Set<String> KNOWN_INVALID_EXTERNAL_TEXTURES = Set.of(
-            "supplementaries:block/stone_tile",
-            "supplementaries:block/blackstone_tile",
-            "supplementaries:block/checker_block",
-            "supplementaries:block/brittlestone_bricks",
-            "supplementaries:block/hourglass_redstone",
-            "handcrafted:block/stackable_book",
-            "handcrafted:item/bear_trophy",
-            "handcrafted:item/blaze_trophy",
-            "handcrafted:item/fox_trophy",
-            "handcrafted:item/goat_trophy",
-            "handcrafted:item/wolf_trophy",
-            "handcrafted:item/wither_skeleton_trophy",
-            "twilightforest:block/twilight_oak_planks",
-            "twilightforest:block/canopy_planks",
-            "twilightforest:block/mangrove_planks",
-            "twilightforest:block/dark_planks",
-            "twilightforest:block/time_planks",
-            "twilightforest:block/transformation_planks",
-            "twilightforest:block/mining_planks",
-            "twilightforest:block/sorting_planks"
-    );
     private static final String SINGLE_SLOT_PLANK_SECRET_BUTTON_PARENT =
             MOD_PREFIX + "block/secret_buttons/plank_secret_button";
     private static final String BOOKSHELF_OVERLAY_SECRET_BUTTON_PARENT =
@@ -1353,7 +1331,7 @@ class AssetIntegrityTest {
                 if (path.startsWith("blocks/") || path.startsWith("items/")) {
                     failures.add(modelKey + ": texture '" + texKey + "' uses legacy plural prefix (" + texVal + ")");
                 }
-                if (KNOWN_INVALID_EXTERNAL_TEXTURES.contains(texVal)) {
+                if (CompatTestIds.KNOWN_INVALID_EXTERNAL_TEXTURES.contains(texVal)) {
                     failures.add(modelKey + ": texture '" + texKey + "' uses known-invalid external path (" + texVal + ")");
                 }
                 if (InfinityButtons.MOD_ID.equals(namespace) && !allTextures.contains(path)) {

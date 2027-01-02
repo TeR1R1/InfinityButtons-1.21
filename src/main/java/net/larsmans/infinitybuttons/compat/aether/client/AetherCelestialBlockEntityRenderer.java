@@ -10,7 +10,6 @@ import net.larsmans.infinitybuttons.compat.aether.AetherCelestialAnimation;
 import net.larsmans.infinitybuttons.compat.aether.AetherCelestialBlockEntity;
 import net.larsmans.infinitybuttons.compat.aether.AetherCelestialButton;
 import net.larsmans.infinitybuttons.compat.aether.AetherCompat;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -102,8 +101,7 @@ public class AetherCelestialBlockEntityRenderer extends AbstractCompatBlockEntit
                     : AetherCelestialAnimation.AetherCelestialPose.restFor(variant);
         }
 
-        Function<ResourceLocation, TextureAtlasSprite> atlas =
-                Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS);
+        Function<ResourceLocation, TextureAtlasSprite> atlas = resolveBlockAtlas();
 
         poseStack.pushPose();
         applyFaceAndFacingTransform(poseStack, face, facing);

@@ -10,7 +10,6 @@ import net.larsmans.infinitybuttons.compat.bwg.BwgArcaneAnimation;
 import net.larsmans.infinitybuttons.compat.bwg.BwgArcaneBlockEntity;
 import net.larsmans.infinitybuttons.compat.bwg.BwgArcaneButton;
 import net.larsmans.infinitybuttons.compat.bwg.BwgCompat;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -108,8 +107,7 @@ public class BwgArcaneBlockEntityRenderer
                     : BwgArcaneAnimation.BwgArcanePose.restFor(variant);
         }
 
-        Function<ResourceLocation, TextureAtlasSprite> atlas =
-                Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS);
+        Function<ResourceLocation, TextureAtlasSprite> atlas = resolveBlockAtlas();
         TextureAtlasSprite sprite = atlas.apply(VARIANT_TEXTURES.get(variant));
 
         poseStack.pushPose();

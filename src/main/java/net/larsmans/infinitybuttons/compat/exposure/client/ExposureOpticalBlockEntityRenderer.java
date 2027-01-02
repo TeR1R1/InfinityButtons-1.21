@@ -9,7 +9,6 @@ import net.larsmans.infinitybuttons.compat.exposure.ExposureCompat;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureOpticalAnimation;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureOpticalBlockEntity;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureOpticalButton;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -91,8 +90,7 @@ public class ExposureOpticalBlockEntityRenderer extends AbstractCompatBlockEntit
                     : ExposureOpticalAnimation.OpticalPose.restFor(variant);
         }
 
-        Function<ResourceLocation, TextureAtlasSprite> atlas =
-                Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS);
+        Function<ResourceLocation, TextureAtlasSprite> atlas = resolveBlockAtlas();
 
         poseStack.pushPose();
         applyFaceAndFacingTransform(poseStack, face, facing);

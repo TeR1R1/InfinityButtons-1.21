@@ -2,14 +2,7 @@ package net.larsmans.infinitybuttons.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.larsmans.infinitybuttons.compat.aether.client.AetherCelestialBlockEntityRenderer;
-import net.larsmans.infinitybuttons.compat.anotherfurniture.client.AnotherFurnitureMechanismBlockEntityRenderer;
-import net.larsmans.infinitybuttons.compat.bop.client.BopFantasyBlockEntityRenderer;
-import net.larsmans.infinitybuttons.compat.deeperdarker.client.DeeperDarkerBlockEntityRenderer;
-import net.larsmans.infinitybuttons.compat.exposure.client.ExposureOpticalBlockEntityRenderer;
-import net.larsmans.infinitybuttons.compat.farmersdelight.client.FarmersDelightKitchenBlockEntityRenderer;
-import net.larsmans.infinitybuttons.compat.supplementaries.client.SupplementariesMechanismBlockEntityRenderer;
-import net.larsmans.infinitybuttons.compat.waystones.client.WaystonesRunicBlockEntityRenderer;
+import net.larsmans.infinitybuttons.CompatDiscoveryHelper;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import org.joml.Matrix4f;
@@ -17,11 +10,13 @@ import org.joml.Vector3f;
 import org.joml.Vector4f;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
 import java.lang.reflect.Method;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AbstractCompatBlockEntityRendererTest {
 
@@ -33,17 +28,6 @@ class AbstractCompatBlockEntityRendererTest {
         Direction.SOUTH,
         Direction.WEST
     };
-
-    private static final List<Class<?>> ALL_EIGHT_COMPAT_RENDERERS = List.of(
-            AetherCelestialBlockEntityRenderer.class,
-            AnotherFurnitureMechanismBlockEntityRenderer.class,
-            BopFantasyBlockEntityRenderer.class,
-            DeeperDarkerBlockEntityRenderer.class,
-            ExposureOpticalBlockEntityRenderer.class,
-            FarmersDelightKitchenBlockEntityRenderer.class,
-            SupplementariesMechanismBlockEntityRenderer.class,
-            WaystonesRunicBlockEntityRenderer.class
-    );
 
     @Test
     void testFacingToYRotCoversAllDirections() {
@@ -89,6 +73,24 @@ class AbstractCompatBlockEntityRendererTest {
                 assertEquals(expectedRight.y, right.y, EPSILON, face + "/" + facing + " right Y");
                 assertEquals(expectedRight.z, right.z, EPSILON, face + "/" + facing + " right Z");
 
+                // Local +Z (0, 0, 1) must match the opposite of local forward (-Z)
+                Vector3f plusZ = poseStack.last().normal().transform(new Vector3f(0.0f, 0.0f, 1.0f));
+                assertEquals(-expectedForward.x, plusZ.x, EPSILON, face + "/" + facing + " +Z X");
+                assertEquals(-expectedForward.y, plusZ.y, EPSILON, face + "/" + facing + " +Z Y");
+                assertEquals(-expectedForward.z, plusZ.z, EPSILON, face + "/" + facing + " +Z Z");
+
+                // Orthonormality and right-handedness of (+X, +Y, +Z) basis: right x normal == +Z
+                assertEquals(1.0f, right.length(), EPSILON, face + "/" + facing + " +X unit length");
+                assertEquals(1.0f, normal.length(), EPSILON, face + "/" + facing + " +Y unit length");
+                assertEquals(1.0f, plusZ.length(), EPSILON, face + "/" + facing + " +Z unit length");
+                assertEquals(0.0f, right.dot(normal), EPSILON, face + "/" + facing + " +X dot +Y");
+                assertEquals(0.0f, right.dot(plusZ), EPSILON, face + "/" + facing + " +X dot +Z");
+                assertEquals(0.0f, normal.dot(plusZ), EPSILON, face + "/" + facing + " +Y dot +Z");
+                Vector3f crossRightNormal = new Vector3f(right).cross(normal);
+                assertEquals(plusZ.x, crossRightNormal.x, EPSILON, face + "/" + facing + " (+X x +Y).x == +Z.x");
+                assertEquals(plusZ.y, crossRightNormal.y, EPSILON, face + "/" + facing + " (+X x +Y).y == +Z.y");
+                assertEquals(plusZ.z, crossRightNormal.z, EPSILON, face + "/" + facing + " (+X x +Y).z == +Z.z");
+
                 // Transform must be a proper right-handed rotation (determinant = +1)
                 assertEquals(1.0f, poseStack.last().normal().determinant(), EPSILON,
                         face + "/" + facing + " rotation determinant");
@@ -127,9 +129,15 @@ class AbstractCompatBlockEntityRendererTest {
     }
 
     @Test
-    void testAllEightCompatRenderersInheritSharedTransformContractWithoutShadowing() throws NoSuchMethodException {
-        assertEquals(8, ALL_EIGHT_COMPAT_RENDERERS.size());
-        for (Class<?> rendererClass : ALL_EIGHT_COMPAT_RENDERERS) {
+    void testAllCompatRenderersInheritSharedTransformContractWithoutShadowing()
+            throws NoSuchMethodException, IOException, ClassNotFoundException {
+        List<Class<?>> compatRenderers = CompatDiscoveryHelper.discoverCompatBlockEntityRenderers();
+        assertTrue(
+                compatRenderers.size() >= CompatDiscoveryHelper.MIN_COMPAT_BER_COUNT,
+                "Expected at least " + CompatDiscoveryHelper.MIN_COMPAT_BER_COUNT
+                        + " compat BERs, discovered " + compatRenderers.size()
+        );
+        for (Class<?> rendererClass : compatRenderers) {
             assertSame(
                     AbstractCompatBlockEntityRenderer.class,
                     rendererClass.getSuperclass(),
