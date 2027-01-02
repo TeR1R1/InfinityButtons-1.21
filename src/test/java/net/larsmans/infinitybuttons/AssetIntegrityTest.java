@@ -128,6 +128,8 @@ class AssetIntegrityTest {
     );
     private static final String SINGLE_SLOT_PLANK_SECRET_BUTTON_PARENT =
             MOD_PREFIX + "block/secret_buttons/plank_secret_button";
+    private static final String BOOKSHELF_OVERLAY_SECRET_BUTTON_PARENT =
+            MOD_PREFIX + "block/secret_buttons/bookshelf_secret_button";
     private static final Set<String> MULTIFACE_VANILLA_PARENTS = Set.of(
             "minecraft:block/orientable",
             "block/orientable",
@@ -2451,6 +2453,209 @@ class AssetIntegrityTest {
                 "bad_external_crate.json", badExternalCrateBs, syntheticModels, badExternalFailures));
         assertTrue(badExternalFailures.stream().anyMatch(msg -> msg.contains("plank_secret_button")),
                 "Expected bad external multi-face crate pressed model to be flagged, got: " + badExternalFailures);
+    }
+
+    @Test
+    void testBaselessBookshelfOverlayModelsAreNotMisused() throws IOException {
+        Path assetsRoot = resolveModAssetsRoot();
+        Map<String, JsonObject> allModels = loadAllModels(assetsRoot.resolve("models"));
+        List<Path> blockstateFiles = listJsonFiles(assetsRoot.resolve("blockstates"));
+        List<Path> itemModelFiles = listJsonFiles(assetsRoot.resolve("models/item"));
+        assertFalse(blockstateFiles.isEmpty(), "Expected blockstate JSON files");
+        assertFalse(itemModelFiles.isEmpty(), "Expected item model JSON files");
+
+        List<String> failures = new ArrayList<>();
+        int checkedOverlayBlockstates = 0;
+
+        for (Path file : blockstateFiles) {
+            String fileName = file.getFileName().toString();
+            JsonObject json = parseJsonObject(file);
+            if (validateNoBaselessOverlayModelMisuseInBlockstate(fileName, json, allModels, failures)) {
+                checkedOverlayBlockstates++;
+            }
+        }
+
+        for (Path file : itemModelFiles) {
+            String fileName = file.getFileName().toString();
+            JsonObject json = parseJsonObject(file);
+            validateNoBaselessOverlayModelMisuseInItemModel(fileName, json, allModels, failures);
+        }
+
+        assertTrue(checkedOverlayBlockstates >= 3,
+                "Expected at least 3 bookshelf overlay secret button blockstates to be validated, found "
+                        + checkedOverlayBlockstates);
+        assertTrue(failures.isEmpty(),
+                () -> "Baseless bookshelf overlay model misuse regressions:\n - "
+                        + String.join("\n - ", failures));
+    }
+
+    @Test
+    void testBaselessBookshelfOverlayValidatorDetectsRegressions() {
+        Map<String, JsonObject> syntheticModels = new LinkedHashMap<>();
+        syntheticModels.put("block/secret_buttons/bookshelf_secret_button", JsonParser.parseString(
+                """
+                { "elements": [] }
+                """
+        ).getAsJsonObject());
+        syntheticModels.put("block/secret_buttons/test_book_overlay", JsonParser.parseString(
+                """
+                { "parent": "infinitybuttons:block/secret_buttons/bookshelf_secret_button" }
+                """
+        ).getAsJsonObject());
+        syntheticModels.put("block/secret_buttons/test_book_base", JsonParser.parseString(
+                """
+                { "parent": "minecraft:block/cube_all" }
+                """
+        ).getAsJsonObject());
+
+        JsonObject validMultipartBs = JsonParser.parseString(
+                """
+                {
+                  "multipart": [
+                    { "apply": { "model": "handcrafted:block/stackable_book_quadruple_1" } },
+                    {
+                      "when": { "AND": [ { "facing": "north" }, { "pressed": "true" } ] },
+                      "apply": { "model": "infinitybuttons:block/secret_buttons/test_book_overlay" }
+                    }
+                  ]
+                }
+                """
+        ).getAsJsonObject();
+        List<String> validMultipartFailures = new ArrayList<>();
+        assertTrue(validateNoBaselessOverlayModelMisuseInBlockstate(
+                "valid_multipart.json", validMultipartBs, syntheticModels, validMultipartFailures));
+        assertTrue(validMultipartFailures.isEmpty(),
+                () -> "Expected valid multipart with base + overlay to pass, got: " + validMultipartFailures);
+
+        JsonObject badMultipartBs = JsonParser.parseString(
+                """
+                {
+                  "multipart": [
+                    {
+                      "when": { "AND": [ { "facing": "north" }, { "pressed": "true" } ] },
+                      "apply": { "model": "infinitybuttons:block/secret_buttons/test_book_overlay" }
+                    }
+                  ]
+                }
+                """
+        ).getAsJsonObject();
+        List<String> badMultipartFailures = new ArrayList<>();
+        assertTrue(validateNoBaselessOverlayModelMisuseInBlockstate(
+                "bad_multipart.json", badMultipartBs, syntheticModels, badMultipartFailures));
+        assertTrue(badMultipartFailures.stream().anyMatch(msg -> msg.contains("non-overlay base part")),
+                "Expected overlay-only multipart blockstate to be flagged, got: " + badMultipartFailures);
+
+        JsonObject badVariantsBs = JsonParser.parseString(
+                """
+                {
+                  "variants": {
+                    "pressed=false,facing=north": { "model": "handcrafted:block/stackable_book_quadruple_1" },
+                    "pressed=true,facing=north": { "model": "infinitybuttons:block/secret_buttons/test_book_overlay" }
+                  }
+                }
+                """
+        ).getAsJsonObject();
+        List<String> badVariantsFailures = new ArrayList<>();
+        assertTrue(validateNoBaselessOverlayModelMisuseInBlockstate(
+                "bad_variants.json", badVariantsBs, syntheticModels, badVariantsFailures));
+        assertTrue(badVariantsFailures.stream().anyMatch(msg -> msg.contains("variants")),
+                "Expected variants blockstate referencing overlay model to be flagged, got: " + badVariantsFailures);
+
+        JsonObject validItemModel = JsonParser.parseString(
+                """
+                { "parent": "handcrafted:block/stackable_book_quadruple_1" }
+                """
+        ).getAsJsonObject();
+        List<String> validItemFailures = new ArrayList<>();
+        validateNoBaselessOverlayModelMisuseInItemModel(
+                "valid_item.json", validItemModel, syntheticModels, validItemFailures);
+        assertTrue(validItemFailures.isEmpty(),
+                () -> "Expected item model pointing to base block to pass, got: " + validItemFailures);
+
+        JsonObject badItemModel = JsonParser.parseString(
+                """
+                { "parent": "infinitybuttons:block/secret_buttons/test_book_overlay" }
+                """
+        ).getAsJsonObject();
+        List<String> badItemFailures = new ArrayList<>();
+        validateNoBaselessOverlayModelMisuseInItemModel(
+                "bad_item.json", badItemModel, syntheticModels, badItemFailures);
+        assertTrue(badItemFailures.stream().anyMatch(msg -> msg.contains("bookshelf_secret_button")),
+                "Expected item model inheriting overlay model to be flagged, got: " + badItemFailures);
+    }
+
+    private static boolean validateNoBaselessOverlayModelMisuseInBlockstate(
+            String fileName,
+            JsonObject blockstateJson,
+            Map<String, JsonObject> allModels,
+            List<String> failures
+    ) {
+        boolean usesOverlayModel = false;
+
+        if (blockstateJson.has("variants") && blockstateJson.get("variants").isJsonObject()) {
+            JsonObject variants = blockstateJson.getAsJsonObject("variants");
+            Set<String> variantModels = new TreeSet<>();
+            for (Map.Entry<String, JsonElement> entry : variants.entrySet()) {
+                collectApplyModelRefs(entry.getValue(), variantModels);
+            }
+            for (String modelRef : variantModels) {
+                if (inheritsParentModel(modelRef, BOOKSHELF_OVERLAY_SECRET_BUTTON_PARENT, allModels)) {
+                    usesOverlayModel = true;
+                    failures.add(fileName + ": variants blockstate must not directly reference baseless overlay model '"
+                            + modelRef + "' inheriting '" + BOOKSHELF_OVERLAY_SECRET_BUTTON_PARENT + "'");
+                }
+            }
+        }
+
+        if (blockstateJson.has("multipart") && blockstateJson.get("multipart").isJsonArray()) {
+            JsonArray multipart = blockstateJson.getAsJsonArray("multipart");
+            boolean hasNonOverlayBasePart = false;
+            Set<String> overlayModels = new TreeSet<>();
+
+            for (JsonElement elem : multipart) {
+                if (!elem.isJsonObject()) {
+                    continue;
+                }
+                JsonObject part = elem.getAsJsonObject();
+                if (!part.has("apply")) {
+                    continue;
+                }
+                Set<String> partModels = new TreeSet<>();
+                collectApplyModelRefs(part.get("apply"), partModels);
+                for (String modelRef : partModels) {
+                    if (inheritsParentModel(modelRef, BOOKSHELF_OVERLAY_SECRET_BUTTON_PARENT, allModels)) {
+                        usesOverlayModel = true;
+                        overlayModels.add(modelRef);
+                    } else {
+                        hasNonOverlayBasePart = true;
+                    }
+                }
+            }
+
+            if (!overlayModels.isEmpty() && !hasNonOverlayBasePart) {
+                failures.add(fileName + ": multipart blockstate using baseless overlay model(s) " + overlayModels
+                        + " must also include a non-overlay base part");
+            }
+        }
+
+        return usesOverlayModel;
+    }
+
+    private static void validateNoBaselessOverlayModelMisuseInItemModel(
+            String fileName,
+            JsonObject itemModelJson,
+            Map<String, JsonObject> allModels,
+            List<String> failures
+    ) {
+        if (!itemModelJson.has("parent") || !itemModelJson.get("parent").isJsonPrimitive()
+                || !itemModelJson.get("parent").getAsJsonPrimitive().isString()) {
+            return;
+        }
+        String parent = itemModelJson.get("parent").getAsString();
+        if (inheritsParentModel(parent, BOOKSHELF_OVERLAY_SECRET_BUTTON_PARENT, allModels)) {
+            failures.add("models/item/" + fileName + ": item model must not inherit baseless overlay model '"
+                    + parent + "' (inherits '" + BOOKSHELF_OVERLAY_SECRET_BUTTON_PARENT + "')");
+        }
     }
 
     private static boolean validateMultiFaceSecretButtonBlockstate(
