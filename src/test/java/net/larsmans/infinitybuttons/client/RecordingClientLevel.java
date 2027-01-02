@@ -13,11 +13,14 @@ import net.minecraft.world.entity.Entity;
 //? if <1.21.5 {
 import net.minecraft.world.entity.player.Player;
 //?}
+import net.minecraft.world.flag.FeatureFlagSet;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
 
 import java.lang.reflect.Field;
@@ -28,6 +31,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Predicate;
 
 /**
  * Pure-JVM recording {@link ClientLevel} test double allocated via {@code sun.misc.Unsafe}
@@ -336,5 +340,15 @@ public final class RecordingClientLevel extends ClientLevel {
             boolean distanceDelay
     ) {
         playLocalSound(pos.getX() + 0.5d, pos.getY() + 0.5d, pos.getZ() + 0.5d, sound, source, volume, pitch, distanceDelay);
+    }
+
+    @Override
+    public <T extends Entity> List<T> getEntitiesOfClass(Class<T> entityClass, AABB area, Predicate<? super T> filter) {
+        return List.of();
+    }
+
+    @Override
+    public FeatureFlagSet enabledFeatures() {
+        return FeatureFlags.VANILLA_SET;
     }
 }

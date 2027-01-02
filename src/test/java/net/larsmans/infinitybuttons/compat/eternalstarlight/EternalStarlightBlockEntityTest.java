@@ -1,5 +1,7 @@
 package net.larsmans.infinitybuttons.compat.eternalstarlight;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.larsmans.infinitybuttons.MinecraftTestBootstrapExtension;
 import net.larsmans.infinitybuttons.TestBlockFactory;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractButton;
@@ -10,15 +12,22 @@ import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
 import net.larsmans.infinitybuttons.client.RecordingClientLevel;
 import net.larsmans.infinitybuttons.client.animation.ButtonAnimationCategory;
+import net.larsmans.infinitybuttons.client.render.AbstractCompatBlockEntityRenderer;
 import net.larsmans.infinitybuttons.compat.DisguiseHelper;
 import net.larsmans.infinitybuttons.compat.RecipeViewerInfoHelper;
 import net.larsmans.infinitybuttons.compat.core.CompatBlockFactory;
+import net.larsmans.infinitybuttons.compat.eternalstarlight.client.EternalStarlightBlockEntityRenderer;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
@@ -30,15 +39,23 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.joml.Vector4f;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Function;
 
 import static net.larsmans.infinitybuttons.TestBlockFactory.constructTestBlock;
 import static net.larsmans.infinitybuttons.TestBlockFactory.constructTestBlockEntityType;
@@ -51,8 +68,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MinecraftTestBootstrapExtension.class)
 class EternalStarlightBlockEntityTest {
-
-    private static final double IDLE_CULL_DIST_SQ = 32.0 * 32.0;
 
     @AfterEach
     void resetClientConfig() {
@@ -238,20 +253,145 @@ class EternalStarlightBlockEntityTest {
             }
         }
 
-        // Verify config toggle for buttonAnimations() static fallback
+        // Verify real AbstractCompatBlockEntityRenderer.shouldAnimateIdle boundary, active/afterglow exemptions, and null camera guard
+        BlockPos origin = BlockPos.ZERO;
+        Vec3 exactBoundary = new Vec3(32.5, 0.5, 0.5);
+        Vec3 justOutside = new Vec3(32.501, 0.5, 0.5);
+        assertTrue(AbstractCompatBlockEntityRenderer.shouldAnimateIdle(origin, exactBoundary, false, 0.0f, 0.0f));
+        assertFalse(AbstractCompatBlockEntityRenderer.shouldAnimateIdle(origin, justOutside, false, 0.0f, 0.0f));
+        assertTrue(AbstractCompatBlockEntityRenderer.shouldAnimateIdle(origin, justOutside, true, 0.0f, 0.0f));
+        assertTrue(AbstractCompatBlockEntityRenderer.shouldAnimateIdle(origin, justOutside, false, 0.01f, 0.0f));
+        assertTrue(AbstractCompatBlockEntityRenderer.shouldAnimateIdle(origin, justOutside, false, 0.0f, 0.01f));
+        assertTrue(AbstractCompatBlockEntityRenderer.shouldAnimateIdle(origin, null, false, 0.0f, 0.0f));
+
+        // Invoke real EternalStarlightBlockEntityRenderer in static fallback (buttonAnimations=false) and far-culled idle paths
+        TextureAtlasSprite stubSprite = allocateStubSprite();
+        TestableEternalStarlightRenderer renderer = new TestableEternalStarlightRenderer(stubSprite);
+        EternalStarlightButton button = constructTestBlock(
+                () -> new EternalStarlightButton(
+                        TestBlockFactory.withTestId(
+                                EternalStarlightButton.createProperties(EternalStarlightButton.Variant.BLUE_STARLIGHT_CRYSTAL),
+                                EternalStarlightButton.Variant.BLUE_STARLIGHT_CRYSTAL.blockId()
+                        ),
+                        EternalStarlightButton.Variant.BLUE_STARLIGHT_CRYSTAL
+                )
+        );
+        BlockEntityType<EternalStarlightBlockEntity> type = constructTestBlockEntityType(button);
+        BlockState unpressedState = button.defaultBlockState().setValue(AbstractButton.PRESSED, false);
+        BlockState pressedState = button.defaultBlockState().setValue(AbstractButton.PRESSED, true);
+        EternalStarlightBlockEntity unpressedBe = new EternalStarlightBlockEntity(type, origin, unpressedState);
+        EternalStarlightBlockEntity pressedBe = new EternalStarlightBlockEntity(type, origin, pressedState);
+
         InfinityButtonsConfig.ClientConfig disabledConfig = new InfinityButtonsConfig.ClientConfig(
                 false, true, true, false, true, true
         );
         InfinityButtonsConfig.saveClient(tempDir, disabledConfig);
         InfinityButtonsConfig.loadClient(tempDir);
-        assertFalse(InfinityButtonsConfig.client().buttonAnimations());
+        assertFalse(AbstractCompatBlockEntityRenderer.isButtonAnimationsEnabled());
 
-        // Verify 32-block idle culling threshold math
-        BlockPos origin = BlockPos.ZERO;
-        Vec3 nearCam = new Vec3(10.0, 0.5, 0.5);
-        Vec3 farCam = new Vec3(40.0, 0.5, 0.5);
-        assertTrue(origin.distToCenterSqr(nearCam) <= IDLE_CULL_DIST_SQ);
-        assertTrue(origin.distToCenterSqr(farCam) > IDLE_CULL_DIST_SQ);
+        List<Float> staticUnpressedYs = renderAndCollectY(renderer, unpressedBe, new Vec3(2.0, 0.5, 0.5));
+        List<Float> staticPressedYs = renderAndCollectY(renderer, pressedBe, new Vec3(2.0, 0.5, 0.5));
+        assertFalse(staticUnpressedYs.isEmpty(), "Static unpressed BER render must emit vertices");
+        assertFalse(staticPressedYs.isEmpty(), "Static pressed BER render must emit vertices");
+        float maxUnpressedY = staticUnpressedYs.stream().max(Float::compare).orElseThrow();
+        float maxPressedY = staticPressedYs.stream().max(Float::compare).orElseThrow();
+        assertTrue(maxPressedY < maxUnpressedY,
+                "Static fallback pressed geometry must sit lower than unpressed geometry ("
+                        + maxPressedY + " vs " + maxUnpressedY + ")");
+
+        // With buttonAnimations=true and camera beyond 32 blocks, idle block entity renders rest pose cleanly
+        InfinityButtonsConfig.resetDefaults();
+        assertTrue(AbstractCompatBlockEntityRenderer.isButtonAnimationsEnabled());
+        List<Float> culledIdleYs = renderAndCollectY(renderer, unpressedBe, justOutside);
+        assertEquals(staticUnpressedYs.size(), culledIdleYs.size(),
+                "Far idle-culled BER render should emit the same rest geometry vertex count as static unpressed");
+        assertEquals(maxUnpressedY, culledIdleYs.stream().max(Float::compare).orElseThrow(), 1.0e-5f,
+                "Far idle-culled BER render should match static rest height");
+    }
+
+    private static List<Float> renderAndCollectY(
+            TestableEternalStarlightRenderer renderer,
+            EternalStarlightBlockEntity blockEntity,
+            Vec3 cameraPos
+    ) {
+        List<Float> ys = new ArrayList<>();
+        MultiBufferSource bufferSource = renderType -> createYRecordingVertexConsumer(ys);
+        renderer.renderForTest(
+                blockEntity,
+                0.5f,
+                new PoseStack(),
+                bufferSource,
+                LightTexture.pack(4, 2),
+                OverlayTexture.NO_OVERLAY,
+                cameraPos
+        );
+        return ys;
+    }
+
+    private static VertexConsumer createYRecordingVertexConsumer(List<Float> ys) {
+        return (VertexConsumer) Proxy.newProxyInstance(
+                VertexConsumer.class.getClassLoader(),
+                new Class<?>[]{VertexConsumer.class},
+                (proxy, method, args) -> {
+                    if ("addVertex".equals(method.getName()) && args != null) {
+                        if (args.length == 4 && args[0] instanceof PoseStack.Pose pose) {
+                            Vector4f v = pose.pose().transform(new Vector4f(
+                                    ((Number) args[1]).floatValue(),
+                                    ((Number) args[2]).floatValue(),
+                                    ((Number) args[3]).floatValue(),
+                                    1.0f
+                            ));
+                            ys.add(v.y);
+                        } else if (args.length == 4 && args[0] instanceof Matrix4f matrix) {
+                            Vector4f v = matrix.transform(new Vector4f(
+                                    ((Number) args[1]).floatValue(),
+                                    ((Number) args[2]).floatValue(),
+                                    ((Number) args[3]).floatValue(),
+                                    1.0f
+                            ));
+                            ys.add(v.y);
+                        } else if (args.length == 3) {
+                            ys.add(((Number) args[1]).floatValue());
+                        }
+                    }
+                    return proxy;
+                }
+        );
+    }
+
+    private static TextureAtlasSprite allocateStubSprite() throws ReflectiveOperationException {
+        Class<?> unsafeClass = Class.forName("sun.misc.Unsafe");
+        Field theUnsafeField = unsafeClass.getDeclaredField("theUnsafe");
+        theUnsafeField.setAccessible(true);
+        Object unsafe = theUnsafeField.get(null);
+        Method allocateInstance = unsafeClass.getMethod("allocateInstance", Class.class);
+        return (TextureAtlasSprite) allocateInstance.invoke(unsafe, TextureAtlasSprite.class);
+    }
+
+    private static final class TestableEternalStarlightRenderer extends EternalStarlightBlockEntityRenderer {
+        private final TextureAtlasSprite sprite;
+
+        private TestableEternalStarlightRenderer(TextureAtlasSprite sprite) {
+            super(null);
+            this.sprite = sprite;
+        }
+
+        @Override
+        protected Function<ResourceLocation, TextureAtlasSprite> resolveBlockAtlas() {
+            return loc -> this.sprite;
+        }
+
+        private void renderForTest(
+                EternalStarlightBlockEntity blockEntity,
+                float partialTick,
+                PoseStack poseStack,
+                MultiBufferSource bufferSource,
+                int packedLight,
+                int packedOverlay,
+                Vec3 cameraPos
+        ) {
+            this.renderBlockEntity(blockEntity, partialTick, poseStack, bufferSource, packedLight, packedOverlay, cameraPos);
+        }
     }
 
     @Test

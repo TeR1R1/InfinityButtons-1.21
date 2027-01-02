@@ -7,10 +7,15 @@ import net.larsmans.infinitybuttons.block.custom.button.AbstractButton;
 import net.larsmans.infinitybuttons.block.custom.button.AbstractHorizontalButton;
 import net.larsmans.infinitybuttons.block.custom.button.DecorativePropButton;
 import net.larsmans.infinitybuttons.block.custom.button.TrophyButton;
+import net.larsmans.infinitybuttons.block.custom.emergencybutton.SEBStateEnum;
+import net.larsmans.infinitybuttons.block.custom.emergencybutton.SafeEmergencyButton;
 import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.client.BlockRenderLayerHelper;
 import net.larsmans.infinitybuttons.compat.RecipeViewerInfoHelper;
+import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraBlockEntities;
 import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraBlocks;
+import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraButton;
+import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraButtonBlockEntity;
 import net.larsmans.infinitybuttons.compat.ad_astra.AdAstraCompat;
 import net.larsmans.infinitybuttons.compat.aether.AetherBlockEntities;
 import net.larsmans.infinitybuttons.compat.aether.AetherBlocks;
@@ -27,20 +32,42 @@ import net.larsmans.infinitybuttons.compat.bop.BopCompat;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyAnimation;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyBlockEntity;
 import net.larsmans.infinitybuttons.compat.bop.BopFantasyButton;
+import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneAnimatedBlockEntity;
+import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneAnimatedButton;
+import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneBlockEntities;
+import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneBlocks;
 import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneCompat;
 import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneItems;
+import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsBlocks;
 import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsCompat;
 import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsItems;
+import net.larsmans.infinitybuttons.compat.core.AbstractAnimatedCompatBlockEntity;
+import net.larsmans.infinitybuttons.compat.core.AbstractAnimatedCompatButton;
+import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresBlocks;
 import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresCompat;
 import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresItems;
+import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersBlocks;
 import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersCompat;
 import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersItems;
+import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesBlocks;
 import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesCompat;
 import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesItems;
+import net.larsmans.infinitybuttons.compat.friendsandfoes.CopperRodBlockEntity;
+import net.larsmans.infinitybuttons.compat.friendsandfoes.CopperRodButton;
+import net.larsmans.infinitybuttons.compat.friendsandfoes.CrabEggSafeEmergencyButton;
+import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesBlockEntities;
+import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesBlocks;
+import net.larsmans.infinitybuttons.compat.friendsandfoes.FriendsAndFoesCompat;
 import net.larsmans.infinitybuttons.compat.pfm.PfmCompat;
+import net.larsmans.infinitybuttons.compat.pfm.PfmCompatBlocks;
 import net.larsmans.infinitybuttons.compat.pfm.PfmCompatItems;
 import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompat;
+import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompatBlocks;
 import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompatItems;
+import net.larsmans.infinitybuttons.compat.bwg.BwgArcaneBlockEntity;
+import net.larsmans.infinitybuttons.compat.bwg.BwgArcaneButton;
+import net.larsmans.infinitybuttons.compat.bwg.BwgBlockEntities;
+import net.larsmans.infinitybuttons.compat.bwg.BwgBlocks;
 import net.larsmans.infinitybuttons.compat.bwg.BwgCompat;
 import net.larsmans.infinitybuttons.compat.bwg.BwgItems;
 import net.larsmans.infinitybuttons.compat.create.CreateCompat;
@@ -49,6 +76,10 @@ import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlockEntity;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerBlocks;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerButton;
 import net.larsmans.infinitybuttons.compat.deeperdarker.DeeperDarkerCompat;
+import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightBlockEntities;
+import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightBlockEntity;
+import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightBlocks;
+import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightButton;
 import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightCompat;
 import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightItems;
 import net.larsmans.infinitybuttons.compat.exposure.ExposureBlockEntities;
@@ -62,6 +93,7 @@ import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightCompat;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenAnimation;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenBlockEntity;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
+import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedBlocks;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedCompat;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedOvenSecretButton;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedPropButton;
@@ -72,6 +104,10 @@ import net.larsmans.infinitybuttons.compat.mynethersdelight.MyNethersDelightComp
 import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherPropButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherStoveSecretButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherTrophyButton;
+import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBiomeBlockEntity;
+import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBiomeButton;
+import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBlockEntities;
+import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBlocks;
 import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredCompat;
 import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredItems;
 import net.larsmans.infinitybuttons.compat.sable.SableCompat;
@@ -90,12 +126,16 @@ import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
 import net.larsmans.infinitybuttons.compat.lootr.LootrCompat;
 import net.larsmans.infinitybuttons.compat.lootr.LootrSecretButton;
 import net.larsmans.infinitybuttons.compat.lootr.LootrTrophyButton;
+import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsBlocks;
 import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsCompat;
 import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsSecretButton;
+import net.larsmans.infinitybuttons.compat.galosphere.GalosphereBlocks;
 import net.larsmans.infinitybuttons.compat.galosphere.GalosphereCompat;
 import net.larsmans.infinitybuttons.compat.galosphere.GalosphereSecretButton;
+import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonBlocks;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonCompat;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonSecretButton;
+import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
 import net.larsmans.infinitybuttons.compat.vinery.VineryCompat;
 import net.larsmans.infinitybuttons.compat.vinery.VinerySecretButton;
 //? if neoforge {
@@ -228,6 +268,22 @@ public final class CrossModCompatibilityGameTests {
             GameTestRegistrarSupport.test(
                     "lootr_secret_buttons_behavior_and_disguise",
                     CrossModCompatibilityGameTests::lootrSecretButtonsBehaviorAndDisguise
+            ),
+            GameTestRegistrarSupport.test(
+                    "animated_compat_buttons_behavior_block_entity_and_reset",
+                    CrossModCompatibilityGameTests::animatedCompatButtonsBehaviorBlockEntityAndReset
+            ),
+            GameTestRegistrarSupport.test(
+                    "furniture_kitchen_secret_buttons_interact_signal_and_reset",
+                    CrossModCompatibilityGameTests::furnitureKitchenSecretButtonsInteractSignalAndReset
+            ),
+            GameTestRegistrarSupport.test(
+                    "storage_utility_compat_buttons_interact_signal_and_reset",
+                    CrossModCompatibilityGameTests::storageUtilityCompatButtonsInteractSignalAndReset
+            ),
+            GameTestRegistrarSupport.test(
+                    "themed_decor_secret_buttons_interact_signal_and_reset",
+                    CrossModCompatibilityGameTests::themedDecorSecretButtonsInteractSignalAndReset
             )
     );
     *///?}
@@ -769,6 +825,22 @@ public final class CrossModCompatibilityGameTests {
                     recipeManager,
                     WaystonesCompat.WAYSTONES_MOD_ID,
                     ResourceLocation.fromNamespaceAndPath(InfinityButtons.MOD_ID, variant.blockId())
+            )) {
+                return;
+            }
+        }
+
+        for (var entry : FriendsAndFoesBlocks.BLOCKS.getEntries()) {
+            String blockPath = entry.getId().getPath();
+            if (!verifyConditionalCompatEntry(
+                    helper,
+                    recipeManager,
+                    FriendsAndFoesCompat.FRIENDS_AND_FOES_MOD_ID,
+                    entry.getId(),
+                    ResourceLocation.fromNamespaceAndPath(
+                            InfinityButtons.MOD_ID,
+                            "compat/friendsandfoes/" + blockPath
+                    )
             )) {
                 return;
             }
@@ -2085,6 +2157,477 @@ public final class CrossModCompatibilityGameTests {
         });
     }
 
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty")
+    //?}
+    public static void animatedCompatButtonsBehaviorBlockEntityAndReset(GameTestHelper helper) {
+        if (AdAstraBlockEntities.BLOCK_ENTITIES.getEntries().size() != 1
+                || BumblezoneBlockEntities.BLOCK_ENTITIES.getEntries().size() != 1
+                || BwgBlockEntities.BLOCK_ENTITIES.getEntries().size() != 1
+                || EternalStarlightBlockEntities.BLOCK_ENTITIES.getEntries().size() != 1
+                || RegionsUnexploredBlockEntities.BLOCK_ENTITIES.getEntries().size() != 1
+                || FriendsAndFoesBlockEntities.BLOCK_ENTITIES.getEntries().size() != 1) {
+            GameTestBlockSupport.fail(helper, "Expected 1 BlockEntityType per animated compat mod");
+            return;
+        }
+        if (AdAstraButton.Variant.values().length == 0
+                || BumblezoneAnimatedButton.Variant.values().length == 0
+                || BwgArcaneButton.Variant.values().length == 0
+                || EternalStarlightButton.Variant.values().length == 0
+                || RegionsUnexploredBiomeButton.Variant.values().length == 0
+                || CopperRodButton.Variant.values().length != 3
+                || FriendsAndFoesBlocks.BLOCKS.getEntries().size() != 14) {
+            GameTestBlockSupport.fail(helper, "Unexpected animated compat variant or FriendsAndFoes block count");
+            return;
+        }
+
+        List<String> groupMods = List.of(
+                AdAstraCompat.AD_ASTRA_MOD_ID,
+                BumblezoneCompat.BUMBLEZONE_MOD_ID,
+                BwgCompat.BWG_MOD_ID,
+                EternalStarlightCompat.ETERNAL_STARLIGHT_MOD_ID,
+                RegionsUnexploredCompat.REGIONS_UNEXPLORED_MOD_ID,
+                FriendsAndFoesCompat.FRIENDS_AND_FOES_MOD_ID
+        );
+        for (String modId : groupMods) {
+            if (!assertExpectedCompatModLoaded(helper, modId)) {
+                return;
+            }
+        }
+
+        List<PlacedAnimatedButton> placed = new ArrayList<>();
+        int nextX = 1;
+        if (IBServices.PLATFORM.isModLoaded(AdAstraCompat.AD_ASTRA_MOD_ID)) {
+            Block block = AdAstraBlocks.DESH_AIRLOCK_CONSOLE_BUTTON.get();
+            if (!(block instanceof AdAstraButton animated)) {
+                GameTestBlockSupport.fail(helper, "Expected AdAstraButton for desh_airlock_console_button");
+                return;
+            }
+            placed.add(new PlacedAnimatedButton("ad_astra:desh_airlock_console_button",
+                    new BlockPos(nextX++, 2, 1), animated, AdAstraButtonBlockEntity.class,
+                    animated.getVariant().restingLight(), animated.getVariant().pressedLight()));
+        }
+        if (IBServices.PLATFORM.isModLoaded(BumblezoneCompat.BUMBLEZONE_MOD_ID)) {
+            Block block = BumblezoneBlocks.GLISTERING_HONEY_CRYSTAL_BUTTON.get();
+            if (!(block instanceof BumblezoneAnimatedButton animated)) {
+                GameTestBlockSupport.fail(helper, "Expected BumblezoneAnimatedButton for glistering_honey_crystal_button");
+                return;
+            }
+            placed.add(new PlacedAnimatedButton("the_bumblezone:glistering_honey_crystal_button",
+                    new BlockPos(nextX++, 2, 1), animated, BumblezoneAnimatedBlockEntity.class,
+                    animated.getVariant().restingLight(), animated.getVariant().pressedLight()));
+        }
+        if (IBServices.PLATFORM.isModLoaded(BwgCompat.BWG_MOD_ID)) {
+            Block block = BwgBlocks.BLUE_ENCHANTED_IMBUED_BUTTON.get();
+            if (!(block instanceof BwgArcaneButton animated)) {
+                GameTestBlockSupport.fail(helper, "Expected BwgArcaneButton for blue_enchanted_imbued_button");
+                return;
+            }
+            placed.add(new PlacedAnimatedButton("biomeswevegone:blue_enchanted_imbued_button",
+                    new BlockPos(nextX++, 2, 1), animated, BwgArcaneBlockEntity.class,
+                    animated.getVariant().restingLight(), animated.getVariant().pressedLight()));
+        }
+        if (IBServices.PLATFORM.isModLoaded(EternalStarlightCompat.ETERNAL_STARLIGHT_MOD_ID)) {
+            Block pulseBlock = EternalStarlightBlocks.BLUE_STARLIGHT_CRYSTAL_BUTTON.get();
+            Block toggleBlock = EternalStarlightBlocks.ECLIPSE_CORE_BUTTON.get();
+            if (!(pulseBlock instanceof EternalStarlightButton pulse)
+                    || !(toggleBlock instanceof EternalStarlightButton toggle)) {
+                GameTestBlockSupport.fail(helper, "Expected EternalStarlightButton instances");
+                return;
+            }
+            placed.add(new PlacedAnimatedButton("eternal_starlight:blue_starlight_crystal_button",
+                    new BlockPos(nextX++, 2, 1), pulse, EternalStarlightBlockEntity.class,
+                    pulse.getVariant().restingLight(), pulse.getVariant().pressedLight()));
+            placed.add(new PlacedAnimatedButton("eternal_starlight:eclipse_core_button",
+                    new BlockPos(nextX++, 2, 1), toggle, EternalStarlightBlockEntity.class,
+                    toggle.getVariant().restingLight(), toggle.getVariant().pressedLight()));
+        }
+        if (IBServices.PLATFORM.isModLoaded(RegionsUnexploredCompat.REGIONS_UNEXPLORED_MOD_ID)) {
+            Block block = RegionsUnexploredBlocks.ASH_VENT_BUTTON.get();
+            if (!(block instanceof RegionsUnexploredBiomeButton animated)) {
+                GameTestBlockSupport.fail(helper, "Expected RegionsUnexploredBiomeButton for ash_vent_button");
+                return;
+            }
+            placed.add(new PlacedAnimatedButton("regions_unexplored:ash_vent_button",
+                    new BlockPos(nextX++, 2, 1), animated, RegionsUnexploredBiomeBlockEntity.class,
+                    animated.getVariant().restingLight(), animated.getVariant().pressedLight()));
+        }
+        BlockPos crabEggPos = null;
+        if (IBServices.PLATFORM.isModLoaded(FriendsAndFoesCompat.FRIENDS_AND_FOES_MOD_ID)) {
+            Block rodBlock = FriendsAndFoesBlocks.EXPOSED_LIGHTNING_ROD_BUTTON.get();
+            Block crabEggBlock = FriendsAndFoesBlocks.CRAB_EGG_SAFE_EMERGENCY_BUTTON.get();
+            if (!(rodBlock instanceof CopperRodButton rod)
+                    || !(crabEggBlock instanceof CrabEggSafeEmergencyButton)) {
+                GameTestBlockSupport.fail(helper, "Expected CopperRodButton and CrabEggSafeEmergencyButton");
+                return;
+            }
+            placed.add(new PlacedAnimatedButton("friendsandfoes:exposed_lightning_rod_button",
+                    new BlockPos(nextX++, 2, 1), rod, CopperRodBlockEntity.class,
+                    0, rod.getVariant().pressedLight()));
+            crabEggPos = new BlockPos(nextX, 2, 1);
+            helper.setBlock(crabEggPos.below(), Blocks.STONE);
+            helper.setBlock(crabEggPos, crabEggBlock.defaultBlockState());
+        }
+
+        if (placed.isEmpty() && crabEggPos == null) {
+            succeedWithOptionalCompatFallback(
+                    helper,
+                    "animatedCompatButtonsBehaviorBlockEntityAndReset",
+                    String.join(",", groupMods)
+            );
+            return;
+        }
+
+        Player player = GameTestBlockSupport.makePlayer(helper, GameType.SURVIVAL);
+        int maxResetDelay = 0;
+        for (PlacedAnimatedButton entry : placed) {
+            helper.setBlock(entry.pos().below(), Blocks.STONE);
+            helper.setBlock(entry.pos(), entry.button().defaultBlockState());
+            if (!entry.blockEntityClass().isInstance(helper.getLevel().getBlockEntity(helper.absolutePos(entry.pos())))) {
+                GameTestBlockSupport.fail(helper, "Expected " + entry.blockEntityClass().getSimpleName()
+                        + " at " + entry.pos() + " for " + entry.label());
+                return;
+            }
+            if (helper.getBlockState(entry.pos()).getLightEmission() != entry.restingLight()) {
+                GameTestBlockSupport.fail(helper, "Resting light mismatch for " + entry.label());
+                return;
+            }
+            InteractionResult res = GameTestBlockSupport.useWithoutItemOnFace(helper, entry.pos(), player, Direction.UP);
+            if (!res.consumesAction()
+                    || !GameTestBlockSupport.checkProperty(helper, entry.pos(), AbstractButton.PRESSED, true,
+                            entry.label() + " pressed")
+                    || !GameTestBlockSupport.checkSignal(helper, entry.pos(), Direction.UP, 15, 15,
+                            entry.label() + " active signal")) {
+                return;
+            }
+            if (helper.getBlockState(entry.pos()).getLightEmission() != entry.pressedLight()) {
+                GameTestBlockSupport.fail(helper, "Pressed light mismatch for " + entry.label());
+                return;
+            }
+            if (entry.button().isToggleable()) {
+                InteractionResult offRes = GameTestBlockSupport.useWithoutItemOnFace(
+                        helper, entry.pos(), player, Direction.UP);
+                if (!offRes.consumesAction()
+                        || !GameTestBlockSupport.checkProperty(helper, entry.pos(), AbstractButton.PRESSED, false,
+                                entry.label() + " toggle off")
+                        || !GameTestBlockSupport.checkSignal(helper, entry.pos(), Direction.UP, 0, 0,
+                                entry.label() + " toggle off signal")) {
+                    return;
+                }
+            } else {
+                maxResetDelay = Math.max(maxResetDelay, entry.button().getPressTicks() + 2);
+            }
+        }
+
+        BlockPos finalCrabEggPos = crabEggPos;
+        if (finalCrabEggPos != null) {
+            InteractionResult openRes = GameTestBlockSupport.useWithoutItemOnFace(
+                    helper, finalCrabEggPos, player, Direction.UP);
+            if (!openRes.consumesAction()
+                    || !GameTestBlockSupport.checkProperty(helper, finalCrabEggPos, SafeEmergencyButton.STATE,
+                            SEBStateEnum.OPEN, "crab_egg_safe_emergency_button opened")) {
+                return;
+            }
+            InteractionResult pressRes = GameTestBlockSupport.useWithoutItemOnFace(
+                    helper, finalCrabEggPos, player, Direction.UP);
+            if (!pressRes.consumesAction()
+                    || !GameTestBlockSupport.checkProperty(helper, finalCrabEggPos, SafeEmergencyButton.STATE,
+                            SEBStateEnum.PRESSED, "crab_egg_safe_emergency_button pressed")
+                    || !GameTestBlockSupport.checkSignal(helper, finalCrabEggPos, Direction.UP, 15, 15,
+                            "crab_egg_safe_emergency_button active signal")) {
+                return;
+            }
+            maxResetDelay = Math.max(maxResetDelay, 12);
+        }
+
+        if (maxResetDelay <= 0) {
+            helper.succeed();
+            return;
+        }
+        helper.runAfterDelay(maxResetDelay, () -> {
+            for (PlacedAnimatedButton entry : placed) {
+                if (!entry.button().isToggleable()) {
+                    if (!GameTestBlockSupport.checkProperty(helper, entry.pos(), AbstractButton.PRESSED, false,
+                            entry.label() + " reset")
+                            || !GameTestBlockSupport.checkSignal(helper, entry.pos(), Direction.UP, 0, 0,
+                                    entry.label() + " signal reset")) {
+                        return;
+                    }
+                }
+            }
+            if (finalCrabEggPos != null) {
+                if (!GameTestBlockSupport.checkProperty(helper, finalCrabEggPos, SafeEmergencyButton.STATE,
+                        SEBStateEnum.OPEN, "crab_egg_safe_emergency_button returned to OPEN")
+                        || !GameTestBlockSupport.checkSignal(helper, finalCrabEggPos, Direction.UP, 0, 0,
+                                "crab_egg_safe_emergency_button signal reset")) {
+                    return;
+                }
+            }
+            helper.succeed();
+        });
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty")
+    //?}
+    public static void furnitureKitchenSecretButtonsInteractSignalAndReset(GameTestHelper helper) {
+        if (CookingForBlockheadsBlocks.BLOCKS.getEntries().isEmpty()
+                || McwFurnituresBlocks.BLOCKS.getEntries().isEmpty()
+                || PfmCompatBlocks.BLOCKS.getEntries().isEmpty()
+                || HandcraftedBlocks.BLOCKS.getEntries().isEmpty()) {
+            GameTestBlockSupport.fail(helper, "Expected non-empty furniture and kitchen compat block registries");
+            return;
+        }
+
+        List<String> groupMods = List.of(
+                CookingForBlockheadsCompat.COOKING_FOR_BLOCKHEADS_MOD_ID,
+                McwFurnituresCompat.MCW_FURNITURES_MOD_ID,
+                PfmCompat.PFM_MOD_ID,
+                HandcraftedCompat.HANDCRAFTED_MOD_ID
+        );
+        for (String modId : groupMods) {
+            if (!assertExpectedCompatModLoaded(helper, modId)) {
+                return;
+            }
+        }
+
+        List<PlacedImmersiveButton> placed = new ArrayList<>();
+        int nextX = 1;
+        if (IBServices.PLATFORM.isModLoaded(CookingForBlockheadsCompat.COOKING_FOR_BLOCKHEADS_MOD_ID)) {
+            Block block = CookingForBlockheadsBlocks.CFB_TOASTER_SECRET_BUTTON.get();
+            if (!(block instanceof AbstractSecretButton secret)) {
+                GameTestBlockSupport.fail(helper, "Expected AbstractSecretButton for cfb_toaster_secret_button");
+                return;
+            }
+            placed.add(new PlacedImmersiveButton("cookingforblockheads:cfb_toaster_secret_button",
+                    new BlockPos(nextX++, 2, 1), secret));
+        }
+        if (IBServices.PLATFORM.isModLoaded(McwFurnituresCompat.MCW_FURNITURES_MOD_ID)) {
+            Block block = McwFurnituresBlocks.MCWFURNITURES_OAK_KITCHEN_SINK_SECRET_BUTTON.get();
+            if (!(block instanceof AbstractSecretButton secret)) {
+                GameTestBlockSupport.fail(helper,
+                        "Expected AbstractSecretButton for mcwfurnitures_oak_kitchen_sink_secret_button");
+                return;
+            }
+            placed.add(new PlacedImmersiveButton("mcwfurnitures:mcwfurnitures_oak_kitchen_sink_secret_button",
+                    new BlockPos(nextX++, 2, 1), secret));
+        }
+        if (IBServices.PLATFORM.isModLoaded(PfmCompat.PFM_MOD_ID)) {
+            Block block = PfmCompatBlocks.PFM_IRON_MICROWAVE_SECRET_BUTTON.get();
+            if (!(block instanceof AbstractSecretButton secret)) {
+                GameTestBlockSupport.fail(helper, "Expected AbstractSecretButton for pfm_iron_microwave_secret_button");
+                return;
+            }
+            placed.add(new PlacedImmersiveButton("pfm:pfm_iron_microwave_secret_button",
+                    new BlockPos(nextX++, 2, 1), secret));
+        }
+        if (IBServices.PLATFORM.isModLoaded(HandcraftedCompat.HANDCRAFTED_MOD_ID)) {
+            Block block = HandcraftedBlocks.OVEN_SECRET_BUTTON.get();
+            if (!(block instanceof AbstractSecretButton secret)) {
+                GameTestBlockSupport.fail(helper, "Expected AbstractSecretButton for oven_secret_button");
+                return;
+            }
+            placed.add(new PlacedImmersiveButton("handcrafted:oven_secret_button",
+                    new BlockPos(nextX++, 2, 1), secret));
+        }
+
+        if (placed.isEmpty()) {
+            succeedWithOptionalCompatFallback(
+                    helper,
+                    "furnitureKitchenSecretButtonsInteractSignalAndReset",
+                    String.join(",", groupMods)
+            );
+            return;
+        }
+
+        runGroupedSecretButtonBehaviorTest(helper, placed);
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty")
+    //?}
+    public static void storageUtilityCompatButtonsInteractSignalAndReset(GameTestHelper helper) {
+        if (StorageDrawersBlocks.BLOCKS.getEntries().isEmpty()
+                || ToughAsNailsCompatBlocks.BLOCKS.getEntries().isEmpty()
+                || McwLightsBlocks.BLOCKS.getEntries().isEmpty()) {
+            GameTestBlockSupport.fail(helper, "Expected non-empty storage and utility compat block registries");
+            return;
+        }
+
+        List<String> groupMods = List.of(
+                StorageDrawersCompat.STORAGE_DRAWERS_MOD_ID,
+                ToughAsNailsCompat.TOUGH_AS_NAILS_MOD_ID,
+                McwLightsCompat.MCW_LIGHTS_MOD_ID
+        );
+        for (String modId : groupMods) {
+            if (!assertExpectedCompatModLoaded(helper, modId)) {
+                return;
+            }
+        }
+
+        List<PlacedImmersiveButton> placed = new ArrayList<>();
+        int nextX = 1;
+        if (IBServices.PLATFORM.isModLoaded(StorageDrawersCompat.STORAGE_DRAWERS_MOD_ID)) {
+            Block block = StorageDrawersBlocks.STORAGEDRAWERS_CONTROLLER_SECRET_BUTTON.get();
+            if (!(block instanceof AbstractSecretButton secret)) {
+                GameTestBlockSupport.fail(helper,
+                        "Expected AbstractSecretButton for storagedrawers_controller_secret_button");
+                return;
+            }
+            placed.add(new PlacedImmersiveButton("storagedrawers:storagedrawers_controller_secret_button",
+                    new BlockPos(nextX++, 2, 1), secret));
+        }
+        if (IBServices.PLATFORM.isModLoaded(ToughAsNailsCompat.TOUGH_AS_NAILS_MOD_ID)) {
+            Block block = ToughAsNailsCompatBlocks.TAN_TEMPERATURE_GAUGE_SECRET_BUTTON.get();
+            if (!(block instanceof AbstractSecretButton secret)) {
+                GameTestBlockSupport.fail(helper,
+                        "Expected AbstractSecretButton for tan_temperature_gauge_secret_button");
+                return;
+            }
+            placed.add(new PlacedImmersiveButton("toughasnails:tan_temperature_gauge_secret_button",
+                    new BlockPos(nextX++, 2, 1), secret));
+        }
+        if (IBServices.PLATFORM.isModLoaded(McwLightsCompat.MCW_LIGHTS_MOD_ID)) {
+            Block block = McwLightsBlocks.MCWLIGHTS_WHITE_LAMP_SECRET_BUTTON.get();
+            if (!(block instanceof AbstractSecretButton secret)) {
+                GameTestBlockSupport.fail(helper,
+                        "Expected AbstractSecretButton for mcwlights_white_lamp_secret_button");
+                return;
+            }
+            placed.add(new PlacedImmersiveButton("mcwlights:mcwlights_white_lamp_secret_button",
+                    new BlockPos(nextX++, 2, 1), secret));
+        }
+
+        if (placed.isEmpty()) {
+            succeedWithOptionalCompatFallback(
+                    helper,
+                    "storageUtilityCompatButtonsInteractSignalAndReset",
+                    String.join(",", groupMods)
+            );
+            return;
+        }
+
+        runGroupedSecretButtonBehaviorTest(helper, placed);
+    }
+
+    //? if neoforge && <1.21.5 {
+    @GameTest(template = "empty")
+    //?}
+    public static void themedDecorSecretButtonsInteractSignalAndReset(GameTestHelper helper) {
+        if (CobblemonBlocks.BLOCKS.getEntries().isEmpty()
+                || FishOfThievesBlocks.BLOCKS.getEntries().isEmpty()
+                || GalosphereBlocks.BLOCKS.getEntries().isEmpty()
+                || VineryBlocks.BLOCKS.getEntries().isEmpty()) {
+            GameTestBlockSupport.fail(helper, "Expected non-empty themed decor compat block registries");
+            return;
+        }
+
+        List<String> groupMods = List.of(
+                CobblemonCompat.COBBLEMON_MOD_ID,
+                FishOfThievesCompat.FISH_OF_THIEVES_MOD_ID,
+                GalosphereCompat.GALOSPHERE_MOD_ID,
+                VineryCompat.VINERY_MOD_ID
+        );
+        for (String modId : groupMods) {
+            if (!assertExpectedCompatModLoaded(helper, modId)) {
+                return;
+            }
+        }
+
+        List<PlacedImmersiveButton> placed = new ArrayList<>();
+        int nextX = 1;
+        if (IBServices.PLATFORM.isModLoaded(CobblemonCompat.COBBLEMON_MOD_ID)) {
+            Block block = CobblemonBlocks.COBBLEMON_HEALING_MACHINE_SECRET_BUTTON.get();
+            if (!(block instanceof AbstractSecretButton secret)) {
+                GameTestBlockSupport.fail(helper,
+                        "Expected AbstractSecretButton for cobblemon_healing_machine_secret_button");
+                return;
+            }
+            placed.add(new PlacedImmersiveButton("cobblemon:cobblemon_healing_machine_secret_button",
+                    new BlockPos(nextX++, 2, 1), secret));
+        }
+        if (IBServices.PLATFORM.isModLoaded(FishOfThievesCompat.FISH_OF_THIEVES_MOD_ID)) {
+            Block block = FishOfThievesBlocks.FISHOFTHIEVES_OAK_FISH_PLAQUE_SECRET_BUTTON.get();
+            if (!(block instanceof AbstractSecretButton secret)) {
+                GameTestBlockSupport.fail(helper,
+                        "Expected AbstractSecretButton for fishofthieves_oak_fish_plaque_secret_button");
+                return;
+            }
+            placed.add(new PlacedImmersiveButton("fishofthieves:fishofthieves_oak_fish_plaque_secret_button",
+                    new BlockPos(nextX++, 2, 1), secret));
+        }
+        if (IBServices.PLATFORM.isModLoaded(GalosphereCompat.GALOSPHERE_MOD_ID)) {
+            Block block = GalosphereBlocks.GALOSPHERE_BURROW_ANCHOR_SECRET_BUTTON.get();
+            if (!(block instanceof AbstractSecretButton secret)) {
+                GameTestBlockSupport.fail(helper,
+                        "Expected AbstractSecretButton for galosphere_burrow_anchor_secret_button");
+                return;
+            }
+            placed.add(new PlacedImmersiveButton("galosphere:galosphere_burrow_anchor_secret_button",
+                    new BlockPos(nextX++, 2, 1), secret));
+        }
+        if (IBServices.PLATFORM.isModLoaded(VineryCompat.VINERY_MOD_ID)) {
+            Block block = VineryBlocks.VINERY_WINE_BOX_SECRET_BUTTON.get();
+            if (!(block instanceof AbstractSecretButton secret)) {
+                GameTestBlockSupport.fail(helper,
+                        "Expected AbstractSecretButton for vinery_wine_box_secret_button");
+                return;
+            }
+            placed.add(new PlacedImmersiveButton("vinery:vinery_wine_box_secret_button",
+                    new BlockPos(nextX++, 2, 1), secret));
+        }
+
+        if (placed.isEmpty()) {
+            succeedWithOptionalCompatFallback(
+                    helper,
+                    "themedDecorSecretButtonsInteractSignalAndReset",
+                    String.join(",", groupMods)
+            );
+            return;
+        }
+
+        runGroupedSecretButtonBehaviorTest(helper, placed);
+    }
+
+    private static void runGroupedSecretButtonBehaviorTest(
+            GameTestHelper helper,
+            List<PlacedImmersiveButton> placed
+    ) {
+        Player player = GameTestBlockSupport.makePlayer(helper, GameType.SURVIVAL);
+        int maxResetDelay = 0;
+        for (PlacedImmersiveButton entry : placed) {
+            helper.setBlock(entry.pos().below(), Blocks.STONE);
+            helper.setBlock(entry.pos(), entry.button().defaultBlockState()
+                    .setValue(AbstractHorizontalButton.FACING, Direction.NORTH));
+            if (JadeDisguiseHelper.getCategory(entry.button()) != JadeDisguiseHelper.Category.SECRET_BUTTON) {
+                GameTestBlockSupport.fail(helper, "Expected SECRET_BUTTON Jade category for " + entry.label());
+                return;
+            }
+            InteractionResult res = GameTestBlockSupport.useWithoutItemOnFace(
+                    helper, entry.pos(), player, Direction.NORTH);
+            if (!res.consumesAction()
+                    || !GameTestBlockSupport.checkProperty(helper, entry.pos(), AbstractHorizontalButton.PRESSED, true,
+                            entry.label() + " pressed")
+                    || !GameTestBlockSupport.checkSignal(helper, entry.pos(), Direction.NORTH, 15, 15,
+                            entry.label() + " active signal")) {
+                return;
+            }
+            maxResetDelay = Math.max(maxResetDelay, entry.button().getPressTicks() + 2);
+        }
+
+        helper.runAfterDelay(maxResetDelay, () -> {
+            for (PlacedImmersiveButton entry : placed) {
+                if (!GameTestBlockSupport.checkProperty(helper, entry.pos(), AbstractHorizontalButton.PRESSED, false,
+                        entry.label() + " reset")
+                        || !GameTestBlockSupport.checkSignal(helper, entry.pos(), Direction.NORTH, 0, 0,
+                                entry.label() + " signal reset")) {
+                    return;
+                }
+            }
+            helper.succeed();
+        });
+    }
+
     private static void succeedWithOptionalCompatFallback(
             GameTestHelper helper,
             String testName,
@@ -2135,6 +2678,16 @@ public final class CrossModCompatibilityGameTests {
     }
 
     private record PlacedImmersiveButton(String label, BlockPos pos, AbstractHorizontalButton button) {
+    }
+
+    private record PlacedAnimatedButton(
+            String label,
+            BlockPos pos,
+            AbstractAnimatedCompatButton button,
+            Class<? extends AbstractAnimatedCompatBlockEntity> blockEntityClass,
+            int restingLight,
+            int pressedLight
+    ) {
     }
 
     private static boolean verifyConditionalCompatEntry(

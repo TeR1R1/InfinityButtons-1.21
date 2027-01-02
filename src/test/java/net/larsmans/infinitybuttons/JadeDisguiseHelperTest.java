@@ -17,40 +17,26 @@ import net.larsmans.infinitybuttons.block.custom.torch.RedstoneWallTorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.TorchButton;
 import net.larsmans.infinitybuttons.block.custom.torch.WallTorchButton;
 import net.larsmans.infinitybuttons.compat.DisguiseHelper;
-import net.larsmans.infinitybuttons.compat.aether.AetherBlocks;
+import net.larsmans.infinitybuttons.compat.core.AbstractMechanismCompatButton;
 import net.larsmans.infinitybuttons.compat.core.CompatBlockFactory;
 import net.larsmans.infinitybuttons.compat.core.CompatSecretButtonStyle;
-import net.larsmans.infinitybuttons.compat.eternalstarlight.EternalStarlightBlocks;
 import net.larsmans.infinitybuttons.compat.farmersdelight.FarmersDelightKitchenButton;
 import net.larsmans.infinitybuttons.compat.handcrafted.HandcraftedOvenSecretButton;
 import net.larsmans.infinitybuttons.compat.jade.JadeDisguiseHelper;
-import net.larsmans.infinitybuttons.compat.bumblezone.BumblezoneBlocks;
-import net.larsmans.infinitybuttons.compat.cookingforblockheads.CookingForBlockheadsBlocks;
-import net.larsmans.infinitybuttons.compat.mcwfurnitures.McwFurnituresBlocks;
-import net.larsmans.infinitybuttons.compat.storagedrawers.StorageDrawersBlocks;
-import net.larsmans.infinitybuttons.compat.fishofthieves.FishOfThievesBlocks;
-import net.larsmans.infinitybuttons.compat.pfm.PfmCompatBlocks;
-import net.larsmans.infinitybuttons.compat.toughasnails.ToughAsNailsCompatBlocks;
-import net.larsmans.infinitybuttons.compat.bwg.BwgBlocks;
-import net.larsmans.infinitybuttons.compat.regionsunexplored.RegionsUnexploredBlocks;
-import net.larsmans.infinitybuttons.compat.lootr.LootrBlocks;
 import net.larsmans.infinitybuttons.compat.lootr.LootrSecretButton;
 import net.larsmans.infinitybuttons.compat.lootr.LootrTrophyButton;
-import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsBlocks;
 import net.larsmans.infinitybuttons.compat.mcwlights.McwLightsSecretButton;
-import net.larsmans.infinitybuttons.compat.galosphere.GalosphereBlocks;
 import net.larsmans.infinitybuttons.compat.galosphere.GalosphereSecretButton;
-import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonBlocks;
 import net.larsmans.infinitybuttons.compat.cobblemon.CobblemonSecretButton;
-import net.larsmans.infinitybuttons.compat.vinery.VineryBlocks;
 import net.larsmans.infinitybuttons.compat.vinery.VinerySecretButton;
 import net.larsmans.infinitybuttons.compat.mynethersdelight.NetherStoveSecretButton;
 import net.larsmans.infinitybuttons.compat.supplementaries.CrankButton;
-import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageBlocks;
 import net.larsmans.infinitybuttons.compat.tomsstorage.TomsStorageSecretButton;
 import net.larsmans.infinitybuttons.config.AlarmEnum;
 import net.larsmans.infinitybuttons.config.InfinityButtonsConfig;
 import net.larsmans.infinitybuttons.registry.IBRegistrationHelpers;
+import net.larsmans.infinitybuttons.registry.IBRegistry;
+import net.larsmans.infinitybuttons.registry.RegistryEntry;
 //? if neoforge {
 import net.minecraft.core.BlockPos;
 //?}
@@ -71,7 +57,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
@@ -596,136 +584,103 @@ class JadeDisguiseHelperTest {
                 Blocks.REDSTONE_WALL_TORCH.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.EAST),
                 DisguiseHelper.resolveDisguiseState(eastWall)
         );
-
-        for (Block secretButton : List.of(
-                constructTestBlock(EternalStarlightBlocks.CHISELED_GRIMSTONE_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(EternalStarlightBlocks.CHISELED_VOIDSTONE_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(EternalStarlightBlocks.CHISELED_GOLEM_STEEL_SECRET_BUTTON::createUnregisteredInstance)
-        )) {
-            assertEquals(DisguiseHelper.Category.SECRET_BUTTON, DisguiseHelper.getCategory(secretButton));
-            assertNull(DisguiseHelper.resolveDisguiseState(secretButton.defaultBlockState()));
-        }
-
-        Block doomedTorch = constructTestBlock(EternalStarlightBlocks.DOOMED_TORCH_BUTTON::createUnregisteredInstance);
-        Block doomedRedstoneTorch = constructTestBlock(
-                EternalStarlightBlocks.DOOMED_REDSTONE_TORCH_BUTTON::createUnregisteredInstance);
-        assertEquals(DisguiseHelper.Category.TORCH_BUTTON, DisguiseHelper.getCategory(doomedTorch));
-        assertEquals(DisguiseHelper.Category.TORCH_BUTTON, DisguiseHelper.getCategory(doomedRedstoneTorch));
-        assertNull(DisguiseHelper.resolveDisguiseState(doomedTorch.defaultBlockState()));
-        assertNull(DisguiseHelper.resolveDisguiseState(doomedRedstoneTorch.defaultBlockState()));
-
-        for (Block secretButton : List.of(
-                constructTestBlock(RegionsUnexploredBlocks.ALPHA_PLANK_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(RegionsUnexploredBlocks.BAOBAB_PLANK_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(RegionsUnexploredBlocks.RU_REDWOOD_PLANK_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(BwgBlocks.BLUE_ENCHANTED_BOOKSHELF_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(BwgBlocks.CHISELED_DACITE_BRICK_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(BwgBlocks.CHISELED_RED_ROCK_BRICK_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(BwgBlocks.CHISELED_FROSTED_AMBER_BRICK_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(BumblezoneBlocks.ANCIENT_WAX_BRICKS_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(BumblezoneBlocks.ANCIENT_WAX_COMPOUND_EYES_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(BumblezoneBlocks.ANCIENT_WAX_DIAMOND_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(CookingForBlockheadsBlocks.CFB_TOASTER_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(CookingForBlockheadsBlocks.CFB_WHITE_OVEN_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(CookingForBlockheadsBlocks.CFB_COW_JAR_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(CookingForBlockheadsBlocks.CFB_SPICE_RACK_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(CookingForBlockheadsBlocks.CFB_TOOL_RACK_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(CookingForBlockheadsBlocks.CFB_CUTTING_BOARD_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(McwFurnituresBlocks.MCWFURNITURES_OAK_KITCHEN_SINK_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(McwFurnituresBlocks.MCWFURNITURES_OAK_KITCHEN_CABINET_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(McwFurnituresBlocks.MCWFURNITURES_OAK_GLASS_KITCHEN_CABINET_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(McwFurnituresBlocks.MCWFURNITURES_OAK_DRAWER_COUNTER_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(McwFurnituresBlocks.MCWFURNITURES_OAK_BOOKSHELF_DRAWER_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(McwFurnituresBlocks.MCWFURNITURES_OAK_TRIPLE_DRAWER_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(StorageDrawersBlocks.STORAGEDRAWERS_CONTROLLER_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(StorageDrawersBlocks.STORAGEDRAWERS_CONTROLLER_IO_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(StorageDrawersBlocks.STORAGEDRAWERS_COMPACTING_DRAWER_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(StorageDrawersBlocks.STORAGEDRAWERS_OAK_FULL_DRAWERS_1_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(StorageDrawersBlocks.STORAGEDRAWERS_OAK_FULL_DRAWERS_2_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(StorageDrawersBlocks.STORAGEDRAWERS_OAK_FULL_DRAWERS_4_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(FishOfThievesBlocks.FISHOFTHIEVES_OAK_FISH_PLAQUE_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(FishOfThievesBlocks.FISHOFTHIEVES_IRON_FRAME_OAK_FISH_PLAQUE_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(FishOfThievesBlocks.FISHOFTHIEVES_GOLDEN_FRAME_OAK_FISH_PLAQUE_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(FishOfThievesBlocks.FISHOFTHIEVES_GILDED_OAK_FISH_PLAQUE_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(FishOfThievesBlocks.FISHOFTHIEVES_RIPE_PINEAPPLE_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(FishOfThievesBlocks.FISHOFTHIEVES_FISH_BONE_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(PfmCompatBlocks.PFM_IRON_MICROWAVE_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(PfmCompatBlocks.PFM_IRON_TOASTER_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(PfmCompatBlocks.PFM_LIGHT_SWITCH_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(PfmCompatBlocks.PFM_TRASHCAN_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(PfmCompatBlocks.PFM_SHOWER_HANDLE_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(PfmCompatBlocks.PFM_IRON_STOVE_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(ToughAsNailsCompatBlocks.TAN_TEMPERATURE_GAUGE_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(ToughAsNailsCompatBlocks.TAN_THERMOREGULATOR_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(ToughAsNailsCompatBlocks.TAN_WATER_PURIFIER_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(ToughAsNailsCompatBlocks.TAN_RAIN_COLLECTOR_SECRET_BUTTON::createUnregisteredInstance)
-        )) {
-            assertEquals(DisguiseHelper.Category.SECRET_BUTTON, DisguiseHelper.getCategory(secretButton));
-            assertNull(DisguiseHelper.resolveDisguiseState(secretButton.defaultBlockState()));
-        }
     }
 
     @Test
-    void testAetherSecretAndAmbrosiumTorchButtonsDisguiseCategories() {
-        for (Block secretButton : List.of(
-                constructTestBlock(AetherBlocks.CARVED_STONE_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(AetherBlocks.ANGELIC_STONE_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(AetherBlocks.HELLFIRE_STONE_SECRET_BUTTON::createUnregisteredInstance)
-        )) {
-            assertEquals(
-                    DisguiseHelper.Category.SECRET_BUTTON,
-                    DisguiseHelper.getCategory(secretButton),
-                    () -> "Expected SECRET_BUTTON disguise category for " + secretButton.getClass().getSimpleName()
-            );
-            assertNull(
-                    DisguiseHelper.resolveDisguiseState(secretButton.defaultBlockState()),
-                    "Aether dungeon stone secret button disguise should resolve to null when Aether is absent"
-            );
+    void testAllCompatRegistriesDisguiseCategoriesAndNullResolutionWhenOptionalModsAbsent() {
+        Set<String> wallTorchTestStubs = Set.of(
+                "powdery_wall_torch_button",
+                "powdery_wall_torch_lever",
+                "ambrosium_wall_torch_button",
+                "doomed_wall_torch_button",
+                "doomed_redstone_wall_torch_button"
+        );
+
+        List<IBRegistry<Block>> compatRegistries = TestBlockFactory.allCompatBlockRegistries();
+        //? if neoforge {
+        assertTrue(compatRegistries.size() >= 30,
+                () -> "Expected at least 30 compat block registries on NeoForge, got " + compatRegistries.size());
+        //?} else {
+        /*assertTrue(compatRegistries.size() >= 29,
+                () -> "Expected at least 29 compat block registries on Fabric, got " + compatRegistries.size());
+        *///?}
+
+        Set<String> checkedPaths = new HashSet<>();
+        int secretCount = 0;
+        int torchCount = 0;
+
+        for (IBRegistry<Block> registry : compatRegistries) {
+            for (RegistryEntry<? extends Block> entry : registry.getEntries()) {
+                String path = entry.getId().getPath();
+                checkedPaths.add(path);
+                Block block = TestBlockFactory.constructCompatTestBlock(entry);
+                DisguiseHelper.Category category = DisguiseHelper.getCategory(block);
+                JadeDisguiseHelper.Category jadeCategory = JadeDisguiseHelper.getCategory(block);
+                assertEquals(
+                        category == null ? null : category.name(),
+                        jadeCategory == null ? null : jadeCategory.name(),
+                        () -> "JadeDisguiseHelper category must match DisguiseHelper for " + path
+                );
+
+                if (block instanceof AbstractSecretButton
+                        || block instanceof LootrTrophyButton
+                        || block instanceof AbstractMechanismCompatButton
+                        || block instanceof FarmersDelightKitchenButton) {
+                    secretCount++;
+                    assertEquals(
+                            DisguiseHelper.Category.SECRET_BUTTON,
+                            category,
+                            () -> "Expected SECRET_BUTTON disguise category for " + path + " (" + block.getClass().getSimpleName() + ")"
+                    );
+                    assertNull(
+                            DisguiseHelper.resolveDisguiseState(block.defaultBlockState()),
+                            () -> "Compat secret/mechanism button " + path + " should resolve to null when optional mod is absent"
+                    );
+                } else if (block instanceof TorchButton || block instanceof RedstoneTorchButton) {
+                    torchCount++;
+                    assertEquals(
+                            DisguiseHelper.Category.TORCH_BUTTON,
+                            category,
+                            () -> "Expected TORCH_BUTTON disguise category for " + path + " (" + block.getClass().getSimpleName() + ")"
+                    );
+                    if (wallTorchTestStubs.contains(path)) {
+                        assertNotNull(
+                                DisguiseHelper.resolveDisguiseState(block.defaultBlockState()),
+                                () -> "Wall torch test stub " + path + " should resolve to fallback torch state"
+                        );
+                    } else {
+                        assertNull(
+                                DisguiseHelper.resolveDisguiseState(block.defaultBlockState()),
+                                () -> "Compat torch button " + path + " should resolve to null when optional mod is absent"
+                        );
+                    }
+                } else if (block instanceof LanternButton) {
+                    assertEquals(
+                            DisguiseHelper.Category.LANTERN_BUTTON,
+                            category,
+                            () -> "Expected LANTERN_BUTTON disguise category for " + path
+                    );
+                }
+            }
         }
 
-        Block ambrosiumTorch = constructTestBlock(
-                AetherBlocks.AMBROSIUM_TORCH_BUTTON::createUnregisteredInstance
-        );
-        assertTrue(ambrosiumTorch instanceof TorchButton,
-                "Expected ambrosium_torch_button to be a TorchButton");
-        WallTorchButton ambrosiumWallTorch = constructTestBlock(() -> new WallTorchButton(
-                testBlockProperties("ambrosium_wall_torch_button"),
-                ParticleTypes.FLAME,
-                false,
-                () -> Blocks.AIR
-        ));
-        assertEquals(DisguiseHelper.Category.TORCH_BUTTON, DisguiseHelper.getCategory(ambrosiumTorch));
-        assertEquals(DisguiseHelper.Category.TORCH_BUTTON, DisguiseHelper.getCategory(ambrosiumWallTorch));
-        assertNull(
-                DisguiseHelper.resolveDisguiseState(ambrosiumTorch.defaultBlockState()),
-                "Ambrosium torch button disguise should resolve to null when Aether is absent"
-        );
-        assertNull(
-                DisguiseHelper.resolveDisguiseState(ambrosiumWallTorch.defaultBlockState()),
-                "Ambrosium wall torch button disguise should resolve to null when Aether is absent"
-        );
+        assertTrue(secretCount > 100, "Expected > 100 compat secret/mechanism buttons, got " + secretCount);
+        assertTrue(torchCount >= 8, "Expected >= 8 compat torch buttons, got " + torchCount);
+        // Verify previously uncovered compat registries are traversed
+        assertTrue(checkedPaths.contains("chiseled_moon_stone_brick_secret_button"),
+                "Expected Ad Astra secret buttons to be covered");
+        assertTrue(checkedPaths.contains("fir_plank_secret_button"),
+                "Expected Biomes O' Plenty secret buttons to be covered");
+        assertTrue(checkedPaths.contains("spruce_beehive_secret_button"),
+                "Expected Friends & Foes secret buttons to be covered");
+        //? if neoforge {
+        assertTrue(checkedPaths.contains("twilight_oak_plank_secret_button"),
+                "Expected Twilight Forest secret buttons to be covered on NeoForge");
+        //?}
     }
 
     @Test
-    void testTomsStorageSecretAndTerminalButtonsDisguiseCategory() {
-        for (Block block : List.of(
-                constructTestBlock(TomsStorageBlocks.TOMS_FILING_CABINET_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(TomsStorageBlocks.TOMS_INVENTORY_CONNECTOR_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(TomsStorageBlocks.TOMS_TRIM_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(TomsStorageBlocks.TOMS_STORAGE_TERMINAL_BUTTON::createUnregisteredInstance),
-                constructTestBlock(TomsStorageBlocks.TOMS_CRAFTING_TERMINAL_BUTTON::createUnregisteredInstance)
-        )) {
-            assertEquals(
-                    DisguiseHelper.Category.SECRET_BUTTON,
-                    DisguiseHelper.getCategory(block),
-                    () -> "Expected SECRET_BUTTON disguise category for " + block.getClass().getSimpleName()
-            );
-            assertNull(
-                    DisguiseHelper.resolveDisguiseState(block.defaultBlockState()),
-                    "Tom's Simple Storage button disguise should resolve to null when toms_storage is absent"
-            );
-        }
-
+    void testTomsStorageSecretButtonPreservesHorizontalFacing() {
         TomsStorageSecretButton horizontalFilingCabinet = constructTestBlock(() -> new TomsStorageSecretButton(
                 testBlockProperties("toms_filing_cabinet_disguise_test"),
                 TomsStorageSecretButton.Variant.FILING_CABINET,
@@ -742,23 +697,7 @@ class JadeDisguiseHelperTest {
     }
 
     @Test
-    void testLootrTrophyAndBarrelSecretButtonsDisguiseCategory() {
-        for (Block block : List.of(
-                constructTestBlock(LootrBlocks.LOOTR_TROPHY_BUTTON::createUnregisteredInstance),
-                constructTestBlock(LootrBlocks.LOOTR_BARREL_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(LootrBlocks.LOOTR_OPENED_BARREL_SECRET_BUTTON::createUnregisteredInstance)
-        )) {
-            assertEquals(
-                    DisguiseHelper.Category.SECRET_BUTTON,
-                    DisguiseHelper.getCategory(block),
-                    () -> "Expected SECRET_BUTTON disguise category for " + block.getClass().getSimpleName()
-            );
-            assertNull(
-                    DisguiseHelper.resolveDisguiseState(block.defaultBlockState()),
-                    "Lootr button disguise should resolve to null when lootr is absent"
-            );
-        }
-
+    void testLootrSecretAndTrophyButtonsPreserveFacingAndLazyDisguise() {
         LootrSecretButton sixWayBarrel = constructTestBlock(() -> new LootrSecretButton(
                 testBlockProperties("lootr_barrel_disguise_test"),
                 LootrSecretButton.Variant.BARREL,
@@ -796,145 +735,60 @@ class JadeDisguiseHelperTest {
     }
 
     @Test
-    void testMcwLightsSecretButtonsDisguiseCategoryAndFacing() {
-        for (Block block : List.of(
-                constructTestBlock(McwLightsBlocks.MCWLIGHTS_WHITE_LAMP_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(McwLightsBlocks.MCWLIGHTS_CEILING_LIGHT_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(McwLightsBlocks.MCWLIGHTS_LAVA_LAMP_BUTTON::createUnregisteredInstance),
-                constructTestBlock(McwLightsBlocks.MCWLIGHTS_BELL_LANTERN_BUTTON::createUnregisteredInstance),
-                constructTestBlock(McwLightsBlocks.MCWLIGHTS_FESTIVE_LANTERN_BUTTON::createUnregisteredInstance),
-                constructTestBlock(McwLightsBlocks.MCWLIGHTS_FRAMED_TORCH_BUTTON::createUnregisteredInstance),
-                constructTestBlock(McwLightsBlocks.MCWLIGHTS_GOLDEN_CANDLE_HOLDER_BUTTON::createUnregisteredInstance)
-        )) {
-            assertEquals(
-                    DisguiseHelper.Category.SECRET_BUTTON,
-                    DisguiseHelper.getCategory(block),
-                    () -> "Expected SECRET_BUTTON disguise category for " + block.getClass().getSimpleName()
-            );
-            assertNull(
-                    DisguiseHelper.resolveDisguiseState(block.defaultBlockState()),
-                    "McwLights button disguise should resolve to null when mcwlights is absent"
-            );
-        }
-
+    void testCompatSecretButtonsPreserveHorizontalFacing() {
         McwLightsSecretButton directionalLamp = constructTestBlock(() -> new McwLightsSecretButton(
                 testBlockProperties("mcwlights_white_lamp_disguise_test"),
                 McwLightsSecretButton.Variant.WHITE_LAMP,
                 () -> Blocks.FURNACE
         ));
-        BlockState eastState = directionalLamp.defaultBlockState()
+        BlockState eastLampState = directionalLamp.defaultBlockState()
                 .setValue(HorizontalDirectionalBlock.FACING, Direction.EAST)
                 .setValue(AbstractSecretButton.PRESSED, true);
         assertEquals(
                 Blocks.FURNACE.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.EAST),
-                DisguiseHelper.resolveDisguiseState(eastState),
+                DisguiseHelper.resolveDisguiseState(eastLampState),
                 "McwLightsSecretButton disguise target should preserve horizontal FACING direction"
         );
-    }
-
-    @Test
-    void testGalosphereSecretButtonsDisguiseCategoryAndFacing() {
-        for (Block block : List.of(
-                constructTestBlock(GalosphereBlocks.GALOSPHERE_BURROW_ANCHOR_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(GalosphereBlocks.GALOSPHERE_COMBUSTION_TABLE_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(GalosphereBlocks.GALOSPHERE_CHANDELIER_BUTTON::createUnregisteredInstance),
-                constructTestBlock(GalosphereBlocks.GALOSPHERE_PINK_SALT_LAMP_BUTTON::createUnregisteredInstance),
-                constructTestBlock(GalosphereBlocks.GALOSPHERE_LUMIERE_LAMP_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(GalosphereBlocks.GALOSPHERE_ALLURITE_LAMP_SECRET_BUTTON::createUnregisteredInstance)
-        )) {
-            assertEquals(
-                    DisguiseHelper.Category.SECRET_BUTTON,
-                    DisguiseHelper.getCategory(block),
-                    () -> "Expected SECRET_BUTTON disguise category for " + block.getClass().getSimpleName()
-            );
-            assertNull(
-                    DisguiseHelper.resolveDisguiseState(block.defaultBlockState()),
-                    "Galosphere button disguise should resolve to null when galosphere is absent"
-            );
-        }
 
         GalosphereSecretButton directionalAnchor = constructTestBlock(() -> new GalosphereSecretButton(
                 testBlockProperties("galosphere_burrow_anchor_disguise_test"),
                 GalosphereSecretButton.Variant.BURROW_ANCHOR,
                 () -> Blocks.FURNACE
         ));
-        BlockState northState = directionalAnchor.defaultBlockState()
+        BlockState northAnchorState = directionalAnchor.defaultBlockState()
                 .setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH)
                 .setValue(AbstractSecretButton.PRESSED, true);
         assertEquals(
                 Blocks.FURNACE.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH),
-                DisguiseHelper.resolveDisguiseState(northState),
+                DisguiseHelper.resolveDisguiseState(northAnchorState),
                 "GalosphereSecretButton disguise target should preserve horizontal FACING direction"
         );
-    }
-
-    @Test
-    void testCobblemonSecretButtonsDisguiseCategoryAndFacing() {
-        for (Block block : List.of(
-                constructTestBlock(CobblemonBlocks.COBBLEMON_HEALING_MACHINE_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(CobblemonBlocks.COBBLEMON_FOSSIL_ANALYZER_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(CobblemonBlocks.COBBLEMON_MONITOR_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(CobblemonBlocks.COBBLEMON_DISPLAY_CASE_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(CobblemonBlocks.COBBLEMON_GILDED_CHEST_SECRET_BUTTON::createUnregisteredInstance)
-        )) {
-            assertEquals(
-                    DisguiseHelper.Category.SECRET_BUTTON,
-                    DisguiseHelper.getCategory(block),
-                    () -> "Expected SECRET_BUTTON disguise category for " + block.getClass().getSimpleName()
-            );
-            assertNull(
-                    DisguiseHelper.resolveDisguiseState(block.defaultBlockState()),
-                    "Cobblemon button disguise should resolve to null when cobblemon is absent"
-            );
-        }
 
         CobblemonSecretButton directionalMachine = constructTestBlock(() -> new CobblemonSecretButton(
                 testBlockProperties("cobblemon_healing_machine_disguise_test"),
                 CobblemonSecretButton.Variant.HEALING_MACHINE,
                 () -> Blocks.FURNACE
         ));
-        BlockState northState = directionalMachine.defaultBlockState()
+        BlockState northMachineState = directionalMachine.defaultBlockState()
                 .setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH)
                 .setValue(AbstractSecretButton.PRESSED, true);
         assertEquals(
                 Blocks.FURNACE.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH),
-                DisguiseHelper.resolveDisguiseState(northState),
+                DisguiseHelper.resolveDisguiseState(northMachineState),
                 "CobblemonSecretButton disguise target should preserve horizontal FACING direction"
         );
-    }
-
-    @Test
-    void testVinerySecretButtonsDisguiseCategoryAndFacing() {
-        for (Block block : List.of(
-                constructTestBlock(VineryBlocks.VINERY_WINE_BOX_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(VineryBlocks.VINERY_DARK_CHERRY_DRAWER_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(VineryBlocks.VINERY_OAK_WINE_RACK_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(VineryBlocks.VINERY_FERMENTATION_BARREL_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(VineryBlocks.VINERY_GRAPEVINE_POT_SECRET_BUTTON::createUnregisteredInstance),
-                constructTestBlock(VineryBlocks.VINERY_STORAGE_POT_SECRET_BUTTON::createUnregisteredInstance)
-        )) {
-            assertEquals(
-                    DisguiseHelper.Category.SECRET_BUTTON,
-                    DisguiseHelper.getCategory(block),
-                    () -> "Expected SECRET_BUTTON disguise category for " + block.getClass().getSimpleName()
-            );
-            assertNull(
-                    DisguiseHelper.resolveDisguiseState(block.defaultBlockState()),
-                    "Vinery button disguise should resolve to null when vinery is absent"
-            );
-        }
 
         VinerySecretButton directionalBox = constructTestBlock(() -> new VinerySecretButton(
                 testBlockProperties("vinery_wine_box_disguise_test"),
                 VinerySecretButton.Variant.WINE_BOX,
                 () -> Blocks.FURNACE
         ));
-        BlockState eastState = directionalBox.defaultBlockState()
+        BlockState eastBoxState = directionalBox.defaultBlockState()
                 .setValue(HorizontalDirectionalBlock.FACING, Direction.EAST)
                 .setValue(AbstractSecretButton.PRESSED, true);
         assertEquals(
                 Blocks.FURNACE.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.EAST),
-                DisguiseHelper.resolveDisguiseState(eastState),
+                DisguiseHelper.resolveDisguiseState(eastBoxState),
                 "VinerySecretButton disguise target should preserve horizontal FACING direction"
         );
     }
