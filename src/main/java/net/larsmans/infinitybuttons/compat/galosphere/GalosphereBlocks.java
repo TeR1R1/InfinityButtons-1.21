@@ -1,5 +1,6 @@
 package net.larsmans.infinitybuttons.compat.galosphere;
 
+import net.larsmans.infinitybuttons.block.custom.secretbutton.AbstractSecretButton;
 import net.larsmans.infinitybuttons.compat.core.CompatBlockFactory;
 import net.larsmans.infinitybuttons.registry.IBRegistry;
 import net.larsmans.infinitybuttons.registry.RegistryEntry;
@@ -72,6 +73,11 @@ public final class GalosphereBlocks {
                             .sound(soundType);
                     if (variant.isCutout()) {
                         props.noOcclusion();
+                    }
+                    if (variant.unpressedLightLevel() > 0 || variant.pressedLightLevel() > 0) {
+                        props.lightLevel(state -> variant.lightLevel(
+                                state.getValue(AbstractSecretButton.PRESSED)
+                        ));
                     }
                     return props;
                 },

@@ -75,6 +75,21 @@ class GalosphereCompatTest {
             assertFalse(button.hasRecessedPressedModel(),
                     () -> "GalosphereSecretButton must use non-recessed pulse curve: " + variant.blockId());
 
+            BlockState unpressed = button.defaultBlockState().setValue(AbstractSecretButton.PRESSED, false);
+            BlockState pressed = button.defaultBlockState().setValue(AbstractSecretButton.PRESSED, true);
+            assertTrue(variant.unpressedLightLevel() >= 0 && variant.unpressedLightLevel() <= 15,
+                    () -> "Unpressed light level must be in [0, 15] for " + variant.blockId());
+            assertTrue(variant.pressedLightLevel() >= 0 && variant.pressedLightLevel() <= 15,
+                    () -> "Pressed light level must be in [0, 15] for " + variant.blockId());
+            assertEquals(variant.unpressedLightLevel(), unpressed.getLightEmission(),
+                    () -> "Unexpected unpressed light level for " + variant.blockId());
+            assertEquals(variant.pressedLightLevel(), pressed.getLightEmission(),
+                    () -> "Unexpected pressed light level for " + variant.blockId());
+            assertEquals(variant.lightLevel(false), unpressed.getLightEmission(),
+                    () -> "lightLevel(false) must match unpressed getLightEmission for " + variant.blockId());
+            assertEquals(variant.lightLevel(true), pressed.getLightEmission(),
+                    () -> "lightLevel(true) must match pressed getLightEmission for " + variant.blockId());
+
             VoxelShape shape = variant.shape();
             assertNotNull(shape);
             assertFalse(shape.isEmpty(), () -> "VoxelShape must not be empty for " + variant.blockId());
@@ -102,6 +117,8 @@ class GalosphereCompatTest {
                 "galosphere_burrow_anchor_secret_button",
                 "burrow_anchor",
                 30,
+                0,
+                0,
                 false,
                 GalosphereSoundHelper.SOUND_MONSTROMETER_ACTIVATE,
                 GalosphereSoundHelper.SOUND_MONSTROMETER_DEACTIVATE
@@ -111,6 +128,8 @@ class GalosphereCompatTest {
                 "galosphere_combustion_table_secret_button",
                 "combustion_table",
                 25,
+                0,
+                0,
                 false,
                 GalosphereSoundHelper.SOUND_COMBUSTION_TABLE_HIT,
                 GalosphereSoundHelper.SOUND_MONSTROMETER_DEACTIVATE
@@ -120,6 +139,8 @@ class GalosphereCompatTest {
                 "galosphere_chandelier_button",
                 "chandelier",
                 30,
+                15,
+                10,
                 true,
                 GalosphereSoundHelper.SOUND_LUMIERE_PLACE,
                 GalosphereSoundHelper.SOUND_ALLURITE_PLACE
@@ -129,6 +150,8 @@ class GalosphereCompatTest {
                 "galosphere_pink_salt_lamp_button",
                 "pink_salt_lamp",
                 20,
+                12,
+                15,
                 true,
                 GalosphereSoundHelper.SOUND_PINK_SALT_LAMP_HIT,
                 GalosphereSoundHelper.SOUND_PINK_SALT_LAMP_HIT
@@ -138,6 +161,8 @@ class GalosphereCompatTest {
                 "galosphere_lumiere_lamp_secret_button",
                 "lumiere_lamp",
                 20,
+                15,
+                15,
                 false,
                 GalosphereSoundHelper.SOUND_LUMIERE_PLACE,
                 GalosphereSoundHelper.SOUND_MONSTROMETER_DEACTIVATE
@@ -147,6 +172,8 @@ class GalosphereCompatTest {
                 "galosphere_allurite_lamp_secret_button",
                 "allurite_lamp",
                 20,
+                12,
+                15,
                 false,
                 GalosphereSoundHelper.SOUND_ALLURITE_PLACE,
                 GalosphereSoundHelper.SOUND_MONSTROMETER_DEACTIVATE
@@ -350,11 +377,14 @@ class GalosphereCompatTest {
         }
     }
 
+    @SuppressWarnings("checkstyle:ParameterNumber")
     private static void assertVariantSpec(
             GalosphereSecretButton.Variant variant,
             String expectedBlockId,
             String expectedDisguiseTarget,
             int expectedPressTicks,
+            int expectedUnpressedLight,
+            int expectedPressedLight,
             boolean expectedCutout,
             ResourceLocation expectedPressSound,
             ResourceLocation expectedReleaseSound
@@ -362,6 +392,10 @@ class GalosphereCompatTest {
         assertEquals(expectedBlockId, variant.blockId());
         assertEquals(expectedDisguiseTarget, variant.disguiseTargetPath());
         assertEquals(expectedPressTicks, variant.pressTicks());
+        assertEquals(expectedUnpressedLight, variant.unpressedLightLevel());
+        assertEquals(expectedPressedLight, variant.pressedLightLevel());
+        assertEquals(expectedUnpressedLight, variant.lightLevel(false));
+        assertEquals(expectedPressedLight, variant.lightLevel(true));
         assertEquals(expectedCutout, variant.isCutout());
         assertEquals(expectedPressSound, variant.pressSoundId());
         assertEquals(expectedReleaseSound, variant.releaseSoundId());

@@ -37,6 +37,8 @@ public class GalosphereSecretButton extends AbstractSecretButton {
                 "burrow_anchor",
                 FULL_BLOCK,
                 30,
+                0,
+                0,
                 false,
                 false,
                 GalosphereSoundHelper.SOUND_MONSTROMETER_ACTIVATE,
@@ -51,6 +53,8 @@ public class GalosphereSecretButton extends AbstractSecretButton {
                 "combustion_table",
                 FULL_BLOCK,
                 25,
+                0,
+                0,
                 false,
                 false,
                 GalosphereSoundHelper.SOUND_COMBUSTION_TABLE_HIT,
@@ -65,6 +69,8 @@ public class GalosphereSecretButton extends AbstractSecretButton {
                 "chandelier",
                 CHANDELIER_SHAPE,
                 30,
+                15,
+                10,
                 true,
                 true,
                 GalosphereSoundHelper.SOUND_LUMIERE_PLACE,
@@ -79,6 +85,8 @@ public class GalosphereSecretButton extends AbstractSecretButton {
                 "pink_salt_lamp",
                 PINK_SALT_LAMP_SHAPE,
                 20,
+                12,
+                15,
                 true,
                 true,
                 GalosphereSoundHelper.SOUND_PINK_SALT_LAMP_HIT,
@@ -93,6 +101,8 @@ public class GalosphereSecretButton extends AbstractSecretButton {
                 "lumiere_lamp",
                 FULL_BLOCK,
                 20,
+                15,
+                15,
                 false,
                 false,
                 GalosphereSoundHelper.SOUND_LUMIERE_PLACE,
@@ -107,6 +117,8 @@ public class GalosphereSecretButton extends AbstractSecretButton {
                 "allurite_lamp",
                 FULL_BLOCK,
                 20,
+                12,
+                15,
                 false,
                 false,
                 GalosphereSoundHelper.SOUND_ALLURITE_PLACE,
@@ -121,6 +133,8 @@ public class GalosphereSecretButton extends AbstractSecretButton {
         private final String disguiseTargetPath;
         private final VoxelShape shape;
         private final int pressTicks;
+        private final int unpressedLightLevel;
+        private final int pressedLightLevel;
         private final boolean cutout;
         private final boolean anyFaceClickable;
         private final ResourceLocation pressSoundId;
@@ -136,6 +150,8 @@ public class GalosphereSecretButton extends AbstractSecretButton {
                 String disguiseTargetPath,
                 VoxelShape shape,
                 int pressTicks,
+                int unpressedLightLevel,
+                int pressedLightLevel,
                 boolean cutout,
                 boolean anyFaceClickable,
                 ResourceLocation pressSoundId,
@@ -149,6 +165,8 @@ public class GalosphereSecretButton extends AbstractSecretButton {
             this.disguiseTargetPath = disguiseTargetPath;
             this.shape = shape;
             this.pressTicks = pressTicks;
+            this.unpressedLightLevel = unpressedLightLevel;
+            this.pressedLightLevel = pressedLightLevel;
             this.cutout = cutout;
             this.anyFaceClickable = anyFaceClickable;
             this.pressSoundId = pressSoundId;
@@ -173,6 +191,18 @@ public class GalosphereSecretButton extends AbstractSecretButton {
 
         public int pressTicks() {
             return this.pressTicks;
+        }
+
+        public int unpressedLightLevel() {
+            return this.unpressedLightLevel;
+        }
+
+        public int pressedLightLevel() {
+            return this.pressedLightLevel;
+        }
+
+        public int lightLevel(boolean pressed) {
+            return pressed ? this.pressedLightLevel : this.unpressedLightLevel;
         }
 
         public boolean isCutout() {
