@@ -10,7 +10,6 @@ import net.larsmans.infinitybuttons.compat.waystones.WaystonesCompat;
 import net.larsmans.infinitybuttons.compat.waystones.WaystonesRunicAnimation;
 import net.larsmans.infinitybuttons.compat.waystones.WaystonesRunicBlockEntity;
 import net.larsmans.infinitybuttons.compat.waystones.WaystonesRunicButton;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -103,8 +102,7 @@ public class WaystonesRunicBlockEntityRenderer extends AbstractCompatBlockEntity
                     : WaystonesRunicAnimation.RunicButtonPose.restFor(variant);
         }
 
-        Function<ResourceLocation, TextureAtlasSprite> atlas =
-                Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS);
+        Function<ResourceLocation, TextureAtlasSprite> atlas = resolveBlockAtlas();
 
         poseStack.pushPose();
         applyFaceAndFacingTransform(poseStack, face, facing);
